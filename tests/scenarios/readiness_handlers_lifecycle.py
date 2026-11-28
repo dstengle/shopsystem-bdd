@@ -1,6 +1,7 @@
-"""items#r73's world (b731), whose BLOCK and DESK checking's r166 reads too (checking_handlers_brings, b871): an item
-whose core line performs another area's lifecycle transition. The domain-model fixture's whole spec, with a second area
-`desk` (DESK) whose service's `stamp` the notes area imports; the area `notes` holds the lifecycle `note.status` and its transition `draft → active`; the item holds
+"""items#r76's world (b731, b790), whose BLOCK and DESK checking's r176 reads too (checking_handlers_brings, b871): an
+item whose core line performs another module's lifecycle transition. The domain-model fixture's whole spec, with a
+second module `desk` (DESK) whose service's `stamp` the notes module imports; the module `notes` holds the lifecycle
+`note.status` and its transition `draft → active`; the item holds
 notebook's core line requesting `desk.stamp` and setting the status of the note to `active` (BLOCK), so the lay brings
 v_m9 of the transition. What `work ready` names the core line by is its requirement's id."""
 import importlib.util
@@ -55,17 +56,17 @@ area: desk
 - **stamp** (verb, action) → operation desk.stamp. Forms: stamps, stamped. Frame: <actor> stamps <note>.
 - **the desk service** (proper noun) → service desk.
 """}
-KINDS = ("lifecycle", "area", "transition", "operation", "core line")
+KINDS = ("lifecycle", "module", "transition", "operation", "core line")
 TERMS = ("holds", "hold", "has", "have", "performs", "perform", "uses", "use")
 
 
 def _tag(step):
-    """"items" when the step is of items' scenario of r73, else None."""
+    """"items" when the step is of items' scenario of r76, else None."""
     requested = sys.modules["vocab"].vocab4.requested
     found = requested.scenario(step.request.node)
     if found is None:
         return None
-    return "items" if requested.capability(step.request.node) == "items" and "r73" in found.tags else None
+    return "items" if requested.capability(step.request.node) == "items" and "r76" in found.tags else None
 
 
 def _spec(step):
@@ -82,7 +83,7 @@ def _spec(step):
 
 
 def given_named(step):
-    """`a lifecycle l1`, `an area a1`, `a transition t1`, `an operation o1`, `a core line c1`: the spec they are read
+    """`a lifecycle l1`, `a module m1`, `a transition t1`, `an operation o1`, `a core line c1`: the spec they are read
     in; the core line named by its requirement's id."""
     tag = _tag(step)
     if tag is None or step.kind not in KINDS:
@@ -94,7 +95,7 @@ def given_named(step):
 
 
 def given_held(step):
-    """`the item i1 holds the core line c1`: the item's BLOCK; the areas, the lifecycle, its transition and the
+    """`the item i1 holds the core line c1`: the item's BLOCK; the modules, the lifecycle, its transition and the
     operation that performs it: so the spec and BLOCK say."""
     tag = _tag(step)
     if tag is None or step.term not in TERMS:
