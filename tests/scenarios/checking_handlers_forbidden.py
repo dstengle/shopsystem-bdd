@@ -1,6 +1,6 @@
 """Handlers of checking's scenario of a lifecycle transition only a forbidden set reaches (r112, b605), each a
 `work_queue_world.local` that takes only a step of a scenario of its group (`mine`). The world is the domain-model
-fixture (tests/scripts/fixtures/domain-model/: the notes area, whose note has the lifecycle of its status, its CLI
+fixture (tests/scripts/fixtures/domain-model/: the notes module, whose note has the lifecycle of its status, its CLI
 contract and the notebook capability's lines), written at the When, with the transition `draft → abandoned` added to
 the lifecycle (and the value's word `abandoned`), which no operation performs, and r10, a notebook line whose response
 forbids setting the status of a draft note to `abandoned` (`set-attribute` under "shall not"). The CLI contract is

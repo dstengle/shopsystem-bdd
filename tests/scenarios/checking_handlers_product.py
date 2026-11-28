@@ -33,7 +33,7 @@ id: capability/example.org/fixture/domain-model/%(name)s
 title: %(title)s
 narrator: a person keeping notes
 group: %(group)s
-area: notes
+module: notes
 specifies: service notes
 language: codified-2
 retired: []

@@ -2,7 +2,7 @@
 
 `apply(root, table, capabilities)` writes the move a session's table says: `table` a TSV of rows `old id, new
 capability, new group title, new text` (a new capability `-` drops the line, its text the reason), `capabilities` a
-TSV of the new capability files (`name, area, specifies, narrator, group, title, purpose`). Each new capability file
+TSV of the new capability files (`name, module, specifies, narrator, group, title, purpose`). Each new capability file
 gets its frontmatter (`module:`, `specifies:`, `narrator`, `group`, `language: codified-2`, `retired: []`, `unbuilt:
 []`), `## Purpose` and `## Behaviour`, one group a row (rows of one new capability and one title in a row are one
 group), its ids from r1/g1, or past the highest id an old file of the same name held (`batches`, `trials`: renamed
@@ -100,7 +100,7 @@ def _wrap(prefix, text):
 def apply(root, table, capabilities):
     """Write the move of `table` with the new capabilities of `capabilities`; the map written to moves.json."""
     root = Path(root)
-    caps = {r[0]: dict(zip(("name", "area", "specifies", "narrator", "group", "title", "purpose"), r))
+    caps = {r[0]: dict(zip(("name", "module", "specifies", "narrator", "group", "title", "purpose"), r))
             for r in _rows(capabilities)}
     rows = _rows(table)
     seen = [r[0] for r in rows]
@@ -168,7 +168,7 @@ def apply(root, table, capabilities):
 def _write_new(root, c, f):
     path = root / "spec" / "capabilities" / ("%s.md" % c["name"])
     lines = ["---", "id: %s%s" % (CONTEXT, c["name"]), "title: %s" % c["title"], "narrator: %s" % c["narrator"],
-             "group: %s" % c["group"], "module: %s" % c["area"], "specifies: %s" % c["specifies"],
+             "group: %s" % c["group"], "module: %s" % c["module"], "specifies: %s" % c["specifies"],
              "language: codified-2", "retired: []", "unbuilt: []", "---", "", "# %s" % c["title"], "", "## Purpose"]
     lines += textwrap.wrap(c["purpose"], 120) + ["", "## Behaviour"]
     for g in f["groups"]:

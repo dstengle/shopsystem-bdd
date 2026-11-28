@@ -1,6 +1,6 @@
 """items#r71's Givens (b705), `local` handlers loaded after readiness_handlers_givens.py and so tried before it, in a
 context with a domain model and a driven port: tests/scripts/fixtures/domain-model/'s spec with checking_handlers_port's
-area `stock` of kind `port` beside it (its model, its words, the notes model importing it) and its capability
+module `stock` of kind `port` beside it (its model, its words, the notes model importing it) and its capability
 `stock-port` holding no line yet. The item holds a core line of notebook, whose response asks the stock service to
 reserve a note, and the port line of stock-port that governs that request; the port line supports the core line's
 requirement id when its `Relied on by:` names it, as `work line --relied-on-by` keeps it. Both lines' ids are `r1`,
@@ -36,7 +36,7 @@ id: capability/example.org/fixture/domain-model/stock-port
 title: Stock port
 narrator: the notes service
 group: service
-area: stock
+module: stock
 specifies: service stock
 language: codified-2
 retired: []

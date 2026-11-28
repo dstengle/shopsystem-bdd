@@ -1360,9 +1360,9 @@ a vocabulary entry's part of speech does not fit the element it names
 
 ## v_m1
 
-a requirement uses a word that names no element through the vocabulary its capability's area reads
+a requirement uses a word that names no element through the vocabulary its capability's module reads
 
-- Purpose: A requirement uses only words its area can see, so each capability stays within its part of the domain.
+- Purpose: A requirement uses only words its module can see, so each capability stays within its part of the domain.
 - Since: 0.38.0
 - Severity: error
 - Implemented in: `scripts/model.lp`
@@ -1370,7 +1370,7 @@ a requirement uses a word that names no element through the vocabulary its capab
 - Fails on:
 
   ```prolog
-  foreign_term("c#r1","finding","finding is a word of analysis, which the area notes does not read").
+  foreign_term("c#r1","finding","finding is a word of analysis, which the module notes does not read").
   ```
 
 - Passes on:
@@ -1747,9 +1747,9 @@ a line sets a status by a transition its lifecycle does not allow
 
 ## v_m9
 
-a lifecycle transition an operation of another area performs
+a lifecycle transition an operation of another module performs
 
-- Purpose: A lifecycle's transitions are performed only by operations of the area that declares its object, so one area owns each object's lifecycle.
+- Purpose: A lifecycle's transitions are performed only by operations of the module that declares its object, so one module owns each object's lifecycle.
 - Since: b610
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bound.py`, `scripts/upgrades/migrate_upgrade_stricter.py`
@@ -1758,20 +1758,20 @@ a lifecycle transition an operation of another area performs
 
   ```prolog
   transition("item","status","ready","in-batch").
-  obj_area("item","tracking").
+  obj_module("item","tracking").
   sets("c#r1","item","status","ready","in-batch").
   requester("c#r1","batches.start","the person").
-  op_area("batches.start","execution").
+  op_module("batches.start","execution").
   ```
 
 - Passes on:
 
   ```prolog
   transition("item","status","ready","in-batch").
-  obj_area("item","tracking").
+  obj_module("item","tracking").
   sets("c#r1","item","status","ready","in-batch").
   requester("c#r1","items.allocate","the person").
-  op_area("items.allocate","tracking").
+  op_module("items.allocate","tracking").
   ```
 
 ## v_m7

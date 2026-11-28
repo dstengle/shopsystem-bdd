@@ -85,10 +85,10 @@ def test_a_new_capability_and_a_chore_exclude_each_other(ready_repo):
     assert done.returncode == 1 and "a chore and requirement lines exclude each other" in done.stderr, done.stderr
 
 
-def test_lay_names_the_capability_in_its_area_row(tmp_path):
+def test_lay_names_the_capability_in_its_module_row(tmp_path):
     from backlog_capability import lay
     (tmp_path / "spec" / "capabilities").mkdir(parents=True)
-    was = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\n| area | kind | capabilities |\n"
+    was = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\n| module | kind | capabilities |\n"
            "|---|---|---|\n| shelf | core | notes |\n| other | supporting | x |\n\n## Upstreams\n")
     (tmp_path / "spec" / "index.md").write_text(was)
     block = Block("shelf", [], [], new=NEW[:1] + ("guarantees",) + NEW[2:])
@@ -99,7 +99,7 @@ def test_lay_names_the_capability_in_its_area_row(tmp_path):
     assert "specifies: the shelf guarantees" in (tmp_path / "spec" / "capabilities" / "shelf.md").read_text()
 
 
-OLD = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by area.\n\n"
+OLD = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by module.\n\n"
        "### shelf (core)\n\n| capability | narrator | group |\n|---|---|---|\n| `notes` | the person | service |\n\n"
        "### other (supporting)\n\n| capability | narrator | group |\n|---|---|---|\n| `x` | the person | service |\n"
        "| `y` | the person | guarantees |\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n|---|---|---|\n"
@@ -108,21 +108,21 @@ OLD = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe c
 
 def test_lay_writes_an_index_of_old_tables_in_the_index_form(tmp_path):
     """f1 of batch-51: an index whose Composition holds the old `| capability | narrator | group |` tables is written
-    in the index form, each area's row from the capability files' `area:` and its kind from spec/model/<area>.md, the
-    new capability in its area's row."""
+    in the index form, each module's row from the capability files' `module:` and its kind from spec/model/<module>.md, the
+    new capability in its module's row."""
     from backlog_capability import lay
     caps = tmp_path / "spec" / "capabilities"
     caps.mkdir(parents=True)
     for name, where in (("notes", "shelf"), ("x", "other"), ("y", "other"), ("gone", None)):
-        (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "area: %s\n" % where if where else ""))
+        (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "module: %s\n" % where if where else ""))
     (tmp_path / "spec" / "model").mkdir()
-    (tmp_path / "spec" / "model" / "other.md").write_text("---\narea: other\nkind: supporting\n---\n")
+    (tmp_path / "spec" / "model" / "other.md").write_text("---\nmodule: other\nkind: supporting\n---\n")
     (tmp_path / "spec" / "index.md").write_text(OLD)
     block = Block("shelf", [], [], new=NEW)
     files = []
     lay(tmp_path, block, files)
     laid = (tmp_path / "spec" / "index.md").read_text()
-    assert laid == ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by area.\n\n"
+    assert laid == ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by module.\n\n"
                     "| module | kind | capabilities |\n|---|---|---|\n| shelf | core | notes, shelf |\n"
                     "| other | supporting | x, y |\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n"
                     "|---|---|---|\n| `gone` | the person | service |\n\n## Upstreams\n"), laid
@@ -137,14 +137,14 @@ REPO = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nPlug
 
 
 def test_lay_keeps_the_retired_subsections_of_an_index_shaped_as_this_repositorys(tmp_path):
-    """f1 of batch-51: of an index shaped as this repository's spec/index.md, the area subsections become the index
-    form's table (an area's kind from its `### <area> (<kind>)` heading where no model file gives one) and every other
+    """f1 of batch-51: of an index shaped as this repository's spec/index.md, the module subsections become the index
+    form's table (a module's kind from its `### <module> (<kind>)` heading where no model file gives one) and every other
     subsection (the Retired lists) is kept verbatim after it."""
     from backlog_capability import lay
     caps = tmp_path / "spec" / "capabilities"
     caps.mkdir(parents=True)
     for name, where in (("decisions", "specification"), ("upgrades", "upgrades"), ("supervision", None)):
-        (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "area: %s\n" % where if where else ""))
+        (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "module: %s\n" % where if where else ""))
     (tmp_path / "spec" / "index.md").write_text(REPO)
     block = Block("shelf", [], [], new=NEW)
     files = []

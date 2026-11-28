@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/toolchain
 title: Toolchain
 narrator: the person
 group: service
-area: analysis
+module: analysis
 specifies: service toolchain
 language: codified-2
 retired: []

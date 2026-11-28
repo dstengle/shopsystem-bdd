@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/upgrades
 title: Upgrades
 narrator: the person
 group: service
-area: upgrades
+module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: []

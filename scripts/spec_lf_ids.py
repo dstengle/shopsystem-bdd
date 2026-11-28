@@ -1,7 +1,7 @@
 """The check's names of a codified-2 context's words (the CNL 4 design, I12a), for spec_lf_facts: each kind, actor,
 verb, attribute and value, and relation row by the ids its logic Vocab (spec_logic_vocab) gives the codified-1 facts,
 so both kinds of file name one word alike; in a context with a domain model, a word naming a model element by the
-element's id qualified by its area (`k_notes__note`, `e_notes__add`: the domain contract design, §5.3), so two areas'
+element's id qualified by its module (`k_notes__note`, `e_notes__add`: the domain contract design, §5.3), so two modules'
 one word never names one thing, two terms of one element (two layers' proper nouns of one actor) one thing
 (b544), a verb's sense by its own element; an attribute or a row found for a kind or a kind above it in grammar 4's
 kind tree; an attribute's absence its value `absent` (b240). A word with no id raises ValueError naming it.

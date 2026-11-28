@@ -1,6 +1,6 @@
 """Handlers of checking's provider operations an adapter spec uses (r135, r136, b637), each a `work_queue_world.local`
 that takes only a step of a scenario of one of its groups (`mine`). The world is checking_handlers_port's driven port
-(the domain-model fixture with the area `stock` of kind `port`, its operation `stock.reserve` and its port line
+(the domain-model fixture with the module `stock` of kind `port`, its operation `stock.reserve` and its port line
 `stock-port#r1`, which governs it), with the adapter spec a1 nested in it at `adapters/stock-inventory/`, written at
 the When: its spec/index.md of `kind: adapter` realising `stock-port#r1`, its provider
 `bounded-context/example.org/fixture/inventory@1.2.0` and that provider's contract held as `spec obtain` keeps it,

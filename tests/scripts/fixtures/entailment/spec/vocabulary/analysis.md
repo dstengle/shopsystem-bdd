@@ -1,6 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/analysis
-area: analysis
+module: analysis
 ---
 
 # The words of analysis

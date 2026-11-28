@@ -41,8 +41,8 @@ runner, not a project manager, and keeps nothing of its own outside the consumin
 ## Composition
 
 Plugin 0.38.0: the domain contract (`.shop/records/2026-11-19-domain-contract/`). The specification is the domain
-model (`spec/model/<area>.md`), the vocabulary naming its elements (`spec/vocabulary/`), the requirements of the
-capabilities below, grouped by area, and the decisions (`spec/decisions/`); the CLI is an adapter, specified by
+model (`spec/model/<module>.md`), the vocabulary naming its elements (`spec/vocabulary/`), the requirements of the
+capabilities below, grouped by module, and the decisions (`spec/decisions/`); the CLI is an adapter, specified by
 `spec/adapters/cli.toml`. The capabilities of 0.37.0 and before are retired and kept as records of their ids, each
 with a `## Moved` table naming each id's new one (`spec/moves.json`).
 

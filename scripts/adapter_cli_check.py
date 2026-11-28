@@ -2,7 +2,7 @@
 `spec/adapters/cli.toml` (model_domain) and by its test:
 
 - v_a1: an operation of the domain model with no table of the contract and not listed under `[unexposed]`; an
-  operation of a driven port (a service of an area of kind `port`) left out, as no command requests it (b548);
+  operation of a driven port (a service of a module of kind `port`) left out, as no command requests it (b548);
 - v_a2: a table naming no operation of the model, or a parameter its operation does not declare;
 - v_a3: a command or an option the contract names that the program's argparse lacks (a command whose program
   `[programs]` does not name, or whose file is missing, among them);
@@ -52,9 +52,9 @@ def _programs(root, contract):
 
 
 def ported(model):
-    """The operations of each service of an area of kind `port`, as `<service>.<operation>`."""
-    ports = {name for name, area in model.areas.items() if area.kind == "port"}
-    return {"%s.%s" % (s.name, o.name) for s in model.services.values() if s.area in ports for o in s.operations}
+    """The operations of each service of a module of kind `port`, as `<service>.<operation>`."""
+    ports = {name for name, module in model.modules.items() if module.kind == "port"}
+    return {"%s.%s" % (s.name, o.name) for s in model.services.values() if s.module in ports for o in s.operations}
 
 
 def problems(root, model=None):

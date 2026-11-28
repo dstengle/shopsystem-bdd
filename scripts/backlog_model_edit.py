@@ -8,8 +8,8 @@ place of the element and its members. `--remove-term <term>` takes a term out (a
 or a term bullet of a capability block); `--reword-term <term> "<entry>"` puts the new entry in its place. A term is
 named by its word, by `<word> → <element>` when two entries share the word, or by its whole bullet. A model block
 left with no line and no entry goes. A model line or a term the item does not hold is refused, naming it; `--into
-<capability>` narrows a model line to its capability's area, and a term, as `--term` takes it, to the model block of
-its area or the capability's own block (b800)."""
+<capability>` narrows a model line to its capability's module, and a term, as `--term` takes it, to the model block of
+its module or the capability's own block (b800)."""
 import re
 
 import backlog_model
@@ -36,16 +36,16 @@ def given(args):
     return any(getattr(args, k, None) is not None for k in FLAGS)
 
 
-def _model_blocks(blocks, area):
-    return [(n, b) for n, b in enumerate(blocks.models) if area is None or b.area == area]
+def _model_blocks(blocks, module):
+    return [(n, b) for n, b in enumerate(blocks.models) if module is None or b.module == module]
 
 
 def _located(root, blocks, header, into):
     """(block index, start, end) of the element `header` declares in the item's model blocks; refused, naming the
-    model line, when none holds it or more than one area does."""
-    area = backlog_model.area_of(root, into, blocks) if into else None
+    model line, when none holds it or more than one module does."""
+    module = backlog_model.capability_module(root, into, blocks) if into else None
     found = []
-    for n, block in _model_blocks(blocks, area):
+    for n, block in _model_blocks(blocks, module):
         at = backlog_model._at(list(block.lines), header)
         if at is not None:
             found.append((n, at, backlog_model._end(list(block.lines), at)))
@@ -54,7 +54,7 @@ def _located(root, blocks, header, into):
                       names=["model line:%s" % header])
     if len(found) > 1:
         raise Refused("work line: the model line %s is in the model blocks of %s; name one with --into" % (
-            header, ", ".join(blocks.models[n].area for n, _, _ in found)))
+            header, ", ".join(blocks.models[n].module for n, _, _ in found)))
     return found[0]
 
 
@@ -122,7 +122,7 @@ def reword_model(root, name, header, model, into=None):
     lines = _lines(model or "")
     if not lines:
         raise Refused("work line: --reword-model %s takes the model lines that replace it" % header)
-    backlog_model._checked(root, blocks.models[n].area, lines, blocks)
+    backlog_model._checked(root, blocks.models[n].module, lines, blocks)
     body = list(blocks.models[n].lines)
     _put(item, blocks, n, lines=body[:at] + lines + body[end:])
     commit(root, item, "work line: %s rewords the model line %s" % (label(item), header))
@@ -142,11 +142,11 @@ def _matches(bullet, term):
 
 def _term_at(blocks, term, root=None, into=None):
     """[(kind, block index, bullet)] of the item's terms `term` names: a model block's ("model") or a capability
-    block's ("capability"), of `into`'s area or its own block when given; refused, naming the term, when none or more
+    block's ("capability"), of `into`'s module or its own block when given; refused, naming the term, when none or more
     than one."""
-    modelled = into and __import__("domain_model").exists(root)    # a capability block's term needs no area
-    area = backlog_model.area_of(root, into, blocks) if modelled else None
-    found = [("model", n, b) for n, block in _model_blocks(blocks, area) for b in block.terms if _matches(b, term)]
+    modelled = into and __import__("domain_model").exists(root)    # a capability block's term needs no module
+    module = backlog_model.capability_module(root, into, blocks) if modelled else None
+    found = [("model", n, b) for n, block in _model_blocks(blocks, module) for b in block.terms if _matches(b, term)]
     found += [("capability", n, b) for n, block in enumerate(blocks) for b in block.terms
               if (into is None or block.capability == into) and _matches(b, term)]
     if not found:

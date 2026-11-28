@@ -1,6 +1,6 @@
 ---
 id: model/missingmass.io/shopsystem/shopsystem-bdd/execution
-area: execution
+module: execution
 kind: supporting
 imports: [tracking, specification]
 ---

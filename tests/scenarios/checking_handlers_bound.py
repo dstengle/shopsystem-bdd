@@ -2,7 +2,7 @@
 of a scenario of one of its groups (`mine`). The world is the domain-model fixture (tests/scripts/fixtures/domain-model/:
 the notes service, its CLI contract and the notebook capability's core lines) with the driven port `stock` beside it,
 written at the When: its operation `stock.reserve`, whose outcomes are `done → the reservation` and, where the group
-says, `refused: no stock`; the notes area importing it; and of the lines that bound it those the group's world names
+says, `refused: no stock`; the notes module importing it; and of the lines that bound it those the group's world names
 (`WORLDS`): the core line notebook#r10 that asks the stock service to reserve a note (`response-request`), the core
 line notebook#r11 triggered on the stock service's completion of a reservation (it handles `done`), and the port line
 stock-port#r1, triggered on the reservation, which says the stock service completes it or, where the group says, never
@@ -33,7 +33,7 @@ OUTCOMES = {"g96": "stock.reserve done", "g99": "stock.reserve refused: no stock
 
 MODEL = """---
 id: model/example.org/fixture/stock
-area: stock
+module: stock
 kind: port
 imports: [notes]
 ---
@@ -55,7 +55,7 @@ service stock
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/stock
-area: stock
+module: stock
 ---
 
 # The words of stock
@@ -82,7 +82,7 @@ id: capability/example.org/fixture/domain-model/stock-port
 title: Stock port
 narrator: the notes service
 group: service
-area: stock
+module: stock
 specifies: service stock
 language: codified-2
 retired: []

@@ -2,7 +2,7 @@
 domain model (tests/scripts/fixtures/domain-model/'s spec: the service notes, its operation `archive(note)`). Each a
 `local` handler that takes a step of r41's scenario (`mine`) and returns False on any other: the model line notes'
 `archive` with a parameter added and a refusal reason, `work line --into notebook --model` run on the item, and the
-Thens read the item's model block of the area notes and the commit that kept it, the block laid over the model
+Thens read the item's model block of the module notes and the commit that kept it, the block laid over the model
 declaring `archive` once, as the model line says it."""
 import importlib.util
 import re

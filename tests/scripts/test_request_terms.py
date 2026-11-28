@@ -1,6 +1,6 @@
 """Term proposals (b42, context-requests r57-r60): the vocabulary-entry form checked, an accepted proposal settled by
 `work outcome` against its form, not the grammar, and its entries written into the item by `work accept`: a term
-bullet of the capability's block, or, in a context with a domain model, an entry of the area's model block."""
+bullet of the capability's block, or, in a context with a domain model, an entry of the module's model block."""
 import shutil
 from pathlib import Path
 
@@ -42,13 +42,13 @@ def item(name="b1"):
                               provenance="peer", sections={})
 
 
-def test_into_the_model_block_of_the_capability_s_area(tmp_path):
+def test_into_the_model_block_of_the_capability_s_module(tmp_path):
     shutil.copytree(FIXTURE / "spec", tmp_path / "spec")
     found = item()
     request_terms.into_item(tmp_path, found, "notebook", "%s %s" % (SHELF, BOOK))
     request_terms.into_item(tmp_path, found, "notebook", SHELF)        # a term held once
     blocks = backlog_section.read(found, "b1")
-    assert [(m.area, m.terms) for m in blocks.models] == [("notes", (SHELF, BOOK))]
+    assert [(m.module, m.terms) for m in blocks.models] == [("notes", (SHELF, BOOK))]
 
 
 def test_into_a_term_bullet_of_the_capability_without_a_domain_model(tmp_path):

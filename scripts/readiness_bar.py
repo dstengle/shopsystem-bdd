@@ -154,7 +154,7 @@ def _modelled(blocks, name, label, args):
         if hit:
             others = [a for a in args if a != arg]
             return ["the model line of %s (%s model): %s %s%s" % (
-                hit, ", ".join(m.area for m in blocks.models), name, label,
+                hit, ", ".join(m.module for m in blocks.models), name, label,
                 ": with %s" % ", ".join(others) if others else "")]
     return []
 

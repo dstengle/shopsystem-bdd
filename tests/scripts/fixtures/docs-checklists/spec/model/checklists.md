@@ -1,6 +1,6 @@
 ---
 id: model/example.org/acme/checklists/checklists
-area: checklists
+module: checklists
 kind: core
 imports: []
 ---

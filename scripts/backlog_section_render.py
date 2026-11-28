@@ -3,19 +3,19 @@ the capability file's own syntax one heading level down, then the model, adapter
 block and the index block; a group's text as a capability file holds it (`laid_group`); the requirement ids in file
 order (`ids`). Split out of backlog_section, which re-exports what it names here."""
 import backlog_adapter
-import backlog_area_move
 import backlog_import
+import backlog_module_move
 import backlog_pack
 import backlog_retire
 from backlog_model import CLOSE as MODEL_CLOSE
 from backlog_model import FENCE as MODEL_FENCE
 
 UNIVERSAL, INDEX = "universal", "index"
-NEW_FIELDS = ("narrator", "group", "purpose", "area", "kind")  # a new capability's block (`work line --capability`,
-REQUIRED = 3                       # b317; its `area:` optional, b645, and after it `kind: port` of a driven port, b701)
+NEW_FIELDS = ("narrator", "group", "purpose", "module", "kind")  # a new capability's block (`work line --capability`,
+REQUIRED = 3                       # b317; its `module:` optional, b645, and after it `kind: port` of a driven port, b701)
 FENCE, CLOSE = "```given", "```"
 # the blocks of bullets after the pack blocks, in their order: (the Blocks attribute, its module's HEAD, Lines, render)
-LISTS = (("moves", backlog_area_move), ("imports", backlog_import), ("retirements", backlog_retire))
+LISTS = (("moves", backlog_module_move), ("imports", backlog_import), ("retirements", backlog_retire))
 
 
 def laid_group(group, level="###"):
@@ -41,7 +41,7 @@ def render(blocks):
         parts += ["\n".join(block.relations)] if block.relations else []
         out.append("\n\n".join(parts + [laid_group(g, "####") for g in block.groups]))
     for model in getattr(blocks, "models", ()):
-        parts = ["### %s model" % model.area] + (["%s\n%s\n%s" % (MODEL_FENCE, "\n".join(model.lines), MODEL_CLOSE)]
+        parts = ["### %s model" % model.module] + (["%s\n%s\n%s" % (MODEL_FENCE, "\n".join(model.lines), MODEL_CLOSE)]
                                                  if model.lines else [])
         out.append("\n\n".join(parts + (["\n".join(model.terms)] if model.terms else [])))
     out += [backlog_adapter.render(a) for a in getattr(blocks, "adapters", ())]

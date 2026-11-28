@@ -1,6 +1,6 @@
 ---
 id: vocabulary/example.org/acme/labels/backlog
-area: backlog
+module: backlog
 ---
 
 # The words of backlog

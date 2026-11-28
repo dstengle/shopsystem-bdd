@@ -150,7 +150,7 @@ def read(root):
             vocab.kinds[kind] = "thing"
     vocab.this = {t.term: t.this for t in lex.of("kind") + lex.of("resource") if t.this}
     plural = {t.term: t.plural for t in lex.terms if t.plural}
-    word = {t.term: t.word for t in lex.terms if t.word}     # a word of two areas: one kind each, spelled the word
+    word = {t.term: t.word for t in lex.terms if t.word}     # a word of two modules: one kind each, spelled the word
     vocab.nouns = {k: (word.get(k, k), plural.get(k) or regular_plural(word.get(k, k))) for k in vocab.kinds}
     vocab.actors = [(t.term, t.supertype if t.supertype in vocab.kinds else "thing") for t in lex.of("actor")]
     vocab.elements = {t.term: t.element for t in lex.of("actor") if t.element}

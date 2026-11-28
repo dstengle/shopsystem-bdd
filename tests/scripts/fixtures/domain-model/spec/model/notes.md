@@ -1,6 +1,6 @@
 ---
 id: model/example.org/fixture/notes
-area: notes
+module: notes
 kind: core
 imports: []
 ---

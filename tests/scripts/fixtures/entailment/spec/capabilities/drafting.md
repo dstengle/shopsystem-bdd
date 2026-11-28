@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/drafting
 title: Drafting
 narrator: the person
 group: service
-area: tracking
+module: tracking
 specifies: service drafting
 language: codified-2
 retired: []

@@ -3,7 +3,7 @@ id: capability/example.org/acme/labels/labels
 title: Labels
 narrator: a person grouping items
 group: service
-area: backlog
+module: backlog
 specifies: service backlog
 language: codified-2
 rests_on: []

@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/quotes
 title: Quotes
 narrator: a session
 group: service
-area: tracking
+module: tracking
 specifies: object quote, service conversation: quote, prompt, read
 language: codified-2
 retired: []

@@ -1,4 +1,4 @@
-"""The domain model's block read (the domain contract design, §4.1): the ` ```model ` block of a `spec/model/<area>.md`
+"""The domain model's block read (the domain contract design, §4.1): the ` ```model ` block of a `spec/model/<module>.md`
 file parsed line by line into its elements (objects with attributes, lifecycles and relations; services with
 operations, parameters and outcomes; events; actors), each a frozen record; a line that does not read refused through
 `shop_refused.Refused` naming the file and the line. A logical line is an element's header (no indentation), a member
@@ -24,7 +24,7 @@ class Attribute:
     name: str
     values: tuple = ()      # in order: an ordered attribute's order
     type: str = ""          # text, number, time, version; "values" with values; "object" with a target
-    targets: tuple = ()     # the objects an `area → area` attribute names
+    targets: tuple = ()     # the objects an `<attribute> → <object>` attribute names
     ordered: bool = False   # its values written `a < b < c`: ordered as listed (by number when each is a version)
 
 
@@ -44,7 +44,7 @@ class Relation:
 @dataclass
 class Object:
     name: str
-    area: str = ""
+    module: str = ""
     where: str = ""
     kind_of: str = ""       # the kind it is a kind of (`object session kind of agent`): an object or a pack's kind
     attributes: list = field(default_factory=list)
@@ -90,7 +90,7 @@ class Operation:
 @dataclass
 class Service:
     name: str
-    area: str = ""
+    module: str = ""
     where: str = ""
     operations: list = field(default_factory=list)
 
@@ -103,7 +103,7 @@ class Event:
     phrase: str
     service: str
     operation: str
-    area: str = ""
+    module: str = ""
     where: str = ""
     properties: tuple = ()  # its delivery and when (domain_model_props)
 
@@ -112,7 +112,7 @@ class Event:
 class Actor:
     name: str
     kind_of: str = ""
-    area: str = ""
+    module: str = ""
     where: str = ""
 
 
@@ -137,8 +137,8 @@ def logical(lines, first):
 class Reader:
     """The elements of one block, read in order; `where` is the file's path as the refusal names it."""
 
-    def __init__(self, path, area):
-        self.path, self.area = path, area
+    def __init__(self, path, module):
+        self.path, self.module = path, module
         self.objects, self.services, self.events, self.actors = [], [], [], []
         self.current = None
 
@@ -167,16 +167,16 @@ class Reader:
         rest = rest.strip()
         if word == "object" and rest:
             names, _, kind = rest.partition(" kind of ")
-            self.current = [Object(name.strip(), self.area, self.where, kind.strip()) for name in names.split(",")]
+            self.current = [Object(name.strip(), self.module, self.where, kind.strip()) for name in names.split(",")]
             self.objects += self.current
         elif word == "service" and rest:
-            self.current = Service(rest, self.area, self.where)
+            self.current = Service(rest, self.module, self.where)
             self.services.append(self.current)
         elif word == "event" and ":" in rest:
             self.event(n, rest)
         elif word == "actor" and rest:
             name, _, kind = rest.partition(" kind of ")
-            self.actors.append(Actor(name.strip(), kind.strip(), self.area, self.where))
+            self.actors.append(Actor(name.strip(), kind.strip(), self.module, self.where))
             self.current = None
         else:
             self.refuse(n, "not an object, a service, an event or an actor: %s" % body)
@@ -190,7 +190,7 @@ class Reader:
         if not raised.startswith("raised by ") or "." not in raised:
             self.refuse(n, "an event is `event <phrase>: raised by <service>.<operation>`")
         service, _, op = raised[len("raised by "):].rpartition(".")
-        self.events.append(Event(phrase.strip(), service.strip(), op.strip(), self.area, self.where, props))
+        self.events.append(Event(phrase.strip(), service.strip(), op.strip(), self.module, self.where, props))
         self.current = None
 
     def member(self, n, body):

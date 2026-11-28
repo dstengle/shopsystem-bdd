@@ -1,12 +1,12 @@
 """The bound check's facts (b549, checking r95-r99; decisions 0116, 0126, 0127), for model_domain: what model.lp's
 v_pb1-v_pb4 read, and v_m4 beside them, from the domain model (domain_model) and a parsed line's logical form (spec_lf).
 
-Of the model (`model_facts`): `port_op(O)` of each operation of a service of a driven port (an area of kind `port`),
+Of the model (`model_facts`): `port_op(O)` of each operation of a service of a driven port (a module of kind `port`),
 and `outcome(O, X, K)` of each outcome an operation declares, X its name (`stock.reserve done`, `stock.reserve
 refused: no stock`: a refusal one outcome a reason) and K its kind (done, returned, passed, failed, refused), with
 `outcome_reason(X, R)` of a refusal's reason R.
 
-Of a line Q (`line_facts`): `port_line(Q)` when its capability's area is a driven port, else `core_line(Q)`;
+Of a line Q (`line_facts`): `port_line(Q)` when its capability's module is a driven port, else `core_line(Q)`;
 `on_outcome(Q, K, Obj)` of each outcome kind K its trigger is on, the request pack's verb of a thing of the object Obj
 ("When the stock service completes a reservation": done and returned, model_domain_lines' `obj` of the reservation);
 `on_reply(Q, K, O)` of each outcome kind K its trigger's reply is, to the request of O it names ("When the stock
@@ -23,8 +23,8 @@ KINDS = ("done", "returned", "passed", "failed", "refused")
 
 
 def ported(model):
-    """The names of the areas of kind `port`: the driven ports."""
-    return {name for name, area in model.areas.items() if area.kind == "port"}
+    """The names of the modules of kind `port`: the driven ports."""
+    return {name for name, module in model.modules.items() if module.kind == "port"}
 
 
 def model_facts(model):
@@ -32,7 +32,7 @@ def model_facts(model):
     for op in model.operations():
         o = "%s.%s" % (op.service, op.name)
         service = model.services.get(op.service)
-        if service is not None and service.area in ports:
+        if service is not None and service.module in ports:
             out.append(("port_op", o))
         for x in op.outcomes:
             if x.kind not in KINDS:
@@ -66,7 +66,7 @@ def _replied(atom, ref):
 
 def line_facts(lines, ident, form, port):
     """The facts of one parsed line: `lines` model_domain_lines' Lines (its `obj`), `port` whether its capability's
-    area is a driven port."""
+    module is a driven port."""
     out = [("port_line" if port else "core_line", ident)]
     trigger = next((p for p in form.parts if p.op in ("when", "if")), None)
     said = [a for a in (trigger.body if trigger else ()) if isinstance(a, Atom)]

@@ -3,7 +3,7 @@ constant or a parameter as its slot's bare code (`S_Code`, "no capability in `re
 may read as a code of several kinds (a row `capability | in | K` of each); features generate keeps a step's bare codes
 while the step parses to one tree under its keyword (`readings`, the trees features_vocab4 reads it by), else writes
 each, one after another, before its referent's kind's noun as the line said it (`K_Named`, "no capability in the
-`registry` area") until it does (`one`); a step that still parses more than one way is a TraceError naming it.
+`registry` module") until it does (`one`); a step that still parses more than one way is a TraceError naming it.
 """
 import spec_rgl_steps
 from spec_rgl import kid

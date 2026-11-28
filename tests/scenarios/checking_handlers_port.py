@@ -23,7 +23,7 @@ SAYS = {"driven port": "stock", "operation": "stock.reserve", "requirement": "st
 
 MODEL = """---
 id: model/example.org/fixture/stock
-area: stock
+module: stock
 kind: %s
 imports: [notes]
 ---
@@ -45,7 +45,7 @@ service stock
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/stock
-area: stock
+module: stock
 ---
 
 # The words of stock
@@ -62,7 +62,7 @@ id: capability/example.org/fixture/domain-model/stock-port
 title: Stock port
 narrator: the notes service
 group: service
-area: stock
+module: stock
 specifies: service stock
 language: codified-2
 retired: []

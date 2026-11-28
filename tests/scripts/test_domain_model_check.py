@@ -9,7 +9,7 @@ FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 
 def _model(tmp_path, block):
     (tmp_path / "spec" / "model").mkdir(parents=True)
-    (tmp_path / "spec" / "model" / "a.md").write_text("---\narea: a\nkind: core\n---\n\n```model\n" + block + "```\n")
+    (tmp_path / "spec" / "model" / "a.md").write_text("---\nmodule: a\nkind: core\n---\n\n```model\n" + block + "```\n")
     return domain_model.read(tmp_path)
 
 
@@ -88,12 +88,12 @@ def _port(root, reason, lines):
     one is given, and the notebook's `lines`, each a group of its own from g11."""
     spec = root / "spec"
     (spec / "model" / "stock.md").write_text(
-        "---\nid: model/example.org/fixture/stock\narea: stock\nkind: port\nimports: [notes]\n---\n\n# Stock\n\n"
+        "---\nid: model/example.org/fixture/stock\nmodule: stock\nkind: port\nimports: [notes]\n---\n\n# Stock\n\n"
         "```model\nobject reservation kind of request\n  relations: for → note (one)\n\nservice stock\n"
         "  operation reserve(note, quantity)  outcomes: done → the reservation%s\n```\n"
         % (" | refused: %s" % reason if reason else ""))
     (spec / "vocabulary" / "stock.md").write_text(
-        "---\nid: vocabulary/example.org/fixture/stock\narea: stock\n---\n\n# The words of stock\n\n## Terms\n\n"
+        "---\nid: vocabulary/example.org/fixture/stock\nmodule: stock\n---\n\n# The words of stock\n\n## Terms\n\n"
         "- **reservation** (noun) → object reservation. Stock set aside for a note.\n"
         "- **reserve** (verb, action) → operation stock.reserve. Forms: reserves, reserved. Frame: <actor> reserves "
         "<note>.\n- **the stock service** (proper noun) → service stock.\n")

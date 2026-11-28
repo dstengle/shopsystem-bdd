@@ -75,8 +75,8 @@ def vocabulary(text, name):
 def _specifies(root, rows, name, module):
     if _value(rows, "group") == "guarantees":
         return "the %s guarantees" % name
-    import backlog_model_area
-    return "service %s" % backlog_model_area.service(root, module, name)
+    import backlog_model_module
+    return "service %s" % backlog_model_module.service(root, module, name)
 
 
 def _no_empty(text):

@@ -1,6 +1,6 @@
 ---
 id: model/example.org/grammar/constructs-request/registry
-area: registry
+module: registry
 kind: port
 imports: [decisions]
 ---

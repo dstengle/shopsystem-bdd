@@ -1,7 +1,7 @@
 """`work line --capability` (b317): a capability new to the context written in an item, as a block of its
 `## Requirements` (`### <name>`, then its `narrator:`, `group:` and `purpose:`; backlog_section reads and writes it),
-refused when `spec/capabilities/<name>.md` exists; with `--module`, its `area:` line after them (b645, b790), and with `--port`
-`kind: port` after that, the area a driven port (b701). Laid over a spec (`lay`), the block writes the capability file in
+refused when `spec/capabilities/<name>.md` exists; with `--module`, its `module:` line after them (b645, b790), and with `--port`
+`kind: port` after that, the module a driven port (b701). Laid over a spec (`lay`), the block writes the capability file in
 the capability form (its id under the context's, its title, narrator, group, `module:` and `specifies:`, `language:
 codified-2`, `retired: []`, `## Purpose`, `## Behaviour`, no empty section: b920) and names it in its module's row of
 the one table `| module | kind | capabilities |` under `spec/index.md`'s `## Composition` (b391; old tables `| capability | narrator |
@@ -9,7 +9,7 @@ group |` written in that form first), before its lines, terms and rows go into i
 import re
 from pathlib import Path
 
-import backlog_model_area
+import backlog_model_module
 from backlog_items import Refused, commit, find, label, one_line
 from backlog_section import (
     CAP,
@@ -23,6 +23,7 @@ from backlog_section import (
     takes,
 )
 from plumbing.shop_files import context_path
+from upgrades.module_field import FIELDS
 
 GROUPS = ("service", "guarantees")
 COMMAND = "work line --capability"
@@ -51,18 +52,18 @@ def check(root, item, capability, group):
         raise Refused("%s: the group %s is neither %s" % (COMMAND, group, " nor ".join(GROUPS)))
 
 
-def add(root, name, capability, narrator, group, purpose, area=None, port=False):
-    """The new capability's block written into the item `name` and committed, with its `area:` line when the person
-    names the area (b645: an area of spec/model/ or a new one), and `kind: port` when that area is a driven port
-    (b701: a new area, or one of spec/model/ of that kind); the item."""
+def add(root, name, capability, narrator, group, purpose, module=None, port=False):
+    """The new capability's block written into the item `name` and committed, with its `module:` line when the person
+    names the module (b645: a module of spec/model/ or a new one), and `kind: port` when that module is a driven port
+    (b701: a new module, or one of spec/model/ of that kind); the item."""
     item = find(root, name)
     takes(item, COMMAND)
     check(root, item, capability, group)
-    if area is not None and (not CAP.match("### %s" % area) or area in (UNIVERSAL, INDEX)):
-        raise Refused("%s: %s is no area name: lowercase words joined by -" % (COMMAND, area))
+    if module is not None and (not CAP.match("### %s" % module) or module in (UNIVERSAL, INDEX)):
+        raise Refused("%s: %s is no module name: lowercase words joined by -" % (COMMAND, module))
     if port:
-        _port(root, area)
-    new = (one_line(narrator, "narrator"), group, one_line(purpose, "purpose")) + ((area,) if area else ()) \
+        _port(root, module)
+    new = (one_line(narrator, "narrator"), group, one_line(purpose, "purpose")) + ((module,) if module else ()) \
         + (("port",) if port else ())
     blocks = read(item, "the item %s" % item.name)
     blocks.append(Block(capability, [], [], new=new))
@@ -71,18 +72,18 @@ def add(root, name, capability, narrator, group, purpose, area=None, port=False)
     return item
 
 
-def _port(root, area):
-    """Refused unless the driven port is named as an area that is new or of kind port in spec/model/."""
-    if area is None:
+def _port(root, module):
+    """Refused unless the driven port is named as a module that is new or of kind port in spec/model/."""
+    if module is None:
         raise Refused("%s: --port takes --module, the driven port the new capability is placed in" % COMMAND)
-    kind = _field(Path(root) / "spec" / "model" / ("%s.md" % area), "kind")
+    kind = _field(Path(root) / "spec" / "model" / ("%s.md" % module), "kind")
     if kind not in (None, "port"):
-        raise Refused("%s: the area %s is of kind %s, no driven port: spec/model/%s.md" % (COMMAND, area, kind, area))
+        raise Refused("%s: the module %s is of kind %s, no driven port: spec/model/%s.md" % (COMMAND, module, kind, module))
 
 
 def add_arguments(p):
-    """`work line`'s options of a new capability's area (b645) and of that area a driven port (b701)."""
-    p.add_argument("--module", dest="area", metavar="MODULE", help="with --capability: the module the new "
+    """`work line`'s options of a new capability's module (b645) and of that module a driven port (b701)."""
+    p.add_argument("--module", dest="module", metavar="MODULE", help="with --capability: the module the new "
                    "capability is placed in, a module of spec/model/ or a new one (default: the capability's own name)")
     p.add_argument("--port", action="store_true", help="with --capability and --module: the module named is a "
                    "driven port (of kind port)")
@@ -97,15 +98,15 @@ def cmd(args):
         raise Refused("%s: takes --narrator and the capability's purpose, with --group service or guarantees "
                       "(default service), and no other piece" % COMMAND)
     item = add(args.root, args.name, args.capability, args.narrator, args.group or "service", args.text,
-               getattr(args, "area", None), getattr(args, "port", False))
+               getattr(args, "module", None), getattr(args, "port", False))
     print("%s: a new capability %s" % (label(item), args.capability))
     return 0
 
 
-def area(block):
-    """The area of the model the capability's lines are read in: the block's own when it names one, else the
+def block_module(block):
+    """The module of the model the capability's lines are read in: the block's own when it names one, else the
     capability's name."""
-    return dict(zip(NEW_FIELDS, block.new)).get("area") or block.capability
+    return dict(zip(NEW_FIELDS, block.new)).get("module") or block.capability
 
 
 def kind(block):
@@ -114,11 +115,11 @@ def kind(block):
 
 
 def specifies(block, root=None):
-    """What the capability is about: the service its area's model declares (backlog_model_area's `service`, b850), or its guarantees."""
+    """What the capability is about: the service its module's model declares (backlog_model_module's `service`, b850), or its guarantees."""
     fields = dict(zip(NEW_FIELDS, block.new))
     if fields["group"] != "service":
         return "the %s guarantees" % block.capability
-    return "service %s" % backlog_model_area.service(root, area(block), block.capability)
+    return "service %s" % backlog_model_module.service(root, block_module(block), block.capability)
 
 
 def text(root, block):
@@ -129,7 +130,7 @@ def text(root, block):
     title = block.capability.replace("-", " ").capitalize()
     return ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: %s\ngroup: %s\nmodule: %s\nspecifies: %s\n"
             "language: codified-2\nretired: []\n---\n\n# %s\n\n## Purpose\n%s\n\n## Behaviour\n"
-            % (path, block.capability, title, fields["narrator"], fields["group"], area(block), specifies(block, root),
+            % (path, block.capability, title, fields["narrator"], fields["group"], block_module(block), specifies(block, root),
                title, fields["purpose"]))
 
 
@@ -156,39 +157,40 @@ def _field(path, name):
     return found.group(1) if found else None
 
 
-AREA = re.compile(r"(?m)\A### (\S+) \(([^()\s]+)\)[ \t]*$")
+MODULE = re.compile(r"(?m)\A### (\S+) \(([^()\s]+)\)[ \t]*$")
 
 
 def _converted(root, body, block):
     """The old tables' `body` written in the index form (b391, f1 of batch-51): its prose before the first heading
     or table kept, then one table `| module | kind | capabilities |`, a row for each module of the capabilities the
-    old tables name whose file says `module:` (or `area:`, in the order they name them), its kind from
-    spec/model/<module>.md's `kind`, else its `### <area> (<kind>)` heading's, else module, the new capability named last in its area's row; then every
-    subsection that is no `### <area> (<kind>)` table (the Retired lists), verbatim."""
-    areas, kinds = {}, {}
+    old tables name whose file names its module (upgrades.module_field), in the order they name them), its kind from
+    spec/model/<module>.md's `kind`, else its `### <module> (<kind>)` heading's, else module, the new capability named last in its module's row; then every
+    subsection that is no `### <module> (<kind>)` table (the Retired lists), verbatim."""
+    modules, kinds = {}, {}
     names = re.findall(r"(?m)^\|[ \t]*`([^`|]+)`[ \t]*\|", body) + [block.capability]
     for name in names:
-        where = area(block) if name == block.capability else (_field(path_of(root, name), "module") or _field(path_of(root, name), "area"))
-        if where and name not in areas.setdefault(where, []):
-            areas[where].append(name)
+        named = (_field(path_of(root, name), f) for f in FIELDS)
+        where = block_module(block) if name == block.capability else next(filter(None, named), None)
+        if where and name not in modules.setdefault(where, []):
+            modules[where].append(name)
     subsections = [m.group(0) for m in re.finditer(r"(?ms)^###[ \t].*?(?=^###[ \t]|\Z)", body)]
     kept = []
     for sub in subsections:
-        heading = AREA.match(sub)
+        heading = MODULE.match(sub)
         if heading and _old(sub):
             kinds[heading.group(1)] = heading.group(2)
         else:
             kept.append(sub.rstrip("\n") + "\n")
     model = Path(root) / "spec" / "model"
     rows = ["| %s | %s | %s |" % (a, _field(model / ("%s.md" % a), "kind") or kinds.get(a, "module"), ", ".join(n))
-            for a, n in areas.items()]
+            for a, n in modules.items()]
     lead = re.split(r"(?m)^(?:###|\|)", body, maxsplit=1)[0].rstrip("\n")
     return ((lead + "\n\n" if lead.strip() else "\n") + "\n".join(["%s\n%s\n" % (HEADER, "\n".join(rows))] + kept)
             + ("\n" if body.endswith("\n\n") else ""))
 
 
 def _with(body, block, root):
-    """The Composition section's `body` with the capability named in its area's row of the table `| area | kind |
+    """The Composition section's `body` with the capability named in its module's row of the table `| module | kind |
     capabilities |` (the row, and the table, made when missing); old tables `| capability | narrator | group |`
     written in the index form first (`_converted`)."""
     if _old(body):
@@ -198,7 +200,7 @@ def _with(body, block, root):
         return body.rstrip("\n") + ("\n\n" if body.strip() else "\n") + "%s\n%s\n" % (HEADER, _row(block))
     for row in rows[2:]:
         cells = _cells(row.group(0))
-        if cells[0] == area(block):
+        if cells[0] == block_module(block):
             names = [n for n in cells[2].split(",") if n.strip()] + [" %s" % block.capability]
             cells[2] = ",".join(names).strip()
             return body[:row.start()] + "| %s |" % " | ".join(cells) + body[row.end():]
@@ -216,11 +218,11 @@ def respecify(into, block):
 
 
 def _row(block):
-    return "| %s | %s | %s |" % (area(block), kind(block), block.capability)
+    return "| %s | %s | %s |" % (block_module(block), kind(block), block.capability)
 
 
 def lay(into, block, files):
-    """The capability file written into `into/spec` and the capability named in its area's row of `## Composition`
+    """The capability file written into `into/spec` and the capability named in its module's row of `## Composition`
     (`_with`; the section made at the end of spec/index.md when it has none); spec/index.md added to `files`."""
     path_of(into, block.capability).write_text(text(into, block))
     index = Path(into) / "spec" / "index.md"

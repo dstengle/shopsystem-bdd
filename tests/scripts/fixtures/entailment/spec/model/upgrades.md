@@ -1,6 +1,6 @@
 ---
 id: model/missingmass.io/shopsystem/shopsystem-bdd/upgrades
-area: upgrades
+module: upgrades
 kind: generic
 imports: [specification, tracking]
 ---
