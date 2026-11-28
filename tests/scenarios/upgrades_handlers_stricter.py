@@ -193,5 +193,6 @@ def changed(step):
     index = M.read(step, "spec/index.md")
     section = index.split("## Composition", 1)[1]
     assert "### Areas" not in section and "| module | kind | capabilities |" in section, index
-    assert "| desk | core | desk |" in section and "| notes | core | notebook |" in section, index
+    # the kind its model file's, which the 0.46.0 step after it writes `module` (b920)
+    assert "| desk | module | desk |" in section and "| notes | module | notebook |" in section, index
     return None
