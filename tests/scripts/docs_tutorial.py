@@ -198,6 +198,7 @@ def environment(tmp_path):
     GitHub remote read as a bare repository under tmp_path, the stand-in gh, and no Claude Code session's
     transcripts."""
     import os
+
     from batch_testing import gh_env
     bare = tmp_path / "origin.git"
     subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
