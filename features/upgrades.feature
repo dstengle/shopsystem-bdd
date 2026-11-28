@@ -1208,3 +1208,73 @@ Feature: Upgrades
     And the upgrades service does not return the transition t9
     And the upgrades service returns the requirement r1
     And the upgrades service returns the requirement r2
+
+  @g49 @r49
+  Scenario: An upgrade to 0.46.0 names each part of the domain model a module in its files
+    Given the tracked file `.shop/plugin-version` holds "0.45.0"
+    And the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop
+      title: shop
+      language: codified-2
+      ---
+      # shop
+      """
+    And the tracked file `spec/model/cart.md` holds:
+      """
+      ---
+      id: model/example.org/acme/shop/cart
+      area: cart
+      kind: core
+      imports: []
+      ---
+      # The cart
+      """
+    And the tracked file `spec/vocabulary/cart.md` holds:
+      """
+      ---
+      id: vocabulary/example.org/acme/shop/cart
+      area: cart
+      ---
+      # The words of cart
+      ## Terms
+      """
+    And the tracked file `spec/capabilities/checkout.md` holds:
+      """
+      ---
+      id: capability/example.org/acme/shop/checkout
+      title: Checkout
+      area: cart
+      language: codified-2
+      retired: []
+      ---
+      # Checkout
+      """
+    And the release of this repository is `0.45.1`
+    And the release of this plugin is `0.99.0`
+    And a model file m1
+    And the model file m1 does not conform to the model form
+    And a model file m2
+    And the model file m2 does not conform to the model form
+    And a vocabulary file v1
+    And the vocabulary file v1 does not conform to the vocabulary form
+    And a vocabulary file v2
+    And the vocabulary file v2 does not conform to the vocabulary form
+    And a capability c1
+    And the capability c1 does not conform to the capability form
+    And a capability c2
+    And the capability c2 does not conform to the capability form
+    When the person upgrades this repository
+    Then the upgrades service changes the model file m1
+    And the upgrades service changes the model file m2
+    And the upgrades service changes the vocabulary file v1
+    And the upgrades service changes the vocabulary file v2
+    And the upgrades service changes the capability c1
+    And the upgrades service changes the capability c2
+    And the upgrades service keeps the model file m3
+    And the model file m3 conforms to the model form
+    And the upgrades service keeps the vocabulary file v3
+    And the vocabulary file v3 conforms to the vocabulary form
+    And the upgrades service keeps the capability c3
+    And the capability c3 conforms to the capability form

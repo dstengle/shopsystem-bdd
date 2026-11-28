@@ -7,7 +7,7 @@ area: specification
 specifies: service language
 language: codified-2
 retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51]
-unbuilt: []
+unbuilt: [r65]
 ---
 
 # Applying
@@ -132,4 +132,7 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 
 ### [g64] An item applied that retires a module keeps in no module a capability with the stem of the module
 - [r64] While an item retires a module and a capability has the stem of the module, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the module.
+
+### [g65] An item applied keeps its model file and its vocabulary file in their forms
+- [r65] While an item holds a model line, when the batches service applies the item to a specification, the specification service shall keep a model file that conforms to the model form and keep a vocabulary file that conforms to the vocabulary form.
 

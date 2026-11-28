@@ -100,4 +100,12 @@ object old command line kind of text
 
 object branch
   relations: differs from → base branch (one)
+
+object model file kind of file
+
+object vocabulary file kind of file
+
+object model form kind of artifact
+
+object vocabulary form kind of artifact
 ```

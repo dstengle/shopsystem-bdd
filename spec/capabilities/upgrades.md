@@ -7,7 +7,7 @@ area: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47]
-unbuilt: []
+unbuilt: [r49]
 ---
 
 # Upgrades
@@ -752,5 +752,43 @@ the tracked file `spec/index.md` holds:
   ## Composition
   ### Areas
   - cart: the goods a shopper picks.
+```
+
+### [g49] An upgrade to 0.46.0 names each part of the domain model a module in its files
+- [r49] While the release of this repository is after `0.45.0` and before `0.46.0` and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall change every model file that does not conform to the model form, change every vocabulary file that does not conform to the vocabulary form, change every capability that does not conform to the capability form, keep a model file that conforms to the model form, keep a vocabulary file that conforms to the vocabulary form and keep a capability that conforms to the capability form.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.45.0"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `spec/model/cart.md` holds:
+  ---
+  id: model/example.org/acme/shop/cart
+  area: cart
+  kind: core
+  imports: []
+  ---
+  # The cart
+the tracked file `spec/vocabulary/cart.md` holds:
+  ---
+  id: vocabulary/example.org/acme/shop/cart
+  area: cart
+  ---
+  # The words of cart
+  ## Terms
+the tracked file `spec/capabilities/checkout.md` holds:
+  ---
+  id: capability/example.org/acme/shop/checkout
+  title: Checkout
+  area: cart
+  language: codified-2
+  retired: []
+  ---
+  # Checkout
 ```
 
