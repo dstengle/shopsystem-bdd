@@ -6,7 +6,7 @@ group: service
 area: specification
 specifies: service language
 language: codified-2
-retired: [g1, r1]
+retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51]
 unbuilt: []
 ---
 
@@ -24,9 +24,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 
 ### [g4] An item applied that holds a requirement group serving a job keeps the group serving the job
 - [r4] While an item holds a requirement group that serves a job, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that serves the job.
-
-### [g5] An item applied that holds a capability in an area keeps the capability in the area
-- [r5] While an item holds a capability and the item holds an area that holds the capability, when the batches service applies the item to a specification, the specification service shall keep the capability that the area holds.
 
 ### [g6] An item applied that holds a capability in a driven port keeps the capability in the driven port
 - [r6] While an item holds a capability and the item holds a driven port that holds the capability, when the batches service applies the item to a specification, the specification service shall keep the driven port that holds the capability.
@@ -64,30 +61,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g17] An item applied whose model line restates an actor keeps the model line in place of the actor
 - [r17] While an item holds a model line that restates an actor, when the batches service applies the item to a specification, the specification service shall keep the model line in the domain model and keep a domain model that does not hold the actor.
 
-### [g18] An item applied whose model line moves to an area keeps the area holding the model line
-- [r18] While an item holds a model line that moves to an area, when the batches service applies the item to a specification, the specification service shall keep the area that holds the model line.
-
-### [g19] An item applied that moves a term keeps the term in the area of its element
-- [r19] While an item moves a term that means an element and an area holds the element, when the batches service applies the item to a specification, the specification service shall keep the area that holds the term.
-
-### [g20] An item applied that moves a term beside its requirements keeps the term in the area of its element
-- [r20] While an item moves a term that means an element and an area holds the element and a capability holds a requirement id that the item holds, when the batches service applies the item to a specification, the specification service shall keep the area that holds the term.
-
-### [g21] An item applied that retires a model line keeps an area without it
-- [r21] While an item retires a model line, when the batches service applies the item to a specification, the specification service shall keep an area that does not hold the model line.
-
-### [g22] An item applied that retires a term keeps an area without it
-- [r22] While an item retires a term, when the batches service applies the item to a specification, the specification service shall keep an area that does not hold the term.
-
-### [g23] An item applied that retires an element and a term meaning it keeps an area without the term
-- [r23] While an item retires a model line that restates an element and the item retires a term that means the element, when the batches service applies the item to a specification, the specification service shall keep an area that does not hold the term.
-
-### [g24] An item applied that makes two areas imports into one the other whose term its requirement uses
-- [r24] While an item holds the `watering` area and the item holds the `plots` area and the `plots` area holds a term and the `watering` area holds a capability and a requirement of the capability uses the term, when the batches service applies the item to a specification, the specification service shall keep the `watering` area and keep an area that imports the `plots` area.
-
-### [g25] An item applied that holds a capability keeps the capability specifying the service its area holds
-- [r25] While an item holds a capability and an area holds the capability, when the batches service applies the item to a specification, the specification service shall keep the capability that specifies the service of the area.
-
 ### [g37] Applying an item prepares the specification: scenarios, corpus, catalogues and index
 - [r37] While an item holds a requirement, when the batches service applies the item to a specification, the specification service shall keep the specification that holds the requirement and keep a scenario that refers to the requirement id of the requirement.
 
@@ -121,15 +94,42 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g47] An item applied keeps in the corpus the logical form of a requirement that uses a verb it gives a sense
 - [r47] While an item holds a verb that has a sense and a requirement of a capability uses the verb and the item holds no requirement id that is in the capability, when the batches service applies the item to a specification, the specification service shall keep the logical form of the requirement in the corpus.
 
-### [g48] An item applied that retires an area keeps a domain model without it
-- [r48] While an item retires an area, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the area.
+### [g52] An item applied that holds a capability in a module keeps the capability in the module
+- [r52] While an item holds a capability and the item holds a module that holds the capability, when the batches service applies the item to a specification, the specification service shall keep the capability that the module holds.
 
-### [g49] An item applied that retires an area keeps no area importing it
-- [r49] While an area imports an area and an item retires the area, when the batches service applies the item to a specification, the specification service shall keep a domain model that holds no area that imports the area.
+### [g53] An item applied whose model line moves to a module keeps the module holding the model line
+- [r53] While an item holds a model line that moves to a module, when the batches service applies the item to a specification, the specification service shall keep the module that holds the model line.
 
-### [g50] An item applied that retires an area keeps its capabilities in no area
-- [r50] While an item retires an area and a capability is in the area, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the area.
+### [g54] An item applied that moves a term keeps the term in the module of its element
+- [r54] While an item moves a term that means an element and a module holds the element, when the batches service applies the item to a specification, the specification service shall keep the module that holds the term.
 
-### [g51] An item applied that retires an area keeps in no area a capability with the stem of the area
-- [r51] While an item retires an area and a capability has the stem of the area, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the area.
+### [g55] An item applied that moves a term beside its requirements keeps the term in the module of its element
+- [r55] While an item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the batches service applies the item to a specification, the specification service shall keep the module that holds the term.
+
+### [g56] An item applied that retires a model line keeps a module without it
+- [r56] While an item retires a model line, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the model line.
+
+### [g57] An item applied that retires a term keeps a module without it
+- [r57] While an item retires a term, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
+
+### [g58] An item applied that retires an element and a term meaning it keeps a module without the term
+- [r58] While an item retires a model line that restates an element and the item retires a term that means the element, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
+
+### [g59] An item applied that makes two modules imports into one the other whose term its requirement uses
+- [r59] While an item holds the `watering` module and the item holds the `plots` module and the `plots` module holds a term and the `watering` module holds a capability and a requirement of the capability uses the term, when the batches service applies the item to a specification, the specification service shall keep the `watering` module and keep a module that imports the `plots` module.
+
+### [g60] An item applied that holds a capability keeps the capability specifying the service its module holds
+- [r60] While an item holds a capability and a module holds the capability, when the batches service applies the item to a specification, the specification service shall keep the capability that specifies the service of the module.
+
+### [g61] An item applied that retires a module keeps a domain model without it
+- [r61] While an item retires a module, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the module.
+
+### [g62] An item applied that retires a module keeps no module importing it
+- [r62] While a module imports a module and an item retires the module, when the batches service applies the item to a specification, the specification service shall keep a domain model that holds no module that imports the module.
+
+### [g63] An item applied that retires a module keeps its capabilities in no module
+- [r63] While an item retires a module and a capability is in the module, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the module.
+
+### [g64] An item applied that retires a module keeps in no module a capability with the stem of the module
+- [r64] While an item retires a module and a capability has the stem of the module, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the module.
 

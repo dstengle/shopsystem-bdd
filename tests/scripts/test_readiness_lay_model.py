@@ -118,7 +118,7 @@ def test_model_lines_for_an_unmade_capability_are_refused(modelled):
 def test_a_new_capability_specifies_the_service_its_own_model_lines_declare(modelled, tmp_path):
     """laying#r49 (b850, review f2): a capability laid in an area whose service the item's own model lines declare
     specifies that service, not its own name."""
-    ok(work(modelled, "line", "b1", "--capability", "shelf", "--area", "stock", "--narrator", "a person",
+    ok(work(modelled, "line", "b1", "--capability", "shelf", "--module", "stock", "--narrator", "a person",
             "Stock kept on a shelf."))
     ok(work(modelled, "line", "b1", "--into", "shelf", "--model", "service inventory\n  operation count(note)  "
             "outcomes: done"))

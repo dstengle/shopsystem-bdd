@@ -6,7 +6,7 @@ group: service
 area: tracking
 specifies: service drafting
 language: codified-2
-retired: [g99, r99, g100, r100, g49, r49, g14, r14]
+retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
 unbuilt: []
 ---
 
@@ -234,17 +234,11 @@ capabilities, retirements, rewordings and chores.
 ### [g68] A term moved in an item is kept
 - [r68] When the person moves a term in an item, the drafting service shall keep the term in the item.
 
-### [g69] Moving a term that no area holds is refused
-- [r69] If the person moves a term that no area holds in an item, then the drafting service shall refuse the request and name the term.
-
 ### [g70] A restatement that leaves out a member line of its element names the member line
 - [r70] While a model line restates an element and the element holds a member line that the model line does not hold, when the person declares the model line in an item, the drafting service shall keep the model line in the item and name the member line.
 
 ### [g71] A requirement group dedicated to a job serves the job in the item
 - [r71] When the person dedicates a requirement group to a job with an item, the drafting service shall keep the item that holds the requirement group that serves the job.
-
-### [g72] A new capability drafted with an area is kept in that area
-- [r72] When the person drafts an item with a capability and an area, the drafting service shall keep the capability in the item and keep the area that holds the capability in the item.
 
 ### [g73] A plugin pack imported into an item is kept
 - [r73] When the person imports a pack into an item, the drafting service shall keep the item that imports the pack.
@@ -260,9 +254,6 @@ capabilities, retirements, rewordings and chores.
 
 ### [g77] A term retired in an item is kept
 - [r77] When the person retires a term in an item, the drafting service shall keep the term in the item.
-
-### [g78] Retiring a term that no area holds is refused
-- [r78] If the person retires a term that no area holds in an item, then the drafting service shall refuse the request and name the term.
 
 ### [g79] A model line reinstated in an item is no longer retired
 - [r79] When the person reinstates a model line in an item, the drafting service shall keep an item that does not retire the model line.
@@ -360,18 +351,27 @@ capabilities, retirements, rewordings and chores.
 ### [g113] A line drafted into one capability that retires a requirement of another is kept in the item
 - [r113] When the person drafts an item with the requirement id of a requirement of a capability and another capability, the drafting service shall keep an item that holds a requirement of the capability that retires the requirement id.
 
-### [g114] An area retired in an item is kept
-- [r114] When the person retires an area in an item, the drafting service shall keep an item that retires the area.
+### [g119] Moving a term that no module holds is refused
+- [r119] If the person moves a term that no module holds in an item, then the drafting service shall refuse the request and name the term.
 
-### [g115] Retiring an area that the domain model does not hold is refused
-- [r115] If the person retires an area that the domain model does not hold in an item, then the drafting service shall refuse the request and name the area.
+### [g120] A new capability drafted with a module is kept in that module
+- [r120] When the person drafts an item with a capability and a module, the drafting service shall keep the capability in the item and keep the module that holds the capability in the item.
 
-### [g116] Retiring an area that holds a model line is refused
-- [r116] If the person retires an area that holds a model line in an item, then the drafting service shall refuse the request and name the model line.
+### [g121] Retiring a term that no module holds is refused
+- [r121] If the person retires a term that no module holds in an item, then the drafting service shall refuse the request and name the term.
 
-### [g117] Retiring an area that holds a term is refused
-- [r117] If the person retires an area that holds a term in an item, then the drafting service shall refuse the request and name the term.
+### [g122] A module retired in an item is kept
+- [r122] When the person retires a module in an item, the drafting service shall keep an item that retires the module.
 
-### [g118] Retiring an area that holds a capability with a requirement is refused
-- [r118] If the person retires an area that holds a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.
+### [g123] Retiring a module that the domain model does not hold is refused
+- [r123] If the person retires a module that the domain model does not hold in an item, then the drafting service shall refuse the request and name the module.
+
+### [g124] Retiring a module that holds a model line is refused
+- [r124] If the person retires a module that holds a model line in an item, then the drafting service shall refuse the request and name the model line.
+
+### [g125] Retiring a module that holds a term is refused
+- [r125] If the person retires a module that holds a term in an item, then the drafting service shall refuse the request and name the term.
+
+### [g126] Retiring a module that holds a capability with a requirement is refused
+- [r126] If the person retires a module that holds a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.
 

@@ -1,6 +1,6 @@
 """An area an item retires (b898, drafting r114-r118, applying r48-r50): an area that holds nothing.
 
-`work line <item> --retire-area <area>` keeps `- area `<area>`` in the item's `### retirements` block (backlog_retire),
+`work line <item> --retire-module <area>` keeps `- area `<area>`` in the item's `### retirements` block (backlog_retire),
 refused naming the area when the domain model holds no `spec/model/<area>.md`, naming the model line when its model
 fence declares one, naming the term when its layer holds an entry, and naming the requirement `<cap>#r<n>` when a
 capability of the area (its `area:`, else its own name when that has a model file) holds a live one (`retire_area`). The lay (`lay`) takes out
@@ -45,7 +45,7 @@ def _held(root, area):
 
 
 def retire_area(root, name, area):
-    """`--retire-area`: the retirement of the area `area`, which holds nothing, kept in the item."""
+    """`--retire-module`: the retirement of the module `area`, which holds nothing, kept in the item."""
     import backlog_model
     from backlog_items import one_line
     from backlog_retire import Retirement, _kept, _opened

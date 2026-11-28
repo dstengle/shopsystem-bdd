@@ -651,15 +651,6 @@ Feature: Drafting
     Then the item i1 holds the term t1
     And the drafting service keeps the term t1
 
-  @g69 @r69
-  Scenario: Moving a term that no area holds is refused
-    Given a term t1
-    And no area holds the term t1
-    And an item i1
-    When the person moves the term t1 in the item i1
-    Then the drafting service refuses this request
-    And the drafting service names the term t1
-
   @g70 @r70
   Scenario: A restatement that leaves out a member line of its element names the member line
     Given a model line m1
@@ -683,17 +674,6 @@ Feature: Drafting
     Then the requirement group r1 serves the job j1
     And the item i1 holds the requirement group r1
     And the drafting service keeps the item i1
-
-  @g72 @r72
-  Scenario: A new capability drafted with an area is kept in that area
-    Given an item i1
-    And a capability c1
-    And an area a1
-    When the person drafts the item i1 with the capability c1 and the area a1
-    Then the item i1 holds the capability c1
-    And the drafting service keeps the capability c1
-    And the area a1 holds the capability c1
-    And the drafting service keeps the area a1
 
   @g73 @r73
   Scenario: A plugin pack imported into an item is kept
@@ -736,15 +716,6 @@ Feature: Drafting
     When the person retires the term t1 in the item i1
     Then the item i1 holds the term t1
     And the drafting service keeps the term t1
-
-  @g78 @r78
-  Scenario: Retiring a term that no area holds is refused
-    Given a term t1
-    And no area holds the term t1
-    And an item i1
-    When the person retires the term t1 in the item i1
-    Then the drafting service refuses this request
-    And the drafting service names the term t1
 
   @g79 @r79
   Scenario: A model line reinstated in an item is no longer retired
@@ -1284,51 +1255,80 @@ Feature: Drafting
     And the drafting service keeps the item i2
     And the item i2 holds the requirement r3
 
-  @g114 @r114
-  Scenario: An area retired in an item is kept
-    Given an area a1
-    And an item i1
-    When the person retires the area a1 in the item i1
-    Then the drafting service keeps the item i2
-    And the item i2 retires the area a1
-
-  @g115 @r115
-  Scenario: Retiring an area that the domain model does not hold is refused
-    Given an area a1
-    And this domain model does not hold the area a1
-    And an item i1
-    When the person retires the area a1 in the item i1
-    Then the drafting service refuses this request
-    And the drafting service names the area a1
-
-  @g116 @r116
-  Scenario: Retiring an area that holds a model line is refused
-    Given a model line m1
-    And an area a1
-    And the area a1 holds the model line m1
-    And an item i1
-    When the person retires the area a1 in the item i1
-    Then the drafting service refuses this request
-    And the drafting service names the model line m1
-
-  @g117 @r117
-  Scenario: Retiring an area that holds a term is refused
+  @g119 @r119
+  Scenario: Moving a term that no module holds is refused
     Given a term t1
-    And an area a1
-    And the area a1 holds the term t1
+    And no module holds the term t1
     And an item i1
-    When the person retires the area a1 in the item i1
+    When the person moves the term t1 in the item i1
     Then the drafting service refuses this request
     And the drafting service names the term t1
 
-  @g118 @r118
-  Scenario: Retiring an area that holds a capability with a requirement is refused
+  @g120 @r120
+  Scenario: A new capability drafted with a module is kept in that module
+    Given an item i1
+    And a capability c1
+    And a module m1
+    When the person drafts the item i1 with the capability c1 and the module m1
+    Then the item i1 holds the capability c1
+    And the drafting service keeps the capability c1
+    And the module m1 holds the capability c1
+    And the drafting service keeps the module m1
+
+  @g121 @r121
+  Scenario: Retiring a term that no module holds is refused
+    Given a term t1
+    And no module holds the term t1
+    And an item i1
+    When the person retires the term t1 in the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the term t1
+
+  @g122 @r122
+  Scenario: A module retired in an item is kept
+    Given a module m1
+    And an item i1
+    When the person retires the module m1 in the item i1
+    Then the drafting service keeps the item i2
+    And the item i2 retires the module m1
+
+  @g123 @r123
+  Scenario: Retiring a module that the domain model does not hold is refused
+    Given a module m1
+    And this domain model does not hold the module m1
+    And an item i1
+    When the person retires the module m1 in the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the module m1
+
+  @g124 @r124
+  Scenario: Retiring a module that holds a model line is refused
+    Given a model line m2
+    And a module m1
+    And the module m1 holds the model line m2
+    And an item i1
+    When the person retires the module m1 in the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the model line m2
+
+  @g125 @r125
+  Scenario: Retiring a module that holds a term is refused
+    Given a term t1
+    And a module m1
+    And the module m1 holds the term t1
+    And an item i1
+    When the person retires the module m1 in the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the term t1
+
+  @g126 @r126
+  Scenario: Retiring a module that holds a capability with a requirement is refused
     Given a requirement r1
     And a capability c1
     And the capability c1 has the requirement r1
-    And an area a1
-    And the area a1 holds the capability c1
+    And a module m1
+    And the module m1 holds the capability c1
     And an item i1
-    When the person retires the area a1 in the item i1
+    When the person retires the module m1 in the item i1
     Then the drafting service refuses this request
     And the drafting service names the requirement r1

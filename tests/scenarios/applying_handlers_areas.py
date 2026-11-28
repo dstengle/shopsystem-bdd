@@ -1,5 +1,5 @@
-"""Handlers of applying's g24 (r24, b830, from laying's g48, b872), `work_queue_world.local`s tried before
-applying_handlers' own, each taking only a step of a scenario of that group (`mine`): an item that makes two areas,
+"""Handlers of applying's g59 (r59, b830, b790, from laying's g48, b872), `work_queue_world.local`s tried before
+applying_handlers' own, each taking only a step of a scenario of that group (`mine`): an item that makes two modules,
 `watering` and `plots`, both new capabilities of its own beside the domain-model fixture's spec, the term `plot` of
 the plots layer (its model line `object plot`) and watering's requirement saying "a plot". The Givens record
 nothing; the When is applying_handlers' `applied`; the Thens read the reply's changed paths and the specification's
@@ -10,7 +10,7 @@ import sys
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 W, world = A.W, A.world
-GROUP, USING, USED = "g24", "watering", "plots"
+GROUP, USING, USED = "g59", "watering", "plots"
 BLOCK = """### plots
 
 narrator: a gardener
@@ -44,7 +44,7 @@ def mine(step):
 
 
 def given(step):
-    """A Given of g24: what its world builds at the When."""
+    """A Given of g59: what its world builds at the When."""
     if not mine(step):
         return False
     world(step)
@@ -63,8 +63,8 @@ def _imports(text):
 
 
 def then(step):
-    """`the specification service keeps `watering``: its capability file the apply changed; `keeps the area a1`:
-    watering's model file the apply changed; `the area a1 imports `plots``: that model file's imports name plots."""
+    """`the specification service keeps `watering``: its capability file the apply changed; `keeps the module m1`:
+    watering's model file the apply changed; `the module m1 imports `plots``: that model file's imports name plots."""
     if not mine(step) or "tree" not in world(step):
         return False
     term = "keep" if step.term in A.KEEPS else step.term

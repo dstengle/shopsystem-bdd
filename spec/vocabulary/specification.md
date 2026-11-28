@@ -218,9 +218,6 @@ area: specification
 - **property** (noun) → object property. What an operation or an event promises beyond its outcomes, written on its model line: `idempotent by <parameter>`, `compensated by <operation>`, `followed by <event>`, or an event's `delivery` and `when`. Plural: properties.
 - **refer** (verb, state) → relation property.refers to. A property names an operation of the domain model, as `compensated by <operation>` does. Forms: refers, referred. Frame: <property> refers to <operation>.
 - **prepare** (verb, action) → operation specification.prepare. Forms: prepares, prepared. Frame: <actor> prepares <contract>.
-- **area** (noun) → object area. One part of the domain model, a file `spec/model/<area>.md` with its `kind:`: a core, supporting or generic part of the business, or a driven port, whose operations and words are this bounded context's own. Plural: areas.
-- **kind** (attribute) → attribute area.kind. What an area is, the `kind:` of its model file.
-- **port** (noun) → value area.kind port.
 - **support** (verb, state) → relation requirement.supports. A line of a port contract stands under a core line, which the port line names under its `Relied on by:`. Forms: supports, supported. Frame: <requirement> supports <requirement id>.
 - **group title** (noun) → object group title. The title of a requirement group, which the scenario generated from the group takes as its scenario title.
 - **requester** (noun) → object requester. The agent that makes a request that a requirement says, in its trigger or as an act of its response, as the person in "When the person enters a design-decision". Plural: requesters.
@@ -232,7 +229,6 @@ area: specification
 - **downstream context** (noun) → object downstream context. A bounded context that builds on the contract of this bounded context and reaches it through a driven port of its own. Plural: downstream contexts.
 - **obtain** (verb, action) → operation specification.obtain. Forms: obtains, obtained. Frame: <actor> obtains <contract> from <bounded context>.
 - **the version form** (proper noun) → object version form. The version of a contract as `spec publish` takes it: a letter or a digit, then letters, digits, dots, pluses and hyphens, as `1.2.0`, so that it names one folder under `.shop/contracts/`.
-- **adapter spec** (noun) → object adapter spec. The specification of one adapter of a driven port, kept nested in its bounded context's spec, with its own index of kind adapter, its realisation lines, its providers' contracts and its adapter decisions, read with its parent's driven port and neither an area of the parent's domain model nor a bounded context of its own (decision 0123). Plural: adapter specs.
 - **provider** (noun) → object provider. A bounded context whose operations an adapter spec requests, named under the adapter spec's `providers:`. Plural: providers.
 - **adapter decision** (noun) → object adapter decision. A design-decision of an adapter spec on a mechanism it uses, such as a transport, a retry, a store, a timer or polling (decision 0124). Plural: adapter decisions.
 - **realise** (verb, state) → relation adapter spec.realises. An adapter spec names under its `realises:` the requirement id of a line of its parent's driven port that it fulfils. Forms: realises, realised. Frame: <adapter spec> realises <requirement id>.
@@ -242,7 +238,6 @@ area: specification
 - **available** (adjective) → value bounded context.availability available.
 - **unreachable** (adjective) → value bounded context.availability unreachable.
 - **match** (verb, state) → relation id.matches. The id of an adapter spec ends with `/adapter/<name>`, the name of the folder `adapters/<name>/` that keeps the adapter spec. Forms: matches, matched. Frame: <id> matches <adapter spec>.
-- **driven port** (noun) → object driven port. An area whose kind is `port`: the operations and words by which the core reaches one upstream bounded context, in this bounded context's own words (decision 0122). Plural: driven ports.
 - **port line** (noun) → object port line. A requirement of a capability that a driven port holds: what the core needs of the upstream that the port reaches. Plural: port lines.
 - **core line** (noun) → object core line. A requirement of a capability that no driven port holds. Plural: core lines.
 - **operation outcome** (noun) → object operation outcome. One outcome that an operation of the domain model declares: `done`, `returned`, `passed`, `failed`, or `refused` with one of its reasons. Plural: operation outcomes.
@@ -328,13 +323,8 @@ area: specification
 - **address** (verb, state) → relation bounded context.addresses. A bounded context of the domain map gives the subdomain its solution. Forms: addresses, addressed. Frame: <bounded context> addresses <subdomain>.
 - **play** (verb, state) → relation actor.plays. An actor of a bounded context's model is the one the product maps a product actor to there (decision 0141). Forms: plays, played. Frame: <actor> plays <product actor>.
 - **serve** (verb, state) → relation subdomain.serves. A subdomain of the product holds a job whose work it is. Forms: serves, served. Frame: <subdomain> serves <job>.
-- **import** (verb, state) → relation area.imports. An area's model file names another area under its `imports:`, whose words the lines of its capabilities may say. Forms: imports, imported. Frame: <area> imports <area>.
 - **replied request** (noun) → object replied request. The request that a reply trigger is on, said "the request to <operation verb> <np>" after complete, return, refuse or fail, as in "When the registry service completes the request to publish the design-decision", which a requirement that uses `reply-trigger` says and its logical form keeps as `request(r, O, object: x)` beside the reply's act on r. Plural: replied requests.
 - **use** (verb, state) → relation operation.uses. An adapter spec names an operation of a provider's contract that it requests to realise an operation of its parent's driven port, several of one provider or of several for one (decision 0138). Forms: uses, used. Redefines: spec. Frame: <operation> uses <operation>.
-- **report** (verb, action) → operation specification.report coupling. The person asks how the areas of a shop depend on one another: the words they share, the elements one area's model names of another's, and the lines that say another area's words. Forms: reports, reported. Frame: <actor> reports on <shop>.
-- **coupling** (noun) → object coupling. What ties one area of the domain model to another: each word the other borrows for the area's elements, each element the other's model names of the area's and each requirement of the other that says a word of the area. Plural: couplings.
-- **word** (noun) → object word. The written form of a term, as `list`, that entries of several areas may share. Plural: words.
-- **homonym** (noun) → object homonym. A word that two areas each define for an element of their own, so that neither relies on the other for it. Plural: homonyms.
 - **fixed phrase** (noun) → object fixed phrase. The words of a frame after its verb that name no kind, as `the characters of` in `<actor> lists the characters of <note>.`.
 - **unassign** (verb, action) → operation product.unassign. The person takes a job back from the bounded context it was assigned to. Forms: unassigns, unassigned. Frame: <actor> unassigns <job> from <bounded context>.
 - **drop** (verb, action) → operation product.drop job. The person takes a job out of the product. Forms: drops, dropped. Frame: <actor> drops <job>.
@@ -352,3 +342,11 @@ area: specification
 - **0.45.0** (noun) → value repository.release 0.45.0.
 - **apply** (verb, action) → operation specification.apply. Someone has an item's lines, model lines, terms and other pieces taken into a specification and the specification made whole for them. Forms: applies, applied. Frame: <actor> applies <item> to <specification>.
 - **preview** (verb, action) → operation language.preview. A person parses a requirement as it reads once the terms and model lines an item holds are applied to the specification, as `spec parse --item` does. Forms: previews, previewed. Frame: <actor> previews <text> for <item>.
+- **module** (noun) → object module. One part of this bounded context's domain model, a file `spec/model/<module>.md` of kind `module` whose operations and words are this bounded context's own, its Python files those `.shop/modules.toml` maps to it (decision 0153). Plural: modules.
+- **import** (verb, state) → relation module.imports. A module's model file names another module or a driven port under its `imports:`, whose words the lines of its capabilities may say. Forms: imports, imported. Frame: <module> imports <module>.
+- **driven port** (noun) → object driven port. The operations and words by which the core reaches one upstream bounded context, in this bounded context's own words, a file `spec/model/<port>.md` of kind `port` and no module (decisions 0122, 0153). Plural: driven ports.
+- **adapter spec** (noun) → object adapter spec. The specification of one adapter of a driven port, kept nested in its bounded context's spec, with its own index of kind adapter, its realisation lines, its providers' contracts and its adapter decisions, read with its parent's driven port and neither a module of the parent's domain model nor a bounded context of its own (decision 0123). Plural: adapter specs.
+- **report** (verb, action) → operation specification.report coupling. The person asks how the modules of a shop depend on one another: the words they share, the elements one module's model names of another's, and the lines that say another module's words. Forms: reports, reported. Frame: <actor> reports on <shop>.
+- **coupling** (noun) → object coupling. What ties one module of the domain model to another: each word the other borrows for the module's elements, each element the other's model names of the module's and each requirement of the other that says a word of the module. Plural: couplings.
+- **word** (noun) → object word. The written form of a term, as `list`, that entries of several modules may share. Plural: words.
+- **homonym** (noun) → object homonym. A word that two modules each define for an element of their own, so that neither relies on the other for it. Plural: homonyms.

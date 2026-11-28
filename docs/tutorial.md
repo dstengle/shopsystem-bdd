@@ -195,7 +195,7 @@ $ shop work idea "A command-line notes tool"
 b1 "A command-line notes tool" idea
 $ shop work shape b1 --note "the person adds a note with a title and a tag, lists the notes and removes one; a note without a title is refused, and a removed note is not removed again"
 b1 "A command-line notes tool" shaped
-$ shop work line b1 --capability notes --narrator "the person" --area notes-cli "Adding, listing and removing notes."
+$ shop work line b1 --capability notes --narrator "the person" --module notes-cli "Adding, listing and removing notes."
 b1 "A command-line notes tool": a new capability notes
 ```
 

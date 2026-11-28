@@ -722,24 +722,6 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
     name(e3, subject: x5, object: x1)
 ```
 
-## r69
-From: b548 r69.
-
-```reading
-While an area whose kind is `port` holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.
-shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
-  while [x1: area, x2: operation]
-    kind(x1) = `port`
-    in(x2, x1)
-    not [x3: adapter contract, x4: operation table]
-      of(x4, x2)
-      in(x4, x3)
-  when
-    request(e1, specification.check, subject: x5, object: x6)
-  response
-    complete(e2, subject: x7, object: x8)
-```
-
 ## r70
 From: b548 r70.
 
@@ -1214,25 +1196,6 @@ shall [x2: thing `response-request` (parameter), x8: agent the person (constant)
     request(e1, specification.check, subject: x8, object: x9)
   response
     complete(e2, subject: x10, object: x11)
-```
-
-## r101
-From: b610 r101.
-
-```reading
-While an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition, if the person validates this specification, then the specification service shall fail the check and name the transition.
-shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: check "the check the trigger makes" (indexical)]
-  while [x1: area, x2: lifecycle, x3: transition, x4: area, x5: operation]
-    in(x2, x1)
-    of(x3, x2)
-    distinct(x4, x1)
-    perform(subject: x5, object: x3)
-    in(x5, x4)
-  if
-    request(e1, specification.check, subject: x6, object: x7)
-  response
-    fail(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x3)
 ```
 
 ## r102
@@ -1954,110 +1917,6 @@ shall [x1: service the contract registry service (constant), x5: service the spe
       change(e2, subject: x5, object: x6)
 ```
 
-## r145
-From: b612 r145.
-
-```reading
-While an area holds an element that refers to a term and the term means an element that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the element.
-shall [x6: agent the person (constant), x7: shop "the shop the request is made in" (indexical), x8: service the specification service (constant)]
-  while [x1: area, x2: element, x3: term, x4: element, x5: area]
-    refer#3(subject: x2, to: x3)
-    in(x2, x1)
-    distinct(x5, x1)
-    in(x4, x5)
-    mean(subject: x3, object: x4)
-  when
-    request(e1, specification.report coupling, subject: x6, on: x7)
-  response [x9: coupling]
-    of(x9, x5)
-    return(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x4)
-```
-
-## r146
-From: b612 r146.
-
-```reading
-While an area holds a capability and the capability has a requirement that uses a term and another area holds the term, when the person reports on the shop, the specification service shall return a coupling of the area that holds the requirement.
-shall [x6: agent the person (constant), x7: shop "the shop the request is made in" (indexical), x8: service the specification service (constant)]
-  while [x1: area, x2: capability, x3: requirement, x4: term, x5: area]
-    in(x2, x1)
-    use(subject: x3, object: x4)
-    of(x3, x2)
-    distinct(x5, x1)
-    in(x4, x5)
-  when
-    request(e1, specification.report coupling, subject: x6, on: x7)
-  response [x9: coupling]
-    of(x9, x5)
-    in(x3, x9)
-    return(e2, subject: x8, object: x9)
-```
-
-## r147
-From: b744 r147.
-
-```reading
-While an area holds a Python file and the Python file imports a Python file that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the Python file.
-shall [x5: agent the person (constant), x6: shop "the shop the request is made in" (indexical), x7: service the specification service (constant)]
-  while [x1: area, x2: Python file, x3: Python file, x4: area]
-    in(x2, x1)
-    distinct(x4, x1)
-    in(x3, x4)
-    import(subject: x2, object: x3)
-  when
-    request(e1, specification.report coupling, subject: x5, on: x6)
-  response [x8: coupling]
-    of(x8, x4)
-    return(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x3)
-```
-
-## r148
-From: b762 r148.
-
-```reading
-While an area holds an element and the area holds a term that means the element and the term has a word and another area holds an element and the area holds a term that means the element and the term has the word, when the person reports on the shop, the specification service shall return a coupling of the area that holds a homonym that has the word.
-shall [x8: agent the person (constant), x9: shop "the shop the request is made in" (indexical), x10: service the specification service (constant)]
-  while [x1: area, x2: element, x3: term, x4: word, x5: area, x6: element, x7: term]
-    in(x2, x1)
-    mean(subject: x3, object: x2)
-    in(x3, x1)
-    of(x4, x3)
-    distinct(x5, x1)
-    in(x6, x5)
-    mean(subject: x7, object: x6)
-    in(x7, x5)
-    of(x4, x7)
-  when
-    request(e1, specification.report coupling, subject: x8, on: x9)
-  response [x11: coupling, x12: homonym]
-    of(x11, x5)
-    of(x4, x12)
-    in(x12, x11)
-    return(e2, subject: x10, object: x11)
-```
-
-## r149
-Retires: r144. From: b762 r149.
-
-```reading
-While an area holds a term that has a word and the term means an element that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the word.
-shall [x6: agent the person (constant), x7: shop "the shop the request is made in" (indexical), x8: service the specification service (constant)]
-  while [x1: area, x2: term, x3: word, x4: element, x5: area]
-    of(x3, x2)
-    in(x2, x1)
-    distinct(x5, x1)
-    in(x4, x5)
-    mean(subject: x2, object: x4)
-  when
-    request(e1, specification.report coupling, subject: x6, on: x7)
-  response [x9: coupling]
-    of(x9, x5)
-    return(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x3)
-```
-
 ## r150
 From: b796 r150.
 
@@ -2354,29 +2213,6 @@ shall [x8: agent the person (constant), x9: specification "the specification of 
     name(e3, subject: x10, object: x5)
 ```
 
-## r166
-From: b871 r166.
-
-```reading
-While an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition and an item holds a core line that uses the operation, if the person validates this specification with the item, then the specification service shall fail the check and name the core line and `v_m9`.
-shall [x8: agent the person (constant), x9: specification "the specification of this bounded context" (indexical), x10: service the specification service (constant), x11: check "the check the trigger makes" (indexical), x12: thing `v_m9` (parameter)]
-  while [x1: area, x2: lifecycle, x3: transition, x4: area, x5: operation, x6: item, x7: core line]
-    in(x2, x1)
-    of(x3, x2)
-    distinct(x4, x1)
-    perform(subject: x5, object: x3)
-    in(x5, x4)
-    use(subject: x7, object: x5)
-    in(x7, x6)
-  if
-    request(e1, specification.check, subject: x8, object: x9)
-    param(e1, item, x6)
-  response
-    fail(e2, subject: x10, object: x11)
-    name(e3, subject: x10, object: x7)
-    name(e4, subject: x10, object: x12)
-```
-
 ## r167
 From: b871 r167.
 
@@ -2412,4 +2248,167 @@ shall [x4: service the batches service (constant), x6: service the specification
   response
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x3)
+```
+
+## r169
+Retires: r69. From: b790 r169.
+
+```reading
+While a driven port holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: driven port, x2: operation]
+    in(x2, x1)
+    not [x3: adapter contract, x4: operation table]
+      of(x4, x2)
+      in(x4, x3)
+  when
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    complete(e2, subject: x7, object: x8)
+```
+
+## r170
+Retires: r101. From: b790 r170.
+
+```reading
+While a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition, if the person validates this specification, then the specification service shall fail the check and name the transition.
+shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: check "the check the trigger makes" (indexical)]
+  while [x1: module, x2: lifecycle, x3: transition, x4: module, x5: operation]
+    in(x2, x1)
+    of(x3, x2)
+    distinct(x4, x1)
+    perform(subject: x5, object: x3)
+    in(x5, x4)
+  if
+    request(e1, specification.check, subject: x6, object: x7)
+  response
+    fail(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+```
+
+## r171
+Retires: r145. From: b790 r171.
+
+```reading
+While a module holds an element that refers to a term and the term means an element that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the element.
+shall [x6: agent the person (constant), x7: shop "the shop the request is made in" (indexical), x8: service the specification service (constant)]
+  while [x1: module, x2: element, x3: term, x4: element, x5: module]
+    refer#3(subject: x2, to: x3)
+    in(x2, x1)
+    distinct(x5, x1)
+    in(x4, x5)
+    mean(subject: x3, object: x4)
+  when
+    request(e1, specification.report coupling, subject: x6, on: x7)
+  response [x9: coupling]
+    of(x9, x5)
+    return(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x4)
+```
+
+## r172
+Retires: r146. From: b790 r172.
+
+```reading
+While a module holds a capability and the capability has a requirement that uses a term and another module holds the term, when the person reports on the shop, the specification service shall return a coupling of the module that holds the requirement.
+shall [x6: agent the person (constant), x7: shop "the shop the request is made in" (indexical), x8: service the specification service (constant)]
+  while [x1: module, x2: capability, x3: requirement, x4: term, x5: module]
+    in(x2, x1)
+    use(subject: x3, object: x4)
+    of(x3, x2)
+    distinct(x5, x1)
+    in(x4, x5)
+  when
+    request(e1, specification.report coupling, subject: x6, on: x7)
+  response [x9: coupling]
+    of(x9, x5)
+    in(x3, x9)
+    return(e2, subject: x8, object: x9)
+```
+
+## r173
+Retires: r147. From: b790 r173.
+
+```reading
+While a module holds a Python file and the Python file imports a Python file that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the Python file.
+shall [x5: agent the person (constant), x6: shop "the shop the request is made in" (indexical), x7: service the specification service (constant)]
+  while [x1: module, x2: Python file, x3: Python file, x4: module]
+    in(x2, x1)
+    distinct(x4, x1)
+    in(x3, x4)
+    import(subject: x2, object: x3)
+  when
+    request(e1, specification.report coupling, subject: x5, on: x6)
+  response [x8: coupling]
+    of(x8, x4)
+    return(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x3)
+```
+
+## r174
+Retires: r149. From: b790 r174.
+
+```reading
+While a module holds a term that has a word and the term means an element that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the word.
+shall [x6: agent the person (constant), x7: shop "the shop the request is made in" (indexical), x8: service the specification service (constant)]
+  while [x1: module, x2: term, x3: word, x4: element, x5: module]
+    of(x3, x2)
+    in(x2, x1)
+    distinct(x5, x1)
+    in(x4, x5)
+    mean(subject: x2, object: x4)
+  when
+    request(e1, specification.report coupling, subject: x6, on: x7)
+  response [x9: coupling]
+    of(x9, x5)
+    return(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+```
+
+## r175
+Retires: r148. From: b790 r175.
+
+```reading
+While a module holds an element and the module holds a term that means the element and the term has a word and another module holds an element and the module holds a term that means the element and the term has the word, when the person reports on the shop, the specification service shall return a coupling of the module that holds a homonym that has the word.
+shall [x8: agent the person (constant), x9: shop "the shop the request is made in" (indexical), x10: service the specification service (constant)]
+  while [x1: module, x2: element, x3: term, x4: word, x5: module, x6: element, x7: term]
+    in(x2, x1)
+    mean(subject: x3, object: x2)
+    in(x3, x1)
+    of(x4, x3)
+    distinct(x5, x1)
+    in(x6, x5)
+    mean(subject: x7, object: x6)
+    in(x7, x5)
+    of(x4, x7)
+  when
+    request(e1, specification.report coupling, subject: x8, on: x9)
+  response [x11: coupling, x12: homonym]
+    of(x11, x5)
+    of(x4, x12)
+    in(x12, x11)
+    return(e2, subject: x10, object: x11)
+```
+
+## r176
+Retires: r166. From: b790 r176.
+
+```reading
+While a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and an item holds a core line that uses the operation, if the person validates this specification with the item, then the specification service shall fail the check and name the core line and `v_m9`.
+shall [x8: agent the person (constant), x9: specification "the specification of this bounded context" (indexical), x10: service the specification service (constant), x11: check "the check the trigger makes" (indexical), x12: thing `v_m9` (parameter)]
+  while [x1: module, x2: lifecycle, x3: transition, x4: module, x5: operation, x6: item, x7: core line]
+    in(x2, x1)
+    of(x3, x2)
+    distinct(x4, x1)
+    perform(subject: x5, object: x3)
+    in(x5, x4)
+    use(subject: x7, object: x5)
+    in(x7, x6)
+  if
+    request(e1, specification.check, subject: x8, object: x9)
+    param(e1, item, x6)
+  response
+    fail(e2, subject: x10, object: x11)
+    name(e3, subject: x10, object: x7)
+    name(e4, subject: x10, object: x12)
 ```

@@ -37,9 +37,9 @@ object item kind of file
   relations: exceeds → review limit (many)
   relations: derives from → item (one)
   relations: moves → term (many)
-  relations: holds → area (many)
+  relations: holds → module | driven port (many)
   relations: imports → pack (many); retires → model line | term (many)
-  relations: retires → area (many)
+  relations: retires → module (many)
 
 object backlog
 
@@ -134,38 +134,6 @@ service backlog
   operation restore(item)  outcomes: done | refused: item not in-batch
   operation suspend(item, question)  outcomes: done | refused: item not in-batch
 
-service drafting
-  operation draft(item, relation row, universal condition, universal condition id, upstream entry, given block, requirement id, requirement, capability, area)
-    outcomes: done → the item | refused: relation row not in form, upstream entry not in form, given block not example data, requirement id of no requirement, universal condition id of no condition, chore in the item, capability that exists
-  operation recodify(capability, item)  outcomes: done
-  operation reword(requirement, text)  outcomes: done | refused: requirement of a capability
-  operation remove(requirement)  outcomes: done | refused: requirement of a capability
-  operation assign(chore, item)  outcomes: done | refused: requirement in the item
-  operation write(term, item)  outcomes: done | refused: term violating a rule
-  operation declare(model line, item)  outcomes: done
-  operation apply(retirement list, item)  outcomes: done | refused: requirement id of no requirement
-  operation expose(operation table, item)  outcomes: done | refused: operation table of no operation
-  operation withhold(operation, item)  outcomes: done
-  operation retract(capability, item)  outcomes: done
-  operation remove model line(model line, item)  outcomes: done | refused: model line not in the item
-  operation reword model line(model line, item)  outcomes: done | refused: model line not in the item
-  operation remove term(term, item)  outcomes: done | refused: term not in the item
-  operation reword term(term, item, capability)  outcomes: done | refused: term not in the item, term violating a rule
-  operation write into pack(term, pack, item)  outcomes: done | refused: term in the pack
-  operation take out(item, universal condition, upstream entry, given block)  outcomes: done | refused: universal condition not in the item, upstream entry not in the item, given block not in the item
-  operation replace(item, universal condition, upstream entry, given block)  outcomes: done | refused: universal condition not in the item, upstream entry not in the item, given block not in the item
-  operation move(model line, item)  outcomes: done | refused: model line not in the domain model
-  operation move term(term, item)  outcomes: done | refused: term not in the vocabulary
-  operation dedicate(requirement group, job, item, requirement)  outcomes: done | refused: job outside the product
-  operation import pack(pack, item)  outcomes: done | refused: no such pack
-  operation retire model line(model line, item)  outcomes: done | refused: model line not in the domain model
-  operation retire term(term, item)  outcomes: done | refused: term not in the vocabulary
-  operation reinstate model line(model line, item)  outcomes: done | refused: model line not retired by the item
-  operation reinstate term(term, item)  outcomes: done | refused: term not retired by the item
-  operation remove import(pack, item)  outcomes: done | refused: pack not imported by the item
-  operation reinstate requirement(requirement id, item)  outcomes: done | refused: requirement id not retired by the item
-  operation retire area(area, item)  outcomes: done | refused: area not in the domain model, area holding a model line, area holding a term, area holding a requirement
-
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
     outcomes: done → the context request | refused: thread missing, origin beside a thread, text that does not identify this bounded context, bounded context with no channel, repository rejecting
@@ -200,7 +168,7 @@ object model line kind of text
   relations: restates → element (one)
   relations: specifies → operation (one)
   relations: holds → member line (many)
-  relations: moves to → area (one); leaves → area (one)
+  relations: moves to → module (one); leaves → module (one)
 
 object retirement list kind of file
   relations: holds → requirement id | requirement (many)
@@ -209,7 +177,7 @@ object domain model kind of file
   relations: holds → model line | operation (many)
   relations: holds → element (many)
   relations: holds → member line (many)
-  relations: holds → area (many)
+  relations: holds → module | driven port (many)
 
 object operation-table form kind of artifact
 
@@ -219,4 +187,36 @@ object term proposal kind of request line
   relations: concerns → term (many)
 
 object vocabulary-entry form kind of artifact
+
+service drafting
+  operation draft(item, relation row, universal condition, universal condition id, upstream entry, given block, requirement id, requirement, capability, module, driven port)
+    outcomes: done → the item | refused: relation row not in form, upstream entry not in form, given block not example data, requirement id of no requirement, universal condition id of no condition, chore in the item, capability that exists
+  operation recodify(capability, item)  outcomes: done
+  operation reword(requirement, text)  outcomes: done | refused: requirement of a capability
+  operation remove(requirement)  outcomes: done | refused: requirement of a capability
+  operation assign(chore, item)  outcomes: done | refused: requirement in the item
+  operation write(term, item)  outcomes: done | refused: term violating a rule
+  operation declare(model line, item)  outcomes: done
+  operation apply(retirement list, item)  outcomes: done | refused: requirement id of no requirement
+  operation expose(operation table, item)  outcomes: done | refused: operation table of no operation
+  operation withhold(operation, item)  outcomes: done
+  operation retract(capability, item)  outcomes: done
+  operation remove model line(model line, item)  outcomes: done | refused: model line not in the item
+  operation reword model line(model line, item)  outcomes: done | refused: model line not in the item
+  operation remove term(term, item)  outcomes: done | refused: term not in the item
+  operation reword term(term, item, capability)  outcomes: done | refused: term not in the item, term violating a rule
+  operation write into pack(term, pack, item)  outcomes: done | refused: term in the pack
+  operation take out(item, universal condition, upstream entry, given block)  outcomes: done | refused: universal condition not in the item, upstream entry not in the item, given block not in the item
+  operation replace(item, universal condition, upstream entry, given block)  outcomes: done | refused: universal condition not in the item, upstream entry not in the item, given block not in the item
+  operation move(model line, item)  outcomes: done | refused: model line not in the domain model
+  operation move term(term, item)  outcomes: done | refused: term not in the vocabulary
+  operation dedicate(requirement group, job, item, requirement)  outcomes: done | refused: job outside the product
+  operation import pack(pack, item)  outcomes: done | refused: no such pack
+  operation retire model line(model line, item)  outcomes: done | refused: model line not in the domain model
+  operation retire term(term, item)  outcomes: done | refused: term not in the vocabulary
+  operation reinstate model line(model line, item)  outcomes: done | refused: model line not retired by the item
+  operation reinstate term(term, item)  outcomes: done | refused: term not retired by the item
+  operation remove import(pack, item)  outcomes: done | refused: pack not imported by the item
+  operation reinstate requirement(requirement id, item)  outcomes: done | refused: requirement id not retired by the item
+  operation retire module(module, item)  outcomes: done | refused: module not in the domain model, module holding a model line, module holding a term, module holding a requirement
 ```

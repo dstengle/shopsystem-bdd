@@ -49,23 +49,6 @@ shall [x4: service the batches service (constant), x6: service the specification
     keep(e2, subject: x6, object: x7)
 ```
 
-## r5
-From: b872 r5.
-
-```reading
-While an item holds a capability and the item holds an area that holds the capability, when the batches service applies the item to a specification, the specification service shall keep the capability that the area holds.
-shall [x4: service the batches service (constant), x6: service the specification service (constant)]
-  while [x1: item, x2: capability, x3: area]
-    in(x2, x1)
-    in(x2, x3)
-    in(x3, x1)
-  when [x5: specification]
-    request(e1, specification.apply, subject: x4, object: x1, to: x5)
-  response
-    in(x2, x3)
-    keep(e2, subject: x6, object: x2)
-```
-
 ## r6
 From: b872 r6.
 
@@ -126,7 +109,7 @@ From: b872 r9.
 While an item imports a pack, when the batches service applies the item to a specification, the specification service shall keep the pack that this bounded context imports.
 shall [x3: service the batches service (constant), x5: service the specification service (constant), x6: bounded context "the bounded context the request is made in" (indexical)]
   while [x1: item, x2: pack]
-    import#5(subject: x1, object: x2)
+    import#4(subject: x1, object: x2)
   when [x4: specification]
     request(e1, specification.apply, subject: x3, object: x1, to: x4)
   response
@@ -279,147 +262,6 @@ shall [x4: service the batches service (constant), x6: service the specification
     not
       in(x3, x8)
     keep(e3, subject: x6, object: x8)
-```
-
-## r18
-From: b872 r18.
-
-```reading
-While an item holds a model line that moves to an area, when the batches service applies the item to a specification, the specification service shall keep the area that holds the model line.
-shall [x4: service the batches service (constant), x6: service the specification service (constant)]
-  while [x1: item, x2: model line, x3: area]
-    move#3(subject: x2, to: x3)
-    in(x2, x1)
-  when [x5: specification]
-    request(e1, specification.apply, subject: x4, object: x1, to: x5)
-  response
-    in(x2, x3)
-    keep(e2, subject: x6, object: x3)
-```
-
-## r19
-From: b872 r19.
-
-```reading
-While an item moves a term that means an element and an area holds the element, when the batches service applies the item to a specification, the specification service shall keep the area that holds the term.
-shall [x5: service the batches service (constant), x7: service the specification service (constant)]
-  while [x1: item, x2: term, x3: element, x4: area]
-    mean(subject: x2, object: x3)
-    move#4(subject: x1, object: x2)
-    in(x3, x4)
-  when [x6: specification]
-    request(e1, specification.apply, subject: x5, object: x1, to: x6)
-  response
-    in(x2, x4)
-    keep(e2, subject: x7, object: x4)
-```
-
-## r20
-From: b872 r20.
-
-```reading
-While an item moves a term that means an element and an area holds the element and a capability holds a requirement id that the item holds, when the batches service applies the item to a specification, the specification service shall keep the area that holds the term.
-shall [x7: service the batches service (constant), x9: service the specification service (constant)]
-  while [x1: item, x2: term, x3: element, x4: area, x5: capability, x6: requirement id]
-    mean(subject: x2, object: x3)
-    move#4(subject: x1, object: x2)
-    in(x3, x4)
-    in(x6, x1)
-    in(x6, x5)
-  when [x8: specification]
-    request(e1, specification.apply, subject: x7, object: x1, to: x8)
-  response
-    in(x2, x4)
-    keep(e2, subject: x9, object: x4)
-```
-
-## r21
-From: b872 r21.
-
-```reading
-While an item retires a model line, when the batches service applies the item to a specification, the specification service shall keep an area that does not hold the model line.
-shall [x3: service the batches service (constant), x5: service the specification service (constant)]
-  while [x1: item, x2: model line]
-    retire#5(subject: x1, object: x2)
-  when [x4: specification]
-    request(e1, specification.apply, subject: x3, object: x1, to: x4)
-  response [x6: area]
-    not
-      in(x2, x6)
-    keep(e2, subject: x5, object: x6)
-```
-
-## r22
-From: b872 r22.
-
-```reading
-While an item retires a term, when the batches service applies the item to a specification, the specification service shall keep an area that does not hold the term.
-shall [x3: service the batches service (constant), x5: service the specification service (constant)]
-  while [x1: item, x2: term]
-    retire#5(subject: x1, object: x2)
-  when [x4: specification]
-    request(e1, specification.apply, subject: x3, object: x1, to: x4)
-  response [x6: area]
-    not
-      in(x2, x6)
-    keep(e2, subject: x5, object: x6)
-```
-
-## r23
-From: b872 r23.
-
-```reading
-While an item retires a model line that restates an element and the item retires a term that means the element, when the batches service applies the item to a specification, the specification service shall keep an area that does not hold the term.
-shall [x5: service the batches service (constant), x7: service the specification service (constant)]
-  while [x1: item, x2: model line, x3: element, x4: term]
-    restate(subject: x2, object: x3)
-    retire#5(subject: x1, object: x2)
-    mean(subject: x4, object: x3)
-    retire#5(subject: x1, object: x4)
-  when [x6: specification]
-    request(e1, specification.apply, subject: x5, object: x1, to: x6)
-  response [x8: area]
-    not
-      in(x4, x8)
-    keep(e2, subject: x7, object: x8)
-```
-
-## r24
-From: b872 r24.
-
-```reading
-While an item holds the `watering` area and the item holds the `plots` area and the `plots` area holds a term and the `watering` area holds a capability and a requirement of the capability uses the term, when the batches service applies the item to a specification, the specification service shall keep the `watering` area and keep an area that imports the `plots` area.
-shall [x2: area `watering` (parameter), x3: area `plots` (parameter), x7: service the batches service (constant), x9: service the specification service (constant)]
-  while [x1: item, x4: term, x5: capability, x6: requirement]
-    in(x2, x1)
-    in(x3, x1)
-    in(x4, x3)
-    in(x5, x2)
-    of(x6, x5)
-    use(subject: x6, object: x4)
-  when [x8: specification]
-    request(e1, specification.apply, subject: x7, object: x1, to: x8)
-  response [x10: area]
-    keep(e2, subject: x9, object: x2)
-    import#3(subject: x10, object: x3)
-    keep(e3, subject: x9, object: x10)
-```
-
-## r25
-From: b872 r25.
-
-```reading
-While an item holds a capability and an area holds the capability, when the batches service applies the item to a specification, the specification service shall keep the capability that specifies the service of the area.
-shall [x4: service the batches service (constant), x6: service the specification service (constant)]
-  while [x1: item, x2: capability, x3: area]
-    in(x2, x1)
-    in(x2, x3)
-  when [x5: specification]
-    request(e1, specification.apply, subject: x4, object: x1, to: x5)
-  response [x7: service]
-    of(x7, x3)
-    specify(subject: x2, object: x7)
-    keep(e2, subject: x6, object: x2)
 ```
 
 ## r37
@@ -615,13 +457,171 @@ shall [x7: service the batches service (constant), x9: service the specification
     keep(e2, subject: x9, object: x11)
 ```
 
-## r48
-From: b898 r48.
+## r52
+Retires: r5. From: b790 r52.
 
 ```reading
-While an item retires an area, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the area.
+While an item holds a capability and the item holds a module that holds the capability, when the batches service applies the item to a specification, the specification service shall keep the capability that the module holds.
+shall [x4: service the batches service (constant), x6: service the specification service (constant)]
+  while [x1: item, x2: capability, x3: module]
+    in(x2, x1)
+    in(x2, x3)
+    in(x3, x1)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response
+    in(x2, x3)
+    keep(e2, subject: x6, object: x2)
+```
+
+## r53
+Retires: r18. From: b790 r53.
+
+```reading
+While an item holds a model line that moves to a module, when the batches service applies the item to a specification, the specification service shall keep the module that holds the model line.
+shall [x4: service the batches service (constant), x6: service the specification service (constant)]
+  while [x1: item, x2: model line, x3: module]
+    move#4(subject: x2, to: x3)
+    in(x2, x1)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response
+    in(x2, x3)
+    keep(e2, subject: x6, object: x3)
+```
+
+## r54
+Retires: r19. From: b790 r54.
+
+```reading
+While an item moves a term that means an element and a module holds the element, when the batches service applies the item to a specification, the specification service shall keep the module that holds the term.
+shall [x5: service the batches service (constant), x7: service the specification service (constant)]
+  while [x1: item, x2: term, x3: element, x4: module]
+    mean(subject: x2, object: x3)
+    move(subject: x1, object: x2)
+    in(x3, x4)
+  when [x6: specification]
+    request(e1, specification.apply, subject: x5, object: x1, to: x6)
+  response
+    in(x2, x4)
+    keep(e2, subject: x7, object: x4)
+```
+
+## r55
+Retires: r20. From: b790 r55.
+
+```reading
+While an item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the batches service applies the item to a specification, the specification service shall keep the module that holds the term.
+shall [x7: service the batches service (constant), x9: service the specification service (constant)]
+  while [x1: item, x2: term, x3: element, x4: module, x5: capability, x6: requirement id]
+    mean(subject: x2, object: x3)
+    move(subject: x1, object: x2)
+    in(x3, x4)
+    in(x6, x1)
+    in(x6, x5)
+  when [x8: specification]
+    request(e1, specification.apply, subject: x7, object: x1, to: x8)
+  response
+    in(x2, x4)
+    keep(e2, subject: x9, object: x4)
+```
+
+## r56
+Retires: r21. From: b790 r56.
+
+```reading
+While an item retires a model line, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the model line.
 shall [x3: service the batches service (constant), x5: service the specification service (constant)]
-  while [x1: item, x2: area]
+  while [x1: item, x2: model line]
+    retire#5(subject: x1, object: x2)
+  when [x4: specification]
+    request(e1, specification.apply, subject: x3, object: x1, to: x4)
+  response [x6: module]
+    not
+      in(x2, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r57
+Retires: r22. From: b790 r57.
+
+```reading
+While an item retires a term, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
+shall [x3: service the batches service (constant), x5: service the specification service (constant)]
+  while [x1: item, x2: term]
+    retire#5(subject: x1, object: x2)
+  when [x4: specification]
+    request(e1, specification.apply, subject: x3, object: x1, to: x4)
+  response [x6: module]
+    not
+      in(x2, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r58
+Retires: r23. From: b790 r58.
+
+```reading
+While an item retires a model line that restates an element and the item retires a term that means the element, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
+shall [x5: service the batches service (constant), x7: service the specification service (constant)]
+  while [x1: item, x2: model line, x3: element, x4: term]
+    restate(subject: x2, object: x3)
+    retire#5(subject: x1, object: x2)
+    mean(subject: x4, object: x3)
+    retire#5(subject: x1, object: x4)
+  when [x6: specification]
+    request(e1, specification.apply, subject: x5, object: x1, to: x6)
+  response [x8: module]
+    not
+      in(x4, x8)
+    keep(e2, subject: x7, object: x8)
+```
+
+## r59
+Retires: r24. From: b790 r59.
+
+```reading
+While an item holds the `watering` module and the item holds the `plots` module and the `plots` module holds a term and the `watering` module holds a capability and a requirement of the capability uses the term, when the batches service applies the item to a specification, the specification service shall keep the `watering` module and keep a module that imports the `plots` module.
+shall [x2: module `watering` (parameter), x3: module `plots` (parameter), x7: service the batches service (constant), x9: service the specification service (constant)]
+  while [x1: item, x4: term, x5: capability, x6: requirement]
+    in(x2, x1)
+    in(x3, x1)
+    in(x4, x3)
+    in(x5, x2)
+    of(x6, x5)
+    use(subject: x6, object: x4)
+  when [x8: specification]
+    request(e1, specification.apply, subject: x7, object: x1, to: x8)
+  response [x10: module]
+    keep(e2, subject: x9, object: x2)
+    import#3(subject: x10, object: x3)
+    keep(e3, subject: x9, object: x10)
+```
+
+## r60
+Retires: r25. From: b790 r60.
+
+```reading
+While an item holds a capability and a module holds the capability, when the batches service applies the item to a specification, the specification service shall keep the capability that specifies the service of the module.
+shall [x4: service the batches service (constant), x6: service the specification service (constant)]
+  while [x1: item, x2: capability, x3: module]
+    in(x2, x1)
+    in(x2, x3)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response [x7: service]
+    of(x7, x3)
+    specify(subject: x2, object: x7)
+    keep(e2, subject: x6, object: x2)
+```
+
+## r61
+Retires: r48. From: b790 r61.
+
+```reading
+While an item retires a module, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the module.
+shall [x3: service the batches service (constant), x5: service the specification service (constant)]
+  while [x1: item, x2: module]
     retire#5(subject: x1, object: x2)
   when [x4: specification]
     request(e1, specification.apply, subject: x3, object: x1, to: x4)
@@ -631,31 +631,31 @@ shall [x3: service the batches service (constant), x5: service the specification
     keep(e2, subject: x5, object: x6)
 ```
 
-## r49
-From: b898 r49.
+## r62
+Retires: r49. From: b790 r62.
 
 ```reading
-While an area imports an area and an item retires the area, when the batches service applies the item to a specification, the specification service shall keep a domain model that holds no area that imports the area.
+While a module imports a module and an item retires the module, when the batches service applies the item to a specification, the specification service shall keep a domain model that holds no module that imports the module.
 shall [x4: service the batches service (constant), x6: service the specification service (constant)]
-  while [x1: area, x2: area, x3: item]
+  while [x1: module, x2: module, x3: item]
     import#3(subject: x1, object: x2)
     retire#5(subject: x3, object: x2)
   when [x5: specification]
     request(e1, specification.apply, subject: x4, object: x3, to: x5)
   response [x7: domain model]
-    not [x8: area]
+    not [x8: module]
       import#3(subject: x8, object: x2)
       in(x8, x7)
     keep(e2, subject: x6, object: x7)
 ```
 
-## r50
-From: b898 r50.
+## r63
+Retires: r50. From: b790 r63.
 
 ```reading
-While an item retires an area and a capability is in the area, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the area.
+While an item retires a module and a capability is in the module, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the module.
 shall [x4: service the batches service (constant), x6: service the specification service (constant)]
-  while [x1: item, x2: area, x3: capability]
+  while [x1: item, x2: module, x3: capability]
     retire#5(subject: x1, object: x2)
     in(x3, x2)
   when [x5: specification]
@@ -668,13 +668,13 @@ shall [x4: service the batches service (constant), x6: service the specification
       keep(e3, subject: x6, object: x7)
 ```
 
-## r51
-From: b903 r51.
+## r64
+Retires: r51. From: b790 r64.
 
 ```reading
-While an item retires an area and a capability has the stem of the area, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the area.
+While an item retires a module and a capability has the stem of the module, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the module.
 shall [x5: service the batches service (constant), x7: service the specification service (constant)]
-  while [x1: item, x2: area, x3: capability, x4: stem]
+  while [x1: item, x2: module, x3: capability, x4: stem]
     retire#5(subject: x1, object: x2)
     of(x4, x2)
     of(x4, x3)

@@ -6,7 +6,7 @@ it, after the imports block), one bullet a retirement: `- model line `<element h
 the model file of the capability's area declares (backlog_model_area's `area_of`), refused naming the model line when
 that file does not declare it; `work line <item> --retire-term "<word>"` (or `"<word> → <element>"`) retires the
 entry of a layer, shared.md among them, refused naming the term when no layer holds it (backlog_area_move's
-`_entry`); `work line <item> --retire-area <area>` (`- area `<area>``) retires an area that holds nothing
+`_entry`); `work line <item> --retire-module <module>` (`- area `<module>``) retires a module that holds nothing
 (backlog_retire_area). backlog_retire_lay lays the retirements and takes them out again."""
 import re
 from collections import namedtuple
@@ -27,9 +27,9 @@ def add_arguments(p):
                    "vocabulary entries that mean it once the item is laid")
     p.add_argument("--retire-term", metavar="TERM", help="a vocabulary entry (its word, or `<word> → <element>`) "
                    "taken out of its layer once the item is laid")
-    p.add_argument("--retire-area", metavar="AREA", help="an area of the domain model that holds no model line, no "
-                   "term and no capability with a requirement, taken out with its model file and its layer once the "
-                   "item is laid")
+    p.add_argument("--retire-module", dest="retire_area", metavar="MODULE", help="a module of the domain model that "
+                   "holds no model line, no term and no capability with a requirement, taken out with its model file "
+                   "and its layer once the item is laid")
 
 
 def given(args):
@@ -116,10 +116,10 @@ def cmd(args):
     others = [k for k in PIECES + ("retires", "reword", "remove", "group", "in_group")
               if getattr(args, k, None) is not None]
     if len(flags) != 1 or others or (flags[0] == "retire_model") != (args.into is not None):
-        raise Refused("work line: --retire-model takes --into and --retire-term or --retire-area none, each alone")
+        raise Refused("work line: --retire-model takes --into and --retire-term or --retire-module none, each alone")
     if flags[0] == "retire_area":
         item, retirement = __import__("backlog_retire_area").retire_area(args.root, args.name, args.retire_area)
-        print("%s: retires the area %s" % (label(item), retirement.what))
+        print("%s: retires the module %s" % (label(item), retirement.what))
         return 0
     if flags[0] == "retire_model":
         item, retirement = retire_model(args.root, args.name, args.retire_model, args.into)

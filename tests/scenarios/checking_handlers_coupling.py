@@ -1,16 +1,16 @@
-"""Handlers of checking's coupling report scenarios (r145-r149, b612, b744, b762), each a `work_queue_world.local` that takes only a
+"""Handlers of checking's coupling report scenarios (r171-r175, b612, b744, b762, b790), each a `work_queue_world.local` that takes only a
 step of a scenario of one of its groups (`mine`). The world is the domain-model fixture (tests/scripts/fixtures/
-domain-model/: the area notes, its vocabulary and the notebook capability's lines) with a second area beside it,
+domain-model/: the module notes, its vocabulary and the notebook capability's lines) with a second module beside it,
 `binder`, written at the When: its model (`spec/model/binder.md`), whose object binder holds notes (an element that
-refers to the notes word "note", r145) and whose attribute size has the value high, its words (`spec/vocabulary/
-binder.md`: "high", a word notes defines too for an element of its own, a homonym, r148; read before notes', so that
-notes holds the word's second entry; and in r149's group "jotting", binder's word for notes' object note),
-and its capability `shelving`, whose line says the notes word "note" (r146); when a Given brings in a Python file
-(r147), `src/notes_store.py`, `src/binder_shelf.py` that imports it and `.shop/modules.toml` declaring each area's
+refers to the notes word "note", r171) and whose attribute size has the value high, its words (`spec/vocabulary/
+binder.md`: "high", a word notes defines too for an element of its own, a homonym, r175; read before notes', so that
+notes holds the word's second entry; and in r174's group "jotting", binder's word for notes' object note),
+and its capability `shelving`, whose line says the notes word "note" (r172); when a Given brings in a Python file
+(r173), `src/notes_store.py`, `src/binder_shelf.py` that imports it and `.shop/modules.toml` declaring each module's
 files.
 
-The Givens keep what they say (`world`): each scenario's area a2 is notes, the area each coupling is of, and a1 is
-binder, in r149's group read off what each area holds (`area`: the term's is binder, the element's notes); the word w1 is `jotting` in r149's group and `high` in r148's, the homonym h1 `high`, the element e2 `object note`, the requirement r1 `shelving#r1`, and the Python file p2 `src/notes_store.py`, named by the coupling returned as imported by
+The Givens keep what they say (`world`): each scenario's module m2 is notes, the module each coupling is of, and m1
+is binder, in r174's group read off what each module holds (`module`: the term's is binder, the element's notes); the word w1 is `jotting` in r174's group and `high` in r175's, the homonym h1 `high`, the element e2 `object note`, the requirement r1 `shelving#r1`, and the Python file p2 `src/notes_store.py`, named by the coupling returned as imported by
 `src/binder_shelf.py`. The When runs `spec
 coupling --json`; the Thens read the couplings of the envelope's content."""
 import json
@@ -21,10 +21,10 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g145", "g146", "g147", "g148", "g149"}
+GROUPS = {"g171", "g172", "g173", "g174", "g175"}
 SAYS = {"word": "high", "homonym": "high", "element": "object note", "requirement": "shelving#r1"}
 BORROWED = "- **jotting** (noun) → object note. A note as a binder holds it. Plural: jottings.\n"
-AREAS = {"a1": "binder", "a2": "notes"}
+MODULES_OF = {"m1": "binder", "m2": "notes"}
 HELD_IN = {"term": "binder", "element": "notes"}
 IMPORT = "src/binder_shelf.py -> src/notes_store.py"
 MODULES = """[notes]
@@ -107,45 +107,45 @@ def _scenario(step):
 
 
 def borrowing(step):
-    """r149's group: binder's layer holds a word for notes' element."""
-    return "g149" in set(_scenario(step).tags)
+    """r174's group: binder's layer holds a word for notes' element."""
+    return "g174" in set(_scenario(step).tags)
 
 
 def world(step):
     return step.context.setdefault("coupling", {"kinds": {}, "of": {}, "holds": {}})
 
 
-def area(step, name):
-    """The area `name` is: in r149's group the one whose files hold what the Givens say it holds (the term t1 is
-    binder's borrowed entry, the element e1 notes' object note), so a1 and a2 follow the Givens; else AREAS's."""
+def module(step, name):
+    """The module `name` is: in r174's group the one whose files hold what the Givens say it holds (the term t1 is
+    binder's borrowed entry, the element e1 notes' object note), so m1 and m2 follow the Givens; else MODULES_OF's."""
     if not borrowing(step):
-        return AREAS[name]
+        return MODULES_OF[name]
     held = {HELD_IN[world(step)["kinds"][t]] for t in world(step)["holds"].get(name, ())}
     assert len(held) == 1, (name, world(step))
     return held.pop()
 
 
 def given_instance(step):
-    if not mine(step) or step.kind not in ("word", "term", "area", "element", "coupling", "capability",
+    if not mine(step) or step.kind not in ("word", "term", "module", "element", "coupling", "capability",
                                            "requirement", "Python file", "homonym"):
         return False
     world(step)["kinds"][step.names[0]] = step.kind
 
 
 def given_state(step):
-    """`the area a2 has the coupling c1`: the coupling is of a2; the other states (has, holds, refers to, means,
+    """`the module m2 has the coupling c1`: the coupling is of m2; the other states (has, holds, refers to, means,
     uses) are the world as written."""
     if not mine(step) or step.term not in ("has", "holds", "refer", "mean", "use", "import"):
         return False
     w = world(step)
-    if step.term == "holds" and w["kinds"].get(step.names[0]) == "area":
+    if step.term == "holds" and w["kinds"].get(step.names[0]) == "module":
         w["holds"].setdefault(step.names[0], []).append(step.names[1])
     if step.term == "has" and w["kinds"].get(step.names[1]) == "coupling":
         w["of"][step.names[1]] = step.names[0]
 
 
 def build(step):
-    """The fixture copied into the repository with the area binder beside notes."""
+    """The fixture copied into the repository with the module binder beside notes."""
     repo = step.repo
     for part in ("spec", "features"):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
@@ -162,7 +162,7 @@ def build(step):
 
 
 def code(repo):
-    """r147: binder's Python file imports notes', each area's files declared in `.shop/modules.toml`, committed (a
+    """r173: binder's Python file imports notes', each module's files declared in `.shop/modules.toml`, committed (a
     Python file is a tracked one)."""
     (repo / "src").mkdir(exist_ok=True)
     (repo / "src" / "notes_store.py").write_text("NOTES = []\n")
@@ -189,10 +189,10 @@ def couplings(step):
 
 
 def coupling(step, name):
-    """The coupling of the area the Givens say `name` is of, by the other area."""
+    """The coupling of the module the Givens say `name` is of, by the other module."""
     of = world(step)["of"][name]
-    other = next(a for a in AREAS if a != of)
-    found = [c for c in couplings(step) if c["area"] == area(step, of) and c["by"] == area(step, other)]
+    other = next(m for m in MODULES_OF if m != of)
+    found = [c for c in couplings(step) if c["area"] == module(step, of) and c["by"] == module(step, other)]
     assert len(found) == 1, couplings(step)
     return found[0]
 
@@ -206,7 +206,7 @@ def then_returns(step):
 
 
 def said(step, kind):
-    """What the coupling holds of a thing of `kind`: r149's borrowed word `jotting`, else SAYS's."""
+    """What the coupling holds of a thing of `kind`: r174's borrowed word `jotting`, else SAYS's."""
     return "jotting" if kind == "word" and borrowing(step) else SAYS[kind]
 
 

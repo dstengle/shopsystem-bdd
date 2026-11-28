@@ -1034,27 +1034,6 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     keep(e2, subject: x8, object: x9)
 ```
 
-## r192
-From: b764 r192.
-
-```reading
-While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and an area holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the area that holds the term.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x10: service the batches service (constant)]
-  while [x1: item, x3: term, x4: element, x5: area, x6: capability, x7: requirement id]
-    status(x1) = `ready`
-    meet(subject: x1, object: x2)
-    mean(subject: x3, object: x4)
-    move#4(subject: x1, object: x3)
-    in(x4, x5)
-    in(x7, x1)
-    in(x7, x6)
-  when [x9: batch]
-    request(e1, batches.open, subject: x8, object: x9)
-  response
-    in(x3, x5)
-    keep(e2, subject: x10, object: x5)
-```
-
 ## r193
 From: b882 r193.
 
@@ -1332,4 +1311,25 @@ shall [x7: service the batches service (constant), x8: request "the request the 
   response
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x4)
+```
+
+## r206
+Retires: r192. From: b790 r206.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x10: service the batches service (constant)]
+  while [x1: item, x3: term, x4: element, x5: module, x6: capability, x7: requirement id]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    mean(subject: x3, object: x4)
+    move(subject: x1, object: x3)
+    in(x4, x5)
+    in(x7, x1)
+    in(x7, x6)
+  when [x9: batch]
+    request(e1, batches.open, subject: x8, object: x9)
+  response
+    in(x3, x5)
+    keep(e2, subject: x10, object: x5)
 ```

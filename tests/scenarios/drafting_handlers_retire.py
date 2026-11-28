@@ -1,9 +1,9 @@
-"""drafting's plugin pack imported and model element and term retired on an item (drafting r73-r78, b672), in a context
-with a domain model (tests/scripts/fixtures/domain-model/'s spec, the area notes). Each a `local` handler that takes a
+"""drafting's plugin pack imported and model element and term retired on an item (drafting r73-r77, r121, b672,
+b790), in a context with a domain model (tests/scripts/fixtures/domain-model/'s spec, the module notes). Each a `local` handler that takes a
 step of those scenarios (`mine`) and returns False on any other: the pack p1 the plugin's `time` (`calendar`, which the
 plugin has no pack of, when a Given says it does not exist), the model line m1 notes' `object tag` (`object folder`,
 which notes does not declare, when a Given says the domain model does not hold it), the term t1 shared's `the person`
-(`shelf`, which no layer holds, when a Given says no area holds it); the item, written at the When, holding a line of
+(`shelf`, which no layer holds, when a Given says no module holds it); the item, written at the When, holding a line of
 notebook; `work line --import`, `--into notebook --retire-model` or `--retire-term` run on it; and the Thens read the
 item back, as committed, or the refusal and what it names."""
 import re
@@ -14,7 +14,7 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 local = W.local
-TAGS = {"r73", "r74", "r75", "r76", "r77", "r78"}
+TAGS = {"r73", "r74", "r75", "r76", "r77", "r121"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
@@ -27,7 +27,7 @@ NAMED = re.compile(r"\b(?:pack|model line|term) ([pmt]\d+)")
 
 
 def mine(step):
-    """True when the step is of drafting's scenarios of r73-r78."""
+    """True when the step is of drafting's scenarios of r73-r77 and r121."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return sys.modules["vocab"].origin(step.request.node) == "drafting" and found is not None \
         and bool(TAGS & set(found.tags))
@@ -54,7 +54,7 @@ def given_named(step):
 @local("GivenDoesNot")
 @local("GivenDoes")
 def given_absent(step):
-    """the pack p1 does not exist, this domain model does not hold the model line m1, no area holds the term t1:
+    """the pack p1 does not exist, this domain model does not hold the model line m1, no module holds the term t1:
     ABSENT's in its place."""
     if not mine(step) or step.term not in ("holds", "hold", "exist", "exists") or not NAMED.search(step.text):
         return False
