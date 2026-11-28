@@ -424,16 +424,6 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the property p1
 
-  @g69 @r69
-  Scenario: A port's operation needs no table in the CLI contract
-    Given an area a1
-    And the kind of the area a1 is `port`
-    And an operation o1
-    And the area a1 holds the operation o1
-    And no adapter contract holds an operation table of the operation o1
-    When the person validates this specification
-    Then the specification service completes this request
-
   @g70 @r70
   Scenario: A port line relied on by a line that does not exist is refused
     Given a requirement id r2
@@ -741,21 +731,6 @@ Feature: Checking
     And the port line p1 excludes the operation outcome o2
     When the person validates this specification
     Then the specification service completes this request
-
-  @g101 @r101
-  Scenario: A lifecycle transition that no operation of its own area performs fails the check
-    Given a lifecycle l1
-    And an area a1
-    And the area a1 holds the lifecycle l1
-    And a transition t1
-    And the lifecycle l1 has the transition t1
-    And an operation o1
-    And the operation o1 performs the transition t1
-    And an area a2
-    And the area a2 holds the operation o1
-    When the person validates this specification
-    Then the specification service fails this check
-    And the specification service names the transition t1
 
   @g102 @r102
   Scenario: A bounded context that fails to answer is not reported as unreachable
@@ -1221,97 +1196,6 @@ Feature: Checking
     When the contract registry service completes the request to deregister the contract c1 for the adapter spec a1
     Then the specification service changes nothing
 
-  @g145 @r145
-  Scenario: the coupling report names the elements one area's model refers to of another's
-    Given an element e1
-    And a term t1
-    And the element e1 refers to the term t1
-    And an area a1
-    And the area a1 holds the element e1
-    And an element e2
-    And an area a2
-    And the area a2 holds the element e2
-    And the term t1 means the element e2
-    And a coupling c1
-    And the area a2 has the coupling c1
-    When the person reports on this shop
-    Then the specification service returns the coupling c1
-    And the specification service names the element e2
-
-  @g146 @r146
-  Scenario: the coupling report names the requirements that use another area's words
-    Given a capability c1
-    And an area a1
-    And the area a1 holds the capability c1
-    And a requirement r1
-    And a term t1
-    And the requirement r1 uses the term t1
-    And the capability c1 has the requirement r1
-    And an area a2
-    And the area a2 holds the term t1
-    And a coupling c2
-    And the area a2 has the coupling c2
-    When the person reports on this shop
-    Then the specification service returns the coupling c2
-    And the coupling c2 holds the requirement r1
-
-  @g147 @r147
-  Scenario: the coupling report names the Python files of one area that import another area's
-    Given a Python file p1
-    And an area a1
-    And the area a1 holds the Python file p1
-    And a Python file p2
-    And an area a2
-    And the area a2 holds the Python file p2
-    And the Python file p1 imports the Python file p2
-    And a coupling c1
-    And the area a2 has the coupling c1
-    When the person reports on this shop
-    Then the specification service returns the coupling c1
-    And the specification service names the Python file p2
-
-  @g148 @r148
-  Scenario: the coupling report holds a word two areas each define for their own elements as a homonym
-    Given an element e1
-    And an area a1
-    And the area a1 holds the element e1
-    And a term t1
-    And the term t1 means the element e1
-    And the area a1 holds the term t1
-    And a word w1
-    And the term t1 has the word w1
-    And an element e2
-    And an area a2
-    And the area a2 holds the element e2
-    And a term t2
-    And the term t2 means the element e2
-    And the area a2 holds the term t2
-    And the term t2 has the word w1
-    And a homonym h1
-    And a coupling c1
-    And the area a2 has the coupling c1
-    When the person reports on this shop
-    Then the homonym h1 has the word w1
-    And the specification service returns the coupling c1
-    And the coupling c1 holds the homonym h1
-
-  @g149 @r149
-  Scenario: the coupling report names the words one area borrows for another area's elements
-    Given a word w1
-    And a term t1
-    And the term t1 has the word w1
-    And an area a1
-    And the area a1 holds the term t1
-    And an element e1
-    And an area a2
-    And the area a2 holds the element e1
-    And the term t1 means the element e1
-    And a coupling c1
-    And the area a2 has the coupling c1
-    When the person reports on this shop
-    Then the specification service returns the coupling c1
-    And the specification service names the word w1
-
   @g150 @r150
   Scenario: the check passes a frame of a fixed phrase before a kind
     Given a frame f1
@@ -1491,26 +1375,6 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the operation outcome o2
 
-  @g166 @r166
-  Scenario: A check for an item fails on a core line that uses another area's transition, naming the line and v_m9
-    Given a lifecycle l1
-    And an area a1
-    And the area a1 holds the lifecycle l1
-    And a transition t1
-    And the lifecycle l1 has the transition t1
-    And an operation o1
-    And the operation o1 performs the transition t1
-    And an area a2
-    And the area a2 holds the operation o1
-    And a core line c1
-    And the core line c1 uses the operation o1
-    And an item i1
-    And the item i1 holds the core line c1
-    When the person validates this specification with the item i1
-    Then the specification service fails this check
-    And the specification service names the core line c1
-    And the specification service names `v_m9`
-
   @g167 @r167
   Scenario: A check for an item returns no violation of a requirement no item holds
     Given a rule r2
@@ -1535,3 +1399,138 @@ Feature: Checking
     When the batches service applies the item i1 to the specification s1
     Then the specification service refuses this request
     And the specification service names the feature generator f1
+
+  @g169 @r169
+  Scenario: A port's operation needs no table in the CLI contract
+    Given an operation o1
+    And a driven port d1
+    And the driven port d1 holds the operation o1
+    And no adapter contract holds an operation table of the operation o1
+    When the person validates this specification
+    Then the specification service completes this request
+
+  @g170 @r170
+  Scenario: A lifecycle transition that no operation of its own module performs fails the check
+    Given a lifecycle l1
+    And a module m1
+    And the module m1 holds the lifecycle l1
+    And a transition t1
+    And the lifecycle l1 has the transition t1
+    And an operation o1
+    And the operation o1 performs the transition t1
+    And a module m2
+    And the module m2 holds the operation o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the transition t1
+
+  @g171 @r171
+  Scenario: the coupling report names the elements one module's model refers to of another's
+    Given an element e1
+    And a term t1
+    And the element e1 refers to the term t1
+    And a module m1
+    And the module m1 holds the element e1
+    And an element e2
+    And a module m2
+    And the module m2 holds the element e2
+    And the term t1 means the element e2
+    And a coupling c1
+    And the module m2 has the coupling c1
+    When the person reports on this shop
+    Then the specification service returns the coupling c1
+    And the specification service names the element e2
+
+  @g172 @r172
+  Scenario: the coupling report names the requirements that use another module's words
+    Given a capability c1
+    And a module m1
+    And the module m1 holds the capability c1
+    And a requirement r1
+    And a term t1
+    And the requirement r1 uses the term t1
+    And the capability c1 has the requirement r1
+    And a module m2
+    And the module m2 holds the term t1
+    And a coupling c2
+    And the module m2 has the coupling c2
+    When the person reports on this shop
+    Then the specification service returns the coupling c2
+    And the coupling c2 holds the requirement r1
+
+  @g173 @r173
+  Scenario: the coupling report names the Python files of one module that import another module's
+    Given a Python file p1
+    And a module m1
+    And the module m1 holds the Python file p1
+    And a Python file p2
+    And a module m2
+    And the module m2 holds the Python file p2
+    And the Python file p1 imports the Python file p2
+    And a coupling c1
+    And the module m2 has the coupling c1
+    When the person reports on this shop
+    Then the specification service returns the coupling c1
+    And the specification service names the Python file p2
+
+  @g174 @r174
+  Scenario: the coupling report names the words one module borrows for another module's elements
+    Given a word w1
+    And a term t1
+    And the term t1 has the word w1
+    And a module m1
+    And the module m1 holds the term t1
+    And an element e1
+    And a module m2
+    And the module m2 holds the element e1
+    And the term t1 means the element e1
+    And a coupling c1
+    And the module m2 has the coupling c1
+    When the person reports on this shop
+    Then the specification service returns the coupling c1
+    And the specification service names the word w1
+
+  @g175 @r175
+  Scenario: the coupling report holds a word two modules each define for their own elements as a homonym
+    Given an element e1
+    And a module m1
+    And the module m1 holds the element e1
+    And a term t1
+    And the term t1 means the element e1
+    And the module m1 holds the term t1
+    And a word w1
+    And the term t1 has the word w1
+    And an element e2
+    And a module m2
+    And the module m2 holds the element e2
+    And a term t2
+    And the term t2 means the element e2
+    And the module m2 holds the term t2
+    And the term t2 has the word w1
+    And a homonym h1
+    And a coupling c1
+    And the module m2 has the coupling c1
+    When the person reports on this shop
+    Then the homonym h1 has the word w1
+    And the specification service returns the coupling c1
+    And the coupling c1 holds the homonym h1
+
+  @g176 @r176
+  Scenario: A check for an item fails on a core line that uses another module's transition, naming the line and v_m9
+    Given a lifecycle l1
+    And a module m1
+    And the module m1 holds the lifecycle l1
+    And a transition t1
+    And the lifecycle l1 has the transition t1
+    And an operation o1
+    And the operation o1 performs the transition t1
+    And a module m2
+    And the module m2 holds the operation o1
+    And a core line c1
+    And the core line c1 uses the operation o1
+    And an item i1
+    And the item i1 holds the core line c1
+    When the person validates this specification with the item i1
+    Then the specification service fails this check
+    And the specification service names the core line c1
+    And the specification service names `v_m9`

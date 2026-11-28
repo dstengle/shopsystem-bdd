@@ -436,7 +436,6 @@ requirements = [
   "items#r53: While an item is `shaped` and the item holds a universal condition and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r54: While an item is `shaped` and the item holds no requirement and a universal condition in the item has no translation, if the person readies the item, then the backlog service shall refuse the request and name the universal condition.",
   "items#r55: While an item is `shaped` and a requirement group of a capability has a group title and the item holds another requirement group of the capability that has the group title, if the person readies the item, then the backlog service shall refuse the request and name the group title.",
-  "items#r64: While an item is `shaped` and the item holds a model line that moves to an area and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r65: While an item is `shaped` and the item moves a term and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r66: While an item is `shaped` and the item meets the readiness bar and a capability holds a requirement id that the item holds, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r67: While an item is `ready` and the item meets the readiness bar and a capability holds a requirement id that the item holds, when the person readies the item, the backlog service shall complete the request and keep the item.",
@@ -445,8 +444,9 @@ requirements = [
   "items#r70: While an item is `shaped` and the item imports a pack and the pack has a term and an element refers to the term and the term spells another element and the item retires another term that means the element and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r71: While an item is `shaped` and the item holds a port line and the item holds a core line and the port line supports the requirement id of the core line, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r72: While an item is `shaped` and the item holds a port line that governs an operation and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome, if the person readies the item, then the backlog service shall refuse the request and name the operation outcome and `v_pb2`.",
-  "items#r73: While an item is `shaped` and an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.",
   "items#r74: While an item is `shaped` and the item holds a requirement group that serves a job and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
+  "items#r75: While an item is `shaped` and the item holds a model line that moves to a module and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
+  "items#r76: While an item is `shaped` and a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]
@@ -555,13 +555,13 @@ requirements = [
   "drafting#r37: While a batch holds an item and the item holds a capability that does not exist, if the person drafts another item with a requirement of the capability, then the drafting service shall refuse the request and name the batch and another item that holds the capability.",
   "drafting#r39: While an item is `in-batch`, when the person drafts the item with a requirement, the drafting service shall keep the requirement in the item.",
   "drafting#r65: While an item holds a requirement group of a capability and the requirement group has a group title, when the person drafts the item with a requirement of the capability, the drafting service shall keep only one requirement group that has the group title.",
-  "drafting#r72: When the person drafts an item with a capability and an area, the drafting service shall keep the capability in the item and keep the area that holds the capability in the item.",
   "drafting#r85: When the person drafts an item with a capability and a driven port, the drafting service shall keep the capability in the item and keep the driven port that holds the capability in the item.",
   "drafting#r86: When the person drafts an item with a requirement that supports a requirement id, the drafting service shall keep the requirement in the item.",
   "drafting#r87: If the person drafts an item with a requirement that supports a requirement id that no requirement has, then the drafting service shall refuse the request and name the requirement id.",
   "drafting#r88: While a requirement supports a requirement id, when the person drafts an item with the requirement and a different requirement id, the drafting service shall keep the requirement in the item and keep the requirement id in the item.",
   "drafting#r98: When the person drafts an item with a requirement, the drafting service shall return the requirement id of the requirement and the requirement.",
   "drafting#r113: When the person drafts an item with the requirement id of a requirement of a capability and another capability, the drafting service shall keep an item that holds a requirement of the capability that retires the requirement id.",
+  "drafting#r120: When the person drafts an item with a capability and a module, the drafting service shall keep the capability in the item and keep the module that holds the capability in the item.",
 ]
 [operations."drafting.draft".parameters]
 item = { positional = 1 }
@@ -931,10 +931,10 @@ requirements = [
   "batches#r187: While an item is `ready` and the item does not meet the readiness bar and the item does not exceed the review limit, when the person opens a batch, the batches service shall reopen the item and name every bar check that the item does not meet.",
   "batches#r190: While an item is `ready` and the item meets the readiness bar and the item holds a term of a pack and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the pack that has the term.",
   "batches#r191: While an item is `ready` and the item meets the readiness bar and the item holds an operation table and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep an adapter contract that holds the operation table.",
-  "batches#r192: While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and an area holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the area that holds the term.",
   "batches#r193: While an item is `ready` and the item meets the readiness bar and the item holds a requirement of a capability and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the requirement retires the requirement id of a requirement of another capability, when the person opens the batch, the batches service shall not reopen the item.",
   "batches#r194: While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item, keep a batch that holds the item, keep a batch plan of the batch and apply the item to the specification of the workspace of a task of the item.",
   "batches#r202: While an item in a batch is `in-batch` and a task of the item has a workspace and the item has a dependency on an item that holds a requirement, when the person opens the batch, the batches service shall keep the workspace that holds the requirement.",
+  "batches#r206: While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.",
 ]
 
 [operations."batches.resume"]
@@ -1476,7 +1476,7 @@ item = { positional = 1 }
 command = "work line"
 requirements = [
   "drafting#r68: When the person moves a term in an item, the drafting service shall keep the term in the item.",
-  "drafting#r69: If the person moves a term that no area holds in an item, then the drafting service shall refuse the request and name the term.",
+  "drafting#r119: If the person moves a term that no module holds in an item, then the drafting service shall refuse the request and name the term.",
 ]
 [operations."drafting.move term".parameters]
 item = { positional = 1 }
@@ -1624,7 +1624,7 @@ item = { positional = 1 }
 command = "work line"
 requirements = [
   "drafting#r77: When the person retires a term in an item, the drafting service shall keep the term in the item.",
-  "drafting#r78: If the person retires a term that no area holds in an item, then the drafting service shall refuse the request and name the term.",
+  "drafting#r121: If the person retires a term that no module holds in an item, then the drafting service shall refuse the request and name the term.",
 ]
 [operations."drafting.retire term".parameters]
 item = { positional = 1 }
@@ -1693,11 +1693,11 @@ requirements = [
 [operations."specification.report coupling"]
 command = "spec coupling"
 requirements = [
-  "checking#r145: While an area holds an element that refers to a term and the term means an element that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the element.",
-  "checking#r146: While an area holds a capability and the capability has a requirement that uses a term and another area holds the term, when the person reports on the shop, the specification service shall return a coupling of the area that holds the requirement.",
-  "checking#r147: While an area holds a Python file and the Python file imports a Python file that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the Python file.",
-  "checking#r148: While an area holds an element and the area holds a term that means the element and the term has a word and another area holds an element and the area holds a term that means the element and the term has the word, when the person reports on the shop, the specification service shall return a coupling of the area that holds a homonym that has the word.",
-  "checking#r149: While an area holds a term that has a word and the term means an element that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the word.",
+  "checking#r171: While a module holds an element that refers to a term and the term means an element that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the element.",
+  "checking#r172: While a module holds a capability and the capability has a requirement that uses a term and another module holds the term, when the person reports on the shop, the specification service shall return a coupling of the module that holds the requirement.",
+  "checking#r173: While a module holds a Python file and the Python file imports a Python file that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the Python file.",
+  "checking#r174: While a module holds a term that has a word and the term means an element that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the word.",
+  "checking#r175: While a module holds an element and the module holds a term that means the element and the term has a word and another module holds an element and the module holds a term that means the element and the term has the word, when the person reports on the shop, the specification service shall return a coupling of the module that holds a homonym that has the word.",
 ]
 
 [operations."drafting.reinstate requirement"]
@@ -1813,7 +1813,6 @@ requirements = [
   "checking#r58: While a catalogue entry mentions no item and the catalogue entry mentions no release, if the person validates this specification, then the specification service shall fail the check and name the catalogue entry.",
   "checking#r63: While a term whose part of speech is `attribute` has more than one sense, when the person validates this specification, the specification service shall complete the request.",
   "checking#r67: While a property refers to an operation that does not exist, if the person validates this specification, then the specification service shall fail the check and name the property.",
-  "checking#r69: While an area whose kind is `port` holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.",
   "checking#r70: While a requirement supports a requirement id that no requirement has, if the person validates this specification, then the specification service shall fail the check and name the requirement id.",
   "checking#r71: While a requirement uses `response-request` and the requirement uses an operation and no requirement governs the operation, when the person validates this specification, the specification service shall complete the request.",
   "checking#r72: While a requirement uses `response-request` and the requirement uses an operation and another requirement has a trigger that uses a refusal and the operation, when the person validates this specification, the specification service shall complete the request.",
@@ -1828,7 +1827,6 @@ requirements = [
   "checking#r97: While a port line that governs an operation supports a requirement id and no core line that has the requirement id uses the operation, if the person validates this specification, then the specification service shall fail the check and name the requirement id.",
   "checking#r98: While a port line governs an operation and no core line relies on the port line, if the person validates this specification, then the specification service shall fail the check and name the port line.",
   "checking#r99: While a core line that uses `response-request` uses an operation and a port line that governs the operation supports no requirement id and the port line excludes an operation outcome that no core line handles, when the person validates this specification, the specification service shall complete the request.",
-  "checking#r101: While an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition, if the person validates this specification, then the specification service shall fail the check and name the transition.",
   "checking#r104: While this bounded context imports a pack and the pack has a term and an element refers to the term, when the person validates this specification, the specification service shall complete the request.",
   "checking#r106: While an adapter spec holds a contract and a requirement of the adapter spec uses a term that the contract holds, when the person validates the adapter spec, the specification service shall complete the request.",
   "checking#r107: While an adapter spec holds a contract that holds a term and the term clashes with another term and the adapter spec renames the term, when the person validates the adapter spec, the specification service shall complete the request.",
@@ -1868,8 +1866,10 @@ requirements = [
   "checking#r163: While a term redefines the `request` pack and the term violates `v_t15`, if the person validates this specification, then the specification service shall fail the check and name the term and the pack.",
   "checking#r164: While an item holds no requirement that violates a rule whose severity is `error`, when the person validates this specification with the item, the specification service shall complete the request.",
   "checking#r165: While an item holds a port line that governs an operation and every port line that governs the operation is in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome, if the person validates this specification with the item, then the specification service shall fail the check and name the operation outcome.",
-  "checking#r166: While an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition and an item holds a core line that uses the operation, if the person validates this specification with the item, then the specification service shall fail the check and name the core line and `v_m9`.",
   "checking#r167: While this specification holds a requirement that violates a rule whose severity is `error` and no item holds the requirement, when the person validates this specification with an item, the specification service shall not return the requirement.",
+  "checking#r169: While a driven port holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.",
+  "checking#r170: While a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition, if the person validates this specification, then the specification service shall fail the check and name the transition.",
+  "checking#r176: While a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and an item holds a core line that uses the operation, if the person validates this specification with the item, then the specification service shall fail the check and name the core line and `v_m9`.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",
@@ -1932,13 +1932,19 @@ text = { positional = 2 }
 
 [operations."drafting.retire area"]
 command = "work line"
-requirements = [
-  "drafting#r114: When the person retires an area in an item, the drafting service shall keep an item that retires the area.",
-  "drafting#r115: If the person retires an area that the domain model does not hold in an item, then the drafting service shall refuse the request and name the area.",
-  "drafting#r116: If the person retires an area that holds a model line in an item, then the drafting service shall refuse the request and name the model line.",
-  "drafting#r117: If the person retires an area that holds a term in an item, then the drafting service shall refuse the request and name the term.",
-  "drafting#r118: If the person retires an area that holds a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.",
-]
 [operations."drafting.retire area".parameters]
 item = { positional = 1 }
 area = { option = "--retire-area" }
+
+[operations."drafting.retire module"]
+command = "work retire module"
+requirements = [
+  "drafting#r122: When the person retires a module in an item, the drafting service shall keep an item that retires the module.",
+  "drafting#r123: If the person retires a module that the domain model does not hold in an item, then the drafting service shall refuse the request and name the module.",
+  "drafting#r124: If the person retires a module that holds a model line in an item, then the drafting service shall refuse the request and name the model line.",
+  "drafting#r125: If the person retires a module that holds a term in an item, then the drafting service shall refuse the request and name the term.",
+  "drafting#r126: If the person retires a module that holds a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.",
+]
+[operations."drafting.retire module".parameters]
+module = { option = "--module", example = "module-1" }
+item = { option = "--item", example = "item-1" }

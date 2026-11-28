@@ -36,19 +36,6 @@ Feature: Applying
     And the specification service keeps the capability c1
     And the capability c1 has the requirement group r2
 
-  @g5 @r5
-  Scenario: An item applied that holds a capability in an area keeps the capability in the area
-    Given a capability c1
-    And an item i1
-    And the item i1 holds the capability c1
-    And an area a1
-    And the area a1 holds the capability c1
-    And the item i1 holds the area a1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the area a1 holds the capability c1
-    And the specification service keeps the capability c1
-
   @g6 @r6
   Scenario: An item applied that holds a capability in a driven port keeps the capability in the driven port
     Given a capability c1
@@ -210,116 +197,6 @@ Feature: Applying
     And the specification service keeps the domain model d1
     And the domain model d1 does not hold the actor a1
 
-  @g18 @r18
-  Scenario: An item applied whose model line moves to an area keeps the area holding the model line
-    Given a model line m1
-    And an area a1
-    And the model line m1 moves to the area a1
-    And an item i1
-    And the item i1 holds the model line m1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the area a1 holds the model line m1
-    And the specification service keeps the area a1
-
-  @g19 @r19
-  Scenario: An item applied that moves a term keeps the term in the area of its element
-    Given a term t1
-    And an element e1
-    And the term t1 means the element e1
-    And an item i1
-    And the item i1 moves the term t1
-    And an area a1
-    And the area a1 holds the element e1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the area a1 holds the term t1
-    And the specification service keeps the area a1
-
-  @g20 @r20
-  Scenario: An item applied that moves a term beside its requirements keeps the term in the area of its element
-    Given a term t1
-    And an element e1
-    And the term t1 means the element e1
-    And an item i1
-    And the item i1 moves the term t1
-    And an area a1
-    And the area a1 holds the element e1
-    And a requirement id r1
-    And the item i1 holds the requirement id r1
-    And a capability c1
-    And the capability c1 holds the requirement id r1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the area a1 holds the term t1
-    And the specification service keeps the area a1
-
-  @g21 @r21
-  Scenario: An item applied that retires a model line keeps an area without it
-    Given an item i1
-    And a model line m1
-    And the item i1 retires the model line m1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the specification service keeps the area a1
-    And the area a1 does not hold the model line m1
-
-  @g22 @r22
-  Scenario: An item applied that retires a term keeps an area without it
-    Given an item i1
-    And a term t1
-    And the item i1 retires the term t1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the specification service keeps the area a1
-    And the area a1 does not hold the term t1
-
-  @g23 @r23
-  Scenario: An item applied that retires an element and a term meaning it keeps an area without the term
-    Given a model line m1
-    And an element e1
-    And the model line m1 restates the element e1
-    And an item i1
-    And the item i1 retires the model line m1
-    And a term t1
-    And the term t1 means the element e1
-    And the item i1 retires the term t1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the specification service keeps the area a1
-    And the area a1 does not hold the term t1
-
-  @g24 @r24
-  Scenario: An item applied that makes two areas imports into one the other whose term its requirement uses
-    Given an item i1
-    And the item i1 holds `watering`
-    And the item i1 holds `plots`
-    And a term t1
-    And the `plots` area holds the term t1
-    And a capability c1
-    And the `watering` area holds the capability c1
-    And a requirement r1
-    And the capability c1 has the requirement r1
-    And the requirement r1 uses the term t1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the specification service keeps `watering`
-    And the specification service keeps the area a1
-    And the area a1 imports `plots`
-
-  @g25 @r25
-  Scenario: An item applied that holds a capability keeps the capability specifying the service its area holds
-    Given a capability c1
-    And an item i1
-    And the item i1 holds the capability c1
-    And an area a1
-    And the area a1 holds the capability c1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the area a1 has the service s2
-    And the capability c1 specifies the service s2
-    And the specification service keeps the capability c1
-
   @g37 @r37
   Scenario: Applying an item prepares the specification: scenarios, corpus, catalogues and index
     Given a requirement r1
@@ -457,57 +334,180 @@ Feature: Applying
     And the specification service keeps the logical form l1
     And the requirement r1 has the logical form l1
 
-  @g48 @r48
-  Scenario: An item applied that retires an area keeps a domain model without it
-    Given an item i1
-    And an area a1
-    And the item i1 retires the area a1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the specification service keeps the domain model d1
-    And the domain model d1 does not hold the area a1
-
-  @g49 @r49
-  Scenario: An item applied that retires an area keeps no area importing it
-    Given an area a1
-    And an area a2
-    And the area a1 imports the area a2
+  @g52 @r52
+  Scenario: An item applied that holds a capability in a module keeps the capability in the module
+    Given a capability c1
     And an item i1
-    And the item i1 retires the area a2
+    And the item i1 holds the capability c1
+    And a module m1
+    And the module m1 holds the capability c1
+    And the item i1 holds the module m1
     And a specification s1
-    And an area a3
-    And the area a3 imports the area a2
+    When the batches service applies the item i1 to the specification s1
+    Then the module m1 holds the capability c1
+    And the specification service keeps the capability c1
+
+  @g53 @r53
+  Scenario: An item applied whose model line moves to a module keeps the module holding the model line
+    Given a model line m1
+    And a module m2
+    And the model line m1 moves to the module m2
+    And an item i1
+    And the item i1 holds the model line m1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the module m2 holds the model line m1
+    And the specification service keeps the module m2
+
+  @g54 @r54
+  Scenario: An item applied that moves a term keeps the term in the module of its element
+    Given a term t1
+    And an element e1
+    And the term t1 means the element e1
+    And an item i1
+    And the item i1 moves the term t1
+    And a module m1
+    And the module m1 holds the element e1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the module m1 holds the term t1
+    And the specification service keeps the module m1
+
+  @g55 @r55
+  Scenario: An item applied that moves a term beside its requirements keeps the term in the module of its element
+    Given a term t1
+    And an element e1
+    And the term t1 means the element e1
+    And an item i1
+    And the item i1 moves the term t1
+    And a module m1
+    And the module m1 holds the element e1
+    And a requirement id r1
+    And the item i1 holds the requirement id r1
+    And a capability c1
+    And the capability c1 holds the requirement id r1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the module m1 holds the term t1
+    And the specification service keeps the module m1
+
+  @g56 @r56
+  Scenario: An item applied that retires a model line keeps a module without it
+    Given an item i1
+    And a model line m1
+    And the item i1 retires the model line m1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps the module m2
+    And the module m2 does not hold the model line m1
+
+  @g57 @r57
+  Scenario: An item applied that retires a term keeps a module without it
+    Given an item i1
+    And a term t1
+    And the item i1 retires the term t1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps the module m1
+    And the module m1 does not hold the term t1
+
+  @g58 @r58
+  Scenario: An item applied that retires an element and a term meaning it keeps a module without the term
+    Given a model line m1
+    And an element e1
+    And the model line m1 restates the element e1
+    And an item i1
+    And the item i1 retires the model line m1
+    And a term t1
+    And the term t1 means the element e1
+    And the item i1 retires the term t1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps the module m2
+    And the module m2 does not hold the term t1
+
+  @g59 @r59
+  Scenario: An item applied that makes two modules imports into one the other whose term its requirement uses
+    Given an item i1
+    And the item i1 holds `watering`
+    And the item i1 holds `plots`
+    And a term t1
+    And the `plots` module holds the term t1
+    And a capability c1
+    And the `watering` module holds the capability c1
+    And a requirement r1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses the term t1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps `watering`
+    And the specification service keeps the module m1
+    And the module m1 imports `plots`
+
+  @g60 @r60
+  Scenario: An item applied that holds a capability keeps the capability specifying the service its module holds
+    Given a capability c1
+    And an item i1
+    And the item i1 holds the capability c1
+    And a module m1
+    And the module m1 holds the capability c1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the module m1 has the service s2
+    And the capability c1 specifies the service s2
+    And the specification service keeps the capability c1
+
+  @g61 @r61
+  Scenario: An item applied that retires a module keeps a domain model without it
+    Given an item i1
+    And a module m1
+    And the item i1 retires the module m1
+    And a specification s1
     When the batches service applies the item i1 to the specification s1
     Then the specification service keeps the domain model d1
-    And the domain model d1 does not hold the area a3
+    And the domain model d1 does not hold the module m1
 
-  @g50 @r50
-  Scenario: An item applied that retires an area keeps its capabilities in no area
+  @g62 @r62
+  Scenario: An item applied that retires a module keeps no module importing it
+    Given a module m1
+    And a module m2
+    And the module m1 imports the module m2
+    And an item i1
+    And the item i1 retires the module m2
+    And a specification s1
+    And a module m3
+    And the module m3 imports the module m2
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps the domain model d1
+    And the domain model d1 does not hold the module m3
+
+  @g63 @r63
+  Scenario: An item applied that retires a module keeps its capabilities in no module
     Given an item i1
-    And an area a1
-    And the item i1 retires the area a1
+    And a module m1
+    And the item i1 retires the module m1
     And a capability c1
-    And the area a1 holds the capability c1
+    And the module m1 holds the capability c1
     And a specification s1
     And a capability c2
-    And the area a1 holds the capability c2
+    And the module m1 holds the capability c2
     When the batches service applies the item i1 to the specification s1
     Then the specification s1 holds the capability c1
     And the specification service keeps the capability c1
     And the specification service does not keep the capability c2
 
-  @g51 @r51
-  Scenario: An item applied that retires an area keeps in no area a capability with the stem of the area
+  @g64 @r64
+  Scenario: An item applied that retires a module keeps in no module a capability with the stem of the module
     Given an item i1
-    And an area a1
-    And the item i1 retires the area a1
+    And a module m1
+    And the item i1 retires the module m1
     And a stem s1
-    And the area a1 has the stem s1
+    And the module m1 has the stem s1
     And a capability c1
     And the capability c1 has the stem s1
     And a specification s2
     And a capability c2
-    And the area a1 holds the capability c2
+    And the module m1 holds the capability c2
     When the batches service applies the item i1 to the specification s2
     Then the specification s2 holds the capability c1
     And the specification service keeps the capability c1

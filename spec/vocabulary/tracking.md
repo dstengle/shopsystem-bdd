@@ -97,11 +97,6 @@ area: tracking
 - **answer** (verb, action) → operation backlog.answer. Forms: answers, answered. Frame: <actor> answers <item>.
 - **show** (verb, action) → operation backlog.show. Forms: shows, shown. Frame: <actor> shows <item>.
 - **list** (verb, action) → operation backlog.list. Forms: lists, listed. Frame: <actor> lists <backlog>.
-- **draft** (verb, action) → operation drafting.draft. Forms: drafts, drafted. Frame: <actor> drafts <item>.
-- **recodify** (verb, action) → operation drafting.recodify. Forms: recodifies, recodified. Frame: <actor> recodifies <capability> in <item>.
-- **reword** (verb, action) → operation drafting.reword. Forms: rewords, reworded. Frame: <actor> rewords <requirement>.
-- **remove** (verb, action) → operation drafting.remove. Forms: removes, removed. Frame: <actor> removes <requirement>.
-- **assign** (verb, action) → operation drafting.assign. Forms: assigns, assigned. Frame: <actor> assigns <chore> to <item>.
 - **raise** (verb, action) → operation context requests.raise. Forms: raises, raised. Frame: <actor> raises <context request>.
 - **ask** (verb, action) → operation context requests.ask. Forms: asks, asked. Frame: <actor> asks <question>.
 - **reply** (verb, action) → operation context requests.reply. Forms: replies, replied. Frame: <actor> replies to <context request>.
@@ -123,36 +118,21 @@ area: tracking
 - **drop** (verb, action) → operation conversation.drop. Forms: drops, dropped. Frame: <actor> drops <directive>.
 - **read** (verb, action) → operation conversation.read. Forms: reads, read. Frame: <actor> reads <quote>.
 - **the backlog service** (proper noun) → service backlog.
-- **the drafting service** (proper noun) → service drafting.
 - **the context requests service** (proper noun) → service context requests.
 - **the conversation service** (proper noun) → service conversation.
 - **store** (attribute) → attribute repository.store. Whether this repository takes a change to keep.
 - **taking** (adjective) → value repository.store taking.
 - **rejecting** (adjective) → value repository.store rejecting.
 - **turn** (noun) → object turn. Whose move a context request waits on, the asker's or the upstream's.
-- **write** (verb, action) → operation drafting.write. Forms: writes, wrote, written. Frame: <actor> writes <term> into <item>.
-- **declare** (verb, action) → operation drafting.declare. Forms: declares, declared. Frame: <actor> declares <model line> in <item>.
 - **reopen** (verb, action) → operation backlog.reopen. Forms: reopens, reopened. Frame: <actor> reopens <item>.
 - **retirement list** (noun) → object retirement list. A file of pairs, each a requirement id and the requirement that retires it, which an item takes in one request.
-- **apply** (verb, action) → operation drafting.apply. Forms: applies, applied. Frame: <actor> applies <retirement list> to <item>.
 - **annotate** (verb, action) → operation backlog.annotate. Forms: annotates, annotated. Frame: <actor> annotates <item>.
 - **merge** (verb, action) → operation backlog.merge. Forms: merges, merged. Frame: <actor> merges <item>.
-- **expose** (verb, action) → operation drafting.expose. Forms: exposes, exposed. Frame: <actor> exposes <operation table> in <item>.
-- **withhold** (verb, action) → operation drafting.withhold. Forms: withholds, withheld. Frame: <actor> withholds <operation> in <item>.
-- **remove** (verb, action) → operation drafting.retract. Forms: removes, removed. Frame: <actor> removes <capability> from <item>.
 - **restate** (verb, state) → relation model line.restates. A model line declares an operation that a service of the domain model declares already, under the same service and name, with the parameters, outcomes and reasons the operation is to have in place of its own. Forms: restates, restated. Frame: <model line> restates <operation>.
-- **domain model** (noun) → object domain model. The files `spec/model/<area>.md` of this bounded context, each declaring the objects, services and operations of one area. This: the domain model of this bounded context. Plural: domain models.
 - **the operation-table form** (proper noun) → object operation-table form. The `[operations."<service>.<operation>"]` table of one operation of the CLI adapter contract as the domain model gives it: its command named after the operation, and each parameter of the operation an option named after the parameter with an example of the parameter's type.
-- **remove** (verb, action) → operation drafting.remove model line. Forms: removes, removed. Frame: <actor> removes <model line> from <item>.
-- **reword** (verb, action) → operation drafting.reword model line. Forms: rewords, reworded. Frame: <actor> rewords <model line> in <item>.
-- **remove** (verb, action) → operation drafting.remove term. Forms: removes, removed. Frame: <actor> removes <term> from <item>.
-- **reword** (verb, action) → operation drafting.reword term. Forms: rewords, reworded. Frame: <actor> rewords <term> in <item>.
 - **specify** (verb, state) → relation model line.specifies. A model line declares an operation of a service, its parameters, outcomes and reasons, whether or not the domain model declares the operation already. Forms: specifies, specified. Frame: <model line> specifies <operation>.
 - **successor** (noun) → object successor. The item another item is merged into, which takes its place in the backlog. Plural: successors.
 - **exceed** (verb, state) → relation item.exceeds. The estimate of an item's change, from its size rating, its requirement lines and its model lines, added to the estimates of the items a pick took before it, is more than the review limit, and the pick took one item or more before it. Forms: exceeds, exceeded. Frame: <item> exceeds <review limit>.
-- **write** (verb, action) → operation drafting.write into pack. Forms: writes, wrote, written. Frame: <actor> writes <term> into <pack>.
-- **remove** (verb, action) → operation drafting.take out. Forms: removes, removed. Frame: <actor> removes <universal condition> from <item>. Frame: <actor> removes <upstream entry> from <item>. Frame: <actor> removes <given block> from <item>.
-- **replace** (verb, action) → operation drafting.replace. Forms: replaces, replaced. Frame: <actor> replaces <universal condition> in <item>. Frame: <actor> replaces <upstream entry> in <item>. Frame: <actor> replaces <given block> in <item>.
 - **retitle** (verb, action) → operation backlog.retitle. Forms: retitles, retitled. Frame: <actor> retitles <item>.
 - **split** (verb, action) → operation backlog.split. Forms: splits, split. Frame: <actor> splits <item>.
 - **derive** (verb, state) → relation item.derives from. An item split from another names that item as the one its lines came from. Forms: derives, derived. Frame: <item> derives from <item>.
@@ -168,11 +148,7 @@ area: tracking
 - **deliver** (verb, action) → operation backlog.deliver. Forms: delivers, delivered. Frame: <actor> delivers <item>.
 - **restore** (verb, action) → operation backlog.restore. Forms: restores, restored. Frame: <actor> restores <item>.
 - **suspend** (verb, action) → operation backlog.suspend. Forms: suspends, suspended. Frame: <actor> suspends <item>.
-- **move** (verb, action) → operation drafting.move. Forms: moves, moved. Frame: <actor> moves <model line> in <item>.
-- **move** (verb, action) → operation drafting.move term. Forms: moves, moved. Frame: <actor> moves <term> in <item>.
-- **move** (verb, state) → relation model line.moves to. A model line names an element the domain model declares in another area, which the item's batch takes out of that area's model file and declares, with the entries that mean it, in this area's. Forms: moves, moved. Frame: <model line> moves to <area>.
 - **move** (verb, state) → relation item.moves. An item names a term whose entry its batch takes out of its layer and writes into the layer of the area that holds the element the term means. Forms: moves, moved. Frame: <item> moves <term>.
-- **leave** (verb, state) → relation model line.leaves. A model line names an element that another area's model file declares, which the item's batch takes out of that file. Forms: leaves, left. Frame: <model line> leaves <area>.
 - **context request** (noun) → object context request. The one way work enters a bounded context: lines that its asker (another context, the product level, or the context itself) proposes to its upstream (the context asked).
 - **request line** (noun) → object request line. One proposed statement of a request, with its line outcome.
 - **question** (noun) → object question. An open point on a node or a request line, with its readings and a recommended reading.
@@ -191,16 +167,40 @@ area: tracking
 - **status** (attribute) → attribute thread.status. 
 - **the person** (proper noun) → actor the person. The human the bounded context works for.
 - **meet** (verb, state) → relation item.meets. An item satisfies the readiness bar or one of its bar checks. Forms: meets, met. Frame: <item> meets <readiness bar>. Frame: <item> meets <bar check>.
+- **import** (verb, state) → relation item.imports. An item names a plugin pack that its batch adds to the imports of this bounded context's index. Forms: imports, imported. Frame: <item> imports <pack>.
+- **readiness bar** (noun) → object readiness bar. The checks `work ready` makes of an item on a copy of `spec/` with the item applied to it: its request lines settled, its lines parsed, no L0 and no L1 of `model logic` naming them, their scenarios written by `features generate`, and the `check` design-decisions its capabilities rest on passing. This: the readiness bar of the plugin that runs the command.
+- **draft** (verb, action) → operation drafting.draft. Forms: drafts, drafted. Frame: <actor> drafts <item>.
+- **recodify** (verb, action) → operation drafting.recodify. Forms: recodifies, recodified. Frame: <actor> recodifies <capability> in <item>.
+- **reword** (verb, action) → operation drafting.reword. Forms: rewords, reworded. Frame: <actor> rewords <requirement>.
+- **remove** (verb, action) → operation drafting.remove. Forms: removes, removed. Frame: <actor> removes <requirement>.
+- **assign** (verb, action) → operation drafting.assign. Forms: assigns, assigned. Frame: <actor> assigns <chore> to <item>.
+- **the drafting service** (proper noun) → service drafting.
+- **write** (verb, action) → operation drafting.write. Forms: writes, wrote, written. Frame: <actor> writes <term> into <item>.
+- **declare** (verb, action) → operation drafting.declare. Forms: declares, declared. Frame: <actor> declares <model line> in <item>.
+- **apply** (verb, action) → operation drafting.apply. Forms: applies, applied. Frame: <actor> applies <retirement list> to <item>.
+- **expose** (verb, action) → operation drafting.expose. Forms: exposes, exposed. Frame: <actor> exposes <operation table> in <item>.
+- **withhold** (verb, action) → operation drafting.withhold. Forms: withholds, withheld. Frame: <actor> withholds <operation> in <item>.
+- **remove** (verb, action) → operation drafting.retract. Forms: removes, removed. Frame: <actor> removes <capability> from <item>.
+- **remove** (verb, action) → operation drafting.remove model line. Forms: removes, removed. Frame: <actor> removes <model line> from <item>.
+- **reword** (verb, action) → operation drafting.reword model line. Forms: rewords, reworded. Frame: <actor> rewords <model line> in <item>.
+- **remove** (verb, action) → operation drafting.remove term. Forms: removes, removed. Frame: <actor> removes <term> from <item>.
+- **reword** (verb, action) → operation drafting.reword term. Forms: rewords, reworded. Frame: <actor> rewords <term> in <item>.
+- **write** (verb, action) → operation drafting.write into pack. Forms: writes, wrote, written. Frame: <actor> writes <term> into <pack>.
+- **remove** (verb, action) → operation drafting.take out. Forms: removes, removed. Frame: <actor> removes <universal condition> from <item>. Frame: <actor> removes <upstream entry> from <item>. Frame: <actor> removes <given block> from <item>.
+- **replace** (verb, action) → operation drafting.replace. Forms: replaces, replaced. Frame: <actor> replaces <universal condition> in <item>. Frame: <actor> replaces <upstream entry> in <item>. Frame: <actor> replaces <given block> in <item>.
+- **move** (verb, action) → operation drafting.move. Forms: moves, moved. Frame: <actor> moves <model line> in <item>.
+- **move** (verb, action) → operation drafting.move term. Forms: moves, moved. Frame: <actor> moves <term> in <item>.
 - **dedicate** (verb, action) → operation drafting.dedicate. Forms: dedicates, dedicated. Frame: <actor> dedicates <requirement group> to <job>.
 - **import** (verb, action) → operation drafting.import pack. Forms: imports, imported. Frame: <actor> imports <pack> into <item>.
 - **retire** (verb, action) → operation drafting.retire model line. Forms: retires, retired. Frame: <actor> retires <model line> in <item>.
 - **retire** (verb, action) → operation drafting.retire term. Forms: retires, retired. Frame: <actor> retires <term> in <item>.
-- **import** (verb, state) → relation item.imports. An item names a plugin pack that its batch adds to the imports of this bounded context's index. Forms: imports, imported. Frame: <item> imports <pack>.
 - **reinstate** (verb, action) → operation drafting.reinstate model line. The person takes a model line's retirement back out of an item, so that its batch keeps the element. Forms: reinstates, reinstated. Frame: <actor> reinstates <model line> in <item>.
 - **reinstate** (verb, action) → operation drafting.reinstate term. The person takes a term's retirement back out of an item, so that its batch keeps the entry. Forms: reinstates, reinstated. Frame: <actor> reinstates <term> in <item>.
 - **remove** (verb, action) → operation drafting.remove import. The person takes a pack's import back out of an item, so that its batch does not import the pack. Forms: removes, removed. Frame: <actor> removes <pack> from <item>.
 - **reinstate** (verb, action) → operation drafting.reinstate requirement. The person takes a live requirement's retirement back out of an item, so that its batch keeps the requirement. Forms: reinstates, reinstated. Frame: <actor> reinstates <requirement id> in <item>.
-- **model line** (noun) → object model line. A line of the domain model's syntax, an element with its members or a relation, that an item keeps for the area of one of its capabilities until its batch applies it to `spec/model/<area>.md`. Plural: model lines.
-- **readiness bar** (noun) → object readiness bar. The checks `work ready` makes of an item on a copy of `spec/` with the item applied to it: its request lines settled, its lines parsed, no L0 and no L1 of `model logic` naming them, their scenarios written by `features generate`, and the `check` design-decisions its capabilities rest on passing. This: the readiness bar of the plugin that runs the command.
-- **retire** (verb, action) → operation drafting.retire area. Forms: retires, retired. Frame: <actor> retires <area> in <item>.
-- **retire** (verb, state) → relation item.retires. An item names an element the domain model declares, a vocabulary entry or an area that holds neither, that its batch takes out of its area's model file or its layer, an element with the entries that mean it, an area with its model file and its layer. Forms: retires, retired. Frame: <item> retires <model line>. Frame: <item> retires <term>. Frame: <item> retires <area>.
+- **retire** (verb, action) → operation drafting.retire module. Forms: retires, retired. Frame: <actor> retires <module> in <item>.
+- **domain model** (noun) → object domain model. The files `spec/model/<module>.md` of this bounded context, each declaring the objects, services and operations of one module or one driven port. This: the domain model of this bounded context. Plural: domain models.
+- **move** (verb, state) → relation model line.moves to. A model line names an element the domain model declares in another module, which the item's batch takes out of that module's model file and declares, with the entries that mean it, in this module's. Forms: moves, moved. Frame: <model line> moves to <module>.
+- **leave** (verb, state) → relation model line.leaves. A model line names an element that another module's model file declares, which the item's batch takes out of that file. Forms: leaves, left. Frame: <model line> leaves <module>.
+- **model line** (noun) → object model line. A line of the domain model's syntax, an element with its members or a relation, that an item keeps for the module of one of its capabilities until its batch applies it to `spec/model/<module>.md`. Plural: model lines.
+- **retire** (verb, state) → relation item.retires. An item names an element the domain model declares, a vocabulary entry or a module that holds neither, that its batch takes out of its module's model file or its layer, an element with the entries that mean it, a module with its model file and its layer. Forms: retires, retired. Frame: <item> retires <model line>. Frame: <item> retires <term>. Frame: <item> retires <module>.
