@@ -953,19 +953,6 @@ Feature: Items
     And the backlog service names the item i1
     And the backlog service names `item not in-batch`
 
-  @g64 @r64
-  Scenario: A shaped item whose only lines are model lines that move is readied
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a model line m1
-    And an area a1
-    And the model line m1 moves to the area a1
-    And the item i1 holds the model line m1
-    And the item i1 holds no requirement
-    And the item i1 meets this readiness bar
-    When the person readies the item i1
-    Then the backlog service sets the status of the item i1 to `ready`
-
   @g65 @r65
   Scenario: A shaped item whose only lines are moved terms is readied
     Given an item i1
@@ -1074,27 +1061,6 @@ Feature: Items
     And the backlog service names the operation outcome o2
     And the backlog service names `v_pb2`
 
-  @g73 @r73
-  Scenario: An item whose line performs another area's lifecycle transition is not readied
-    Given an item i1
-    And the status of the item i1 is `shaped`
-    And a lifecycle l1
-    And an area a1
-    And the area a1 holds the lifecycle l1
-    And a transition t1
-    And the lifecycle l1 has the transition t1
-    And an operation o1
-    And the operation o1 performs the transition t1
-    And an area a2
-    And the area a2 holds the operation o1
-    And a core line c1
-    And the core line c1 uses the operation o1
-    And the item i1 holds the core line c1
-    When the person readies the item i1
-    Then the backlog service refuses this request
-    And the backlog service names the core line c1
-    And the backlog service names `v_m9`
-
   @g74 @r74
   Scenario: A shaped item whose only lines dedicate requirement groups to jobs is readied
     Given an item i1
@@ -1107,3 +1073,37 @@ Feature: Items
     And the item i1 meets this readiness bar
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
+
+  @g75 @r75
+  Scenario: A shaped item whose only lines are model lines that move is readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a model line m1
+    And a module m2
+    And the model line m1 moves to the module m2
+    And the item i1 holds the model line m1
+    And the item i1 holds no requirement
+    And the item i1 meets this readiness bar
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`
+
+  @g76 @r76
+  Scenario: An item whose line performs another module's lifecycle transition is not readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a lifecycle l1
+    And a module m1
+    And the module m1 holds the lifecycle l1
+    And a transition t1
+    And the lifecycle l1 has the transition t1
+    And an operation o1
+    And the operation o1 performs the transition t1
+    And a module m2
+    And the module m2 holds the operation o1
+    And a core line c1
+    And the core line c1 uses the operation o1
+    And the item i1 holds the core line c1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the core line c1
+    And the backlog service names `v_m9`

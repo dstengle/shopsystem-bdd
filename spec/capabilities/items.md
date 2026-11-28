@@ -6,8 +6,8 @@ group: service
 area: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33]
-unbuilt: []
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73]
+unbuilt: [r75, r76]
 ---
 
 # Items
@@ -227,9 +227,6 @@ declined, withdrawn, answered and listed.
 ### [g63] Only an item in a batch is suspended
 - [r63] While an item is not `in-batch`, if a session suspends the item with a question, then the backlog service shall refuse the request and name the item and the `item not in-batch` reason.
 
-### [g64] A shaped item whose only lines are model lines that move is readied
-- [r64] While an item is `shaped` and the item holds a model line that moves to an area and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
-
 ### [g65] A shaped item whose only lines are moved terms is readied
 - [r65] While an item is `shaped` and the item moves a term and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 
@@ -254,9 +251,12 @@ declined, withdrawn, answered and listed.
 ### [g72] An item whose port outcome no line handles is not readied
 - [r72] While an item is `shaped` and the item holds a port line that governs an operation and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome, if the person readies the item, then the backlog service shall refuse the request and name the operation outcome and `v_pb2`.
 
-### [g73] An item whose line performs another area's lifecycle transition is not readied
-- [r73] While an item is `shaped` and an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.
-
 ### [g74] A shaped item whose only lines dedicate requirement groups to jobs is readied
 - [r74] While an item is `shaped` and the item holds a requirement group that serves a job and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+
+### [g75] A shaped item whose only lines are model lines that move is readied
+- [r75] While an item is `shaped` and the item holds a model line that moves to a module and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+
+### [g76] An item whose line performs another module's lifecycle transition is not readied
+- [r76] While an item is `shaped` and a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.
 

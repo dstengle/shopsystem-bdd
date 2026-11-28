@@ -1119,25 +1119,6 @@ shall [x4: service the backlog service (constant), x5: request "the request the 
     name(e4, subject: x4, object: x6)
 ```
 
-## r64
-From: b654 r64.
-
-```reading
-While an item is `shaped` and the item holds a model line that moves to an area and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
-shall [x5: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the person (constant), x7: service the backlog service (constant)]
-  while [x1: item, x2: model line, x3: area]
-    status(x1) = `shaped`
-    move#3(subject: x2, to: x3)
-    in(x2, x1)
-    not [x4: requirement]
-      in(x4, x1)
-    meet(subject: x1, object: x5)
-  when
-    request(e1, backlog.ready, subject: x6, object: x1)
-  response
-    initiates(e2, subject: x7, status(x1) = `ready`)
-```
-
 ## r65
 From: b654 r65.
 
@@ -1146,7 +1127,7 @@ While an item is `shaped` and the item moves a term and the item holds no requir
 shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant)]
   while [x1: item, x2: term]
     status(x1) = `shaped`
-    move#4(subject: x1, object: x2)
+    move(subject: x1, object: x2)
     not [x3: requirement]
       in(x3, x1)
     meet(subject: x1, object: x4)
@@ -1199,7 +1180,7 @@ While an item is `shaped` and the item imports a pack and the item holds no requ
 shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant)]
   while [x1: item, x2: pack]
     status(x1) = `shaped`
-    import#5(subject: x1, object: x2)
+    import#4(subject: x1, object: x2)
     not [x3: requirement]
       in(x3, x1)
     meet(subject: x1, object: x4)
@@ -1235,7 +1216,7 @@ While an item is `shaped` and the item imports a pack and the pack has a term an
 shall [x7: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x9: service the backlog service (constant)]
   while [x1: item, x2: pack, x3: term, x4: element, x5: element, x6: term]
     status(x1) = `shaped`
-    import#5(subject: x1, object: x2)
+    import#4(subject: x1, object: x2)
     of(x3, x2)
     refer#3(subject: x4, to: x3)
     distinct(x5, x4)
@@ -1291,29 +1272,6 @@ shall [x7: agent the person (constant), x8: service the backlog service (constan
     name(e4, subject: x8, object: x10)
 ```
 
-## r73
-From: b731 r73.
-
-```reading
-While an item is `shaped` and an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.
-shall [x8: agent the person (constant), x9: service the backlog service (constant), x10: request "the request the trigger makes" (indexical), x11: thing `v_m9` (parameter)]
-  while [x1: item, x2: area, x3: lifecycle, x4: transition, x5: area, x6: operation, x7: core line]
-    status(x1) = `shaped`
-    in(x3, x2)
-    of(x4, x3)
-    distinct(x5, x2)
-    perform(subject: x6, object: x4)
-    in(x6, x5)
-    use(subject: x7, object: x6)
-    in(x7, x1)
-  if
-    request(e1, backlog.ready, subject: x8, object: x1)
-  response
-    refuse(e2, subject: x9, object: x10)
-    name(e3, subject: x9, object: x7)
-    name(e4, subject: x9, object: x11)
-```
-
 ## r74
 From: b845 r74.
 
@@ -1331,4 +1289,46 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
     request(e1, backlog.ready, subject: x6, object: x1)
   response
     initiates(e2, subject: x7, status(x1) = `ready`)
+```
+
+## r75
+Retires: r64. From: b790 r75.
+
+```reading
+While an item is `shaped` and the item holds a model line that moves to a module and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+shall [x5: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the person (constant), x7: service the backlog service (constant)]
+  while [x1: item, x2: model line, x3: module]
+    status(x1) = `shaped`
+    move#4(subject: x2, to: x3)
+    in(x2, x1)
+    not [x4: requirement]
+      in(x4, x1)
+    meet(subject: x1, object: x5)
+  when
+    request(e1, backlog.ready, subject: x6, object: x1)
+  response
+    initiates(e2, subject: x7, status(x1) = `ready`)
+```
+
+## r76
+Retires: r73. From: b790 r76.
+
+```reading
+While an item is `shaped` and a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.
+shall [x8: agent the person (constant), x9: service the backlog service (constant), x10: request "the request the trigger makes" (indexical), x11: thing `v_m9` (parameter)]
+  while [x1: item, x2: module, x3: lifecycle, x4: transition, x5: module, x6: operation, x7: core line]
+    status(x1) = `shaped`
+    in(x3, x2)
+    of(x4, x3)
+    distinct(x5, x2)
+    perform(subject: x6, object: x4)
+    in(x6, x5)
+    use(subject: x7, object: x6)
+    in(x7, x1)
+  if
+    request(e1, backlog.ready, subject: x8, object: x1)
+  response
+    refuse(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x7)
+    name(e4, subject: x9, object: x11)
 ```

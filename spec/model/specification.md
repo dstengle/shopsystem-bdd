@@ -379,17 +379,6 @@ object contract form kind of artifact
 object property kind of text
   relations: refers to → operation (many)
 
-object area
-  attributes: kind: core | supporting | generic | port
-  relations: holds → operation | capability (many)
-  relations: holds → lifecycle (many)
-  relations: holds → model line | term | element (many)
-  relations: imports → area (many)
-  relations: has → coupling (many)
-  relations: holds → Python file (many)
-  relations: has → service (many)
-  relations: has → stem (one)
-
 object group title kind of text
 
 object requester
@@ -412,8 +401,6 @@ object adapter decision kind of design-decision
 object adapter spec id form kind of artifact
 
 object context id form kind of artifact
-
-object driven port kind of area
 
 object port line kind of requirement
 
@@ -520,4 +507,21 @@ object subdomain id form kind of artifact
 
 object slot kind of text
   relations: refers to → term | parameter (many)
+
+object module
+  relations: holds → operation | capability (many)
+  relations: holds → lifecycle (many)
+  relations: holds → model line | term | element (many)
+  relations: imports → module | driven port (many)
+  relations: has → coupling (many)
+  relations: holds → Python file (many)
+  relations: has → service (many)
+  relations: has → stem (one)
+
+object driven port
+  relations: holds → operation | capability (many)
+  relations: holds → model line | term | element (many)
+  relations: imports → module (many)
+  relations: has → service (many)
+  relations: has → stem (one)
 ```

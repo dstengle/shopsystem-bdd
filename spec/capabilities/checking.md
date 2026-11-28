@@ -6,8 +6,8 @@ group: service
 area: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
-retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144]
-unbuilt: []
+retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166]
+unbuilt: [r169, r170, r171, r172, r173, r174, r175, r176]
 ---
 
 # Checking
@@ -188,9 +188,6 @@ Restates: design-model-check#r13@0.29.
 ### [g67] A property that refers to no operation is refused
 - [r67] While a property refers to an operation that does not exist, if the person validates this specification, then the specification service shall fail the check and name the property.
 
-### [g69] A port's operation needs no table in the CLI contract
-- [r69] While an area whose kind is `port` holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.
-
 ### [g70] A port line relied on by a line that does not exist is refused
 - [r70] While a requirement supports a requirement id that no requirement has, if the person validates this specification, then the specification service shall fail the check and name the requirement id.
 
@@ -274,9 +271,6 @@ Restates: design-model-check#r13@0.29.
 
 ### [g99] A port line that excludes an unhandled outcome needs no citation of its core lines
 - [r99] While a core line that uses `response-request` uses an operation and a port line that governs the operation supports no requirement id and the port line excludes an operation outcome that no core line handles, when the person validates this specification, the specification service shall complete the request.
-
-### [g101] A lifecycle transition that no operation of its own area performs fails the check
-- [r101] While an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition, if the person validates this specification, then the specification service shall fail the check and name the transition.
 
 ### [g102] A bounded context that fails to answer is not reported as unreachable
 - [r102] If the person obtains a contract from a bounded context whose health is `failing`, then the specification service shall refuse the request and name the bounded context and the `bounded context failing` reason.
@@ -404,21 +398,6 @@ Restates: design-model-check#r13@0.29.
 ### [g143] A completed deregistration changes nothing more
 - [r143] When the contract registry service completes the request to deregister a contract for an adapter spec, the specification service shall change nothing.
 
-### [g145] the coupling report names the elements one area's model refers to of another's
-- [r145] While an area holds an element that refers to a term and the term means an element that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the element.
-
-### [g146] the coupling report names the requirements that use another area's words
-- [r146] While an area holds a capability and the capability has a requirement that uses a term and another area holds the term, when the person reports on the shop, the specification service shall return a coupling of the area that holds the requirement.
-
-### [g147] the coupling report names the Python files of one area that import another area's
-- [r147] While an area holds a Python file and the Python file imports a Python file that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the Python file.
-
-### [g149] the coupling report names the words one area borrows for another area's elements
-- [r149] While an area holds a term that has a word and the term means an element that another area holds, when the person reports on the shop, the specification service shall return a coupling of the area and name the word.
-
-### [g148] the coupling report holds a word two areas each define for their own elements as a homonym
-- [r148] While an area holds an element and the area holds a term that means the element and the term has a word and another area holds an element and the area holds a term that means the element and the term has the word, when the person reports on the shop, the specification service shall return a coupling of the area that holds a homonym that has the word.
-
 ### [g150] the check passes a frame of a fixed phrase before a kind
 - [r150] While a frame of a term has a fixed phrase and the frame takes a noun phrase, when the person validates this specification, the specification service shall complete the request.
 
@@ -467,14 +446,35 @@ Restates: design-model-check#r13@0.29.
 ### [g165] A check for an item fails on an operation outcome its port lines leave unhandled, naming the outcome
 - [r165] While an item holds a port line that governs an operation and every port line that governs the operation is in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome, if the person validates this specification with the item, then the specification service shall fail the check and name the operation outcome.
 
-### [g166] A check for an item fails on a core line that uses another area's transition, naming the line and v_m9
-- [r166] While an area holds a lifecycle and the lifecycle has a transition and another area holds an operation that performs the transition and an item holds a core line that uses the operation, if the person validates this specification with the item, then the specification service shall fail the check and name the core line and `v_m9`.
-
 ### [g167] A check for an item returns no violation of a requirement no item holds
 - [r167] While this specification holds a requirement that violates a rule whose severity is `error` and no item holds the requirement, when the person validates this specification with an item, the specification service shall not return the requirement.
 
 ### [g168] An item applied while the feature generator is unresponsive is refused, naming the generator
 - [r168] While a workspace has a specification and the workspace has a feature generator and the feature generator is `unresponsive`, if the batches service applies an item to the specification, then the specification service shall refuse the request and name the feature generator.
+
+### [g169] A port's operation needs no table in the CLI contract
+- [r169] While a driven port holds an operation and no adapter contract holds an operation table of the operation, when the person validates this specification, the specification service shall complete the request.
+
+### [g170] A lifecycle transition that no operation of its own module performs fails the check
+- [r170] While a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition, if the person validates this specification, then the specification service shall fail the check and name the transition.
+
+### [g171] the coupling report names the elements one module's model refers to of another's
+- [r171] While a module holds an element that refers to a term and the term means an element that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the element.
+
+### [g172] the coupling report names the requirements that use another module's words
+- [r172] While a module holds a capability and the capability has a requirement that uses a term and another module holds the term, when the person reports on the shop, the specification service shall return a coupling of the module that holds the requirement.
+
+### [g173] the coupling report names the Python files of one module that import another module's
+- [r173] While a module holds a Python file and the Python file imports a Python file that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the Python file.
+
+### [g174] the coupling report names the words one module borrows for another module's elements
+- [r174] While a module holds a term that has a word and the term means an element that another module holds, when the person reports on the shop, the specification service shall return a coupling of the module and name the word.
+
+### [g175] the coupling report holds a word two modules each define for their own elements as a homonym
+- [r175] While a module holds an element and the module holds a term that means the element and the term has a word and another module holds an element and the module holds a term that means the element and the term has the word, when the person reports on the shop, the specification service shall return a coupling of the module that holds a homonym that has the word.
+
+### [g176] A check for an item fails on a core line that uses another module's transition, naming the line and v_m9
+- [r176] While a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and an item holds a core line that uses the operation, if the person validates this specification with the item, then the specification service shall fail the check and name the core line and `v_m9`.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

@@ -790,26 +790,6 @@ Feature: Batches
     Then the batches service keeps the adapter contract a1
     And the adapter contract a1 holds the operation table o1
 
-  @g192 @r192
-  Scenario: An item picked whose requirement id a capability holds keeps the term it moves once renumbered
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a term t1
-    And an element e1
-    And the term t1 means the element e1
-    And the item i1 moves the term t1
-    And an area a1
-    And the area a1 holds the element e1
-    And a requirement id r1
-    And the item i1 holds the requirement id r1
-    And a capability c1
-    And the capability c1 holds the requirement id r1
-    And a batch b1
-    When the person opens the batch b1
-    Then the area a1 holds the term t1
-    And the batches service keeps the area a1
-
   @g193 @r193
   Scenario: A ready item whose line retires a requirement of another capability is not reopened when its scenario passes on the lay
     Given an item i1
@@ -1061,3 +1041,23 @@ Feature: Batches
     When the session s1 finishes the task t1
     Then the batches service refuses this request
     And the batches service names the kept change k1
+
+  @g206 @r206
+  Scenario: An item picked whose requirement id a capability holds keeps the term it moves once renumbered
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a term t1
+    And an element e1
+    And the term t1 means the element e1
+    And the item i1 moves the term t1
+    And a module m1
+    And the module m1 holds the element e1
+    And a requirement id r1
+    And the item i1 holds the requirement id r1
+    And a capability c1
+    And the capability c1 holds the requirement id r1
+    And a batch b1
+    When the person opens the batch b1
+    Then the module m1 holds the term t1
+    And the batches service keeps the module m1
