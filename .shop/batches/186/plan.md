@@ -3,7 +3,7 @@ id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-186
 kind: batch
 status: building
 base: main
-forked_from: f429c465ba70b224c676b3a3b93b0653ed199b56
+forked_from: e5330bc57f4163d7943c5ec4025abc3a02b0924b
 branch: batch-186
 pull_request:
 ---
