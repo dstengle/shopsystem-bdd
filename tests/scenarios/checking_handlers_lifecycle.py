@@ -1,13 +1,14 @@
-"""Handlers of checking's scenario of a lifecycle transition another area's operation performs (r101, b610), each a
-`work_queue_world.local` that takes only a step of a scenario of its group (`mine`). The world is the domain-model
-fixture (tests/scripts/fixtures/domain-model/: the notes area, whose note has the lifecycle of its status, its CLI
-contract and the notebook capability's lines) with a second area beside it, written at the When: the area `desk`
+"""Handlers of checking's scenario of a lifecycle transition another module's operation performs (r170, b610, b790),
+each a `work_queue_world.local` that takes only a step of a scenario of its group (`mine`). The world is the
+domain-model fixture (tests/scripts/fixtures/domain-model/: the notes module, whose note has the lifecycle of its
+status, its CLI contract and the notebook capability's lines) with a second module beside it, written at the When: the
+module `desk`
 (`spec/model/desk.md`, importing notes), whose service holds the operation `desk.publish`, unexposed in the CLI
 contract; its words (`spec/vocabulary/desk.md`); and its capability `desk`, whose one line requests the operation and
 sets the status of the note from `draft` to `active`, so that the operation performs the transition `draft → active`
-of the notes area's lifecycle. The features are written by `features generate`.
+of the notes module's lifecycle. The features are written by `features generate`.
 
-The Givens keep what they say (`world`): the lifecycle l1 is note's status, the area a1 `notes`, a2 `desk`, the
+The Givens keep what they say (`world`): the lifecycle l1 is note's status, the module m1 `notes`, m2 `desk`, the
 transition t1 `draft → active` (named in `spec check`'s rows as `note, status, draft, active`), the operation o1
 `desk.publish`. The When runs `spec check`; the Thens read its exit and its output."""
 import shutil
@@ -17,8 +18,8 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g101"}
-SAYS = {"lifecycle": "note, status", "area": None, "transition": "note, status, draft, active",
+GROUPS = {"g170"}
+SAYS = {"lifecycle": "note, status", "module": None, "transition": "note, status, draft, active",
         "operation": "desk.publish"}
 
 MODEL = """---
@@ -94,15 +95,15 @@ def given_instance(step):
 
 
 def given_state(step):
-    """`the area a1 holds the lifecycle l1`, `the lifecycle l1 has the transition t1`, `the operation o1 performs the
-    transition t1` and `the area a2 holds the operation o1`: the world as written."""
+    """`the module m1 holds the lifecycle l1`, `the lifecycle l1 has the transition t1`, `the operation o1 performs the
+    transition t1` and `the module m2 holds the operation o1`: the world as written."""
     if not mine(step) or step.term not in ("holds", "has", "perform"):
         return False
     world(step)
 
 
 def build(step):
-    """The fixture copied into the repository with the desk area beside it, and what the output names each instance
+    """The fixture copied into the repository with the desk module beside it, and what the output names each instance
     by."""
     repo = step.repo
     for part in ("spec", "features"):

@@ -1,9 +1,9 @@
-"""drafting's model element and term moved to another area on an item (drafting r66-r69, b607), in a context with a
-domain model (tests/scripts/fixtures/domain-model/'s spec, the area notes). Each a `local` handler that takes a step
+"""drafting's model element and term moved to another module on an item (drafting r66-r68, r119, b607, b790), in a
+context with a domain model (tests/scripts/fixtures/domain-model/'s spec, the module notes). Each a `local` handler that takes a step
 of those scenarios (`mine`) and returns False on any other: the model line m1 notes' `object tag` (`object folder`,
-which no area declares, when a Given says the domain model does not hold it), the term t1 shared's `the person`
-(`shelf`, which no layer holds, when a Given says no area holds it); the item, written at the When, holding a new
-capability `labelling` whose area the moved element goes to; `work line --into labelling --move-model` or
+which no module declares, when a Given says the domain model does not hold it), the term t1 shared's `the person`
+(`shelf`, which no layer holds, when a Given says no module holds it); the item, written at the When, holding a new
+capability `labelling` whose module the moved element goes to; `work line --into labelling --move-model` or
 `--move-term` run on it; and the Thens read the item back, as committed, or the refusal and what it names."""
 import re
 import shutil
@@ -13,7 +13,7 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 local = W.local
-TAGS = {"r66", "r67", "r68", "r69"}
+TAGS = {"r66", "r67", "r68", "r119"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 BLOCK = "### labelling\n\nnarrator: a person keeping notes\ngroup: service\npurpose: The tags a note carries."
 HELD = {"m1": "object tag", "t1": "the person"}
@@ -23,14 +23,14 @@ KEPT = {"m1": "- model line `object tag` from notes to labelling", "t1": "- term
 
 
 def mine(step):
-    """True when the step is of drafting's scenarios of r66-r69."""
+    """True when the step is of drafting's scenarios of r66-r68 and r119."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return sys.modules["vocab"].origin(step.request.node) == "drafting" and found is not None \
         and bool(TAGS & set(found.tags))
 
 
 def _world(step):
-    """{absent: the model lines and terms no area holds}, the fixture's spec copied once."""
+    """{absent: the model lines and terms no module holds}, the fixture's spec copied once."""
     world = step.context.get("moving")
     if world is None:
         shutil.copytree(FIXTURE, step.repo / "spec", dirs_exist_ok=True)
@@ -40,7 +40,7 @@ def _world(step):
 
 @local("GivenK")
 def given_named(step):
-    """a model line m1, a term t1: the fixture's (HELD) unless a Given says no area holds it."""
+    """a model line m1, a term t1: the fixture's (HELD) unless a Given says no module holds it."""
     if not mine(step) or step.kind not in ("model line", "term"):
         return False
     _world(step)
@@ -50,7 +50,7 @@ def given_named(step):
 @local("GivenDoesNot")
 @local("GivenDoes")
 def given_absent(step):
-    """this domain model does not hold the model line m1, no area holds the term t1: ABSENT's in its place."""
+    """this domain model does not hold the model line m1, no module holds the term t1: ABSENT's in its place."""
     if not mine(step) or step.term not in ("holds", "hold"):
         return False
     _world(step)["absent"].add(re.search(r"\b(?:model line|term) ([mt]\d+)", step.text).group(1))

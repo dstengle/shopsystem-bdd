@@ -1,7 +1,7 @@
-"""items#r64's and r65's Givens (b654), `local` handlers loaded after readiness_handlers_givens.py and so tried before
-it, in a context with a domain model (tests/scripts/fixtures/domain-model/'s spec, beside it an area `labels` with an
-empty model): the item's only lines its `### moves` block, which moves notes' `object tag` to labels (r64) or shared's
-term `the person` to notes, the area that declares the actor (r65); it holds no requirement and meets the bar."""
+"""items#r75's and r65's Givens (b654, b790), `local` handlers loaded after readiness_handlers_givens.py and so tried before
+it, in a context with a domain model (tests/scripts/fixtures/domain-model/'s spec, beside it a module `labels` with an
+empty model): the item's only lines its `### moves` block, which moves notes' `object tag` to labels (r75) or shared's
+term `the person` to notes, the module that declares the actor (r65); it holds no requirement and meets the bar."""
 import importlib.util
 import re
 import shutil
@@ -28,16 +28,16 @@ MOVES = {"model line": "- model line `object tag` from notes to labels",
 
 
 def mine(step):
-    """True when the step is of items' scenarios of r64 and r65."""
+    """True when the step is of items' scenarios of r75 and r65."""
     requested = sys.modules["vocab"].vocab4.requested
     found = requested.scenario(step.request.node)
     return requested.capability(step.request.node) == "items" and found is not None \
-        and bool({"r64", "r65"} & set(found.tags))
+        and bool({"r75", "r65"} & set(found.tags))
 
 
 def _spec(step):
     """The fixture's spec over the repository's `spec/`, once, its index naming the context `ex.com/prod/ctx`, and
-    the area labels."""
+    the module labels."""
     if step.context.get("model_spec"):
         return
     shutil.copytree(FIXTURE, step.repo / "spec", dirs_exist_ok=True)
@@ -54,8 +54,8 @@ def _moves(step, name, kind):
 
 @W.local("GivenK")
 def given_named(step):
-    """`a model line m1`, `an area a1`, `a term t1`: the world laid; the item's block names each."""
-    if not mine(step) or step.kind not in ("model line", "area", "term"):
+    """`a model line m1`, `a module m2`, `a term t1`: the world laid; the item's block names each."""
+    if not mine(step) or step.kind not in ("model line", "module", "term"):
         return False
     _spec(step)
     return None
@@ -63,7 +63,7 @@ def given_named(step):
 
 @W.local("GivenDoes")
 def given_does(step):
-    """the model line m1 moves to the area a1: noted; the item i1 holds the model line m1: its moves block moving
+    """the model line m1 moves to the module m2: noted; the item i1 holds the model line m1: its moves block moving
     `object tag` to labels; the item i1 moves the term t1: its moves block moving the person into notes; the item i1
     holds no requirement, and meets (passes) this readiness bar: so the item as written does."""
     if not mine(step):

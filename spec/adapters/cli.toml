@@ -573,7 +573,8 @@ requirement = { positional = 2 }
 "requirement id" = { option = "--retires" }
 "universal condition id" = { option = "--retires" }
 capability = { option = "--capability" }
-area = { option = "--area" }
+module = { option = "--module" }
+"driven port" = { option = "--module" }
 
 [operations."drafting.write"]
 command = "work line"
@@ -1930,14 +1931,8 @@ requirements = [
 requirement = { option = "--reword" }
 text = { positional = 2 }
 
-[operations."drafting.retire area"]
-command = "work line"
-[operations."drafting.retire area".parameters]
-item = { positional = 1 }
-area = { option = "--retire-area" }
-
 [operations."drafting.retire module"]
-command = "work retire module"
+command = "work line"
 requirements = [
   "drafting#r122: When the person retires a module in an item, the drafting service shall keep an item that retires the module.",
   "drafting#r123: If the person retires a module that the domain model does not hold in an item, then the drafting service shall refuse the request and name the module.",
@@ -1946,5 +1941,5 @@ requirements = [
   "drafting#r126: If the person retires a module that holds a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.",
 ]
 [operations."drafting.retire module".parameters]
-module = { option = "--module", example = "module-1" }
-item = { option = "--item", example = "item-1" }
+item = { positional = 1 }
+module = { option = "--retire-module" }

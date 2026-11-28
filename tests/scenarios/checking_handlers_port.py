@@ -1,13 +1,13 @@
-"""Handlers of checking's driven port scenarios (r69, r70, b548), each a `work_queue_world.local` that takes only a step
+"""Handlers of checking's driven port scenarios (r169, r70, b548, b790), each a `work_queue_world.local` that takes only a step
 of a scenario of one of its groups (`mine`). The world is the domain-model fixture (tests/scripts/fixtures/domain-model/:
 the notes service, its CLI contract and the notebook capability's lines) with a driven port beside it, written at the
-When: the area `stock` of kind `port` (`spec/model/stock.md`), whose service holds the operation `stock.reserve`, which
+When: the driven port `stock`, its model file of kind `port` (`spec/model/stock.md`), whose service holds the operation `stock.reserve`, which
 the CLI contract has no table of; its words (`spec/vocabulary/stock.md`); and its port contract `stock-port`, whose one
 line requests the operation, so that v_m7 counts it; and the notebook's core lines that bound the port (b549): r10,
 whose response asks the stock service to reserve a note with a quantity, and r11, triggered on its completion of a reservation, which
 the port line's `Relied on by:` names. The features are written by `features generate`.
 
-The Givens keep what they say (`world`): the area a1 is `stock`, the operation o1 `stock.reserve`, the requirement r1
+The Givens keep what they say (`world`): the driven port d1 is `stock`, the operation o1 `stock.reserve`, the requirement r1
 `stock-port#r1`; a requirement id no requirement has is `notebook#r99`, which r1 then supports under its
 `Relied on by:`. The When runs `spec check`; the Thens read its exit and its output."""
 import shutil
@@ -17,9 +17,9 @@ from pathlib import Path
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g69", "g70"}
+GROUPS = {"g169", "g70"}
 MISSING = "notebook#r99"
-SAYS = {"area": "stock", "operation": "stock.reserve", "requirement": "stock-port#r1", "requirement id": MISSING}
+SAYS = {"driven port": "stock", "operation": "stock.reserve", "requirement": "stock-port#r1", "requirement id": MISSING}
 
 MODEL = """---
 id: model/example.org/fixture/stock
@@ -104,15 +104,8 @@ def given_instance(step):
     world(step)["kinds"][step.names[0]] = step.kind
 
 
-def given_kind(step):
-    """`the kind of the area a1 is `port``."""
-    if not mine(step) or step.attribute != "kind":
-        return False
-    world(step)["kind"] = step.values[0].strip("`")
-
-
 def given_state(step):
-    """`the area a1 holds the operation o1`, `the operation o1 has no operation table` and `no requirement has the
+    """`the driven port d1 holds the operation o1`, `the operation o1 has no operation table` and `no requirement has the
     requirement id r2`: the world as written; `the requirement r1 supports the requirement id r2`: r1's
     `Relied on by:` names it."""
     if not mine(step) or step.term not in ("holds", "has", "support"):
@@ -181,7 +174,6 @@ def then_names(step):
 
 
 W.local("GivenK")(given_instance)
-W.local("GivenK_A")(given_kind)
 W.local("GivenDoes")(given_state)
 W.local("WhenRuns")(runs)
 W.local("ThenExitsOk")(then_completes)

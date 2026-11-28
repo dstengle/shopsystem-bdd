@@ -1,14 +1,14 @@
 """Handlers of applying's scenarios of what an apply keeps of an item's model lines, terms and operation tables
-(r10-r23; laying's r28-r41 before b872, b746), `work_queue_world.local`s tried before applying_handlers' own, each
+(r10-r17, r53-r58; laying's r28-r41 before b872, b746, b790), `work_queue_world.local`s tried before applying_handlers' own, each
 taking only a step of a scenario of one of their groups (`mine`). A scenario's world is its group's (`WORLDS`),
 built at the When (applying_handlers' `applied`) on readiness_world's codified spec with the domain-model fixture's
 model, vocabulary, CLI contract and notebook beside it (applying_handlers' `fixture`), so the Givens record nothing:
 the item i1 (`b1`) holding a table of `notes.archive` told apart by its parameter's example (g10), `notes.archive`
 withheld (g11), a model line adding `notes.pin` (g12), the table under ids `g1` and `r1` that work-queue holds
-already (g13, as g20 the moved term); a model line restating notes' `archive` (g14), `object note` (g15), the event
-`a note is added` (g16), the actor `the person` (g17); `object tag` moved to an area `labels` (g18), shared's `the
-person` moved to notes (g19); notes' event retired (g21), the term `low` (g22), an `object folder` and its term
-`folder` (g23). The Thens are applying_handlers_model_then's."""
+already (g13, as g55 the moved term); a model line restating notes' `archive` (g14), `object note` (g15), the event
+`a note is added` (g16), the actor `the person` (g17); `object tag` moved to a module `labels` (g53), shared's `the
+person` moved to notes (g54); notes' event retired (g56), the term `low` (g57), an `object folder` and its term
+`folder` (g58). The Thens are applying_handlers_model_then's."""
 import re
 import sys
 
@@ -39,12 +39,12 @@ LABELLED = ("---\nid: model/example.org/fixture/labels\narea: labels\nkind: core
             "## Purpose\n\nThe labels notes carry.\n\n```model\n```\n")
 PERSON = "- **the person** (proper noun) → actor the person. The human who keeps the notes."
 FOLDER = "- **folder** (noun) → object folder. A place a person keeps notes in."
-# What each retiring group's item retires, and the line of the area's file it takes out: (file, line).
-RETIRES = {"g21": ("- model line `event a note is added: raised by notes.add` in notes",
+# What each retiring group's item retires, and the line of the module's file it takes out: (file, line).
+RETIRES = {"g56": ("- model line `event a note is added: raised by notes.add` in notes",
                    (MODEL, "event a note is added: raised by notes.add")),
-           "g22": ("- term `low → value note.priority low` in notes",
+           "g57": ("- term `low → value note.priority low` in notes",
                    (NOTES, "- **low** (adjective) → value note.priority low.")),
-           "g23": ("- model line `object folder` in notes\n- term `folder → object folder` in notes",
+           "g58": ("- model line `object folder` in notes\n- term `folder → object folder` in notes",
                    (NOTES, FOLDER))}
 WORLDS = {}
 
@@ -90,7 +90,7 @@ def _labels(step):
 
 def _moved(step):
     text = NOTEBOOK % "### moves\n\n- term `the person → actor the person` from shared to notes"
-    return colliding(text) if group(step) == "g20" else text
+    return colliding(text) if group(step) == "g55" else text
 
 
 def _folder(step):
@@ -117,12 +117,12 @@ WORLDS.update({
     "g15": lambda step: NOTEBOOK % (MODELLED % "\n".join(NOTE)),
     "g16": lambda step: NOTEBOOK % (MODELLED % LONE["g16"][1]),
     "g17": lambda step: NOTEBOOK % (MODELLED % LONE["g17"][1]),
-    "g18": _labels,
-    "g19": _moved,
-    "g20": _moved,
-    "g21": _retiring,
-    "g22": _retiring,
-    "g23": _folder,
+    "g53": _labels,
+    "g54": _moved,
+    "g55": _moved,
+    "g56": _retiring,
+    "g57": _retiring,
+    "g58": _folder,
 })
 
 
