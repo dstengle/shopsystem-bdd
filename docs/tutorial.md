@@ -25,6 +25,10 @@ Each step has three parts:
 file. Commands are written as `shop ...`; [how the commands are run](reference/commands.md#how-the-commands-are-run)
 shows how to run one yourself.
 
+To be walked through it instead, type `/tutorial` in the empty folder: the plugin's tutorial skill shows one step at
+a time, lets you say its words, checks the step's outcome in your folder and offers the step's commands when the check
+fails. Your progress is kept in the folder's `.tutorial/`, so a later session goes on where you stopped.
+
 ## Before you start: an empty folder
 
 Install the plugin as [getting started](getting-started.md#2-install-the-plugin) says, in an empty folder, and restart
