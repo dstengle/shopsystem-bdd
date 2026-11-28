@@ -122,8 +122,13 @@ def merge(folder, batch, pull, env):
 def walk(page, text, folder, env):
     """Every step of the page done in order in `folder`; stops at the first command that fails or prints other than
     the page shows, naming it."""
-    pull = None
-    for kind, n, what in steps(text):
+    walk_steps(page, steps(text), folder, env)
+
+
+def walk_steps(page, done, folder, env, pull=None):
+    """The steps `done` (of `steps`) made in order in `folder`, as `walk` makes them; returns the pull request's URL
+    the last command named, `pull` when none did, for a merge in a later section."""
+    for kind, n, what in done:
         where = "%s:%d" % (page, n)
         if kind == "file":
             target = folder / what[0]
@@ -138,6 +143,7 @@ def walk(page, text, folder, env):
             assert code == 0 and matches(shown, got), "%s: $ %s\nexited %d, printed:\n%s\n--- the page shows:\n%s" % (
                 where, command, code, "\n".join(got), "\n".join(shown))
             pull = next((m.group(0) for x in got for m in [PULL.search(x)] if m), pull)
+    return pull
 
 
 def files(root, *parts):
@@ -149,4 +155,57 @@ def files(root, *parts):
         for p in ([top] if top.is_file() else sorted(top.rglob("*")) if top.is_dir() else []):
             if p.is_file() and p.name != ".gitkeep":
                 out[str(p.relative_to(root))] = p.read_text(encoding="utf-8")
+    return out
+
+
+def sections(text):
+    """[(heading, You say, steps)] of each `## ` section of a page outside a fenced block, in order: its heading's
+    text, the quote after its **You say:** joined in one line (None when it has none), and its steps (of `steps`)."""
+    heads, fence = [], None
+    lines = text.splitlines()
+    for n, line in enumerate(lines, 1):
+        s = line.strip()
+        m = FENCE.match(s)
+        if fence is None and m:
+            fence = m.group(1)
+        elif fence is not None and s.startswith(fence) and not s.strip(fence[0]):
+            fence = None
+        elif fence is None and line.startswith("## "):
+            heads.append((n, line[3:].strip()))
+    walked = steps(text)
+    out = []
+    for k, (n, heading) in enumerate(heads):
+        end = heads[k + 1][0] if k + 1 < len(heads) else len(lines) + 1
+        out.append((heading, _said(lines[n:end - 1]), [x for x in walked if n < x[1] < end]))
+    return out
+
+
+def _said(lines):
+    at = next((i for i, x in enumerate(lines) if "say:**" in x.lower()), None)
+    if at is None:
+        return None
+    quote = []
+    for x in lines[at + 1:]:
+        if x.startswith(">"):
+            quote.append(x[1:].strip())
+        elif quote:
+            break
+    return " ".join(quote) or None
+
+
+def environment(tmp_path):
+    """The environment of a walk of the page, as test_docs_tutorial's fixture makes it: a git identity, the page's
+    GitHub remote read as a bare repository under tmp_path, the stand-in gh, and no Claude Code session's
+    transcripts."""
+    import os
+    from batch_testing import gh_env
+    bare = tmp_path / "origin.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(bare)], check=True)
+    config = tmp_path / "gitconfig"
+    config.write_text('[user]\n\tname = The Writer\n\temail = writer@example.org\n[url "%s"]\n\tinsteadOf = %s\n'
+                      % (bare.as_uri(), "https://github.com/example/notes-cli.git"))
+    (tmp_path / "gh").mkdir()
+    out = dict(os.environ, GIT_CONFIG_GLOBAL=str(config), GIT_CONFIG_NOSYSTEM="1",
+               CLAUDE_CONFIG_DIR=str(tmp_path / "claude"), **gh_env(tmp_path / "gh"))
+    out.pop("CLAUDE_PLUGIN_ROOT", None)
     return out
