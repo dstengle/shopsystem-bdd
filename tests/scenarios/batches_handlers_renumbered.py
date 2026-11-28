@@ -1,12 +1,12 @@
 """An item picked whose ids collide with its capability's keeps what it holds beside its lines once `work batch
-start`'s pick renumbers them (batches r190-r192, b764), `work_queue_world.local`s each taking only a step of a scenario
+start`'s pick renumbers them (batches r190, r191, r206, b764, b790), `work_queue_world.local`s each taking only a step of a scenario
 of one of their groups (`mine`). A scenario's world is its group's (`WORLDS`), written before `work batch start`
 (batches_world's BEFORE_START), so the Givens record nothing: the item i1 `ready`, its group and requirement ids `g1`
 and `r1`, which its capability holds already (applying_handlers_model's `colliding`), beside a term of the context's own
 pack `household` (g190, applying_handlers_pieces' block, readiness_world's passing line in work-queue), a table of
 `notes.archive` (g191, the same line, the contract holding another table of it before, as no model declares it on the
 codified spec, which the request pack would not read the line in) or the term `the person` moved from shared to notes
-(g192, notebook's line). The Thens read the item's task branch, its workspace's (b874): the item's line applied under an id the pick gave it, in place
+(g206, notebook's line). The Thens read the item's task branch, its workspace's (b874): the item's line applied under an id the pick gave it, in place
 of `r1`, which the capability keeps, and what the item holds beside it (the pack's term under its `## Glossary`, the
 contract's one table of `notes.archive`, notes' layer holding the term and shared's not)."""
 import re
@@ -19,7 +19,7 @@ requested = sys.modules["vocab"].vocab4.requested     # KEEPS: the spellings of 
 CONTRACT, PACK = "spec/adapters/cli.toml", "spec/packs/household.md"
 NOTES, SHARED = "spec/vocabulary/notes.md", "spec/vocabulary/shared.md"
 MOVED = "### moves\n\n- term `the person → actor the person` from shared to notes"
-GROUPS = ("g190", "g191", "g192")
+GROUPS = ("g190", "g191", "g206")
 
 
 def _module(name):
@@ -45,7 +45,7 @@ def _passing():
 
 def _block(step, tag):
     """The item's `## Requirements`, under colliding ids; g191's contract holding table `o2` of the operation, and
-    the domain-model fixture beside the spec of g192."""
+    the domain-model fixture beside the spec of g206."""
     M = _model()
     if tag == "g190":
         pieces = _module("applying_handlers_pieces.py")
@@ -81,9 +81,9 @@ _SHARED = {("GivenK", "item", ()), ("GivenK_A", "status", ("item",)), ("GivenK",
 GIVENS = {"g190": _SHARED | {("GivenK", "term", ()), ("GivenK", "pack", ()), ("GivenDoes", "has", ("pack", "term")),
                              ("GivenDoes", "holds", ("item", "term"))},
           "g191": _SHARED | {("GivenK", "operation table", ()), ("GivenDoes", "holds", ("item", "operation table"))},
-          "g192": _SHARED | {("GivenK", "term", ()), ("GivenK", "element", ()), ("GivenK", "area", ()),
+          "g206": _SHARED | {("GivenK", "term", ()), ("GivenK", "element", ()), ("GivenK", "module", ()),
                              ("GivenDoes", "mean", ("term", "element")), ("GivenDoes", "move", ("item", "term")),
-                             ("GivenDoes", "holds", ("area", "element"))}}
+                             ("GivenDoes", "holds", ("module", "element"))}}
 
 
 def given(step):
@@ -108,7 +108,7 @@ def _branch(step, rel):
 def renumbered(step, tag):
     """The item's line laid once on the batch's branch under an id other than `r1`, which the capability keeps."""
     R = sys.modules["shop_readiness_world"]
-    capability, line = (("notebook", _model().NOTEBOOK.split("- [r10] ")[1].split("\n")[0]) if tag == "g192"
+    capability, line = (("notebook", _model().NOTEBOOK.split("- [r10] ")[1].split("\n")[0]) if tag == "g206"
                         else (R.CAPABILITY, R.PASSING))
     text = _branch(step, "spec/capabilities/%s.md" % capability)
     ids = re.findall(r"(?m)^- \[(r\d+)\] %s$" % re.escape(line), text)
@@ -127,7 +127,7 @@ def _contract(step):
     assert M.table("o1") in text and text.count('[operations."%s"]' % M.OPERATION) == 1, text
 
 
-def _area(step):
+def _module_term(step):
     target, source = _branch(step, NOTES).split("\n"), _branch(step, SHARED).split("\n")
     person = _model().PERSON
     assert target.count(person) == 1 and person not in source, (target, source)
@@ -138,8 +138,8 @@ THENS = {("keep", "pack"): _pack,
          ("has", ("pack", "term")): _pack,
          ("keep", "adapter contract"): _contract,
          ("holds", ("adapter contract", "operation table")): _contract,
-         ("keep", "area"): _area,
-         ("holds", ("area", "term")): _area}
+         ("keep", "module"): _module_term,
+         ("holds", ("module", "term")): _module_term}
 
 
 def then(step):
