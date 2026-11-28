@@ -58,9 +58,9 @@ $ shop work line b250 --into items --group "An item shown returns its labels" "W
 b250 "Items carry labels": items#r31 While an item has a label, when the person shows the item, the backlog service shall return every label of the item.
 ```
 
-`--into` names the capability; the model lines and the entry go to its `area:` (here `tracking`), into
+`--into` names the capability; the model lines and the entry go to its `module:` (here `tracking`), into
 `spec/model/tracking.md` and `spec/vocabulary/tracking.md` when a batch applies them. A model line in the
-[model's syntax](reference/domain-model.md) joins the element the area already declares: `item: has → label` adds a
+[model's syntax](reference/domain-model.md) joins the element the module already declares: `item: has → label` adds a
 relation to `object item`. A vocabulary entry has the form `- **<word>** (<part of speech>) → <element>. <one
 sentence>.` Leave off the leading `- ` and `work line` tells you so:
 
@@ -248,7 +248,7 @@ $ shop work line b251 --upstream "bounded-context/missingmass.io/shopsystem/labe
 b251 "work backlog shows labels": an upstream entry
 ```
 
-- **`--relation "<object>: <phrase> → <object> (<cardinality>)"`** goes into the model of the capability's area (see
+- **`--relation "<object>: <phrase> → <object> (<cardinality>)"`** goes into the model of the capability's module (see
   the recipe above). Both objects must be in the model. `has → K` reads "the K of x", `holds → K` reads "x holds a
   K", and a single preposition (`under → tag`) reads "a note under a tag". A relation that does not read is refused:
 
@@ -367,9 +367,9 @@ purpose: The person gives items short words, labels, to group them, and reads th
 Then add its model lines, vocabulary entries and lines through the same item with `shop work line b260 --into labels`,
 as in the first recipe; they take the ids `g1` and `r1` on. `shop work ready` checks them with the capability applied to
 a copy of `spec/`. When the batch starts, `shop work batch start` writes `spec/capabilities/labels.md` (its id your
-context's with `capability/` in front and the name at the end, its title, narrator and group, its `area:` and `specifies:`, `language: codified-2`,
-`## Purpose`, `## Behaviour`, the item's lines with their ids in `unbuilt:`), its name in its area's row of the
-`| area | kind | capabilities |` table under `spec/index.md`'s `## Composition`, and its feature:
+context's with `capability/` in front and the name at the end, its title, narrator and group, its `module:` and `specifies:`, `language: codified-2`,
+`## Purpose`, `## Behaviour`, the item's lines with their ids in `unbuilt:`), its name in its module's row of the
+`| module | kind | capabilities |` table under `spec/index.md`'s `## Composition`, and its feature:
 
 <!-- docs: context tests/scripts/fixtures/docs-labels -->
 ```gherkin

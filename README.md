@@ -53,8 +53,8 @@ contract of each of its interfaces beside them:
 
 | part | where | what it holds |
 |---|---|---|
-| the domain model | `spec/model/<area>.md` | the structure, no rules: objects with their attributes, lifecycles and relations; services with their operations, each operation's parameters, kinds of outcome and refusal reasons; events and actors |
-| the vocabulary | `spec/vocabulary/<area>.md` | the words a line may use, each naming one element of the model: `shape` names the operation `backlog.shape` |
+| the domain model | `spec/model/<module>.md` | the structure, no rules: objects with their attributes, lifecycles and relations; services with their operations, each operation's parameters, kinds of outcome and refusal reasons; events and actors |
+| the vocabulary | `spec/vocabulary/<module>.md` | the words a line may use, each naming one element of the model: `shape` names the operation `backlog.shape` |
 | the requirements | `spec/capabilities/<name>.md`, `spec/universal.md` | the business rules, one line each: what a service does when an operation is requested of it |
 | the decisions | `spec/decisions/<nnnn>-<slug>.md` | the design choices, each with how it is held to: by a test, by a requirement line, or by a reviewer's judgement |
 | the adapter contracts | `spec/adapters/` | beside the four: for each operation, how one interface requests it (the CLI's command and options) and how each outcome shows |
@@ -168,5 +168,5 @@ Claude picks these up from what you say. You never have to name one.
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release, newest first.
 - [LICENSE](LICENSE): Apache License 2.0.
 - [docs/index.md](docs/index.md): every page of the documentation, by reader.
-- [spec/index.md](spec/index.md): this plugin's own bounded context, its areas and capabilities; its model is in
+- [spec/index.md](spec/index.md): this plugin's own bounded context, its modules and capabilities; its model is in
   [spec/model/](spec/model/), its words in [spec/vocabulary/](spec/vocabulary/).

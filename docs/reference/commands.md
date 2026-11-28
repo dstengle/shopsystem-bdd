@@ -140,7 +140,7 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   `--remove <cap>#r<n>` takes one of them out, its group with it when it was the last line, and the id its
   `retires:` pair names; an id no pair names stays. Either refuses an id that is no line of the item, a live requirement's among them.
   `--remove <cap>` with no `#r<n>` takes the item's whole block of the capability out, a new capability's
-  declaration with it, and the item's model lines of its area unless another of its blocks goes to that area.
+  declaration with it, and the item's model lines of its module unless another of its blocks goes to that module.
 - `--remove-model "<header>"`: the item's own element (`object label`, `service notes`) taken out of its model
   lines with its members; given with indented member lines, only those members go. `--reword-model "<header>"
   "<lines>"` puts the model lines given (checked as `--model`'s) in place of the element and its members.
@@ -148,22 +148,23 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   its bullet as `--term` takes it, in its place, printing `term <term> reworded: <entry>` (`unchanged`, nothing
   committed, when the item holds that entry already); a term is named by its word, by `<word> → <element>` when two
   entries share the word, or by its whole bullet. A model block left empty goes. Each refuses a model line or a term
-  the item does not hold, naming it, and `--into <capability>` picks the area of a model line two areas hold, or of a
-  term, as `--term` takes it, the capability's area or its own block.
+  the item does not hold, naming it, and `--into <capability>` picks the module of a model line two modules hold, or of
+  a term, as `--term` takes it, the capability's module or its own block.
 - `--remove-universal U<n>`, `--remove-upstream <bounded-context id>`, `--remove-given <cap>#g<n>`: the item's own
   universal condition, upstream entry or given block of its group taken out. `--replace-universal U<n> "<statement>"`,
   `--replace-upstream <id> "<entry>"` and `--replace-given <cap>#g<n> "<block>"` put the one given (checked as
   `--universal`'s, `--upstream`'s and `--given`'s are) in its place, a universal condition keeping its id. Each
   refuses a piece the item does not hold, naming it.
 - `--term "<bullet>"`: a vocabulary entry (`- **<word>** (<part of speech>) → <element>. ...`) for the vocabulary of
-  the capability's area, in place of a line, printed after what was written (`a vocabulary entry of <area>: <entry>`).
+  the capability's module, in place of a line, printed after what was written (`a vocabulary entry of <module>:
+  <entry>`).
   Give `--term` more than once to write several entries in one commit, each printed on a line of its own; one that
   does not read refuses them all.
 - `--pack <name> --term "<bullet>"`: a term entry of the context's own pack `spec/packs/<name>.md`, kept in the
   item's `### <name> pack` block; `shop work batch start` appends it to the pack's `## Glossary`, makes the pack when it
   is missing and adds its name to `spec/index.md`'s `imports:`. A term the pack has already is refused, naming the
   term, and so is the name of one of the plugin's own packs, which a pack of the context's would shadow whole.
-- `--model "<lines>"`: model lines for the domain model of the capability's area (`object label`, `item: has → label (many)`); an element the area declares already gets the member lines, and an operation it declares already (same service and name) is restated: applied in place of its own line, with the parameters, outcomes and reasons the model line gives, and put back when the item leaves the batch.
+- `--model "<lines>"`: model lines for the domain model of the capability's module (`object label`, `item: has → label (many)`); an element the module declares already gets the member lines, and an operation it declares already (same service and name) is restated: applied in place of its own line, with the parameters, outcomes and reasons the model line gives, and put back when the item leaves the batch.
 - `--relation "<object>: <phrase> → <object> (<cardinality>)"`, `--given`, `--universal`, `--upstream`: the other
   spec pieces an item can carry: a relation of the model, a group's given block, a universal condition, an upstream
   entry.
@@ -173,13 +174,13 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   `spec/capabilities/<name>.md` exists, or when another item holds a block of it, naming that item and the batch
   it is in. `--into <name>` of a capability no file and no block of the item holds names the item that holds it
   and its batch, in place of suggesting `--capability`. Lines and terms go into it with `--into <name>`; `shop work
-  batch start` writes its file (with `area:` and `specifies:`) and names it in its area's row under `## Composition` of `spec/index.md`.
+  batch start` writes its file (with `module:` and `specifies:`) and names it in its module's row under `## Composition` of `spec/index.md`.
 - `--module <module>` with `--capability`: the module the new capability is placed in, a module of `spec/model/` or
   a new one (default: the capability's own name); `--port` with it makes the module named a driven port, of kind
   `port`. `--retire-module <module>` takes a module that holds nothing out once the item is applied.
-- `--move-model "<header>"` and `--move-term <term>`: an element another area declares, with its members and
-  vocabulary entries, moved into the area of the capability `--into` names, or one vocabulary entry moved into the
-  layer of the area that declares its element. `--retire-model "<header>"` and `--retire-term <term>` take an
+- `--move-model "<header>"` and `--move-term <term>`: an element another module declares, with its members and
+  vocabulary entries, moved into the module of the capability `--into` names, or one vocabulary entry moved into the
+  layer of the module that declares its element. `--retire-model "<header>"` and `--retire-term <term>` take an
   element (with the entries that mean it) or an entry out once the item is applied, and `--import <pack>` adds a pack
   of the plugin to `spec/index.md`'s `imports:`. `--reinstate-model`, `--reinstate-term` and `--remove-import` take
   the item's retirement or import back out. Each refuses an element, a term or a pack it cannot find, naming it.
@@ -563,7 +564,7 @@ Synopsis: `shop work batch done batch task`
 The tests are `[batch] tests` of `.shop/delivery.toml` (default `python3 -m pytest -q -p work_items`), run in the
 task's worktree, only the ones the task's change reaches: a capability's `tests/scenarios/test_<capability>.py` when
 the item holds one of its ids or a commit of the task touches its feature, and a `tests/scripts/` test that names a
-module the task touches; the pytest plugin `work_items` leaves the others out. `shop work batch review` runs them all.
+Python module the task touches; the pytest plugin `work_items` leaves the others out. `shop work batch review` runs them all.
 For an item that holds a chore, it then runs the chore's check there and refuses while it exits non-zero, and refuses a commit of the task that touches a path the chore does not name. A refusal names what is
 missing:
 
@@ -1562,7 +1563,7 @@ every step has one handler
 
 ### `shop features bindings`
 
-Reports each test that binds a scenario title no feature has (it would stop its module collecting), and with
+Reports each test that binds a scenario title no feature has (it would stop its Python module collecting), and with
 `--unbound` each scenario no test binds.\
 Synopsis: `shop features bindings [--tests TESTS] [--unbound [FEATURE ...]] [--json]`
 
@@ -1840,7 +1841,7 @@ fails a session: any error exits 0 silently.
 | you send a prompt | `conversation_hook quote` | keeps the session and its transcript in the git dir for `shop work quote`; prints nothing, commits nothing |
 
 `conversation_hook` and `request_hook` are small scripts beside `work` that import only the standard library and their
-own modules, so a session starts fast. The names hook's start looks like this:
+own Python modules, so a session starts fast. The names hook's start looks like this:
 
 ```console
 $ shop work names --hook

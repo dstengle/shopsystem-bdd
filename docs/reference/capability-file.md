@@ -16,9 +16,9 @@ refused since plugin 0.33, and a context with no domain model since 0.38; [upgra
 ```text
 spec/
   index.md                     the bounded context: id, language, packs, purpose, composition, upstreams
-  model/<area>.md              the domain model of one area: objects, lifecycles, relations, services, operations
-  vocabulary/<area>.md         the words of one area, each naming one element of the model
-  vocabulary/shared.md         the words every area reads
+  model/<module>.md            the domain model of one module: objects, lifecycles, relations, services, operations
+  vocabulary/<module>.md       the words of one module, each naming one element of the model
+  vocabulary/shared.md         the words every module reads
   capabilities/<name>.md       one capability: its groups of requirement lines
   universal.md                 the universal conditions, true everywhere
   decisions/<nnnn>-<slug>.md   one design-decision each
@@ -48,7 +48,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/items
 title: Items
 narrator: the person
 group: service
-area: tracking
+module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: []
@@ -61,8 +61,8 @@ unbuilt: []
 - **`title`**: the feature's name.
 - **`narrator`**: who the scenarios are told for, written under the feature's title.
 - **`group`**: `service` (what a service does when it is asked) or `guarantees` (what holds of an agent's work).
-- **`area`**: the area of the domain model the lines are read in: the words of its vocabulary layer, the layers it
-  imports and `shared`.
+- **`module`**: the module of the domain model the lines are read in: the words of its vocabulary layer, the layers
+  it imports and `shared`.
 - **`specifies`**: what the capability is about, in words a person reads: a service, an object, a policy.
 - **`language: codified-2`**: the lines are in grammar 4, the plugin's controlled language.
 - **`retired`**: ids that are gone for good; **`unbuilt`**: ids whose code is not written yet, their scenarios run
@@ -193,8 +193,8 @@ A Claude Code plugin that runs a behaviour-driven workflow in a consuming reposi
 - **`imports:`**: the packs the grammar starts from. `request` (the words of a request and its response), `spec`,
   `time`; their words are in [`grammar/packs/`](../../grammar/packs/). A vocabulary entry that takes a pack's word over
   says `Redefines: <pack>`. `imports: [cli]` is refused since 0.38.0 (`v_t21`).
-- **`## Composition`**: the areas of the context, each with its kind (core, supporting, generic) and its
-  capabilities, narrators and groups.
+- **`## Composition`**: the modules of the context, each with its kind (`module`, or `port` for a driven port) and
+  its capabilities, narrators and groups.
 - **`## Upstreams`**: the contexts this one asks for things, each with its `github:` repository; `work line
   --upstream` adds one.
 
@@ -404,9 +404,9 @@ feature                   features/<capability>.feature                         
 plugin version            .shop/plugin-version                                    migrate upgrade
 restated ids              spec/restated.json                                      migrate upgrade
 capability                spec/capabilities/<name>.md                             work line --capability
-item's model lines        .shop/backlog/b<n>.md ## Requirements ### <area> model  work line --model
-domain model area         spec/model/<area>.md                                    plugin item b354 (no command yet)
-vocabulary term           spec/vocabulary/<area>.md                               plugin item b13 (no command yet)
+item's model lines        .shop/backlog/b<n>.md ## Requirements ### <module> model work line --model
+domain model module       spec/model/<module>.md                                  plugin item b354 (no command yet)
+vocabulary term           spec/vocabulary/<module>.md                             plugin item b13 (no command yet)
 adapter contract          spec/adapters/<port>.toml                               plugin item b355 (no command yet)
 capability moves          spec/moves.json                                         migrate upgrade
 universal condition       spec/universal.md                                       work line --universal
@@ -420,7 +420,7 @@ plan record folder        .shop/records/<date>-<topic>/plan-<k>.md              
 
 In short: a new capability is written on an item by `shop work line --capability` and reaches `spec/` through
 `shop work batch start`, as do lines, model lines and vocabulary entries (`shop work line --model`, `--relation`,
-`--term`), given blocks, universal conditions and upstreams, each by its `shop work line` option. A whole model area, a
+`--term`), given blocks, universal conditions and upstreams, each by its `shop work line` option. A whole model module, a
 vocabulary entry outside an item and an adapter contract wait on plugin items b354, b13 and b355, and the prose sections
 (Implementation, Not yet) are edited by hand. After a hand edit, run `shop spec check` and `shop spec lexicon --check`
 to catch a malformed entry.

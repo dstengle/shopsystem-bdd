@@ -142,7 +142,7 @@ Every rule is written out, with the real lines it was tested on, in
 ### 4. Facts, and one solve
 
 `scripts/spec_lf_facts.py` translates each form into ground facts for [clingo](https://potassco.org/clingo/), an
-answer-set solver. These are the facts of r14, printed from that module:
+answer-set solver. These are the facts of r14, printed from that Python module:
 
 ```text
 form("items#r14",while_when).
@@ -154,7 +154,7 @@ set("items#r14",1,x1,t_tracking__item__status,v_tracking__item__status__shaped).
 resp("items#r14",1,pos,set(t_tracking__item__status,v_tracking__item__status__shaped),a_tracking__backlog,x1).
 ```
 
-Each name is the model element's, qualified by its area (`t_tracking__item__status`), never the word: two areas may
+Each name is the model element's, qualified by its module (`t_tracking__item__status`), never the word: two modules may
 use one word for two things, and their facts never join. The trigger is the request, its operation and its
 parameters (`req(e_backlog__shape,())`, here none).
 
