@@ -6,6 +6,7 @@ from pathlib import Path
 
 from backlog_items import Refused
 from plumbing import shop_files
+from plumbing.frontmatter import module_of
 
 
 def _area(block):
@@ -31,20 +32,21 @@ def area_of(root, capability, blocks=()):
         return _area(new_block(blocks, capability))
     from backlog_section import capability_file
     data, _ = shop_files.frontmatter(capability_file(root, capability).read_text())
-    if not data.get("area"):
-        raise Refused("work line: the capability %s names no area: its model lines have nowhere to go" % capability)
-    return str(data["area"])
+    if not module_of(data):
+        raise Refused("work line: the capability %s names no module: its model lines have nowhere to go" % capability)
+    return module_of(data)
 
 
 def model_path(root, area):
     return Path(root) / "spec" / "model" / ("%s.md" % area)
 
 
-def skeleton(root, area, purpose, kind="core"):
-    """The model file of a new area: its frontmatter (its kind), title, purpose and an empty ```model block."""
+def skeleton(root, area, purpose, kind="module"):
+    """The model file of a new module in the model form (decision 0153): its frontmatter (its id `module/<context>/<x>`,
+    its kind, no `area:`), title, purpose and an empty ```model block."""
     title = area.replace("-", " ").capitalize()
-    return ("---\nid: model/%s/%s\narea: %s\nkind: %s\nimports: []\n---\n\n# %s\n\n## Purpose\n\n%s\n\n```model\n```\n"
-            % (shop_files.context_path(root), area, area, kind, title, purpose))
+    return ("---\nid: module/%s/%s\nkind: %s\nimports: []\n---\n\n# %s\n\n## Purpose\n\n%s\n\n```model\n```\n"
+            % (shop_files.context_path(root), area, kind, title, purpose))
 
 
 def _field(blocks, area, name, default=""):
@@ -58,8 +60,8 @@ def purpose_of(blocks, area):
 
 
 def kind_of(blocks, area):
-    """The kind of the area a block of the item makes: `port` of a driven port (b701), else core."""
-    return _field(blocks, area, "kind", "core")
+    """The kind of the module a block of the item makes: `port` of a driven port (b701), else module."""
+    return _field(blocks, area, "kind", "module")
 
 
 def _skeleton(root, area, blocks):

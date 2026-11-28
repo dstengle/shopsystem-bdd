@@ -2,9 +2,9 @@
 `## Requirements` (`### <name>`, then its `narrator:`, `group:` and `purpose:`; backlog_section reads and writes it),
 refused when `spec/capabilities/<name>.md` exists; with `--module`, its `area:` line after them (b645, b790), and with `--port`
 `kind: port` after that, the area a driven port (b701). Laid over a spec (`lay`), the block writes the capability file in
-0.38's form (its id under the context's, its title, narrator, group, `area:` and `specifies:`, `language: codified-2`,
-`retired: []`, `## Purpose`, `## Behaviour`, no empty section) and names it in its area's row of the one table
-`| area | kind | capabilities |` under `spec/index.md`'s `## Composition` (b391; old tables `| capability | narrator |
+the capability form (its id under the context's, its title, narrator, group, `module:` and `specifies:`, `language:
+codified-2`, `retired: []`, `## Purpose`, `## Behaviour`, no empty section: b920) and names it in its module's row of
+the one table `| module | kind | capabilities |` under `spec/index.md`'s `## Composition` (b391; old tables `| capability | narrator |
 group |` written in that form first), before its lines, terms and rows go into it as any block's do."""
 import re
 from pathlib import Path
@@ -26,7 +26,7 @@ from plumbing.shop_files import context_path
 
 GROUPS = ("service", "guarantees")
 COMMAND = "work line --capability"
-HEADER = "| area | kind | capabilities |\n|---|---|---|"
+HEADER = "| module | kind | capabilities |\n|---|---|---|"
 
 
 def path_of(root, capability):
@@ -109,8 +109,8 @@ def area(block):
 
 
 def kind(block):
-    """The kind of the capability's area the block makes: `port` of a driven port (b701), else core."""
-    return dict(zip(NEW_FIELDS, block.new)).get("kind") or "core"
+    """The kind of the capability's module the block makes: `port` of a driven port (b701), else module."""
+    return dict(zip(NEW_FIELDS, block.new)).get("kind") or "module"
 
 
 def specifies(block, root=None):
@@ -122,12 +122,12 @@ def specifies(block, root=None):
 
 
 def text(root, block):
-    """The capability file the block makes, in 0.38's form: its id under spec/index.md's `bounded-context/<path>`,
-    its `area:` and `specifies:`, and no empty section (`## Terms` is made when a term is laid)."""
+    """The capability file the block makes, in the capability form: its id under spec/index.md's
+    `bounded-context/<path>`, its `module:` and `specifies:`, and no empty section (`## Terms` is made when a term is laid)."""
     path = context_path(root)
     fields = dict(zip(NEW_FIELDS, block.new))
     title = block.capability.replace("-", " ").capitalize()
-    return ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: %s\ngroup: %s\narea: %s\nspecifies: %s\n"
+    return ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: %s\ngroup: %s\nmodule: %s\nspecifies: %s\n"
             "language: codified-2\nretired: []\n---\n\n# %s\n\n## Purpose\n%s\n\n## Behaviour\n"
             % (path, block.capability, title, fields["narrator"], fields["group"], area(block), specifies(block, root),
                title, fields["purpose"]))
@@ -161,14 +161,14 @@ AREA = re.compile(r"(?m)\A### (\S+) \(([^()\s]+)\)[ \t]*$")
 
 def _converted(root, body, block):
     """The old tables' `body` written in the index form (b391, f1 of batch-51): its prose before the first heading
-    or table kept, then one table `| area | kind | capabilities |`, a row for each area of the capabilities the old
-    tables name whose file says `area:` (in the order they name them), its kind from spec/model/<area>.md's `kind`,
-    else its `### <area> (<kind>)` heading's, else core, the new capability named last in its area's row; then every
+    or table kept, then one table `| module | kind | capabilities |`, a row for each module of the capabilities the
+    old tables name whose file says `module:` (or `area:`, in the order they name them), its kind from
+    spec/model/<module>.md's `kind`, else its `### <area> (<kind>)` heading's, else module, the new capability named last in its area's row; then every
     subsection that is no `### <area> (<kind>)` table (the Retired lists), verbatim."""
     areas, kinds = {}, {}
     names = re.findall(r"(?m)^\|[ \t]*`([^`|]+)`[ \t]*\|", body) + [block.capability]
     for name in names:
-        where = area(block) if name == block.capability else _field(path_of(root, name), "area")
+        where = area(block) if name == block.capability else (_field(path_of(root, name), "module") or _field(path_of(root, name), "area"))
         if where and name not in areas.setdefault(where, []):
             areas[where].append(name)
     subsections = [m.group(0) for m in re.finditer(r"(?ms)^###[ \t].*?(?=^###[ \t]|\Z)", body)]
@@ -180,7 +180,7 @@ def _converted(root, body, block):
         else:
             kept.append(sub.rstrip("\n") + "\n")
     model = Path(root) / "spec" / "model"
-    rows = ["| %s | %s | %s |" % (a, _field(model / ("%s.md" % a), "kind") or kinds.get(a, "core"), ", ".join(n))
+    rows = ["| %s | %s | %s |" % (a, _field(model / ("%s.md" % a), "kind") or kinds.get(a, "module"), ", ".join(n))
             for a, n in areas.items()]
     lead = re.split(r"(?m)^(?:###|\|)", body, maxsplit=1)[0].rstrip("\n")
     return ((lead + "\n\n" if lead.strip() else "\n") + "\n".join(["%s\n%s\n" % (HEADER, "\n".join(rows))] + kept)

@@ -17,6 +17,7 @@ from pathlib import Path
 import domain_model_parse
 from domain_model_parse import Parameter
 from model_parse import frontmatter
+from plumbing.frontmatter import module_of
 from plumbing.shop_refused import Refused
 
 Element = namedtuple("Element", "kind id area")
@@ -101,7 +102,7 @@ def _block(text):
 def _area(path, where):
     text = path.read_text(encoding="utf-8")
     head, _ = frontmatter(text)
-    name = str(head.get("area") or path.stem)
+    name = module_of(head) or path.stem
     imports = head.get("imports") or []
     area = Area(name, str(head.get("kind") or ""), tuple(imports) if isinstance(imports, list) else (str(imports),),
                 str(head.get("id") or ""), where)

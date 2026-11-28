@@ -1,0 +1,49 @@
+"""The 0.46 forms of a module's files (decision 0153), as the vocabulary defines them, read by the applying and
+upgrades handlers: what keeps a model file from the model form (`model`: its id `module/<context>/<x>`, its kind
+`module` or `port`, its `imports:`, no `area:`), a vocabulary file from the vocabulary form (`vocabulary`: its
+`module:`, no `area:`) and a capability file from the capability form (`capability`: its `module:` and
+`specifies:`, no `area:`, no empty section), each [] when it conforms."""
+import re
+
+
+def head(text):
+    """The frontmatter of `text`, or ""."""
+    return text[4:].split("\n---", 1)[0] if text.startswith("---\n") else ""
+
+
+def _field(text, name):
+    found = re.search(r"(?m)^%s:[ \t]*(\S.*?)[ \t]*$" % name, head(text))
+    return found.group(1) if found else None
+
+
+def _no_area(text):
+    return ["an area: line"] if _field(text, "area") is not None else []
+
+
+def model(text, name):
+    """What keeps the model file of the module `name` from the model form."""
+    problems = _no_area(text)
+    if not re.fullmatch(r"module/\S+/%s" % re.escape(name), _field(text, "id") or ""):
+        problems.append("the id %r is no module/<context>/%s" % (_field(text, "id"), name))
+    if _field(text, "kind") not in ("module", "port"):
+        problems.append("the kind %r is neither module nor port" % _field(text, "kind"))
+    if _field(text, "imports") is None:
+        problems.append("no imports:")
+    return problems
+
+
+def vocabulary(text, name):
+    """What keeps the vocabulary file of the module `name` from the vocabulary form."""
+    return _no_area(text) + ([] if _field(text, "module") == name else ["the module %r" % _field(text, "module")])
+
+
+def empty_sections(text):
+    """The `## ` headings of `text` with nothing but blank lines under them."""
+    found = re.finditer(r"(?ms)^## (.+?)[ \t]*\n(.*?)(?=^## |\Z)", text)
+    return [m.group(1) for m in found if not m.group(2).strip()]
+
+
+def capability(text):
+    """What keeps the capability file `text` from the capability form."""
+    problems = _no_area(text) + ["no %s:" % f for f in ("module", "specifies") if _field(text, f) is None]
+    return problems + ["the empty section ## %s" % s for s in empty_sections(text)]

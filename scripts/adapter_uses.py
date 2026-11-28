@@ -45,7 +45,7 @@ def _ported(parent):
     ports = {name for name, area in domain_model.load(parent).areas.items() if area.kind == "port"}
     import spec_read
     return {path.stem for path in sorted((Path(parent) / "spec" / "capabilities").glob("*.md"))
-            if spec_read.area_of(parent, path) in ports}
+            if spec_read.module_of(parent, path) in ports}
 
 
 def realised(root, governing=None):

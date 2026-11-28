@@ -85,7 +85,7 @@ def test_apply_writes_the_new_capability_with_new_ids_restates_and_given(tmp_pat
     assert cap.groups[0].restates == [("alpha", 7)]
     assert cap.groups[1].given is not None
     text = (root / "spec" / "capabilities" / "notes.md").read_text()
-    assert "area: notes" in text and "specifies: service notes" in text and "unbuilt: []" in text
+    assert "module: notes" in text and "area:" not in text and "specifies: service notes" in text and "unbuilt: []" in text
 
 
 def test_apply_retires_the_old_ids_with_a_moved_table_and_drops_the_restated_ids(tmp_path):

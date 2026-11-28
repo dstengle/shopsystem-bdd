@@ -1,7 +1,6 @@
 ---
-id: model/example.org/notes/notes-cli/notes-cli
-area: notes-cli
-kind: core
+id: module/example.org/notes/notes-cli/notes-cli
+kind: module
 imports: []
 ---
 

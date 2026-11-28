@@ -22,6 +22,7 @@ import spec_grammar4
 import spec_lexicon
 import spec_lf
 from model_parse import frontmatter
+from plumbing.frontmatter import module_of
 
 SAGA, PROCESS, REQUEST = "saga", "long-running process", "port request"
 REFERS = ("compensated by",)     # the properties of domain_model_props that refer to an operation
@@ -35,7 +36,7 @@ def _facts(root, ctx):
     areas = {}
     for name in ctx.caps:
         path = root / "spec" / "capabilities" / ("%s.md" % name)
-        areas[name] = str(frontmatter(path.read_text())[0].get("area", "")) if path.is_file() else ""
+        areas[name] = module_of(frontmatter(path.read_text())[0]) if path.is_file() else ""
     out = {}
     for s in ctx.statements:
         form = spec_lf.form(rgl, s.tree)

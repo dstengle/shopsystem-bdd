@@ -47,7 +47,7 @@ docs/examples/notes-cli/
 │   │   └── notes-cli.md      the domain model: objects, their attributes and lifecycle, the service and its operations
 │   ├── vocabulary/
 │   │   ├── notes-cli.md      the words a line may use, each naming one element of the model
-│   │   └── shared.md         the words every area reads: the person
+│   │   └── shared.md         the words every module reads: the person
 │   ├── capabilities/
 │   │   └── notes.md          one capability, five groups, five lines
 │   ├── adapters/
@@ -84,9 +84,9 @@ and not a sync service.
 
 ## Composition
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
-| notes-cli | core | notes |
+| notes-cli | module | notes |
 ```
 
 - **`language: codified-2`** says the files are written in the plugin's controlled language. Every capability file
@@ -94,15 +94,14 @@ and not a sync service.
 - **`imports: [request]`** brings in the request pack: the words of a request and its response that every context
   needs, such as *request*, *service*, *refuse*, *name*, *return*, *keep* and *complete*. That's why the vocabulary
   doesn't define them. The pack is [`grammar/packs/request.md`](../../../grammar/packs/request.md).
-- **Composition** lists the areas of the context, here one, and the capabilities of each.
+- **Composition** lists the modules of the context, here one, with the kind of each and its capabilities.
 
 ## `spec/model/notes-cli.md`: the domain model
 
 ````markdown
 ---
-id: model/example.org/notes/notes-cli/notes-cli
-area: notes-cli
-kind: core
+id: module/example.org/notes/notes-cli/notes-cli
+kind: module
 imports: []
 ---
 
@@ -139,7 +138,7 @@ in [The domain model](../../reference/domain-model.md).
 ```markdown
 ---
 id: vocabulary/example.org/notes/notes-cli/notes-cli
-area: notes-cli
+module: notes-cli
 ---
 
 # The words of notes-cli
@@ -187,7 +186,7 @@ id: capability/example.org/notes/notes-cli/notes
 title: Notes
 narrator: the person
 group: service
-area: notes-cli
+module: notes-cli
 specifies: service notes
 language: codified-2
 rests_on: []
@@ -240,7 +239,7 @@ product, below):
 A few fields of the frontmatter matter from day one:
 
 - **`id`** names the capability. Its groups and lines are `notes#g3`, `notes#r3` and so on.
-- **`area:`** is the area of the model the lines are read in; **`specifies:`** names what the capability is about.
+- **`module:`** is the module of the model the lines are read in; **`specifies:`** names what the capability is about.
 - **`unbuilt:`** lists the ids that have no code yet. Their scenarios run as expected failures. It's empty here.
 - **`retired:`** is where an old id goes when a line changes. A line is never edited in place: it gets a new id.
 

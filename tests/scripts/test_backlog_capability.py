@@ -58,13 +58,13 @@ def test_lay_writes_the_file_and_row(ready_repo, tmp_path_factory):
     assert files == ["spec/index.md"]
     text = (tmp_path / "spec" / "capabilities" / "shelf.md").read_text()
     assert text.startswith("---\nid: capability/ex.com/prod/ctx/shelf\ntitle: Shelf\nnarrator: %s\ngroup: service\n"
-                           "area: shelf\nspecifies: service shelf\nlanguage: codified-2\nretired: []\n---\n\n# Shelf\n\n"
+                           "module: shelf\nspecifies: service shelf\nlanguage: codified-2\nretired: []\n---\n\n# Shelf\n\n"
                            "## Purpose\n%s\n\n## Behaviour\n" % (NEW[0], NEW[2]))
     assert "### [g1] Fix the parser\n- [r1] %s" % LINE in text
     assert "## Terms" not in text
     laid = (tmp_path / "spec" / "index.md").read_text()
     assert laid.count("## Composition") == 1
-    assert "| area | kind | capabilities |\n|---|---|---|\n| shelf | core | shelf |" in laid
+    assert "| module | kind | capabilities |\n|---|---|---|\n| shelf | module | shelf |" in laid
 
 
 def test_an_item_making_a_capability_passes_the_bar(ready_repo):
@@ -123,7 +123,7 @@ def test_lay_writes_an_index_of_old_tables_in_the_index_form(tmp_path):
     lay(tmp_path, block, files)
     laid = (tmp_path / "spec" / "index.md").read_text()
     assert laid == ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by area.\n\n"
-                    "| area | kind | capabilities |\n|---|---|---|\n| shelf | core | notes, shelf |\n"
+                    "| module | kind | capabilities |\n|---|---|---|\n| shelf | core | notes, shelf |\n"
                     "| other | supporting | x, y |\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n"
                     "|---|---|---|\n| `gone` | the person | service |\n\n## Upstreams\n"), laid
 
@@ -151,7 +151,7 @@ def test_lay_keeps_the_retired_subsections_of_an_index_shaped_as_this_repository
     lay(tmp_path, block, files)
     laid = (tmp_path / "spec" / "index.md").read_text()
     assert laid == ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nPlugin 0.38.0: the domain "
-                    "contract.\n\n| area | kind | capabilities |\n|---|---|---|\n| specification | core | decisions |\n"
-                    "| upgrades | generic | upgrades |\n| shelf | core | shelf |\n\n### Retired in 0.38.0\n\nEvery line moved with a new id: "
+                    "contract.\n\n| module | kind | capabilities |\n|---|---|---|\n| specification | core | decisions |\n"
+                    "| upgrades | generic | upgrades |\n| shelf | module | shelf |\n\n### Retired in 0.38.0\n\nEvery line moved with a new id: "
                     "`backlog`, `intake`.\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n|---|---|---|\n"
                     "| `supervision` | the person who started `work run` | service |\n\n## Testing\n\n- The suite.\n"), laid

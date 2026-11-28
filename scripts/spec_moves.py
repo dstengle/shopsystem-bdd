@@ -3,7 +3,7 @@
 `apply(root, table, capabilities)` writes the move a session's table says: `table` a TSV of rows `old id, new
 capability, new group title, new text` (a new capability `-` drops the line, its text the reason), `capabilities` a
 TSV of the new capability files (`name, area, specifies, narrator, group, title, purpose`). Each new capability file
-gets its frontmatter (`area:`, `specifies:`, `narrator`, `group`, `language: codified-2`, `retired: []`, `unbuilt:
+gets its frontmatter (`module:`, `specifies:`, `narrator`, `group`, `language: codified-2`, `retired: []`, `unbuilt:
 []`), `## Purpose` and `## Behaviour`, one group a row (rows of one new capability and one title in a row are one
 group), its ids from r1/g1, or past the highest id an old file of the same name held (`batches`, `trials`: renamed
 `<name>-0-37.md` with `git mv` before, so that an old id stays one id); a moved group keeps its `Restates:` line,
@@ -168,7 +168,7 @@ def apply(root, table, capabilities):
 def _write_new(root, c, f):
     path = root / "spec" / "capabilities" / ("%s.md" % c["name"])
     lines = ["---", "id: %s%s" % (CONTEXT, c["name"]), "title: %s" % c["title"], "narrator: %s" % c["narrator"],
-             "group: %s" % c["group"], "area: %s" % c["area"], "specifies: %s" % c["specifies"],
+             "group: %s" % c["group"], "module: %s" % c["area"], "specifies: %s" % c["specifies"],
              "language: codified-2", "retired: []", "unbuilt: []", "---", "", "# %s" % c["title"], "", "## Purpose"]
     lines += textwrap.wrap(c["purpose"], 120) + ["", "## Behaviour"]
     for g in f["groups"]:

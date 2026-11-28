@@ -1,5 +1,5 @@
-"""The code imports of `spec coupling` (b744, checking r147; decision 0151): each area's module group declared in
-`.shop/modules.toml` (a table `[<area>]` with `modules`, path patterns relative to the repository's root, `**` across
+"""The code imports of `spec coupling` (b744, checking r147; decision 0151): each module's Python files declared in
+`.shop/modules.toml` (a table `[<module>]` with `files`, or `modules` before 0.46.0, b920, path patterns relative to the repository's root, `**` across
 folders; a file two tables match the first table's, a file none matches no area's: `area_of`), and each tracked Python
 file (a `.py` file or one with a `python` shebang) of one area whose import or from-import statement, read by ast,
 names a tracked Python file of another area (a bare name a file of the importer's folder, else a dotted name resolved
@@ -35,7 +35,7 @@ def groups(root):
     if not path.is_file():
         return []
     tables = tomllib.loads(path.read_text())
-    return [(area, [_regex(p) for p in table.get("modules", [])])
+    return [(area, [_regex(p) for p in table.get("files", table.get("modules", []))])
             for area, table in tables.items() if isinstance(table, dict)]
 
 
