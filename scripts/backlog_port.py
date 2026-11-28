@@ -1,5 +1,5 @@
 """A driven port an item makes (b701, batches r151): a new capability's block that says `kind: port` (`work line
---capability <c> --area <a> --port`) applied as an area of kind port, its model file made by spec_apply's apply even
+--capability <c> --module <a> --port`) applied as an area of kind port, its model file made by spec_apply's apply even
 with no model lines (backlog_model_area's skeleton writes the kind), importing each area whose layer has a word the
 item's lines of the port or its model lines of the port say, and imported in turn by the model file of each area a capability
 block of the item is in whose lines say a word of the port's layer, so the apply raises no v_m1 (`lay`). Every other

@@ -1,6 +1,6 @@
 """`work line --capability` (b317): a capability new to the context written in an item, as a block of its
 `## Requirements` (`### <name>`, then its `narrator:`, `group:` and `purpose:`; backlog_section reads and writes it),
-refused when `spec/capabilities/<name>.md` exists; with `--area`, its `area:` line after them (b645), and with `--port`
+refused when `spec/capabilities/<name>.md` exists; with `--module`, its `area:` line after them (b645, b790), and with `--port`
 `kind: port` after that, the area a driven port (b701). Laid over a spec (`lay`), the block writes the capability file in
 0.38's form (its id under the context's, its title, narrator, group, `area:` and `specifies:`, `language: codified-2`,
 `retired: []`, `## Purpose`, `## Behaviour`, no empty section) and names it in its area's row of the one table
@@ -74,7 +74,7 @@ def add(root, name, capability, narrator, group, purpose, area=None, port=False)
 def _port(root, area):
     """Refused unless the driven port is named as an area that is new or of kind port in spec/model/."""
     if area is None:
-        raise Refused("%s: --port takes --area, the driven port the new capability is placed in" % COMMAND)
+        raise Refused("%s: --port takes --module, the driven port the new capability is placed in" % COMMAND)
     kind = _field(Path(root) / "spec" / "model" / ("%s.md" % area), "kind")
     if kind not in (None, "port"):
         raise Refused("%s: the area %s is of kind %s, no driven port: spec/model/%s.md" % (COMMAND, area, kind, area))
@@ -82,14 +82,14 @@ def _port(root, area):
 
 def add_arguments(p):
     """`work line`'s options of a new capability's area (b645) and of that area a driven port (b701)."""
-    p.add_argument("--area", help="with --capability: the area the new capability is placed in, an area of "
-                   "spec/model/ or a new one (default: the capability's own name)")
-    p.add_argument("--port", action="store_true", help="with --capability and --area: the area is a driven port "
-                   "(an area of kind port)")
+    p.add_argument("--module", dest="area", metavar="MODULE", help="with --capability: the module the new "
+                   "capability is placed in, a module of spec/model/ or a new one (default: the capability's own name)")
+    p.add_argument("--port", action="store_true", help="with --capability and --module: the module named is a "
+                   "driven port (of kind port)")
 
 
 def cmd(args):
-    """`work line <item> --capability <name> --narrator <who> [--group service|guarantees] [--area <area>]
+    """`work line <item> --capability <name> --narrator <who> [--group service|guarantees] [--module <module>]
     <purpose>`."""
     others = [k for k in ("into", "in_group", "retires", "reword", "remove", "term", "relation", "given", "universal",
                           "upstream", "recodify") if getattr(args, k) is not None] + (["no_line"] if args.no_line else [])
