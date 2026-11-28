@@ -1,0 +1,119 @@
+{
+  "page": "docs/tutorial.md",
+  "about": "The steps of /tutorial (skills/tutorial/SKILL.md), one for each section of the page that holds a step, in order: its heading, what the person says (null when the session goes on by itself), and the check scripts/tutorial_hook runs in the product's folder: the command (shop or git), and the lines it must print, each a whole line, `...` standing for any text, exiting 0. A step's solution is its section's blocks, read from the page by its heading.",
+  "steps": [
+    {
+      "heading": "Before you start: an empty folder",
+      "say": "Set up this repository for the plugin. It's the notes CLI, bounded-context/example.org/notes/notes-cli: a command-line tool that keeps short notes, where the person adds a note, lists them and removes one. It is not an editor and not a sync service. Push it to https://github.com/example/notes-cli.",
+      "check": {
+        "run": "git ls-files spec/index.md",
+        "expect": [
+          "spec/index.md"
+        ],
+        "means": "the folder is a git repository and migrate init's scaffold is in it"
+      }
+    },
+    {
+      "heading": "1. The product",
+      "say": "The notes tool is a product of its own, example.org/notes. It's there to keep a writer's passing thoughts at hand.",
+      "check": {
+        "run": "git grep -h example.org/notes -- .shop/product/product.toml",
+        "expect": [
+          "id = \"example.org/notes\""
+        ],
+        "means": "the product is declared"
+      }
+    },
+    {
+      "heading": "2. The actor and the jobs",
+      "say": "It's for a writer. When a thought comes up, they want to note it down so they can find it later. When they sit down to write, they want to see every note they kept. And they clear out the notes they're done with.",
+      "check": {
+        "run": "git grep -h -F \"[jobs.\" -- .shop/product/product.toml",
+        "expect": [
+          "[jobs.\"keep-notes\"]",
+          "[jobs.\"find-notes\"]",
+          "[jobs.\"clear-notes\"]"
+        ],
+        "means": "the three jobs are declared"
+      }
+    },
+    {
+      "heading": "3. The context",
+      "say": "Keeping, finding and clearing notes is the core of it, and this repository does all three. It's kept on its own, in the shop example.org/notes/shop. It only needs the request words, nothing of the base pack.",
+      "check": {
+        "run": "git grep -h \"^title: \" -- spec/index.md",
+        "expect": [
+          "title: notes"
+        ],
+        "means": "the context's index has its title, the domain map drawn before it"
+      }
+    },
+    {
+      "heading": "4. The capability",
+      "say": "I want a command-line notes tool. I add a note with a title and a tag, I list the notes, and I remove one. A note without a title is refused, and a note that's already removed can't be removed again.",
+      "check": {
+        "run": "shop work show b1",
+        "expect": [
+          "b1 \"A command-line notes tool\"",
+          "status: shaped"
+        ],
+        "means": "the item b1 is shaped"
+      }
+    },
+    {
+      "heading": "5. The model",
+      "say": null,
+      "check": {
+        "run": "git grep -h \"the person\" -- spec/vocabulary/shared.md",
+        "expect": [
+          "- **the person** (proper noun) → actor the person. The human at the terminal."
+        ],
+        "means": "the model and the words are on b1, and the shared words are committed"
+      }
+    },
+    {
+      "heading": "6. The lines",
+      "say": null,
+      "check": {
+        "run": "shop work show b1",
+        "expect": [
+          "status: ready"
+        ],
+        "means": "b1's lines are written and it is ready"
+      }
+    },
+    {
+      "heading": "7. The batch",
+      "say": "Build what's ready.",
+      "check": {
+        "run": "shop work batch status",
+        "expect": [
+          "batch-1 awaiting-merge, base main, pull request ..."
+        ],
+        "means": "batch-1 is built and reviewed, its pull request waiting for the merge"
+      }
+    },
+    {
+      "heading": "8. The merge",
+      "say": "The pull request is merged.",
+      "check": {
+        "run": "shop work show b1",
+        "expect": [
+          "status: delivered"
+        ],
+        "means": "the merge is recorded and b1 delivered"
+      }
+    },
+    {
+      "heading": "9. The plays",
+      "say": null,
+      "check": {
+        "run": "shop spec check",
+        "expect": [
+          "0 violations, 0 warnings, 0 unresolved references, 0 file problems"
+        ],
+        "means": "the writer is played and spec check is clean"
+      }
+    }
+  ]
+}
