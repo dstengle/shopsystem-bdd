@@ -27,29 +27,46 @@ class Composition(unittest.TestCase):
         return (self.root / "spec" / "index.md").read_text()
 
     def test_old_tables_written_in_the_index_form(self):
-        self.capability("alpha", LIVE % "area: spec\n")
-        self.capability("beta", LIVE % "area: spec\n")
+        self.capability("alpha", LIVE % "module: spec\n")
+        self.capability("beta", LIVE % "module: spec\n")
         self.capability("gone", DEAD)
         self.capability("solo", LIVE % "")
+        (self.root / "spec" / "model").mkdir()
+        (self.root / "spec" / "model" / "solo.md").write_text("---\nkind: module\n---\n")
         self.index(OLD)
         self.assertEqual(spec_composition.write(self.root), ["spec/index.md"])
         self.assertEqual(self.read(), "---\nid: c\n---\n\n# C\n\n## Composition\n\nThe capabilities, by area.\n\n"
-                         "| area | kind | capabilities |\n|---|---|---|\n| spec | core | beta, alpha |\n"
-                         "| solo | core | solo |\n\n## Testing\n\nThe suite.\n")
+                         "| module | kind | capabilities |\n|---|---|---|\n| spec | core | beta, alpha |\n"
+                         "| solo | module | solo |\n\n## Testing\n\nThe suite.\n")
         self.assertEqual(spec_composition.write(self.root), [])
 
     def test_section_made_when_missing(self):
-        self.capability("alpha", LIVE % "")
+        self.capability("alpha", LIVE % "module: alpha\n")
         self.index("---\nid: c\n---\n\n# C\n")
         spec_composition.write(self.root)
         self.assertEqual(self.read(), "---\nid: c\n---\n\n# C\n\n## Composition\n\n"
-                         "| area | kind | capabilities |\n|---|---|---|\n| alpha | core | alpha |\n")
+                         "| module | kind | capabilities |\n|---|---|---|\n| alpha | module | alpha |\n")
+
+    def test_a_capability_in_no_module_in_no_row(self):
+        """b907: a capability with no `module:` and no model file of its name is named in no row."""
+        self.capability("alpha", LIVE % "module: spec\n")
+        self.capability("loose", LIVE % "")
+        self.index("# C\n")
+        spec_composition.write(self.root)
+        self.assertIn("| spec | module | alpha |", self.read())
+        self.assertNotIn("loose", self.read())
+
+    def test_an_area_not_yet_upgraded_read_as_the_module(self):
+        self.capability("alpha", LIVE % "area: spec\n")
+        self.index("# C\n")
+        spec_composition.write(self.root)
+        self.assertIn("| spec | module | alpha |", self.read())
 
     def test_kind_of_the_model_file(self):
-        self.capability("alpha", LIVE % "area: stock\n")
+        self.capability("alpha", LIVE % "module: stock\n")
         (self.root / "spec" / "model").mkdir()
-        (self.root / "spec" / "model" / "stock.md").write_text("---\narea: stock\nkind: port\n---\n")
-        self.index("# C\n\n## Composition\n\n| area | kind | capabilities |\n|---|---|---|\n| stock | core | alpha |\n")
+        (self.root / "spec" / "model" / "stock.md").write_text("---\nkind: port\n---\n")
+        self.index("# C\n\n## Composition\n\n| module | kind | capabilities |\n|---|---|---|\n| stock | core | alpha |\n")
         spec_composition.write(self.root)
         self.assertIn("| stock | port | alpha |", self.read())
 

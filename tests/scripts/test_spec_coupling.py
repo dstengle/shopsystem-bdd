@@ -42,7 +42,7 @@ def test_homonyms_rank_no_coupling(monkeypatch):
         monkeypatch.setattr(spec_coupling, part, lambda root, found: None)
     monkeypatch.setattr(domain_model, "exists", lambda root: True)
     out = spec_coupling.couplings("root")
-    assert [(c["area"], c["by"], c["words"], c["homonyms"]) for c in out] == [
+    assert [(c["module"], c["by"], c["words"], c["homonyms"]) for c in out] == [
         ("a", "c", ["y"], []), ("b", "a", [], ["x"])]
     assert "  homonym: x" in spec_coupling.text(out)
 

@@ -3,8 +3,8 @@
 `work line <item> --retire-module <area>` keeps `- area `<area>`` in the item's `### retirements` block (backlog_retire),
 refused naming the area when the domain model holds no `spec/model/<area>.md`, naming the model line when its model
 fence declares one, naming the term when its layer holds an entry, and naming the requirement `<cap>#r<n>` when a
-capability of the area (its `area:`, else its own name when that has a model file) holds a live one (`retire_area`). The lay (`lay`) takes out
-the area's model file and its layer, the area out of every other model file's `imports:`, and `area:` and
+capability of the area (its `module:`, else its own name when that has a model file) holds a live one (`retire_area`). The lay (`lay`) takes out
+the area's model file and its layer, the area out of every other model file's `imports:`, and `module:` and
 `specifies:` out of each capability of the area, which holds only retired ids; the Composition is written again by
 the apply (spec_composition)."""
 import re
@@ -12,14 +12,15 @@ from pathlib import Path
 
 from backlog_items import Refused
 
-FIELD = re.compile(r"(?m)^(area|specifies):[^\n]*\n")
+FIELD = re.compile(r"(?m)^(module|area|specifies):[^\n]*\n")
 
 
 def capabilities(root, area):
-    """The capability files of `area`: their `area:`, else their own name when it names an area with a model file
-    (spec_read's `area_of`)."""
+    """The capability files of `area`: their `module:`, else their own name when it names a module with a model file
+    (spec_read's `module_of`)."""
     import spec_read
-    return [p for p in sorted((Path(root) / "spec" / "capabilities").glob("*.md")) if spec_read.area_of(root, p) == area]
+    return [p for p in sorted((Path(root) / "spec" / "capabilities").glob("*.md"))
+            if spec_read.module_of(root, p) == area]
 
 
 def _held(root, area):

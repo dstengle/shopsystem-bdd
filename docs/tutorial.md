@@ -592,7 +592,7 @@ id: capability/example.org/notes/notes-cli/notes
 title: Notes
 narrator: the person
 group: service
-area: notes-cli
+module: notes-cli
 specifies: service notes
 language: codified-2
 rests_on: []
@@ -637,9 +637,8 @@ capability's purpose that the start wrote there:
 <!-- tutorial: file .shop/worktrees/batch-1-t1/spec/model/notes-cli.md -->
 ````markdown
 ---
-id: model/example.org/notes/notes-cli/notes-cli
-area: notes-cli
-kind: core
+id: module/example.org/notes/notes-cli/notes-cli
+kind: module
 imports: []
 ---
 

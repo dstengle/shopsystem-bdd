@@ -7,7 +7,7 @@ line as `work-queue#r5` (g43-g45) beside a corpus (`grammar/corpus/spec/`, g38),
 the corpus holds (g39), with a line citing a rule's code (`v15k`, g40) or using a construct (`order-by`, the spec pack
 imported, g41), or one of a value that spells a construct's code and uses none, no construct catalogue in the
 repository (g42); the index given a Composition naming `work-queue` and `shelved`, a capability every line of which is
-retired (g44, g45). The When applies the item to the specification s1 and keeps the specification service's reply.
+retired (g44, g45), each capability in a module of its own name (`_modular`). The When applies the item to the specification s1 and keeps the specification service's reply.
 The Thens read the reply's changed paths and the specification's files."""
 import re
 import subprocess
@@ -29,9 +29,9 @@ VALUED = ("While an initiative is `done`, when the person runs `work abandon` on
 SHELVED = ("---\nid: capability/ex.com/prod/ctx/shelved\ntitle: Shelved\nnarrator: the person\ngroup: service\n"
            "language: codified-2\nretired: [g1, r1]\n---\n\n# Shelved\n\n## Purpose\nThings once shelved.\n\n"
            "## Behaviour\n")
-COMPOSITION = ("\n\n## Composition\n\nThe capabilities, by area.\n\n| area | kind | capabilities |\n|---|---|---|\n"
+COMPOSITION = ("\n\n## Composition\n\nThe capabilities, by module.\n\n| module | kind | capabilities |\n|---|---|---|\n"
                "| work-queue | core | work-queue |\n| shelved | core | shelved |\n\n### Retired\n\n`shelved`.\n")
-HEADER = re.compile(r"^\|\s*area\s*\|\s*kind\s*\|\s*capabilities\s*\|$")
+HEADER = re.compile(r"^\|\s*module\s*\|\s*kind\s*\|\s*capabilities\s*\|$")
 WORLDS = {}
 
 
@@ -56,8 +56,19 @@ def _composed(step):
     (step.repo / "spec" / "capabilities" / "shelved.md").write_text(SHELVED)
 
 
-def _world(step, text, corpus=None, composed=False, imports=None, block=None):
+def _modular(step):
+    """Each capability of the codified spec in a module of its own name (`module: <name>`), so the index form names
+    it in a row (b907: a capability in no module is in none)."""
+    for path in (step.repo / "spec" / "capabilities").glob("*.md"):
+        text = path.read_text()
+        if text.startswith("---\n") and not re.search(r"(?m)^(module|area):", text.split("\n---", 1)[0]):
+            path.write_text(re.sub(r"(?m)^(group: .*)$", r"\1\nmodule: %s" % path.stem, text, count=1))
+
+
+def _world(step, text, corpus=None, composed=False, imports=None, block=None, modular=False):
     R().codify(step)
+    if modular:
+        _modular(step)
     if corpus is not None:
         _corpus(step, corpus)
     if composed:
@@ -79,9 +90,9 @@ WORLDS.update({
     "g40": lambda step: _world(step, CITING),
     "g41": lambda step: _world(step, USING, imports="cli, spec"),
     "g42": lambda step: _world(step, VALUED),
-    "g43": lambda step: _world(step, R().PASSING),
-    "g44": lambda step: _world(step, R().PASSING, composed=True),
-    "g45": lambda step: _world(step, R().PASSING, composed=True),
+    "g43": lambda step: _world(step, R().PASSING, modular=True),
+    "g44": lambda step: _world(step, R().PASSING, composed=True, modular=True),
+    "g45": lambda step: _world(step, R().PASSING, composed=True, modular=True),
 })
 
 
@@ -125,20 +136,22 @@ def named(cells):
 
 def index_problems(tree, text):
     """What keeps the index `text` from the index form: one `## Composition`, its table, each capability of the
-    workspace with a requirement named in its area's row (its `area:`, else its name)."""
+    workspace with a requirement named in its module's row (spec_read's `module_of`), one in no module in none."""
     import spec_read
     if len(re.findall(r"(?m)^## Composition[ \t]*$", text)) != 1:
         return ["not one ## Composition"]
     table = rows(text)
     if table is None:
-        return ["no table | area | kind | capabilities |"]
+        return ["no table | module | kind | capabilities |"]
     found = []
     for path in sorted((Path(tree) / "spec" / "capabilities").glob("*.md")):
         body = path.read_text()
         if not any(spec_read.REQ.match(line) for _, line in spec_read.numbered(body, "Behaviour")):
             continue
-        area = (re.search(r"(?m)^area: (\S+)", body.split("\n---", 1)[0]) or [None, path.stem])[1]
-        if not any(c[0] == area and path.stem in named(c) for c in table):
+        area = spec_read.module_of(tree, path)
+        if area is None and any(path.stem in named(c) for c in table):
+            found.append("%s, in no module, in a row" % path.stem)
+        elif area is not None and not any(c[0] == area and path.stem in named(c) for c in table):
             found.append("%s not in the row of %s" % (path.stem, area))
     return found
 

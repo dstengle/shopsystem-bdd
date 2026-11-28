@@ -25,6 +25,7 @@ import spec_packs
 import spec_vocabulary
 from backlog_items import RECORDS_POLICY
 from model_parse import as_list, frontmatter
+from plumbing.frontmatter import module_of
 
 FACTS = {"v_t18": "elementless", "v_t19": "unresolved", "v_t20": "named_twice", "v_t22": "misfit"}
 
@@ -116,7 +117,7 @@ class DomainReading:
                                                    vocab.verbs)
         for name, *args in self._lines.facts(ident, form):
             self.fact(name, *args)
-        area = frontmatter(path.read_text())[0].get("area")
+        area = module_of(frontmatter(path.read_text())[0])
         port = str(area) in model_bound.ported(domain_model.load(self.root)) if area else False
         for name, *args in model_bound.line_facts(self._lines, ident, form, port):     # v_pb1-v_pb4
             self.fact(name, *args)

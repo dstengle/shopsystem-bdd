@@ -1353,14 +1353,14 @@ handles. It is printed as the line `coordination: <kind>` under the trace's head
 
 ### `shop spec coupling`
 
-Prints the coupling between the areas of the domain model (`spec/model/`), writing nothing, each area a bounded
-context the disentangling of a shop will make. A coupling is of the area depended on, by another area, and holds
-each word the other area's vocabulary borrows (an entry of it meaning an element of the area's model), each element of the area the
-other's model refers to, and each requirement of a capability of the other area that uses a word only the area
-defines, and each Python file of the other area that imports one of the area's, the areas' Python files declared
-in `.shop/modules.toml` (a table `[<area>]` with `modules`, path patterns from the repository's root, `**` across
-folders; a file two tables match is the first's, a file none matches no area's). A word two areas' vocabularies
-each define for an element of their own is a homonym, no reliance: held apart (of the area of the word's second
+Prints the coupling between the modules of the domain model (`spec/model/`), writing nothing, each module a bounded
+context the disentangling of a shop will make. A coupling is of the module depended on, by another module, and holds
+each word the other module's vocabulary borrows (an entry of it meaning an element of the module's model), each element of the module the
+other's model refers to, and each requirement of a capability of the other module that uses a word only the module
+defines, and each Python file of the other module that imports one of the module's, the modules' Python files declared
+in `.shop/modules.toml` (a table `[<module>]` with `files`, path patterns from the repository's root, `**` across
+folders; a file two tables match is the first's, a file none matches no module's). A word two modules' vocabularies
+each define for an element of their own is a homonym, no reliance: held apart (of the module of the word's second
 entry) and counted in no figure, so a coupling of homonyms only is listed with none.\
 Synopsis: `shop spec coupling`
 
@@ -1368,10 +1368,10 @@ Synopsis: `shop spec coupling`
 $ shop spec coupling --json
 ```
 
-Each coupling is printed as `<area> by <other area>: <n> words, <n> elements, <n> requirements, <n> imports`,
+Each coupling is printed as `<module> by <other module>: <n> words, <n> elements, <n> requirements, <n> imports`,
 then a line of its words, its elements (`object note`), its requirement ids and its imports
 (`src/binder_shelf.py -> src/notes_store.py`) and its homonyms, the couplings with the most first. Under `--json` the
-content is `{"couplings": [{"area", "by", "words", "elements", "requirements", "imports", "homonyms"}]}`; a context with no domain model
+content is `{"couplings": [{"module", "by", "words", "elements", "requirements", "imports", "homonyms"}]}`; a context with no domain model
 has no coupling.
 
 ### `shop spec assign`
