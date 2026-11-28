@@ -40,8 +40,6 @@ area: execution
 - **conclude** (verb, action) → operation reviews.conclude. Forms: concludes, concluded. Frame: <actor> concludes <review>.
 - **the batches service** (proper noun) → service batches.
 - **the reviews service** (proper noun) → service reviews.
-- **the capability form** (proper noun) → object capability form. A capability file as 0.38 keeps it: its frontmatter names its `area:` and what it `specifies:`, and it holds no empty section.
-- **the index form** (proper noun) → object index form. `spec/index.md` as 0.38 keeps it: one `## Composition` section, whose table `| area | kind | capabilities |` has a row for each area, naming its capabilities.
 - **virtual environment** (noun) → object virtual environment. The directory `.venv` at the top of a workspace, whose `bin/python` runs the tests of a task and of a batch in place of the `python3` on `PATH`.
 - **configure** (verb, action) → operation batches.configure. Forms: configures, configured. Frame: <actor> configures <setting>.
 - **setting** (noun) → object setting. One key of `.shop/delivery.toml` that the plugin reads, under the table it belongs to, as `batch_size` or `[review] checks`. Plural: settings.
@@ -96,3 +94,5 @@ area: execution
 - **unresponsive** (adjective) → value feature generator.responsiveness unresponsive. A run of it does not end within its time limit or cannot be started.
 - **amend** (verb, action) → operation batches.amend. An item's lines applied again, after they changed, to the specification of the workspace of its task and of the task of each item that depends on it. Forms: amends, amended. Frame: <actor> amends <item>.
 - **amendment** (noun) → object amendment. A kept change that work batch amend makes on the workspace of a task, applying an amended item's requirements again. Plural: amendments.
+- **the capability form** (proper noun) → object capability form. A capability file as 0.46 keeps it: its frontmatter names its `module:` and what it `specifies:`, no `area:`, and it holds no empty section (decision 0153).
+- **the index form** (proper noun) → object index form. `spec/index.md` as 0.46 keeps it: one `## Composition` section, whose table `| module | kind | capabilities |` has a row for each module and each driven port, its kind that of its model file, naming its capabilities.

@@ -849,3 +849,39 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
       scope
         return(e6, subject: x4, object: x13)
 ```
+
+## r49
+From: b920 r49.
+
+```reading
+While the release of this repository is after `0.45.0` and before `0.46.0` and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall change every model file that does not conform to the model form, change every vocabulary file that does not conform to the vocabulary form, change every capability that does not conform to the capability form, keep a model file that conforms to the model form, keep a vocabulary file that conforms to the vocabulary form and keep a capability that conforms to the capability form.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x3: agent the person (constant), x4: service the upgrades service (constant), x6: artifact the model form (constant), x8: artifact the vocabulary form (constant), x10: artifact the capability form (constant)]
+  while
+    cmp(release(x1)) after `0.45.0`
+    cmp(release(x1)) before `0.46.0`
+    cmp(release(x1), before, release(x2))
+  when
+    request(e1, upgrades.upgrade, subject: x3, object: x1)
+  response [x11: model file, x12: vocabulary file, x13: capability]
+    every [x5: model file]
+      not
+        conforms(x5, x6)
+      scope
+        change(e2, subject: x4, object: x5)
+    every [x7: vocabulary file]
+      not
+        conforms(x7, x8)
+      scope
+        change(e3, subject: x4, object: x7)
+    every [x9: capability]
+      not
+        conforms(x9, x10)
+      scope
+        change(e4, subject: x4, object: x9)
+    conforms(x11, x6)
+    keep(e5, subject: x4, object: x11)
+    conforms(x12, x8)
+    keep(e6, subject: x4, object: x12)
+    conforms(x13, x10)
+    keep(e7, subject: x4, object: x13)
+```

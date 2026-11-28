@@ -73,3 +73,7 @@ area: upgrades
 - **release** (attribute) → attribute plugin.release. The release of the plugin the request is made with.
 - **branch** (noun) → object branch. The git branch checked out in a repository. This: the branch checked out in the repository the request is made in.
 - **differ** (verb, state) → relation branch.differs from. A branch is another branch than the base branch of its repository. Forms: differs, differed. Frame: <branch> differs from <base branch>.
+- **model file** (noun) → object model file. A file `spec/model/<x>.md` of the domain model, declaring one part of it. Plural: model files.
+- **vocabulary file** (noun) → object vocabulary file. A file `spec/vocabulary/<x>.md`, the layer of entries naming the elements of one part of the domain model. Plural: vocabulary files.
+- **the model form** (proper noun) → object model form. A model file as 0.46 keeps it: its frontmatter has the id `module/<context>/<x>`, the kind `module` or, for a driven port, `port`, and its `imports:`, and no `area:` line (decision 0153).
+- **the vocabulary form** (proper noun) → object vocabulary form. A vocabulary file as 0.46 keeps it: its frontmatter names its `module:`, and no `area:` (decision 0153).
