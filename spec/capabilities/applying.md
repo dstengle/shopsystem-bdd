@@ -7,7 +7,7 @@ area: specification
 specifies: service language
 language: codified-2
 retired: [g1, r1, g5, r5, g18, r18, g19, r19, g20, r20, g21, r21, g22, r22, g23, r23, g24, r24, g25, r25, g48, r48, g49, r49, g50, r50, g51, r51]
-unbuilt: [r52, r53, r54, r55, r56, r57, r58, r59, r60, r61, r62, r63, r64]
+unbuilt: []
 ---
 
 # Applying

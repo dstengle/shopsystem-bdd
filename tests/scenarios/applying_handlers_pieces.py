@@ -1,13 +1,13 @@
-"""Handlers of applying's scenarios of what an apply keeps of an item's spec pieces (r2-r9, r25; laying's r7, r8,
-r22-r27, r49 before b872, b745), `work_queue_world.local`s tried before applying_handlers' own, each taking only a
+"""Handlers of applying's scenarios of what an apply keeps of an item's spec pieces (r2-r4, r6-r9, r52, r60; laying's
+r7, r8, r22-r27, r49 before b872, b745, b790), `work_queue_world.local`s tried before applying_handlers' own, each taking only a
 step of a scenario of one of their groups (`mine`). A scenario's world is its group's (`WORLDS`), built on
 readiness_world's codified spec at the When (applying_handlers' `applied`), so the Givens record nothing: the item
 i1 (`b1`) holding a universal condition, spec/universal.md taken out (g2); a capability new to the spec, `shelf`,
-its one group the PASSING line (g3), its block saying `area: tracking` (g5); the PASSING line's group serving the
+its one group the PASSING line (g3), its block saying `area: tracking` (g52); the PASSING line's group serving the
 job `start-work` (g4); the driven port `stock` the item makes, beside the domain-model fixture (g6); a term of the
 context's own pack `household` (g7), under ids `g1` and `r1` that work-queue holds already (g8); an import of the
-plugin's pack `time` (g9); the capability `shelf` in the fixture's area `notes`, whose model declares the service
-`notes` (g25). The Thens read the reply's changed paths and the specification's files."""
+plugin's pack `time` (g9); the capability `shelf` in the fixture's module `notes`, whose model declares the
+service `notes` (g60). The Thens read the reply's changed paths and the specification's files."""
 import re
 import sys
 
@@ -16,9 +16,9 @@ A = next(m for m in list(sys.modules.values())
 R, W, world, kept = A.R, A.W, A.world, A.kept
 parts = sys.modules["shop_world_four"].parts
 JOB, AREA, PACK, PLUGIN_PACK, PORT, PORTED = "start-work", "tracking", "household", "time", "stock", "stock-port"
-SERVICE = "notes"      # the fixture's area, and the service its model declares (g25)
+SERVICE = "notes"      # the fixture's module, and the service its model declares (g60)
 UNIVERSAL, INDEX, SHELF = "spec/universal.md", "spec/index.md", "spec/capabilities/shelf.md"
-NOTED = "When the person adds a note, the notes service shall keep the note."   # a line of notes' words (g25)
+NOTED = "When the person adds a note, the notes service shall keep the note."   # a line of notes' words (g60)
 TERM = "- **pantry** (noun): a cupboard food is kept in."
 NEW = ("### shelf\n\nnarrator: a person shelving things\ngroup: service\npurpose: Things kept on a shelf, each found "
        "by its name.%s\n\n#### [g1] Shelving\n- [r1] %s")
@@ -85,7 +85,7 @@ def _ported(step):
 
 
 def _specified(step):
-    """The capability `shelf` new to the spec in the area `notes` of the domain-model fixture, whose model declares
+    """The capability `shelf` new to the spec in the module `notes` of the domain-model fixture, whose model declares
     the service `notes`."""
     _ported(step)
     return _new(step, "\narea: %s" % SERVICE).replace(R().PASSING, NOTED)
@@ -102,12 +102,12 @@ WORLDS.update({
                          or R().give_universal(step, "i1", R().TRANSLATED_U)),
     "g3": _new,
     "g4": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [g4 %s]\n\n####" % JOB, 1),
-    "g5": lambda step: _new(step, "\narea: %s" % AREA),
+    "g52": lambda step: _new(step, "\narea: %s" % AREA),
     "g6": _ported,
     "g7": lambda step: _passing(step) + "\n\n### %s pack\n\n%s" % (PACK, TERM),
     "g8": _colliding,
     "g9": lambda step: _passing(step) + "\n\n### imports\n\n- pack `%s`" % PLUGIN_PACK,
-    "g25": _specified,
+    "g60": _specified,
 })
 
 
@@ -161,7 +161,7 @@ def _keeps(step, tag):
     """`the specification service keeps X`: the file the apply changed of each group's X."""
     if tag == "g2":
         kept(step, UNIVERSAL)
-    elif tag in ("g3", "g5", "g25"):
+    elif tag in ("g3", "g52", "g60"):
         kept(step, SHELF)
     elif tag == "g4":
         _group(step)
@@ -179,8 +179,8 @@ def _keeps(step, tag):
 
 def then(step):
     """The Thens of these groups: what the apply kept (`_keeps`); the language of `universal` its marker; the capability
-    of the capability form; the group's `serves:` line naming the job, in work-queue; the capability in its area (its
-    `area:`, the area's Composition row naming it) or in the driven port (of kind `port`, its model of kind `port`);
+    of the capability form; the group's `serves:` line naming the job, in work-queue; the capability in its module (its
+    `area:`, the module's Composition row naming it) or in the driven port (of kind `port`, its model of kind `port`);
     the pack's `## Glossary` holding the term, and the index importing the pack."""
     tag = group(step)
     if tag is None or "tree" not in world(step):
@@ -199,14 +199,14 @@ def then(step):
         assert lines[1].startswith("serves:") and JOB in [j.strip() for j in lines[1][7:].split(",")], lines
     elif term == "has" and kinds == ["capability", "requirement group"]:
         _group(step)
-    elif term == "holds" and kinds[0] == "area":
+    elif term == "holds" and kinds[0] == "module":
         assert re.search(r"(?m)^area: %s$" % AREA, kept(step, SHELF)), kept(step, SHELF)
         assert any("shelf" in r[2] for r in _row(kept(step, INDEX), AREA)), kept(step, INDEX)
     elif term == "holds" and kinds[0] == "driven port":
         assert re.search(r"(?m)^area: %s$" % PORT, kept(step, "spec/capabilities/%s.md" % PORTED)), step.text
         assert _row(kept(step, INDEX), PORT) == [[PORT, "port", PORTED]], kept(step, INDEX)
         assert re.search(r"(?m)^kind: port$", kept(step, "spec/model/%s.md" % PORT)), step.text
-    elif term == "has" and kinds == ["area", "service"]:
+    elif term == "has" and kinds == ["module", "service"]:
         assert re.search(r"(?m)^service %s$" % SERVICE, (world(step)["tree"] / "spec/model/notes.md").read_text())
     elif term in ("specify", "specifies"):
         assert re.search(r"(?m)^specifies: service %s$" % SERVICE, kept(step, SHELF)), kept(step, SHELF)

@@ -1,11 +1,11 @@
 """The Thens of applying's scenarios of what an apply keeps of an item's model lines, terms and operation tables
-(r10-r23; laying's r28-r41 before b872, b746), `work_queue_world.local`s tried before applying_handlers' own, over
+(r10-r17, r53-r58; laying's r28-r41 before b872, b746, b790), `work_queue_world.local`s tried before applying_handlers' own, over
 applying_handlers_model's worlds: each Then by its own polarity, verb and kinds (`THENS`, b764; one of no entry
 refused), reading a file of the specification the apply done changed (`kept`). The adapter contract holding the
 item's table once, or no table of the operation withheld and it under `[unexposed]`, or the table of `notes.pin`
 written from the model; notes' model holding the restating line once in place of the element it restates; labels'
 model holding `object tag` and notes' importing labels; notes' layer holding the moved term and shared's not; the
-area's file without what the item retires."""
+module's file without what the item retires."""
 import re
 import sys
 import tomllib
@@ -57,8 +57,8 @@ def _restated(step, tag):
 
 
 def _moved(step, tag):
-    """The area holds what the item moves there, and the area it moved from does not."""
-    if tag == "g18":
+    """The module holds what the item moves there, and the module it moved from does not."""
+    if tag == "g53":
         target, source = kept(step, M.LABELS), kept(step, M.MODEL)
         assert target.count("object tag") == 1 and "  relations: of → note (one)" in target, target
         assert "object tag" not in source and "imports: [labels]" in source, source
@@ -68,14 +68,14 @@ def _moved(step, tag):
 
 
 def _retired(step, tag):
-    """The area's file without what the item retires."""
+    """The module's file without what the item retires."""
     rel, line = M.RETIRES[tag][1]
     assert line not in kept(step, rel), (step.text, rel)
 
 
-def _area(step, tag):
-    """The area kept: holding what the item moves (g18-g20), or without what it retires (g21-g23)."""
-    (_moved if tag in ("g18", "g19", "g20") else _retired)(step, tag)
+def _module(step, tag):
+    """The module kept: holding what the item moves (g53-g55), or without what it retires (g56-g58)."""
+    (_moved if tag in ("g53", "g54", "g55") else _retired)(step, tag)
 
 
 # Each Then of these groups by its polarity, its verb (`keep` of any of applying_handlers' KEEPS) and the kinds of its
@@ -87,11 +87,11 @@ THENS = {(True, "keep", "adapter contract"): lambda step, tag: kept(step, M.CONT
          (True, "holds", ("model", "model line")): _restated,      # "this domain model"
          (True, "keep", "model line"): _restated,
          (True, "keep", "domain model"): lambda step, tag: kept(step, M.MODEL),
-         (True, "keep", "area"): _area,
-         (True, "holds", ("area", "model line")): _moved,
-         (True, "holds", ("area", "term")): _moved,
-         (False, "holds", ("area", "model line")): _retired,
-         (False, "holds", ("area", "term")): _retired}
+         (True, "keep", "module"): _module,
+         (True, "holds", ("module", "model line")): _moved,
+         (True, "holds", ("module", "term")): _moved,
+         (False, "holds", ("module", "model line")): _retired,
+         (False, "holds", ("module", "term")): _retired}
 THENS.update({(False, "holds", ("domain model", k)): _restated for k in ("operation", "element", "event", "actor")})
 
 

@@ -1,12 +1,13 @@
-"""Handlers of applying's scenarios of an item that retires an area (r48-r50, b898; r51, b903), `work_queue_world.local`s tried
-before applying_handlers' own, each taking only a step of a scenario of one of their groups (`mine`). The world, built
+"""Handlers of applying's scenarios of an item that retires a module (r61-r63, b898; r64, b903; b790),
+`work_queue_world.local`s tried before applying_handlers' own, each taking only a step of a scenario of one of their groups (`mine`). The world, built
 at the When (applying_handlers' `applied`) on readiness_world's codified spec with the domain-model fixture beside it
-(applying_handlers' `fixture`), so the Givens record nothing: an area a1 `shelving`, an empty model file of kind port
-and an empty layer (the area a2 of g49), notes' model (g49's a1) and labels' (g49's a3) importing it, and two capabilities of it, c1 `shelves` and c2 `racks`, each holding
+(applying_handlers' `fixture`), so the Givens record nothing: a module m1 `shelving`, an empty model file of kind port
+and an empty layer (the module m2 of g62), notes' model (g62's m1) and labels' (g62's m3) importing it, and two
+capabilities of it, c1 `shelves` and c2 `racks`, each holding
 only retired ids; the item i1 (`b1`) holding a line of notebook and the retirement `- area `shelving``. The Thens
-read the reply's changed paths and the specification's files: no model file and no layer of the area (g48), no area
-that imports it (g49), the capabilities kept in the specification, in no area (g50); in g51 c1 is `shelving`, the
-stem of the area, and no capability is read in the area by backlog_retire_area's `capabilities`."""
+read the reply's changed paths and the specification's files: no model file and no layer of the module (g61), no module
+that imports it (g62), the capabilities kept in the specification, in no module (g63); in g64 c1 is `shelving`, the
+stem of the module, and no capability is read in the area by backlog_retire_area's `capabilities`."""
 import re
 import sys
 
@@ -16,7 +17,7 @@ from plumbing import shop_files
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 W, world = A.W, A.world
-GROUPS = ("g48", "g49", "g50", "g51")
+GROUPS = ("g61", "g62", "g63", "g64")
 AREA = "shelving"
 CAPS = {"c1": "shelves", "c2": "racks"}
 NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
@@ -32,8 +33,8 @@ CAPABILITY = ("---\nid: capability/example.org/fixture/%s\ntitle: %s\nnarrator: 
 
 
 def _caps(step):
-    """{name: file stem} of the capabilities of the scenario's world: c1 the area's stem in g51."""
-    return dict(CAPS, c1=AREA) if A.group(step, GROUPS) == "g51" else CAPS
+    """{name: file stem} of the capabilities of the scenario's world: c1 the module's stem in g64."""
+    return dict(CAPS, c1=AREA) if A.group(step, GROUPS) == "g64" else CAPS
 
 
 def mine(step):
@@ -74,11 +75,11 @@ def _capability(step, name):
 
 
 def then(step):
-    """`keeps the domain model d1`: the apply done, the area's model file among what it changed; `the domain model d1
-    does not hold the area a1`: no model file, no layer and no import of it; `does not hold the area a3` (g49): no
+    """`keeps the domain model d1`: the apply done, the module's model file among what it changed; `the domain model d1
+    does not hold the module m1`: no model file, no layer and no import of it; `does not hold the module m3` (g62): no
     model file that imports it; `the specification s1 holds the
     capability c1`, `keeps the capability c1`: its file kept, which the apply changed; `does not keep the capability
-    c2`: no capability of the area kept, c2's file in no area."""
+    c2`: no capability of the module kept, c2's file in no module."""
     if not mine(step) or "tree" not in world(step):
         return False
     w, tree = world(step), world(step)["tree"]
@@ -86,7 +87,7 @@ def then(step):
     name = next((n for n in CAPS if "capability %s" % n in step.text), None)
     if "domain model d1" in step.text and step.template == "ThenDoes":
         assert "spec/model/%s.md" % AREA in w["response"].content["changed"], w["response"]
-    elif "the area a3" in step.text:
+    elif "the module m3" in step.text:
         importing = [p.stem for p in sorted((tree / "spec" / "model").glob("*.md"))
                      if re.search(r"(?m)^imports: \[[^\]]*\b%s\b" % AREA, p.read_text())]
         assert importing == [], importing
