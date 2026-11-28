@@ -3,7 +3,7 @@ id: capability/example.org/notes/notes-cli/notes
 title: Notes
 narrator: the person
 group: service
-area: notes-cli
+module: notes-cli
 specifies: service notes
 language: codified-2
 rests_on: []

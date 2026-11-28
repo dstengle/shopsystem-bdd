@@ -16,13 +16,14 @@ from collections import defaultdict
 from pathlib import Path
 
 from plumbing.domain_envelope import Response
+from plumbing.frontmatter import module_of
 
 KINDS = ("words", "elements", "requirements", "imports")
 HELD = KINDS + ("homonyms",)
 
 
 def _coupling(found, area, by):
-    return found.setdefault((area, by), {"area": area, "by": by, **{k: set() for k in HELD}})
+    return found.setdefault((area, by), {"module": area, "by": by, **{k: set() for k in HELD}})
 
 
 def _words(root, found):
@@ -90,7 +91,7 @@ def _requirements(root, found):
     vocab = None
     for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
         cap = spec_read.capability(path, ("codified-2",))
-        area = str(cap.frontmatter.get("area") or "")
+        area = module_of(cap.frontmatter)
         if not area or cap.problems and not cap.groups:
             continue
         for group in cap.groups:
@@ -118,8 +119,8 @@ def _natural(name):
 
 
 def couplings(root):
-    """Every coupling between the areas of the context at `root`, most first: each with its area, the area `by` that
-    depends on it, and its sorted words, elements, requirements, imports and homonyms (no figure of the ranking)."""
+    """Every coupling between the modules of the context at `root`, most first: each with its `module`, the module
+    `by` that depends on it, and its sorted words, elements, requirements, imports and homonyms (no figure of the ranking)."""
     import domain_model
     found = {}
     if domain_model.exists(root):
@@ -128,17 +129,17 @@ def couplings(root):
         _requirements(root, found)
         _imports(root, found)
     out = [{**c, **{k: sorted(c[k], key=_natural) for k in HELD}} for c in found.values()]
-    return sorted(out, key=lambda c: (-sum(len(c[k]) for k in KINDS), c["area"], c["by"]))
+    return sorted(out, key=lambda c: (-sum(len(c[k]) for k in KINDS), c["module"], c["by"]))
 
 
 def text(found):
     if not found:
-        return "no coupling between the areas\n"
+        return "no coupling between the modules\n"
     lines = []
     for c in found:
         counts = ", ".join("%d %s" % (len(c[k]), k[:-1] if len(c[k]) == 1 else k)
                            for k in KINDS)
-        lines.append("%s by %s: %s" % (c["area"], c["by"], counts))
+        lines.append("%s by %s: %s" % (c["module"], c["by"], counts))
         lines += ["  %s: %s" % (k[:-1], ", ".join(c[k])) for k in HELD if c[k]]
     return "\n".join(lines) + "\n"
 
@@ -151,7 +152,7 @@ def cmd(args):
 
 
 def add_parser(sub):
-    sub.add_parser("coupling", help="print the coupling between the areas of the domain model, most first")
+    sub.add_parser("coupling", help="print the coupling between the modules of the domain model, most first")
 
 
 COMMANDS = {"coupling": cmd}

@@ -105,7 +105,7 @@ def test_a_new_capability_takes_model_lines_in_its_own_area(modelled, tmp_path):
     item, files = backlog_items.find(modelled, "b1"), []
     backlog_lines.lay_onto(into, item, files)
     model = (into / "spec/model/shelving.md").read_text()
-    assert "area: shelving\n" in model and "Shelves of notes." in model
+    assert "id: module/" in model and "kind: module\n" in model and "area:" not in model and "Shelves of notes." in model
     assert "```model\nobject shelf\n  attributes: name (text)\n```" in model
     assert "spec/model/shelving.md" in files
 

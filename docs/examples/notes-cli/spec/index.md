@@ -14,6 +14,6 @@ and not a sync service.
 
 ## Composition
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
-| notes-cli | core | notes |
+| notes-cli | module | notes |

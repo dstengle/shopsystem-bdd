@@ -42,6 +42,12 @@ def frontmatter(text):
     return data, body
 
 
+def module_of(data):
+    """The module a file's frontmatter `data` names: its `module:` (decision 0153), else the `area:` a file not yet
+    upgraded to 0.46.0 still says; "" when it names none."""
+    return str(data.get("module") or data.get("area") or "")
+
+
 def strip_comment(line):
     """Drop a ' # comment' that is outside quotes."""
     quote = None

@@ -1,6 +1,6 @@
 ---
 id: vocabulary/example.org/notes/notes-cli/notes-cli
-area: notes-cli
+module: notes-cli
 ---
 
 # The words of notes-cli

@@ -207,7 +207,7 @@ def with_terms(text, bullets):
 
 
 def _skeleton(into, area):
-    return ("---\nid: vocabulary/%s/%s\narea: %s\n---\n\n# The words of %s\n\n## Terms\n"
+    return ("---\nid: vocabulary/%s/%s\nmodule: %s\n---\n\n# The words of %s\n\n## Terms\n"
             % (shop_files.context_path(into), area, area, area))
 
 

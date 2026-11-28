@@ -28,10 +28,10 @@ MODULES_OF = {"m1": "binder", "m2": "notes"}
 HELD_IN = {"term": "binder", "element": "notes"}
 IMPORT = "src/binder_shelf.py -> src/notes_store.py"
 MODULES = """[notes]
-modules = ["src/notes_*.py"]
+files = ["src/notes_*.py"]
 
 [binder]
-modules = ["src/binder_*.py"]
+files = ["src/binder_*.py"]
 """
 
 MODEL = """---
@@ -192,7 +192,7 @@ def coupling(step, name):
     """The coupling of the module the Givens say `name` is of, by the other module."""
     of = world(step)["of"][name]
     other = next(m for m in MODULES_OF if m != of)
-    found = [c for c in couplings(step) if c["area"] == module(step, of) and c["by"] == module(step, other)]
+    found = [c for c in couplings(step) if c["module"] == module(step, of) and c["by"] == module(step, other)]
     assert len(found) == 1, couplings(step)
     return found[0]
 

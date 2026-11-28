@@ -15,6 +15,7 @@ import backlog_model
 import backlog_model_area
 from backlog_items import Refused
 from plumbing import shop_files
+from plumbing.frontmatter import module_of
 
 IMPORTS = re.compile(r"^imports:\s*\[(.*)\]\s*$", re.MULTILINE)
 
@@ -89,7 +90,7 @@ def _users(into, words, target):
     pattern = re.compile(r"(?i)\b(?:%s)\b" % "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)))
     for path in sorted((Path(into) / "spec" / "capabilities").glob("*.md")):
         head, body = shop_files.frontmatter(path.read_text())
-        area = str(head.get("area") or "")
+        area = module_of(head)
         if area and area != target and backlog_model.model_path(into, area).is_file() and pattern.search(body):
             out.add(area)
     return out

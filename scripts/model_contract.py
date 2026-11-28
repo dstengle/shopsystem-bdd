@@ -224,13 +224,13 @@ contract:
     request; an upstream with no contract, or that no adapter spec has as
     its provider, is refused, naming it, and a registration the registry
     refuses names the adapter spec (contract_obtain).
-  - coupling prints each coupling between the areas of the domain model,
-    most first: the area depended on and the area that depends on it, the
+  - coupling prints each coupling between the modules of the domain model,
+    most first: the module depended on and the module that depends on it, the
     counts of the words both define, of the elements its model refers to, of
     the requirements that use its words and of the imports of its Python
-    files by the other's (the areas' files declared in .shop/modules.toml),
+    files by the other's (the modules' files declared in .shop/modules.toml),
     and each of them; --json gives them as the envelope's content
-    {"couplings": [{"area", "by", "words", "elements", "requirements",
+    {"couplings": [{"module", "by", "words", "elements", "requirements",
     "imports"}]} (spec_coupling, spec_coupling_imports).
   - restates [--json] [<capability>] exits 0 when every 0.29 id (of the
     capability, or of every one) is restated by a group, dropped, or moved

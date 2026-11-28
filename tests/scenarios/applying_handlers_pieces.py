@@ -11,6 +11,8 @@ service `notes` (g60). The Thens read the reply's changed paths and the specific
 import re
 import sys
 
+from scenarios import module_forms
+
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 R, W, world, kept = A.R, A.W, A.world, A.kept
@@ -125,17 +127,7 @@ def requests(step):
     A.applied(step, WORLDS[group(step)])
 
 
-def empty_sections(text):
-    """The `## ` headings of `text` with nothing but blank lines under them."""
-    found = re.finditer(r"(?ms)^## (.+?)[ \t]*\n(.*?)(?=^## |\Z)", text)
-    return [m.group(1) for m in found if not m.group(2).strip()]
-
-
-def capability_form(text):
-    """What keeps `text` from conforming to the capability form, or []."""
-    head = text.split("\n---", 1)[0] if text.startswith("---\n") else ""
-    problems = ["no %s:" % f for f in ("area", "specifies") if not re.search(r"(?m)^%s: \S" % f, head)]
-    return problems + ["the empty section ## %s" % s for s in empty_sections(text)]
+capability_form = module_forms.capability     # what keeps a capability file from the capability form, or []
 
 
 def _row(text, area):
@@ -180,7 +172,7 @@ def _keeps(step, tag):
 def then(step):
     """The Thens of these groups: what the apply kept (`_keeps`); the language of `universal` its marker; the capability
     of the capability form; the group's `serves:` line naming the job, in work-queue; the capability in its module (its
-    `area:`, the module's Composition row naming it) or in the driven port (of kind `port`, its model of kind `port`);
+    `module:`, the module's Composition row naming it) or in the driven port (of kind `port`, its model of kind `port`);
     the pack's `## Glossary` holding the term, and the index importing the pack."""
     tag = group(step)
     if tag is None or "tree" not in world(step):
@@ -200,10 +192,10 @@ def then(step):
     elif term == "has" and kinds == ["capability", "requirement group"]:
         _group(step)
     elif term == "holds" and kinds[0] == "module":
-        assert re.search(r"(?m)^area: %s$" % AREA, kept(step, SHELF)), kept(step, SHELF)
+        assert re.search(r"(?m)^module: %s$" % AREA, kept(step, SHELF)), kept(step, SHELF)
         assert any("shelf" in r[2] for r in _row(kept(step, INDEX), AREA)), kept(step, INDEX)
     elif term == "holds" and kinds[0] == "driven port":
-        assert re.search(r"(?m)^area: %s$" % PORT, kept(step, "spec/capabilities/%s.md" % PORTED)), step.text
+        assert re.search(r"(?m)^module: %s$" % PORT, kept(step, "spec/capabilities/%s.md" % PORTED)), step.text
         assert _row(kept(step, INDEX), PORT) == [[PORT, "port", PORTED]], kept(step, INDEX)
         assert re.search(r"(?m)^kind: port$", kept(step, "spec/model/%s.md" % PORT)), step.text
     elif term == "has" and kinds == ["module", "service"]:

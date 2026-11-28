@@ -1,11 +1,12 @@
 """spec/index.md's `## Composition` written from the capability files (b606, batches r113-r115), as `work batch start`
-writes it on every lay: the index form, one table `| area | kind |
-capabilities |`, each area's row naming the capabilities of that area that hold a requirement (a `- [r<n>]` line of
+writes it on every lay: the index form, one table `| module | kind |
+capabilities |`, each module's row naming the capabilities of that module that hold a requirement (a `- [r<n>]` line of
 their `## Behaviour`). A capability with no live requirement (retired, or every line moved) is named nowhere in the
 index: its file, with `retired:` and `## Moved`, and spec/moves.json stay its record. The section's prose before its
-first table or heading is kept; its subsections (the old tables and the Retired lists) are not. An area is a
-capability's `area:`, else its name; its kind spec/model/<area>.md's `kind`, else the kind the section gave it (a row
-of the table, or an old `### <area> (<kind>)` heading), else core. The areas and capabilities the section named keep
+first table or heading is kept; its subsections (the old tables and the Retired lists) are not. A module is a
+capability's `module:`, else its name when that module has a model file (spec_read's `module_of`, b907); a capability
+in no module is in no row. Its kind is spec/model/<module>.md's `kind`, else the kind the section gave it (a row of
+the table, or an old `### <area> (<kind>)` heading), else module. The areas and capabilities the section named keep
 their order, the others follow in name order; the section is made at the end of the index when it has none and some
 capability holds a requirement."""
 import re
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import spec_read
 
-HEADER = "| area | kind | capabilities |\n|---|---|---|"
+HEADER = "| module | kind | capabilities |\n|---|---|---|"
 SECTION = re.compile(r"(?ms)^## Composition[ \t]*\n(.*?)(?=^## |\Z)")
 ROW = re.compile(r"(?m)^\|(.*)\|[ \t]*$")
 HEADING = re.compile(r"(?m)^### (\S+) \(([^()\s]+)\)[ \t]*$")
@@ -27,12 +28,14 @@ def _field(text, name):
 
 
 def held(root):
-    """(capability, area) of each capability file of `root` that holds a requirement, in name order."""
+    """(capability, module) of each capability file of `root` that holds a requirement and is in a module, in name
+    order."""
     found = []
     for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
         text = path.read_text()
-        if any(spec_read.REQ.match(line) for _, line in spec_read.numbered(text, "Behaviour")):
-            found.append((path.stem, _field(text, "area") or path.stem))
+        module = spec_read.module_of(root, path)
+        if module and any(spec_read.REQ.match(line) for _, line in spec_read.numbered(text, "Behaviour")):
+            found.append((path.stem, module))
     return found
 
 
@@ -43,7 +46,7 @@ def _given(body):
         kinds.setdefault(heading.group(1), heading.group(2))
     for row in ROW.finditer(body):
         cells = [c.strip() for c in row.group(1).split("|")]
-        if len(cells) == 3 and cells[0] not in ("area", "") and not set(cells[0]) <= set("-:"):
+        if len(cells) == 3 and cells[0] not in ("module", "area", "") and not set(cells[0]) <= set("-:"):
             kinds.setdefault(cells[0], cells[1])
             order += [cells[0]] + [n.strip().strip("`") for n in cells[2].split(",")]
         order += NAMED.findall(row.group(1))
@@ -64,7 +67,7 @@ def table(root, body=""):
     rows = []
     for area in sorted(areas, key=lambda a: min([key(a)] + [key(n) for n in areas[a]])):
         path = model / ("%s.md" % area)
-        kind = (_field(path.read_text(), "kind") if path.exists() else None) or kinds.get(area, "core")
+        kind = (_field(path.read_text(), "kind") if path.exists() else None) or kinds.get(area, "module")
         rows.append("| %s | %s | %s |" % (area, kind, ", ".join(sorted(areas[area], key=key))))
     return "%s\n%s\n" % (HEADER, "\n".join(rows)) if rows else ""
 
