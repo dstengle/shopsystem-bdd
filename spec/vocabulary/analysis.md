@@ -7,7 +7,6 @@ module: analysis
 
 ## Terms
 
-- **Python interpreter** (noun) → object Python interpreter. The Python `tools` runs the analysis tools with: the one `--python` gives, else the first of `.venv/bin/python`, `venv/bin/python` and `$VIRTUAL_ENV/bin/python` under the current directory that exists, else the one that executes `scripts/tools`. This: the Python interpreter `tools` runs the analysis tools with.
 - **analysis tool** (noun) → object analysis tool. A package `tools` probes and installs.
 - **pip command** (noun) → object pip command. The command `<interpreter> -m pip install <package>` that `tools install` runs for one analysis tool.
 - **coverage map** (noun) → object coverage map. What `tools map` writes under `.shop/scratch/tools/coverage`, made at one commit. This: the coverage map of this repository.
@@ -72,3 +71,4 @@ module: analysis
 - **tag** (noun) → object tag. A Gherkin tag of a scenario or of a feature file, as `@deprecated`.
 - **handler** (noun) → object handler. A function of `tests/scenarios/` that a step runs.
 - **import** (verb, state) → relation Python file.imports. A Python file names another tracked Python file in an import statement, so that running the one loads the other. Forms: imports, imported. Frame: <Python file> imports <Python file>.
+- **Python interpreter** (noun) → object Python interpreter. The Python `tools` runs the analysis tools with: the one `--python` gives, else the first of `.venv/bin/python` and `venv/bin/python` under the current directory, `$VIRTUAL_ENV/bin/python`, and, in a git worktree, `.venv/bin/python` and `venv/bin/python` of the main checkout (`<main-checkout>/.venv/bin/python`) that exists, else the one that executes `scripts/tools`. This: the Python interpreter `tools` runs the analysis tools with.

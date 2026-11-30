@@ -220,3 +220,15 @@ when the change is merged.
 ### [g206] An item picked whose requirement id a capability holds keeps the term it moves once renumbered
 - [r206] While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.
 
+### [g207] A task finishes with a test command that names the base checkout's virtual environment
+- [r207] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
+### [g208] A task finishes with a test command that begins with a variable
+- [r208] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
+### [g209] A task finishes with its tests run by the base checkout's `venv` virtual environment
+- [r209] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
+### [g210] A batch opened keeps a brief whose test command names the base checkout's virtual environment
+- [r210] While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds the virtual environment.
+

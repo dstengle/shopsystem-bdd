@@ -33,8 +33,8 @@ Moved to `spec/vocabulary/` and `spec/model/` (the domain contract, 0.38.0).
 - A Python project is one with `pyproject.toml`, `setup.py`, `setup.cfg`, `pytest.ini`, `requirements.txt`,
   `tox.ini` or any `.py` file under the current directory. In any other, `probe`, `install` and `check` say in
   one line that no analysis tools are known for its language.
-- `probe`'s interpreter line says `--python`, the project's virtualenv (`.venv`, `venv` or `$VIRTUAL_ENV` alike)
-  or neither; with `--log` it is left out.
+- `probe`'s interpreter line says `--python`, the project's virtualenv (`.venv`, `venv` or `$VIRTUAL_ENV` alike),
+  in a git worktree the main checkout's virtualenv, or none of them; with `--log` it is left out.
 - `install` runs `<interpreter> -m pip install <package>` per missing tool, prints each tool it installed, and
   says so and exits 0 when every tool is present, virtualenv or not. Outside a virtualenv it prints, for each
   missing tool, what it is for, what the workflow does without it and that the interpreter is not a virtualenv.

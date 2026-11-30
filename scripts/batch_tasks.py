@@ -12,7 +12,6 @@ only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each chan
 `work batch review` are here: the lines commit and the tests, and from batch_commits uncited commits and commits that
 change `.shop/`; `done` refuses a kept change that touches a feature (batches r205, b889), naming it."""
 import shlex
-import subprocess
 from pathlib import Path
 
 import backlog_chore
@@ -20,6 +19,7 @@ import backlog_items
 import backlog_lifecycle
 import backlog_lines
 import backlog_moves
+import batch_command
 import batch_fix
 import batch_plan
 import batch_reach
@@ -33,7 +33,6 @@ from batch_git import (
     is_tree,
     locked,
     remove_tree,
-    scripts_env,
     tree_for,
     trees_dir,
     uncommitted,
@@ -60,27 +59,15 @@ def lines_commit(root, batch, task, last=False):
     return found.split()[0]
 
 
-def interpreter(*places):
-    """`<place>/.venv/bin/python` of the first place that holds a virtual environment, else None (b449)."""
-    for place in filter(None, places):
-        python = Path(place).resolve() / ".venv" / "bin" / "python"
-        if python.is_file():
-            return python
-    return None
-
-
 def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None, args=()):
     """`[batch] tests` of `.shop/delivery.toml` (default `python3 -m pytest -q -p work_items`) run in `tree`, the
-    plugin's scripts on PYTHONPATH (D12), its leading `python3` (or `python`) the `.venv/bin/python` of `tree`, else
-    of the `workspace` the tests stand for, else of `root`, when one holds a virtual environment (batches r77, reviews
-    r6, b449); with `strict` false, an unbuilt scenario that passes in `tree` is no failure (`spec_unbuilt.NONSTRICT`,
+    plugin's scripts on PYTHONPATH (D12), its leading words read by batch_command's rule over `tree`, the `workspace`
+    the tests stand for and `root` (batches r77, r207-r209, reviews r6, b449, b940); with `strict` false, an unbuilt scenario that passes in `tree` is no failure (`spec_unbuilt.NONSTRICT`,
     batches r19); the test files `unreached` left out of collection by the pytest plugin (batch_reach, b456); `extra`
     more of the run's environment (batch_laid's, b488); `args` given after its words (batch_rerun's ids, b474)."""
-    words = shlex.split(delivery(root).get("batch", {}).get("tests", TESTS)) + list(args)
-    python = interpreter(tree, workspace, root)
-    if python and words and words[0] in ("python3", "python"):
-        words[0] = str(python)
-    env = scripts_env()
+    words = shlex.split(delivery(root).get("batch", {}).get("tests", TESTS))
+    ran, env = batch_command.read(words, tree, workspace, root)
+    ran += list(args) if ran else []
     env.pop(spec_unbuilt.NONSTRICT, None)
     if not strict:
         env[spec_unbuilt.NONSTRICT] = str(Path(tree).resolve())
@@ -89,7 +76,7 @@ def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None,
         env[batch_reach.ENV] = "\n".join(unreached)
     env.setdefault("PYTHONDONTWRITEBYTECODE", "1")      # the tests leave the worktree as they found it
     env.update(extra or {})
-    return shlex.join(words), subprocess.run(words, cwd=tree, capture_output=True, text=True, env=env)
+    return batch_command.said(words, ran), batch_command.run(ran, tree, env)
 
 
 def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=(), key=None):

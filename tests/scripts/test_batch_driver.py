@@ -32,6 +32,14 @@ def test_the_acceptance_tests_load_the_plugins_pytest_plugin(tmp_path, monkeypat
             % SCRIPTS) in text
 
 
+def test_the_acceptance_tests_run_by_the_checkouts_virtual_environment(tmp_path, monkeypatch):
+    _built(tmp_path)
+    python = tmp_path / "venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text("", encoding="utf-8")
+    assert "`PYTHONPATH=%s %s -m pytest -p work_items " % (SCRIPTS, python) in _brief(tmp_path, monkeypatch)
+
+
 def test_a_context_with_its_bindings_and_contract_gets_no_first_batch_section(tmp_path, monkeypatch):
     _built(tmp_path)
     assert "## A fresh context" not in _brief(tmp_path, monkeypatch)

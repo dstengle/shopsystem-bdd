@@ -46,8 +46,8 @@ Moved to `spec/vocabulary/` and `spec/model/` (the domain contract, 0.38.0).
   in force (not `superseded` or `rejected`), in file order and up to 4 at a time: one `<python> -B -m pytest -q -p
   no:cacheprovider -o addopts= <entries>` a decision, in the repository, with `PYTHONDONTWRITEBYTECODE=1` and a 600 s
   timeout, so a named test runs alone whatever the repository's own `addopts` deselect. `<python>` is the project's
-  interpreter, found as `tools` finds it (`.venv/bin/python`, `venv/bin/python`, `$VIRTUAL_ENV`, else the one running
-  `model`). It writes nothing of its own there (no `.pytest_cache`, no bytecode); what a decision's tests write is the
+  interpreter, found as `tools` finds it (`.venv/bin/python`, `venv/bin/python`, `$VIRTUAL_ENV`, in a git worktree the
+  main checkout's `.venv/bin/python` and `venv/bin/python`, else the one running `model`). It writes nothing of its own there (no `.pytest_cache`, no bytecode); what a decision's tests write is the
   tests'. It prints `holds    <path> (<id>): <entries>` or `failing  <path> (<id>): <entries>: <why>` with the last 20
   lines of pytest's output, then `<n> check decisions: <h> hold, <f> failing`. `<why>` is `exit <code>` for a pytest
   exit other than 0 (4: a test not found, 5: nothing collected), `timed out after <n> s`, `not run: <n> skipped` (or

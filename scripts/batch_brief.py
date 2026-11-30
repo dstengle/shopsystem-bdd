@@ -11,7 +11,6 @@ there given beside the one at the head (review S5)."""
 import json
 import re
 import shlex
-import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -19,6 +18,7 @@ import backlog_chore
 import backlog_items
 import backlog_lines
 import batch_base_merge
+import batch_command
 import batch_findings
 import batch_fix
 import batch_plan
@@ -30,7 +30,6 @@ from batch_git import (
     remote,
     remote_head,
     remove_tree,
-    scripts_env,
     tree_for,
     trees_dir,
 )
@@ -107,16 +106,18 @@ def _indented(text):
     return "\n".join("    %s" % line if line.strip() else "" for line in text.splitlines()) or "    (no output)"
 
 
-def _run(command, where):
-    return subprocess.run(shlex.split(command), cwd=where, capture_output=True, text=True, env=scripts_env())
+def _run(command, *places):
+    """The completed run of a check in the first of `places`, its words read over them all (batch_command, b940)."""
+    ran, env = batch_command.read_check(shlex.split(command), *places)
+    return batch_command.run(ran, places[0], env)
 
 
-def _all(commands, where):
-    """{command: its completed run in `where`}, every command started at once (b457)."""
+def _all(commands, *places):
+    """{command: its completed run in the first of `places`}, every command started at once (b457)."""
     if not commands:
         return {}
     with ThreadPoolExecutor(max_workers=len(commands)) as pool:
-        return dict(zip(commands, pool.map(lambda c: _run(c, where), commands)))
+        return dict(zip(commands, pool.map(lambda c: _run(c, *places), commands)))
 
 
 def base_runs(root, batch, commands):
@@ -130,7 +131,7 @@ def base_runs(root, batch, commands):
         remove_tree(root, tree)
         git(root, "worktree", "add", "-q", "--detach", str(tree), batch.forked_from)
         try:
-            found.update({c: done.returncode for c, done in _all(missing, tree).items()})
+            found.update({c: done.returncode for c, done in _all(missing, tree, trees_dir(root) / batch.name, root).items()})
         finally:
             remove_tree(root, tree)
         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -145,7 +146,7 @@ def _runs(root, tree, batch):
     commands = [c.replace("{scripts}", str(SCRIPTS)).replace("{forked_from}", batch.forked_from) for c in checks]
     with ThreadPoolExecutor(max_workers=1) as pool:     # the base's runs beside the head's
         later = pool.submit(base_runs, root, batch, commands)
-        runs = _all(commands, tree)
+        runs = _all(commands, tree, None, root)
         base = later.result()
     out = []
     for command in commands:

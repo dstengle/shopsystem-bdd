@@ -40,7 +40,6 @@ module: execution
 - **conclude** (verb, action) → operation reviews.conclude. Forms: concludes, concluded. Frame: <actor> concludes <review>.
 - **the batches service** (proper noun) → service batches.
 - **the reviews service** (proper noun) → service reviews.
-- **virtual environment** (noun) → object virtual environment. The directory `.venv` at the top of a workspace, whose `bin/python` runs the tests of a task and of a batch in place of the `python3` on `PATH`.
 - **configure** (verb, action) → operation batches.configure. Forms: configures, configured. Frame: <actor> configures <setting>.
 - **setting** (noun) → object setting. One key of `.shop/delivery.toml` that the plugin reads, under the table it belongs to, as `batch_size` or `[review] checks`. Plural: settings.
 - **setting value** (noun) → object setting value. The value a setting is given, of the type the plugin reads it as, as `7` for `batch_size`. Plural: setting values.
@@ -96,3 +95,7 @@ module: execution
 - **amendment** (noun) → object amendment. A kept change that work batch amend makes on the workspace of a task, applying an amended item's requirements again. Plural: amendments.
 - **the index form** (proper noun) → object index form. `spec/index.md` as 0.46 keeps it: one `## Composition` section, whose table `| module | kind | capabilities |` has a row for each module and each driven port, its kind that of its model file, naming its capabilities.
 - **the capability form** (proper noun) → object capability form. A capability file as 0.46 keeps it: its frontmatter names its `module:` and what it `specifies:`, no `area:`, and it holds no empty section but `## Behaviour` (decision 0153).
+- **virtual environment** (noun) → object virtual environment. The directory `.venv`, or `venv` where there is no `.venv`, at the top of a workspace or of the base checkout, whose `bin/python` runs the tests of a task and of a batch in place of the `python3` on `PATH`. Plural: virtual environments.
+- **test command** (noun) → object test command. The command that runs the tests of a task or of a batch, the setting `[batch] tests` of a settings file or the command the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. Plural: test commands.
+- **variable** (noun) → object variable. A word `<name>=<value>` at the start of a test command, set in the environment its tests run in. Plural: variables.
+- **base checkout** (noun) → object base checkout. The working tree the commands of a batch are run in, whose linked worktrees are the workspaces of its tasks. This: the working tree the request is made in.

@@ -13,7 +13,7 @@ Your prompt is the task's brief. It gives:
 
 - the worktree and the branch: you work only there, with absolute paths;
 - the item's file, `.shop/backlog/b<j>.md`: read it first;
-- the requirement ids it builds, or, for a chore item, the chore's files and its check;
+- the requirement ids it builds and the command of their acceptance tests, or, for a chore item, the chore's files and its check;
 - the live directives of the person, to follow as the repository's rules;
 - for an item back from a park, the old branch its notes name, to cherry-pick from what still applies, keeping each commit's `Item: b<j>` line;
 - in a context's first batch, what the tests run against (the step bindings, the program, the adapter contract) and whether this task makes it or merges another task's branch that does.
@@ -26,7 +26,7 @@ Never read another repository on this machine, a worktree of another or an earli
 
 ## How you build
 
-- **A requirement id**: the scenarios tagged `@r<n>` in `features/<cap>.feature` are its acceptance tests. Run them in your worktree with `PYTHONPATH=<scripts> python3 -m pytest -p work_items -q tests/scenarios/test_<cap>.py -m r<n>` (`-p work_items` makes an `unbuilt:` id's scenario a strict xfail).
+- **A requirement id**: the scenarios tagged `@r<n>` in `features/<cap>.feature` are its acceptance tests. Run them in your worktree with the command as your brief gives it, its interpreter the base checkout's virtual environment where there is one (your worktree holds none); of one id, with `-m r<n>` (`-p work_items` makes an `unbuilt:` id's scenario a strict xfail).
 - **One scenario at a time, red first**: see it fail on its Then line before you write its handler or its code. Take its id out of its capability's `unbuilt:` in the same commit that makes it pass.
 - **A reword** (the item's `## Requirements` has `retired:` ids): each retired id's scenario is gone from the feature, so its step handlers no scenario reaches any more go too. A new id whose scenario passes before any code changes (an XPASS) is a reworded line whose behaviour exists: confirm its steps check the line as now worded, take its id out of `unbuilt:` and say so in your reply. An XPASS of a line that is no reword is a step too loose: tighten it.
 - **A chore item**: build it until its check passes in your worktree. Its commits touch only the chore's files and directories; `shop work batch done` refuses a commit of the item that touches another path, naming it, and refuses while the check fails.

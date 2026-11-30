@@ -2,7 +2,7 @@
 the repository refused, the paths a chore covers, and its check run."""
 import backlog_chore
 import backlog_items
-from backlog_testing import git, state, work, write_item
+from backlog_testing import SCRIPTS, git, state, work, write_item
 
 
 def test_chore_written_then_replaced_and_committed(ready_repo):
@@ -68,3 +68,20 @@ def test_check_falls_back_to_the_checkout_venv(tmp_path):
     chore = backlog_chore.Chore(("f",), "python3 -c 'print(1)'")
     code, out = backlog_chore.run(chore, tree, root=root)
     assert code == 0 and out.startswith("checkout-venv-python -c"), out
+
+
+def test_check_names_the_checkout_venv_after_a_variable(tmp_path, monkeypatch):
+    """b940: a leading variable and a `.venv` path the tree does not hold, the rest of the line left to the shell."""
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    root, tree = tmp_path / "root", tmp_path / "tree"
+    tree.mkdir()
+    venv = root / "venv" / "bin"
+    venv.mkdir(parents=True)
+    (venv / "python").write_text("#!/bin/sh\necho \"$SHELF\" \"$PYTHONPATH\" \"$@\"\n")
+    (venv / "python").chmod(0o755)
+    for program in ("python3", "venv/bin/python"):
+        chore = backlog_chore.Chore(("f",), "SHELF='top shelf' PYTHONPATH=lib %s -m x | cat" % program)
+        code, out = backlog_chore.run(chore, tree, root=root)
+        assert code == 0 and out == "top shelf lib:%s -m x" % SCRIPTS, out
+    code, out = backlog_chore.run(backlog_chore.Chore(("f",), ".venv/bin/python -c pass"), tree, root=root)
+    assert code != 0 and ".venv/bin/python" in out and "Traceback" not in out, out

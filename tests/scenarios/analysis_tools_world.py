@@ -173,7 +173,8 @@ def rgl_source(gf, where, env):
 
 def invoke(run, repo, context, argv, outside=None):
     """Run tools in the project: with the stand-in (at `.venv` of the project, which tools finds, when `fake_at` says
-    so) or the --python given, or the real one; its map made first if wanted."""
+    so) or the --python given, or the real one; its map made first if wanted. The context's `runner` is the
+    Python it is run by, this one when none is set."""
     if "fake" in context and "python" not in context:
         at = context.get("fake_at")
         log = outside() / "calls.log" if at else None    # the log of a stand-in in the project kept out of it
@@ -184,7 +185,7 @@ def invoke(run, repo, context, argv, outside=None):
         option = ["--python", str(context.get("python", sys.executable))]
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTEST_ADDOPTS", "SHOPSYSTEM_GF")}
     env.update(context.get("env", {}))
-    return run("tools", *option, *argv, cwd=repo, env=env)
+    return run("tools", *option, *argv, cwd=repo, env=env, python=context.get("runner"))
 
 
 def mapped(run, repo, context, outside=None):

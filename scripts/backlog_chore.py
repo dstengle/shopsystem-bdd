@@ -14,7 +14,6 @@ refused (lines own spec/ and features/, `work` owns .shop/). A chore and require
 batch done` runs the check in the task's worktree and refuses a commit of the task that touches a path the chore does
 not name (`run`, `outside`)."""
 import posixpath
-import shlex
 import subprocess
 from typing import NamedTuple
 
@@ -115,16 +114,12 @@ def outside(chore, paths):
 
 def run(chore, tree, workspace=None, root=None):
     """The chore's check run in `tree` by the shell in the environment a task's tests run in (b771, b784): the
-    plugin's scripts on PYTHONPATH, its leading `python3` (or `python`) the `.venv/bin/python` of `tree`, else of
-    `workspace`, else of `root`, when one holds one, by batch_tasks' `interpreter` as `run_tests` picks it: (exit
-    code, its output's last lines)."""
+    plugin's scripts on PYTHONPATH, its leading words read by batch_command's rule over `tree`, `workspace` and `root`
+    as `run_tests` reads them, the rest the shell's (b940): (exit code, its output's last lines)."""
+    from batch_command import shell
     from batch_git import scripts_env
-    from batch_tasks import interpreter
-    check, python = chore.check, interpreter(tree, workspace, root)
-    word = check.split(None, 1)[0] if check.strip() else ""
-    if python and word in ("python3", "python"):
-        check = shlex.quote(str(python)) + check.lstrip()[len(word):]
-    done = subprocess.run(check, shell=True, cwd=tree, capture_output=True, text=True, env=scripts_env())
+    done = subprocess.run(shell(chore.check, tree, workspace, root), shell=True, cwd=tree, capture_output=True,
+                          text=True, env=scripts_env())
     return done.returncode, "\n".join((done.stdout + done.stderr).splitlines()[-20:])
 
 

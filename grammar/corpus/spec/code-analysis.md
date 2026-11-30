@@ -279,3 +279,27 @@ shall [x4: base branch "the base branch of the repository the request is made in
   response
     complete(e2, subject: x7, object: x8)
 ```
+
+## r17
+From: b941 r17.
+
+```reading
+While the `<main-checkout>/.venv/bin/python` Python interpreter exists and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist and no analysis tool is `missing` and a Python file holds no finding, when the person lints the Python file, the code analysis service shall complete the request.
+shall [x1: Python interpreter `<main-checkout>/.venv/bin/python` (parameter), x2: Python interpreter `.venv/bin/python` (parameter), x3: Python interpreter `venv/bin/python` (parameter), x4: Python interpreter `$VIRTUAL_ENV/bin/python` (parameter), x8: agent the person (constant), x9: service the code analysis service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x6: Python file]
+    exists(x1)
+    not
+      exists(x2)
+    not
+      exists(x3)
+    not
+      exists(x4)
+    not [x5: analysis tool]
+      presence(x5) = `missing`
+    not [x7: finding]
+      in(x7, x6)
+  when
+    request(e1, code analysis.lint, subject: x8, object: x6)
+  response
+    complete(e2, subject: x9, object: x10)
+```

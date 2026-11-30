@@ -1333,3 +1333,91 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     in(x3, x5)
     keep(e2, subject: x10, object: x5)
 ```
+
+## r207
+From: b940 r207.
+
+```reading
+While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x6: base checkout "the working tree the request is made in" (indexical), x11: service the batches service (constant)]
+  while [x1: task, x2: item, x3: scenario, x4: workspace, x7: virtual environment, x8: settings file, x9: test command]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x2)
+    of(x4, x1)
+    succeed(subject: x3, in: x4)
+    not [x5: virtual environment]
+      in(x5, x4)
+    in(x7, x6)
+    in(x7, x9)
+    in(x9, x8)
+  when [x10: session]
+    request(e1, batches.finish, subject: x10, object: x1)
+  response
+    initiates(e2, subject: x11, status(x1) = `done`)
+```
+
+## r208
+From: b940 r208.
+
+```reading
+While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x6: base checkout "the working tree the request is made in" (indexical), x12: service the batches service (constant)]
+  while [x1: task, x2: item, x3: scenario, x4: workspace, x7: virtual environment, x8: settings file, x9: test command, x10: variable]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x2)
+    of(x4, x1)
+    succeed(subject: x3, in: x4)
+    not [x5: virtual environment]
+      in(x5, x4)
+    in(x7, x6)
+    in(x10, x9)
+    in(x9, x8)
+  when [x11: session]
+    request(e1, batches.finish, subject: x11, object: x1)
+  response
+    initiates(e2, subject: x12, status(x1) = `done`)
+```
+
+## r209
+From: b940 r209.
+
+```reading
+While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x6: base checkout "the working tree the request is made in" (indexical), x7: virtual environment `venv` (parameter), x8: virtual environment `.venv` (parameter), x10: service the batches service (constant)]
+  while [x1: task, x2: item, x3: scenario, x4: workspace]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x2)
+    of(x4, x1)
+    succeed(subject: x3, in: x4)
+    not [x5: virtual environment]
+      in(x5, x4)
+    in(x7, x6)
+    not
+      in(x8, x6)
+  when [x9: session]
+    request(e1, batches.finish, subject: x9, object: x1)
+  response
+    initiates(e2, subject: x10, status(x1) = `done`)
+```
+
+## r210
+From: b940 r210.
+
+```reading
+While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds the virtual environment.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: base checkout "the working tree the request is made in" (indexical), x6: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: item, x2: requirement, x5: virtual environment]
+    status(x1) = `ready`
+    in(x2, x1)
+    meet(subject: x1, object: x3)
+    in(x5, x4)
+  when [x7: batch]
+    request(e1, batches.open, subject: x6, object: x7)
+  response [x9: batch brief, x10: test command]
+    in(x5, x10)
+    in(x10, x9)
+    keep(e2, subject: x8, object: x9)
+```

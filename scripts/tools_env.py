@@ -3,7 +3,9 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
+import batch_git
 from plumbing import shop_refused
 
 # name, pip package, what it is for, what the workflow does without it
@@ -40,15 +42,33 @@ def interpreter(args):
 
 
 def project_python(root):
-    """(interpreter, how found): the project's virtualenv under `root` (`.venv`, `venv`, then `$VIRTUAL_ENV`), else the
-    interpreter running this script."""
+    """(interpreter, how found): the project's virtualenv under `root` (`.venv`, `venv`, then `$VIRTUAL_ENV`), else
+    that of the main checkout where `root` is in a linked worktree, else the interpreter running this script."""
     candidates = [os.path.join(root, ".venv/bin/python"), os.path.join(root, "venv/bin/python")]
     if os.environ.get("VIRTUAL_ENV"):
         candidates.append(os.path.join(os.environ["VIRTUAL_ENV"], "bin", "python"))
     for path in candidates:
         if os.path.isfile(path):
             return os.path.abspath(path), "the project's virtualenv"
+    main = main_checkout(root)
+    for folder in (".venv", "venv") if main else ():
+        path = os.path.join(main, folder, "bin", "python")
+        if os.path.isfile(path):
+            return path, "the main checkout's virtualenv"
     return sys.executable, "no virtualenv found: the interpreter running this script"
+
+
+def main_checkout(root):
+    """The main checkout of the linked git worktree `root` is in; None in a main checkout, a submodule, a worktree of a
+    bare repository and outside git, and when git is missing or fails."""
+    try:
+        own = Path(root, batch_git.git(root, "rev-parse", "--git-dir").stdout.strip())
+        if own.resolve() == batch_git.common_dir(root).resolve():
+            return None
+        first = batch_git.git(root, "worktree", "list", "--porcelain").stdout.split("\n\n")[0].splitlines()
+    except (batch_git.GitFailed, OSError):
+        return None
+    return None if "bare" in first else first[0].removeprefix("worktree ")
 
 
 NONE_OF_ITS_OWN = "no Python file: the analysis tools are not probed or installed; agents search by text, and say so"
