@@ -152,6 +152,10 @@ def test_help_says_nothing(program, tmp_path):
 
 
 ANSWERS = [("features", ["count", "--by-tag"], "done"), ("features", ["list", "--tag", "@x", "--json"], "returned"),
+           ("features", ["bindings"], "passed"), ("features", ["bindings", "--json"], "passed"),
+           ("features", ["bindings", "--unbound"], "failed"),
+           ("features", ["bindings", "--unbound", "--json"], "failed"),
+           ("features", ["bindings", "--unbound", "nosuch.feature"], "refused"),
            ("tools", ["size"], "passed"), ("tools", ["size", "--limit", "1"], "failed"),
            ("measure", ["show", "nosuch"], "refused"), ("migrate", ["run", "--context", "a/b/c"], "refused"),
            ("spec", ["forms"], "returned"), ("work", ["show", "b1"], "refused")]
