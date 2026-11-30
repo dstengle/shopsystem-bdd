@@ -112,6 +112,20 @@ def test_the_brief_gives_the_runs_and_the_size(pub):
     assert "over the limit" in section(brief(pub)[2], "Size")
 
 
+def test_a_check_runs_by_the_checkouts_virtual_environment(batch_repo):
+    """b940: a check naming `.venv/bin/python`, in the batch's worktree and in the throwaway one at `forked_from`."""
+    configure(batch_repo, 'checks = [".venv/bin/python check.py", "SHELF=top python3 check.py", "no-such-program"]\n')
+    published(batch_repo)
+    python = batch_repo / ".venv" / "bin" / "python"
+    python.parent.mkdir(parents=True)
+    python.write_text('#!/bin/sh\necho "$SHELF of the checkout: $@"\n')
+    python.chmod(0o755)
+    runs = section(brief(batch_repo)[2], "Runs")
+    assert "### `.venv/bin/python check.py`\n\nExit code: 0 (base: 0)\n\n     of the checkout: check.py" in runs, runs
+    assert "Exit code: 0 (base: 0)\n\n    top of the checkout: check.py" in runs, runs
+    assert "Exit code: 127 (base: 127)\n\n    no-such-program: " in runs, runs
+
+
 def test_brief_leaves_the_checkout_alone(pub):
     before = state(pub)
     _, path, _ = brief(pub)

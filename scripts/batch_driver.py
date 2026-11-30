@@ -4,13 +4,15 @@ the one fresh agent that runs the batch from `work batch resume` to `awaiting-me
 
 It names the batch and its base checkout, each task with its worktree, branch, item and requirement ids, the skill the
 agent follows (building-a-batch) by its poll loop on `work batch next` and what each step it names asks (b787), each
-task's acceptance tests run with the plugin's pytest plugin (`-p work_items`), and, for a context's first batch (a laid
-capability with no test module, or a domain model with no `spec/adapters/cli.toml`), how its first task makes the step
-bindings, the program and the adapter contract (b389), the command prefix every push and gh call takes when `[batch]
+task's acceptance tests run with the plugin's pytest plugin (`-p work_items`) by the base checkout's virtual
+environment's whole path where it holds one (b940), and, for a context's first batch (a laid capability with no test
+module, or a domain model with no `spec/adapters/cli.toml`), how its first task makes the step bindings, the program
+and the adapter contract (b389), the command prefix every push and gh call takes when `[batch]
 push` of `.shop/delivery.toml` gives one, the rules every subagent is given (the plugin's own, then each batch rule of
 `[batch] rules`, the context's own setup, which the plugin's code never keeps: b75), where the agent stops and what it
 replies, with the batch summary in the batch summary form (batch_summary, b580). The session that started the batch
 dispatches the agent with the brief's path as its whole prompt."""
+import shlex
 from pathlib import Path
 
 import backlog_chore
@@ -18,6 +20,7 @@ import backlog_items
 import backlog_lines
 import batch_plan
 import batch_summary
+from batch_command import interpreter
 from batch_git import SCRIPTS, delivery, trees_dir
 from plumbing.shop_files import Refused
 
@@ -65,12 +68,13 @@ def batch_rules(root):
 
 
 def _tasks(root, batch, picked):
+    python = shlex.quote(str(interpreter(root) or "python3"))     # the checkout's: a worktree holds none (b940)
     out = []
     for task, item in zip(batch.tasks, picked):
         ids = backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(item.name)))
         caps = sorted({i.split("#")[0] for i in ids})
-        tests = "; ".join("`PYTHONPATH=%s python3 -m pytest -p work_items -q %s -m \"%s\"`" % (
-            SCRIPTS, _module(c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
+        tests = "; ".join("`PYTHONPATH=%s %s -m pytest -p work_items -q %s -m \"%s\"`" % (
+            SCRIPTS, python, _module(c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
             for c in caps) or "none"
         unbound = [_module(c) for c in caps if not (root / _module(c)).exists()]
         chore = ["- %s" % said for said in backlog_chore.said(item)]       # in place of ids (b316)

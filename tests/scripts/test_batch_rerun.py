@@ -5,6 +5,7 @@ import subprocess
 import sys
 from types import SimpleNamespace
 
+import batch_git
 import batch_rerun
 import batch_tasks
 import pytest
@@ -112,7 +113,7 @@ def run_budget(tmp_path, body):
                                         "'count'\n\n\n" + body)
     return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "no:xdist",
                            "-p", "conftest", str(tmp_path)], cwd=tmp_path, capture_output=True, text=True,
-                          env={**batch_tasks.scripts_env(), "PYTHONPATH": str(CONFTEST.parent)})
+                          env={**batch_git.scripts_env(), "PYTHONPATH": str(CONFTEST.parent)})
 
 
 COUNTED = """

@@ -15,7 +15,7 @@ class Recorder:
     def __init__(self):
         self.lock, self.now, self.most = threading.Lock(), 0, 0
 
-    def __call__(self, command, where):
+    def __call__(self, command, *places):
         with self.lock:
             self.now += 1
             self.most = max(self.most, self.now)
