@@ -7,7 +7,7 @@ what the module is for; the items, requirements and git history say how it came 
 | Module | Concern |
 |---|---|
 | `scripts/tools` | the `tools` command: its contract and argument parsing |
-| `scripts/tools_env.py` | the project's interpreter, `probe` and `install` |
+| `scripts/tools_env.py` | the project's interpreter (`project_python`; in a linked worktree the main checkout's, `main_checkout`), `probe` and `install` |
 | `scripts/tools_grammar.py` | the grammar tools: GF 3.12, the pinned pgf and clingo wheels and the RGL (gf-rgl at its pinned release, its sources downloaded and checked or `$SHOPSYSTEM_GF_RGL_SRC`'s, built in English beside GF: `install_rgl`), installed (`shop tools install`) and probed (`shop tools probe`'s grammar block, `--json`), and the lookups of GF (`gf_binary`) and of the built RGL (`rgl_path`) |
 | `scripts/tools_map.py` | the coverage map: `map`, `tests-of`, `untested` |
 | `scripts/tools_refs.py` | `refs` |
