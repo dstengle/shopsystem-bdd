@@ -46,7 +46,7 @@ capabilities below, grouped by area, and the decisions (`spec/decisions/`); the 
 `spec/adapters/cli.toml`. The capabilities of 0.37.0 and before are retired and kept as records of their ids, each
 with a `## Moved` table naming each id's new one (`spec/moves.json`).
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
 | specification | core | decisions, checking, consistency, records, scenarios, parsing, product, applying |
 | tracking | supporting | items, drafting, context-requests, request-watch, quotes, directives, shaping-guarantees |
