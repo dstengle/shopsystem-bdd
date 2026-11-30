@@ -1,6 +1,6 @@
-# Each area's Python files (decision 0151): one table an area of spec/index.md's Composition, its files by
-# path patterns from the repository's root; a file two tables match is the first table's, one none matches no area's.
-# Read by `spec coupling` (spec_coupling_imports). The tests are left to no area.
+# Each module's Python files (decision 0151): one table a module of spec/index.md's Composition, its files by
+# path patterns from the repository's root; a file two tables match is the first table's, one none matches no module's.
+# Read by `spec coupling` (spec_coupling_imports). The tests are left to no module.
 
 [registry]
 modules = ["scripts/contract_registry*.py"]

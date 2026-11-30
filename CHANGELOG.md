@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.46 | [0.46.0](#0460-a-part-of-the-domain-model-is-a-module) |
 | 0.45 | [0.45.0](#0450-the-product-layer-contracts-between-bounded-contexts-and-one-command-shop) |
 | 0.44 | [0.44.0](#0440-commands-for-what-was-edited-by-hand) |
 | 0.43 | [0.43.0](#0430-the-readiness-bar-answers-in-seconds-and-grammar-4-builds-and-parses-faster) |
@@ -27,6 +28,36 @@ been renamed or retired since.
 | 0.31 | [0.31.5](#0315-released-as-240-the-request-watch-wakes-on-githubs-events-and-starts-with-the-session) · [0.31.4](#0314-released-as-231-a-batch-runs-in-one-fresh-agent-and-a-parked-item-leaves-the-batch-at-once) · [0.31.3](#0313-released-as-230-work-pushes-its-commits-requests-post-after-they-commit-and-work-watch) · [0.31.2](#0312-released-as-220-decisions-and-records-written-by-command) · [0.31.1](#0311-released-as-210-requests-exchanged-through-github-issues) · [0.31.0](#0310-released-as-200-the-workflow-simplified) |
 | 0.30 | [0.30.0](#0300-released-as-100-codified-requirements) |
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
+
+## 0.46.0: a part of the domain model is a module
+
+- **Module in place of area** (b790, b920, b921, b922, b935; decisions 0153, 0154): a named part of a bounded context's
+  domain model is a module, and a driven port a port, in the model, the vocabulary, the requirement lines, the commands,
+  the code, the docs and the skills. `shop work line --area` is `--module`, with no old name kept. The contract form's
+  object key and the item block's line say `module`. Module here is a part of the model; a Python file is a Python
+  module.
+- **Upgrading to 0.46.0** (b920, b933): `shop migrate upgrade`'s 0.46.0 step, "modules", writes each model file's
+  `kind: module` (or `port`) and its `module/` id, `module:` in vocabulary files and capabilities, the Composition's
+  `module` column and the `files` key of `.shop/modules.toml`. The fallback that reads the old field stays for now
+  (b927). An upgrade rewrites only the lines that run a command of `shop`, not what a command printed (b933). It cannot
+  tell that a page keeps the words of a past release: restore such pages after it. See
+  [From 0.45 to 0.46](docs/upgrading.md#from-045-to-046).
+- **An item is applied** (b861, b871-b873, b900): the specification service applies an item to a specification, keeps
+  its pieces there, prepares its scenarios, corpus, catalogues and index, and checks only what the item brings. The
+  words lay and lift and the laying port are gone.
+- **Batches** (b874-b876, b889): a task's workspace holds only its own item's lines, and the batch's specification is
+  rebuilt from the base at submit; a parked item is simply not merged; a task's dependents follow it, reopened and
+  amended with it; the opening time is kept by phase.
+- **Drafting** (b877, b882): a new term re-parses only the lines it can change; a line drafted into one capability can
+  retire a requirement of another.
+- **Retiring a module that holds nothing** (b898, b899, b903): `shop work line --retire-module <module>`; the laying
+  module is retired, and a capability named after a retired module is read in no module.
+- **A tutorial** (b868, b869): `docs/tutorial.md` builds the notes product from an empty folder and is run as an
+  end-to-end test; `/tutorial`, started by the person, walks through it step by step.
+- **The docs** (b859, b862, b863): getting started, the README and the index lead with the product; `docs/tour.md` is
+  `docs/internals-tour.md`; the module map is a reference page.
+- **Not in this release**: the old command names (`work`, `spec`, `model` and the others) were to go in this release.
+  They still work and print their notice (b633).
 
 ## 0.45.0: the product layer, contracts between bounded contexts, and one command shop
 
