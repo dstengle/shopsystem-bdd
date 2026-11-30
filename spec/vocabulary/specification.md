@@ -1,6 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/specification
-area: specification
+module: specification
 ---
 
 # The words of specification

@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/shop
 title: Shop
 narrator: the person
 group: service
-area: execution
+module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2]

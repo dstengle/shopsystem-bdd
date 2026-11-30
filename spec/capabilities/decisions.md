@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/decisions
 title: Decisions
 narrator: the person
 group: service
-area: specification
+module: specification
 specifies: service decisions, object design-decision
 language: codified-2
 retired: []

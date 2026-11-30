@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/parsing
 title: Parsing
 narrator: the person
 group: service
-area: specification
+module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
@@ -14,8 +14,6 @@ unbuilt: []
 
 ## Purpose
 A line parsed in the controlled language to one meaning or refused with why, its logical form returned, and its parse kept.
-
-## Terms
 
 ## Behaviour
 ### [g1] A requirement in the language is parsed
@@ -104,4 +102,3 @@ A line parsed in the controlled language to one meaning or refused with why, its
 
 ### [g31] A requirement that uses a term of the request pack is read by the pack's term beside a term that redefines it
 - [r31] While a term redefines the `request` pack, when the person parses a requirement that uses a term that the pack has, the language service shall return one logical form of the requirement and complete the request.
-

@@ -128,7 +128,7 @@ $ shop spec assign clear-notes --to bounded-context/example.org/notes/notes-cli
 assigned the job clear-notes to the bounded context bounded-context/example.org/notes/notes-cli
 ```
 
-Then it gives the context's index its short title, `notes`, and the one pack you asked for: `migrate init` imports
+Then it gives the context's index its short title, `notes`, and the one pack you asked for: `shop migrate init` imports
 `base` and `request`, and the notes words need only `request` (*request*, *service*, *refuse*, *return* and the rest).
 No command writes these two fields, so the session writes the file and commits it:
 

@@ -477,7 +477,7 @@ An adjective is a value of an attribute in the model; a word that names no eleme
 
 ### A sample value: move it to the given block
 
-This parses, but `` `m2` `` is example data, a name only one scenario uses. `spec check` warns of it
+This parses, but `` `m2` `` is example data, a name only one scenario uses. `shop spec check` warns of it
 (`w_example`):
 
 ```text

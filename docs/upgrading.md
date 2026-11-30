@@ -540,7 +540,7 @@ directives`, `shop work promote`, `shop work drop`), which a new SessionStart ho
 A y release with one upgrade step, 0.45.0 "the stricter rules". It rewords no line and no entry: it writes what is
 mechanical and names, by term and by id, what rules made stricter since 0.38.0 now refuse, for a session to reword.
 Here it is on a 0.44.0 copy of the notes example given an entry `pin` with the frame `<actor> pins <memo>.`, an entry
-`label` that calls the object tag an adjective, a CLAUDE.md that runs `work backlog` and `spec check`, the
+`label` that calls the object tag an adjective, a CLAUDE.md that runs `shop work backlog` and `shop spec check`, the
 Composition written as a list under `### Capabilities`, and `remove`'s frame written for the person alone, `Frame: the
 person removes <note>.`, beside a line r6, "When the editor removes a note, ...":
 

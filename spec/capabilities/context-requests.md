@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/context-requests
 title: Context requests
 narrator: the person
 group: service
-area: tracking
+module: tracking
 specifies: object context request, service context requests
 language: codified-2
 retired: [g19, r19, g29, r29]

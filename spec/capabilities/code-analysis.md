@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/code-analysis
 title: Code analysis
 narrator: the person
 group: service
-area: analysis
+module: analysis
 specifies: service code analysis
 language: codified-2
 retired: []

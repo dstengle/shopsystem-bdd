@@ -3,29 +3,29 @@
 # Read by `spec coupling` (spec_coupling_imports). The tests are left to no module.
 
 [registry]
-modules = ["scripts/contract_registry*.py"]
+files = ["scripts/contract_registry*.py"]
 
 [specification]
-modules = ["scripts/spec", "scripts/spec_*.py", "scripts/model", "scripts/model_*.py", "scripts/domain_*.py",
+files = ["scripts/spec", "scripts/spec_*.py", "scripts/model", "scripts/model_*.py", "scripts/domain_*.py",
            "scripts/adapter_*.py", "scripts/contract_*.py", "scripts/product_*.py", "scripts/decision_*.py",
            "scripts/record_*.py", "scripts/observation_write.py", "scripts/shop_ids.py", "scripts/store_git.py",
            "scripts/features", "scripts/features_*.py"]
 
 [tracking]
-modules = ["scripts/backlog_*.py", "scripts/request_*.py", "scripts/request_hook", "scripts/intake_moves.py",
+files = ["scripts/backlog_*.py", "scripts/request_*.py", "scripts/request_hook", "scripts/intake_moves.py",
            "scripts/conversation_*.py", "scripts/conversation_hook", "scripts/directive*.py", "scripts/readiness_*.py",
            "scripts/shop_frozen.py"]
 
 [execution]
-modules = ["scripts/work", "scripts/shop", "scripts/batch_*.py", "scripts/delivery_settings.py",
+files = ["scripts/work", "scripts/shop", "scripts/batch_*.py", "scripts/delivery_settings.py",
            "scripts/shop_contexts.py", "scripts/work_items.py",
            "scripts/review_*.py"]
 
 [measurement]
-modules = ["scripts/measure", "scripts/measure_*.py"]
+files = ["scripts/measure", "scripts/measure_*.py"]
 
 [analysis]
-modules = ["scripts/tools", "scripts/tools_*.py"]
+files = ["scripts/tools", "scripts/tools_*.py"]
 
 [upgrades]
-modules = ["scripts/migrate", "scripts/upgrades/**"]
+files = ["scripts/migrate", "scripts/upgrades/**"]

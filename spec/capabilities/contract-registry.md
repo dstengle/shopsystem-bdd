@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/contract-registry
 title: Contract registry
 narrator: the specification service
 group: service
-area: registry
+module: registry
 specifies: service contract-registry
 language: codified-2
 retired: []

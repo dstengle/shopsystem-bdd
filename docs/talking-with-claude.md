@@ -130,7 +130,7 @@ A few things the session takes care of, which you may meet if you run the steps 
 - **The ids have fixed forms.** The product's id is a dotted domain and a path (`example.org/notes`); a bounded
   context's is `bounded-context/<domain>/<path>`, exactly as `shop migrate init` was given it. Any other form is
   refused.
-- **`spec plays` needs the actor in the domain model.** The notes context's model has "the person" already. In a new
+- **`shop spec plays` needs the actor in the domain model.** The notes context's model has "the person" already. In a new
   context the actor arrives with the first batch, so the mapping waits until that batch is merged; until then the
   command is refused, saying the model holds no such actor.
 - **Nothing is edited by hand.** A declaration made wrongly is taken back with `shop spec unassign` or

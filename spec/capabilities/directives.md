@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/directives
 title: Directives
 narrator: a session
 group: service
-area: tracking
+module: tracking
 specifies: object directive, service conversation: give, promote, drop
 language: codified-2
 retired: []

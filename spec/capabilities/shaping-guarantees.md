@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/shaping-guarantees
 title: Shaping guarantees
 narrator: the brainstorming session
 group: guarantees
-area: tracking
+module: tracking
 specifies: guarantees of shaping with the person
 language: codified-2
 retired: []

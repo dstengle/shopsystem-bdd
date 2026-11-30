@@ -6,9 +6,9 @@
   or exchanged out of every line (design-decision/requests-only-propose).
 - A requirement is never edited in place. A changed one gets a new id and the old id goes to `retired:`
   (design-decision/requirements-retired-never-edited).
-- A short-term direction the person gives a session is written with `work directive "<their words>"`, shown to every
-  session while live, and reviewed with `work promote` or `work drop`; nothing is kept in Claude Code's memory.
-- A stated intention goes into the backlog in the same turn: `work idea` for this context's own, `work request` for
+- A short-term direction the person gives a session is written with `shop work directive "<their words>"`, shown to every
+  session while live, and reviewed with `shop work promote` or `shop work drop`; nothing is kept in Claude Code's memory.
+- A stated intention goes into the backlog in the same turn: `shop work idea` for this context's own, `shop work request` for
   an upstream's. It is never kept only in a session's memory or in a record's findings.
 - Every report a session or an agent writes (an analysis, an investigation, research with recommendations) is kept
   as `.shop/records/<date>-<topic>.md`, supporting files in a folder of the same name, indexed in
@@ -27,13 +27,13 @@
   conclusion something stands on is restated as a design-decision (design-decision/records-are-kept-never-cited).
 - A plan is carried out by one fresh agent that implements every task in order, then one fresh reviewer of the whole
   branch; not an implementer and a reviewer per task, and not inside a long main session.
-  A batch likewise: the session that runs `work batch start` dispatches one fresh agent with the batch brief it
+  A batch likewise: the session that runs `shop work batch start` dispatches one fresh agent with the batch brief it
   printed as its whole prompt, and that agent runs the batch to `awaiting-merge`.
 - Requirement lines are what the rest of the system stands on: when work touches spec lines or requests, weigh
   their clarity and checkability first.
 - Never read another repository on this machine (another bounded context's, the product's) unless the person asks
   for it; this repository's `main` is the only reference, never a leftover worktree of earlier work.
-- A short-term direction of the person is a directive (`work directive`), never Claude Code's memory; the live ones
+- A short-term direction of the person is a directive (`shop work directive`), never Claude Code's memory; the live ones
   are shown at SessionStart and passed on in every brief to an agent.
 
 ## Size limit

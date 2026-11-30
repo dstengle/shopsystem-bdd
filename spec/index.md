@@ -48,12 +48,12 @@ with a `## Moved` table naming each id's new one (`spec/moves.json`).
 
 | module | kind | capabilities |
 |---|---|---|
-| specification | core | decisions, checking, consistency, records, scenarios, parsing, product, applying |
-| tracking | supporting | items, drafting, context-requests, request-watch, quotes, directives, shaping-guarantees |
-| execution | supporting | batches, reviews, review-guarantees, shop |
-| measurement | generic | measurement, trials |
-| analysis | generic | toolchain, code-analysis, feature-reading |
-| upgrades | generic | upgrades |
+| specification | module | decisions, checking, consistency, records, scenarios, parsing, product, applying |
+| tracking | module | items, drafting, context-requests, request-watch, quotes, directives, shaping-guarantees |
+| execution | module | batches, reviews, review-guarantees, shop |
+| measurement | module | measurement, trials |
+| analysis | module | toolchain, code-analysis, feature-reading |
+| upgrades | module | upgrades |
 | registry | port | contract-registry |
 
 ## Testing

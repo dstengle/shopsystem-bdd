@@ -4,7 +4,7 @@ Python test module, so the step bindings of step 6 are a sketch of the one a fir
 from real runs on 2026-11-19: plugin 0.38.0, Python 3.11, pytest 9.1.1, pytest-bdd 8.1.0, in a scratch repository
 built from docs/examples/notes-cli/ with that Python module. The outputs of steps 3, 4, 5 and 7 are from runs on 2026-11-26,
 plugin 0.44.0; the declarations of step 4 and the plays and trace of step 7 on a copy of docs/examples/notes-cli/
-replayed as talking-with-claude.md says, and step 4's check in a context `migrate init` had just founded. The home
+replayed as talking-with-claude.md says, and step 4's check in a context `shop migrate init` had just founded. The home
 directory is written as ~, and long paths are cut with "...".
 -->
 
@@ -561,7 +561,7 @@ The pull request is merged.
 The session marks the item delivered, cleans up the batch's branches, runs `shop spec check` on the merged spec, and
 runs any `shop spec plays` that waited for the merge. Then it starts the next batch if anything else is ready.
 
-After the first merge the model holds the person, so the session runs the `spec plays` of step 4 that waited:
+After the first merge the model holds the person, so the session runs the `shop spec plays` of step 4 that waited:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console

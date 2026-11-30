@@ -1,7 +1,6 @@
 ---
-id: model/missingmass.io/shopsystem/shopsystem-bdd/measurement
-area: measurement
-kind: generic
+id: module/missingmass.io/shopsystem/shopsystem-bdd/measurement
+kind: module
 imports: [execution, tracking, specification]
 ---
 

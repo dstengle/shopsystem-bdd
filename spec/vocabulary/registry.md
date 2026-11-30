@@ -1,6 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/registry
-area: registry
+module: registry
 ---
 
 # The words of registry

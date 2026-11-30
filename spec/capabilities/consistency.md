@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/consistency
 title: Consistency
 narrator: the person
 group: service
-area: specification
+module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
 retired: []

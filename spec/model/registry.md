@@ -1,6 +1,5 @@
 ---
-id: model/missingmass.io/shopsystem/shopsystem-bdd/registry
-area: registry
+id: module/missingmass.io/shopsystem/shopsystem-bdd/registry
 kind: port
 imports: [execution, specification, tracking, upgrades]
 ---

@@ -1,7 +1,6 @@
 ---
-id: model/missingmass.io/shopsystem/shopsystem-bdd/specification
-area: specification
-kind: core
+id: module/missingmass.io/shopsystem/shopsystem-bdd/specification
+kind: module
 imports: [tracking, upgrades, execution, analysis, registry]
 ---
 

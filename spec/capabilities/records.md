@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/records
 title: Records
 narrator: the person
 group: service
-area: specification
+module: specification
 specifies: service records
 language: codified-2
 retired: []
