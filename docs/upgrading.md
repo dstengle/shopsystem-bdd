@@ -628,12 +628,37 @@ as it is:
   `imports:` (`[]` when it had none);
 - **each vocabulary file** but `shared.md`: `module: <module>` in place of the old `area:`;
 - **each capability in a module**: `module:` in place of the old `area:`, a `specifies:` (the service its module
-  declares, else its guarantees) and no empty section; a capability in no module is left alone;
+  declares, else its guarantees) and no empty section but `## Behaviour`, which every capability keeps, empty or not
+  (an empty `## Terms` or `## Purpose` goes); a capability in no module is left alone;
 - **the Composition** of `spec/index.md`: the table `| module | kind | capabilities |`, each kind its model file's;
 - **`.shop/modules.toml`**: each table's key `modules = [...]` renamed `files = [...]`.
 
 It rewords no line. The commands say module too: `shop work line --capability <name> --module <module> [--port]`
 places a new capability, and `--retire-module <module>` takes a module that holds nothing out.
+
+**Stored items.** An item's `### <capability>` block of a new capability placed with `--module` names the module in a
+`module:` line, where 0.45 wrote `area:`, and a module's retirement in the item's `### retirements` block is the bullet
+``- module `<module>` ``. An open item that still says `area: <module>`, or the bullet ``- area `<module>` `` the
+plugin's `main` wrote between 0.45.0 and 0.46.0, reads the same, and the next `shop work line` that writes the item
+writes it with module; nothing of it needs a hand edit. One block with both lines, `area:` and `module:`, is refused.
+
+**The contract form.** A contract `shop spec prepare --contract <version>` prints or `shop spec publish` keeps names
+the module of each of its objects `module = "<module>"`, where 0.45 wrote `area = "<module>"`. A contract published
+before still reads: it is fetched and obtained as it was written, its `status` alone changed when a later one
+supersedes it, and `shop spec check` reads a provider's contract without that key. A script of yours that reads the
+key reads `module` from a contract of 0.46.
+
+**The refusal reasons.** `--retire-module` refuses a module with the reason `module not in the domain model`,
+`module holding a model line`, `module holding a term` or `module holding a requirement`. 0.45.0 has no such
+option; the plugin's `main` between the two releases had it as `--retire-area`, with `area` in place of `module` in
+each reason.
+
+**The old command lines.** Each upgrade rewrites a line that runs `work`, `spec` and the rest by its old name
+([From 0.44 to 0.45](#from-044-to-045)). From 0.46 it rewrites only what runs a command of `shop`:
+
+- in a console block that has a `$ ` prompt, only the prompt lines and the lines their backslash continues are
+  commands; the others are what a command printed, and stay;
+- a name followed by no subcommand of `shop <name>` (`work run`) runs no command, and stays wherever it is.
 
 ## Older than 0.32?
 
