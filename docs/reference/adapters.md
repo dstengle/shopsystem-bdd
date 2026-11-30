@@ -33,6 +33,10 @@ $ shop work show b12 --json
 }
 ```
 
+The outcome is the last line on stderr too, `outcome: returned`, with `--json` and without it: what a shell gate reads
+(see [the outcome](commands.md#things-every-command-shares)). A usage error is `refused` with the reason `bad usage`,
+and an uncaught exception `broken`.
+
 Every command takes `--json`. A command that printed a JSON object of its own before 0.38.0 now prints it under
 `content` (see the [0.38.0 changes](../../CHANGELOG.md)); [Commands](commands.md) has each.
 
