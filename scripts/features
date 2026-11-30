@@ -239,7 +239,7 @@ def main():
     args = prepare(parser).parse_args()
     if getattr(args, "raw", False):
         return respond("features", args.run, args)
-    return respond("features", lambda args: args.run(args, load(args.dir)), args)
+    return respond("features", lambda args: args.run(args, load(args.dir)), args, checks=args.command == "bindings")
 
 
 if __name__ == "__main__":
