@@ -76,7 +76,7 @@ def then(step):
     elif term in ("import", "imports"):
         assert USED in _imports(A.kept(step, model)), A.kept(step, model)
     else:
-        raise AssertionError("applying_handlers_areas takes no Then %s %s: %s" % (step.template, step.term, step.text))
+        raise AssertionError("applying_handlers_modules takes no Then %s %s: %s" % (step.template, step.term, step.text))
 
 
 for _template in ("GivenK", "GivenK_A", "GivenCode", "GivenDoes", "GivenDoesNot"):

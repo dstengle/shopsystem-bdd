@@ -3,7 +3,7 @@ id: capability/example.org/acme/checklists/checklists
 title: Checklists
 narrator: a person keeping checklists
 group: service
-area: checklists
+module: checklists
 specifies: service checklists
 language: codified-2
 rests_on: []

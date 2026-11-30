@@ -1,6 +1,6 @@
 ---
 id: vocabulary/example.org/fixture/notes
-area: notes
+module: notes
 ---
 
 # The words of notes

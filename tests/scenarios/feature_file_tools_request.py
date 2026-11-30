@@ -52,7 +52,7 @@ def prepare(step, w, kind, name, path):
             lines, w["requester"] = "### [g1] %s\n- [r1] %s\n" % (code, REPLIED), REQUESTER
         lines += "\n### [g2] requesting\n- [r2] %s\n" % example("response-request")
     shutil.copytree(CONTEXT, step.repo / "spec", dirs_exist_ok=True)
-    cap = ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: the person\ngroup: service\narea: decisions\n"
+    cap = ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: the person\ngroup: service\nmodule: decisions\n"
            "specifies: service decisions\nlanguage: codified-2\nretired: []\n---\n\n# %s\n\n## Purpose\n\nSomething."
            "\n\n## Behaviour\n\n%s" % (path, name, name, name, lines))
     (step.repo / "spec" / "capabilities").mkdir(parents=True, exist_ok=True)

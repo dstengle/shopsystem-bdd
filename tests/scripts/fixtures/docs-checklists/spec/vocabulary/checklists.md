@@ -1,6 +1,6 @@
 ---
 id: vocabulary/example.org/acme/checklists/checklists
-area: checklists
+module: checklists
 ---
 
 # The words of checklists

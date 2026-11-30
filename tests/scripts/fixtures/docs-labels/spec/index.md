@@ -12,6 +12,6 @@ them (an object, a relation and an entry), the operation `tag` whose frame the r
 
 ## Composition
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
 | backlog | supporting | labels |

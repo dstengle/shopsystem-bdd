@@ -4,10 +4,11 @@ import unittest
 from pathlib import Path
 
 import spec_composition
+from upgrades import module_field
 
 LIVE = "---\nid: x\n%sretired: []\n---\n\n# X\n\n## Behaviour\n\n### [g1] G\n- [r1] A line.\n"
 DEAD = "---\nid: x\nretired: [g1, r1]\n---\n\n# X\n\n## Behaviour\n\n## Moved\n\n| r1 | other#r1 |\n"
-OLD = ("---\nid: c\n---\n\n# C\n\n## Composition\n\nThe capabilities, by area.\n\n### spec (core)\n\n"
+OLD = ("---\nid: c\n---\n\n# C\n\n## Composition\n\nThe capabilities, by module.\n\n### spec (core)\n\n"
        "| capability | narrator | group |\n|---|---|---|\n| `beta` | p | service |\n| `gone` | p | service |\n\n"
        "### Retired in 0.38.0\n\nEvery line moved: `alpha`.\n\n## Testing\n\nThe suite.\n")
 
@@ -35,7 +36,7 @@ class Composition(unittest.TestCase):
         (self.root / "spec" / "model" / "solo.md").write_text("---\nkind: module\n---\n")
         self.index(OLD)
         self.assertEqual(spec_composition.write(self.root), ["spec/index.md"])
-        self.assertEqual(self.read(), "---\nid: c\n---\n\n# C\n\n## Composition\n\nThe capabilities, by area.\n\n"
+        self.assertEqual(self.read(), "---\nid: c\n---\n\n# C\n\n## Composition\n\nThe capabilities, by module.\n\n"
                          "| module | kind | capabilities |\n|---|---|---|\n| spec | core | beta, alpha |\n"
                          "| solo | module | solo |\n\n## Testing\n\nThe suite.\n")
         self.assertEqual(spec_composition.write(self.root), [])
@@ -56,8 +57,8 @@ class Composition(unittest.TestCase):
         self.assertIn("| spec | module | alpha |", self.read())
         self.assertNotIn("loose", self.read())
 
-    def test_an_area_not_yet_upgraded_read_as_the_module(self):
-        self.capability("alpha", LIVE % "area: spec\n")
+    def test_a_capability_not_yet_upgraded_read_in_the_module_its_old_field_names(self):
+        self.capability("alpha", LIVE % ("%s: spec\n" % module_field.OLD))
         self.index("# C\n")
         spec_composition.write(self.root)
         self.assertIn("| spec | module | alpha |", self.read())

@@ -61,7 +61,7 @@ terms = [
 ]
 
 [objects."product"]
-area = "stock"
+module = "stock"
 """ % (PROVIDER, VERSION)
 
 STOCK = """---

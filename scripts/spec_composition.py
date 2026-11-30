@@ -6,13 +6,14 @@ index: its file, with `retired:` and `## Moved`, and spec/moves.json stay its re
 first table or heading is kept; its subsections (the old tables and the Retired lists) are not. A module is a
 capability's `module:`, else its name when that module has a model file (spec_read's `module_of`, b907); a capability
 in no module is in no row. Its kind is spec/model/<module>.md's `kind`, else the kind the section gave it (a row of
-the table, or an old `### <area> (<kind>)` heading), else module. The areas and capabilities the section named keep
+the table, or an old `### <module> (<kind>)` heading), else module. The modules and capabilities the section named keep
 their order, the others follow in name order; the section is made at the end of the index when it has none and some
 capability holds a requirement."""
 import re
 from pathlib import Path
 
 import spec_read
+from upgrades.module_field import FIELDS
 
 HEADER = "| module | kind | capabilities |\n|---|---|---|"
 SECTION = re.compile(r"(?ms)^## Composition[ \t]*\n(.*?)(?=^## |\Z)")
@@ -40,13 +41,13 @@ def held(root):
 
 
 def _given(body):
-    """The order of the areas and capabilities the section's `body` names, and the kinds it gives its areas."""
+    """The order of the modules and capabilities the section's `body` names, and the kinds it gives its modules."""
     order, kinds = [], {}
     for heading in HEADING.finditer(body):
         kinds.setdefault(heading.group(1), heading.group(2))
     for row in ROW.finditer(body):
         cells = [c.strip() for c in row.group(1).split("|")]
-        if len(cells) == 3 and cells[0] not in ("module", "area", "") and not set(cells[0]) <= set("-:"):
+        if len(cells) == 3 and cells[0] not in (*FIELDS, "") and not set(cells[0]) <= set("-:"):
             kinds.setdefault(cells[0], cells[1])
             order += [cells[0]] + [n.strip().strip("`") for n in cells[2].split(",")]
         order += NAMED.findall(row.group(1))
@@ -60,15 +61,15 @@ def table(root, body=""):
 
     def key(name):
         return (rank.get(name, len(rank)), name)
-    areas = {}
-    for name, area in held(root):
-        areas.setdefault(area, []).append(name)
+    modules = {}
+    for name, module in held(root):
+        modules.setdefault(module, []).append(name)
     model = Path(root) / "spec" / "model"
     rows = []
-    for area in sorted(areas, key=lambda a: min([key(a)] + [key(n) for n in areas[a]])):
-        path = model / ("%s.md" % area)
-        kind = (_field(path.read_text(), "kind") if path.exists() else None) or kinds.get(area, "module")
-        rows.append("| %s | %s | %s |" % (area, kind, ", ".join(sorted(areas[area], key=key))))
+    for module in sorted(modules, key=lambda a: min([key(a)] + [key(n) for n in modules[a]])):
+        path = model / ("%s.md" % module)
+        kind = (_field(path.read_text(), "kind") if path.exists() else None) or kinds.get(module, "module")
+        rows.append("| %s | %s | %s |" % (module, kind, ", ".join(sorted(modules[module], key=key))))
     return "%s\n%s\n" % (HEADER, "\n".join(rows)) if rows else ""
 
 

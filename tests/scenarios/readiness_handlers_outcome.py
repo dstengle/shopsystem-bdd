@@ -1,6 +1,6 @@
 """items#r72's Givens (b721), `local` handlers loaded after readiness_handlers_givens.py and so tried before it, in a
 context with a domain model: tests/scripts/fixtures/domain-model/'s spec, the item making the driven port: the new
-capability `stock-port` of the new area `stock` of kind `port`, whose port line governs the stock service's `reserve`
+capability `stock-port` of the new module `stock` of kind `port`, whose port line governs the stock service's `reserve`
 and excludes its refusal ("shall not refuse the request"), its `### stock model` block declaring the operation with
 the outcomes `done` and `refused: no stock`, and notebook's core line whose response requests it (applying_handlers_pieces'
 lines, less the core line on its completion). So no core line handles the outcome `stock.reserve done` and no port
@@ -29,7 +29,7 @@ BLOCK = """### stock-port
 narrator: the notes service
 group: service
 purpose: What the notes service needs of the stock it reaches.
-area: stock
+module: stock
 kind: port
 
 #### [g1] A note reserved is reserved

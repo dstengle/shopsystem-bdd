@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/items
 title: Items
 narrator: the person
 group: service
-area: tracking
+module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: []

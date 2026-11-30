@@ -1,6 +1,6 @@
 ---
 id: vocabulary/example.org/fixture/request-4-time/work
-area: work
+module: work
 ---
 
 # The words of work

@@ -1,4 +1,4 @@
-"""A model line that restates an operation (b463): an item's operation line under a service the area declares, of
+"""A model line that restates an operation (b463): an item's operation line under a service the module declares, of
 the same name as an operation the service declares, laid in place of the operation (its line and the lines indented
 under it: `outcomes:`, continuations) rather than appended as a second operation of that name (v_m8); a parameter
 added, renamed or removed, an outcome or a reason added. backlog_model's `merged` lays it (`restate`)."""

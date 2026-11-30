@@ -64,9 +64,9 @@ class Term:
     order: str = ""       # an attribute's `Order:`, how its values are ordered (spec_lf_order, b240)
     type: str = ""        # an attribute's `Type:`, number, time or text: its values any literal of it (b275)
     value_kinds: tuple = ()     # (value, adjective or noun) of each declared value (spec_value_kinds, b257)
-    word: str = ""        # its spelling when its term is a key that differs (a word of two areas: spec_vocabulary_terms)
+    word: str = ""        # its spelling when its term is a key that differs (a word of two modules: spec_vocabulary_terms)
     operation: str = ""   # a verb's operation `<service>.<name>` when it names one (spec_vocabulary_terms; spec_rgl_ops)
-    element: str = ""     # the model element it names, qualified by its area (spec_vocabulary_terms; spec_logic_vocab)
+    element: str = ""     # the model element it names, qualified by its module (spec_vocabulary_terms; spec_logic_vocab)
 
     @property
     def key(self):

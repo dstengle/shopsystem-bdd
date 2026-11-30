@@ -184,7 +184,7 @@ def test_lay_with_others_lays_both(ready_repo, tmp_path):
 
 
 def test_renumber_keeps_the_model_blocks(ready_repo, tmp_path):
-    """b378: an item whose ids collide keeps its `### <area> model` block through renumber, and the lay still lays
+    """b378: an item whose ids collide keeps its `### <module> model` block through renumber, and the lay still lays
     it."""
     term = "- **shelf** (noun) → object shelf. A place notes are kept."
     write_item(ready_repo, "b1", status="ready",

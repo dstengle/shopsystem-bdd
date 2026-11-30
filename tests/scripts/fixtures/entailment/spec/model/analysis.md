@@ -1,6 +1,6 @@
 ---
 id: model/missingmass.io/shopsystem/shopsystem-bdd/analysis
-area: analysis
+module: analysis
 kind: generic
 imports: [specification]
 ---

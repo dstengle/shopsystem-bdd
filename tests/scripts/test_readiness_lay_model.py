@@ -1,5 +1,5 @@
 """work line and the readiness bar in a context with a domain model (the domain contract design, §10): an item's
-model lines and vocabulary entries kept in its `### <area> model` block byte-stable, laid into spec/model/ and
+model lines and vocabulary entries kept in its `### <module> model` block byte-stable, laid into spec/model/ and
 spec/vocabulary/ with its requirement lines, and the item passing `work ready`."""
 import pathlib
 import shutil
@@ -9,6 +9,7 @@ import backlog_lines
 import backlog_section
 import pytest
 from backlog_testing import git, work, write_item
+from upgrades.module_field import OLD
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 MODEL = "service notes\n  operation pin(note)  outcomes: done"
@@ -41,7 +42,7 @@ def test_the_model_block_is_read_and_written_byte_stable():
     item = backlog_items.Item.__new__(backlog_items.Item)
     item.sections = {"Requirements": section}
     blocks = backlog_section.read(item, "b1")
-    assert blocks.models[0].area == "notes" and blocks.models[0].terms == (TERM,)
+    assert blocks.models[0].module == "notes" and blocks.models[0].terms == (TERM,)
     assert blocks.models[0].lines[-1] == "  attributes: name (text)"
     assert backlog_section.render(blocks) == section
 
@@ -92,20 +93,20 @@ def test_a_member_line_joins_an_element_declared_with_its_kind():
                     "service backlog", "  operation show(item)", "  operation tag(item)"]
 
 
-def test_a_new_capability_takes_model_lines_in_its_own_area(modelled, tmp_path):
-    """b387: the model lines of a capability the item makes go to an area of its name, whose model file the lay makes
+def test_a_new_capability_takes_model_lines_in_its_own_module(modelled, tmp_path):
+    """b387: the model lines of a capability the item makes go to a module of its name, whose model file the lay makes
     with the capability's purpose."""
     ok(work(modelled, "line", "b1", "--capability", "shelving", "--narrator", "a person", "Shelves of notes."))
     ok(work(modelled, "line", "b1", "--into", "shelving", "--model", "object shelf\n  attributes: name (text)"))
     blocks = backlog_section.read(backlog_items.find(modelled, "b1"), "b1")
-    assert blocks.models[0].area == "shelving"
+    assert blocks.models[0].module == "shelving"
     assert blocks.models[0].lines == ("object shelf", "  attributes: name (text)")
     into = tmp_path / "copy"
     shutil.copytree(FIXTURE, into)
     item, files = backlog_items.find(modelled, "b1"), []
     backlog_lines.lay_onto(into, item, files)
     model = (into / "spec/model/shelving.md").read_text()
-    assert "id: module/" in model and "kind: module\n" in model and "area:" not in model and "Shelves of notes." in model
+    assert "id: module/" in model and "kind: module\n" in model and "%s:" % OLD not in model and "Shelves of notes." in model
     assert "```model\nobject shelf\n  attributes: name (text)\n```" in model
     assert "spec/model/shelving.md" in files
 
@@ -116,7 +117,7 @@ def test_model_lines_for_an_unmade_capability_are_refused(modelled):
 
 
 def test_a_new_capability_specifies_the_service_its_own_model_lines_declare(modelled, tmp_path):
-    """laying#r49 (b850, review f2): a capability laid in an area whose service the item's own model lines declare
+    """laying#r49 (b850, review f2): a capability laid in a module whose service the item's own model lines declare
     specifies that service, not its own name."""
     ok(work(modelled, "line", "b1", "--capability", "shelf", "--module", "stock", "--narrator", "a person",
             "Stock kept on a shelf."))

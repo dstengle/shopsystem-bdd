@@ -1,6 +1,6 @@
 ---
 id: model/example.org/grammar/constructs-request/decisions
-area: decisions
+module: decisions
 kind: core
 imports: []
 ---

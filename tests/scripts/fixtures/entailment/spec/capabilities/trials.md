@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/trials
 title: Trials
 narrator: the session that started a trial
 group: guarantees
-area: measurement
+module: measurement
 specifies: guarantees of a trial
 language: codified-2
 retired: []

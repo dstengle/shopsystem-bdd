@@ -7,7 +7,7 @@ under the request's `## Lines` (its entries side by side), which a line that is 
 request in the asker's turn, appended to `## Lines` numbered on and posted on its issue as the step `suggest`, the
 asker's part, which the upstream's `work sync` takes in as it takes the asker's lines. The upstream settles it with
 `work outcome` as any line (an accepted one is checked against the form, not parsed: `check`), and `work accept`
-writes each term an accepted proposal concerns into the item (`into_item`): into the model block of the area of the
+writes each term an accepted proposal concerns into the item (`into_item`): into the model block of the module of the
 capability its outcome named in a context with a domain model, else as a term bullet of that capability's block, in
 the capability term form `- **<word>** (<part of speech>): <definition>` (`term_entry`)."""
 import re
@@ -70,7 +70,7 @@ def suggest(root, ident, proposal):
 
 def into_item(root, item, capability, proposal):
     """Each entry of an accepted term proposal written into the item (nothing committed): into its model block of
-    the capability's area where the context has a domain model (`spec/model/`), else a term bullet of the
+    the capability's module where the context has a domain model (`spec/model/`), else a term bullet of the
     capability's block."""
     import backlog_lines
     import backlog_model
@@ -78,8 +78,8 @@ def into_item(root, item, capability, proposal):
     bullets = check(proposal, "work accept")
     blocks = read(item, "the item %s" % item.name)
     if (Path(root) / "spec" / "model").is_dir():
-        area = backlog_model.area_of(root, capability, blocks)
-        at = backlog_model.block_of(blocks, area)
+        module = backlog_model.capability_module(root, capability, blocks)
+        at = backlog_model.block_of(blocks, module)
         blocks.models[at] = blocks.models[at]._replace(terms=blocks.models[at].terms + tuple(
             b for b in bullets if b not in blocks.models[at].terms))
     else:

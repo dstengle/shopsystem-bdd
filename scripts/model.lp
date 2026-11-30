@@ -47,12 +47,12 @@
 % the domain contract: the domain model, the vocabulary naming its elements, the records policy (model_domain)
 #defined model_problem/2.         % model_problem(S, Why): the domain model breaks its own rules at S (domain_model_check)
 #defined elementless/2.  #defined unresolved/2.  #defined named_twice/2.  #defined retired_import/2.  #defined misfit/2.
-#defined foreign_term/3.          % foreign_term(Q, W, Why): Q uses W, a word of no vocabulary layer its area reads
+#defined foreign_term/3.          % foreign_term(Q, W, Why): Q uses W, a word of no vocabulary layer its module reads
 #defined adapter_problem/3.       % adapter_problem(Code, S, Why): the CLI contract breaks Code at S (adapter_cli_check)
 #defined contract_op/2.  #defined op_holds/3.   % an adapter contract C holds the operation O, which holds the requirement Q (adapter_annotate)
 % the lines against the model (model_domain_lines; v_m2-v_m7, v_m9)
 #defined operation/1.  #defined op_param/2.  #defined valued/2.  #defined param_value/3.  #defined op_by/2.
-#defined actor_kind/2.  #defined op_reason/2.  #defined lifecycle/2.  #defined transition/4.  #defined op_area/2.  #defined obj_area/2.
+#defined actor_kind/2.  #defined op_reason/2.  #defined lifecycle/2.  #defined transition/4.  #defined op_module/2.  #defined obj_module/2.
 #defined requester/3.  #defined req_param/3.  #defined req_value/4.  #defined states_reason/3.
 #defined sets/5.  #defined sets_from_any/4.
 #defined asks/3.  #defined op_object/2.  #defined on_refusal/2.     % a response's request (b543)
@@ -433,8 +433,8 @@ label("v_t22", "a vocabulary entry's part of speech does not fit the element it 
 v_t22(T, Why) :- misfit(T, Why).
 
 % ---------------------------------------------------------------- the domain model (the domain contract, §5.5)
-label("v_m1", "a requirement uses a word that names no element through the vocabulary its capability's area reads").
-% fail v_m1: foreign_term("c#r1","finding","finding is a word of analysis, which the area notes does not read").
+label("v_m1", "a requirement uses a word that names no element through the vocabulary its capability's module reads").
+% fail v_m1: foreign_term("c#r1","finding","finding is a word of analysis, which the module notes does not read").
 % pass v_m1: parsed("c#r1").
 v_m1(Q, W, Why) :- foreign_term(Q, W, Why).
 label("v_m8", "the domain model breaks its own rules: a relation to an undeclared object, a transition over an undeclared value, two operations of one name in a service, an event raised by no operation, a property that refers to an undeclared parameter, operation or event").
@@ -521,11 +521,11 @@ label("v_m6", "a line sets a status by a transition its lifecycle does not allow
 entered(Obj, T, To) :- transition(Obj, T, _, To).
 v_m6(Q, T, F, To) :- sets(Q, Obj, T, F, To), lifecycle(Obj, T), F != To, not transition(Obj, T, F, To).
 v_m6(Q, T, none, To) :- sets_from_any(Q, Obj, T, To), lifecycle(Obj, T), not entered(Obj, T, To).
-label("v_m9", "a lifecycle transition an operation of another area performs").
-% fail v_m9: transition("item","status","ready","in-batch"). obj_area("item","tracking"). sets("c#r1","item","status","ready","in-batch"). requester("c#r1","batches.start","the person"). op_area("batches.start","execution").
-% pass v_m9: transition("item","status","ready","in-batch"). obj_area("item","tracking"). sets("c#r1","item","status","ready","in-batch"). requester("c#r1","items.allocate","the person"). op_area("items.allocate","tracking").
-v_m9(Obj, T, F, To) :- transition(Obj, T, F, To), obj_area(Obj, A), sets(Q, Obj, T, F, To), requester(Q, O, _), op_area(O, B), A != B.
-v_m9(Obj, T, F, To) :- transition(Obj, T, F, To), obj_area(Obj, A), sets_from_any(Q, Obj, T, To), requester(Q, O, _), op_area(O, B), A != B.
+label("v_m9", "a lifecycle transition an operation of another module performs").
+% fail v_m9: transition("item","status","ready","in-batch"). obj_module("item","tracking"). sets("c#r1","item","status","ready","in-batch"). requester("c#r1","batches.start","the person"). op_module("batches.start","execution").
+% pass v_m9: transition("item","status","ready","in-batch"). obj_module("item","tracking"). sets("c#r1","item","status","ready","in-batch"). requester("c#r1","items.allocate","the person"). op_module("items.allocate","tracking").
+v_m9(Obj, T, F, To) :- transition(Obj, T, F, To), obj_module(Obj, A), sets(Q, Obj, T, F, To), requester(Q, O, _), op_module(O, B), A != B.
+v_m9(Obj, T, F, To) :- transition(Obj, T, F, To), obj_module(Obj, A), sets_from_any(Q, Obj, T, To), requester(Q, O, _), op_module(O, B), A != B.
 label("v_m7", "an operation no line requests").
 % fail v_m7: operation("notes.add").
 % pass v_m7: operation("notes.add"). requester("c#r1","notes.add","the person").

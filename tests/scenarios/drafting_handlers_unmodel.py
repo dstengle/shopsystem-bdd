@@ -1,5 +1,5 @@
 """drafting's model lines and terms taken back out of an item or reworded (drafting r43-r48, r50, b367; r95, b800;
-r105, b829: a reworded term returned), in a context with a domain model (tests/scripts/fixtures/domain-model/'s spec, the area notes). Each a `local` handler that takes a step
+r105, b829: a reworded term returned), in a context with a domain model (tests/scripts/fixtures/domain-model/'s spec, the module notes). Each a `local` handler that takes a step
 of those scenarios (`mine`) and returns False on any other: the item, written at the When, holds a `### notes model`
 block of two elements (`object folder`, the model line m1, and `object shelf`) and their two entries (folder's the
 term t1), unless a Given says it does not hold m1 or t1; `work line --remove-model`, `--reword-model`,

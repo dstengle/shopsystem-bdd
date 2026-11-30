@@ -1,6 +1,6 @@
 ---
 id: vocabulary/example.org/grammar/constructs-request/registry
-area: registry
+module: registry
 ---
 
 # The words of the registry

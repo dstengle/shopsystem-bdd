@@ -1,9 +1,9 @@
 """Handlers of checking's scenarios of a response's request (r71, r72, b543; r111, b604), each a
 `work_queue_world.local` that takes only a step of a scenario of one of its groups (`mine`). The world is the
 domain-model fixture (tests/scripts/fixtures/domain-model/: the notes service, its CLI contract and the notebook
-capability's lines) with a driven port beside it, written at the When: the area `stock` of kind `port`, whose operation
+capability's lines) with a driven port beside it, written at the When: the module `stock` of kind `port`, whose operation
 `stock.reserve` no line's trigger requests (no requirement governs it) and the CLI contract has no table of; the notes
-area importing it; and r1, a notebook line whose response asks the stock service to reserve a note with a quantity
+module importing it; and r1, a notebook line whose response asks the stock service to reserve a note with a quantity
 (`response-request`), in r111's group with no parameter (b604). In r72's group the operation declares the refusal reason
 `no stock`, and r2, a notebook line triggered on the stock service's refusal of a reservation, the thing the operation
 makes; and r12, a notebook line triggered on the stock service's completion of a reservation, so that no outcome of the
@@ -22,7 +22,7 @@ GROUPS = {"g71", "g72", "g111"}
 
 MODEL = """---
 id: model/example.org/fixture/stock
-area: stock
+module: stock
 kind: port
 imports: [notes]
 ---
@@ -44,7 +44,7 @@ service stock
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/stock
-area: stock
+module: stock
 ---
 
 # The words of stock

@@ -1,6 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/upgrades
-area: upgrades
+module: upgrades
 ---
 
 # The words of upgrades

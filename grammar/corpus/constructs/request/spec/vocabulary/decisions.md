@@ -1,6 +1,6 @@
 ---
 id: vocabulary/example.org/grammar/constructs-request/decisions
-area: decisions
+module: decisions
 ---
 
 # The words of decisions

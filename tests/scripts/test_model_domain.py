@@ -8,7 +8,7 @@ import model_facts
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 ARCHIVE = """---
-area: archive
+module: archive
 kind: supporting
 ---
 
@@ -44,11 +44,11 @@ def test_v_m8_and_the_vocabularys_problems_are_violations(tmp_path):
     assert _codes(root) == [("v_m8", "a note is added"), ("v_t18", "shelf"), ("v_t19", "box"), ("v_t20", "memo")]
 
 
-def test_v_m1_a_line_using_a_word_of_an_area_its_capability_does_not_read(tmp_path):
+def test_v_m1_a_line_using_a_word_of_a_module_its_capability_does_not_read(tmp_path):
     root = _copy(tmp_path)
     (root / "spec" / "model" / "archive.md").write_text(ARCHIVE)
     (root / "spec" / "vocabulary" / "archive.md").write_text(
-        "---\narea: archive\n---\n\n- **shelve** (verb, action) → operation archive.shelve. Forms: shelves, shelved. "
+        "---\nmodule: archive\n---\n\n- **shelve** (verb, action) → operation archive.shelve. Forms: shelves, shelved. "
         "Frame: <actor> shelves <note>.\n")
     cap = root / "spec" / "capabilities" / "notebook.md"
     cap.write_text(cap.read_text() + "\n### [g10] A note shelved is filed\n"

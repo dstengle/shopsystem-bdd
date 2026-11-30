@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/scenarios
 title: Scenarios
 narrator: the person
 group: service
-area: specification
+module: specification
 specifies: service scenarios
 language: codified-2
 retired: []

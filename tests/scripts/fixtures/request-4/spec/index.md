@@ -14,6 +14,6 @@ core-4.txt, refused.txt and grammar/language.md are parsed in it. It is not this
 
 ## Composition
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
 | work | core | |

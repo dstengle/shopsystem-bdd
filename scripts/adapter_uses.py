@@ -4,7 +4,7 @@ provider or several, never one to one. Written in the adapter spec's own spec/in
 entry a pair `<port service>.<operation> → <provider service>.<operation> [of <provider id>]`, several entries of one
 port operation its set; the provider id may be left out, any provider the adapter spec holds a contract of then
 (`entries`). The port operations it realises are those a port line it `realises:` governs (adapter_annotate's
-`governing` over the parent, a port line one of a capability whose area is of kind `port`: `realised`).
+`governing` over the parent, a port line one of a capability whose module is of kind `port`: `realised`).
 
 Its problems (`problems`, which model_adapter's `path` adds): an entry that does not read; a provider operation no
 contract the adapter spec holds declares as `[operations."S.O"]` (of the provider the entry names, when it names one:
@@ -38,11 +38,11 @@ def entries(root):
 
 
 def _ported(parent):
-    """{capability name} of the parent's capabilities whose area is of kind `port`."""
+    """{capability name} of the parent's capabilities whose module is of kind `port`."""
     import domain_model
     if not domain_model.exists(parent):
         return set()
-    ports = {name for name, area in domain_model.load(parent).areas.items() if area.kind == "port"}
+    ports = {name for name, module in domain_model.load(parent).modules.items() if module.kind == "port"}
     import spec_read
     return {path.stem for path in sorted((Path(parent) / "spec" / "capabilities").glob("*.md"))
             if spec_read.module_of(parent, path) in ports}

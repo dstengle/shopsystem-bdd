@@ -17,7 +17,7 @@ CODED = ("If the person enters a design-decision with the title `t1`, then the d
 
 def capability(lines):
     body = "\n".join("### [g%d] line %d\n- [r%d] %s" % (k, k, k, line) for k, line in enumerate(lines, 1))
-    return ("---\nid: capability/%s/thing\ntitle: thing\nnarrator: the person\ngroup: service\narea: decisions\n"
+    return ("---\nid: capability/%s/thing\ntitle: thing\nnarrator: the person\ngroup: service\nmodule: decisions\n"
             "specifies: service decisions\nlanguage: codified-2\nretired: []\n---\n\n# thing\n\n## Purpose\n\n"
             "Something.\n\n## Behaviour\n\n%s\n" % (PATH, body))
 

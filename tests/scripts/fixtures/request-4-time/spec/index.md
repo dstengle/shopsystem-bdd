@@ -13,6 +13,6 @@ repository's spec.
 
 ## Composition
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
 | work | core | |

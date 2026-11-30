@@ -1,10 +1,10 @@
 """The code imports of `spec coupling` (b744, checking r147; decision 0151): each module's Python files declared in
 `.shop/modules.toml` (a table `[<module>]` with `files`, or `modules` before 0.46.0, b920, path patterns relative to the repository's root, `**` across
-folders; a file two tables match the first table's, a file none matches no area's: `area_of`), and each tracked Python
-file (a `.py` file or one with a `python` shebang) of one area whose import or from-import statement, read by ast,
-names a tracked Python file of another area (a bare name a file of the importer's folder, else a dotted name resolved
-under the root, else under each folder that holds an area's file, a package's by the folder above its packages, as the
-path a program or a test runs with, a name two of them hold naming none: `folders`, `imported`, b772, b785), the coupling of the imported file's area by the importer's holding `<importer> ->
+folders; a file two tables match the first table's, a file none matches no module's: `module_of_file`), and each tracked Python
+file (a `.py` file or one with a `python` shebang) of one module whose import or from-import statement, read by ast,
+names a tracked Python file of another module (a bare name a file of the importer's folder, else a dotted name resolved
+under the root, else under each folder that holds a module's file, a package's by the folder above its packages, as the
+path a program or a test runs with, a name two of them hold naming none: `folders`, `imported`, b772, b785), the coupling of the imported file's module by the importer's holding `<importer> ->
 <imported>` (`imports`)."""
 import ast
 import re
@@ -30,18 +30,18 @@ def _regex(pattern):
 
 
 def groups(root):
-    """[(area, [regex, ...])] of `.shop/modules.toml` in its file order; none without the file."""
+    """[(module, [regex, ...])] of `.shop/modules.toml` in its file order; none without the file."""
     path = Path(root) / MODULES
     if not path.is_file():
         return []
     tables = tomllib.loads(path.read_text())
-    return [(area, [_regex(p) for p in table.get("files", table.get("modules", []))])
-            for area, table in tables.items() if isinstance(table, dict)]
+    return [(module, [_regex(p) for p in table.get("files", table.get("modules", []))])
+            for module, table in tables.items() if isinstance(table, dict)]
 
 
-def area_of(declared, path):
-    """The area of the first table whose patterns match `path`, else None."""
-    return next((area for area, patterns in declared if any(p.match(path) for p in patterns)), None)
+def module_of_file(declared, path):
+    """The module of the first table whose patterns match `path`, else None."""
+    return next((module for module, patterns in declared if any(p.match(path) for p in patterns)), None)
 
 
 def tracked(root):
@@ -78,11 +78,11 @@ def _names(tree):
 
 
 def folders(declared, files):
-    """The sorted folders that hold an area's file among `files`, a file of a package by the folder above its
+    """The sorted folders that hold a module's file among `files`, a file of a package by the folder above its
     packages (a folder holding an `__init__.py` of `files`): where an absolute import is looked up past the root."""
     found = set()
     for name in files:
-        if area_of(declared, name) is None:
+        if module_of_file(declared, name) is None:
             continue
         folder = PurePosixPath(name).parent
         while str(folder) != "." and str(folder / "__init__.py") in files:
@@ -117,22 +117,22 @@ def _under(base, parts, files):
 
 
 def imports(root):
-    """(area imported, area importing, `<importer> -> <imported>`) of each import between two areas' files."""
+    """(module imported, module importing, `<importer> -> <imported>`) of each import between two modules' files."""
     declared = groups(root)
     if not declared:
         return
     files = set(tracked(root))
     extra = folders(declared, files)
     for importer in sorted(files):
-        by = area_of(declared, importer)
+        by = module_of_file(declared, importer)
         if by is None:
             continue
         try:
             tree = ast.parse((Path(root) / importer).read_text())
         except (SyntaxError, UnicodeDecodeError, ValueError):
             continue
-        for level, module in sorted(set(_names(tree))):
-            target = imported(importer, level, module, files, extra)
-            area = target and area_of(declared, target)
-            if area and area != by:
-                yield area, by, "%s -> %s" % (importer, target)
+        for level, name in sorted(set(_names(tree))):
+            target = imported(importer, level, name, files, extra)
+            owner = target and module_of_file(declared, target)
+            if owner and owner != by:
+                yield owner, by, "%s -> %s" % (importer, target)

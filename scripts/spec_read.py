@@ -253,14 +253,14 @@ def restated(root):
 
 
 def module_of(root, path):
-    """The module of the capability file at `path` under `root`: its `module:` (an `area:` not yet upgraded), else its
-    own name when that names a module with a model file (`spec/model/<name>.md`), else None, a capability in no
-    module (b903, b920)."""
-    from plumbing.frontmatter import module_of as named
+    """The module of the capability file at `path` under `root`: its `module:` (else the old field of a file
+    not yet upgraded: upgrades.module_field), else its own name when that names a module with a model file
+    (`spec/model/<name>.md`), else None, a capability in no module (b903, b920)."""
+    from upgrades.module_field import module_of as named
     path = Path(path)
-    area = named(frontmatter(path.read_text())[0])
-    if area:
-        return area
+    module = named(frontmatter(path.read_text())[0])
+    if module:
+        return module
     return path.stem if (Path(root) / "spec" / "model" / ("%s.md" % path.stem)).is_file() else None
 
 

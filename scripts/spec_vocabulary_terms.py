@@ -3,8 +3,8 @@ spec_vocabulary turned into the spec_lexicon.Term the grammars read, its kinds, 
 from the model (domain_model), not from `Values:`, `Transitions:` or `Kind of:`, and the model's relations as
 spec_relations' rows.
 
-- A noun naming an object is a kind, its key the noun; a noun that names two elements in two areas is two kinds, each
-  keyed `<noun>_<area>` and spelled the noun (`word`), so that grammar 4 generates one function each.
+- A noun naming an object is a kind, its key the noun; a noun that names two elements in two modules is two kinds, each
+  keyed `<noun>_<module>` and spelled the noun (`word`), so that grammar 4 generates one function each.
 - A proper noun naming an actor, a service or an object is an actor, of the actor's `kind of` (else `agent`); a
   service's of the request pack's kind `service` in a context importing it.
 - An attribute naming `<object>.<attribute>` is an attribute of the object's kind, its values the model's (backticked
@@ -32,9 +32,9 @@ SLOT = re.compile(r"<([^>]+)>")
 
 
 def qualified(element):
-    """The id the check names a model element by (the domain contract design, §5.3): qualified by its area
+    """The id the check names a model element by (the domain contract design, §5.3): qualified by its module
     (`notes.note`, `notes.note.status`), an operation by its service (`notes.add`)."""
-    return element.id if element.kind == "operation" else "%s.%s" % (element.area, element.id)
+    return element.id if element.kind == "operation" else "%s.%s" % (element.module, element.id)
 
 
 def _kinds(found, model):

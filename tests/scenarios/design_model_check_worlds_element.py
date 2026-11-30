@@ -40,7 +40,7 @@ def aliased(step):
                        for k, line in enumerate((OBLIGING, FORBIDDING), 1))
     H.write(step.repo, "spec/capabilities/thing.md", (
         "---\nid: capability/example.org/fixture/domain-model/thing\ntitle: thing\nnarrator: the person\n"
-        "group: service\narea: notes\nspecifies: service notes\nlanguage: codified-2\nretired: []\n---\n\n"
+        "group: service\nmodule: notes\nspecifies: service notes\nlanguage: codified-2\nretired: []\n---\n\n"
         "# thing\n\n## Purpose\nSomething.\n\n## Behaviour\n\n%s\n" % body))
 
 

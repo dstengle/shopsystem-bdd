@@ -2,7 +2,7 @@
 b707, b715), and their Thens. g46: beside readiness_world's codified spec, the domain-model fixture's model,
 vocabulary and notebook (the index importing the request pack), the repository keeping notebook's feature and a corpus
 whose `notebook.md` holds each line of notebook with its form before the apply; the item holding a line of a
-capability `shelf` new to the notes area, no line of notebook, and a `### notes model` block restating notes' `add`
+capability `shelf` new to the notes module, no line of notebook, and a `### notes model` block restating notes' `add`
 with a parameter `note` (so notebook r4's scenario brings the note in by a Given and names it in its When) and giving
 a note a request (so r4's "the request" is the note's: its form changes). g47: supervision given a sense of `take`
 (take#2, "agent takes stage") and a line `r5` using it, kept in the corpus with its form before the apply; the item
@@ -19,7 +19,7 @@ P = next(m for m in list(sys.modules.values())
 R, W, world, group, kept, form = P.R, P.W, P.world, P.group, P.kept, P.form
 SCRIPTS, FIXTURE = P.SCRIPTS, Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 NOTEBOOK, FEATURE = "spec/capabilities/notebook.md", "features/notebook.feature"
-BLOCK = ("### shelf\n\nnarrator: a person keeping notes\ngroup: service\npurpose: Notes kept on a shelf.\narea: notes\n\n"
+BLOCK = ("### shelf\n\nnarrator: a person keeping notes\ngroup: service\npurpose: Notes kept on a shelf.\nmodule: notes\n\n"
          "#### [g1] An active note archived is shelved\n- [r1] While a note is `active`, when the person archives the "
          "note, the notes service shall keep the note.\n\n"
          "### notes model\n\n```model\nobject note\n  relations: has → request (one)\n\nservice notes\n"

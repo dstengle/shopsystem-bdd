@@ -294,7 +294,7 @@ since = "0.38.0"
 changed = []
 
 [rules.v_m1]
-purpose = "A requirement uses only words its area can see, so each capability stays within its part of the domain."
+purpose = "A requirement uses only words its module can see, so each capability stays within its part of the domain."
 since = "0.38.0"
 changed = []
 
@@ -864,7 +864,7 @@ since = "b549"
 changed = []
 
 [rules.v_m9]
-purpose = "A lifecycle's transitions are performed only by operations of the area that declares its object, so one area owns each object's lifecycle."
+purpose = "A lifecycle's transitions are performed only by operations of the module that declares its object, so one module owns each object's lifecycle."
 since = "b610"
 changed = []
 

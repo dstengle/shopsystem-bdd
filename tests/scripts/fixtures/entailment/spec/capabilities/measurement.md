@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/measurement
 title: Measurement
 narrator: the person
 group: service
-area: measurement
+module: measurement
 specifies: service measurement
 language: codified-2
 retired: []

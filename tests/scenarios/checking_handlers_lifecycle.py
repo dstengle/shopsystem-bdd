@@ -24,7 +24,7 @@ SAYS = {"lifecycle": "note, status", "module": None, "transition": "note, status
 
 MODEL = """---
 id: model/example.org/fixture/desk
-area: desk
+module: desk
 kind: core
 imports: [notes]
 ---
@@ -43,7 +43,7 @@ service desk
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/desk
-area: desk
+module: desk
 ---
 
 # The words of desk
@@ -59,7 +59,7 @@ id: capability/example.org/fixture/domain-model/desk
 title: Desk
 narrator: a person keeping notes
 group: service
-area: desk
+module: desk
 specifies: service desk
 language: codified-2
 retired: []

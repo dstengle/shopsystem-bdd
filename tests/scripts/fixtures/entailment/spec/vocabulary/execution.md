@@ -1,6 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/execution
-area: execution
+module: execution
 ---
 
 # The words of execution

@@ -1,6 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/measurement
-area: measurement
+module: measurement
 ---
 
 # The words of measurement

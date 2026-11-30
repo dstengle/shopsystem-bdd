@@ -1,4 +1,4 @@
-"""domain_model: a `spec/model/<area>.md` block read into a Model (the domain contract design, §4.1)."""
+"""domain_model: a `spec/model/<module>.md` block read into a Model (the domain contract design, §4.1)."""
 import pathlib
 import textwrap
 
@@ -11,7 +11,7 @@ FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 DECISIONS = textwrap.dedent("""\
     ---
     id: model/example/specification
-    area: specification
+    module: specification
     kind: core
     imports: []
     ---
@@ -49,16 +49,16 @@ DECISIONS = textwrap.dedent("""\
     """)
 
 
-def _area(tmp_path, text=DECISIONS, name="specification"):
+def _module(tmp_path, text=DECISIONS, name="specification"):
     (tmp_path / "spec" / "model").mkdir(parents=True, exist_ok=True)
     (tmp_path / "spec" / "model" / ("%s.md" % name)).write_text(text)
     return domain_model.load(tmp_path)
 
 
 def test_the_design_decision_example_reads_whole(tmp_path):
-    model = _area(tmp_path)
-    area = model.areas["specification"]
-    assert (area.kind, area.imports, area.id) == ("core", (), "model/example/specification")
+    model = _module(tmp_path)
+    module = model.modules["specification"]
+    assert (module.kind, module.imports, module.id) == ("core", (), "model/example/specification")
     dd = model.objects["design-decision"]
     assert [a.name for a in dd.attributes] == ["title", "summary", "wording", "date", "tier", "status"]
     assert dd.attribute("tier").values == ("check", "requirement", "judgement")
@@ -77,7 +77,7 @@ def test_the_design_decision_example_reads_whole(tmp_path):
 
 
 def test_an_operation_its_parameters_and_outcomes(tmp_path):
-    model = _area(tmp_path)
+    model = _module(tmp_path)
     enter = model.services["decisions"].operation("enter")
     assert [p.name for p in enter.parameters] == ["title", "summary", "tier", "wording", "supersedes",
                                                    "enforced by", "date", "form"]
@@ -91,7 +91,7 @@ def test_an_operation_its_parameters_and_outcomes(tmp_path):
 
 
 def test_a_parameter_typed_by_attribute_by_object_else_text(tmp_path):
-    enter = _area(tmp_path).services["decisions"].operation("enter")
+    enter = _module(tmp_path).services["decisions"].operation("enter")
     types = {p.name: (p.type, p.values, p.targets) for p in enter.parameters}
     assert types["tier"] == ("values", ("check", "requirement", "judgement"), ())
     assert types["supersedes"] == ("object", (), ("design-decision",))
@@ -103,7 +103,7 @@ def test_a_parameter_typed_by_attribute_by_object_else_text(tmp_path):
 def test_a_parameter_naming_an_object_is_that_object(tmp_path):
     text = DECISIONS.replace("  operation index()", "  operation withdraw(design-decision, reason)\n"
                                                     "  operation index()")
-    op = _area(tmp_path, text).services["decisions"].operation("withdraw")
+    op = _module(tmp_path, text).services["decisions"].operation("withdraw")
     assert op.object == "design-decision"
     assert [(p.type, p.targets) for p in op.parameters] == [("object", ("design-decision",)), ("text", ())]
 
@@ -118,7 +118,7 @@ def test_a_parameter_naming_an_imported_packs_kind_the_model_refers_to_is_that_k
                                                     "  operation index()")
     text = text.replace("object test, requirement, route", "object test, requirement\n\nobject route\n"
                         "  relations: has → version (one)")
-    op = _area(tmp_path, text).services["decisions"].operation("publish")
+    op = _module(tmp_path, text).services["decisions"].operation("publish")
     assert [(p.type, p.targets) for p in op.parameters] == [
         ("object", ("design-decision",)), ("object", ("version",)), ("text", ())]
 
@@ -126,21 +126,21 @@ def test_a_parameter_naming_an_imported_packs_kind_the_model_refers_to_is_that_k
 def test_a_flag_parameter_is_written_with_flag(tmp_path):
     text = DECISIONS.replace("  operation index()", "  operation withdraw(design-decision, discard (flag))\n"
                                                     "  operation index()")
-    op = _area(tmp_path, text).services["decisions"].operation("withdraw")
+    op = _module(tmp_path, text).services["decisions"].operation("withdraw")
     assert [(p.name, p.type) for p in op.parameters] == [("design-decision", "object"), ("discard", "flag")]
 
 
 def test_an_operation_names_the_actors_that_may_request_it_with_by(tmp_path):
     text = DECISIONS.replace("  operation index()", "  operation withdraw(design-decision) by the person, a session"
                                                     "  outcomes: done\n  operation index()")
-    op = _area(tmp_path, text).services["decisions"].operation("withdraw")
+    op = _module(tmp_path, text).services["decisions"].operation("withdraw")
     assert op.by == ("the person", "a session") and [o.kind for o in op.outcomes] == ["done"]
-    assert _area(tmp_path / "2").services["decisions"].operation("index").by == ()
+    assert _module(tmp_path / "2").services["decisions"].operation("index").by == ()
 
 
 def test_an_object_kind_of_another_and_values_written_in_order(tmp_path):
     (tmp_path / "spec" / "model").mkdir(parents=True)
-    (tmp_path / "spec" / "model" / "a.md").write_text("---\narea: a\n---\n\n```model\nobject session kind of agent\n"
+    (tmp_path / "spec" / "model" / "a.md").write_text("---\nmodule: a\n---\n\n```model\nobject session kind of agent\n"
                                                      "  attributes: rank: low < high; colour: red | blue\n```\n")
     obj = domain_model.load(tmp_path).objects["session"]
     assert obj.kind_of == "agent"
@@ -149,7 +149,7 @@ def test_an_object_kind_of_another_and_values_written_in_order(tmp_path):
 
 
 def test_elements_resolve_by_their_qualified_id(tmp_path):
-    model = _area(tmp_path)
+    model = _module(tmp_path)
     assert model.resolve("object design-decision").kind == "object"
     assert model.resolve("attribute design-decision.tier").kind == "attribute"
     assert model.resolve("value design-decision.status accepted").id == "design-decision.status accepted"
@@ -175,26 +175,26 @@ def test_elements_resolve_by_their_qualified_id(tmp_path):
     ("thing x\n", 1),
 ])
 def test_a_line_that_does_not_read_is_refused_naming_file_and_line(tmp_path, bad, line):
-    text = "---\narea: a\nkind: core\n---\n\n```model\n" + bad + "```\n"
+    text = "---\nmodule: a\nkind: core\n---\n\n```model\n" + bad + "```\n"
     with pytest.raises(Refused) as found:
-        _area(tmp_path, text, "a")
+        _module(tmp_path, text, "a")
     assert "spec/model/a.md:%d" % (line + 6) in str(found.value)
 
 
 def test_no_model_directory_is_an_empty_model(tmp_path):
     model = domain_model.load(tmp_path)
     assert not domain_model.exists(tmp_path)
-    assert (model.areas, model.objects, model.services) == ({}, {}, {})
+    assert (model.modules, model.objects, model.services) == ({}, {}, {})
 
 
 def test_the_model_is_read_once_per_state_of_its_files(tmp_path):
-    first = _area(tmp_path)
+    first = _module(tmp_path)
     assert domain_model.load(tmp_path) is first
-    _area(tmp_path, DECISIONS.replace("actor session", "actor agent2"))
+    _module(tmp_path, DECISIONS.replace("actor session", "actor agent2"))
     assert "agent2" in domain_model.load(tmp_path).actors
 
 
 def test_the_fixture_reads():
     model = domain_model.load(FIXTURE)
-    assert set(model.areas) == {"notes"}
+    assert set(model.modules) == {"notes"}
     assert model.services["notes"].operation("add").object == "note"

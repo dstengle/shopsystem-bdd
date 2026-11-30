@@ -4,7 +4,7 @@ module `notes` holds the capability notebook). Each a `local` handler that takes
 (`mine`) and returns False on any other: the capability c1 the new `shelf`, the module m1 the fixture's `notes`, the
 driven port d1 the new `stock`; the item, written at the When, `shaped` with no requirement lines; `work line <item>
 --capability shelf --narrator <who> --module notes <purpose>` run on it (`--module stock --port` of the driven port);
-and the Thens read the item's `### shelf` block back as committed, its `area:` line naming the module (and its
+and the Thens read the item's `### shelf` block back as committed, its `module:` line naming the module (and its
 `kind: port` line)."""
 import re
 import shutil
@@ -14,7 +14,7 @@ from pathlib import Path
 W, B = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world"))
 local = W.local
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
-CAPABILITY, AREA, PORT = "shelf", "notes", "stock"
+CAPABILITY, MODULE, PORT = "shelf", "notes", "stock"
 NARRATOR, PURPOSE = "a person shelving things", "Things kept on a shelf, each found by its name."
 
 
@@ -26,9 +26,9 @@ def mine(step):
 
 
 def _spec(step):
-    if not step.context.get("area_spec"):
+    if not step.context.get("module_spec"):
         shutil.copytree(FIXTURE, step.repo / "spec", dirs_exist_ok=True)
-        step.context["area_spec"] = True
+        step.context["module_spec"] = True
 
 
 @local("GivenK")
@@ -53,7 +53,7 @@ def draft(step):
     step.context["declared"] = item
     B.write_item(step, item, status="shaped")
     args = ["--capability", CAPABILITY, "--narrator", NARRATOR] + (["--module", PORT, "--port"] if port else
-                                                                   ["--module", AREA] if "--module" in options else [])
+                                                                   ["--module", MODULE] if "--module" in options else [])
     B.run_work(step, "line", B.ident(item), *args, PURPOSE)
     return None
 
@@ -62,7 +62,7 @@ def draft(step):
 def kept(step):
     """the item i1 holds the capability c1, the drafting service keeps it: the item's committed `### shelf` block with
     its narrator, group and purpose; the module m1 holds the capability c1, the drafting service keeps it: that block's
-    `area: notes` line, committed with it; the driven port d1 holds it, the drafting service keeps it: `area: stock`
+    `module: notes` line, committed with it; the driven port d1 holds it, the drafting service keeps it: `module: stock`
     and `kind: port` after the purpose."""
     if not mine(step):
         return False
@@ -74,7 +74,7 @@ def kept(step):
     block = "### %s\n\nnarrator: %s\ngroup: service\npurpose: %s\n" % (CAPABILITY, NARRATOR, PURPOSE)
     assert block in text + "\n", text
     if "driven port" in step.text:
-        assert block + "area: %s\nkind: port\n" % PORT in text + "\n", text
+        assert block + "module: %s\nkind: port\n" % PORT in text + "\n", text
     elif "module" in step.text:
-        assert block + "area: %s\n" % AREA in text + "\n", text
+        assert block + "module: %s\n" % MODULE in text + "\n", text
     return None

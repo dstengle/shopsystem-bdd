@@ -1,5 +1,5 @@
-"""The domain model of a bounded context (the domain contract design, §4.1): every `spec/model/<area>.md` read once per
-state of its files (`load`) into a `Model`: its areas (frontmatter `id`, `area`, `kind`, `imports`), objects,
+"""The domain model of a bounded context (the domain contract design, §4.1): every `spec/model/<module>.md` read once per
+state of its files (`load`) into a `Model`: its modules (frontmatter `id`, `module`, `kind`, `imports`), objects,
 services with their operations, events and actors, each block read by domain_model_parse. An operation acts on an
 object (the one its first done or returned outcome names, else its first parameter naming an object), and each
 parameter is typed: a flag when written `<name> (flag)`, by the values a parameter lists, else as an object when it
@@ -17,17 +17,17 @@ from pathlib import Path
 import domain_model_parse
 from domain_model_parse import Parameter
 from model_parse import frontmatter
-from plumbing.frontmatter import module_of
 from plumbing.shop_refused import Refused
+from upgrades.module_field import module_of
 
-Element = namedtuple("Element", "kind id area")
+Element = namedtuple("Element", "kind id module")
 KINDS = ("object", "attribute", "value", "relation", "lifecycle", "service", "operation", "actor", "event")
 FENCE = re.compile(r"^```model\s*$")
 _CACHE = {}
 
 
 @dataclass(frozen=True)
-class Area:
+class Module:
     name: str
     kind: str = ""
     imports: tuple = ()
@@ -37,7 +37,7 @@ class Area:
 
 @dataclass
 class Model:
-    areas: dict = field(default_factory=dict)
+    modules: dict = field(default_factory=dict)
     objects: dict = field(default_factory=dict)
     services: dict = field(default_factory=dict)
     events: list = field(default_factory=list)
@@ -52,17 +52,17 @@ class Model:
         """The Element `ref` names (`<kind> <qualified id>`), or None."""
         kind, _, rest = " ".join(ref.split()).partition(" ")
         if kind == "object" and rest in self.objects:
-            return Element(kind, rest, self.objects[rest].area)
+            return Element(kind, rest, self.objects[rest].module)
         if kind in ("service", "actor"):
             found = (self.services if kind == "service" else self.actors).get(rest)
-            return Element(kind, rest, found.area) if found else None
+            return Element(kind, rest, found.module) if found else None
         if kind == "event":
             found = next((e for e in self.events if e.phrase == rest), None)
-            return Element(kind, rest, found.area) if found else None
+            return Element(kind, rest, found.module) if found else None
         if kind == "operation":
             service, _, name = rest.rpartition(".")
             found = self.services.get(service)
-            return Element(kind, rest, found.area) if found and found.operation(name) else None
+            return Element(kind, rest, found.module) if found and found.operation(name) else None
         return self._member(kind, rest)
 
     def _member(self, kind, rest):
@@ -72,14 +72,14 @@ class Model:
                 continue
             tail = rest[len(name) + 1:]
             if kind == "relation" and obj.relation(tail):
-                return Element(kind, rest, obj.area)
+                return Element(kind, rest, obj.module)
             if kind == "attribute" and obj.attribute(tail) or kind == "lifecycle" and any(
                     lc.attribute == tail for lc in obj.lifecycles):
-                return Element(kind, rest, obj.area)
+                return Element(kind, rest, obj.module)
             if kind == "value":
                 for a in obj.attributes:
                     if tail.startswith(a.name + " ") and tail[len(a.name) + 1:] in a.values:
-                        return Element(kind, rest, obj.area)
+                        return Element(kind, rest, obj.module)
         return None
 
 
@@ -99,15 +99,15 @@ def _block(text):
     return start + 2, lines[start + 1:end]
 
 
-def _area(path, where):
+def _module(path, where):
     text = path.read_text(encoding="utf-8")
     head, _ = frontmatter(text)
     name = module_of(head) or path.stem
     imports = head.get("imports") or []
-    area = Area(name, str(head.get("kind") or ""), tuple(imports) if isinstance(imports, list) else (str(imports),),
+    module = Module(name, str(head.get("kind") or ""), tuple(imports) if isinstance(imports, list) else (str(imports),),
                 str(head.get("id") or ""), where)
     first, lines = _block(text)
-    return area, domain_model_parse.Reader(where, name).read(lines, first)
+    return module, domain_model_parse.Reader(where, name).read(lines, first)
 
 
 def _object_of(model, op):
@@ -159,10 +159,10 @@ def read(root):
     root = Path(root)
     model = Model()
     for path in sorted((root / "spec" / "model").glob("*.md")):
-        area, reader = _area(path, path.relative_to(root).as_posix())
-        if area.name in model.areas:
-            raise Refused("%s: the area %s is declared again" % (area.path, area.name))
-        model.areas[area.name] = area
+        module, reader = _module(path, path.relative_to(root).as_posix())
+        if module.name in model.modules:
+            raise Refused("%s: the module %s is declared again" % (module.path, module.name))
+        model.modules[module.name] = module
         for kind, items, store in (("object", reader.objects, model.objects),
                                    ("service", reader.services, model.services),
                                    ("actor", reader.actors, model.actors)):

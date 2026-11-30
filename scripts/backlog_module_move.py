@@ -1,13 +1,13 @@
-"""A model element or a term an item moves to another area (b607, drafting r66-r69, batches r117, r118).
+"""A model element or a term an item moves to another module (b607, drafting r66-r69, batches r117, r118).
 
 The item keeps its moves in a `### moves` block of its `## Requirements` (backlog_section reads and writes it, after
-the pack blocks), one bullet a move: `- model line `<element header>` from <area> to <area>` and `- term `<word> →
-<element>` from <layer> to <area>`. `work line <item> --into <capability> --move-model "<element header>"` moves the
-element the domain model declares in another area (with its members and the vocabulary entries that mean it) to the
-area of the capability (backlog_model_area's `area_of`), refused naming the model line when no model file declares
+the pack blocks), one bullet a move: `- model line `<element header>` from <module> to <module>` and `- term `<word> →
+<element>` from <layer> to <module>`. `work line <item> --into <capability> --move-model "<element header>"` moves the
+element the domain model declares in another module (with its members and the vocabulary entries that mean it) to the
+module of the capability (backlog_model_module's `capability_module`), refused naming the model line when no model file declares
 it; `work line <item> --move-term "<word>"` (or `"<word> → <element>"`) moves the entry out of its layer, shared.md
-among them, into the layer of the area that declares its element (the area a move of the item takes it to, else its
-own), refused naming the term when no layer holds it. backlog_area_move_lay lays the moves and takes them out again."""
+among them, into the layer of the module that declares its element (the module a move of the item takes it to, else its
+own), refused naming the term when no layer holds it. backlog_module_move_lay lays the moves and takes them out again."""
 import re
 from collections import namedtuple
 from pathlib import Path
@@ -21,12 +21,12 @@ FLAGS = ("move_model", "move_term")
 
 
 def add_arguments(p):
-    """`work line`'s options that move a model element or a term to another area."""
+    """`work line`'s options that move a model element or a term to another module."""
     p.add_argument("--move-model", metavar="HEADER", help="with --into: an element header the domain model declares "
-                   "in another area (`object tag`), the element moved with its members and vocabulary entries into "
-                   "the area of the capability --into names")
+                   "in another module (`object tag`), the element moved with its members and vocabulary entries into "
+                   "the module of the capability --into names")
     p.add_argument("--move-term", metavar="TERM", help="a vocabulary entry (its word, or `<word> → <element>`) moved "
-                   "out of its layer into the layer of the area that declares its element")
+                   "out of its layer into the layer of the module that declares its element")
 
 
 def given(args):
@@ -45,8 +45,8 @@ class Lines:
             return
         found = LINE.match(line.strip())
         if not found:
-            self.refuse("a line of the moves block that is no `- model line `<header>` from <area> to <area>` or "
-                        "`- term `<word> → <element>` from <layer> to <area>`: %s" % line)
+            self.refuse("a line of the moves block that is no `- model line `<header>` from <module> to <module>` or "
+                        "`- term `<word> → <element>` from <layer> to <module>`: %s" % line)
         move = Move(*found.groups())
         if any(m[:2] == move[:2] for m in self.moves):
             self.refuse("the move of the %s %s is there twice" % move[:2])
@@ -58,7 +58,7 @@ def render(moves):
 
 
 def declaring(root, header):
-    """(area, the header as its model file writes it) of the model file that declares the element `header`, or
+    """(module, the header as its model file writes it) of the model file that declares the element `header`, or
     None."""
     from backlog_model import _at, _fence
     for path in sorted((Path(root) / "spec" / "model").glob("*.md")):
@@ -77,7 +77,7 @@ def _entry(root, term):
     found = [e for e in spec_vocabulary.entries(root) if e.term == word and (not ref or " ".join(e.ref.split()) ==
                                                                                " ".join(ref.split()))]
     if not found:
-        raise Refused("work line: no area holds the term %s" % term, reason="term not in the vocabulary",
+        raise Refused("work line: no module holds the term %s" % term, reason="term not in the vocabulary",
                       names=["term:%s" % term])
     if len(found) > 1:
         raise Refused("work line: %d entries are the term %s; name one by `<word> → <element>`: %s" % (
@@ -99,28 +99,28 @@ def means(header, ref):
 
 
 def move_model(root, name, header, into):
-    """`--move-model`: the move of the element `header` to the area of `into`, kept in the item and committed."""
-    from backlog_model import area_of
+    """`--move-model`: the move of the element `header` to the module of `into`, kept in the item and committed."""
+    from backlog_model import capability_module
     item, blocks = _opened(root, name)
     header = one_line(header, "model line").strip()
     found = declaring(root, header)
     if found is None:
         raise Refused("work line: the domain model holds no model line %s" % header,
                       reason="model line not in the domain model", names=["model line:%s" % header])
-    area = area_of(root, into, blocks)
-    if found[0] == area:
-        raise Refused("work line: the model line %s is in the area %s already" % (header, area))
-    return _kept(root, item, blocks, Move("model line", found[1], found[0], area))
+    module = capability_module(root, into, blocks)
+    if found[0] == module:
+        raise Refused("work line: the model line %s is in the module %s already" % (header, module))
+    return _kept(root, item, blocks, Move("model line", found[1], found[0], module))
 
 
 def move_term(root, name, term):
-    """`--move-term`: the move of the entry `term` into the layer of the area its element is declared in (or that a
+    """`--move-term`: the move of the entry `term` into the layer of the module its element is declared in (or that a
     move of the item takes it to), kept in the item and committed."""
     item, blocks = _opened(root, name)
     term = one_line(term, "term").strip()
     entry = _entry(root, term)
     target = next((m.target for m in blocks.moves if m.kind == "model line" and means(m.what, entry.ref)), None)
-    target = target or (entry.element.area if entry.element is not None else None)
+    target = target or (entry.element.module if entry.element is not None else None)
     if target is None:
         raise Refused("work line: the term %s means no element the domain model declares" % term)
     if target == entry.layer:
