@@ -3,7 +3,6 @@ a value, read by `model logic` exactly over the values the lines name and the ga
 `features generate` as a Given of one value on the right side of every value the line names, which the codified-2
 world's handler records."""
 import pathlib
-import subprocess
 import sys
 
 import features_vocab4
@@ -16,6 +15,7 @@ import spec_solve
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
+import shop_run
 import toolchain
 import vocab
 
@@ -83,8 +83,7 @@ def test_the_point_of_a_value():
 
 def generated(tmp_path, *lines):
     codified2_world.context(tmp_path, "ex.com/prod/ctx", list(lines), "c1")
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=tmp_path, capture_output=True,
-                          text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=tmp_path)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     text = (tmp_path / "features" / "c1.feature").read_text()
     return [line.strip().split(" ", 1)[1] for line in text.splitlines() if line.strip().startswith(("Given", "And"))]

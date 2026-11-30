@@ -4,7 +4,6 @@ world_fallbacks registers as a `local` handler of ThenPrints whose `order` is se
 against the values codified2_handlers_values recorded of the members, and fails on output out of that order."""
 import pathlib
 import re
-import subprocess
 import sys
 from types import SimpleNamespace
 
@@ -14,6 +13,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
+import shop_run
 import toolchain
 import vocab
 
@@ -30,8 +30,7 @@ def tools():
 def scenario(tmp_path, direction):
     """The generated scenario's steps of an order, each read as its Call with the scenario's fixtures."""
     codified2_world.context(tmp_path, "ex.com/prod/ctx", [EVERY % direction], "c1")
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=tmp_path, capture_output=True,
-                          text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=tmp_path)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     text = (tmp_path / "features" / "c1.feature").read_text()
     vocab.load_handlers(pathlib.Path(__file__).resolve().parents[1] / "scenarios")

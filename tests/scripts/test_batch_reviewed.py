@@ -3,15 +3,14 @@ under `.shop/batches/<n>/`, posted on the pull request, and the batch set `build
 `awaiting-merge` by a clean review, whose pull request is marked ready for the person's merge; the reply read from the
 pr-reviewer dispatch's transcript, so the review keeps it as given though the relayed findings file is escaped (b697)."""
 import json
-import subprocess
-import sys
 
 import backlog_items
 import batch_findings
 import batch_plan
 import measure_batch_read
 import pytest
-from backlog_testing import SCRIPTS, git, state, work
+import shop_run
+from backlog_testing import git, state, work
 from batch_testing import commit_on, gh_calls
 from review_testing import (
     CLEAN,
@@ -145,9 +144,8 @@ def test_a_failing_gh_records_nothing(briefed, monkeypatch, fail, text):
 
 def test_model_check_takes_the_review_record(briefed):
     ok(reviewed(briefed, FIX_NOW_B1))
-    done = subprocess.run([sys.executable, str(SCRIPTS / "spec"), "--root", str(briefed), "check"],
-                          capture_output=True, text=True, timeout=120)
-    assert done.returncode != 2, done.stdout + done.stderr
+    done = shop_run.run("spec", "--root", briefed, "check", timeout=120)
+    assert "file problems" in done.stdout, done.stdout + done.stderr
     assert "review-1.md" not in done.stdout + done.stderr
 
 

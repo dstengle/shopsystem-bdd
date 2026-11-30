@@ -14,6 +14,7 @@ from contextlib import redirect_stdout
 
 SCRIPTS = pathlib.Path(__file__).resolve().parents[2] / "scripts"
 sys.path.insert(0, str(SCRIPTS))
+import shop_run
 import tools_grammar
 
 GF_SCRIPT = "#!/bin/sh\necho 'Grammatical Framework (GF) version %s'\necho 'Built on linux/x86_64'\n"
@@ -173,8 +174,7 @@ class GrammarTest(unittest.TestCase):
         environ.update(env or {})
         (self.tmp / "project").mkdir(exist_ok=True)
         (self.tmp / "project" / "pytest.ini").write_text("[pytest]\n")
-        return subprocess.run([sys.executable, str(SCRIPTS / "tools"), "--python", sys.executable, *args],
-                              cwd=self.tmp / "project", capture_output=True, text=True, env=environ)
+        return shop_run.run("tools", "--python", sys.executable, *args, cwd=self.tmp / "project", env=environ)
 
     def test_probe_json_gives_the_grammar_block(self):
         stub_gf(self.tmp / "data" / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf")

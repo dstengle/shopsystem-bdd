@@ -18,6 +18,7 @@ from pathlib import Path
 
 import tools_grammar
 from plumbing import phases
+from plumbing.shop_refused import Refused
 
 GRAMMARS = Path(__file__).resolve().parent.parent / "grammar"
 PLACEHOLDER = "\ue000"   # a space inside one token (a backticked or quoted span) as GF is given it
@@ -25,7 +26,28 @@ TOKEN = re.compile(r'`[^`]*`|"[^"]*"|[^\s`"]+')
 
 
 class GrammarError(Exception):
-    """The grammar could not be built: no gf, no gf-rgl, or gf refused the sources."""
+    """The grammar could not be built: a grammar tool is missing, or gf refused the sources."""
+
+
+class Missing(GrammarError, Refused):
+    """The grammar tool that is missing, named: what needs the grammar could not run, so it is refused (b942)."""
+
+    def __init__(self, tool, message):
+        super().__init__(message, names=["grammar tool:%s" % tool])
+
+
+def pgf_module():
+    """The pgf module; Missing when this interpreter lacks it."""
+    try:
+        import pgf
+    except ImportError as err:
+        raise Missing("pgf", "no pgf (%s): run `python3 scripts/shop tools install`" % err) from None
+    return pgf
+
+
+def no_rgl():
+    """The refusal of a grammar over the RGL while it is not built."""
+    return Missing("gf-rgl", "gf-rgl is missing: run `python3 scripts/shop tools install`")
 
 
 def tokens(text):
@@ -115,7 +137,7 @@ def compile(srcs, sha, grammar, reuse=None):
 def _compile(srcs, sha, grammar, reuse):
     gf = tools_grammar.gf_binary()
     if not gf:
-        raise GrammarError("no gf: run `python3 scripts/shop tools install`, or set $SHOPSYSTEM_GF")
+        raise Missing("gf", "no gf: run `python3 scripts/shop tools install`, or set $SHOPSYSTEM_GF")
     base = cache()
     base.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=base, prefix=".tmp-"))
@@ -160,7 +182,7 @@ def tree(expr, gram):
 
 def expr(t):
     """Nested tuples as a pgf expression."""
-    import pgf
+    pgf = pgf_module()
     if isinstance(t, tuple):
         return pgf.Expr(t[0], [expr(a) for a in t[1:]])
     return pgf.Expr(t.replace(" ", PLACEHOLDER) if isinstance(t, str) else t)
@@ -179,7 +201,7 @@ def position(words, offset):
 def literal(words, text):
     """GF's String callback: a literal slot reads one token, but not a vocabulary word nor a mark of punctuation,
     which ends a clause; so a line of many backticked words is not read 3^n ways."""
-    import pgf
+    pgf = pgf_module()
 
     def read(_, start):  # offsets count characters
         while start < len(text) and text[start] == " ":

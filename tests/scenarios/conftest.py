@@ -5,11 +5,10 @@ the GF conversion: a capability adds handlers in `<capability>_handlers*.py`, ne
 import json
 import os
 import pathlib
-import subprocess
-import sys
 import textwrap
 
 import pytest
+import shop_run
 
 from . import vocab
 
@@ -116,8 +115,7 @@ class World:
 
     def model(self, *args, python=None, **kwargs):
         """Run `spec --root <repo> <args>`; `python` is the interpreter's command line."""
-        cmd = (python or [sys.executable]) + [str(SCRIPTS / "spec"), "--root", str(self.root), *args]
-        return subprocess.run(cmd, capture_output=True, text=True, **kwargs)
+        return shop_run.run("spec", "--root", self.root, *args, python=python, **kwargs)
 
     def check_json(self, *args):
         """`spec check --json`: the parsed object, and the process."""

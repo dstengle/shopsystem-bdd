@@ -5,9 +5,10 @@ command's handler run and its response read off, then rendered for a person (as 
 `prepare` gives each leaf subparser `--json` (one it defines itself kept, marked `own_json`: the command printed its
 own JSON object before the envelope, now its `content`) and the parser it was parsed by (`parser`). `respond` runs a
 handler: a `Response` it returns is the response; else its exit and what it printed are read: a `Refused` raised a
-refusal (its reason and the business references it names; for a person its message with each reference spelled as
-the command's parser spells it, `--summary`), any other exception `broken`, a check (`args.check`, or a command
-`checks` names) passed or failed by its exit, an exit 1 of any other command refused, else done, or returned when the
+refusal (its reason and the business references it names; what it printed before, as a check's findings, its content;
+for a person its message with each reference spelled as the command's parser spells it, `--summary`), any other
+exception `broken`, a check (`args.check`, or a command `checks` names) passed or failed by its exit, its exit 2 a
+check that could not run, refused (b942), as is any exit but 0 of another command, else done, or returned when the
 command printed its own JSON object. Under `--json` the content is that object, or the text it printed.
 
 `say` (b943, decision 0156): each response's outcome is the last line on stderr, `outcome: <word>`, done and returned
@@ -153,7 +154,7 @@ def _read(result, code, out, err, args, checks):
     own = getattr(args, "own_json", False)
     content = _content(out, own)
     reasons = [line.strip() for line in err.splitlines() if line.strip()]
-    if getattr(args, "check", False) is True or checks:
+    if code != 2 and (getattr(args, "check", False) is True or checks):
         if code == 0:
             return Response("passed", content)
         return Response("failed", content, [domain_envelope.error(r) for r in reasons or ["the check failed"]])
@@ -204,6 +205,7 @@ def respond(tool, handler, args, checks=False, names=None):
     except Refused as why:
         sys.stderr.write(said(tool, why.spelled(spell)))
         response = domain_envelope.refused(why)
+        response.content = _content(out.getvalue(), getattr(args, "own_json", False))
     except Exception as exc:  # noqa: BLE001 -- a failure outside the domain: broken, said on stderr too
         traceback.print_exc()
         sys.stderr.write(said(tool, str(exc)))

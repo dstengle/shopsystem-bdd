@@ -83,7 +83,8 @@ def run_again_with_clingo():
 
 
 def needing_clingo(command, run):
-    """Run a command that solves with model.lp; without clingo it runs again under an interpreter that has it (r55)."""
+    """Run a command that solves with model.lp; without clingo it runs again under an interpreter that has it (r55);
+    when none has it, the command could not run: refused on stderr (b942), with the exit 2 a refusal is read from."""
     try:
         import clingo  # noqa: F401
     except ImportError:
@@ -91,9 +92,9 @@ def needing_clingo(command, run):
             why = f"it ran again under {sys.executable}, which also failed to import clingo"
         else:
             why = "no interpreter it tried has it: " + ", ".join(run_again_with_clingo())
-        print(f"{command} needs the clingo package, which this interpreter lacks; {why}.\n"
+        sys.stderr.write(adapter_cli_respond.said("spec", f"{command} needs the clingo package, which this interpreter lacks; {why}.\n"
               f"  install: {sys.executable} -m pip install clingo\n"
-              "  without it: `shop spec facts` prints the facts for any Datalog or ASP engine.")
+              "  without it: `shop spec facts` prints the facts for any Datalog or ASP engine."))
         return 2
     return run()
 
@@ -160,4 +161,6 @@ def check(args):
             print(f"file: {p}")
         print(f"{len(violations)} violations, {len(warnings)} warnings, "
               f"{len(model.dangling)} unresolved references, {len(model.problems)} file problems")
+    if model.toolless:        # a grammar tool is missing: what was found is said, and the check is refused (b942)
+        raise model.toolless
     return 1 if violations or model.dangling or model.problems else 0

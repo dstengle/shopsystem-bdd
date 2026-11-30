@@ -3,8 +3,6 @@ requests inside it read from the root's own project directory in Claude Code's s
 time, the cost by role, the pull request's findings by grade, and the knobs it ran with, written as one record."""
 import datetime
 import json
-import subprocess
-import sys
 
 import batch_plan
 import measure_batch
@@ -12,7 +10,8 @@ import measure_batch_read
 import measure_batch_sessions as S
 import measure_cost
 import pytest
-from backlog_testing import SCRIPTS, git, work
+import shop_run
+from backlog_testing import git, work
 from batch_templates import templated
 from measure_batch_testing import store_rows, write_agent, write_session
 from review_testing import FIX_NOW_B1, FIXED_F1, findings, ok, published
@@ -58,8 +57,7 @@ def merging(repo, outside):
 
 
 def measure(repo, *args):
-    return subprocess.run([sys.executable, str(SCRIPTS / "measure"), *args], cwd=repo, capture_output=True,
-                          text=True, timeout=60)
+    return shop_run.run("measure", *args, cwd=repo, timeout=60)
 
 
 def figures(repo, rel=RECORD):

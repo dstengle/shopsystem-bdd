@@ -3,7 +3,6 @@ this context's grammar and names the capability (and group) it goes into, under 
 until `work accept`; a refused line may carry its reason; a rewritten line's counter-proposal parses, is appended to
 the request's lines and passes the turn to the asker, posted on the request's issue."""
 import pathlib
-import subprocess
 import sys
 
 import backlog_items
@@ -11,7 +10,8 @@ import pytest
 import readiness_bar
 import request_moves
 import request_text
-from backlog_testing import REPO, git, state, work, write_request
+import shop_run
+from backlog_testing import git, state, work, write_request
 from request_testing import calls, hosted
 from test_backlog_lines import ABANDON, FROBNICATE
 
@@ -88,8 +88,7 @@ def test_rewritten_with_a_line_passes_the_turn_and_posts_it(ready_repo, tmp_path
     git(ready_repo, "commit", "-qam", "on its issue")
     (tmp_path / "gh-issues.json").write_text('{"https://github.com/ex/ctx/issues/1": {"title": "t", "body": "", '
                                              '"state": "OPEN", "comments": []}}')
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "work"), "--root", str(ready_repo), "outcome", "q2",
-                           "1", "rewritten", "--line", COUNTER], capture_output=True, text=True, env=env)
+    done = shop_run.run("work", "--root", ready_repo, "outcome", "q2", "1", "rewritten", "--line", COUNTER, env=env)
     assert done.returncode == 0, done.stderr
     text = request(ready_repo, "q2")
     assert entries(text, "Lines") == ["1. %s" % ASKED, "2. %s" % COUNTER]
@@ -147,9 +146,8 @@ def test_the_asker_turn_still_refuses(ready_repo):
 
 def test_model_check_accepts_reasons_and_into(taken):
     assert work(taken, "outcome", "q1", "1", "accepted", "--into", "work-queue", "--reason", "fits").returncode == 0
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "spec"), "--root", str(taken), "check"],
-                          capture_output=True, text=True)
-    assert done.returncode != 2, done.stderr
+    done = shop_run.run("spec", "--root", taken, "check")
+    assert "file problems" in done.stdout, done.stderr
     assert [n for n in (done.stdout + done.stderr).splitlines() if "q1.md" in n] == [], done.stdout
 
 
@@ -165,5 +163,5 @@ def test_outcome_takes_no_abbreviated_option(taken):
     """plan-3 review M2: `--in` (work line's) is not read as `--into`."""
     before = state(taken)
     done = work(taken, "outcome", "q1", "1", "accepted", "--in", "g1")
-    assert done.returncode == 2 and "--in" in done.stderr, done.stderr
+    assert shop_run.usage_error(done) and "--in" in done.stderr, done.stderr
     assert state(taken) == before

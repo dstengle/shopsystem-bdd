@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from model_parse import as_list, decision_files, frontmatter
+from plumbing.shop_refused import Refused
 from tools_env import project_python
 
 TIERS = ("check", "requirement", "judgement")
@@ -112,7 +113,7 @@ class Ran:
 
 def run(root, decision, timeout=TIMEOUT):
     """The decision's tests, run alone under the project's interpreter: no bytecode, no cache, the repository's addopts
-    cleared; an entry that is not a test of the repository is not run."""
+    cleared; an entry that is not a test of the repository is not run; an interpreter with no pytest refused (b942)."""
     if not decision.tests:
         return Ran(decision, None, "names no test")
     bad = [t for t in decision.tests if not of_repository(root, t)]
@@ -120,12 +121,15 @@ def run(root, decision, timeout=TIMEOUT):
         return Ran(decision, None, "", refused=f"not a test of this repository: {bad[0]}")
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_ADDOPTS"}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    cmd = [project_python(str(root))[0], "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=", *decision.tests]
+    python = project_python(str(root))[0]
+    cmd = [python, "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-o", "addopts=", *decision.tests]
     try:
         done = subprocess.run(cmd, cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired as e:
         out = e.stdout.decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
         return Ran(decision, None, tail(out), timeout)
+    if done.returncode == 1 and not done.stdout and done.stderr.rstrip().endswith(": No module named pytest"):
+        raise Refused("the decisions' tests could not run: no pytest in %s" % python)
     return Ran(decision, done.returncode, tail(done.stdout + done.stderr), refused=unrun(done))
 
 

@@ -1,10 +1,9 @@
 """Unit tests of `model restates` (scripts/model_restates) (the GF conversion's design §8.3, §15). The fixture builders are test_model_spec's."""
 
 import json
-import subprocess
-import sys
 import unittest
 
+import shop_run
 from test_model_spec import COMMIT, ROOT, SCRIPT, START, WQ, CodifiedTest, codified
 
 OTHER = "While an initiative is `started`, when the person runs `work abandon` on the initiative, `work` shall set the status of the initiative to `abandoned`."
@@ -93,8 +92,7 @@ class RestatesTest(CodifiedTest):
 
 class LiveRestatesTest(unittest.TestCase):
     def test_the_whole_spec_is_restated_with_nothing_pending(self):
-        r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(ROOT), "restates"],
-                           capture_output=True, text=True)
+        r = shop_run.run(SCRIPT, "--root", ROOT, "restates")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertRegex(r.stdout, r"\b0 pending, 0 missing\b")
 

@@ -4,12 +4,12 @@
 import contextlib
 import io
 import os
-import subprocess
 import sys
 import types
 import unittest
 from unittest import mock
 
+import shop_run
 from test_model import HAVE_CLINGO, SCRIPT, ModelTest, cap, feature
 from test_model_spec import DRAFTED, START, CodifiedTest, codified
 
@@ -53,9 +53,9 @@ class CheckOutputTest(ModelTest):
         self.write("hidden/clingo.py", 'raise ImportError("hidden")\n')
         env = {k: v for k, v in os.environ.items() if k not in ("SHOPSYSTEM_MODEL_PYTHON", "SHOPSYSTEM_MODEL_REEXEC")}
         env.update(PYTHONPATH=str(self.tmp / "hidden"), PATH=str(self.tmp / "empty"))
-        cmd = [sys.executable, str(SCRIPT), "--root", str(self.tmp), "check"]
-        r = subprocess.run(cmd, capture_output=True, text=True, env=env)
-        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        r = shop_run.run(SCRIPT, "--root", self.tmp, "check", env=env)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("clingo", r.stdout + r.stderr)
 
 
 class OtherCommandsTest(ModelTest):
@@ -68,7 +68,7 @@ class OtherCommandsTest(ModelTest):
         self.assertEqual(self.run_model("decisions", "--check").returncode, 1)
 
     def test_bad_usage_exits_2(self):
-        self.assertEqual(self.run_model("banana").returncode, 2)
+        self.assertTrue(shop_run.usage_error(self.run_model("banana")))
 
 
 class LanguageCommandsTest(CodifiedTest):

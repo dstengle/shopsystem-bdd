@@ -122,9 +122,9 @@ def load(root):
 
 def _named(root):
     """(vocab, the PGF, the sources' sha): load's, and parse's with one look at the files' state."""
-    import pgf
+    pgf = spec_gf.pgf_module()
     if not _rgl():
-        raise spec_gf.GrammarError("gf-rgl is missing: run `python3 scripts/shop tools install`")
+        raise spec_gf.no_rgl()
     vocab, srcs, name = _context(root)
     if name not in _loaded:
         target = spec_gf.cache() / name / ("%s.pgf" % GRAMMAR)
@@ -171,7 +171,7 @@ def _trees(gram, words, tokens, name=None):
 def _gf_trees(gram, words, tokens):
     """GF's parse of `tokens`, as `_trees` gives it, and whether it holds every tree (fewer than LIMIT); its trees
     shortest first, then by their text, not in GF's order, which the grammar's other functions change."""
-    import pgf
+    pgf = spec_gf.pgf_module()
     text = spec_gf.gf_text(tokens)
     try:
         parses = list(islice(gram.languages[GRAMMAR + "Eng"].parse(
@@ -270,7 +270,7 @@ def _two(gram, vocab, line, two):
 
 
 def _expr(tree):
-    import pgf
+    pgf = spec_gf.pgf_module()
     return pgf.readExpr(tree)
 
 

@@ -7,6 +7,7 @@ import adapter_annotate
 import adapter_cli
 import adapter_cli_check
 import pytest
+import shop_run
 from plumbing.shop_refused import Refused
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
@@ -125,11 +126,8 @@ def test_a_contract_that_does_not_read_is_refused(context):
 
 def test_model_check_reports_them(context):
     import json
-    import subprocess
-    import sys
     _edit(context, '[operations."notes.list"]\ncommand = "notes list"\n', "")
-    done = subprocess.run([sys.executable, str(FIXTURE.parents[3] / "scripts" / "spec"), "--root", str(context),
-                           "check", "--json"], capture_output=True, text=True)
+    done = shop_run.run("spec", "--root", context, "check", "--json")
     found = json.loads(done.stdout)
     assert found["outcome"] == "failed" and done.returncode == 1
     why = "the operation notes.list has no table in spec/adapters/cli.toml and is not unexposed"

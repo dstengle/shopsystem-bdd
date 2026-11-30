@@ -5,11 +5,11 @@ repository, and the envelope read back as a `Response`. The Thens' helpers check
 references it names, `returned` content, and `kept`, the store adapter's check (store_git) that the thing was kept,
 and shared when the repository has a remote."""
 import subprocess
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import adapter_cli
+import shop_run
 import store_git
 from plumbing import domain_envelope
 
@@ -32,8 +32,7 @@ def request(repo, operation, params=None, without=(), contract_root=None, env=No
     words = adapter_cli.argv(contract, operation, params, without)
     program = contract_root / contract.programs[words[0]]
     before = store_git.head(repo)
-    done = subprocess.run([sys.executable, str(program), *words[1:], contract.json], cwd=repo, capture_output=True,
-                          text=True, env=env)
+    done = shop_run.run(program, *words[1:], contract.json, cwd=repo, env=env)
     try:
         response = domain_envelope.read(done.stdout)
     except ValueError as why:

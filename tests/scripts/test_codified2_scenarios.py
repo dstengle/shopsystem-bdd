@@ -16,6 +16,7 @@ import spec_unbuilt
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world as C
+import shop_run
 import toolchain
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -30,14 +31,13 @@ def world(repo, unbuilt=()):
     if unbuilt:
         cap = repo / "spec" / "capabilities" / "c1.md"
         cap.write_text(spec_unbuilt.with_unbuilt(cap.read_text(), unbuilt))
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=repo, capture_output=True, text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=repo)
     assert done.returncode == 0, done.stderr
     return repo
 
 
 def vocab_check(repo, tests):
-    return subprocess.run([sys.executable, str(FEATURES), "vocab", "--check", "--tests", str(tests)], cwd=repo,
-                          capture_output=True, text=True, timeout=600)
+    return shop_run.run(FEATURES, "vocab", "--check", "--tests", tests, cwd=repo, timeout=600)
 
 
 def test_features_vocab_check_reads_a_codified2_feature_in_the_step_grammar_4(tmp_path):

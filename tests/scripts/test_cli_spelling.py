@@ -4,11 +4,11 @@ an underscore or in upper case in its usage, and a refusal naming a positional p
 import argparse
 import json
 import subprocess
-import sys
 
 import adapter_cli_respond
 import docs_testing
 import product_store
+import shop_run
 
 SHOP = docs_testing.REPO / "scripts" / "shop"
 
@@ -55,9 +55,8 @@ def _repo(tmp_path):
 
 
 def _plays(repo, *extra):
-    return subprocess.run([sys.executable, str(SHOP), "spec", "--root", str(repo), "plays", "nobody", "--in",
-                           "bounded-context/example.org/x", "--as", "the person", *extra],
-                          capture_output=True, text=True)
+    return shop_run.run(SHOP, "spec", "--root", repo, "plays", "nobody", "--in", "bounded-context/example.org/x",
+                        "--as", "the person", *extra)
 
 
 def test_a_refusal_of_a_positional_spells_it_by_its_metavar(tmp_path):

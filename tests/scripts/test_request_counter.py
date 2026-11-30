@@ -9,6 +9,7 @@ import sys
 import pytest
 import request_moves
 import request_text
+import shop_run
 from backlog_testing import REPO, git, work, write_request
 from request_testing import hosted
 from test_backlog_lines import ABANDON
@@ -92,10 +93,8 @@ def test_the_rewritten_path_and_turn_share_one_rule():
 
 def test_model_check_takes_the_section(taken):
     assert work(taken, "outcome", "q1", "1", "rewritten", "--line", ABANDON).returncode == 0
-    import subprocess
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "spec"), "--root", str(taken), "check"],
-                          capture_output=True, text=True)
-    assert done.returncode != 2, done.stderr
+    done = shop_run.run("spec", "--root", taken, "check")
+    assert "file problems" in done.stdout, done.stderr
     assert not [line for line in done.stdout.splitlines() if "q1.md" in line], done.stdout
     git(taken, "status", "--porcelain")
 

@@ -13,6 +13,7 @@ SCRIPTS = ROOT / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(ROOT / "tests"))
 import request_lines
+import shop_run
 import toolchain
 from plumbing import shop_files
 
@@ -75,8 +76,7 @@ def test_work_outcome_accepted_exits_1_on_a_line_that_does_not_parse_and_writes_
     git(codified, "add", "-A")
     git(codified, "commit", "-q", "-m", "q1")
     before = (codified / ".shop/requests/q1.md").read_text()
-    r = subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(codified), "outcome", "q1", "1",
-                        "accepted", "--into", "work-queue"], capture_output=True, text=True)
+    r = shop_run.run("work", "--root", codified, "outcome", "q1", "1", "accepted", "--into", "work-queue")
     assert r.returncode == 1, r.stdout + r.stderr
     assert "line 1 of q1" in r.stderr and "`drafted`" in r.stderr, r.stderr
     assert (codified / ".shop/requests/q1.md").read_text() == before

@@ -10,14 +10,15 @@ holding readiness_world's passing line and, in a block of review (a layer before
 `take`, so supervision's is read as take#3 once applied. The Thens read the specification's feature and corpus."""
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
+
+import shop_run
 
 P = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers_prepare.py"))   # loaded before this
 R, W, world, group, kept, form = P.R, P.W, P.world, P.group, P.kept, P.form
-SCRIPTS, FIXTURE = P.SCRIPTS, Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
+FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 NOTEBOOK, FEATURE = "spec/capabilities/notebook.md", "features/notebook.feature"
 BLOCK = ("### shelf\n\nnarrator: a person keeping notes\ngroup: service\npurpose: Notes kept on a shelf.\nmodule: notes\n\n"
          "#### [g1] An active note archived is shelved\n- [r1] While a note is `active`, when the person archives the "
@@ -59,8 +60,7 @@ def beyond(step):
     _modelled(step)
     _corpus(step, "notebook", "".join("\n## %s\nKept.\n\n```reading\n%s\n%s\n```\n" % (rid, line, form(step.repo, line))
                                       for rid, line in _lines(step.repo).items()))
-    subprocess.run([sys.executable, str(SCRIPTS / "features"), "generate", "--root", str(step.repo), "notebook"],
-                   capture_output=True, text=True, check=True)
+    shop_run.run("features", "generate", "--root", step.repo, "notebook", check=True)
     return BLOCK
 
 
@@ -96,8 +96,7 @@ def then(step):
     if tag == "g46" and kinds[-1] == "feature":
         text = kept(step, FEATURE)
         assert STEP in text.split("@r4\n", 1)[1].split("@r5", 1)[0], text
-        check = subprocess.run([sys.executable, str(SCRIPTS / "features"), "generate", "--check", "--root",
-                                str(w["tree"]), "notebook"], capture_output=True, text=True)
+        check = shop_run.run("features", "generate", "--check", "--root", w["tree"], "notebook")
         assert check.returncode == 0, (check.stdout, check.stderr)
     elif tag == "g46":
         _corpus_holds(step, "notebook", GOVERNING, _lines(w["tree"])[GOVERNING], r"of\(x4, x2\)")

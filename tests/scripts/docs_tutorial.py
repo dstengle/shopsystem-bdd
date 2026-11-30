@@ -15,6 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import shop_run
 from docs_testing import FENCE, REPO
 
 FILE = re.compile(r"^<!--\s*tutorial:\s*file\s+(\S+)\s*-->$")
@@ -104,7 +105,11 @@ def matches(shown, got):
 
 
 def run(folder, command, env):
-    done = subprocess.run(argv(command), cwd=folder, env=env, capture_output=True, text=True, timeout=900)
+    words = argv(command)
+    if words[0] == "git":
+        done = subprocess.run(words, cwd=folder, env=env, capture_output=True, text=True, timeout=900)
+    else:
+        done = shop_run.run(*words[1:], python=words[0], cwd=folder, env=env, timeout=900)
     return done.returncode, [x for x in (done.stdout + done.stderr).splitlines() if x.strip()]
 
 

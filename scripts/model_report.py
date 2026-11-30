@@ -7,6 +7,7 @@ from pathlib import Path
 
 import model_decisions
 from model_parse import DECISIONS, as_list, decision_files, frontmatter
+from plumbing.shop_refused import Refused
 
 
 def render_decisions(root):
@@ -98,8 +99,7 @@ def cmd_parse(args):
         try:
             p = spec_language.parse(args.root, line)
         except (ImportError, spec_gf.GrammarError) as err:
-            print(f"grammar 4 could not be built: {err}")
-            return 2
+            raise Refused(f"grammar 4 could not be built: {err}", names=getattr(err, "names", ())) from None
         if p.tree is not None:
             print(head + (_form(args.root, p.tree) if args.form else p.tree))
             continue
@@ -159,7 +159,10 @@ def cmd_logic(args):
     """The temporal check: spec_solve's findings, the requirements it has no translation of, and its report."""
     try:
         import spec_solve
-    except ImportError:
+    except ImportError as err:
+        if err.name != "spec_solve":
+            raise Refused(f"the logic check could not run: no {err.name}; run `python3 scripts/shop tools install`",
+                          names=[f"grammar tool:{err.name}"]) from None
         print("model logic needs scripts/spec_solve.py (the logic check), which this plugin lacks")
         return 2
     findings = spec_solve.run(args.root, capability=args.capability)

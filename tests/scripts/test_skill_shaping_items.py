@@ -3,11 +3,11 @@ reads the agents: the brainstorming session writes an item's lines and runs `wor
 on the person; the intake session's skill names only commands `work` and `model` have."""
 import ast
 import re
-import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import shop_run
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import spec_unbuilt
@@ -32,7 +32,7 @@ def commands(text, script):
 
 def choices(script):
     """The subcommands `<script> --help` lists."""
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / script), "--help"], capture_output=True, text=True)
+    done = shop_run.run(script, "--help")
     return set(re.search(r"\{([a-z,-]+)\}", done.stdout).group(1).split(","))
 
 
