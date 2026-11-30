@@ -5,7 +5,6 @@ import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 
 import pytest
@@ -13,6 +12,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import cpu_budget
+import shop_run
 import toolchain
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -79,7 +79,7 @@ def repo(tmp_path):
 
 
 def features(root, *args):
-    return subprocess.run([sys.executable, str(FEATURES), *args], cwd=root, capture_output=True, text=True)
+    return shop_run.run(FEATURES, *args, cwd=root)
 
 
 def generated(root, name):
@@ -124,16 +124,17 @@ def test_check_exits_1_after_a_hand_edit_and_0_when_every_file_matches(repo):
 
 def test_naming_an_uncodified_capability_exits_2_and_writes_nothing(repo):
     done = features(repo, "generate", "work-queue", "legacy")
-    assert done.returncode == 2
+    assert done.returncode == 1
     assert "spec/capabilities/legacy.md is not codified: run `shop migrate upgrade`" in done.stderr
     assert not (repo / "features").exists() or not list((repo / "features").iterdir())
-    assert features(repo, "generate", "--check", "legacy").returncode == 2
+    check = features(repo, "generate", "--check", "legacy")
+    assert check.returncode == 1 and "spec/capabilities/legacy.md is not codified" in check.stderr, check.stdout
 
 
 def test_check_with_no_names_refuses_an_uncodified_service_capability(repo):
     assert features(repo, "generate", "work-queue", "supervision").returncode == 0
     done = features(repo, "generate", "--check")
-    assert done.returncode == 2, done.stdout + done.stderr
+    assert done.returncode == 1, done.stdout + done.stderr
     assert "spec/capabilities/legacy.md is not codified: run `shop migrate upgrade`" in done.stderr
 
 
@@ -149,7 +150,7 @@ def test_a_codified1_capability_is_refused_naming_migrate_upgrade(repo):
     cap = repo / "spec" / "capabilities" / "work-queue.md"
     cap.write_text(cap.read_text().replace("language: codified-2", "language: codified-1"))
     done = features(repo, "generate", "work-queue")
-    assert done.returncode == 2, done.stdout + done.stderr
+    assert done.returncode == 1, done.stdout + done.stderr
     assert "spec/capabilities/work-queue.md says `language: codified-1`: run `shop migrate upgrade`" in done.stderr
     preview = features(repo, "generate", "--preview", str(cap))
     assert preview.returncode == 1 and "run `shop migrate upgrade`" in preview.stderr
@@ -188,7 +189,7 @@ def test_preview_prints_a_draft_and_writes_nothing(repo, tmp_path):
 
 def test_a_guarantees_capability_has_no_feature(repo):
     done = features(repo, "generate", "review")
-    assert done.returncode == 2
+    assert done.returncode == 1
     assert "guarantees" in done.stderr
 
 
@@ -224,9 +225,8 @@ def test_a_requirement_that_does_not_parse_is_refused_naming_it(tmp_path):
 def test_byte_stable_under_two_hash_seeds(repo):
     texts = []
     for seed in ("1", "2"):
-        done = subprocess.run([sys.executable, str(FEATURES), "generate", "--preview",
-                               str(repo / "spec" / "capabilities" / "supervision.md")], cwd=repo, capture_output=True,
-                              text=True, env=dict(os.environ, PYTHONHASHSEED=seed))
+        done = shop_run.run(FEATURES, "generate", "--preview", repo / "spec" / "capabilities" / "supervision.md",
+                            cwd=repo, env=dict(os.environ, PYTHONHASHSEED=seed))
         assert done.returncode == 0, done.stderr
         texts.append(done.stdout)
     assert texts[0] == texts[1]
@@ -246,7 +246,7 @@ def test_check_on_the_live_repo_is_fast_and_clean():
     features may differ until layer 4 regenerates them."""
     toolchain.require()
     done, used = cpu_budget.holds(lambda: features(REPO, "generate", "--check"), 5)
-    assert done.returncode in (0, 1), done.stdout + done.stderr
+    assert done.returncode == 0 or "differs: " in done.stdout, done.stdout + done.stderr
     assert "Traceback" not in done.stderr
     assert used.within(cpu_budget.limit(5)), "features generate --check " + used.said(5)
 
@@ -257,12 +257,11 @@ def test_byte_stable(tmp_path):
     procs = {}
     for seed in ("1", "2"):
         shutil.copytree(REPO / "spec", tmp_path / seed / "spec")
-        procs[seed] = subprocess.Popen([sys.executable, str(FEATURES), "generate"], cwd=tmp_path / seed,
-                                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                       env=dict(os.environ, PYTHONHASHSEED=seed))
+        procs[seed] = shop_run.start(FEATURES, "generate", cwd=tmp_path / seed,
+                                     env=dict(os.environ, PYTHONHASHSEED=seed))
     for proc in procs.values():
-        _, err = proc.communicate(timeout=120)
-        assert proc.returncode == 0, err
+        done = shop_run.ran(proc, timeout=120)
+        assert done.returncode == 0, done.stderr
     texts = [{p.name: p.read_bytes() for p in (tmp_path / seed / "features").glob("*.feature")} for seed in procs]
     assert texts[0] and texts[0] == texts[1]
 

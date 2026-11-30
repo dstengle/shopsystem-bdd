@@ -2,7 +2,6 @@
 the version of a file, read by `model logic` over the one value order's cells, and the Givens `features generate`
 writes of it, each side a value of its own sense."""
 import pathlib
-import subprocess
 import sys
 
 import pytest
@@ -12,6 +11,7 @@ import spec_solve
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
+import shop_run
 import toolchain
 
 FEATURES = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "features"
@@ -51,8 +51,7 @@ def test_two_comparisons_across_two_senses_clash_only_where_values_meet_both(tmp
 
 def test_a_comparison_across_two_senses_is_given_a_value_of_each_sense(tmp_path):
     world(tmp_path, [LINE % ("%s is after %s" % (WORKTREE, FILE), "print")], "c1")
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=tmp_path, capture_output=True,
-                          text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=tmp_path)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     text = (tmp_path / "features" / "c1.feature").read_text()
     assert "the version of the `a` worktree is `1.0.0`" in text and "the version of the file f1 is `0.0.0`" in text, text
@@ -74,8 +73,7 @@ def test_two_senses_said_the_same_are_given_a_value_neither_sense_lists_for_the_
     world(tmp_path, [LINE % ("%s is the same as %s" % (WORKTREE, FILE), "print")], "c1")
     index = tmp_path / "spec" / "index.md"
     index.write_text(index.read_text().replace("`1.0.0`, `3.0.0`. Order", "`3.0.0`. Order"))
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=tmp_path, capture_output=True,
-                          text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=tmp_path)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     text = (tmp_path / "features" / "c1.feature").read_text()
     # `1.0.0`, a value of the file's sense, is a word, never a code of the worktree's: a literal neither lists

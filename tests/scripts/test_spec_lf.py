@@ -1,10 +1,10 @@
 """The logical form (the CNL 4 design, call 8, section 7; I11a): spec_lf's form of a grammar 4 tree over the smallest
 codified-2 context, one translation per template, the indexicals and parameters, and `model parse --form`."""
 import pathlib
-import subprocess
 import sys
 
 import pytest
+import shop_run
 import spec_grammar4
 import spec_lf
 import spec_meaning
@@ -86,11 +86,10 @@ def test_a_fun_with_no_translation_is_named(vocab):
 
 
 def test_model_parse_form_prints_the_form_and_needs_grammar_4(vocab, tmp_path):
-    model = [sys.executable, str(REPO / "scripts" / "spec")]
     line = "When a session ends a stage, `work` shall print the stage."
-    done = subprocess.run(model + ["--root", str(FIXTURE), "parse", "--form", line], capture_output=True, text=True)
+    done = shop_run.run("spec", "--root", FIXTURE, "parse", "--form", line)
     assert done.returncode == 0 and "end(e1, subject: x1, object: x2)" in done.stdout, done.stdout + done.stderr
     (tmp_path / "spec").mkdir()
     (tmp_path / "spec" / "index.md").write_text("---\nlanguage: codified-1\n---\n# x\n")
-    done = subprocess.run(model + ["--root", str(tmp_path), "parse", "--form", line], capture_output=True, text=True)
-    assert done.returncode == 2 and "grammar 4" in done.stdout
+    done = shop_run.run("spec", "--root", tmp_path, "parse", "--form", line)
+    assert done.returncode == 1 and "grammar 4" in done.stdout

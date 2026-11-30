@@ -9,6 +9,7 @@ import sys
 
 import features_vocab4
 import pytest
+import shop_run
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
@@ -36,7 +37,7 @@ def repo(tmp_path):
 
 
 def features(root, *args):
-    return subprocess.run([sys.executable, str(FEATURES), *args], cwd=root, capture_output=True, text=True)
+    return shop_run.run(FEATURES, *args, cwd=root)
 
 
 def scenarios_dir(root, handlers):

@@ -1,5 +1,6 @@
 """The one runner of the shop programs (tests/shop_run.py, b944): what it reads a run's outcome from, and that no test
 module runs a shop program another way."""
+import ast
 import json
 import pathlib
 import subprocess
@@ -119,3 +120,126 @@ def test_a_shop_program_is_run_by_its_name():
     done = shop_run.run("shop", "nothing")
     assert done.gave("refused") and shop_run.usage_error(done)
     assert not shop_run.usage_error(of(1, "work: refused\n")) and not shop_run.usage_error(of(0, "usage: work\n"))
+
+
+# --- that no test runs a shop program another way ---
+
+TESTS = pathlib.Path(__file__).resolve().parents[1]
+STARTS = {"subprocess": {"run", "Popen", "call", "check_call", "check_output", "getoutput", "getstatusoutput"},
+          "os": {"system", "popen"}}
+OTHERS = {"git", "gh", "tar", "dpkg-deb"}     # the programs a test names that are no shop program
+HOOK = "a hook answers its host in the host's protocol, by its exit"
+# Each "<module>::<function>" that means to run a process the runner does not, by words that name no other program.
+MEANT = {
+    "shop_run.py::run": "the runner",
+    "shop_run.py::start": "the runner",
+    "scripts/test_shop.py::run": "compares `shop` with the command it runs, exit for exit",
+    "scripts/test_old_names.py::run": "compares an old name with `shop`, exit for exit, without the mark of `shop`",
+    "scripts/docs_tutorial.py::run": "a git command of the page; its shop commands go through the runner",
+    "scripts/docs_tutorial.py::merge": "git",
+    "scripts/test_cpu_budget.py::test_the_reference_itself_is_about_one_reference": "the reference workload",
+    "scripts/test_cpu_budget.py::twice": "the reference workload",
+    "scripts/test_batch_reach.py::test_the_plugin_leaves_unreached_tests_out": "pytest",
+    "scripts/test_worlds_response.py::scenario": "pytest",
+    "scripts/test_conversation_names.py::hook": HOOK,
+    "scripts/test_conversation_prompt.py::hook": HOOK,
+    "scripts/test_directive.py::hook": HOOK,
+    "scripts/test_directive.py::test_the_hook_exits_0_when_its_modules_are_missing": HOOK,
+    "scripts/test_hooks.py::run": HOOK,
+    "scripts/test_hooks.py::test_the_conversation_hook_exits_0_when_its_modules_are_missing": HOOK,
+    "scripts/test_hooks.py::test_the_requests_hook_exits_0_when_its_modules_are_missing": HOOK,
+    "scripts/test_tutorial_steps.py::hook": HOOK,
+    "scenarios/migration_tools_handlers.py::hook": HOOK,
+}
+
+
+def _starts(node):
+    """Whether a node reads a function that starts a process."""
+    if not (isinstance(node, ast.Attribute) and isinstance(node.value, (ast.Name, ast.Attribute))):
+        return False
+    owner = node.value.id if isinstance(node.value, ast.Name) else node.value.attr
+    return node.attr in STARTS.get(owner, ())
+
+
+def _names_another(words):
+    """Whether the words of a run, as a module writes them, name a program that is no shop program: one of OTHERS, or
+    Python running a module or a text (`-m`, `-c`)."""
+    if not isinstance(words, ast.List) or not words.elts:
+        return False
+    first, *rest = words.elts
+    if isinstance(first, ast.Constant):
+        return first.value in OTHERS
+    for word in rest:
+        if not (isinstance(word, ast.Constant) and str(word.value).startswith("-")):
+            return False
+        if word.value in ("-m", "-c"):
+            return True
+    return False
+
+
+class _Runs(ast.NodeVisitor):
+    """The functions of a module (`found`) that start a process by words that name no other program, or read what
+    starts one in a way that hides its words."""
+
+    def __init__(self):
+        self.found, self.inside = set(), ""
+
+    def visit_FunctionDef(self, node):
+        outer, self.inside = self.inside, node.name
+        self.generic_visit(node)
+        self.inside = outer
+
+    def visit_Call(self, node):
+        if not _starts(node.func):
+            return self.generic_visit(node)
+        if not (node.args and _names_another(node.args[0])):
+            self.found.add(self.inside)
+        for part in [*node.args, *node.keywords]:
+            self.visit(part)
+
+    def visit_Attribute(self, node):
+        if _starts(node):
+            self.found.add(self.inside)
+        self.generic_visit(node)
+
+    def visit_Import(self, node):
+        if any(name.name in STARTS and name.asname for name in node.names):
+            self.found.add(self.inside)
+
+    def visit_ImportFrom(self, node):
+        if {name.name for name in node.names} & STARTS.get(node.module, set()):
+            self.found.add(self.inside)
+
+
+def other_runs(text):
+    runs = _Runs()
+    runs.visit(ast.parse(text))
+    return runs.found
+
+
+@pytest.mark.parametrize("text", [
+    'subprocess.run([sys.executable, str(SCRIPTS / "work"), "idea"])', "subprocess.Popen(words)", "subprocess.run()",
+    'subprocess.run([sys.executable, "-B", str(WORK)])', 'subprocess.check_output(["shop", "spec", "check"])',
+    'subprocess.run(["sh", "-c", "scripts/work idea"])', 'other.subprocess.call(words)', 'os.system("scripts/work idea")',
+    "partial(subprocess.run, text=True)", 'subprocess.run(["git", subprocess.run(words)])',
+    "from subprocess import run", "import subprocess as s"])
+def test_a_run_that_may_be_a_shop_program_s_is_found(text):
+    assert other_runs("def helper():\n    " + text) == {"helper"}
+
+
+@pytest.mark.parametrize("text", [
+    'subprocess.run(["git", "status"])', 'subprocess.run([sys.executable, "-I", "-m", "pytest", *args])',
+    'shop_run.run("work", "idea")', "subprocess.CompletedProcess([], 0)", "from subprocess import PIPE",
+    "import subprocess"])
+def test_another_program_s_run_is_not_found(text):
+    assert other_runs("def helper():\n    " + text) == set()
+
+
+def test_every_shop_program_is_run_by_the_runner():
+    found = set()
+    for path in sorted(TESTS.rglob("*.py")):
+        text = path.read_text(encoding="utf-8")
+        if "fixtures" not in path.parts and ("subprocess" in text or "os." in text):
+            found |= {"%s::%s" % (path.relative_to(TESTS).as_posix(), name) for name in other_runs(text)}
+    assert sorted(found - set(MEANT)) == [], "run by shop_run.run, or named in MEANT"
+    assert sorted(set(MEANT) - found) == [], "in MEANT and run no more"

@@ -66,8 +66,8 @@ def of(args, exit, stdout, stderr):
 
 def argv(program, args, python=None):
     """The words that run `program`, a name of `scripts/` or a path, by `python`: an interpreter or its words."""
-    words = [sys.executable] if python is None else [python] if isinstance(python, str) else list(python)
-    return [*words, str(SCRIPTS / program), *map(str, args)]
+    words = python if isinstance(python, list) else [python or sys.executable]
+    return [*map(str, words), str(SCRIPTS / program), *map(str, args)]
 
 
 def run(program, *args, python=None, check=False, **kwargs):

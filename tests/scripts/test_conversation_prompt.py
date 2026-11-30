@@ -3,11 +3,11 @@ in the git dir for `work quote`, never committed, nothing printed, never failing
 import json
 import statistics
 import subprocess
-import sys
 import time
 
 import conversation_prompt as P
 import pytest
+import shop_run
 import transcript_testing as T
 from backlog_testing import git, work
 from measure_batch_read import project_dir
@@ -93,9 +93,8 @@ def test_a_repository_without_a_shop_keeps_the_session(tmp_path):
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
     assert git(repo, "status", "--porcelain") == ""
     assert P.kept(repo) == ("s-1", str(path))
-    done = subprocess.run([sys.executable, str(T.Path(__file__).resolve().parents[2] / "scripts" / "migrate"), "init",
-                           "--id", "bounded-context/example.org/checklists/checklists-cli"], cwd=repo,
-                          capture_output=True, text=True, timeout=60)
+    done = shop_run.run("migrate", "init", "--id", "bounded-context/example.org/checklists/checklists-cli", cwd=repo,
+                        timeout=60)
     assert done.returncode == 0, done.stderr
     done = work(repo, "quote", T.TEXTS[2])
     assert done.returncode == 0, done.stderr

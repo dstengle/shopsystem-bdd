@@ -2,9 +2,9 @@
 (workflow simplification plan 9, Task 7; batch-measurement r18-r22 kept, so history stays readable)."""
 import re
 import shutil
-import subprocess
-import sys
 from pathlib import Path
+
+import shop_run
 
 REPO = Path(__file__).resolve().parents[2]
 MEASURE = REPO / "scripts" / "measure"
@@ -17,7 +17,7 @@ def newest():
 
 
 def measure(cwd, *args):
-    return subprocess.run([sys.executable, str(MEASURE), *args], cwd=cwd, capture_output=True, text=True)
+    return shop_run.run(MEASURE, *args, cwd=cwd)
 
 
 def test_an_initiative_measurement_is_still_shown_and_compared(tmp_path):
@@ -31,4 +31,4 @@ def test_an_initiative_measurement_is_still_shown_and_compared(tmp_path):
     assert compared.returncode == 0, compared.stderr
     assert "ratio" in compared.stdout, compared.stdout
     gone = measure(tmp_path, "initiative", "i1")
-    assert gone.returncode == 2 and "invalid choice: 'initiative'" in gone.stderr, gone.stderr
+    assert shop_run.usage_error(gone) and "invalid choice: 'initiative'" in gone.stderr, gone.stderr

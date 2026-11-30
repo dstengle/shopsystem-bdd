@@ -7,6 +7,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
+import shop_run
 from vocab import handler
 
 
@@ -67,10 +68,10 @@ def _asks(before, after):
 
 @handler("ThenDoesNot", "ask")
 def asks_nothing(step):
-    """D16: the command is there (not argparse's exit 2), no file the run changed asks a question, and no line it
+    """D16: the command is there (not argparse's usage error), no file the run changed asks a question, and no line it
     printed ends with a question mark."""
     done = step.context["result"]
-    assert done.returncode != 2, ("the command is not there", done.stderr)
+    assert not shop_run.usage_error(done), ("the command is not there", done.stderr)
     for rel in W.runs(step)[-1]["changed"]:
         path = step.repo / rel
         after = path.read_text() if path.is_file() else ""

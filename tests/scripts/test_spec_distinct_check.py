@@ -4,7 +4,6 @@ two lines firing on one act when each act of either is one of the other's, so th
 differ only in which things are one never clash (the twin of design-model-check r276-r278); `features generate`
 names two distinct things with two names and gives a When of each act."""
 import pathlib
-import subprocess
 import sys
 
 import clingo
@@ -15,6 +14,7 @@ import spec_solve
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
+import shop_run
 import toolchain
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -91,8 +91,7 @@ def test_two_distinct_referents_are_never_one_thing_of_a_pair():
 
 def generated(tmp_path, *lines):
     codified2_world.context(tmp_path, "ex.com/prod/ctx", list(lines), "c1")
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=tmp_path, capture_output=True,
-                          text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=tmp_path)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     text = (tmp_path / "features" / "c1.feature").read_text()
     return [line.strip() for line in text.splitlines() if line.strip().startswith(("Given", "And", "When", "Then"))]

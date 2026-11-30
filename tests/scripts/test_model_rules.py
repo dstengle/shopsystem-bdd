@@ -1,15 +1,13 @@
 """`model rules --write` and `--check` (design-model-check r73, r72): the rule catalogue grammar/rules.md, every rule
 with a failing and a passing example that does what it says, and the plugin's own catalogue current."""
-import subprocess
-import sys
 
 import model_rules
+import shop_run
 from backlog_testing import REPO, SCRIPTS
 
 
 def run(*args):
-    return subprocess.run([sys.executable, str(SCRIPTS / "spec"), *map(str, args)], capture_output=True, text=True,
-                          timeout=120)
+    return shop_run.run("spec", *args, timeout=120)
 
 
 def test_every_rule_has_examples_that_do_what_they_say():
@@ -45,7 +43,7 @@ def test_write_then_check_then_stale(tmp_path):
 
 
 def test_write_and_check_are_not_given_together(tmp_path):
-    assert run("--root", tmp_path, "rules", "--write", "--check").returncode == 2
+    assert shop_run.usage_error(run("--root", tmp_path, "rules", "--write", "--check"))
 
 
 def test_the_plugins_catalogue_is_current():

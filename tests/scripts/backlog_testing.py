@@ -4,6 +4,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import shop_run
+
 REPO = Path(__file__).resolve().parents[2]
 SCRIPTS = REPO / "scripts"
 if str(SCRIPTS) not in sys.path:
@@ -11,8 +13,7 @@ if str(SCRIPTS) not in sys.path:
 
 
 def work(repo, *args):
-    return subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(repo), *args], capture_output=True,
-                          text=True, timeout=60)
+    return shop_run.run("work", "--root", repo, *args, timeout=60)
 
 
 def git(repo, *args):

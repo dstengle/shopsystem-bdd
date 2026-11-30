@@ -4,7 +4,6 @@ written by `features generate` as Givens, which the codified-2 world's handler r
 in grammar/language.md translates to the check's facts and to steps."""
 import pathlib
 import re
-import subprocess
 import sys
 
 import features_vocab4
@@ -19,6 +18,7 @@ import spec_steps4
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
+import shop_run
 import toolchain
 import vocab
 
@@ -82,8 +82,7 @@ def test_an_absence_is_its_own_fact_and_neither_l3_nor_l4(tmp_path):
 def test_a_finding_says_the_absence(tmp_path):
     codified2_world.context(tmp_path, "ex.com/prod/ctx", [LINE % ("has no outcome", "print"),
                                                           LINE % ("is not `accepted`", "not print")])
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "spec"), "--root", str(tmp_path), "logic"],
-                          capture_output=True, text=True)
+    done = shop_run.run("spec", "--root", tmp_path, "logic")
     assert "with a line that has no outcome and is not `accepted`," in done.stdout, done.stdout + done.stderr
 
 
@@ -103,8 +102,7 @@ def test_each_twin_translates_to_facts_and_to_steps(line):
 
 def generated(tmp_path, *lines):
     codified2_world.context(tmp_path, "ex.com/prod/ctx", list(lines), "c1")
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=tmp_path, capture_output=True,
-                          text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=tmp_path)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     text = (tmp_path / "features" / "c1.feature").read_text()
     return [line.strip().split(" ", 1)[1] for line in text.splitlines() if line.strip().startswith(("Given", "And"))]

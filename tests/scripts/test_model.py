@@ -8,7 +8,6 @@ import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import textwrap
@@ -16,6 +15,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
+import shop_run
 import toolchain
 from model_fixture import (  # noqa: F401 -- the builders, imported from here by the other model tests
     CONTEXT,
@@ -56,8 +56,7 @@ class ModelTest(unittest.TestCase):
         return p
 
     def run_model(self, *args, python=None):
-        cmd = (python or [sys.executable]) + [str(SCRIPT), "--root", str(self.tmp), *args]
-        return subprocess.run(cmd, capture_output=True, text=True)
+        return shop_run.run(SCRIPT, "--root", self.tmp, *args, python=python)
 
     def reset(self):
         """A fresh repository directory, for a test that runs one scenario under several examples."""
@@ -203,7 +202,7 @@ class FrozenTest(ModelTest):
         self.assertEqual(self.violated(found, "v17"), [[full("request", "q1")]], found)
 
     def test_the_rules_of_the_old_queue_are_gone(self):
-        r = subprocess.run([sys.executable, str(SCRIPT), "rules"], capture_output=True, text=True)
+        r = shop_run.run(SCRIPT, "rules")
         codes = {line.split()[0] for line in r.stdout.splitlines() if line.strip()}
         gone = {"v8", "v9a", "v9b", "v9c", "v9d", "v9e", "v9f", "v9g", "v_k3", "v_k4", "v_k5", "v_k6", "v_b1", "v_b3",
                 "v_w1", "v_w2", "v_w3", "v_w4", "v_d1", "v_d3", "v_d5", "v15e", "v15f", "v16a", "v18a", "v18b", "v18c",
@@ -273,7 +272,7 @@ class V5RulesTest(unittest.TestCase):
                     self.assertEqual(sorted(a for name, a in found if name == code), rows, found)
 
     def test_the_rules_v5_retires_are_gone_and_its_renamed_codes_are_listed(self):
-        r = subprocess.run([sys.executable, str(SCRIPT), "rules"], capture_output=True, text=True)
+        r = shop_run.run(SCRIPT, "rules")
         codes = {line.split()[0] for line in r.stdout.splitlines()}
         self.assertFalse(codes & {"v1", "v7b", "v_k1", "v_k2", "v_b2", "v18"}, r.stdout)
         self.assertTrue({"v18d", "v15g", "v15h", "v15i", "v15j", "v15k", "v_t4", "v_t5",

@@ -1,10 +1,10 @@
 """Unit tests of scripts/features on feature files written for each test: the deprecated list."""
 import pathlib
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
+
+import shop_run
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "features"
@@ -38,7 +38,7 @@ class Workspace:
         return path
 
     def run_script(self, *args):
-        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.tmp, capture_output=True, text=True)
+        return shop_run.run(SCRIPT, *args, cwd=self.tmp)
 
 
 class ScenarioTest(Workspace, unittest.TestCase):

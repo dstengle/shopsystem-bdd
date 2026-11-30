@@ -1,9 +1,8 @@
 """`work record` (design-model-check r56): the record in the form `model` reads, its row at the end of the README's
 table, both committed alone; an existing path refused, changing nothing."""
-import subprocess
-import sys
 
-from backlog_testing import SCRIPTS, git, state, work
+import shop_run
+from backlog_testing import git, state, work
 from plumbing.shop_files import frontmatter
 
 README = ("# Records\n\nIntro.\n\n| path | record | kind |\n|---|---|---|\n| `old.md` | an old one | analysis |\n\n"
@@ -96,8 +95,7 @@ def test_an_about_that_names_no_node_is_refused(backlog_repo, tmp_path_factory):
 
 
 def test_help_says_what_it_writes():
-    done = subprocess.run([sys.executable, str(SCRIPTS / "work"), "record", "--help"], capture_output=True,
-                          text=True)
+    done = shop_run.run("work", "record", "--help")
     assert done.returncode == 0
     for word in (".shop/records/<date>-<slug>.md", ".shop/records/README.md", "--body", "commit"):
         assert word in done.stdout, word

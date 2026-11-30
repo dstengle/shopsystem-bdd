@@ -3,12 +3,11 @@ downstream asks, the upstream's `work sync` takes the ask in and offers, the dow
 the turn, the upstream accepts the line, the person accepts the request as an item, and the resolution reaches the
 downstream; neither repository reads or writes the other. Both run the stand-in gh, which holds the issues they share."""
 import json
-import subprocess
-import sys
 
 import pytest
 import request_text
-from backlog_testing import SCRIPTS, git
+import shop_run
+from backlog_testing import git
 from request_testing import calls, hosted, issues
 from test_backlog_lines import ABANDON
 
@@ -34,8 +33,7 @@ def pair(ready_repo, tmp_path_factory):
 
 
 def run(repo, env, *args):
-    done = subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(repo), *args], capture_output=True,
-                          text=True, env=env, timeout=120)
+    done = shop_run.run("work", "--root", repo, *args, env=env, timeout=120)
     assert done.returncode == 0, (args, done.stderr)
     return done.stdout
 
@@ -113,11 +111,9 @@ def test_the_downstream_does_not_offer_and_the_upstream_does_not_propose(pair):
     up, down, _, env = pair
     run(down, env, "request", "Archive old items", "--from", DOWN, "--thread", "job-thread/ex.com/prod/t1")
     run(up, env, "sync")
-    refused = subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(down), "offer", "q1"],
-                             capture_output=True, text=True, env=env)
+    refused = shop_run.run("work", "--root", down, "offer", "q1", env=env)
     assert refused.returncode == 1 and UP in refused.stderr and "the upstream writes the offer" in refused.stderr
-    refused = subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(up), "propose", "q1", "--line",
-                              ABANDON], capture_output=True, text=True, env=env)
+    refused = shop_run.run("work", "--root", up, "propose", "q1", "--line", ABANDON, env=env)
     assert refused.returncode == 1 and "its asker writes its lines" in refused.stderr, refused.stderr
 
 
@@ -127,8 +123,8 @@ def test_an_upstream_with_no_github_repository_is_refused_naming_it(pair):
     index = down / "spec/index.md"
     index.write_text(index.read_text().replace(", github: ex/ctx", ""))
     git(down, "commit", "-qam", "unhosted")
-    done = subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(down), "request", "t", "--from", DOWN,
-                           "--thread", "job-thread/ex.com/prod/t1"], capture_output=True, text=True, env=env)
+    done = shop_run.run("work", "--root", down, "request", "t", "--from", DOWN, "--thread",
+                        "job-thread/ex.com/prod/t1", env=env)
     assert done.returncode == 1 and UP in done.stderr and "github:" in done.stderr, done.stderr
     assert calls(shared, "issue") == [] and not (down / ".shop").exists()
 

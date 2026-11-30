@@ -8,6 +8,8 @@ import tempfile
 import unittest
 import venv
 
+import shop_run
+
 SCRIPT = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "tools"
 HAVE = all(importlib.util.find_spec(name) for name in ("coverage", "pytest_cov", "jedi", "pytest"))
 
@@ -74,8 +76,7 @@ class ToolsTest(unittest.TestCase):
     def run_script(self, *args):
         env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTEST_ADDOPTS", "SHOPSYSTEM_GF")}
         env["XDG_DATA_HOME"] = str(self.data)  # GF and the RGL stand installed there, so install never downloads them
-        return subprocess.run([sys.executable, str(SCRIPT), "--python", sys.executable, *args], cwd=self.tmp,
-                              capture_output=True, text=True, env=env)
+        return shop_run.run(SCRIPT, "--python", sys.executable, *args, cwd=self.tmp, env=env)
 
     def test_probe_gives_a_line_a_tool_and_the_interpreter(self):
         done = self.run_script("probe")
@@ -219,8 +220,8 @@ if sys.argv[1] == "-c":
     git(tree, "commit", "-q", "-am", "a change")
     venv.create(tmp_path / "bare", symlinks=True)
     env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
-    done = subprocess.run([str(tmp_path / "bare" / "bin" / "python"), str(SCRIPT), "check", "--base", "main"], cwd=tree,
-                          capture_output=True, text=True, env=env)
+    done = shop_run.run(SCRIPT, "check", "--base", "main", python=tmp_path / "bare" / "bin" / "python", cwd=tree,
+                        env=env)
     assert "missing" not in done.stdout and done.stdout.count("clean") == 2, done.stdout + done.stderr
     assert done.returncode == 0, done.stdout + done.stderr
 

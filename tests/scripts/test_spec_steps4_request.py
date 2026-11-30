@@ -3,11 +3,10 @@ step grammar 4 reading them back (features_vocab4's `WhenRequests` with the oper
 pack's Thens); `features generate` on the domain-model fixture writes a feature whose steps all read."""
 import pathlib
 import shutil
-import subprocess
-import sys
 
 import features_vocab4
 import pytest
+import shop_run
 import spec_grammar4
 import spec_lf
 import spec_rgl_steps
@@ -114,9 +113,7 @@ def test_the_step_grammar_reads_a_request_back(keyword, text, template, attrs):
 
 def test_features_generate_writes_the_fixtures_feature_and_its_steps_read(tmp_path):
     shutil.copytree(FIXTURE, tmp_path, dirs_exist_ok=True)
-    scripts = REPO / "scripts"
-    run = subprocess.run([sys.executable, str(scripts / "features"), "generate", "--check"], cwd=tmp_path,
-                         capture_output=True, text=True)
+    run = shop_run.run("features", "generate", "--check", cwd=tmp_path)
     assert run.returncode == 0, run.stderr
     feature = (tmp_path / "features" / "notebook.feature").read_text()
     assert "When the person adds a note n1 with a text and the priority `high`" in feature

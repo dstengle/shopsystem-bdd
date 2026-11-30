@@ -10,14 +10,14 @@ repository (g42); the index given a Composition naming `work-queue` and `shelved
 retired (g44, g45), each capability in a module of its own name (`_modular`). The When applies the item to the specification s1 and keeps the specification service's reply.
 The Thens read the reply's changed paths and the specification's files."""
 import re
-import subprocess
 import sys
 from pathlib import Path
+
+import shop_run
 
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 R, W, world, kept = A.R, A.W, A.world, A.kept
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 OWN = {"g38", "g39", "g40", "g41", "g42", "g43", "g44", "g45"}
 CORPUS = "grammar/corpus/spec/work-queue.md"
 RULES, CONSTRUCTS, INDEX = "grammar/rules.md", "grammar/constructs.md", "spec/index.md"
@@ -118,8 +118,7 @@ def _line(step):
 
 
 def form(tree, line):
-    return subprocess.run([sys.executable, str(SCRIPTS / "spec"), "--root", str(tree), "parse", "--form", line],
-                          capture_output=True, text=True, check=True).stdout.rstrip("\n")
+    return shop_run.run("spec", "--root", tree, "parse", "--form", line, check=True).stdout.rstrip("\n")
 
 
 def rows(text):

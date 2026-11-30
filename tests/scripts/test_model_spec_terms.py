@@ -1,6 +1,7 @@
 """Unit tests of scripts/model_spec's term ids: a condition that shares its word with another entry is
 keyed `<term> of <kind>`, so same-named entries are two terms and no v_t2 (a term with two entries)."""
 
+import shop_run
 from test_model_spec import INDEX, PATH, CodifiedTest
 
 TWO = ("- **open** (adjective of work-item): A work-item is open when the work-item is not `green`.\n"
@@ -28,10 +29,8 @@ class TermIdTest(CodifiedTest):
 
 def _model_check(root):
     import pathlib
-    import subprocess
-    import sys
     model = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "spec"
-    return subprocess.run([sys.executable, str(model), "check"], cwd=root, capture_output=True, text=True).stdout
+    return shop_run.run(model, "check", cwd=root).stdout
 
 
 def _codified_2(tmp_path):

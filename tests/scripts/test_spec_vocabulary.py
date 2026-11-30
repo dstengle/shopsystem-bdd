@@ -4,6 +4,7 @@ import pathlib
 import shutil
 
 import pytest
+import shop_run
 import spec_lexicon
 import spec_packs
 import spec_relations
@@ -163,15 +164,10 @@ def test_the_fixtures_lines_read_in_its_vocabulary():
 
 
 def test_the_fixture_passes_model_check_and_its_features_are_current():
-    import subprocess
-    import sys
-    scripts = pathlib.Path(__file__).resolve().parents[2] / "scripts"
-    check = subprocess.run([sys.executable, str(scripts / "spec"), "check"], cwd=FIXTURE, capture_output=True,
-                           text=True)
+    check = shop_run.run("spec", "check", cwd=FIXTURE)
     assert check.stdout.strip().endswith("0 violations, 0 warnings, 0 unresolved references, 0 file problems"), \
         check.stdout
-    features = subprocess.run([sys.executable, str(scripts / "features"), "generate", "--check"], cwd=FIXTURE,
-                              capture_output=True, text=True)
+    features = shop_run.run("features", "generate", "--check", cwd=FIXTURE)
     assert features.returncode == 0, features.stdout + features.stderr
 
 

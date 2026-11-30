@@ -2,9 +2,10 @@
 (design-decision/plugin-scenarios-run-as-pytest-bdd)."""
 
 import pathlib
-import subprocess
 import sys
 import unittest
+
+import shop_run
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "features"
@@ -39,13 +40,12 @@ class BoundTest(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tests"))
         import toolchain
         toolchain.require()
-        done = subprocess.run([sys.executable, str(SCRIPT), "vocab", "--check", "--tests", "tests/scenarios"], cwd=ROOT,
-                              capture_output=True, text=True)
+        done = shop_run.run(SCRIPT, "vocab", "--check", "--tests", "tests/scenarios", cwd=ROOT)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
     def test_every_scenario_has_exactly_one_test(self):
-        done = subprocess.run([sys.executable, str(SCRIPT), "--dir", "features", "bindings", "--tests", "tests", "--unbound",
-                               *BOUND_BY_PYTEST_BDD], cwd=ROOT, capture_output=True, text=True)
+        done = shop_run.run(SCRIPT, "--dir", "features", "bindings", "--tests", "tests", "--unbound",
+                            *BOUND_BY_PYTEST_BDD, cwd=ROOT)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
 
 

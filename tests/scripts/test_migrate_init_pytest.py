@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import shop_run
+
 PLUGIN = Path(__file__).resolve().parents[2]
 
 CAPABILITY = """---
@@ -73,8 +75,7 @@ def context(tmp_path):
     subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
     for key, value in (("user.name", "Test"), ("user.email", "test@example.org")):
         subprocess.run(["git", "-C", str(root), "config", key, value], check=True)
-    subprocess.run([sys.executable, str(PLUGIN / "scripts" / "migrate"), "init", "--id",
-                    "bounded-context/example.org/notes/notes-cli"], cwd=root, check=True, capture_output=True)
+    shop_run.run("migrate", "init", "--id", "bounded-context/example.org/notes/notes-cli", cwd=root, check=True)
     (root / "spec/capabilities/notes.md").write_text(CAPABILITY)
     (root / "features/notes.feature").write_text(FEATURE)
     (root / "tests/scenarios/test_notes.py").write_text(STEPS)

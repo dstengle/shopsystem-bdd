@@ -1,12 +1,11 @@
 """`work watch` (requests r43, r44): one poll of the requests' issues through the stand-in gh, what it prints, what it
 keeps in the git dir (only an unreadable comment) and never commits, and a gh failure tried again."""
 import json
-import subprocess
-import sys
 
 import request_sync
 import request_watch
-from backlog_testing import SCRIPTS, git
+import shop_run
+from backlog_testing import git
 from plumbing.shop_files import Refused
 from request_testing import hosted
 
@@ -39,8 +38,7 @@ def issue(body="", comments=(), state="OPEN"):
 
 
 def watch(repo, *args, env):
-    return subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(repo), "watch", "--every", "0",
-                           "--polls", "1", *args], capture_output=True, text=True, env=env, timeout=60)
+    return shop_run.run("work", "--root", repo, "watch", "--every", "0", "--polls", "1", *args, env=env, timeout=60)
 
 
 def test_a_comment_not_held_is_printed_by_every_watch_and_nothing_is_written(backlog_repo, tmp_path_factory,

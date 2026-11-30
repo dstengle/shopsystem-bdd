@@ -4,7 +4,6 @@ index, then runs each `check` decision's tests in the repository, one pytest run
 tests/scenarios/test_decision_tiers.py; these check what their steps do not (a test that does not run, the
 repository's own settings, the files left behind, the runs side by side)."""
 
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -14,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import model_decisions
+import shop_run
 
 SCRIPT = ROOT / "scripts" / "spec"
 PATH = "ex.com/prod/ctx"
@@ -58,9 +58,8 @@ def ran(outside):
 
 
 def check(root):
-    subprocess.run([sys.executable, str(SCRIPT), "--root", str(root), "decisions"], capture_output=True, check=True)
-    return subprocess.run([sys.executable, str(SCRIPT), "--root", str(root), "decisions", "--check"],
-                          capture_output=True, text=True)
+    shop_run.run(SCRIPT, "--root", root, "decisions", check=True)
+    return shop_run.run(SCRIPT, "--root", root, "decisions", "--check")
 
 
 def ident(name):
@@ -109,10 +108,9 @@ def test_only_check_decisions_run(repo, outside):
 
 def test_a_stale_index_still_runs_the_tests(repo, outside):
     decision(repo, "a", enforced_by=[a_test(repo, outside, "a")])
-    subprocess.run([sys.executable, str(SCRIPT), "--root", str(repo), "decisions"], capture_output=True, check=True)
+    shop_run.run(SCRIPT, "--root", repo, "decisions", check=True)
     write(repo, "spec/decisions/index.md", "# Decisions\n\nnothing here\n")
-    r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(repo), "decisions", "--check"],
-                       capture_output=True, text=True)
+    r = shop_run.run(SCRIPT, "--root", repo, "decisions", "--check")
     assert r.returncode == 1, r.stdout
     assert "spec/decisions/index.md is not what `shop spec decisions` writes: run it" in r.stdout, r.stdout
     assert "holds    spec/decisions/a.md" in r.stdout, r.stdout
@@ -155,10 +153,9 @@ def files(root):
 def test_the_check_writes_nothing_in_the_repository(repo, outside):
     decision(repo, "a", enforced_by=[a_test(repo, outside, "a")])
     decision(repo, "b", enforced_by=[a_test(repo, outside, "b", body="assert False")])
-    subprocess.run([sys.executable, str(SCRIPT), "--root", str(repo), "decisions"], capture_output=True, check=True)
+    shop_run.run(SCRIPT, "--root", repo, "decisions", check=True)
     before = files(repo)
-    r = subprocess.run([sys.executable, str(SCRIPT), "--root", str(repo), "decisions", "--check"],
-                       capture_output=True, text=True)
+    r = shop_run.run(SCRIPT, "--root", repo, "decisions", "--check")
     assert r.returncode == 1, r.stdout
     assert sorted(ran(outside)) == ["a", "b"], r.stdout
     assert files(repo) == before, sorted(set(files(repo)) - set(before))

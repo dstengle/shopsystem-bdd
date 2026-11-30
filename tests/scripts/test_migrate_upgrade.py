@@ -11,6 +11,8 @@ from pathlib import Path
 from typing import ClassVar
 from unittest import mock
 
+import shop_run
+
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.append(str(SCRIPTS))
@@ -42,7 +44,7 @@ def repository(files, later=None):
 
 
 def migrate(root, *args):
-    return subprocess.run([sys.executable, str(SCRIPTS / "migrate"), *args], cwd=root, capture_output=True, text=True)
+    return shop_run.run("migrate", *args, cwd=root)
 
 
 def status_of(root):
@@ -118,8 +120,7 @@ class NoIdentity(unittest.TestCase):
                    GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="user.useConfigOnly",
                    GIT_CONFIG_VALUE_0="true")
         head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True).stdout
-        done = subprocess.run([sys.executable, str(SCRIPTS / "migrate"), "upgrade"], cwd=root, capture_output=True,
-                              text=True, env=env)
+        done = shop_run.run("migrate", "upgrade", cwd=root, env=env)
         self.assertEqual(done.returncode, 1, done.stdout)
         self.assertEqual(done.stderr.strip(), 'migrate changed nothing; git has no identity to commit with: set one '
                                               'with git config user.name "…" and git config user.email "…"')

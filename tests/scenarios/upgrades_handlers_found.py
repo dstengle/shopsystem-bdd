@@ -5,8 +5,8 @@ when it changed one, b470), the repository's other files left as they were, in w
 ignored name once as git matches lines (`ignored`, b454, b470); the context purpose it was founded with under the
 index file's `## Purpose`, in its one commit (`purposed`, b464); and what each refusal names (`NAMED`)."""
 import json
-import subprocess
-import sys
+
+import shop_run
 
 from scenarios import migration_tools_handlers as M
 from scenarios.migration_old import CONTEXT
@@ -23,8 +23,7 @@ NAMED = {"bounded context": "--id", "context id": "not-a-context-id", "index fil
 
 
 def tool(step, *args):
-    return subprocess.run([sys.executable, str(M.PLUGIN / "scripts" / args[0]), *args[1:]], cwd=step.repo,
-                          capture_output=True, text=True)
+    return shop_run.run(args[0], *args[1:], cwd=step.repo)
 
 
 def scaffolded(step):

@@ -3,11 +3,10 @@ request and names the task. A task's workspace is its branch `batch-<n>-b<j>` (i
 the base), and every command that keeps a change refuses there first (shop_files.refuse_task_branch: through
 shop_files.committed, or, of `migrate upgrade`, which commits by itself, before any step): each command below exits 1
 naming the task, and nothing is committed or written."""
-import subprocess
-import sys
 
 import pytest
-from backlog_testing import SCRIPTS, git, state, work, write_item
+import shop_run
+from backlog_testing import git, state, work, write_item
 from test_directive import quote
 from test_record_write import body, with_readme
 
@@ -41,8 +40,7 @@ def behind(repo):
 def run(repo, args):
     """`work --root repo` with `args`, or the `migrate` command run in `repo` when `args` opens with it."""
     if args[0] == "migrate":
-        return subprocess.run([sys.executable, str(SCRIPTS / "migrate"), *args[1:]], cwd=repo, capture_output=True,
-                              text=True, timeout=120)
+        return shop_run.run("migrate", *args[1:], cwd=repo, timeout=120)
     return work(repo, *args)
 
 

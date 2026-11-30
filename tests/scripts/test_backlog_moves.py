@@ -4,6 +4,7 @@ naming it (workflow simplification plan 2, Task 2)."""
 import backlog_items
 import backlog_moves
 import pytest
+import shop_run
 import spec_lexicon
 from backlog_testing import REPO, git, state, work, write_item
 
@@ -136,4 +137,4 @@ def test_drop_refuses_one_it_lacks(backlog_repo):
 def test_depend_takes_on_or_drop(backlog_repo, flags):
     write_item(backlog_repo, "b1")
     write_item(backlog_repo, "b2")
-    assert work(backlog_repo, "depend", "b2", *flags).returncode == 2
+    assert shop_run.usage_error(work(backlog_repo, "depend", "b2", *flags))
