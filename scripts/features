@@ -10,6 +10,7 @@ from features_bindings import cmd_bindings
 from features_gherkin import load
 from features_report import cmd_count, cmd_deprecated, cmd_list
 from model_parse import frontmatter
+from plumbing.shop_refused import Refused
 from adapter_cli_respond import prepare, respond
 
 CONTRACT = """\
@@ -109,8 +110,7 @@ def cmd_generate(args):
             texts = {os.path.basename(path)[:-3]: None if retired(path) else features_generate.generate(root, path)
                      for path in paths}
     except (features_generate.GenerateError, features_vocab4.StepError) as err:
-        sys.stderr.write("features: %s\n" % err)
-        return 1
+        raise Refused(str(err)) from None
     differs = 0
     for name, text in texts.items():
         target = os.path.join(out_dir, "%s.feature" % name)

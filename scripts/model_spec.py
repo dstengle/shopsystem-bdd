@@ -128,6 +128,7 @@ class SpecReading:
             p = spec_language.parse(self.root, text)
         except (ImportError, spec_gf.GrammarError) as err:      # no pgf, no gf, or gf refused the sources
             self._grammar = GRAMMAR_MISSING
+            self.toolless = err if isinstance(err, spec_gf.Missing) else None
             self.problems.append(f"the codified statements are not parsed: {err}; run `python3 scripts/shop tools install`")
             return
         if p.tree is not None and not universal:

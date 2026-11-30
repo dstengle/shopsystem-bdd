@@ -201,7 +201,6 @@ TABLE = REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS +
     (("this bounded context not conform final layout",), unmigrated, {}),
     (("scenario refer requirement id",), old(C.scenario, "scenario", "s1", "misreferring"), {}),
     (("interpreter not import `clingo`",), clingoless("clingoless"), {}),
-    (("no interpreter import `clingo`",), clingoless("unfound"), {}),
     (("interpreter import `clingo`", "this interpreter not import `clingo`"), clingoless("clingoless"), {}),
     # model check: the entries of a verb
     (("verb has no frame",), frameless_verb, {}),

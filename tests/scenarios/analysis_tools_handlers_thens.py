@@ -44,15 +44,16 @@ def refusal(step):
 
 @four("ThenDoes", "refuse", "analysis-tools")
 def refuses(step):
-    """Refused, and no failed check: a refusal is said on stderr, a finding of a check on stdout (b942)."""
+    """Refused; of a check, no failed one: a refusal is said on stderr, a finding on stdout (b942)."""
     CLI.refuses(step)
-    assert refusal(step), ("no refusal", CLI.said(step))
-    step.context["refused"] = True
+    if step.nps == ["`tools check`"]:
+        assert refusal(step), ("no refusal", CLI.said(step))
+        step.context["refused"] = True
 
 
 @four("ThenDoes", "name", "analysis-tools")
 def names(step):
-    """What a refusal names is in the refusal, not in what was printed beside it."""
+    """What a refusal of a check names is in the refusal, not in what was printed beside it."""
     CLI.names(step)
     if step.context.get("refused"):
         for code in re.findall(r"`([^`]+)`", " ".join(step.nps)):

@@ -77,9 +77,9 @@ def load(root):
 
 def _load(root):
     """(vocab, the PGF, the step grammar's sha)."""
-    import pgf
+    pgf = spec_gf.pgf_module()
     if not tools_grammar.rgl_path():
-        raise spec_gf.GrammarError("gf-rgl is missing: run `python3 scripts/shop tools install`")
+        raise spec_gf.no_rgl()
     vocab, grammar4, context = spec_grammar4._context(root)
     hit = _by_context.get(context)
     if hit is not None and hit[0] is vocab:
@@ -147,7 +147,7 @@ def trees(root, line):
 
 def _parse(gram, tokens, words, gf_text):
     """(trees, None) of GF's parse, or ([], the index of the token GF stopped at)."""
-    import pgf
+    pgf = spec_gf.pgf_module()
     try:
         found = islice(gram.languages[GRAMMAR + "Eng"].parse(
             gf_text, callbacks=[("String", _literal(words, gf_text))]), spec_grammar4.LIMIT)

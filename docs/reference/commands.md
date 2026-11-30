@@ -1095,7 +1095,8 @@ which also means:
 ### `shop spec check`
 
 Solves the facts of the repository against the design model's rules and prints every violation (`v_...`), then
-warnings (`w_...`), unresolved references and file problems. Exits 1 on any violation.\
+warnings (`w_...`), unresolved references and file problems. Exits 1 on any violation. Without clingo, gf, gf-rgl or
+pgf it could not run: it is refused, naming the missing one.\
 Synopsis: `shop spec check [--json] [--limit LIMIT] [--item b<n>]`
 
 - `--limit`: rows shown for each rule (the rest are counted).
@@ -1654,7 +1655,9 @@ grammar:
 ### `shop tools check`
 
 Runs ruff, vulture and import-linter over the paths given, or the Python files changed since `--base`; with neither,
-the Python files changed since the base branch, `base` of `.shop/delivery.toml` or else `main`.\
+the Python files changed since the base branch, `base` of `.shop/delivery.toml` or else `main`. While one of the three is
+missing the others still run, then the check is refused, naming the missing one: its outcome is `refused`, where a
+check that found something is `failed`.\
 Synopsis: `shop tools check [--python PYTHON] [--base BASE] [paths ...]`
 
 ```console
