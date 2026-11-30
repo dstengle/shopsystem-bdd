@@ -128,13 +128,13 @@ def tasked(repo, at):
 
 
 def runner(repo, request, scripts=SCRIPTS):
-    """`run("spec", "check", ...)`: a script of the plugin run with this Python in the repository; in a generated
-    scenario each run is recorded for the U checks."""
-    def _run(script, *args, cwd=None, **kwargs):
+    """`run("spec", "check", ...)`: a script of the plugin run with this Python (or `python`) in the repository; in a
+    generated scenario each run is recorded for the U checks."""
+    def _run(script, *args, cwd=None, python=None, **kwargs):
         record = generated(request.node)
         before, at = (snapshot(repo), store_git.head(repo)) if record else (None, None)
-        done = subprocess.run([sys.executable, str(Path(scripts) / script), *map(str, args)], capture_output=True,
-                              text=True, cwd=cwd or repo, **kwargs)
+        argv = [python or sys.executable, str(Path(scripts) / script), *map(str, args)]
+        done = subprocess.run(argv, capture_output=True, text=True, cwd=cwd or repo, **kwargs)
         if record:
             after = snapshot(repo)
             changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))

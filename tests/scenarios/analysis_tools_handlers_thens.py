@@ -45,7 +45,10 @@ def output(step, err=False):
 
 def interpreter(step, np):
     """The path an interpreter of the first-match rule is printed as, or None for another noun phrase."""
-    return {"`.venv/bin/python`": step.repo / ".venv" / "bin" / "python",
+    main = step.context.get("main", pathlib.Path("/"))
+    return {"`<main-checkout>/.venv/bin/python`": main / ".venv" / "bin" / "python",
+            "`<main-checkout>/venv/bin/python`": main / "venv" / "bin" / "python",
+            "`.venv/bin/python`": step.repo / ".venv" / "bin" / "python",
             "`venv/bin/python`": step.repo / "venv" / "bin" / "python",
             "`$VIRTUAL_ENV/bin/python`": step.context.get("env_dir", pathlib.Path("/")) / "bin" / "python"}.get(np)
 

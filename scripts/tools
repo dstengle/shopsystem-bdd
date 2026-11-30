@@ -17,9 +17,10 @@ CONTRACT = """\
 contract:
   - The tools are looked for in the project's own interpreter: --python
     (before the command or after it), or
-    .venv/bin/python, venv/bin/python or $VIRTUAL_ENV under the current
-    directory, or failing those the interpreter running this script, which is
-    said. Only Python projects are known: any other gets one line saying so
+    .venv/bin/python or venv/bin/python under the current directory, or
+    $VIRTUAL_ENV, or in a git worktree .venv/bin/python or venv/bin/python of
+    the main checkout, or failing those the interpreter running this script,
+    which is said. Only Python projects are known: any other gets one line saying so
     and exit 1, and agents then search by text and say that they did.
   - probe prints one line a tool, '<tool> <version>' or '<tool> missing: <what
     it is for>', and the interpreter. --log prints the one line for a

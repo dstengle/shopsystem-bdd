@@ -1610,7 +1610,8 @@ none deprecated
 ## shop tools: the grammar tools and code analysis
 
 `shop tools` installs and checks the grammar tools the plugin needs, and gives agents a few code-analysis commands. It
-works in the project's own interpreter (`--python`, else `.venv`, `venv` or `$VIRTUAL_ENV`).
+works in the project's own interpreter (`--python`, else the first there is of `.venv` and `venv` under the current
+directory, `$VIRTUAL_ENV`, and in a git worktree `.venv` and `venv` of the main checkout).
 
 ### `shop tools install`
 
