@@ -1,11 +1,9 @@
 """`measure show` and `measure compare` of batches (telemetry r4; workflow simplification plan 7, D12): a batch name
 resolved to its newest measurement, two batches side by side with their ratio, an unmeasured batch and a batch set
 against an initiative refused, and an initiative's records compared as before."""
-import subprocess
-import sys
 
 import measure_batch_show
-from backlog_testing import SCRIPTS
+import shop_run
 from measure_batch_testing import FIGURES, write_measurement
 
 M1 = ('{"stages": [{"work-item": "cart-1", "stage": "research", "agent": "researcher", "session": "s-1", "turns": 14, '
@@ -36,8 +34,7 @@ compactions | 0 | 1 | -
 
 
 def measure(repo, *args):
-    return subprocess.run([sys.executable, str(SCRIPTS / "measure"), *args], cwd=repo, capture_output=True,
-                          text=True, timeout=60)
+    return shop_run.run("measure", *args, cwd=repo, timeout=60)
 
 
 def batch(name, cost):

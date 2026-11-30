@@ -2,16 +2,15 @@
 exists, and each item it names is in the plugin's backlog."""
 import json
 import re
-import subprocess
-import sys
 
 import model_forms
 import pytest
+import shop_run
 from backlog_testing import REPO, SCRIPTS
 
 
 def run(*args):
-    return subprocess.run([sys.executable, *map(str, args)], capture_output=True, text=True, timeout=60)
+    return shop_run.run(*args, timeout=60)
 
 
 @pytest.mark.parametrize("command", sorted({tuple(f.command) for f in model_forms.FORMS if f.command}))

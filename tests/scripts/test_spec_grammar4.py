@@ -3,10 +3,10 @@ spec_rgl_vocab, spec_grammar4), its corpus twin grammar/corpus/core-4.txt, and `
 `language: codified-2`."""
 import pathlib
 import shutil
-import subprocess
 import sys
 
 import pytest
+import shop_run
 import spec_gf
 import spec_grammar4
 import spec_rgl_vocab
@@ -108,8 +108,7 @@ def test_a_frame_that_does_not_read_is_left_out():
 
 
 def model(root, *args):
-    return subprocess.run([sys.executable, str(REPO / "scripts" / "spec"), "--root", str(root), *args],
-                          capture_output=True, text=True, timeout=300)
+    return shop_run.run("spec", "--root", root, *args, timeout=300)
 
 
 def test_model_parse_reads_a_codified_2_context_in_grammar_4(root):

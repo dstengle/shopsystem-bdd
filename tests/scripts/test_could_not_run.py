@@ -4,7 +4,6 @@ import argparse
 import json
 import os
 import pathlib
-import subprocess
 import sys
 
 import pytest
@@ -12,6 +11,7 @@ import pytest
 REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "scripts"), str(REPO / "tests")]
 import adapter_cli_respond
+import shop_run
 import toolchain
 
 LINE = "When a session ends a stage, `work` shall print the stage."
@@ -29,8 +29,7 @@ def put(path, text, mode=0o644):
 def answered(program, *args, cwd, **environ):
     """The response `program` gives under `--json`."""
     env = {k: v for k, v in os.environ.items() if k not in PATHS}
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / program), *args, "--json"], cwd=cwd,
-                          capture_output=True, text=True, env={**env, **environ}, timeout=120)
+    done = shop_run.run(program, *args, "--json", cwd=cwd, env={**env, **environ}, timeout=120)
     assert done.stdout.startswith("{"), done.stdout + done.stderr
     return json.loads(done.stdout)
 

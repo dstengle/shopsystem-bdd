@@ -14,7 +14,6 @@ writes `from vocab import handler`, and `features vocab --check` reads the same 
 import hashlib
 import importlib.util
 import re
-import subprocess
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -30,6 +29,10 @@ from plumbing import shop_files
 if __name__ in sys.modules:   # a loader by path puts the module in sys.modules first, as importlib's recipe does
     sys.modules.setdefault("vocab", sys.modules[__name__])
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import shop_run
+
+sys.path.pop(0)
 if __package__:
     from . import vocab4
 else:   # loaded by path, as `features vocab --check` loads it
@@ -133,8 +136,7 @@ def runner(repo, request, scripts=SCRIPTS):
     def _run(script, *args, cwd=None, python=None, **kwargs):
         record = generated(request.node)
         before, at = (snapshot(repo), store_git.head(repo)) if record else (None, None)
-        argv = [python or sys.executable, str(Path(scripts) / script), *map(str, args)]
-        done = subprocess.run(argv, capture_output=True, text=True, cwd=cwd or repo, **kwargs)
+        done = shop_run.run(Path(scripts) / script, *args, python=python, cwd=cwd or repo, **kwargs)
         if record:
             after = snapshot(repo)
             changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))

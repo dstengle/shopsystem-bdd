@@ -4,7 +4,6 @@ to their tiers by `model check`, what each tier implies, and the judgement decis
 
 import collections
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,13 +12,12 @@ sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import batch_brief
 import model_decisions
+import shop_run
 import toolchain
-
-SCRIPTS = ROOT / "scripts"
 
 
 def script(name, *args):
-    return subprocess.run([sys.executable, "-B", str(SCRIPTS / name), *args], cwd=ROOT, capture_output=True, text=True)
+    return shop_run.run(name, *args, python=[sys.executable, "-B"], cwd=ROOT)
 
 
 def test_every_tracked_python_file_is_300_lines_or_fewer():

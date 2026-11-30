@@ -48,13 +48,13 @@ def repo(tmp_path):
 
 def test_done_returned_and_refused(repo):
     added = driver_cli.request(repo, "notes.add", {"text": "Milk"}, contract_root=FIXTURE)
-    assert added.response.outcome == "done" and added.done.returncode == 0
+    assert added.response.outcome == "done" and added.done.returncode == 0 and added.done.exit == 0
     assert added.response.content["text"] == "Milk"
     listed = driver_cli.request(repo, "notes.list", contract_root=FIXTURE)
     assert [n["text"] for n in driver_cli.returned(listed)] == ["Milk"]
     driver_cli.request(repo, "notes.file", {"note": "n1"}, contract_root=FIXTURE)
     again = driver_cli.request(repo, "notes.file", {"note": "n1"}, contract_root=FIXTURE)
-    assert driver_cli.refused(again, "note:n1") and again.done.returncode == 1
+    assert driver_cli.refused(again, "note:n1") and again.done.returncode == 1 and again.done.exit == 1
     assert again.response.errors == [{"reason": "not a draft note", "names": ["note:n1"]}]
 
 

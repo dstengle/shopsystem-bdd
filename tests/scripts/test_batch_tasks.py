@@ -9,7 +9,8 @@ import sys
 import backlog_items
 import batch_plan
 import pytest
-from backlog_testing import SCRIPTS, git, state, work
+import shop_run
+from backlog_testing import git, state, work
 from batch_testing import commit_on, ready_item
 from test_backlog_lines import ABANDON
 from test_batch_pick import SECOND
@@ -85,8 +86,7 @@ def test_resume_recreates_a_lost_worktree_with_its_commits(started):
 
 
 def test_resume_asks_nothing(started):
-    done = subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(started), "batch", "resume", "batch-1"],
-                          stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+    done = shop_run.run("work", "--root", started, "batch", "resume", "batch-1", stdin=subprocess.DEVNULL, timeout=60)
     assert done.returncode == 0, done.stderr
     assert not [line for line in (done.stdout + done.stderr).splitlines() if line.rstrip().endswith("?")]
 
@@ -143,10 +143,8 @@ def test_two_dones_at_once_both_land(started):
     build(started, "t1", "b1", ["r5"])
     build(started, "t2", "b2", ["r6"])
     head = git(started, "rev-parse", "HEAD").strip()
-    procs = [subprocess.Popen([sys.executable, str(SCRIPTS / "work"), "--root", str(started), "batch", "done",
-                               "batch-1", t], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-             for t in ("t1", "t2")]
-    results = [p.communicate(timeout=120) + (p.returncode,) for p in procs]
+    procs = [shop_run.start("work", "--root", started, "batch", "done", "batch-1", t) for t in ("t1", "t2")]
+    results = [(r.stdout, r.stderr, r.returncode) for r in [shop_run.ran(p, timeout=120) for p in procs]]
     assert [r[2] for r in results] == [0, 0], results
     assert tasks(started) == {"t1": "done", "t2": "done"}
     assert len(git(started, "rev-list", "%s..HEAD" % head).split()) == 2

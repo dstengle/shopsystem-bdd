@@ -2,10 +2,9 @@
 live repository, exits 0 and prints something. `tools map` measures one small test module, so the map is cheap; it is
 written where every map is, under the git-ignored `.shop/scratch/tools/`."""
 import pathlib
-import subprocess
-import sys
 
 import pytest
+import shop_run
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
@@ -13,7 +12,7 @@ MEASUREMENTS = ROOT / ".shop" / "records" / "measurements"
 
 
 def run(*argv):
-    done = subprocess.run([sys.executable, *map(str, argv)], cwd=ROOT, capture_output=True, text=True, timeout=600)
+    done = shop_run.run(*argv, cwd=ROOT, timeout=600)
     assert done.returncode == 0, "%s exited %d:\n%s%s" % (argv, done.returncode, done.stdout, done.stderr)
     assert done.stdout.strip(), "%s printed nothing" % (argv,)
     return done.stdout
@@ -22,8 +21,7 @@ def run(*argv):
 def kept_measurement():
     """The first measurement record `measure show` reads (an older record may predate the measurement kind)."""
     for path in sorted(MEASUREMENTS.glob("*.md")):
-        done = subprocess.run([sys.executable, str(SCRIPTS / "measure"), "show", str(path)], cwd=ROOT,
-                              capture_output=True, text=True)
+        done = shop_run.run("measure", "show", path, cwd=ROOT)
         if done.returncode == 0:
             return path
     pytest.fail("no kept measurement under %s is read by `measure show`" % MEASUREMENTS)

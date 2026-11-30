@@ -4,10 +4,9 @@ the domain model's lifecycle, and an L8 of a line whose Then a refusal's univers
 primitive (no bridge), on copies of tests/scripts/fixtures/domain-model/."""
 import pathlib
 import shutil
-import subprocess
-import sys
 
 import pytest
+import shop_run
 import toolchain
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -30,8 +29,7 @@ def logic(tmp_path, *lines, universal=False):
         "- [r%d] %s\n" % (n, line) for n, line in enumerate(lines, 10)))
     if universal:
         (root / "spec" / "universal.md").write_text(UNIVERSAL)
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "spec"), "--root", str(root), "logic"],
-                          capture_output=True, text=True)
+    done = shop_run.run("spec", "--root", root, "logic")
     return done.returncode, done.stdout + done.stderr
 
 

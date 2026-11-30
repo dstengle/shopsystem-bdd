@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 import backlog_items
+import shop_run
 from vocab import handler
 
 
@@ -58,13 +59,13 @@ def given_item_is(step):
 @handler("ThenK_A", "item")
 def item_is(step):
     """The item's attribute is (is not) the value. A negated Then says what a command did not do, so the command must
-    exist: a usage error (argparse's exit 2) would make it hold whatever the command is. Its exit code is left to the
+    exist: a usage error (argparse's) would make it hold whatever the command is. Its exit code is left to the
     line that builds it (plan 2 rulings, Q2)."""
     got = W.field(B.item_file(step, step.names[0]), step.attribute)
     wanted = bare(step.values[0])
     done = step.context.get("result")
     if " is not " in step.text and done is not None:
-        assert done.returncode != 2, (step.text, "the command is not there", done.stderr)
+        assert not shop_run.usage_error(done), (step.text, "the command is not there", done.stderr)
         assert done.returncode == 0 or not step.context.get("strict_not"), (step.text, done.stderr)   # plan 4, D21
     assert (got != wanted) if " is not " in step.text else (got == wanted), (step.text, got)
 

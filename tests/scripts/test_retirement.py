@@ -2,8 +2,9 @@
 every `work` command still answers, and no kept skill, agent or doc names a deleted agent, skill or command."""
 import re
 import subprocess
-import sys
 from pathlib import Path
+
+import shop_run
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -19,7 +20,7 @@ OLD_EXAMPLE = "plugin 0.30's vocabulary"     # the note above a fenced example o
 
 
 def work(*args):
-    return subprocess.run([sys.executable, str(REPO / "scripts" / "work"), *args], capture_output=True, text=True)
+    return shop_run.run("work", *args)
 
 
 def test_every_work_command_answers_help():

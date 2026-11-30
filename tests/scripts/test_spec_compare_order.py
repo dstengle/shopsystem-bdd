@@ -3,7 +3,6 @@ thing's value compared with another's read by `model logic` over the cells of th
 one printing in opposite directions an L1, the Givens `features generate` writes of a comparison and of an order, and
 world_order's sorted comparison of what a tool printed."""
 import pathlib
-import subprocess
 import sys
 
 import pytest
@@ -14,6 +13,7 @@ import spec_solve
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
+import shop_run
 import toolchain
 import world_order
 
@@ -69,8 +69,7 @@ def test_two_orders_of_one_printing_clash_in_opposite_directions(tmp_path, first
 
 def generated(tmp_path, *lines):
     codified2_world.context(tmp_path, "ex.com/prod/ctx", list(lines), "c1")
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=tmp_path, capture_output=True,
-                          text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=tmp_path)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     return (tmp_path / "features" / "c1.feature").read_text()
 

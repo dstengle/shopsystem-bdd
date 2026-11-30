@@ -13,12 +13,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import domain_model
+import shop_run
 import toolchain
 from upgrades import migrate_upgrade
 from upgrades import migrate_upgrade_domain as step
 
 FROZEN = ROOT / "tests/scripts/fixtures/upgrade-0.37"
-SCRIPTS = ROOT / "scripts"
 
 
 def git(root, *args):
@@ -41,8 +41,7 @@ def repository(tmp_path, name, edit=None):
 
 
 def migrate(root, command="upgrade"):
-    return subprocess.run([sys.executable, str(SCRIPTS / "migrate"), command], cwd=root, capture_output=True,
-                          text=True)
+    return shop_run.run("migrate", command, cwd=root)
 
 
 def module_field(release):
@@ -135,12 +134,9 @@ def test_docs_shop_is_scaffolded_with_its_state_verbs_as_relations(tmp_path):
 def test_the_reworded_notes_cli_passes_the_checks():
     toolchain.require()
     reworded = FROZEN / "notes-cli-reworded"
-    check = subprocess.run([sys.executable, str(SCRIPTS / "spec"), "--root", str(reworded), "check"],
-                           capture_output=True, text=True)
+    check = shop_run.run("spec", "--root", reworded, "check")
     assert check.returncode == 0 and "0 violations, 0 warnings" in check.stdout, check.stdout + check.stderr
-    generated = subprocess.run([sys.executable, str(SCRIPTS / "features"), "generate", "--root", str(reworded),
-                                "--check"], capture_output=True, text=True)
+    generated = shop_run.run("features", "generate", "--root", reworded, "--check")
     assert generated.returncode == 0, generated.stdout + generated.stderr
-    logic = subprocess.run([sys.executable, str(SCRIPTS / "spec"), "--root", str(reworded), "logic"],
-                           capture_output=True, text=True)
+    logic = shop_run.run("spec", "--root", reworded, "logic")
     assert logic.returncode == 0 and "no findings" in logic.stdout, logic.stdout + logic.stderr

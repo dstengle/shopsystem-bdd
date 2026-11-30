@@ -5,7 +5,6 @@ nothing. A 0.29 repository reaches 0.31.0 through the 0.30.0 step in the same co
 import contextlib
 import io
 import json
-import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -15,6 +14,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests" / "scripts"))
 
 import model_report
+import shop_run
 from request_testing import hosted
 from test_migrate_upgrade_codified import git, repository
 from upgrades import migrate_upgrade
@@ -70,8 +70,7 @@ def upgraded(root):
 
 
 def script(root, name, *args, env=None):
-    return subprocess.run([sys.executable, str(ROOT / "scripts" / name), "--root", str(root), *args],
-                          capture_output=True, text=True, env=env)
+    return shop_run.run(name, "--root", root, *args, env=env)
 
 
 class AQueuedRepository(unittest.TestCase):

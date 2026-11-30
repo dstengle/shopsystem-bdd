@@ -5,7 +5,6 @@ the Given of a comparison with a parameter, which the codified-2 world's handler
 construct in grammar/language.md translates to the check's facts and to steps."""
 import pathlib
 import re
-import subprocess
 import sys
 
 import features_vocab4
@@ -20,6 +19,7 @@ import spec_steps4
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
+import shop_run
 import toolchain
 import vocab
 
@@ -93,8 +93,7 @@ def test_each_twin_translates_to_facts_and_to_steps(line):
 
 def generated(tmp_path, *lines):
     codified2_world.context(tmp_path, "ex.com/prod/ctx", list(lines), "c1")
-    done = subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=tmp_path, capture_output=True,
-                          text=True)
+    done = shop_run.run(FEATURES, "generate", "c1", cwd=tmp_path)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     text = (tmp_path / "features" / "c1.feature").read_text()
     return [line.strip().split(" ", 1)[1] for line in text.splitlines()

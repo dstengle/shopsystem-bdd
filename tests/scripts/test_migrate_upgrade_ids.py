@@ -2,12 +2,11 @@
 import atexit
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+import shop_run
 
 
 def repository(files):
@@ -27,7 +26,7 @@ def repository(files):
 
 
 def upgrade(root):
-    return subprocess.run([sys.executable, str(SCRIPTS / "migrate"), "upgrade"], cwd=root, capture_output=True, text=True)
+    return shop_run.run("migrate", "upgrade", cwd=root)
 
 
 INDEX = "---\nid: bounded-context/example.org/acme/shop\n---\n# shop\n"

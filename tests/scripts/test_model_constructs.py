@@ -5,7 +5,6 @@ construct's, a word's or glue; and the catalogue cannot be written over an examp
 or a function no construct covers."""
 import pathlib
 import re
-import subprocess
 import sys
 
 import pytest
@@ -17,6 +16,7 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
 import model_constructs
 import model_constructs_table
+import shop_run
 
 CATALOGUE = REPO / "grammar" / "constructs.md"
 BLOCK = re.compile(r"^```construct\n(.*?)\n```$", re.MULTILINE | re.DOTALL)
@@ -34,8 +34,7 @@ def blocks():
 
 def test_the_catalogue_is_current():
     toolchain.require()
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "spec"), "--root", str(REPO), "constructs",
-                           "--check"], capture_output=True, text=True)
+    done = shop_run.run("spec", "--root", REPO, "constructs", "--check")
     assert done.returncode == 0, done.stdout + done.stderr
     assert done.stdout.strip() == "grammar/constructs.md is current"
 

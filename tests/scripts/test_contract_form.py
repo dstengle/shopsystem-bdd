@@ -1,11 +1,10 @@
 """contract_form: the contract `spec prepare` prints, in the contract form (b547, checking r64-r66)."""
 import shutil
-import subprocess
-import sys
 import tomllib
 from pathlib import Path
 
 import contract_form
+import shop_run
 
 FIXTURE = Path(__file__).parent / "fixtures" / "domain-model"
 SPEC = Path(__file__).resolve().parents[2] / "scripts" / "spec"
@@ -41,8 +40,7 @@ def test_a_text_out_of_the_form_is_named():
 def test_spec_prepare_prints_it_and_writes_nothing(tmp_path):
     root = _context(tmp_path)
     before = sorted((p, p.read_bytes()) for p in root.rglob("*") if p.is_file())
-    done = subprocess.run([sys.executable, str(SPEC), "--root", str(root), "prepare", "--contract", "2.1.0"],
-                          capture_output=True, text=True)
+    done = shop_run.run(SPEC, "--root", root, "prepare", "--contract", "2.1.0")
     assert done.returncode == 0, done.stderr
     assert tomllib.loads(done.stdout)["version"] == "2.1.0"
     assert sorted((p, p.read_bytes()) for p in root.rglob("*") if p.is_file()) == before

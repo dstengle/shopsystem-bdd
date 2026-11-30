@@ -14,6 +14,7 @@ import spec_lf_read
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import docs_gherkin
 import docs_lines
+import shop_run
 import toolchain
 from docs_testing import DOCS, EXAMPLE, REPO, pages
 
@@ -153,7 +154,5 @@ def test_a_quote_that_differs_from_its_feature_file_is_caught():
 def test_a_sketch_context_s_features_are_current(fixture):
     """A page's sketch context's feature files are what `features generate` writes of its spec, so a quote of them
     is a quote of the generator."""
-    import subprocess
-    done = subprocess.run([sys.executable, str(REPO / "scripts" / "features"), "generate", "--check", "--root", "."],
-                          cwd=FIXTURES / fixture, capture_output=True, text=True, timeout=900)
+    done = shop_run.run("features", "generate", "--check", "--root", ".", cwd=FIXTURES / fixture, timeout=900)
     assert done.returncode == 0, done.stdout + done.stderr

@@ -3,7 +3,6 @@ group's steps off its requirements' forms in the step grammar 4, byte-stable; ev
 that grammar into the one tree it was written from and the template a handler is keyed by; a Then a universal
 condition entails is left out with a comment naming it; the steps of b197's constructs read back as the others do."""
 import pathlib
-import subprocess
 import sys
 
 import features_vocab4
@@ -14,6 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_constructs as K
 import codified2_world as C
+import shop_run
 import toolchain
 
 FEATURES = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "features"
@@ -38,7 +38,7 @@ def world(tmp_path_factory):
 
 
 def generate(repo):
-    return subprocess.run([sys.executable, str(FEATURES), "generate", "c1"], cwd=repo, capture_output=True, text=True)
+    return shop_run.run(FEATURES, "generate", "c1", cwd=repo)
 
 
 def scenarios(repo):

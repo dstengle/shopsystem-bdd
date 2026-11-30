@@ -8,7 +8,6 @@ import json
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import textwrap
@@ -16,6 +15,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
+import shop_run
 import toolchain
 
 SCRIPT = ROOT / "scripts" / "spec"
@@ -92,8 +92,7 @@ class CodifiedTest(unittest.TestCase):
         return p
 
     def run_model(self, *args):
-        return subprocess.run([sys.executable, str(SCRIPT), "--root", str(self.tmp), *args], capture_output=True,
-                              text=True)
+        return shop_run.run(SCRIPT, "--root", self.tmp, *args)
 
     def facts(self):
         r = self.run_model("facts")
