@@ -24,6 +24,12 @@ def run(program, *args, cwd=None, **more):
                           timeout=600, env={**os.environ, **more})
 
 
+def merged(*args, cwd):
+    """What `shop` run with `args` printed, both streams as one."""
+    return subprocess.run([sys.executable, str(SCRIPTS / "shop"), *args], stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT, text=True, cwd=cwd, timeout=600).stdout
+
+
 def last(text):
     return (text.splitlines() or [""])[-1]
 
@@ -185,6 +191,4 @@ def test_a_hook_command_says_nothing(command, tmp_path):
 
 
 def test_the_line_is_last_after_the_output_when_both_streams_are_one(tmp_path):
-    done = subprocess.run([sys.executable, str(SCRIPTS / "shop"), "spec", "forms"], stdout=subprocess.PIPE,
-                          stderr=subprocess.STDOUT, text=True, cwd=tmp_path)
-    assert last(done.stdout) == "outcome: returned"
+    assert last(merged("spec", "forms", cwd=tmp_path)) == "outcome: returned"

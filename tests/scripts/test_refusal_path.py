@@ -102,4 +102,5 @@ def test_a_refusal_of_another_modules_class_is_caught_by_each_tool(tool, cls, mo
         monkeypatch.setitem(module.COMMANDS, "show", refuse)
         code = module.main(["show", "nothing"])
     assert code == 1
-    assert capsys.readouterr().err.endswith(": x\n")
+    printed = capsys.readouterr()
+    assert shop_run.of([tool], code, printed.out, printed.err).stderr.endswith(": x\n")
