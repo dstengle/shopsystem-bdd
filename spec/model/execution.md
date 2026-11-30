@@ -50,6 +50,7 @@ object batch brief kind of file
   relations: holds → chore (many)
   relations: holds → batch rule (many)
   relations: holds → batch summary form (many)
+  relations: holds → test command (many)
 
 object review folder kind of file
   relations: holds → findings file (one)
@@ -90,6 +91,7 @@ object setting value kind of text
 object settings file kind of file
   relations: holds → setting (many)
   relations: holds → batch rule (many)
+  relations: holds → test command (many)
 
 object delivery settings form kind of artifact
 
@@ -127,4 +129,12 @@ object feature generator kind of file
   attributes: responsiveness: responsive | unresponsive
 
 object corpus form kind of artifact
+
+object test command kind of text
+  relations: holds → virtual environment | variable (many)
+
+object variable kind of text
+
+object base checkout
+  relations: holds → virtual environment (many)
 ```

@@ -1061,3 +1061,83 @@ Feature: Batches
     When the person opens the batch b1
     Then the module m1 holds the term t1
     And the batches service keeps the module m1
+
+  @g207 @r207
+  Scenario: A task finishes with a test command that names the base checkout's virtual environment
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And the workspace w1 holds no virtual environment
+    And a virtual environment v1
+    And this base checkout holds the virtual environment v1
+    And a test command t2
+    And the test command t2 holds the virtual environment v1
+    And a settings file s2
+    And the settings file s2 holds the test command t2
+    And a session s3
+    When the session s3 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g208 @r208
+  Scenario: A task finishes with a test command that begins with a variable
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And the workspace w1 holds no virtual environment
+    And a virtual environment v1
+    And this base checkout holds the virtual environment v1
+    And a variable v2
+    And a test command t2
+    And the test command t2 holds the variable v2
+    And a settings file s2
+    And the settings file s2 holds the test command t2
+    And a session s3
+    When the session s3 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g209 @r209
+  Scenario: A task finishes with its tests run by the base checkout's `venv` virtual environment
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And the workspace w1 holds no virtual environment
+    And this base checkout holds `venv`
+    And this base checkout does not hold `.venv`
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g210 @r210
+  Scenario: A batch opened keeps a brief whose test command names the base checkout's virtual environment
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the item i1 meets this readiness bar
+    And a virtual environment v1
+    And this base checkout holds the virtual environment v1
+    And a batch b1
+    And a test command t1
+    And a batch brief b2
+    When the person opens the batch b1
+    Then the test command t1 holds the virtual environment v1
+    And the batches service keeps the batch brief b2
+    And the batch brief b2 holds the test command t1
