@@ -64,27 +64,6 @@ shall [x1: Python interpreter `$VIRTUAL_ENV/bin/python` (parameter), x2: Python 
     return(e2, subject: x6, object: x1)
 ```
 
-## r5
-From: analysis-tools#r40, reworded in request words (0.38.0).
-
-```reading
-While the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist, when the person probes the toolchain without a Python interpreter, the toolchain service shall return a Python interpreter that executes the `scripts/tools` file.
-shall [x1: Python interpreter `.venv/bin/python` (parameter), x2: Python interpreter `venv/bin/python` (parameter), x3: Python interpreter `$VIRTUAL_ENV/bin/python` (parameter), x4: agent the person (constant), x5: toolchain "the toolchain of this repository" (indexical), x6: service the toolchain service (constant), x8: file `scripts/tools` (parameter)]
-  while
-    not
-      exists(x1)
-    not
-      exists(x2)
-    not
-      exists(x3)
-  when
-    request(e1, toolchain.probe, subject: x4, object: x5)
-    noparam(e1, Python interpreter)
-  response [x7: Python interpreter]
-    execute(subject: x7, object: x8)
-    return(e2, subject: x6, object: x7)
-```
-
 ## r6
 From: analysis-tools#r41, reworded in request words (0.38.0).
 
@@ -312,4 +291,73 @@ shall [x2: agent the person (constant), x3: toolchain "the toolchain of this rep
   response
     return(e2, subject: x4, object: x5)
     complete(e3, subject: x4, object: x6)
+```
+
+## r20
+From: b941 r20.
+
+```reading
+While the `<main-checkout>/.venv/bin/python` Python interpreter exists and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist, when the person probes the toolchain without a Python interpreter, the toolchain service shall return the `<main-checkout>/.venv/bin/python` Python interpreter.
+shall [x1: Python interpreter `<main-checkout>/.venv/bin/python` (parameter), x2: Python interpreter `.venv/bin/python` (parameter), x3: Python interpreter `venv/bin/python` (parameter), x4: Python interpreter `$VIRTUAL_ENV/bin/python` (parameter), x5: agent the person (constant), x6: toolchain "the toolchain of this repository" (indexical), x7: service the toolchain service (constant)]
+  while
+    exists(x1)
+    not
+      exists(x2)
+    not
+      exists(x3)
+    not
+      exists(x4)
+  when
+    request(e1, toolchain.probe, subject: x5, object: x6)
+    noparam(e1, Python interpreter)
+  response
+    return(e2, subject: x7, object: x1)
+```
+
+## r21
+From: b941 r21.
+
+```reading
+While the `<main-checkout>/venv/bin/python` Python interpreter exists and the `<main-checkout>/.venv/bin/python` Python interpreter does not exist and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist, when the person probes the toolchain without a Python interpreter, the toolchain service shall return the `<main-checkout>/venv/bin/python` Python interpreter.
+shall [x1: Python interpreter `<main-checkout>/venv/bin/python` (parameter), x2: Python interpreter `<main-checkout>/.venv/bin/python` (parameter), x3: Python interpreter `.venv/bin/python` (parameter), x4: Python interpreter `venv/bin/python` (parameter), x5: Python interpreter `$VIRTUAL_ENV/bin/python` (parameter), x6: agent the person (constant), x7: toolchain "the toolchain of this repository" (indexical), x8: service the toolchain service (constant)]
+  while
+    exists(x1)
+    not
+      exists(x2)
+    not
+      exists(x3)
+    not
+      exists(x4)
+    not
+      exists(x5)
+  when
+    request(e1, toolchain.probe, subject: x6, object: x7)
+    noparam(e1, Python interpreter)
+  response
+    return(e2, subject: x8, object: x1)
+```
+
+## r22
+Retires: r5. From: b941 r22.
+
+```reading
+While the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist and the `<main-checkout>/.venv/bin/python` Python interpreter does not exist and the `<main-checkout>/venv/bin/python` Python interpreter does not exist, when the person probes the toolchain without a Python interpreter, the toolchain service shall return a Python interpreter that executes the `scripts/tools` file.
+shall [x1: Python interpreter `.venv/bin/python` (parameter), x2: Python interpreter `venv/bin/python` (parameter), x3: Python interpreter `$VIRTUAL_ENV/bin/python` (parameter), x4: Python interpreter `<main-checkout>/.venv/bin/python` (parameter), x5: Python interpreter `<main-checkout>/venv/bin/python` (parameter), x6: agent the person (constant), x7: toolchain "the toolchain of this repository" (indexical), x8: service the toolchain service (constant), x10: file `scripts/tools` (parameter)]
+  while
+    not
+      exists(x1)
+    not
+      exists(x2)
+    not
+      exists(x3)
+    not
+      exists(x4)
+    not
+      exists(x5)
+  when
+    request(e1, toolchain.probe, subject: x6, object: x7)
+    noparam(e1, Python interpreter)
+  response [x9: Python interpreter]
+    execute(subject: x9, object: x10)
+    return(e2, subject: x8, object: x9)
 ```

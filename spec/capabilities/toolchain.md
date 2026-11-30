@@ -6,7 +6,7 @@ group: service
 module: analysis
 specifies: service toolchain
 language: codified-2
-retired: []
+retired: [g5, r5]
 unbuilt: []
 ---
 
@@ -38,13 +38,6 @@ Restates: analysis-tools#r1@0.29.
 - [r4] While the `$VIRTUAL_ENV/bin/python` Python interpreter exists and the `.venv/bin/python` Python interpreter does
   not exist and the `venv/bin/python` Python interpreter does not exist, when the person probes the toolchain without a
   Python interpreter, the toolchain service shall return the `$VIRTUAL_ENV/bin/python` Python interpreter.
-
-### [g5] A probe falls back to the interpreter that executes the tools
-Restates: analysis-tools#r1@0.29.
-- [r5] While the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does
-  not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist, when the person probes the toolchain
-  without a Python interpreter, the toolchain service shall return a Python interpreter that executes the
-  `scripts/tools` file.
 
 ### [g6] A probe does not give the `venv` interpreter beside a `.venv` one
 Restates: analysis-tools#r1@0.29.
@@ -113,4 +106,13 @@ Restates: analysis-tools#r17@0.29.
 
 ### [g19] A probe in a repository with no Python file gives `gf-rgl`
 - [r19] While no Python file exists, when the person probes the toolchain, the toolchain service shall return `gf-rgl` and complete the request.
+
+### [g20] A probe in a worktree finds the main checkout's `.venv` interpreter when there is no local or active one
+- [r20] While the `<main-checkout>/.venv/bin/python` Python interpreter exists and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist, when the person probes the toolchain without a Python interpreter, the toolchain service shall return the `<main-checkout>/.venv/bin/python` Python interpreter.
+
+### [g21] A probe in a worktree finds the main checkout's `venv` interpreter when it has no `.venv` one
+- [r21] While the `<main-checkout>/venv/bin/python` Python interpreter exists and the `<main-checkout>/.venv/bin/python` Python interpreter does not exist and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist, when the person probes the toolchain without a Python interpreter, the toolchain service shall return the `<main-checkout>/venv/bin/python` Python interpreter.
+
+### [g22] A probe falls back to the interpreter that executes the tools when the main checkout has none
+- [r22] While the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist and the `<main-checkout>/.venv/bin/python` Python interpreter does not exist and the `<main-checkout>/venv/bin/python` Python interpreter does not exist, when the person probes the toolchain without a Python interpreter, the toolchain service shall return a Python interpreter that executes the `scripts/tools` file.
 
