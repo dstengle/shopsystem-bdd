@@ -42,6 +42,7 @@ from backlog_section_render import (  # noqa: F401
     laid_group,
     render,
 )
+from upgrades.module_field import OLD
 
 SECTION = "Requirements"
 TAKES = ("idea", "shaped", "in-batch")     # an in-batch item's lines are laid again by `work batch amend` (b460)
@@ -59,7 +60,7 @@ RETIRES = re.compile(r"^retires: \[(%s(?:, %s)*)\]$" % (PAIR, PAIR))
 U_RETIRED = re.compile(r"^retired: \[(U[1-9]\d*(?:, U[1-9]\d*)*)\]$")
 SERVES = re.compile(r"^serves: \[(g[1-9]\d* \S+(?:, g[1-9]\d* \S+)*)\]$")
 LANGUAGE = re.compile(r"^language: (codified-2)$")
-NEW = re.compile(r"^(%s): (\S.*)$" % "|".join(NEW_FIELDS))
+NEW = re.compile(r"^(%s): (\S.*)$" % "|".join((*NEW_FIELDS, OLD)))     # the old field read as `module:` (`new`)
 LISTED = tuple(name for name, _ in LISTS)
 HEADS = {module.HEAD: name for name, module in LISTS}
 
@@ -182,12 +183,14 @@ class _Reader:
 
     def new(self, m):
         """`narrator:`, `group:` and `purpose:`, then `module:` when the person named one (b645) and `kind:` when that
-        module is a driven port (b701), in that order, first in the block of a capability the item makes."""
+        module is a driven port (b701), in that order, first in the block of a capability the item makes; the field
+        an item of an earlier release names the module by (upgrades.module_field's `OLD`) is its `module:`."""
+        field = "module" if m.group(1) == OLD else m.group(1)
         blocks = self.blocks
         have = (blocks[-1].new or ()) if blocks else ()
         if not blocks or blocks[-1]._replace(new=None) != Block(blocks[-1].capability, [], []) \
                 or len(have) == len(NEW_FIELDS) \
-                or NEW_FIELDS[len(have)] != m.group(1):
+                or NEW_FIELDS[len(have)] != field:
             self.refuse("a `%s:` line that is not in the order %s first in a `### <capability>` block: %s"
                         % (m.group(1), ", ".join(NEW_FIELDS), m.group(0)))
         blocks[-1] = blocks[-1]._replace(new=have + (m.group(2).strip(),))
