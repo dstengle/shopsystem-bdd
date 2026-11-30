@@ -3,21 +3,30 @@ before the plugin's, tied to no release as the scenario conftest's is (migrate_u
 instructions files, and no other file (the hooks of `.claude/settings.json`, `CLAUDE.md`, `.shop/delivery.toml`'s
 `[batch] tests` and `[review] checks`, the pages under `docs/`), each command that runs `work`, `spec`, `model`,
 `measure`, `migrate`, `tools` or `features` by its old name rewritten to `shop <name>` (`model`, spec's alias, to
-`shop spec`), in the upgrade's one commit. A command is a name in a command's place followed by an argument: at the
-start of a shell command (a hook's or a setting's string, a line of a shell fence, an inline code span) or after
-`&&`, `||`, `;`, `|`, `(` or `$(`; or the plugin's script `${CLAUDE_PLUGIN_ROOT}/scripts/<name>`. A name that is only
-mentioned (in prose, alone in a code span, a path such as `spec/`) is left alone, and a line already of `shop` is
-no command of the old name, so the rewrite is idempotent."""
+`shop spec`), in the upgrade's one commit. A command is a name in a command's place followed by a subcommand
+of `shop <name>` (after the options of the name that take a value): at the start of a shell command (a hook's or a
+setting's string, a line of a shell fence, an inline code span) or after `&&`, `||`, `;`, `|`, `(` or `$(`; or the
+plugin's script `${CLAUDE_PLUGIN_ROOT}/scripts/<name>`. In a shell fence that has a `$ ` prompt the commands are the
+prompt's lines and the lines their backslash continues; the others are what a command printed, and left alone, as is
+a name that is only mentioned (in prose, alone in a code span, a path such as `spec/`) or followed by no subcommand
+(`work run`). A line already of `shop` is no command of the old name, so the rewrite is idempotent."""
+import functools
 import re
 import subprocess
+from pathlib import Path
+
+from adapter_cli_check import read_program
 
 from upgrades.migrate_upgrade_ids import Changes
 
 NAMES = ("work", "spec", "model", "measure", "migrate", "tools", "features")
 SETTINGS, CLAUDE, DELIVERY = ".claude/settings.json", "CLAUDE.md", ".shop/delivery.toml"
 _NAME = "(%s)" % "|".join(NAMES)
-BARE = re.compile(r"(^|&&|\|\||[;|(]|\$\()(\s*)" + _NAME + r"(?=[ \t]+[-\w\"'$])", re.MULTILINE)
-SCRIPT = re.compile(r"(\$\{?CLAUDE_PLUGIN_ROOT\}?/scripts/)" + _NAME + r"(\\?[\"']?)(?=[ \t])")
+_OPTION = r"""--(?:root|dir|python)(?:=|[ \t]+)(?:\\?"[^"]*"|'[^']*'|[^\s"';|&()]+)"""     # those before a subcommand
+_FIRST = r"""(?=(?:[ \t]+%s)*[ \t]+([a-z][\w-]*)(?=$|[\s;|&()<>"'\\]))""" % _OPTION      # the subcommand
+BARE = re.compile(r"(^|&&|\|\||[;|(]|\$\()(\s*)" + _NAME + _FIRST, re.MULTILINE)
+SCRIPT = re.compile(r"(\$\{?CLAUDE_PLUGIN_ROOT\}?/scripts/)" + _NAME + r"(\\?[\"']?)" + _FIRST, re.MULTILINE)
+PROMPT = re.compile(r"^(\s*\$\s+)(.*)$", re.DOTALL)
 SHELLS = ("", "console", "bash", "sh", "shell", "zsh", "terminal")
 FENCE = re.compile(r"^\s*(```+|~~~+)\s*([\w-]*)")
 SPAN = re.compile(r"(`+)(?!`)(.+?)(?<!`)\1(?!`)")
@@ -25,14 +34,23 @@ STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 COMMAND = re.compile(r'("command"\s*:\s*)"((?:[^"\\]|\\.)*)"')
 
 
-def _subcommand(name):
+def _command(name):
     return "spec" if name == "model" else name
+
+
+@functools.cache
+def subcommands(command):
+    """The subcommands of `shop <command>`, read off its program."""
+    return {words.split()[0] for words in read_program(Path(__file__).parents[1] / command)}
 
 
 def shell(text):
     """A shell command with each old command run as `shop <name>`."""
-    text = BARE.sub(lambda m: "%s%sshop %s" % (m.group(1), m.group(2), _subcommand(m.group(3))), text)
-    return SCRIPT.sub(lambda m: "%sshop%s %s" % (m.group(1), m.group(3), _subcommand(m.group(2))), text)
+    def rewritten(m, old, new):
+        return new % _command(old) if m.group(4) in subcommands(_command(old)) else m.group(0)
+
+    text = BARE.sub(lambda m: rewritten(m, m.group(3), m.group(1) + m.group(2) + "shop %s"), text)
+    return SCRIPT.sub(lambda m: rewritten(m, m.group(2), m.group(1) + "shop" + m.group(3) + " %s"), text)
 
 
 def settings(text):
@@ -63,24 +81,38 @@ def delivery(text):
     return "".join(out)
 
 
+def _fenced(lines):
+    """The lines of a shell fence, each command rewritten: with a prompt, those of the prompt; without, each line."""
+    if not any(PROMPT.match(line) for line in lines):
+        return [shell(line) for line in lines]
+    out, continued = [], False
+    for line in lines:
+        prompt = PROMPT.match(line)
+        if prompt:
+            out.append(prompt.group(1) + shell(prompt.group(2)))
+        else:
+            out.append(shell(line) if continued else line)
+        continued = (bool(prompt) or continued) and line.rstrip("\r\n").endswith("\\")
+    return out
+
+
 def markdown(text):
-    """`CLAUDE.md` and a page under `docs/`: each line of a shell fence (after a `$ ` prompt) and each inline code
-    span outside a fence; a fence of another language left alone."""
-    out, fence = [], None
+    """`CLAUDE.md` and a page under `docs/`: the commands of each shell fence and each inline code span outside a
+    fence; a fence of another language left alone."""
+    out, fence, held = [], None, []
     for line in text.splitlines(keepends=True):
         opened = FENCE.match(line)
         if fence is None and opened:
             fence = (opened.group(1), opened.group(2).lower() in SHELLS)
             out.append(line)
         elif fence is not None and opened and opened.group(1).startswith(fence[0]) and not opened.group(2):
-            fence = None
-            out.append(line)
+            out += (_fenced(held) if fence[1] else held) + [line]
+            fence, held = None, []
         elif fence is not None:
-            prompt = re.match(r"^(\s*(?:\$\s+)?)(.*)$", line, re.DOTALL)
-            out.append(prompt.group(1) + shell(prompt.group(2)) if fence[1] else line)
+            held.append(line)
         else:
             out.append(SPAN.sub(lambda m: m.group(1) + shell(m.group(2)) + m.group(1), line))
-    return "".join(out)
+    return "".join(out + (_fenced(held) if fence and fence[1] else held))
 
 
 def tracked(root):
