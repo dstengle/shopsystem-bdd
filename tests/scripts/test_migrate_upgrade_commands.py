@@ -43,6 +43,27 @@ def test_markdown_spans_and_shell_fences_only():
     assert C.markdown(C.markdown(text)) == C.markdown(text)
 
 
+def test_shell_leaves_a_name_with_no_subcommand():
+    for text in ("work run", "model sheet", "work ready: b2", "cause | work shows", "work --help",
+                 "${CLAUDE_PLUGIN_ROOT}/scripts/work run"):
+        assert C.shell(text) == text
+    assert C.shell("model check") == "shop spec check"
+    assert C.shell("$(work names)") == "$(shop work names)"
+
+
+def test_shell_options_before_the_subcommand():
+    assert C.shell('work --root "$a b" show; spec --root=x check') == 'shop work --root "$a b" show; shop spec --root=x check'
+    assert C.shell("work --root x run") == "work --root x run"
+
+
+def test_markdown_prompted_fence_rewrites_the_prompt_lines_only():
+    text = ("```console\n$ work ready b2 && \\\n  spec check\nwork ready b2\n  cause | work show prints\n"
+            "$ measure show x\n```\n```\nwork ready b2\n```\n```console\n$ spec check\nspec check")
+    assert C.markdown(text) == (
+        "```console\n$ shop work ready b2 && \\\n  shop spec check\nwork ready b2\n  cause | work show prints\n"
+        "$ shop measure show x\n```\n```\nshop work ready b2\n```\n```console\n$ shop spec check\nspec check")
+
+
 def test_settings_hook_commands():
     text = json.dumps({"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "work names --hook"}]}]},
                        "env": {"NOTE": "work stays"}}, indent=2)
