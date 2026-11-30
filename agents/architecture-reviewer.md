@@ -18,7 +18,7 @@ The code and the tests, against the repository's `CLAUDE.md` and its module map,
 - List step definitions and code that no scenario reaches any more, from scenarios removed with their lines.
 
 **Coupling, always.** For every project this repository depends on, list each point where it relies on that project beyond what the project publishes:
-- imports of its modules;
+- imports of its code (its packages and Python modules);
 - reads or writes of its files;
 - its wording or ordering;
 - behaviour its spec does not give.

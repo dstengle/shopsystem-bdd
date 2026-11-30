@@ -107,16 +107,18 @@ imports: [request, spec]
 ---
 ```
 
-Below that sit a Purpose, Constraints, the Composition (its areas and their capabilities) and Upstreams (the
+Below that sit a Purpose, Constraints, the Composition (its modules and their capabilities) and Upstreams (the
 contexts it asks for things).
 Read more: [the capability file reference](reference/capability-file.md#specindexmd-the-bounded-context).
 
 ### Domain model
 
 The domain model is the shape of a context, with no rules in it: the objects, their attributes and lifecycles, the
-relations between them, the services with the operations an actor may request, the events and the actors.
+relations between them, the services with the operations an actor may request, the events and the actors. It is
+cut into **modules**, each a cohesive part of the model with its own file and vocabulary layer; a driven port the
+context calls is a **port**. Core, supporting and generic are the product's subdomain types, never a module's.
 
-- **Lives in:** `spec/model/<area>.md`, one file per area of the context, in a ` ```model ` block.
+- **Lives in:** `spec/model/<module>.md`, one file per module of the context, in a ` ```model ` block.
 - **Written by:** `shop work line --model` and `shop work line --relation`, on an item, applied to `spec/model/` by a
   batch.
 
@@ -134,7 +136,7 @@ Read more: [The domain model](reference/domain-model.md).
 
 ### Service and operation
 
-A service is what answers requests in one area; an operation is one thing an actor may ask of it, with its
+A service is what answers requests in one module; an operation is one thing an actor may ask of it, with its
 parameters and the kinds of outcome it has.
 
 - **Lives in:** the domain model, as `service <name>` and its `operation <name>(<parameters>)` lines.
@@ -153,7 +155,7 @@ Read more: [The response](reference/adapters.md#the-response).
 The vocabulary is the list of words a context's lines may use, each naming one element of the model; a pack is a
 ready-made set of words you import.
 
-- **Lives in:** `spec/vocabulary/<area>.md` and `shared.md`. Packs are in the plugin's `grammar/packs/` (`base`,
+- **Lives in:** `spec/vocabulary/<module>.md` and `shared.md`. Packs are in the plugin's `grammar/packs/` (`base`,
   `request`, `spec`, `time`, and `cli`, deprecated since 0.38.0 for `request`).
 - **Written by:** `shop work line --term`, on an item, applied to `spec/vocabulary/` by a batch.
 
@@ -235,7 +237,7 @@ requirements = [
 
 ### Capability
 
-A capability is one area of behaviour, kept as one file of requirement lines.
+A capability is one part of behaviour, kept as one file of requirement lines.
 
 - **Lives in:** `spec/capabilities/<name>.md`.
 - **Written by:** `shop work line --capability` on an item to start one, and `shop work batch start`, which writes the
@@ -249,7 +251,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/items
 title: Items
 narrator: the person
 group: service
-area: tracking
+module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: []
@@ -257,7 +259,7 @@ unbuilt: []
 ---
 ```
 
-`area:` is the area of the model its lines are read in, and `specifies:` what it is about. Two lists matter.
+`module:` is the module of the model its lines are read in, and `specifies:` what it is about. Two lists matter.
 `retired:` holds ids that are gone and never used again. `unbuilt:` holds ids whose lines are in
 the spec but whose code isn't written yet; their scenarios run as expected failures.
 Read more: [A capability file, section by section](reference/capability-file.md#a-capability-file-section-by-section).

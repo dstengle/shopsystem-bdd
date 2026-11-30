@@ -11,15 +11,15 @@ with their operations, events and actors. It holds **no rules**. Every rule (wha
 refuses, what follows) is a requirement line, and `shop spec check` holds each line to what the model declares. The
 vocabulary gives each element of the model its word, so a line can say it.
 
-## `spec/model/<area>.md`
+## `spec/model/<module>.md`
 
-One file per area of the context (a core, supporting or generic subdomain):
+One file per module of the context, a cohesive part of its domain model, or per driven port it calls
+(core, supporting and generic are the product's subdomain types, never a module's):
 
 ````markdown
 ---
-id: model/example.org/notes/notes-cli/notes-cli
-area: notes-cli
-kind: core
+id: module/example.org/notes/notes-cli/notes-cli
+kind: module
 imports: []
 ---
 
@@ -46,10 +46,11 @@ actor the person kind of agent
 ```
 ````
 
-- **Frontmatter:** `id: model/<context path>/<area>`, `area:` (the area's name, which a capability's `area:` names),
-  `kind:` (`core`, `supporting` or `generic`) and `imports:` (the areas whose elements and words this one reads).
+- **Frontmatter:** `id: module/<context path>/<module>` (the module's name, which a capability's `module:` names),
+  `kind:` (`module`, or `port` for a driven port) and `imports:` (the modules whose elements and words this one
+  reads).
 - **`## Purpose`** is a paragraph for people; nothing reads it.
-- **One ` ```model ` block** holds the area's elements, in the syntax below. Two spaces indent a member; a line
+- **One ` ```model ` block** holds the module's elements, in the syntax below. Two spaces indent a member; a line
   indented deeper continues the one before; `#` starts a comment.
 
 ### The syntax
@@ -81,7 +82,7 @@ actor      = "actor" name [ "kind of" name ] ;
 - **An object** is a thing of the domain. `kind of` places it under another object or a pack's kind (`object
   session kind of agent`).
 - **An attribute** is text, a number, a time or a version (`title (text)`), one of a list of values (`status: kept
-  | removed`; written `a < b < c`, the values are ordered as listed) or a reference to an object (`area → area`).
+  | removed`; written `a < b < c`, the values are ordered as listed) or a reference to an object (`owner → person`).
 - **A lifecycle** names a status attribute and its allowed transitions. Its states are the attribute's values.
 - **A relation** is a phrase, its target objects and a cardinality. `has → K` reads "the K of x" and "its K";
   `holds → K` reads "x holds a K"; a single preposition (`under → tag`) reads "a note under a tag"; any other phrase
@@ -104,23 +105,23 @@ actor      = "actor" name [ "kind of" name ] ;
 
 | code | what it catches |
 |---|---|
-| `v_m1` | a line's word names no element of the model (through the vocabulary of its capability's area) |
+| `v_m1` | a line's word names no element of the model (through the vocabulary of its capability's module) |
 | `v_m2` | a request names a parameter its operation does not declare, or a value outside the parameter's values |
 | `v_m3` | a requester the operation's `by` does not include |
 | `v_m4` | a refusal reason no line states |
 | `w_m5` | a lifecycle transition no line causes (a warning) |
 | `v_m6` | a line sets a status by a transition the lifecycle does not allow |
 | `v_m7` | an operation no line requests |
-| `v_m9` | a lifecycle transition an operation of another area performs (a line requesting it sets the status) |
+| `v_m9` | a lifecycle transition an operation of another module performs (a line requesting it sets the status) |
 | `v_m8` | the model's own: a relation to an undeclared object, a transition over an undeclared value, two operations of one name in a service, an event raised by no operation |
 
 `shop spec rules` prints every rule with its label; [`grammar/rules.md`](../../grammar/rules.md) has each with the
 examples it fails and passes.
 
-## `spec/vocabulary/<area>.md` and `shared.md`
+## `spec/vocabulary/<module>.md` and `shared.md`
 
-One file per area, its frontmatter `id: vocabulary/<context path>/<area>` and `area:`, and `shared.md`, the words
-every area reads (its actors, usually). Each entry names one element of the model after the arrow:
+One file per module, its frontmatter `id: vocabulary/<context path>/<module>` and `module:`, and `shared.md`, the
+words every module reads (its actors, usually). Each entry names one element of the model after the arrow:
 
 ```markdown
 - **note** (noun) → object note. One short text the person keeps, with a title.
@@ -145,8 +146,8 @@ every area reads (its actors, usually). Each entry names one element of the mode
 - **`Forms:`**, **`Plural:`**, **`Not:`**, **`This:`** and **`Redefines:`** are read as before; a definition sentence
   stays prose. `Values:`, `Transitions:`, `Kind of:`, `Order:` and `Type:` are the model's now.
 
-An area reads its own layer, the layers of the areas its model file imports, then `shared`. A word may name two
-elements in two areas (this repository's "finding" of a check and of an analysis); a line uses the one its area
+A module reads its own layer, the layers of the modules its model file imports, then `shared`. A word may name two
+elements in two modules (this repository's "finding" of a check and of an analysis); a line uses the one its module
 reads.
 
 | code | what it catches |

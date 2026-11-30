@@ -120,7 +120,7 @@ Where the shared store exists, while the status of an item is `idea`, when the p
 ### The vocabulary names the model
 
 A line may use only words its context declares. There is no dictionary behind the grammar: if the context's
-vocabulary (`spec/vocabulary/<area>.md` and `shared.md`) does not list a word, the line is refused at it. Each entry is
+vocabulary (`spec/vocabulary/<module>.md` and `shared.md`) does not list a word, the line is refused at it. Each entry is
 one bullet with its part of speech in brackets and, after the arrow, the element of the
 [domain model](reference/domain-model.md) it names. These are real entries of this repository:
 

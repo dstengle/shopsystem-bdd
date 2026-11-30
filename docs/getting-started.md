@@ -1,8 +1,8 @@
 <!--
 The spec and feature on this page are docs/examples/notes-cli/'s, which the docs test checks; the example keeps no
-test module, so the step bindings of step 6 are a sketch of the module a first batch writes. The pytest outputs are
+Python test module, so the step bindings of step 6 are a sketch of the one a first batch writes. The pytest outputs are
 from real runs on 2026-11-19: plugin 0.38.0, Python 3.11, pytest 9.1.1, pytest-bdd 8.1.0, in a scratch repository
-built from docs/examples/notes-cli/ with that module. The outputs of steps 3, 4, 5 and 7 are from runs on 2026-11-26,
+built from docs/examples/notes-cli/ with that Python module. The outputs of steps 3, 4, 5 and 7 are from runs on 2026-11-26,
 plugin 0.44.0; the declarations of step 4 and the plays and trace of step 7 on a copy of docs/examples/notes-cli/
 replayed as talking-with-claude.md says, and step 4's check in a context `migrate init` had just founded. The home
 directory is written as ~, and long paths are cut with "...".
