@@ -1,6 +1,7 @@
 """An item's chore (capability readiness r51-r54, batches r41-r43; b316): what an item with no behaviour a scenario
-checks names in place of requirement lines, the files its work changes and the command whose exit code 0 shows it
-done, kept as the item file's section `## Chore`:
+checks names in place of requirement lines, the files its work changes and the command whose exit code 0, no outcome
+of a `shop` command left unread that is refused, failed or broken (outcome_read), shows it done, kept as the item
+file's section `## Chore`:
 
     Files:
     - scripts/foo.py
@@ -17,6 +18,7 @@ import posixpath
 import subprocess
 from typing import NamedTuple
 
+import outcome_read
 from backlog_items import Refused, commit, find, label, one_line
 from backlog_section import SECTION, takes
 
@@ -112,15 +114,25 @@ def outside(chore, paths):
     return [p for p in paths if not chore.covers(p)]
 
 
-def run(chore, tree, workspace=None, root=None):
-    """The chore's check run in `tree` by the shell in the environment a task's tests run in (b771, b784): the
-    plugin's scripts on PYTHONPATH, its leading words read by batch_command's rule over `tree`, `workspace` and `root`
-    as `run_tests` reads them, the rest the shell's (b940): (exit code, its output's last lines)."""
+def _ran(chore, tree, workspace=None, root=None):
+    """The completed run of the chore's check, made in `tree` by the shell in the environment a task's tests run
+    in (b771, b784): the plugin's scripts on PYTHONPATH, its leading words read by batch_command's rule over `tree`,
+    `workspace` and `root` as `run_tests` reads them, the rest the shell's (b940)."""
     from batch_command import shell
     from batch_git import scripts_env
-    done = subprocess.run(shell(chore.check, tree, workspace, root), shell=True, cwd=tree, capture_output=True,
+    return subprocess.run(shell(chore.check, tree, workspace, root), shell=True, cwd=tree, capture_output=True,
                           text=True, env=scripts_env())
-    return done.returncode, "\n".join((done.stdout + done.stderr).splitlines()[-20:])
+
+
+def _tail(done):
+    return "\n".join((done.stdout + done.stderr).splitlines()[-20:])
+
+
+def run(chore, tree, workspace=None, root=None):
+    """(0 when the chore's check holds, its output's last lines): its exit when that is other than 0, 1 when it exits 0
+    and leaves a refused, failed or broken outcome unread (outcome_read, b943)."""
+    done = _ran(chore, tree, workspace, root)
+    return done.returncode or int(not outcome_read.holds(done)), _tail(done)
 
 
 def cmd_chore(args):
@@ -180,14 +192,15 @@ def in_scope(root, since, branch, item, said_as):
 
 
 def passes(item, tree, said_as, workspace=None, root=None):
-    """`work batch done`'s refusal of a chore item while its check exits non-zero in `tree` (with the interpreter
+    """`work batch done`'s refusal of a chore item while its check does not hold in `tree` (with the interpreter
     `run_tests` gets of `tree`, `workspace` and `root`), naming the chore."""
     chore = read(item)
     if chore is None:
         return
-    code, tail = run(chore, tree, workspace, root)
-    if code != 0:
-        raise Refused("%s: %s fails in %s (exit %d):\n%s" % (said_as, name(item, chore), tree, code, tail))
+    done = _ran(chore, tree, workspace, root)
+    if not outcome_read.holds(done):
+        raise Refused("%s: %s fails in %s (%s):\n%s" % (said_as, name(item, chore), tree, outcome_read.why(done),
+                                                       _tail(done)))
 
 
 COMMANDS = {"chore": cmd_chore}

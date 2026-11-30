@@ -6,6 +6,7 @@ fix that still fails is refused in seconds; once they pass, the whole of `[batch
 them. A focused run that fails naming no test (an id gone, a usage error) falls back to the whole run."""
 import re
 
+import outcome_read
 from batch_git import common_dir
 
 SUMMARY = re.compile(r"^(?:FAILED|ERROR) (\S.*?)(?: - .*)?$")
@@ -47,9 +48,9 @@ def tests(root, key, run):
     if ids:
         command, done = run(ids)
         again = failed(done.stdout + done.stderr)
-        if done.returncode != 0 and again:
+        if not outcome_read.holds(done) and again:
             keep(root, key, again)
             return command, done
     command, done = run(())
-    keep(root, key, failed(done.stdout + done.stderr) if done.returncode != 0 else [])
+    keep(root, key, failed(done.stdout + done.stderr) if not outcome_read.holds(done) else [])
     return command, done
