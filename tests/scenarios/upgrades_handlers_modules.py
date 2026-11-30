@@ -1,10 +1,10 @@
-"""upgrades' upgrade to 0.46.0 (r49, b920), each handler a `local` of work_queue_world's table taken before
-migration-tools' own, of upgrades' g49 alone (`mine`): the given block's model file `spec/model/cart.md`, vocabulary
+"""upgrades' upgrade to 0.46.0 (r49, b920; r50, b933), each handler a `local` of work_queue_world's table taken before
+migration-tools' own, of upgrades' g49 and g50 alone (`mine`): the given block's model file `spec/model/cart.md`, vocabulary
 file `spec/vocabulary/cart.md` and capability `spec/capabilities/checkout.md`, each in its 0.45 form (`area:`, a model
 file's `kind: core` and id `model/...`, a capability with no `specifies:`), are the scenario's model files, vocabulary
 files and capabilities by kind (`FILES`), whatever their names. The Givens of them record nothing; the Thens read the
 upgrade's one commit: each file changed (in the commit, not as given, of its form), kept (in the repository) and of
-its form (module_forms)."""
+its form (module_forms); a capability has a section, told by its heading, as a `## ` line of its file."""
 import re
 import sys
 from pathlib import Path
@@ -20,7 +20,7 @@ FILES = {"model file": ("spec/model/cart.md", lambda text: module_forms.model(te
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return (found is not None and Path(found.feature.filename).stem == "upgrades" and "g49" in found.tags
+    return (found is not None and Path(found.feature.filename).stem == "upgrades" and {"g49", "g50"} & set(found.tags)
             and M.migration(step))
 
 
@@ -44,6 +44,31 @@ def _form(step):
 
 local("GivenDoes")(_form)
 local("GivenDoesNot")(_form)
+
+
+def _has_section(step, heading):
+    text = M.read(step, FILES["capability"][0])
+    assert re.search(r"(?m)^## %s[ \t]*$" % re.escape(heading), text), (heading, text)
+
+
+@local("ThenK_A", "section")
+def section_heading(step):
+    """`the heading of the section s1 is `Behaviour``: the heading of a section of the capability as the upgrade kept it."""
+    if not mine(step) or step.attribute != "heading":
+        return False
+    name, heading = step.names[0], M.bare(step.values[0])
+    step.context.setdefault("headings", {})[name] = heading
+    _has_section(step, heading)
+    return None
+
+
+@local("ThenDoes")
+def has_section(step):
+    """`the capability c1 has the section s1`."""
+    if not mine(step) or step.term not in ("have", "has") or _kind(step.subject) != "capability":
+        return False
+    _has_section(step, step.context["headings"][step.names[-1]])
+    return None
 
 
 @local("ThenDoes")

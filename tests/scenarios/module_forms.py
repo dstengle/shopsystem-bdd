@@ -2,7 +2,7 @@
 upgrades handlers: what keeps a model file from the model form (`model`: its id `module/<context>/<x>`, its kind
 `module` or `port`, its `imports:`, no old field), a vocabulary file from the vocabulary form (`vocabulary`: its
 `module:`, no old field) and a capability file from the capability form (`capability`: its `module:` and
-`specifies:`, no old field, no empty section), each [] when it conforms; the old
+`specifies:`, no old field, no empty section but `## Behaviour`), each [] when it conforms; the old
 field is upgrades.module_field's `OLD`."""
 import re
 
@@ -49,4 +49,4 @@ def empty_sections(text):
 def capability(text):
     """What keeps the capability file `text` from the capability form."""
     problems = _no_old_field(text) + ["no %s:" % f for f in ("module", "specifies") if _field(text, f) is None]
-    return problems + ["the empty section ## %s" % s for s in empty_sections(text)]
+    return problems + ["the empty section ## %s" % s for s in empty_sections(text) if s != "Behaviour"]
