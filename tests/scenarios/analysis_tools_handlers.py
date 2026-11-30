@@ -136,6 +136,8 @@ def given_exists(step):
     """An interpreter of the first match exists (made where `tools` looks for it) or does not (left out); a coverage
     map exists (made before the command runs), or none does; no Python file exists (the project holds none, b388)."""
     ctx, there = step.context, step.template == "GivenDoes" and not step.subject.startswith("no ")
+    if "<main-checkout>" in step.subject:     # analysis_tools_handlers_worktree's
+        return False
     if step.subject == "no Python file":
         ctx["bare"] = True
         return
@@ -157,11 +159,13 @@ def given_exists(step):
 @four("GivenDoes", "holds", "analysis-tools")
 def given_holds(step):
     """A coverage map holds a test (the test's file is in the project the map is made of), a Python file holds a
-    test, a file holds a finding."""
+    test, a file holds a finding or none."""
     np = step.nps[0]
     if step.subject.startswith("the coverage map"):
         return
-    if np.startswith("the test"):
+    if np == "no finding":
+        stand_in(step)["ruff"], named(step)[step.names[0]] = "", FINDING.split(":")[0]
+    elif np.startswith("the test"):
         named(step)[step.names[0]] = "tests/test_%s.py" % bare(step.names[1])
     else:
         named(step)[step.names[0]], named(step)[step.names[1]] = FINDING.split(":")[0], FINDING
