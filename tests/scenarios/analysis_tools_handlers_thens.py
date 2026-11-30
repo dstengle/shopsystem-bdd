@@ -34,8 +34,30 @@ if "shop_world_cli" not in sys.modules:      # requests_handlers' `shared` loads
     sys.modules["shop_world_cli"] = importlib.util.module_from_spec(_spec)
     _spec.loader.exec_module(sys.modules["shop_world_cli"])
 CLI = sys.modules["shop_world_cli"]
-four("ThenDoes", "refuse", "analysis-tools")(CLI.refuses)
-four("ThenDoes", "name", "analysis-tools")(CLI.names)
+
+
+def refusal(step):
+    """The refusal `tools` said on stderr: its lines from the first that opens `tools: `, the old name's notice apart."""
+    lines = [n for n in step.context["result"].stderr.splitlines() if not n.endswith("goes in the next release")]
+    return "\n".join(lines[next((k for k, n in enumerate(lines) if n.startswith("tools: ")), len(lines)):])
+
+
+@four("ThenDoes", "refuse", "analysis-tools")
+def refuses(step):
+    """Refused; of a check, no failed one: a refusal is said on stderr, a finding on stdout (b942)."""
+    CLI.refuses(step)
+    if step.nps == ["`tools check`"]:
+        assert refusal(step), ("no refusal", CLI.said(step))
+        step.context["refused"] = True
+
+
+@four("ThenDoes", "name", "analysis-tools")
+def names(step):
+    """What a refusal of a check names is in the refusal, not in what was printed beside it."""
+    CLI.names(step)
+    if step.context.get("refused"):
+        for code in re.findall(r"`([^`]+)`", " ".join(step.nps)):
+            assert code in refusal(step), (code, refusal(step))
 
 
 def output(step, err=False):

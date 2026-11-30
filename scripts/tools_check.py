@@ -1,7 +1,8 @@
 """tools: ruff, vulture and import-linter over the paths given or changed (check): with no paths, the Python files
 the branch checked out changed against `--base`, else its kept changes since it forked from its base branch (`base`),
 `main` or the branch the `base` of `.shop/delivery.toml` names (b490). import-linter runs with `scripts/` on its path
-when `.importlinter` names a root package there (b614)."""
+when `.importlinter` names a root package there (b614). A tool that is missing is a refusal naming it, once each of the
+others ran and printed (b942): a check that could not run, apart from one that found something."""
 import configparser
 import os
 import shutil
@@ -54,7 +55,7 @@ def cmd_check(args):
         if done.returncode:
             raise Refused(done.stderr.strip())
         paths = done.stdout.split()
-    reported = False
+    missing, reported = [], []
     contracts = os.path.isfile(".importlinter") or (
         os.path.isfile("pyproject.toml") and "[tool.importlinter" in Path("pyproject.toml").read_text(encoding="utf-8"))
     runs = (("ruff", "ruff", [python, "-m", "ruff", "check", "--output-format=concise"] + paths, bool(paths)),
@@ -64,12 +65,17 @@ def cmd_check(args):
         print("== %s ==" % name)
         if not found[package]:
             print("missing: %s" % next(tool[3] for tool in TOOLS if tool[0] == name))
-            reported = True
+            missing.append(name)
         elif not applies:
             print("nothing to check" if name != "import-linter" else "the project states no import contracts")
         else:
             env = linter_env() if name == "import-linter" else None
             done = subprocess.run(command, capture_output=True, text=True, env=env)
             print((done.stdout + done.stderr).strip() or "clean")
-            reported = reported or done.returncode != 0
+            if done.returncode:
+                reported.append(name)
+    if missing:
+        raise Refused("the check could not run: missing from %s: {names}; %s" % (
+            python, "found something: %s" % ", ".join(reported) if reported else "nothing else found"),
+            reason="analysis tool missing", names=["analysis tool:%s" % name for name in missing])
     return 1 if reported else 0
