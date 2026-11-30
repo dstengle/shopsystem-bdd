@@ -10,7 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
-| 0.46 | [0.46.0](#0460-a-part-of-the-domain-model-is-a-module) |
+| 0.46 | [0.46.1](#0461-a-worktree-uses-the-main-checkouts-virtualenv), [0.46.0](#0460-a-part-of-the-domain-model-is-a-module) |
 | 0.45 | [0.45.0](#0450-the-product-layer-contracts-between-bounded-contexts-and-one-command-shop) |
 | 0.44 | [0.44.0](#0440-commands-for-what-was-edited-by-hand) |
 | 0.43 | [0.43.0](#0430-the-readiness-bar-answers-in-seconds-and-grammar-4-builds-and-parses-faster) |
@@ -28,6 +28,18 @@ been renamed or retired since.
 | 0.31 | [0.31.5](#0315-released-as-240-the-request-watch-wakes-on-githubs-events-and-starts-with-the-session) · [0.31.4](#0314-released-as-231-a-batch-runs-in-one-fresh-agent-and-a-parked-item-leaves-the-batch-at-once) · [0.31.3](#0313-released-as-230-work-pushes-its-commits-requests-post-after-they-commit-and-work-watch) · [0.31.2](#0312-released-as-220-decisions-and-records-written-by-command) · [0.31.1](#0311-released-as-210-requests-exchanged-through-github-issues) · [0.31.0](#0310-released-as-200-the-workflow-simplified) |
 | 0.30 | [0.30.0](#0300-released-as-100-codified-requirements) |
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
+
+## 0.46.1: a worktree uses the main checkout's virtualenv
+
+- **`shop tools` in a git worktree** (b941): when the worktree has no `.venv` or `venv` and `$VIRTUAL_ENV` names none,
+  every `tools` command, and `spec decisions --check`, runs with the main checkout's `.venv`, else its `venv`. A
+  review's `tools check` no longer reports its tools missing, and exits 1, because the batch's worktree has no
+  virtualenv. `tools install` in a worktree installs into the main checkout's virtualenv.
+- **A batch's commands in a worktree** (b940): `[batch] tests` may name `.venv/bin/python` or set a variable first, and
+  the checkout's `venv` is used where it has no `.venv`; review checks and a chore's check are read the same way, and
+  the brief's acceptance tests name the checkout's interpreter.
+- A `tools check` whose tools are missing everywhere still exits 1, as one that found something does (b942).
+- No upgrade step.
 
 ## 0.46.0: a part of the domain model is a module
 
