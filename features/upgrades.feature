@@ -1278,3 +1278,73 @@ Feature: Upgrades
     And the vocabulary file v3 conforms to the vocabulary form
     And the upgrades service keeps the capability c3
     And the capability c3 conforms to the capability form
+
+  @g50 @r50
+  Scenario: An upgrade to 0.46.0 keeps the Behaviour section of a capability that has no requirement
+    Given the tracked file `.shop/plugin-version` holds "0.45.0"
+    And the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop
+      title: shop
+      language: codified-2
+      ---
+      # shop
+      """
+    And the tracked file `spec/model/cart.md` holds:
+      """
+      ---
+      id: model/example.org/acme/shop/cart
+      area: cart
+      kind: core
+      imports: []
+      ---
+      # The cart
+      """
+    And the tracked file `spec/capabilities/checkout.md` holds:
+      """
+      ---
+      id: capability/example.org/acme/shop/checkout
+      title: Checkout
+      narrator: the person
+      group: service
+      area: cart
+      specifies: service cart
+      language: codified-2
+      retired: [g1, r1]
+      unbuilt: []
+      ---
+      # Checkout
+      ## Purpose
+      A cart paid for.
+      ## Behaviour
+      """
+    And the release of this repository is `0.45.1`
+    And the release of this plugin is `0.99.0`
+    And a capability c1
+    And the capability c1 has no requirement
+    When the person upgrades this repository
+    Then the upgrades service changes the capability c1
+    And the heading of the section s1 is `Behaviour`
+    And the capability c1 has the section s1
+    And the upgrades service keeps the capability c1
+
+  @g51 @r51
+  Scenario: An upgrade keeps an instructions file that holds no old command line
+    Given the tracked file `docs/guide.md` holds:
+      """
+      # Guide
+      The session once ran `work run` for this.
+      ~~~console
+      $ shop work ready b2
+      work ready: b2 "notes remove keeps the note" is not passing:
+        cause | work show prints the status of an item
+      ~~~
+      """
+    And the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an instructions file i1
+    And this repository has the instructions file i1
+    And the instructions file i1 holds no old command line
+    When the person upgrades this repository
+    Then the upgrades service keeps the instructions file i1

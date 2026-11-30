@@ -885,3 +885,41 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     conforms(x13, x10)
     keep(e7, subject: x4, object: x13)
 ```
+
+## r50
+From: b933 r50.
+
+```reading
+While the release of this repository is after `0.45.0` and before `0.46.0` and the release of this repository is before the release of the plugin and a capability has no requirement, when the person upgrades this repository, the upgrades service shall change the capability and keep the capability that has a section whose heading is `Behaviour`.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
+  while [x3: capability]
+    cmp(release(x1)) after `0.45.0`
+    cmp(release(x1)) before `0.46.0`
+    cmp(release(x1), before, release(x2))
+    not [x4: requirement]
+      of(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x5, object: x1)
+  response [x7: section]
+    change(e2, subject: x6, object: x3)
+    heading(x7) = `Behaviour`
+    of(x7, x3)
+    keep(e3, subject: x6, object: x3)
+```
+
+## r51
+From: b933 r51.
+
+```reading
+While the release of this repository is before the release of the plugin and an instructions file of this repository holds no old command line, when the person upgrades this repository, the upgrades service shall keep the instructions file.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
+  while [x3: instructions file]
+    cmp(release(x1), before, release(x2))
+    of(x3, x1)
+    not [x4: old command line]
+      in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x5, object: x1)
+  response
+    keep(e2, subject: x6, object: x3)
+```
