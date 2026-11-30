@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import domain_model
 import toolchain
+from upgrades import migrate_upgrade
 from upgrades import migrate_upgrade_domain as step
 
 FROZEN = ROOT / "tests/scripts/fixtures/upgrade-0.37"
@@ -44,6 +45,12 @@ def migrate(root, command="upgrade"):
                           text=True)
 
 
+def module_field(release):
+    """The field a capability names its module with once upgraded to `release`: the 0.46.0 step "modules" writes
+    `module:` in place of the `area:` the 0.38.0 step gave it."""
+    return "module" if migrate_upgrade.number(release) >= (0, 46, 0) else "area"
+
+
 def test_notes_cli_is_scaffolded_and_its_lines_named(tmp_path):
     root = repository(tmp_path, "notes-cli")
     done = migrate(root)
@@ -65,11 +72,11 @@ def test_notes_cli_is_scaffolded_and_its_lines_named(tmp_path):
     index = (root / "spec/index.md").read_text()
     assert "imports: [request]" in index and "## Glossary" not in index and "## Relations" not in index
     capability = (root / "spec/capabilities/notes.md").read_text()
-    assert "area: notes-cli\n" in capability
+    plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
+    assert "\n%s: notes-cli\n" % module_field(plugin) in capability
     assert "- [r1] When the person runs `notes add`" in capability       # no line reworded
     assert (root / "spec/moves.json").read_text() == "{}\n"
     assert git(root, "status", "--porcelain") == ""                       # one commit
-    plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
     assert (root / ".shop/plugin-version").read_text() == plugin + "\n"       # the release upgraded to
     out = done.stdout
     assert "spec/capabilities/notes.md r1 requests notes.add(title, tag)" in out
