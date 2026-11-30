@@ -6,8 +6,8 @@ group: service
 module: analysis
 specifies: service code analysis
 language: codified-2
-retired: []
-unbuilt: []
+retired: [g12, r12]
+unbuilt: [r18]
 ---
 
 # Code analysis
@@ -73,11 +73,6 @@ Restates: analysis-tools#r16@0.29.
 - [r11] While a file holds a finding of an analysis tool, when the person lints the file, the code analysis service
   shall return the heading of the analysis tool and the finding, fail the check and name the finding.
 
-### [g12] Linting fails while `vulture` is missing
-Restates: analysis-tools#r17@0.29.
-- [r12] While `vulture` is `missing`, when the person lints a file, the code analysis service shall fail the check and
-  name `vulture`.
-
 ### [g13] A Python file over the size limit fails the sizing
 Restates: analysis-tools#r50@0.29, analysis-tools#r51@0.29, analysis-tools#r52@0.29.
 - [r13] While a Python file exceeds a size limit, when the person sizes this repository with the size limit, the code
@@ -97,3 +92,8 @@ Restates: analysis-tools#r52@0.29.
 ### [g17] Linting a file in a worktree uses the main checkout's analysis tools
 - [r17] While the `<main-checkout>/.venv/bin/python` Python interpreter exists and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist and no analysis tool is `missing` and a Python file holds no finding, when the person lints the Python file, the code analysis service shall complete the request.
 
+### [g18] A check that could not run refuses, naming what is missing, apart from a check that found something
+- [r18] While `vulture` is `missing`, if the person lints a file, then the code analysis service shall refuse the request and name `vulture`.
+
+## Dropped
+- analysis-tools#r17@0.29: retired with code-analysis#r12 by b942.
