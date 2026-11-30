@@ -66,6 +66,7 @@ forbidden_modules =
     batch_catalogues
     batch_cli
     batch_close
+    batch_command
     batch_driver
     batch_estimate
     batch_findings
