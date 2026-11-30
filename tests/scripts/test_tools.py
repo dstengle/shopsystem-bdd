@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import venv
 
 SCRIPT = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "tools"
 HAVE = all(importlib.util.find_spec(name) for name in ("coverage", "pytest_cov", "jedi", "pytest"))
@@ -185,3 +186,62 @@ def test_a_virtualenvs_library_is_no_python_file_of_the_project(tmp_path, monkey
     assert not tools_env.is_python_project()
     (tmp_path / "app.py").write_text("x = 1\n")
     assert tools_env.is_python_project()
+
+
+def git(root, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *args], cwd=root, check=True, capture_output=True)
+
+
+def checkout_and_worktree(where):
+    """A main checkout with a commit on `main`, and a linked worktree of it on a branch `task`."""
+    main, tree = where / "main", where / "tree"
+    main.mkdir()
+    git(main, "init", "-q", "-b", "main")
+    (main / "app.py").write_text("x = 1\n")
+    git(main, "add", "-A")
+    git(main, "commit", "-q", "-m", "start")
+    git(main, "worktree", "add", "-q", "-b", "task", str(tree))
+    return main, tree
+
+
+def test_check_in_a_worktree_finds_the_tools_of_the_main_checkouts_virtualenv(tmp_path):
+    """b941: run by an interpreter with no tools, with no virtualenv active; the tools stand in at the main checkout."""
+    main, tree = checkout_and_worktree(tmp_path.resolve())
+    stand_in = main / ".venv" / "bin" / "python"
+    stand_in.parent.mkdir(parents=True)
+    stand_in.write_text("""#!%s
+import json, sys
+if sys.argv[1] == "-c":
+    print(json.dumps(dict({name: "1.0" for name in sys.argv[3:]}, virtualenv=True)))
+""" % sys.executable)
+    stand_in.chmod(0o755)
+    (tree / "app.py").write_text("x = 2\n")
+    git(tree, "commit", "-q", "-am", "a change")
+    venv.create(tmp_path / "bare", symlinks=True)
+    env = {k: v for k, v in os.environ.items() if k != "VIRTUAL_ENV"}
+    done = subprocess.run([str(tmp_path / "bare" / "bin" / "python"), str(SCRIPT), "check", "--base", "main"], cwd=tree,
+                          capture_output=True, text=True, env=env)
+    assert "missing" not in done.stdout and done.stdout.count("clean") == 2, done.stdout + done.stderr
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_the_main_checkout_is_looked_in_from_a_linked_worktree_alone(tmp_path, monkeypatch):
+    """b941: a subfolder of the main checkout, a worktree of a bare repository, a folder outside git and a git that is
+    not there answer with the interpreter running the script."""
+    sys.path.insert(0, str(SCRIPT.parent))
+    import tools_env
+    monkeypatch.delenv("VIRTUAL_ENV", raising=False)
+    main, tree = checkout_and_worktree(tmp_path.resolve())
+    outside, bare = tmp_path / "outside", tmp_path / "bare" / ".git"
+    for folder in (main, tmp_path / "bare"):
+        (folder / ".venv" / "bin").mkdir(parents=True)
+        (folder / ".venv" / "bin" / "python").write_text("")
+    (main / "sub").mkdir()
+    outside.mkdir()
+    git(tmp_path, "clone", "-q", "--bare", str(main), str(bare))
+    git(bare, "worktree", "add", "-q", str(tmp_path / "of-bare"), "main")
+    assert tools_env.project_python(str(tree)) == (str(main / ".venv/bin/python"), "the main checkout's virtualenv")
+    for root in (main / "sub", tmp_path / "of-bare", bare, outside):
+        assert tools_env.project_python(str(root))[0] == sys.executable, root
+    monkeypatch.setenv("PATH", str(outside))
+    assert tools_env.project_python(str(tree))[0] == sys.executable
