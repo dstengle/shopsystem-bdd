@@ -202,3 +202,15 @@ Feature: Code analysis
     And the Python file p1 does not differ from this base branch
     When the person lints this repository
     Then the code analysis service completes this request
+
+  @g17 @r17
+  Scenario: Linting a file in a worktree uses the main checkout's analysis tools
+    Given the `<main-checkout>/.venv/bin/python` Python interpreter exists
+    And the `.venv/bin/python` Python interpreter does not exist
+    And the `venv/bin/python` Python interpreter does not exist
+    And the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist
+    And no analysis tool whose presence is `missing` exists
+    And a Python file p1
+    And the Python file p1 holds no finding
+    When the person lints the Python file p1
+    Then the code analysis service completes this request

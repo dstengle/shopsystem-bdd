@@ -7,7 +7,7 @@ module: analysis
 specifies: service code analysis
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r17]
 ---
 
 # Code analysis
@@ -93,4 +93,7 @@ Restates: analysis-tools#r52@0.29.
 
 ### [g16] Linting this repository leaves the Python files its branch did not change
 - [r16] While a Python file holds a finding of an analysis tool and the Python file does not differ from the base branch, when the person lints this repository, the code analysis service shall complete the request.
+
+### [g17] Linting a file in a worktree uses the main checkout's analysis tools
+- [r17] While the `<main-checkout>/.venv/bin/python` Python interpreter exists and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist and no analysis tool is `missing` and a Python file holds no finding, when the person lints the Python file, the code analysis service shall complete the request.
 

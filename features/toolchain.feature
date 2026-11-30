@@ -29,15 +29,6 @@ Feature: Toolchain
     When the person probes this toolchain without a Python interpreter
     Then the toolchain service returns `$VIRTUAL_ENV/bin/python`
 
-  @g5 @r5
-  Scenario: A probe falls back to the interpreter that executes the tools
-    Given the `.venv/bin/python` Python interpreter does not exist
-    And the `venv/bin/python` Python interpreter does not exist
-    And the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist
-    When the person probes this toolchain without a Python interpreter
-    Then the toolchain service returns the Python interpreter p1
-    And the Python interpreter p1 executes `scripts/tools`
-
   @g6 @r6
   Scenario: A probe does not give the `venv` interpreter beside a `.venv` one
     Given the `.venv/bin/python` Python interpreter exists
@@ -163,3 +154,33 @@ Feature: Toolchain
     When the person probes this toolchain
     Then the toolchain service returns `gf-rgl`
     And the toolchain service completes this request
+
+  @g20 @r20
+  Scenario: A probe in a worktree finds the main checkout's `.venv` interpreter when there is no local or active one
+    Given the `<main-checkout>/.venv/bin/python` Python interpreter exists
+    And the `.venv/bin/python` Python interpreter does not exist
+    And the `venv/bin/python` Python interpreter does not exist
+    And the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist
+    When the person probes this toolchain without a Python interpreter
+    Then the toolchain service returns `<main-checkout>/.venv/bin/python`
+
+  @g21 @r21
+  Scenario: A probe in a worktree finds the main checkout's `venv` interpreter when it has no `.venv` one
+    Given the `<main-checkout>/venv/bin/python` Python interpreter exists
+    And the `<main-checkout>/.venv/bin/python` Python interpreter does not exist
+    And the `.venv/bin/python` Python interpreter does not exist
+    And the `venv/bin/python` Python interpreter does not exist
+    And the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist
+    When the person probes this toolchain without a Python interpreter
+    Then the toolchain service returns `<main-checkout>/venv/bin/python`
+
+  @g22 @r22
+  Scenario: A probe falls back to the interpreter that executes the tools when the main checkout has none
+    Given the `.venv/bin/python` Python interpreter does not exist
+    And the `venv/bin/python` Python interpreter does not exist
+    And the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist
+    And the `<main-checkout>/.venv/bin/python` Python interpreter does not exist
+    And the `<main-checkout>/venv/bin/python` Python interpreter does not exist
+    When the person probes this toolchain without a Python interpreter
+    Then the toolchain service returns the Python interpreter p1
+    And the Python interpreter p1 executes `scripts/tools`
