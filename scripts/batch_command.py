@@ -10,7 +10,7 @@ runs in, the workspace it stands for, the base checkout.
   that holds it.
 - A program that is not found fails the run, naming it (`run`).
 
-`run` runs a command's words; `shell` gives a shell's line with its leading words so read, the rest left to the
+`run` runs a command's words, as `read` (or `read_check`, of a check of `[review] checks`) gives them; `shell` gives a shell's line with its leading words so read, the rest left to the
 shell."""
 import os
 import posixpath
@@ -73,6 +73,21 @@ def read(words, *places):
     """(the words run, the environment they run in) of a command's `words`."""
     given, rest = variables(words)
     return [program(w, *places) for w in rest[:1]] + rest[1:], environment(given)
+
+
+def read_check(words, *places):
+    """`read` of a check of `[review] checks`: `python3` left as it is before a script of the plugin's own, at its
+    scripts' path or, in a worktree of the plugin's own repository, in the tree's `scripts/`; `tools` picks its own
+    (b941)."""
+    ran, env = read(words, *places)
+    rest = variables(words)[1]
+    if len(rest) > 1 and rest[0] in ("python3", "python"):
+        own = {SCRIPTS.resolve()}
+        if SCRIPTS.resolve().parent in {Path(p).resolve() for p in filter(None, places)}:
+            own.add(Path(places[0]).resolve() / SCRIPTS.name)
+        if (Path(places[0]) / rest[1]).resolve().parent in own:
+            ran[0] = rest[0]
+    return ran, env
 
 
 def said(words, run_words):

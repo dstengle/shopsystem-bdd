@@ -82,6 +82,19 @@ def test_another_path_is_left_as_it_is(places, word):
     assert batch_command.program(word, *places) == word
 
 
+def test_a_check_that_runs_the_plugins_own_script_keeps_its_python(places, monkeypatch):
+    """b940: the plugin's scripts run under the `python3` on PATH; a script of the context's own does not."""
+    python = str(held(places[2]))
+    own = ["python3", str(SCRIPTS / "shop"), "spec", "check"]
+    assert batch_command.read_check(own, *places)[0] == own
+    assert batch_command.read_check(["X=1", *own], *places)[0] == own
+    assert batch_command.read(own, *places)[0][0] == python
+    for check in (["python3", "scripts/shop"], ["python3", "-m", "pytest"], ["python3"]):
+        assert batch_command.read_check(check, *places)[0] == [python, *check[1:]]
+    monkeypatch.setattr(batch_command, "SCRIPTS", places[2] / "scripts")       # the plugin's own repository
+    assert batch_command.read_check(["python3", "scripts/shop"], *places)[0] == ["python3", "scripts/shop"]
+
+
 def settings(root, tests):
     (root / ".shop").mkdir(exist_ok=True)
     (root / ".shop" / "delivery.toml").write_text("[batch]\ntests = %s\n" % json.dumps(tests))
