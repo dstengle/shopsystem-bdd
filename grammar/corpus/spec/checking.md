@@ -195,22 +195,6 @@ shall [x1: interpreter "the interpreter the request is answered with" (indexical
     return(e2, subject: x6, object: x7)
 ```
 
-## r28
-From: design-model-check#r200, reworded in request words (0.38.0).
-
-```reading
-While no interpreter imports `clingo`, if the person validates this specification, then the specification service shall fail the check and name this interpreter.
-shall [x2: agent `clingo` (constant), x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical), x7: interpreter "the interpreter the request is answered with" (indexical)]
-  while
-    not [x1: interpreter]
-      import#2(subject: x1, object: x2)
-  if
-    request(e1, specification.check, subject: x3, object: x4)
-  response
-    fail(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x7)
-```
-
 ## r29
 From: design-model-check#r201, reworded in request words (0.38.0).
 

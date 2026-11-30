@@ -156,14 +156,6 @@ Feature: Code analysis
     And the code analysis service fails this check
     And the code analysis service names the finding f2
 
-  @g12 @r12
-  Scenario: Linting fails while `vulture` is missing
-    Given the presence of `vulture` is `missing`
-    And a file f1
-    When the person lints the file f1
-    Then the code analysis service fails this check
-    And the code analysis service names `vulture`
-
   @g13 @r13
   Scenario: A Python file over the size limit fails the sizing
     Given a Python file p1
@@ -214,3 +206,11 @@ Feature: Code analysis
     And the Python file p1 holds no finding
     When the person lints the Python file p1
     Then the code analysis service completes this request
+
+  @g18 @r18
+  Scenario: A check that could not run refuses, naming what is missing, apart from a check that found something
+    Given the presence of `vulture` is `missing`
+    And a file f1
+    When the person lints the file f1
+    Then the code analysis service refuses this request
+    And the code analysis service names `vulture`

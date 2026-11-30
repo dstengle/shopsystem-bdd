@@ -102,13 +102,6 @@ Feature: Checking
     When the person validates this specification
     Then the specification service returns `0 violations`
 
-  @g28 @r28
-  Scenario: No interpreter has clingo
-    Given no interpreter imports `clingo`
-    When the person validates this specification
-    Then the specification service fails this check
-    And the specification service names this interpreter
-
   @g29 @r29
   Scenario: `model facts` prints the facts
     Given a fact f1
