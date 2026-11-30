@@ -278,8 +278,6 @@ def stale(step):
 @handler("GivenK_C", "interpreter")
 def interpreter(step):
     step.context["interpreter"] = condition(step)
-    if condition(step) == "unfound":
-        H.says(step, step.names[0], "pip install clingo")
 
 
 @handler("GivenK", "requirement group")

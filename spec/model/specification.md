@@ -280,7 +280,7 @@ service language
     outcomes: returned → the reading | refused: requirement not in the language
 
 service specification
-  operation check(specification, capability, item)  outcomes: passed → findings | failed → findings, an interpreter without clingo | refused: capability not in the language
+  operation check(specification, capability, item)  outcomes: passed → findings | failed → findings | refused: capability not in the language
   operation examine(specification, capability)  outcomes: passed → logic findings | failed → logic findings
   operation consult(rule catalogue)  outcomes: returned → every rule
   operation renew(rule catalogue, audit (flag))  outcomes: done | failed → the stale rule catalogue

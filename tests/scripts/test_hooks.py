@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import shop_run
 import transcript_testing as T
 from conversation_prompt import kept
 
@@ -75,8 +76,7 @@ def test_no_hook_names_the_old_queue(tmp_path):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text(text)
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
-    done = subprocess.run([sys.executable, str(ROOT / "scripts" / "migrate"), "status", "--hook"], cwd=tmp_path,
-                          capture_output=True, text=True, timeout=60)
+    done = shop_run.run("migrate", "status", "--hook", cwd=tmp_path, timeout=60)
     assert done.returncode == 0, done.stderr
     assert "i1" not in done.stdout, done.stdout
 

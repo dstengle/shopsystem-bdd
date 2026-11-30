@@ -1,6 +1,6 @@
 {
   "page": "docs/tutorial.md",
-  "about": "The steps of /tutorial (skills/tutorial/SKILL.md), one for each section of the page that holds a step, in order: its heading, what the person says (null when the session goes on by itself), and the check scripts/tutorial_hook runs in the product's folder: the command (shop or git), and the lines it must print, each a whole line, `...` standing for any text, exiting 0. A step's solution is its section's blocks, read from the page by its heading.",
+  "about": "The steps of /tutorial (skills/tutorial/SKILL.md), one for each section of the page that holds a step, in order: its heading, what the person says (null when the session goes on by itself), and the check scripts/tutorial_hook runs in the product's folder: the command (shop or git), and the lines it must print, each a whole line, `...` standing for any text, exiting 0, and for a shop command the outcome it must say. A step's solution is its section's blocks, read from the page by its heading.",
   "steps": [
     {
       "heading": "Before you start: an empty folder",
@@ -53,6 +53,7 @@
       "say": "I want a command-line notes tool. I add a note with a title and a tag, I list the notes, and I remove one. A note without a title is refused, and a note that's already removed can't be removed again.",
       "check": {
         "run": "shop work show b1",
+        "outcome": "returned",
         "expect": [
           "b1 \"A command-line notes tool\"",
           "status: shaped"
@@ -76,6 +77,7 @@
       "say": null,
       "check": {
         "run": "shop work show b1",
+        "outcome": "returned",
         "expect": [
           "status: ready"
         ],
@@ -87,6 +89,7 @@
       "say": "Build what's ready.",
       "check": {
         "run": "shop work batch status",
+        "outcome": "returned",
         "expect": [
           "batch-1 awaiting-merge, base main, pull request ..."
         ],
@@ -98,6 +101,7 @@
       "say": "The pull request is merged.",
       "check": {
         "run": "shop work show b1",
+        "outcome": "returned",
         "expect": [
           "status: delivered"
         ],
@@ -109,6 +113,7 @@
       "say": null,
       "check": {
         "run": "shop spec check",
+        "outcome": "passed",
         "expect": [
           "0 violations, 0 warnings, 0 unresolved references, 0 file problems"
         ],

@@ -5,8 +5,9 @@ argparse in this process; this test runs the tools as a person does, so a tool t
 whose help fails, is caught. The docs' requirement lines and links are test_docs.py's."""
 import concurrent.futures
 import pathlib
-import subprocess
 import sys
+
+import shop_run
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
@@ -39,8 +40,7 @@ def shown_paths():
 
 def help_of(path):
     """`shop <path> --help` run as a process, as the docs show the command (decision 0132)."""
-    return subprocess.run([sys.executable, str(REPO / "scripts" / "shop"), *path, "--help"], cwd=REPO,
-                          capture_output=True, text=True, timeout=300)
+    return shop_run.run("shop", *path, "--help", cwd=REPO, timeout=300)
 
 
 def test_the_docs_show_commands_of_every_tool():

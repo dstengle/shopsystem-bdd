@@ -3,12 +3,11 @@ import dataclasses
 import json
 import re
 import resource
-import subprocess
-import sys
 import time
 from pathlib import Path
 
 import pytest
+import shop_run
 import spec_lexicon
 import spec_rgl_vocab
 
@@ -17,7 +16,7 @@ SCRIPTS = ROOT / "scripts"
 
 
 def run(*args, **kw):
-    return subprocess.run([sys.executable, *map(str, args)], cwd=ROOT, capture_output=True, text=True, **kw)
+    return shop_run.run(*args, cwd=ROOT, **kw)
 
 
 @pytest.fixture(scope="module")

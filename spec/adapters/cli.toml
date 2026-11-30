@@ -1171,10 +1171,10 @@ command = "tools check"
 cli-only = { options = ["--base", "--python"] }
 requirements = [
   "code-analysis#r11: While a file holds a finding of an analysis tool, when the person lints the file, the code analysis service shall return the heading of the analysis tool and the finding, fail the check and name the finding.",
-  "code-analysis#r12: While `vulture` is `missing`, when the person lints a file, the code analysis service shall fail the check and name `vulture`.",
   "code-analysis#r15: While a Python file differs from the base branch and the Python file holds a finding of an analysis tool, when the person lints this repository, the code analysis service shall return the finding and fail the check.",
   "code-analysis#r16: While a Python file holds a finding of an analysis tool and the Python file does not differ from the base branch, when the person lints this repository, the code analysis service shall complete the request.",
   "code-analysis#r17: While the `<main-checkout>/.venv/bin/python` Python interpreter exists and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist and no analysis tool is `missing` and a Python file holds no finding, when the person lints the Python file, the code analysis service shall complete the request.",
+  "code-analysis#r18: While `vulture` is `missing`, if the person lints a file, then the code analysis service shall refuse the request and name `vulture`.",
 ]
 [operations."code analysis.lint".parameters]
 file = { positional = 1 }
@@ -1806,7 +1806,6 @@ requirements = [
   "checking#r24: While this bounded context does not conform to the final layout, if the person validates this specification, then the specification service shall fail the check and name `scripts/migrate`.",
   "checking#r26: While this bounded context has no job, when the person validates this specification, the specification service shall return no capability that violates `w_unserved_cap`.",
   "checking#r27: While this interpreter does not import `clingo` and another interpreter imports `clingo`, when the person validates this specification, the specification service shall return `0 violations`.",
-  "checking#r28: While no interpreter imports `clingo`, if the person validates this specification, then the specification service shall fail the check and name this interpreter.",
   "checking#r30: While a verb has no frame, if the person validates this specification, then the specification service shall fail the check and name the verb.",
   "checking#r32: While a term has no part of speech, if the person validates this specification, then the specification service shall fail the check and name the term.",
   "checking#r33: While a frame of a term has a preposition, when the person validates this specification, the specification service shall complete the request.",

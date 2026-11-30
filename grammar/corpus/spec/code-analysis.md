@@ -198,21 +198,6 @@ shall [x4: agent the person (constant), x5: service the code analysis service (c
     name(e5, subject: x5, object: x2)
 ```
 
-## r12
-From: analysis-tools#r61, reworded in request words (0.38.0).
-
-```reading
-While `vulture` is `missing`, when the person lints a file, the code analysis service shall fail the check and name `vulture`.
-shall [x1: analysis tool `vulture` (constant), x2: agent the person (constant), x4: service the code analysis service (constant), x5: check "the check the trigger makes" (indexical)]
-  while
-    presence(x1) = `missing`
-  when [x3: file]
-    request(e1, code analysis.lint, subject: x2, object: x3)
-  response
-    fail(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
-```
-
 ## r13
 From: analysis-tools#r64, reworded in request words (0.38.0).
 
@@ -302,4 +287,19 @@ shall [x1: Python interpreter `<main-checkout>/.venv/bin/python` (parameter), x2
     request(e1, code analysis.lint, subject: x8, object: x6)
   response
     complete(e2, subject: x9, object: x10)
+```
+
+## r18
+Retires: r12. From: b942 r18.
+
+```reading
+While `vulture` is `missing`, if the person lints a file, then the code analysis service shall refuse the request and name `vulture`.
+shall [x1: analysis tool `vulture` (constant), x2: agent the person (constant), x4: service the code analysis service (constant), x5: request "the request the trigger makes" (indexical)]
+  while
+    presence(x1) = `missing`
+  if [x3: file]
+    request(e1, code analysis.lint, subject: x2, object: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
 ```

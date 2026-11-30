@@ -2,18 +2,17 @@
 (`gh webhook forward`, the extension installed when missing), one it does not polled through GitHub's notifications
 and named on stderr, and a watch that finds nothing ended after its waits."""
 import json
-import subprocess
 import sys
 
-from backlog_testing import SCRIPTS, git
+import shop_run
+from backlog_testing import git
 from batch_testing import STUB
 from request_testing import calls
 from test_request_watch import OTHER, TURN, issue, request, world
 
 
 def watch(repo, env, *args):
-    return subprocess.run([sys.executable, str(SCRIPTS / "work"), "--root", str(repo), "watch", "--forward", *args],
-                          capture_output=True, text=True, env=env, timeout=60)
+    return shop_run.run("work", "--root", repo, "watch", "--forward", *args, env=env, timeout=60)
 
 
 def pending(where, found):

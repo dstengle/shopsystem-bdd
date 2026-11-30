@@ -1,10 +1,10 @@
 """Unit tests of scripts/features: count and list, and the editing commands it no longer has."""
 import pathlib
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
+
+import shop_run
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "features"
@@ -56,8 +56,7 @@ class FeaturesTest(unittest.TestCase):
         self.cart.write_text(CART)
 
     def run_script(self, *args):
-        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.tmp,
-                              capture_output=True, text=True)
+        return shop_run.run(SCRIPT, *args, cwd=self.tmp)
 
     def test_count_by_tag_counts_outline_rows_and_inherits_tags(self):
         done = self.run_script("count", "--by-tag")
@@ -82,7 +81,7 @@ class FeaturesTest(unittest.TestCase):
         (the GF conversion's design §15)."""
         for command in ("tag", "move", "deprecate", "retire", "rebind", "verify-moved"):
             done = self.run_script(command, "--help")
-            self.assertEqual(done.returncode, 2, (command, done.stdout))
+            self.assertTrue(shop_run.usage_error(done), (command, done.stdout))
             self.assertIn("invalid choice: '%s'" % command, done.stderr)
             self.assertEqual(self.cart.read_text(), CART)
 

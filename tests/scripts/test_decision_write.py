@@ -1,10 +1,9 @@
 """`work decision` (decision-tiers r7, r8): the decision's file in the form `model` reads, numbered after the highest,
 the index rewritten as `model decisions` writes it, both committed alone; refused with no tier, or on an id already
 taken, changing nothing."""
-import subprocess
-import sys
 
-from backlog_testing import SCRIPTS, git, state, work
+import shop_run
+from backlog_testing import git, state, work
 from plumbing.shop_files import frontmatter
 
 
@@ -43,8 +42,7 @@ def test_the_index_is_rewritten_and_both_committed(backlog_repo):
 
 def test_model_decisions_check_holds_after_it(backlog_repo):
     assert decide(backlog_repo, "--tier", "judgement").returncode == 0
-    done = subprocess.run([sys.executable, str(SCRIPTS / "spec"), "--root", str(backlog_repo), "decisions",
-                           "--check"], capture_output=True, text=True, timeout=120)
+    done = shop_run.run("spec", "--root", backlog_repo, "decisions", "--check", timeout=120)
     assert done.returncode == 0, done.stdout + done.stderr
     assert "spec/decisions/index.md is current" in done.stdout
 
@@ -88,8 +86,7 @@ def test_an_id_taken_is_refused(backlog_repo):
 
 
 def test_help_says_what_it_writes():
-    done = subprocess.run([sys.executable, str(SCRIPTS / "work"), "decision", "--help"], capture_output=True,
-                          text=True)
+    done = shop_run.run("work", "decision", "--help")
     assert done.returncode == 0
     for word in ("spec/decisions/<nnnn>-<slug>.md", "spec/decisions/index.md", "--tier", "@<file>", "commit"):
         assert word in done.stdout, word

@@ -13,6 +13,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 import batch_git
 import features_gherkin
+import shop_run
 import tools_env
 import tools_grammar
 from plumbing import shop_files, shop_refused, transcripts
@@ -63,9 +64,8 @@ def test_a_refused_command_exits_1_naming_the_reason_and_changes_nothing(tmp_pat
         _git(tmp_path, "add", rel)
     _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "start")
     before = _state(tmp_path)
-    done = subprocess.run([sys.executable, str(SCRIPTS / argv[0]), *argv[1:]], cwd=tmp_path,
-                          capture_output=True, text=True)
-    assert done.returncode == 1, done.stdout + done.stderr
+    done = shop_run.run(argv[0], *argv[1:], cwd=tmp_path)
+    assert done.returncode == 1 and done.exit == 1, done.stdout + done.stderr
     for text in said:
         assert text in done.stderr, done.stderr
     assert "Traceback" not in done.stderr
@@ -102,4 +102,5 @@ def test_a_refusal_of_another_modules_class_is_caught_by_each_tool(tool, cls, mo
         monkeypatch.setitem(module.COMMANDS, "show", refuse)
         code = module.main(["show", "nothing"])
     assert code == 1
-    assert capsys.readouterr().err.endswith(": x\n")
+    printed = capsys.readouterr()
+    assert shop_run.of([tool], code, printed.out, printed.err).stderr.endswith(": x\n")

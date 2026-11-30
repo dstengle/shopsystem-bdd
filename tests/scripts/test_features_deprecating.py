@@ -1,10 +1,10 @@
 """Unit tests of scripts/features: deprecated and bindings, on one shelf of scenarios."""
 import pathlib
 import shutil
-import subprocess
-import sys
 import tempfile
 import unittest
+
+import shop_run
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "features"
@@ -67,7 +67,7 @@ class DeprecatingTest(unittest.TestCase):
         self.bound.write_text(BOUND)
 
     def run_script(self, *args):
-        return subprocess.run([sys.executable, str(SCRIPT), *args], cwd=self.tmp, capture_output=True, text=True)
+        return shop_run.run(SCRIPT, *args, cwd=self.tmp)
 
     def test_deprecated_says_when_a_replacement_is_not_written(self):
         self.shelf.write_text(DEPRECATED.replace("for: A book is added at a place", "for: A book on loan"))

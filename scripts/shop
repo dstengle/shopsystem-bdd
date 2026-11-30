@@ -38,4 +38,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(adapter_cli_respond.run("shop", lambda: main(sys.argv[1:])))

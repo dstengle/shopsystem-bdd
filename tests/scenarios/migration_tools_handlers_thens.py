@@ -5,8 +5,8 @@ kind are read off the given block (`FILES`), and a design-decision off the ledge
 also leaves a repository in which `spec check` finds no unresolved reference and no file problem."""
 import json
 import re
-import subprocess
-import sys
+
+import shop_run
 
 from scenarios import migration_tools_handlers as M
 from scenarios import migration_tools_handlers_counter as C
@@ -282,8 +282,7 @@ def exits_ok(step):
     ok(step)
     done = step.context["done"]
     if isinstance(done.args, list) and done.args[2:3] == ["run"]:
-        checked = subprocess.run([sys.executable, str(M.PLUGIN / "scripts" / "spec"), "--root", str(step.repo),
-                                  "check", "--json"], capture_output=True, text=True)
+        checked = shop_run.run("spec", "--root", step.repo, "check", "--json")
         report = json.loads(checked.stdout)["content"]
         assert (report["unresolved"], report["problems"]) == ([], []), checked.stdout
     return None

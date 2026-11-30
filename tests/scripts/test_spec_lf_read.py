@@ -3,10 +3,10 @@ grammar 4 as the block says (its logical form, or the refusal of spec_lf_read), 
 R12 printed by `model parse` with the line's tree."""
 import pathlib
 import re
-import subprocess
 import sys
 
 import pytest
+import shop_run
 import spec_grammar4
 import spec_lf
 import spec_lf_read
@@ -70,13 +70,12 @@ def test_the_restricted_the_binds_to_an_earlier_referent_and_keeps_its_restricti
 
 
 def test_model_parse_prints_a_reading_refusal_with_the_tree_and_exits_1():
-    model = [sys.executable, str(REPO / "scripts" / "spec"), "--root", str(FIXTURE), "parse"]
-    done = subprocess.run(model + ["The work service shall write a file."], capture_output=True, text=True)
+    model = ["spec", "--root", FIXTURE, "parse"]
+    done = shop_run.run(*model, "The work service shall write a file.")
     assert done.returncode == 1, done.stdout + done.stderr
     assert done.stdout.startswith('refused: the line has no trigger and neither "always" nor "never"')
     assert "  tree: " in done.stdout
-    done = subprocess.run(model + ["--form", "The work service shall not write a file."], capture_output=True,
-                          text=True)
+    done = shop_run.run(*model, "--form", "The work service shall not write a file.")
     assert done.returncode == 0 and "not [x2: file]" in done.stdout, done.stdout + done.stderr
 
 

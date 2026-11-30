@@ -5,10 +5,10 @@ options its argparse knows; every subcommand has its subsection in docs/referenc
 resolves, and the example context docs/examples/notes-cli/ passes `model check` and `features generate --check`."""
 import pathlib
 import re
-import subprocess
 import sys
 
 import pytest
+import shop_run
 import spec_grammar4
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
@@ -129,7 +129,7 @@ def test_every_relative_link_resolves():
 
 
 def run_in_example(*command):
-    return subprocess.run([sys.executable, *command], cwd=EXAMPLE, capture_output=True, text=True, timeout=900)
+    return shop_run.run(*command, cwd=EXAMPLE, timeout=900)
 
 
 def test_the_example_context_passes_model_check():
