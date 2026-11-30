@@ -1,8 +1,9 @@
-"""upgrades' old command lines of an instructions file (b632, r44), each handler a `local` of work_queue_world's table,
+"""upgrades' old command lines of an instructions file (b632, r44; b933, r51), each handler a `local` of work_queue_world's table,
 imported by the glob after migration_tools_handlers_thens so taken before its handlers: "the instructions file i1
 holds the old command line o1" writes `CLAUDE.md` into the given block, its old command lines (a backticked one, a
 fenced one of two commands) beside a line that only mentions a name; the Thens read it as `migrate upgrade` left it,
-each old command line run as `shop <name>`, the mention left alone, and kept in the upgrade's one commit."""
+each old command line run as `shop <name>`, the mention left alone, and kept in the upgrade's one commit. In "the instructions file i1 holds no old command line" it is
+the page under `docs/` the given block holds, which the Then reads byte for byte as given and out of the commit."""
 import re
 
 from scenarios import migration_tools_handlers as M
@@ -30,6 +31,9 @@ shop spec check && shop features generate --check
 HOLDS = re.compile(r"the instructions file \w+ holds the old command line \w+$")
 
 
+HOLDS_NONE = re.compile(r"the instructions file (\w+) holds no old command line$")
+
+
 def mine(step, what):
     return M.migration(step) and any(re.sub(r"^(the|a|an|this) ", "", np).startswith(what + " ") for np in step.nps)
 
@@ -39,6 +43,18 @@ def holds(step):
     if not (M.migration(step) and HOLDS.match(step.text)):
         return False
     M.held(step)[INSTRUCTIONS] = OLD
+    return None
+
+
+@local("GivenDoes")
+@local("GivenDoesNot")
+def holds_none(step):
+    """The page under `docs/` of the given block, the one the scenario names."""
+    found = HOLDS_NONE.match(step.text) if M.migration(step) else None
+    if found is None:
+        return False
+    (page,) = [rel for rel in M.held(step) if rel.startswith("docs/")]
+    step.context.setdefault("pages", {})["the instructions file %s" % found.group(1)] = page
     return None
 
 
@@ -63,5 +79,20 @@ def kept(step):
     assert len(old.git("log", "--oneline").stdout.splitlines()) == step.context["commits"] + 1
     files = old.git("show", "--name-only", "--format=", "HEAD").stdout.split()
     assert INSTRUCTIONS in files, files
+    assert old.git("status", "--porcelain").stdout == "", old.git("status", "--porcelain").stdout
+    return None
+
+
+@local("ThenDoes")
+def kept_as_given(step):
+    """"keeps the instructions file i1" that holds no old command line: byte for byte, in no commit of the upgrade."""
+    page = step.context.get("pages", {}).get(step.nps[0]) if M.migration(step) and step.nps else None
+    if page is None or step.term not in ("write", "commit", "keep"):
+        return False
+    assert step.context["done"].returncode == 0, M.said(step)
+    old = step.context["old"]
+    assert (step.repo / page).read_bytes() == old.before[page], M.read(step, page)
+    assert len(old.git("log", "--oneline").stdout.splitlines()) == step.context["commits"] + 1
+    assert page not in old.git("show", "--name-only", "--format=", "HEAD").stdout.split()
     assert old.git("status", "--porcelain").stdout == "", old.git("status", "--porcelain").stdout
     return None

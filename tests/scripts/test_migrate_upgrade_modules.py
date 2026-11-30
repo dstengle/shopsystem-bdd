@@ -50,3 +50,11 @@ def test_a_spec_in_its_form_is_kept(tmp_path):
     for rel, text in step.plan(tmp_path).texts.items():
         (tmp_path / rel).write_text(text)
     assert step.plan(tmp_path).texts == {}
+
+
+def test_a_capability_with_no_requirement_keeps_its_behaviour(tmp_path):
+    _spec(tmp_path)
+    gone = "\n# C\n\n## Purpose\nIt.\n\n## Terms\n\n## Behaviour\n"
+    _write(tmp_path, "spec/capabilities/checkout.md", "---\nid: c/checkout\ngroup: service\narea: cart\n---\n" + gone)
+    checkout = step.plan(tmp_path).texts["spec/capabilities/checkout.md"]
+    assert checkout.endswith("\n## Purpose\nIt.\n\n## Behaviour\n") and "## Terms" not in checkout, checkout

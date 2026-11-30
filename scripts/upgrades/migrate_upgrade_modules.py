@@ -7,7 +7,7 @@ module in its files, and a file already in its form is kept as it is.
   `module:`, else `module: <x>` (`vocabulary`);
 - a capability in a module (its `area:`, else its name naming a model file: spec_read's `module_of`) written in the
   capability form: `area:` -> `module:`, `specifies:` the service its module's model declares (else one of its name)
-  or its guarantees when it had none, and no empty `## ` section (`capability`); one in no module is left alone;
+  or its guarantees when it had none, and no empty `## ` section but `## Behaviour` (`capability`); one in no module is left alone;
 - `spec/index.md`'s `## Composition` written in the index form over the rewritten files (spec_composition, read on a
   copy of `spec/`: the header `| module | kind | capabilities |`, each kind its model file's);
 - `.shop/modules.toml`'s key `modules = [...]` renamed `files = [...]` (decision 0151's table)."""
@@ -80,8 +80,9 @@ def _specifies(root, rows, name, module):
 
 
 def _no_empty(text):
-    """`text` without a `## ` section holding nothing but blank lines."""
-    kept = re.sub(r"(?ms)^## [^\n]*\n(?:[ \t]*\n)*(?=^## |\Z)", "", text)
+    """`text` without a `## ` section holding nothing but blank lines, its Behaviour aside: a capability whose every id
+    is retired keeps it, as spec check asks of every capability."""
+    kept = re.sub(r"(?ms)^## (?![ \t]*(?i:behaviour)[ \t]*\n)[^\n]*\n(?:[ \t]*\n)*(?=^## |\Z)", "", text)
     return text if kept == text else kept.rstrip("\n") + "\n"
 
 

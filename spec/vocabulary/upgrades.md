@@ -64,7 +64,6 @@ area: upgrades
 - **ignore file** (noun) → object ignore file. The file `.gitignore` of a repository, which founding a bounded context writes naming `.venv/`, `__pycache__/`, `.pytest_cache/` and `.ruff_cache/`, so that the interpreter and the caches are never committed.
 - **the ignore file form** (proper noun) → object ignore file form. An ignore file that names `.venv/`, `__pycache__/`, `.pytest_cache/` and `.ruff_cache/` as git matches its lines, so that a name with or without its leading or trailing slash is the same entry.
 - **instructions file** (noun) → object instructions file. A file of a repository that runs the plugin's commands for a session or a person: the hooks of `.claude/settings.json`, `CLAUDE.md`, `.shop/delivery.toml` or a page under `docs/`. Plural: instructions files.
-- **old command line** (noun) → object old command line. A line of an instructions file that runs `work`, `spec`, `model`, `measure`, `migrate`, `tools` or `features` by its old name, in place of `shop <name>`. Plural: old command lines.
 - **status** (attribute) → attribute initiative.status. A node's, request's or design-decision's place in its kind's lifecycle, written in its frontmatter by `work`.
 - **release** (attribute) → attribute upgrade step.release. 
 - **status** (attribute) → attribute frozen request.status. 
@@ -77,3 +76,4 @@ area: upgrades
 - **vocabulary file** (noun) → object vocabulary file. A file `spec/vocabulary/<x>.md`, the layer of entries naming the elements of one part of the domain model. Plural: vocabulary files.
 - **the model form** (proper noun) → object model form. A model file as 0.46 keeps it: its frontmatter has the id `module/<context>/<x>`, the kind `module` or, for a driven port, `port`, and its `imports:`, and no `area:` line (decision 0153).
 - **the vocabulary form** (proper noun) → object vocabulary form. A vocabulary file as 0.46 keeps it: its frontmatter names its `module:`, and no `area:` (decision 0153).
+- **old command line** (noun) → object old command line. A line of an instructions file that runs `work`, `spec`, `model`, `measure`, `migrate`, `tools` or `features` by its old name, with a subcommand `shop` has, in place of `shop <name>`, and that no command printed. Plural: old command lines.
