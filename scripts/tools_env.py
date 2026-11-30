@@ -51,7 +51,7 @@ def project_python(root):
         if os.path.isfile(path):
             return os.path.abspath(path), "the project's virtualenv"
     main = main_checkout(root)
-    for folder in (".venv",) if main else ():
+    for folder in (".venv", "venv") if main else ():
         path = os.path.join(main, folder, "bin", "python")
         if os.path.isfile(path):
             return path, "the main checkout's virtualenv"
