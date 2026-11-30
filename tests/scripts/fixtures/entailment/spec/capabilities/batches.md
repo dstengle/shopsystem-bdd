@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/batches
 title: Batches
 narrator: the person
 group: service
-area: execution
+module: execution
 specifies: object batch, object task, service batches
 language: codified-2
 retired: []

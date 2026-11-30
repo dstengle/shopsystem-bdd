@@ -17,16 +17,16 @@ TAGS = {"r122", "r123", "r124", "r125", "r126"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
-AREA = "shelving"
-NAMES = {"module": AREA, "model line": "object shelf", "term": "shelf", "requirement": "shelves#r1"}
-KEPT = "- area `%s`" % AREA
+MODULE = "shelving"
+NAMES = {"module": MODULE, "model line": "object shelf", "term": "shelf", "requirement": "shelves#r1"}
+KEPT = "- module `%s`" % MODULE
 KINDS = ("module", "model line", "term", "capability", "requirement")
 NAMED = re.compile(r"\b(module|model line|term|requirement) [mtr]\d+")
-MODEL = ("---\nid: model/example.org/fixture/shelving\narea: shelving\nkind: port\nimports: []\n---\n\n# Shelving\n\n"
+MODEL = ("---\nid: model/example.org/fixture/shelving\nmodule: shelving\nkind: port\nimports: []\n---\n\n# Shelving\n\n"
          "## Purpose\n\nThe shelves notes stand on.\n\n```model\n%s```\n")
-LAYER = "---\nid: vocabulary/example.org/fixture/shelving\narea: shelving\n---\n\n# The words of shelving\n\n## Terms\n%s"
+LAYER = "---\nid: vocabulary/example.org/fixture/shelving\nmodule: shelving\n---\n\n# The words of shelving\n\n## Terms\n%s"
 CAPABILITY = ("---\nid: capability/example.org/fixture/shelves\ntitle: Shelves\nnarrator: the person\ngroup: service\n"
-              "area: shelving\nspecifies: service notes\nlanguage: codified-2\nretired: [%s]\nunbuilt: []\n---\n\n"
+              "module: shelving\nspecifies: service notes\nlanguage: codified-2\nretired: [%s]\nunbuilt: []\n---\n\n"
               "# Shelves\n\n## Purpose\n\nShelves.\n\n## Behaviour\n\n%s")
 LINE = "### [g1] A note added is kept\n- [r1] When the person adds a note, the notes service shall keep the note.\n"
 
@@ -40,10 +40,10 @@ def mine(step):
 
 def _world(step):
     """{held: the kinds of what the module holds, absent: whether the domain model does not hold it}, the fixture's spec copied once."""
-    world = step.context.get("retiring area")
+    world = step.context.get("retiring module")
     if world is None:
         shutil.copytree(FIXTURE, step.repo / "spec", dirs_exist_ok=True)
-        world = step.context["retiring area"] = {"held": set(), "absent": False}
+        world = step.context["retiring module"] = {"held": set(), "absent": False}
     return world
 
 
@@ -76,10 +76,10 @@ def given_absent(step):
     return None
 
 
-def _area(step, held):
+def _module(step, held):
     spec = step.repo / "spec"
-    (spec / "model" / ("%s.md" % AREA)).write_text(MODEL % ("object shelf\n" if "model line" in held else ""))
-    (spec / "vocabulary" / ("%s.md" % AREA)).write_text(
+    (spec / "model" / ("%s.md" % MODULE)).write_text(MODEL % ("object shelf\n" if "model line" in held else ""))
+    (spec / "vocabulary" / ("%s.md" % MODULE)).write_text(
         LAYER % ("\n- **shelf** (noun) → object shelf. A board notes stand on. Plural: shelves.\n" if "term" in held else ""))
     (spec / "capabilities" / "shelves.md").write_text(
         CAPABILITY % (("", LINE) if "requirement" in held else ("g1, r1", "")))
@@ -93,12 +93,12 @@ def retire(step):
         return False
     world = _world(step)
     if not world["absent"]:
-        _area(step, world["held"])
+        _module(step, world["held"])
     item = re.search(r"\bthe item (i\d+)", step.text).group(1)
     step.context["declared"] = item
     B.write_item(step, item, status="shaped", sections={"Requirements": BLOCK})
     world["before"] = (step.repo / step.context["items"][item]).read_text()
-    B.run_work(step, "line", B.ident(item), "--retire-module", AREA)
+    B.run_work(step, "line", B.ident(item), "--retire-module", MODULE)
     return None
 
 

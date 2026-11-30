@@ -1,7 +1,7 @@
 """Handlers of checking's requirement group that serves a job (r110, b641), each a `work_queue_world.local` that takes
 only a step of a scenario of its group (`mine`). The world is the domain-model fixture (tests/scripts/fixtures/
 domain-model/) written at the When: the capability c1 its notebook, whose group g1 (the requirement group r1) says
-`serves: keep-notes` (the job j1); the capability c2 `shelf`, of the same area, whose one group serves the job too;
+`serves: keep-notes` (the job j1); the capability c2 `shelf`, of the same module, whose one group serves the job too;
 and, so that the rule is seen live, `drawer`, a capability whose group serves no job, which `spec check` names under
 `w_unserved_cap`. The When runs `spec check`; the Then reads its output: no line of `w_unserved_cap` names c2."""
 import shutil
@@ -20,7 +20,7 @@ id: capability/example.org/fixture/domain-model/%(name)s
 title: %(title)s
 narrator: a person keeping notes
 group: service
-area: notes
+module: notes
 specifies: service notes
 language: codified-2
 retired: []

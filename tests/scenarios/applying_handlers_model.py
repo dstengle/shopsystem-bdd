@@ -35,7 +35,7 @@ NOTE = (HEADER, "  attributes: text (text); priority: low | high | urgent",
 LONE = {"g16": ("event a note is added: raised by notes.add",
                 "event a note is added: raised by notes.add; delivery: at least once"),
         "g17": ("actor the person kind of agent", "actor the person")}
-LABELLED = ("---\nid: model/example.org/fixture/labels\narea: labels\nkind: core\nimports: []\n---\n\n# Labels\n\n"
+LABELLED = ("---\nid: model/example.org/fixture/labels\nmodule: labels\nkind: core\nimports: []\n---\n\n# Labels\n\n"
             "## Purpose\n\nThe labels notes carry.\n\n```model\n```\n")
 PERSON = "- **the person** (proper noun) → actor the person. The human who keeps the notes."
 FOLDER = "- **folder** (noun) → object folder. A place a person keeps notes in."

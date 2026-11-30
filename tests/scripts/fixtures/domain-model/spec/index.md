@@ -15,6 +15,6 @@ and steps read it. It is not this repository's spec.
 
 ## Composition
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
 | notes | core | notebook |

@@ -20,9 +20,9 @@ def ctx(tmp_path):
     return tmp_path
 
 
-def _add(root, area, text):
-    path = root / "spec" / "vocabulary" / ("%s.md" % area)
-    path.write_text(path.read_text() + text if path.exists() else "---\narea: %s\n---\n\n%s" % (area, text))
+def _add(root, module, text):
+    path = root / "spec" / "vocabulary" / ("%s.md" % module)
+    path.write_text(path.read_text() + text if path.exists() else "---\nmodule: %s\n---\n\n%s" % (module, text))
 
 
 def _codes(root, code):
@@ -91,9 +91,9 @@ def test_v_t21_the_retired_cli_import_in_a_context_with_a_model(ctx, monkeypatch
     assert _codes(ctx, "v_t21") == ["cli"]
 
 
-def test_an_area_reads_its_own_layer_its_imports_and_shared(ctx):
+def test_a_module_reads_its_own_layer_its_imports_and_shared(ctx):
     model = ctx / "spec" / "model"
-    (model / "archive.md").write_text("---\narea: archive\nkind: supporting\nimports: [notes]\n---\n\n"
+    (model / "archive.md").write_text("---\nmodule: archive\nkind: supporting\nimports: [notes]\n---\n\n"
                                       "```model\nobject shelf\n```\n")
     assert spec_vocabulary.layers_of(ctx, "archive") == ["archive", "notes", "shared"]
     assert spec_vocabulary.layers_of(ctx, "notes") == ["notes", "shared"]
@@ -124,14 +124,14 @@ def test_relations_are_read_from_the_model():
     assert [(r.k1, r.word, r.k2) for r in spec_relations.read(FIXTURE)] == [("tag", "of", "note")]
 
 
-def test_the_area_layers_follow_the_packs():
+def test_the_module_layers_follow_the_packs():
     layers = {layer for layer, _ in spec_packs.layers(FIXTURE)}
-    assert layers == {"pack request", "area notes", "area shared"}
+    assert layers == {"pack request", "module notes", "module shared"}
 
 
-def test_a_word_of_two_areas_gives_one_term_each(ctx):
+def test_a_word_of_two_modules_gives_one_term_each(ctx):
     model = ctx / "spec" / "model"
-    (model / "analysis.md").write_text("---\narea: analysis\nkind: generic\n---\n\n```model\n"
+    (model / "analysis.md").write_text("---\nmodule: analysis\nkind: generic\n---\n\n```model\n"
                                        "object lint finding\n```\n")
     (model / "notes.md").write_text((model / "notes.md").read_text().replace(
         "object tag\n", "object finding\n\nobject tag\n"))
@@ -148,7 +148,7 @@ def test_a_context_without_a_model_reads_as_today():
     assert {t.term for t in lex.of("kind")} >= {"file", "stage", "worktree"}
     assert all(t.word == "" for t in lex.terms)
     assert spec_vocabulary.problems(CODIFIED) == []
-    assert all(not layer.startswith("area ") for layer, _ in spec_packs.layers(CODIFIED))
+    assert all(not layer.startswith("module ") for layer, _ in spec_packs.layers(CODIFIED))
 
 
 def test_the_fixtures_lines_read_in_its_vocabulary():

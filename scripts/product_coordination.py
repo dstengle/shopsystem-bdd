@@ -1,7 +1,7 @@
 """A job's coordination (b680, product r31-r33; decision 0134): how its trace coordinates the requests it makes of
 other bounded contexts, derived from the trace's lines and the domain model, never declared. Each line's requests
 are model_domain_lines' `requester` and `asks` of it, read off its logical form; a port operation is one a port line
-governs (model_bound's driven port: a line of a capability whose area is of kind `port` that requests it) or one of a
+governs (model_bound's driven port: a line of a capability whose module is of kind `port` that requests it) or one of a
 service of a driven port. Of the trace's operations:
 
 - a saga: two port operations or more it uses, each with a property that refers to an operation (`compensated by`);
@@ -22,7 +22,7 @@ import spec_grammar4
 import spec_lexicon
 import spec_lf
 from model_parse import frontmatter
-from plumbing.frontmatter import module_of
+from upgrades.module_field import module_of
 
 SAGA, PROCESS, REQUEST = "saga", "long-running process", "port request"
 REFERS = ("compensated by",)     # the properties of domain_model_props that refer to an operation
@@ -33,14 +33,14 @@ def _facts(root, ctx):
     model = domain_model.load(root)
     rgl, ports = spec_grammar4.load(root)[0], model_bound.ported(model)
     lines = model_domain_lines.Lines(model, spec_lexicon.read(root), rgl.verbs)
-    areas = {}
+    modules = {}
     for name in ctx.caps:
         path = root / "spec" / "capabilities" / ("%s.md" % name)
-        areas[name] = module_of(frontmatter(path.read_text())[0]) if path.is_file() else ""
+        modules[name] = module_of(frontmatter(path.read_text())[0]) if path.is_file() else ""
     out = {}
     for s in ctx.statements:
         form = spec_lf.form(rgl, s.tree)
-        port = areas.get(s.capability or "", "") in ports
+        port = modules.get(s.capability or "", "") in ports
         out[s.id] = lines.facts(s.id, form) + model_bound.line_facts(lines, s.id, form, port)
     return out, model
 
@@ -55,7 +55,7 @@ def coordination(root, ctx, traced):
     ops = {"%s.%s" % (op.service, op.name): op for op in model.operations()}
     ported = model_bound.ported(model)
     governed = {f[2] for q in port_lines for f in facts[q] if f[0] == "requester"}
-    port_ops = governed | {o for o, op in ops.items() if getattr(model.services.get(op.service), "area", None) in ported}
+    port_ops = governed | {o for o, op in ops.items() if getattr(model.services.get(op.service), "module", None) in ported}
     used = {o for q in traced for o in uses.get(q, ())} & port_ops
     if not used:
         return None

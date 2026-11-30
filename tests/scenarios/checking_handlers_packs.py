@@ -1,6 +1,6 @@
 """Handlers of checking's scenarios of an imported pack's kinds (r104, r105, b609), each a `work_queue_world.local`
 that takes only a step of a scenario of its groups (`mine`). The world is the domain-model fixture
-(tests/scripts/fixtures/domain-model/: the notes area, its vocabulary, its CLI contract and the notebook capability),
+(tests/scripts/fixtures/domain-model/: the notes module, its vocabulary, its CLI contract and the notebook capability),
 written at the When:
 
 - g104: the pack p1 the context's own `spec/packs/p1.md`, which spec/index.md imports, its term t1 the noun `binder`

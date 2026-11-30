@@ -3,7 +3,7 @@ r7, r8, r22-r27, r49 before b872, b745, b790), `work_queue_world.local`s tried b
 step of a scenario of one of their groups (`mine`). A scenario's world is its group's (`WORLDS`), built on
 readiness_world's codified spec at the When (applying_handlers' `applied`), so the Givens record nothing: the item
 i1 (`b1`) holding a universal condition, spec/universal.md taken out (g2); a capability new to the spec, `shelf`,
-its one group the PASSING line (g3), its block saying `area: tracking` (g52); the PASSING line's group serving the
+its one group the PASSING line (g3), its block saying `module: tracking` (g52); the PASSING line's group serving the
 job `start-work` (g4); the driven port `stock` the item makes, beside the domain-model fixture (g6); a term of the
 context's own pack `household` (g7), under ids `g1` and `r1` that work-queue holds already (g8); an import of the
 plugin's pack `time` (g9); the capability `shelf` in the fixture's module `notes`, whose model declares the
@@ -17,7 +17,7 @@ A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 R, W, world, kept = A.R, A.W, A.world, A.kept
 parts = sys.modules["shop_world_four"].parts
-JOB, AREA, PACK, PLUGIN_PACK, PORT, PORTED = "start-work", "tracking", "household", "time", "stock", "stock-port"
+JOB, MODULE, PACK, PLUGIN_PACK, PORT, PORTED = "start-work", "tracking", "household", "time", "stock", "stock-port"
 SERVICE = "notes"      # the fixture's module, and the service its model declares (g60)
 UNIVERSAL, INDEX, SHELF = "spec/universal.md", "spec/index.md", "spec/capabilities/shelf.md"
 NOTED = "When the person adds a note, the notes service shall keep the note."   # a line of notes' words (g60)
@@ -29,7 +29,7 @@ PORT_BLOCK = """### stock-port
 narrator: the notes service
 group: service
 purpose: What the notes service needs of the stock it reaches.
-area: stock
+module: stock
 kind: port
 
 #### [g1] A note reserved is reserved
@@ -71,13 +71,13 @@ def _passing(step):
     return R().block("Title of i1", R().PASSING)   # the item i1's one group
 
 
-def _new(step, area=""):
+def _new(step, module=""):
     """The capability `shelf` new to the spec; spec/index.md given the empty `## Composition` `migrate init`
     writes."""
     index = step.repo / INDEX
     if "\n## Composition" not in index.read_text():
         index.write_text(index.read_text().rstrip("\n") + "\n\n## Composition\n")
-    return NEW % (area, R().PASSING)
+    return NEW % (module, R().PASSING)
 
 
 def _ported(step):
@@ -90,7 +90,7 @@ def _specified(step):
     """The capability `shelf` new to the spec in the module `notes` of the domain-model fixture, whose model declares
     the service `notes`."""
     _ported(step)
-    return _new(step, "\narea: %s" % SERVICE).replace(R().PASSING, NOTED)
+    return _new(step, "\nmodule: %s" % SERVICE).replace(R().PASSING, NOTED)
 
 
 def _colliding(step):
@@ -104,7 +104,7 @@ WORLDS.update({
                          or R().give_universal(step, "i1", R().TRANSLATED_U)),
     "g3": _new,
     "g4": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [g4 %s]\n\n####" % JOB, 1),
-    "g52": lambda step: _new(step, "\narea: %s" % AREA),
+    "g52": lambda step: _new(step, "\nmodule: %s" % MODULE),
     "g6": _ported,
     "g7": lambda step: _passing(step) + "\n\n### %s pack\n\n%s" % (PACK, TERM),
     "g8": _colliding,
@@ -130,10 +130,10 @@ def requests(step):
 capability_form = module_forms.capability     # what keeps a capability file from the capability form, or []
 
 
-def _row(text, area):
-    """The cells of `area`'s rows of the index's `## Composition` table."""
+def _row(text, module):
+    """The cells of `module`'s rows of the index's `## Composition` table."""
     rows = [[c.strip() for c in r.strip().strip("|").split("|")] for r in text.splitlines() if r.startswith("|")]
-    return [r for r in rows if r[0] == area]
+    return [r for r in rows if r[0] == module]
 
 
 def _imports(text):
@@ -192,8 +192,8 @@ def then(step):
     elif term == "has" and kinds == ["capability", "requirement group"]:
         _group(step)
     elif term == "holds" and kinds[0] == "module":
-        assert re.search(r"(?m)^module: %s$" % AREA, kept(step, SHELF)), kept(step, SHELF)
-        assert any("shelf" in r[2] for r in _row(kept(step, INDEX), AREA)), kept(step, INDEX)
+        assert re.search(r"(?m)^module: %s$" % MODULE, kept(step, SHELF)), kept(step, SHELF)
+        assert any("shelf" in r[2] for r in _row(kept(step, INDEX), MODULE)), kept(step, INDEX)
     elif term == "holds" and kinds[0] == "driven port":
         assert re.search(r"(?m)^module: %s$" % PORT, kept(step, "spec/capabilities/%s.md" % PORTED)), step.text
         assert _row(kept(step, INDEX), PORT) == [[PORT, "port", PORTED]], kept(step, INDEX)

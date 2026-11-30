@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/checking
 title: Checking
 narrator: the person
 group: service
-area: specification
+module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: []

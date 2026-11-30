@@ -1,4 +1,4 @@
-"""A model line that restates an element (b598, batches r116): an item's object, under the name of an object the area
+"""A model line that restates an element (b598, batches r116): an item's object, under the name of an object the module
 declares, that repeats a member line the object holds already (a line that only added members would declare that one
 twice, v_m8) is the object as it is to be: laid in place of the declared object, its members the line's alone, and its
 header the line's when it names a kind, else the declared one (`restates`, `restate`)."""

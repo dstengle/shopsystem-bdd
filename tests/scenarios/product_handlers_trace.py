@@ -50,7 +50,7 @@ id: capability/example.org/fixture/domain-model/shelf
 title: Shelf
 narrator: a person keeping notes
 group: service
-area: notes
+module: notes
 specifies: service notes
 language: codified-2
 retired: []

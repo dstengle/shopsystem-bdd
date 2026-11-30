@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/review-guarantees
 title: Review guarantees
 narrator: the session that started a review
 group: guarantees
-area: execution
+module: execution
 specifies: guarantees of a review
 language: codified-2
 retired: []

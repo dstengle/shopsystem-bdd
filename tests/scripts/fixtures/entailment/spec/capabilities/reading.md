@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/reading
 title: Reading
 narrator: the person
 group: service
-area: specification
+module: specification
 specifies: service language: parse, look up
 language: codified-2
 retired: []

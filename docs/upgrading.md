@@ -48,8 +48,8 @@ anything.
 ## 0.38.0: the domain contract
 
 0.38.0 separates what a context does from how it is asked. The specification has four parts now: a **domain model**
-(`spec/model/<area>.md`: objects, lifecycles, relations, services and their operations), a **vocabulary**
-(`spec/vocabulary/<area>.md`, each word naming one element of the model), the **requirements** and the **decisions**.
+(`spec/model/<module>.md`: objects, lifecycles, relations, services and their operations), a **vocabulary**
+(`spec/vocabulary/<module>.md`, each word naming one element of the model), the **requirements** and the **decisions**.
 A requirement says a request in the domain's words, "When the person adds a note with a title, the notes service shall
 keep the note", never a command, an option, an exit code or a printed layout: those are the CLI adapter's, written in
 `spec/adapters/cli.toml` ([adapter contracts](reference/adapters.md)). The `cli` pack is retired; every context
@@ -76,7 +76,7 @@ the domain contract: until each line above is reworded, `spec check` refuses it 
 
 What it wrote:
 
-- **`spec/model/<context>.md`**, one area named after the context: each noun of the glossary an object, each
+- **`spec/model/<context>.md`**, one module named after the context: each noun of the glossary an object, each
   attribute with its values (and its `Transitions:` a lifecycle), each relation row and each state verb a relation,
   each `Kind of: agent` actor an actor, and one **service** per tool the lines run with one **operation** per command
   (`notes add` becomes `add`), its parameters the options the lines give it (`--title` becomes `title`) and the thing
@@ -86,8 +86,8 @@ What it wrote:
 - **`spec/adapters/cli.toml`**: each operation with the command and the options it was scaffolded from. Name each
   tool's program under `[programs]`; `shop spec check` reads its argparse.
 - **`imports: [cli]`** became `imports: [request]`; `## Glossary`, `## Terms` and `## Relations` left
-  `spec/index.md` and the capabilities, each capability got `area: <context>`, and `spec/moves.json` was written
-  empty.
+  `spec/index.md` and the capabilities, each capability got `area:` naming the context (`module:`
+  since 0.46.0), and `spec/moves.json` was written empty.
 
 It rewords no line and gives no new id: rewording is a session's work, as an item.
 
@@ -567,17 +567,17 @@ names in it what it reports:
 - **`v_t22`**: a vocabulary entry whose part of speech does not fit the element it names: a noun names an object or a
   value, a proper noun a service, an actor or an object, an adjective a value, an attribute an attribute, a
   `verb, action` an operation and a `verb, state` a relation. Reword it the same way.
-- **`v_m9`**: a lifecycle transition that a line sets on the request of an operation of another area than the
-  object's. The transition is the object's area's own: have the line request an operation of that area, or place the
-  operation there.
+- **`v_m9`**: a lifecycle transition that a line sets on the request of an operation of another module than the
+  object's. The transition is the object's module's own: have the line request an operation of that module, or place
+  the operation there.
 - **A requirement grammar 4 refuses** on the upgraded tree, by id with its refusal. **An actor named as a frame's
   subject now takes only that actor**: `Frame: the person removes <note>.` reads "the person removes a note" and no
   other agent's, where 0.44 let any agent stand there (it is what lets a pack's verb such as `return` name your own
   operation, [A word a pack already has](recipes.md#add-a-word-to-the-vocabulary)). r6 above parsed in 0.44.0; now
   give the verb a frame the editor's line reads by (`Frame: <actor> removes <note>.`, or a second entry
   `Frame: the editor removes <note>.`), or reword the line with `shop work line --retires`.
-- **The Composition** of `spec/index.md` is written in the index form, one table `| area | kind | capabilities |`, as
-  every `shop work batch start` now writes it, so the first batch after the upgrade does not drop its old
+- **The Composition** of `spec/index.md` is written in the index form, one table of the modules, their kinds
+  and capabilities (`| module | kind | capabilities |` since 0.46.0), as every `shop work batch start` now writes it, so the first batch after the upgrade does not drop its old
   subsections unseen.
 
 Then `shop spec check` and `shop features generate`, and the suite.
@@ -608,12 +608,32 @@ request]`; the upgrade leaves an existing context's imports as they are. Adopt i
 <item> --import base`; a word of your own spelled as one of its kinds then needs `Redefines: base.` on its entry
 (`v_t16`, [Vocabulary and packs](concepts.md#vocabulary-and-packs)).
 
-**The plugin's modules moved into packages.** The shared plumbing is the package `scripts/plumbing/`
+**The plugin's Python modules moved into packages.** The shared plumbing is the package `scripts/plumbing/`
 (`shop_files`, `shop_refused`, `domain_envelope`, `transcripts`, `batch_gh`, `migrate_write`, `migrate_layout`, and
 the new `frontmatter` and `toml_edit`), and the upgrade steps the package `scripts/upgrades/` (`migrate_init`,
 `migrate_upgrade` and its steps, `migrate_spec`, `migrate_ledger`). A test or handler of yours that imports one by
 its old flat name (`import shop_files`, `import domain_envelope`) fails with `ModuleNotFoundError`: import it from its
 package, `from plumbing import shop_files`, `from upgrades import migrate_upgrade`.
+
+## From 0.45 to 0.46
+
+A y release with one upgrade step, 0.46.0 "modules" (design-decision 0153, "A part of the domain model is a module").
+A named part of one bounded context's domain model is a **module**, the word of domain-driven design; a driven port
+the context calls is a **port**; core, supporting and generic are the product's subdomain types (design-decision
+0128), never a module's kind. The step rewrites each file into its form in one commit and leaves a file already in it
+as it is:
+
+- **each model file** `spec/model/<module>.md`: its id `module/<context path>/<module>` in place of `model/...`, the
+  old `area:` line out, its kind `module` (where it said core, supporting, generic or nothing) or `port`, and its
+  `imports:` (`[]` when it had none);
+- **each vocabulary file** but `shared.md`: `module: <module>` in place of the old `area:`;
+- **each capability in a module**: `module:` in place of the old `area:`, a `specifies:` (the service its module
+  declares, else its guarantees) and no empty section; a capability in no module is left alone;
+- **the Composition** of `spec/index.md`: the table `| module | kind | capabilities |`, each kind its model file's;
+- **`.shop/modules.toml`**: each table's key `modules = [...]` renamed `files = [...]`.
+
+It rewords no line. The commands say module too: `shop work line --capability <name> --module <module> [--port]`
+places a new capability, and `--retire-module <module>` takes a module that holds nothing out.
 
 ## Older than 0.32?
 

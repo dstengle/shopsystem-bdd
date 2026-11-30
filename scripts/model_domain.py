@@ -3,8 +3,8 @@
 In a context with a domain model (`spec/model/`): `model_problem(S, Why)` of each of domain_model_check's v_m8, the
 vocabulary's problems (spec_vocabulary) as `elementless(T, Why)` (v_t18), `unresolved(T, Why)` (v_t19),
 `named_twice(T, Why)` (v_t20), `misfit(T, Why)` (v_t22) and `retired_import(C, P)` (v_t21), and
-`foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with an `area:` uses (a kind, a verb, an attribute or an actor of its logical form)
-whose entries are all in vocabulary layers its area does not read; the facts of model_domain_lines of the model and of
+`foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with a `module:` uses (a kind, a verb, an attribute or an actor of its logical form)
+whose entries are all in vocabulary layers its module does not read; the facts of model_domain_lines of the model and of
 each parsed requirement (v_m2-v_m7); the bound check's facts of model_bound (v_pb1-v_pb4);
 `adapter_problem(Code, S, Why)` of adapter_cli_check's v_a1-v_a4,
 `contract_op(C, O)` and `op_holds(C, O, Q)` of what each operation of an adapter contract holds (adapter_annotate;
@@ -25,7 +25,7 @@ import spec_packs
 import spec_vocabulary
 from backlog_items import RECORDS_POLICY
 from model_parse import as_list, frontmatter
-from plumbing.frontmatter import module_of
+from upgrades.module_field import module_of
 
 FACTS = {"v_t18": "elementless", "v_t19": "unresolved", "v_t20": "named_twice", "v_t22": "misfit"}
 
@@ -99,7 +99,7 @@ class DomainReading:
         return self._layers
 
     def domain_line(self, path, ident, text):
-        """foreign_term(Q, W, Why) of a parsed requirement of a capability with an `area:` (v_m1), and the facts of
+        """foreign_term(Q, W, Why) of a parsed requirement of a capability with a `module:` (v_m1), and the facts of
         its requests, refusals and sets against the model (model_domain_lines: v_m2-v_m7)."""
         if not domain_model.exists(self.root):
             return
@@ -117,19 +117,19 @@ class DomainReading:
                                                    vocab.verbs)
         for name, *args in self._lines.facts(ident, form):
             self.fact(name, *args)
-        area = module_of(frontmatter(path.read_text())[0])
-        port = str(area) in model_bound.ported(domain_model.load(self.root)) if area else False
+        module = module_of(frontmatter(path.read_text())[0])
+        port = str(module) in model_bound.ported(domain_model.load(self.root)) if module else False
         for name, *args in model_bound.line_facts(self._lines, ident, form, port):     # v_pb1-v_pb4
             self.fact(name, *args)
-        if not area:
+        if not module:
             return
-        readable, layer_of = set(spec_vocabulary.layers_of(self.root, str(area))), self._layer_of()
+        readable, layer_of = set(spec_vocabulary.layers_of(self.root, str(module))), self._layer_of()
         terms = self.lexicon_terms()
         for cat, word in sorted(uses(form)):
             layers = {layer_of.get(t.where) for t in terms if t.category == cat and t.term == word}
             if layers and None not in layers and not layers & readable:
-                self.fact("foreign_term", ident, word, "%s is a word of %s, which the area %s does not read" % (
-                    word, ", ".join(sorted(layers)), area))
+                self.fact("foreign_term", ident, word, "%s is a word of %s, which the module %s does not read" % (
+                    word, ", ".join(sorted(layers)), module))
 
     def lexicon_terms(self):
         if getattr(self, "_terms", None) is None:

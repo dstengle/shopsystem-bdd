@@ -1,6 +1,6 @@
 """spec_lf_facts_request, and spec_lf_ids in a context with a domain model (the domain contract design, §5.2, §5.3): a
 request's trigger with its parameter set as one key, `param` and `noparam`, the request pack's verbs as outcomes, a
-refusal with what it names, every id a model element qualified by its area, and two areas' one word never one id."""
+refusal with what it names, every id a model element qualified by its module, and two modules' one word never one id."""
 import pathlib
 import shutil
 
@@ -49,7 +49,7 @@ def test_a_refusal_with_what_it_names_and_the_pack_verbs_as_outcomes():
     assert "resp(1,pos,kept,a_notes__notes,x2)." in facts(FIXTURE, "notebook#r3")
 
 
-def test_ids_are_model_elements_qualified_by_their_area():
+def test_ids_are_model_elements_qualified_by_their_module():
     ctx = spec_context.load(FIXTURE)
     assert "kind(k_notes__note)." in ctx.domain and "kind(k_note)." not in ctx.domain
     assert "val(k_notes__note,t_notes__note__status,v_notes__note__status__draft)." in ctx.domain
@@ -57,23 +57,23 @@ def test_ids_are_model_elements_qualified_by_their_area():
     assert any("crel(" in f and "e_notes__note__carries" in f for f in ctx.facts["notebook#r2"])
 
 
-def two_areas(tmp_path):
-    """The fixture with a second area, shelves, whose own `note` names another object (a shelf note)."""
+def two_modules(tmp_path):
+    """The fixture with a second module, shelves, whose own `note` names another object (a shelf note)."""
     root = tmp_path / "ctx"
     shutil.copytree(FIXTURE, root)
     (root / "spec" / "model" / "shelves.md").write_text(
-        "---\nid: model/x/shelves\narea: shelves\nkind: core\nimports: []\n---\n\n# Shelves\n\n```model\n"
+        "---\nid: model/x/shelves\nmodule: shelves\nkind: core\nimports: []\n---\n\n# Shelves\n\n```model\n"
         "object shelf note\n  attributes: text (text)\n\nservice shelves\n  operation pin(shelf note)  outcomes: done\n"
         "```\n")
     (root / "spec" / "vocabulary" / "shelves.md").write_text(
-        "---\nid: vocabulary/x/shelves\narea: shelves\n---\n\n# Shelves\n\n## Terms\n\n"
+        "---\nid: vocabulary/x/shelves\nmodule: shelves\n---\n\n# Shelves\n\n## Terms\n\n"
         "- **note** (noun) → object shelf note. A note pinned to a shelf.\n"
         "- **pin** (verb, action) → operation shelves.pin. Forms: pins, pinned. Frame: <actor> pins <shelf note>.\n"
         "- **the shelves service** (proper noun) → service shelves.\n")
     return root
 
 
-def test_two_areas_one_word_never_one_id(tmp_path):
-    ctx = spec_context.load(two_areas(tmp_path))
+def test_two_modules_one_word_never_one_id(tmp_path):
+    ctx = spec_context.load(two_modules(tmp_path))
     kinds = sorted(f for f in ctx.domain if f.startswith("kind(k_") and "__" in f)
     assert kinds == ["kind(k_notes__note).", "kind(k_notes__tag).", "kind(k_shelves__shelf_note)."]

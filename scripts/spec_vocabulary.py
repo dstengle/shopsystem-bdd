@@ -1,10 +1,10 @@
-"""The vocabulary of a context with a domain model (the domain contract design, §4.2): `spec/vocabulary/<area>.md`, one
-layer an area (its frontmatter `area:`, else the file's stem), and `shared.md`, the layer every area reads. Each entry
+"""The vocabulary of a context with a domain model (the domain contract design, §4.2): `spec/vocabulary/<module>.md`, one
+layer a module (its frontmatter `module:`, else the file's stem), and `shared.md`, the layer every module reads. Each entry
 names one model element: `- **design-decision** (noun) → object design-decision. Forms: design-decisions.`, the
 element by domain_model's qualified id up to the first `. `, then a gloss and the fields spec_lexicon reads (`Forms:`,
 `Plural:`, `Not:`, `This:`, `Redefines:`, a thin `Frame:` of word order and prepositions, `<x>` its slots).
 
-An area reads its own layer, the layers of the areas its model file imports, then `shared` (`layers_of`). The
+A module reads its own layer, the layers of the modules its model file imports, then `shared` (`layers_of`). The
 problems (`problems`): v_t18 (an entry names no element), v_t19 (it names one the model does not declare), v_t20 (two
 entries of one layer name one element and neither is a form of the other), v_t21 (`imports: [cli]` in a context
 with a domain model, switched on once the plugin has the request pack `grammar/packs/request.md`) and v_t22 (its part
@@ -20,7 +20,7 @@ import domain_model
 import spec_lexicon
 import spec_packs
 from model_parse import frontmatter
-from plumbing.frontmatter import module_of
+from upgrades.module_field import module_of
 
 ENTRY = re.compile(r"^- \*\*(?P<term>.+?)\*\*\s*\((?P<label>[^)]*)\)\s*(?P<arrow>→|->)?\s*(?P<text>.*)$", re.DOTALL)
 REF = re.compile(r"^(?P<ref>.+?)\.(?:\s+(?P<rest>.*))?$", re.DOTALL)
@@ -40,7 +40,7 @@ class Entry:
     ref: str                # the element it names, as written ("" with no `→`)
     text: str               # the gloss and the fields after the element
     where: str              # the file
-    layer: str              # the area, or `shared`
+    layer: str              # the module, or `shared`
     element: object = None  # domain_model.Element, or None when the model declares none
 
     @property
@@ -84,11 +84,11 @@ def entries(root):
     return out
 
 
-def layers_of(root, area):
-    """The layers a capability of `area` reads, nearest first: its own, each its model file imports, `shared`."""
+def layers_of(root, module):
+    """The layers a capability of `module` reads, nearest first: its own, each its model file imports, `shared`."""
     model = domain_model.load(root)
-    imported = model.areas[area].imports if area in model.areas else ()
-    return list(dict.fromkeys([area, *imported, SHARED]))
+    imported = model.modules[module].imports if module in model.modules else ()
+    return list(dict.fromkeys([module, *imported, SHARED]))
 
 
 def _twice(found):

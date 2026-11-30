@@ -1,24 +1,24 @@
 """`work line --remove <capability>` (b450): an item's block of a capability taken out of its `## Requirements`, with
-the item's model block of the capability's area (its `### <area> model`, backlog_model) when no other block of the
-item goes to that area; committed. And the other items that hold a capability new to the context (`holders`), each
+the item's model block of the capability's module (its `### <module> model`, backlog_model) when no other block of the
+item goes to that module; committed. And the other items that hold a capability new to the context (`holders`), each
 with the batch it is in, which `work line --capability` and `--into` name when they refuse that capability."""
 from backlog_items import Refused, commit, find, items, label
-from backlog_model_area import area_of, new_block
+from backlog_model_module import capability_module, new_block
 from backlog_section import SECTION, read, render, takes
 
 GONE = ("delivered", "refused", "withdrawn")
 
 
-def _area(root, capability, blocks):
-    """The area the capability's model lines go to, or None when it names none."""
+def _module(root, capability, blocks):
+    """The module the capability's model lines go to, or None when it names none."""
     try:
-        return area_of(root, capability, blocks)
+        return capability_module(root, capability, blocks)
     except Refused:
         return None
 
 
 def retract(root, name, capability):
-    """The item's block of `capability` and, unless another block of the item shares its area, its model block taken
+    """The item's block of `capability` and, unless another block of the item shares its module, its model block taken
     out and committed; the item. Refused, naming the capability, when the item holds no block of it."""
     item = find(root, name)
     takes(item)
@@ -26,10 +26,10 @@ def retract(root, name, capability):
     block = next((b for b in blocks if b.capability == capability), None)
     if block is None:
         raise Refused("work line: %s holds no block of the capability %s" % (label(item), capability))
-    area = _area(root, capability, blocks)
+    module = _module(root, capability, blocks)
     blocks.remove(block)
-    if area is not None and all(_area(root, b.capability, blocks) != area for b in blocks):
-        blocks.models[:] = [m for m in blocks.models if m.area != area]
+    if module is not None and all(_module(root, b.capability, blocks) != module for b in blocks):
+        blocks.models[:] = [m for m in blocks.models if m.module != module]
     item.sections[SECTION] = render(blocks)
     commit(root, item, "work line: %s removes the capability %s" % (label(item), capability))
     return item

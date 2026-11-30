@@ -70,12 +70,12 @@ def add_parsers(sub):
     p.add_argument("--remove", metavar="CAP#rN|CAP", help="the item's own line `<capability>#r<n>` taken out, "
                    "an id it retires reinstated, or a bare <capability>: its whole block and model lines")
     p.add_argument("--term", action="append", help="a term bullet for the capability's ## Terms (with a domain "
-                   "model, a vocabulary entry for its area), in place of a line; given again, all in one commit")
+                   "model, a vocabulary entry for its module), in place of a line; given again, all in one commit")
     p.add_argument("--recodify", metavar="CAP", help="the codified capability the item switches to the new language: "
                    "`language: codified-2` written into its block (`universal`: spec/universal.md)")
     p.add_argument("--relation", help="a row `| from | word | to | cardinality |` for the capability's ## Relations; "
-                   "with a domain model, `<object>: <phrase> → <object> (<cardinality>)` for its area's model")
-    p.add_argument("--model", help="with a domain model: model lines for the area of the capability --into names")
+                   "with a domain model, `<object>: <phrase> → <object> (<cardinality>)` for its module's model")
+    p.add_argument("--model", help="with a domain model: model lines for the module of the capability --into names")
     p.add_argument("--given", nargs=2, metavar=("GROUP", "BLOCK"),
                    help="the given block of the item's group g<n> in the capability: example data, one line a row")
     p.add_argument("--universal", help="a universal condition for spec/universal.md, with no --into")
@@ -135,7 +135,7 @@ def cmd_depend(args):
 
 
 PIECES = ("text", "term", "relation", "given", "universal", "upstream", "recodify", "model")
-EDITS = ("backlog_area_move", "backlog_import", "backlog_model_edit", "backlog_piece_edit", "backlog_reinstate", "backlog_retire", "backlog_serves", "backlog_relied")  # their own `work line`s
+EDITS = ("backlog_module_move", "backlog_import", "backlog_model_edit", "backlog_piece_edit", "backlog_reinstate", "backlog_retire", "backlog_serves", "backlog_relied")  # their own `work line`s
 
 
 def _change_shape(args):

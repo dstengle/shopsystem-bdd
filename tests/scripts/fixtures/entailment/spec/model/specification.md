@@ -1,6 +1,6 @@
 ---
 id: model/missingmass.io/shopsystem/shopsystem-bdd/specification
-area: specification
+module: specification
 kind: core
 imports: []
 ---

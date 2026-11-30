@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/request-watch
 title: Request watch
 narrator: a session
 group: service
-area: tracking
+module: tracking
 specifies: notifications of context requests
 language: codified-2
 retired: []

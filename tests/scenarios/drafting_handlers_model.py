@@ -2,7 +2,7 @@
 fresh context: spec/index.md in the new language, an empty `spec/model/` (as `migrate init` founds it) and no
 capability file. Each a `local` handler that takes a step of r26's scenario (`mine`) and returns False on any other:
 the item holds the new capability's block, `work line --into <capability> --model` declares the model line, and the
-Thens read the item's model block of the capability's area (its own name) and the commit that kept it."""
+Thens read the item's model block of the capability's module (its own name) and the commit that kept it."""
 import importlib.util
 import re
 import sys
@@ -85,14 +85,14 @@ def _item_text(step):
 
 
 def _block(text):
-    """The model lines of the item's `### <area> model` block of the capability's area, or None."""
+    """The model lines of the item's `### <module> model` block of the capability's module, or None."""
     found = re.search(r"(?ms)^### %s model\n+```model\n(.*?)^```" % re.escape(CAPABILITY[0]), text)
     return found.group(1) if found else None
 
 
 @local("ThenDoes")
 def kept(step):
-    """the item i1 holds the model line m1: its model block of the area holds the lines; the drafting service keeps
+    """the item i1 holds the model line m1: its model block of the module holds the lines; the drafting service keeps
     the model line m1: `work` exited 0 and committed the item with them."""
     if not mine(step) or "model line" not in step.text:
         return False

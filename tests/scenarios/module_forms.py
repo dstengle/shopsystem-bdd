@@ -1,9 +1,12 @@
 """The 0.46 forms of a module's files (decision 0153), as the vocabulary defines them, read by the applying and
 upgrades handlers: what keeps a model file from the model form (`model`: its id `module/<context>/<x>`, its kind
-`module` or `port`, its `imports:`, no `area:`), a vocabulary file from the vocabulary form (`vocabulary`: its
-`module:`, no `area:`) and a capability file from the capability form (`capability`: its `module:` and
-`specifies:`, no `area:`, no empty section), each [] when it conforms."""
+`module` or `port`, its `imports:`, no old field), a vocabulary file from the vocabulary form (`vocabulary`: its
+`module:`, no old field) and a capability file from the capability form (`capability`: its `module:` and
+`specifies:`, no old field, no empty section), each [] when it conforms; the old
+field is upgrades.module_field's `OLD`."""
 import re
+
+from upgrades.module_field import OLD
 
 
 def head(text):
@@ -16,13 +19,13 @@ def _field(text, name):
     return found.group(1) if found else None
 
 
-def _no_area(text):
-    return ["an area: line"] if _field(text, "area") is not None else []
+def _no_old_field(text):
+    return ["an old %s: line" % OLD] if _field(text, OLD) is not None else []
 
 
 def model(text, name):
     """What keeps the model file of the module `name` from the model form."""
-    problems = _no_area(text)
+    problems = _no_old_field(text)
     if not re.fullmatch(r"module/\S+/%s" % re.escape(name), _field(text, "id") or ""):
         problems.append("the id %r is no module/<context>/%s" % (_field(text, "id"), name))
     if _field(text, "kind") not in ("module", "port"):
@@ -34,7 +37,7 @@ def model(text, name):
 
 def vocabulary(text, name):
     """What keeps the vocabulary file of the module `name` from the vocabulary form."""
-    return _no_area(text) + ([] if _field(text, "module") == name else ["the module %r" % _field(text, "module")])
+    return _no_old_field(text) + ([] if _field(text, "module") == name else ["the module %r" % _field(text, "module")])
 
 
 def empty_sections(text):
@@ -45,5 +48,5 @@ def empty_sections(text):
 
 def capability(text):
     """What keeps the capability file `text` from the capability form."""
-    problems = _no_area(text) + ["no %s:" % f for f in ("module", "specifies") if _field(text, f) is None]
+    problems = _no_old_field(text) + ["no %s:" % f for f in ("module", "specifies") if _field(text, f) is None]
     return problems + ["the empty section ## %s" % s for s in empty_sections(text)]

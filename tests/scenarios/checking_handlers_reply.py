@@ -2,7 +2,7 @@
 `work_queue_world.local` that takes only a step of a scenario of its group (`mine`). The world is the domain-model
 fixture (tests/scripts/fixtures/domain-model/: the notes service, its CLI contract and the notebook capability's core
 lines) with the driven port `stock` beside it, written at the When: its operation `stock.reserve`, whose outcomes are
-`done → the reservation` and `refused: no stock`; the notes area importing it; the core line notebook#r10 that asks the
+`done → the reservation` and `refused: no stock`; the notes module importing it; the core line notebook#r10 that asks the
 stock service to reserve a note (`response-request`), and the core lines that handle each outcome by a reply trigger
 (`reply-trigger`): notebook#r11 triggered on the stock service's completion of the request to reserve a note, and
 notebook#r12 on its refusal of it. Its features are written by `features generate`.
@@ -20,7 +20,7 @@ GROUPS = {"g125"}
 
 MODEL = """---
 id: model/example.org/fixture/stock
-area: stock
+module: stock
 kind: port
 imports: [notes]
 ---
@@ -42,7 +42,7 @@ service stock
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/stock
-area: stock
+module: stock
 ---
 
 # The words of stock

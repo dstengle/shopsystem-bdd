@@ -3,7 +3,7 @@ id: capability/example.org/fixture/domain-model/notebook
 title: Notebook
 narrator: a person keeping notes
 group: service
-area: notes
+module: notes
 specifies: service notes
 language: codified-2
 retired: []

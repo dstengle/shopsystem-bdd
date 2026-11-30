@@ -5,11 +5,11 @@ domain model and requirements and printed, nothing written; `spec publish` keeps
 The form: `context` (the id of `spec/index.md`) and `version` at the top, a kept contract's `status` (`published` or
 `superseded`), `requirements`, every requirement of the context as `<capability>#r<n>: <line>`, and `terms`, every
 term of its own (no pack's) as `<term> (<part of speech>): <text>` (b348); a table `[objects."<object>"]` of each
-object (`area`, `kind_of`, `attributes`, `lifecycles`, `relations`, each written as the model block writes it); a
+object (`module`, `kind_of`, `attributes`, `lifecycles`, `relations`, each written as the model block writes it); a
 table `[operations."<service>.<operation>"]` of each operation (`parameters`, each `<name> (<type>)`; `outcomes`, each
 `<kind> → <phrase>`; `reasons`, its refusal's; `requirements`, the requirements that govern it as `spec annotate`
 gathers them, `<capability>#r<n>: <line>`; `properties`, domain_model_props'); a table `[events."<phrase>"]` of each
-event (`raised_by`, `properties`). Every value but the top's and `area`, `kind_of` and `raised_by` is a list of
+event (`raised_by`, `properties`). Every value but the top's and `module`, `kind_of` and `raised_by` is a list of
 strings. `render(root, version)` gives the contract's text, `problems(text)` what keeps a text from conforming.
 """
 import json
@@ -18,7 +18,7 @@ from pathlib import Path
 
 TOP = {"context": str, "version": str}
 OPTIONAL = {"status": str, "requirements": list, "terms": list}
-TABLES = {"objects": {"area": str, "kind_of": str, "attributes": list, "lifecycles": list, "relations": list},
+TABLES = {"objects": {"module": str, "kind_of": str, "attributes": list, "lifecycles": list, "relations": list},
           "operations": {"parameters": list, "outcomes": list, "reasons": list, "requirements": list,
                          "properties": list},
           "events": {"raised_by": str, "properties": list}}
@@ -48,7 +48,7 @@ def _attribute(a):
 
 def _object(obj):
     return _table("objects.%s" % _string(obj.name), [
-        ("area", obj.area or []), ("kind_of", obj.kind_of or []),
+        ("module", obj.module or []), ("kind_of", obj.kind_of or []),
         ("attributes", [_attribute(a) for a in obj.attributes]),
         ("lifecycles", ["%s: %s" % (lc.attribute, "; ".join("%s → %s" % t for t in lc.transitions))
                         for lc in obj.lifecycles]),

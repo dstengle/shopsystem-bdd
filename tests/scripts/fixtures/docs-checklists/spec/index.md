@@ -11,6 +11,6 @@ and its length, and the verbs list and show, each naming two operations told apa
 
 ## Composition
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
 | checklists | core | checklists |

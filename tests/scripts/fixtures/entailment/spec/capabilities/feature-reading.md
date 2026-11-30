@@ -3,7 +3,7 @@ id: capability/missingmass.io/shopsystem/shopsystem-bdd/feature-reading
 title: Feature reading
 narrator: the person
 group: service
-area: analysis
+module: analysis
 specifies: service feature reading
 language: codified-2
 retired: []

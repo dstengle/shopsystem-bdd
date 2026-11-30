@@ -1,6 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/tracking
-area: tracking
+module: tracking
 ---
 
 # The words of tracking

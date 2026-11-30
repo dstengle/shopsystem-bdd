@@ -1,6 +1,6 @@
 # base
 
-The base pack (b609, decisions 0129-0133): the kinds most bounded contexts name and none owns, so that no area of a
+The base pack (b609, decisions 0129-0133): the kinds most bounded contexts name and none owns, so that no module of a
 context's domain model declares them for the others. A bounded context imports it with `imports: [base, request]` in
 the frontmatter of `spec/index.md` (`migrate init` writes it so); a word of its own spelled the same is marked
 `Redefines: base.` In a context with a domain model, a kind of an imported pack is a declared object for the model: an

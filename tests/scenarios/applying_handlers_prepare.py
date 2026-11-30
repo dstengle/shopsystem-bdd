@@ -61,7 +61,7 @@ def _modular(step):
     it in a row (b907: a capability in no module is in none)."""
     for path in (step.repo / "spec" / "capabilities").glob("*.md"):
         text = path.read_text()
-        if text.startswith("---\n") and not re.search(r"(?m)^(module|area):", text.split("\n---", 1)[0]):
+        if text.startswith("---\n") and not re.search(r"(?m)^module:", text.split("\n---", 1)[0]):
             path.write_text(re.sub(r"(?m)^(group: .*)$", r"\1\nmodule: %s" % path.stem, text, count=1))
 
 
@@ -148,11 +148,11 @@ def index_problems(tree, text):
         body = path.read_text()
         if not any(spec_read.REQ.match(line) for _, line in spec_read.numbered(body, "Behaviour")):
             continue
-        area = spec_read.module_of(tree, path)
-        if area is None and any(path.stem in named(c) for c in table):
+        module = spec_read.module_of(tree, path)
+        if module is None and any(path.stem in named(c) for c in table):
             found.append("%s, in no module, in a row" % path.stem)
-        elif area is not None and not any(c[0] == area and path.stem in named(c) for c in table):
-            found.append("%s not in the row of %s" % (path.stem, area))
+        elif module is not None and not any(c[0] == module and path.stem in named(c) for c in table):
+            found.append("%s not in the row of %s" % (path.stem, module))
     return found
 
 

@@ -20,9 +20,9 @@ forbidden_modules =
     adapter_uses
     backlog_adapter
     backlog_adapter_ops
-    backlog_area_move
-    backlog_area_move_lay
-    backlog_area_move_unlay
+    backlog_module_move
+    backlog_module_move_lay
+    backlog_module_move_unlay
     backlog_capability
     backlog_chore
     backlog_cli
@@ -32,7 +32,7 @@ forbidden_modules =
     backlog_lifecycle
     backlog_lines
     backlog_model
-    backlog_model_area
+    backlog_model_module
     backlog_model_edit
     backlog_model_elements
     backlog_model_ops
@@ -274,7 +274,7 @@ forbidden_modules =
     work_items
 
 [importlinter:contract:upgrades-apart]
-name = The upgrades area imports no module of the areas spec/model/upgrades.md does not import: registry, measurement (b766)
+name = The upgrades module imports no Python module of the modules spec/model/upgrades.md does not import: registry, measurement (b766)
 type = forbidden
 source_modules =
     upgrades

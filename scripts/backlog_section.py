@@ -12,10 +12,10 @@ cardinality |`), then `#### [g<n>] <title>` groups of `- [r<n>] <statement>` bul
 conditions (after an optional `language: codified-2` line and an optional `retired: [U<n>, ...]` line, spec/universal.md
 switched and the conditions the item's replace: backlog_universal) and a `### index` block of upstream entries (`- bounded-context/<path>: ...`), the pieces of
 `spec/universal.md` and of `spec/index.md`'s `## Upstreams` (b43). Between the capability blocks and the universal
-block, in a context with a domain model, a `### <area> model` block for each area the item adds to: a ` ```model `
+block, in a context with a domain model, a `### <module> model` block for each module the item adds to: a ` ```model `
 fence of model lines, then vocabulary entries (backlog_model, the domain contract), then a `### <port> adapter` block
 of withheld operations and operation tables (backlog_adapter, b355), then a `### <name> pack` block of term entries
-of a context's own pack (backlog_pack, b472), then a `### moves` block (backlog_area_move, b607), an `### imports`
+of a context's own pack (backlog_pack, b472), then a `### moves` block (backlog_module_move, b607), an `### imports`
 block (backlog_import, b672) and a `### retirements` block (backlog_retire, b672)."""
 import re
 from collections import namedtuple
@@ -42,6 +42,7 @@ from backlog_section_render import (  # noqa: F401
     laid_group,
     render,
 )
+from upgrades.module_field import OLD
 
 SECTION = "Requirements"
 TAKES = ("idea", "shaped", "in-batch")     # an in-batch item's lines are laid again by `work batch amend` (b460)
@@ -59,7 +60,7 @@ RETIRES = re.compile(r"^retires: \[(%s(?:, %s)*)\]$" % (PAIR, PAIR))
 U_RETIRED = re.compile(r"^retired: \[(U[1-9]\d*(?:, U[1-9]\d*)*)\]$")
 SERVES = re.compile(r"^serves: \[(g[1-9]\d* \S+(?:, g[1-9]\d* \S+)*)\]$")
 LANGUAGE = re.compile(r"^language: (codified-2)$")
-NEW = re.compile(r"^(%s): (\S.*)$" % "|".join(NEW_FIELDS))
+NEW = re.compile(r"^(%s): (\S.*)$" % "|".join((*NEW_FIELDS, OLD)))     # the old field read as `module:` (`new`)
 LISTED = tuple(name for name, _ in LISTS)
 HEADS = {module.HEAD: name for name, module in LISTS}
 
@@ -117,7 +118,7 @@ class _Reader:
         if self.mode == "adapter" and not line.startswith("### "):
             return self.adapter.line(line)
         if (m := MODEL_HEAD.match(line)):
-            if self.mode in (UNIVERSAL, INDEX, "adapter", "pack", *LISTED) or any(b.area == m.group(1) for b in self.blocks.models):
+            if self.mode in (UNIVERSAL, INDEX, "adapter", "pack", *LISTED) or any(b.module == m.group(1) for b in self.blocks.models):
                 self.refuse("the model block of %s is there twice, or after the universal or index block" % m.group(1))
             self.mode = "model"
             return self.blocks.models.append(ModelBlock(m.group(1)))
@@ -181,13 +182,15 @@ class _Reader:
             self.fence.append(line.rstrip())
 
     def new(self, m):
-        """`narrator:`, `group:` and `purpose:`, then `area:` when the person named one (b645) and `kind:` when that
-        area is a driven port (b701), in that order, first in the block of a capability the item makes."""
+        """`narrator:`, `group:` and `purpose:`, then `module:` when the person named one (b645) and `kind:` when that
+        module is a driven port (b701), in that order, first in the block of a capability the item makes; the field
+        an item of an earlier release names the module by (upgrades.module_field's `OLD`) is its `module:`."""
+        field = "module" if m.group(1) == OLD else m.group(1)
         blocks = self.blocks
         have = (blocks[-1].new or ()) if blocks else ()
         if not blocks or blocks[-1]._replace(new=None) != Block(blocks[-1].capability, [], []) \
                 or len(have) == len(NEW_FIELDS) \
-                or NEW_FIELDS[len(have)] != m.group(1):
+                or NEW_FIELDS[len(have)] != field:
             self.refuse("a `%s:` line that is not in the order %s first in a `### <capability>` block: %s"
                         % (m.group(1), ", ".join(NEW_FIELDS), m.group(0)))
         blocks[-1] = blocks[-1]._replace(new=have + (m.group(2).strip(),))

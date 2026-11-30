@@ -6,6 +6,7 @@ import backlog_lines
 import backlog_section
 from backlog_testing import work
 from test_backlog_terms import modelled  # noqa: F401  (the fixture)
+from upgrades import module_field
 
 
 def _item(repo):
@@ -56,3 +57,19 @@ def test_the_lay_takes_out(modelled):  # noqa: F811
     assert "object tag" not in model and "  relations: of → note (one)" not in model
     words = (modelled / "spec/vocabulary/notes.md").read_text()
     assert "- **tag** (noun)" not in words and "- **low**" not in words and "- **high**" in words
+
+
+def test_a_module_retired_in_the_old_form_is_read_and_written_as_a_module(modelled):  # noqa: F811
+    """f1 of batch-189: the old bullet (`upgrades.module_field.OLD`) is the retirement of a module, the item's next
+    command writes it with `module`, and the two forms of one retirement are one thing there twice."""
+    path = modelled / ".shop/backlog/b1.md"
+    was = path.read_text()
+    old, new = "- %s `laying`" % module_field.OLD, "- module `laying`"
+    path.write_text(was.rstrip("\n") + "\n\n## Requirements\n\n### retirements\n\n%s\n" % old)
+    assert [tuple(r) for r in backlog_section.read(_item(modelled), "b1").retirements] == [("module", "laying", "laying")]
+    done = work(modelled, "line", "b1", "--retire-term", "low")
+    assert done.returncode == 0, done.stderr
+    assert "### retirements\n\n%s\n- term `low" % new in path.read_text() and old not in path.read_text()
+    path.write_text(path.read_text().replace(new, "%s\n%s" % (new, old)))
+    done = work(modelled, "line", "b1", "--import", "time")
+    assert done.returncode == 1 and "the retirement of the module laying is there twice" in done.stderr, done.stderr

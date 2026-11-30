@@ -188,7 +188,7 @@ warning w_unserved_job  a job nothing serves  (3)
 
 **The session does:** its `shaping-items` skill takes this up. It keeps your words as a quote (`shop work quote`,
 which reads your message from the session's transcript, so it is not run here), writes the idea down as an item in
-the backlog, shapes it, and opens on the item a new capability, `notes`, in a new area of the model, `notes-cli`.
+the backlog, shapes it, and opens on the item a new capability, `notes`, in a new module of the model, `notes-cli`.
 
 ```console
 $ shop work idea "A command-line notes tool"
@@ -204,7 +204,7 @@ Nothing under `spec/` changes until the item's batch applies it (step 7).
 
 ## 5. The model
 
-**The session does:** it writes on the item what there is and what can be asked of it, the domain model of the area
+**The session does:** it writes on the item what there is and what can be asked of it, the domain model of the module
 `notes-cli`: a note with a title, a status and its tags, and the notes service with its three operations, each
 operation's outcomes, and the person who asks.
 
@@ -234,7 +234,7 @@ b1 "A command-line notes tool": 10 vocabulary entries of notes-cli:
 ...
 ```
 
-The person is a word every area reads, so it goes into the shared layer, `spec/vocabulary/shared.md`. No command writes
+The person is a word every module reads, so it goes into the shared layer, `spec/vocabulary/shared.md`. No command writes
 that layer yet, so the session writes it and commits it:
 
 <!-- tutorial: file spec/vocabulary/shared.md -->
@@ -318,7 +318,7 @@ batch brief: .../.shop/worktrees/batch-1-driver/brief.md
 ```
 
 The start's commit on the task's branch wrote `spec/capabilities/notes.md` with the five lines in its `unbuilt:` list,
-`spec/model/notes-cli.md` and `spec/vocabulary/notes-cli.md`, the area's row under `spec/index.md`'s `## Composition`,
+`spec/model/notes-cli.md` and `spec/vocabulary/notes-cli.md`, the module's row under `spec/index.md`'s `## Composition`,
 and the scenarios, `features/notes.feature`, which nobody writes by hand:
 
 <!-- docs: context docs/examples/notes-cli -->
@@ -631,7 +631,7 @@ serves: clear-notes
 ## Dropped
 ````
 
-It gives the area's model file its title and a purpose of its own, in place of the heading `Notes cli` and the
+It gives the module's model file its title and a purpose of its own, in place of the heading `Notes cli` and the
 capability's purpose that the start wrote there:
 
 <!-- tutorial: file .shop/worktrees/batch-1-t1/spec/model/notes-cli.md -->

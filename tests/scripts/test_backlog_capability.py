@@ -7,6 +7,7 @@ import backlog_lines
 import readiness_bar
 from backlog_section import Block, Group
 from backlog_testing import git, work, write_item
+from upgrades import module_field
 
 LINE = ("While an initiative is `started`, when the person runs `work abandon` on the initiative, `work` shall set the "
         "status of the initiative to `abandoned`.")
@@ -85,10 +86,10 @@ def test_a_new_capability_and_a_chore_exclude_each_other(ready_repo):
     assert done.returncode == 1 and "a chore and requirement lines exclude each other" in done.stderr, done.stderr
 
 
-def test_lay_names_the_capability_in_its_area_row(tmp_path):
+def test_lay_names_the_capability_in_its_module_row(tmp_path):
     from backlog_capability import lay
     (tmp_path / "spec" / "capabilities").mkdir(parents=True)
-    was = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\n| area | kind | capabilities |\n"
+    was = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\n| module | kind | capabilities |\n"
            "|---|---|---|\n| shelf | core | notes |\n| other | supporting | x |\n\n## Upstreams\n")
     (tmp_path / "spec" / "index.md").write_text(was)
     block = Block("shelf", [], [], new=NEW[:1] + ("guarantees",) + NEW[2:])
@@ -99,7 +100,7 @@ def test_lay_names_the_capability_in_its_area_row(tmp_path):
     assert "specifies: the shelf guarantees" in (tmp_path / "spec" / "capabilities" / "shelf.md").read_text()
 
 
-OLD = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by area.\n\n"
+OLD = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by module.\n\n"
        "### shelf (core)\n\n| capability | narrator | group |\n|---|---|---|\n| `notes` | the person | service |\n\n"
        "### other (supporting)\n\n| capability | narrator | group |\n|---|---|---|\n| `x` | the person | service |\n"
        "| `y` | the person | guarantees |\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n|---|---|---|\n"
@@ -108,21 +109,21 @@ OLD = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe c
 
 def test_lay_writes_an_index_of_old_tables_in_the_index_form(tmp_path):
     """f1 of batch-51: an index whose Composition holds the old `| capability | narrator | group |` tables is written
-    in the index form, each area's row from the capability files' `area:` and its kind from spec/model/<area>.md, the
-    new capability in its area's row."""
+    in the index form, each module's row from the capability files' `module:` and its kind from spec/model/<module>.md, the
+    new capability in its module's row."""
     from backlog_capability import lay
     caps = tmp_path / "spec" / "capabilities"
     caps.mkdir(parents=True)
     for name, where in (("notes", "shelf"), ("x", "other"), ("y", "other"), ("gone", None)):
-        (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "area: %s\n" % where if where else ""))
+        (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "module: %s\n" % where if where else ""))
     (tmp_path / "spec" / "model").mkdir()
-    (tmp_path / "spec" / "model" / "other.md").write_text("---\narea: other\nkind: supporting\n---\n")
+    (tmp_path / "spec" / "model" / "other.md").write_text("---\nmodule: other\nkind: supporting\n---\n")
     (tmp_path / "spec" / "index.md").write_text(OLD)
     block = Block("shelf", [], [], new=NEW)
     files = []
     lay(tmp_path, block, files)
     laid = (tmp_path / "spec" / "index.md").read_text()
-    assert laid == ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by area.\n\n"
+    assert laid == ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by module.\n\n"
                     "| module | kind | capabilities |\n|---|---|---|\n| shelf | core | notes, shelf |\n"
                     "| other | supporting | x, y |\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n"
                     "|---|---|---|\n| `gone` | the person | service |\n\n## Upstreams\n"), laid
@@ -137,14 +138,14 @@ REPO = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nPlug
 
 
 def test_lay_keeps_the_retired_subsections_of_an_index_shaped_as_this_repositorys(tmp_path):
-    """f1 of batch-51: of an index shaped as this repository's spec/index.md, the area subsections become the index
-    form's table (an area's kind from its `### <area> (<kind>)` heading where no model file gives one) and every other
+    """f1 of batch-51: of an index shaped as this repository's spec/index.md, the module subsections become the index
+    form's table (a module's kind from its `### <module> (<kind>)` heading where no model file gives one) and every other
     subsection (the Retired lists) is kept verbatim after it."""
     from backlog_capability import lay
     caps = tmp_path / "spec" / "capabilities"
     caps.mkdir(parents=True)
     for name, where in (("decisions", "specification"), ("upgrades", "upgrades"), ("supervision", None)):
-        (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "area: %s\n" % where if where else ""))
+        (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "module: %s\n" % where if where else ""))
     (tmp_path / "spec" / "index.md").write_text(REPO)
     block = Block("shelf", [], [], new=NEW)
     files = []
@@ -155,3 +156,24 @@ def test_lay_keeps_the_retired_subsections_of_an_index_shaped_as_this_repository
                     "| upgrades | generic | upgrades |\n| shelf | module | shelf |\n\n### Retired in 0.38.0\n\nEvery line moved with a new id: "
                     "`backlog`, `intake`.\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n|---|---|---|\n"
                     "| `supervision` | the person who started `work run` | service |\n\n## Testing\n\n- The suite.\n"), laid
+
+
+def test_a_new_capability_in_the_old_form_is_read_and_written_with_module(ready_repo):
+    """f1 of batch-189: the item file's old field of the module (`upgrades.module_field.OLD`) is read as `module:`, the
+    item's next command writes `module:` alone, and the old field and `module:` in one block are refused."""
+    path = write_item(ready_repo, "b1", status="shaped")
+    head = path.read_text() + "\n## Requirements\n\n### shelf\n\nnarrator: %s\ngroup: service\npurpose: %s\n" % (NEW[0], NEW[2])
+    old = "%s: stock\n" % module_field.OLD
+    path.write_text(head + old + "kind: port\n")
+    assert blocks(ready_repo) == [Block("shelf", [], [], new=NEW + ("stock", "port"))]
+    done = work(ready_repo, "line", "b1", "--into", "shelf", LINE)
+    assert done.returncode == 0, done.stderr
+    text = path.read_text()
+    assert "purpose: %s\nmodule: stock\nkind: port\n\n#### [g1]" % NEW[2] in text and old not in text
+    path.write_text(head + old + "module: stock\n")
+    done = work(ready_repo, "line", "b1", "--into", "shelf", LINE)
+    assert done.returncode == 1 and "a `module:` line that is not in the order" in done.stderr, done.stderr
+    path.write_text(head + old)
+    git(ready_repo, "commit", "-aqm", "an item of an earlier release")
+    done = work(ready_repo, "line", "b1", "--remove", "shelf")
+    assert done.returncode == 0 and "### shelf" not in path.read_text(), done.stderr

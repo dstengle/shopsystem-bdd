@@ -1,27 +1,27 @@
 """An item's model lines and vocabulary entries (the domain contract design, §10 "work line and the readiness bar lay
 lines into spec/model/ and spec/vocabulary/"), in a context with a domain model (`spec/model/`).
 
-The item keeps them in a `### <area> model` block of its `## Requirements` (backlog_section reads and writes it): a
-` ```model ` fence of model lines in the area's own syntax (domain_model_parse), then vocabulary entries `- **w**
+The item keeps them in a `### <module> model` block of its `## Requirements` (backlog_section reads and writes it): a
+` ```model ` fence of model lines in the module's own syntax (domain_model_parse), then vocabulary entries `- **w**
 (...) → <element>. ...`. `work line --into <capability>` with `--model <lines>`, `--relation "<object>: <phrase> →
-<object> (<cardinality>)"` or a `--term` bullet writes into the block of the capability's `area:`, or of the
-own name of a capability the item makes (backlog_model_area, b387) (`add`), merged:
-an element the block names already gets the new member lines. `lay` puts them into `spec/model/<area>.md` (an element
-the area declares gets the member lines at its end, a new one is appended to the fence) and the entries at the end of
-`## Terms` of `spec/vocabulary/<area>.md` (made when missing)."""
+<object> (<cardinality>)"` or a `--term` bullet writes into the block of the capability's `module:`, or of the
+own name of a capability the item makes (backlog_model_module, b387) (`add`), merged:
+an element the block names already gets the new member lines. `lay` puts them into `spec/model/<module>.md` (an element
+the module declares gets the member lines at its end, a new one is appended to the fence) and the entries at the end of
+`## Terms` of `spec/vocabulary/<module>.md` (made when missing)."""
 import re
 from collections import namedtuple
 from pathlib import Path
 
-import backlog_model_area
 import backlog_model_elements
+import backlog_model_module
 import backlog_model_ops
 from backlog_items import Refused, commit, find, label, one_line
 from plumbing import shop_files
 
 HEAD = re.compile(r"^### ([a-z0-9]+(?:-[a-z0-9]+)*) model$")
 FENCE, CLOSE = "```model", "```"
-ModelBlock = namedtuple("ModelBlock", "area lines terms", defaults=((), ()))
+ModelBlock = namedtuple("ModelBlock", "module lines terms", defaults=((), ()))
 ELEMENT = re.compile(r"^(object|service) (.+?)(?: kind of .*)?$")
 RELATION = re.compile(r"^([\w -]+?):\s*(\S.*→.*\(.*\))$")
 
@@ -84,16 +84,16 @@ def merged(body, lines):
     return body
 
 
-def area_of(root, capability, blocks=()):
-    """The area of a capability's model lines (backlog_model_area): a new capability's own name, else its `area:`."""
-    return backlog_model_area.area_of(root, capability, blocks)
+def capability_module(root, capability, blocks=()):
+    """The module of a capability's model lines (backlog_model_module): a new capability's own name, else its `module:`."""
+    return backlog_model_module.capability_module(root, capability, blocks)
 
 
-model_path = backlog_model_area.model_path
+model_path = backlog_model_module.model_path
 
 
-def vocabulary_path(root, area):
-    return Path(root) / "spec" / "vocabulary" / ("%s.md" % area)
+def vocabulary_path(root, module):
+    return Path(root) / "spec" / "vocabulary" / ("%s.md" % module)
 
 
 def _fence(text, rel):
@@ -108,20 +108,20 @@ def _fence(text, rel):
     return lines, start, end
 
 
-def _checked(root, area, lines, blocks=()):
-    """The model lines, refused unless they read as a model block (domain_model_parse); an area with no model file
+def _checked(root, module, lines, blocks=()):
+    """The model lines, refused unless they read as a model block (domain_model_parse); a module with no model file
     is refused unless it is a capability's the item makes (b387), whose file the lay makes."""
     import domain_model_parse
-    if not model_path(root, area).is_file() and backlog_model_area.area_block(blocks, area) is None:
-        raise Refused("work line: there is no spec/model/%s.md: the area %s has no model to add to" % (area, area))
-    domain_model_parse.Reader("the item's model lines", area).read(lines, 1)
+    if not model_path(root, module).is_file() and backlog_model_module.module_block(blocks, module) is None:
+        raise Refused("work line: there is no spec/model/%s.md: the module %s has no model to add to" % (module, module))
+    domain_model_parse.Reader("the item's model lines", module).read(lines, 1)
     return tuple(lines)
 
 
-def block_of(blocks, area):
-    found = next((i for i, b in enumerate(blocks.models) if b.area == area), None)
+def block_of(blocks, module):
+    found = next((i for i, b in enumerate(blocks.models) if b.module == module), None)
     if found is None:
-        blocks.models.append(ModelBlock(area))
+        blocks.models.append(ModelBlock(module))
         found = len(blocks.models) - 1
     return found
 
@@ -140,20 +140,20 @@ def _entries(terms):
 
 def add(root, name, capability, model=None, relation=None, term=None):
     """`work line --into <capability>` with `--model`, `--relation` or `--term` (once or more) in a context with a
-    domain model: the piece written into the item's model block of the capability's area and committed. What was
+    domain model: the piece written into the item's model block of the capability's module and committed. What was
     written, said."""
     from backlog_section import SECTION, read, render, takes
     item = find(root, name)
     takes(item)
     blocks = read(item, "the item %s" % item.name)
-    area = area_of(root, capability, blocks)
-    at = block_of(blocks, area)
+    module = capability_module(root, capability, blocks)
+    at = block_of(blocks, module)
     block = blocks.models[at]
     if term is not None:
         bullets = _entries([term] if isinstance(term, str) else term)
         blocks.models[at] = block._replace(terms=block.terms + bullets)
         said = "%s of %s" % ("a vocabulary entry" if len(bullets) == 1 else "%d vocabulary entries" % len(bullets),
-                             area)
+                             module)
     else:
         if relation is not None:
             found = RELATION.match(one_line(relation, "relation"))
@@ -163,9 +163,9 @@ def add(root, name, capability, model=None, relation=None, term=None):
             lines = ["object %s" % found.group(1).strip(), "  relations: %s" % found.group(2).strip()]
         else:
             lines = [x.rstrip() for x in model.replace("\r\n", "\n").split("\n") if x.strip()]
-        _checked(root, area, lines, blocks)
+        _checked(root, module, lines, blocks)
         blocks.models[at] = block._replace(lines=tuple(merged(block.lines, lines)))
-        said = "model lines of %s" % area + _left_out(root, area, block.lines, lines)
+        said = "model lines of %s" % module + _left_out(root, module, block.lines, lines)
     item.sections[SECTION] = render(blocks)
     if term is not None:    # a term that breaks a lexicon rule (b810, b826, drafting r101)
         __import__("backlog_term_rules").refuse(root, item, bullets)
@@ -173,13 +173,13 @@ def add(root, name, capability, model=None, relation=None, term=None):
     return item, said
 
 
-def _left_out(root, area, held, lines):
+def _left_out(root, module, held, lines):
     """What `add` says of the member lines an object the lines restate leaves out (drafting r70, b647): each named,
-    the area's model as the item's block lays it the body; nothing when none is left out."""
-    path = model_path(root, area)
+    the module's model as the item's block lays it the body; nothing when none is left out."""
+    path = model_path(root, module)
     if not path.is_file():
         return ""
-    text, start, end = _fence(path.read_text(), "spec/model/%s.md" % area)
+    text, start, end = _fence(path.read_text(), "spec/model/%s.md" % module)
     cut = backlog_model_elements.left_out(merged(text[start:end], held), chunks(lines))
     return "".join("; the restatement leaves out the member line `%s`" % line for line in cut)
 
@@ -206,27 +206,27 @@ def with_terms(text, bullets):
     return "\n".join(lines)
 
 
-def _skeleton(into, area):
+def _skeleton(into, module):
     return ("---\nid: vocabulary/%s/%s\nmodule: %s\n---\n\n# The words of %s\n\n## Terms\n"
-            % (shop_files.context_path(into), area, area, area))
+            % (shop_files.context_path(into), module, module, module))
 
 
 def lay(into, blocks, files):
-    """The item's moves (backlog_area_move_lay), imports and retirements (backlog_retire_lay), then its model blocks,
+    """The item's moves (backlog_module_move_lay), imports and retirements (backlog_retire_lay), then its model blocks,
     laid into `into/spec`, each path changed added to `files`."""
-    for module in ("backlog_area_move_lay", "backlog_retire_lay"):
+    for module in ("backlog_module_move_lay", "backlog_retire_lay"):
         __import__(module).lay(into, blocks, files)
     for block in getattr(blocks, "models", ()):
         if block.lines:
-            path, rel = model_path(into, block.area), "spec/model/%s.md" % block.area
-            backlog_model_area.made(into, block.area, blocks)
+            path, rel = model_path(into, block.module), "spec/model/%s.md" % block.module
+            backlog_model_module.made(into, block.module, blocks)
             lines, start, end = _fence(path.read_text(), rel)
             path.write_text("\n".join(lines[:start] + merged(lines[start:end], block.lines) + lines[end:]))
             files.append(rel)
         if block.terms:
-            path = vocabulary_path(into, block.area)
+            path = vocabulary_path(into, block.module)
             if not path.is_file():
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(_skeleton(into, block.area))
+                path.write_text(_skeleton(into, block.module))
             path.write_text(with_terms(path.read_text(), block.terms))
-            files.append("spec/vocabulary/%s.md" % block.area)
+            files.append("spec/vocabulary/%s.md" % block.module)

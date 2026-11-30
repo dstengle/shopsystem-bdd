@@ -14,7 +14,7 @@ acceptance corpus, not a spec of this repository.
 
 ## Composition
 
-| area | kind | capabilities |
+| module | kind | capabilities |
 |---|---|---|
 | decisions | core | |
 | registry | port | |

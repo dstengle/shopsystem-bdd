@@ -1,12 +1,12 @@
-"""spec_coupling's words (checking r148, r149): a word one area's layer defines for another area's element couples
-them as a word, and a word two areas each define for their own elements is a homonym of every two of them."""
+"""spec_coupling's words (checking r148, r149): a word one module's layer defines for another module's element couples
+them as a word, and a word two modules each define for their own elements is a homonym of every two of them."""
 import domain_model
 import spec_coupling
 import spec_vocabulary
 
 
-def _entry(term, layer, area):
-    element = domain_model.Element("object", term, area)
+def _entry(term, layer, module):
+    element = domain_model.Element("object", term, module)
     return spec_vocabulary.Entry(term, "noun", "object " + term, "", "spec/vocabulary/%s.md" % layer, layer, element)
 
 
@@ -17,18 +17,18 @@ def _found(monkeypatch, entries):
     return found
 
 
-def test_a_word_three_areas_define_for_their_own_is_a_homonym_of_every_two(monkeypatch):
+def test_a_word_three_modules_define_for_their_own_is_a_homonym_of_every_two(monkeypatch):
     found = _found(monkeypatch, [_entry("note", x, x) for x in ("a", "b", "c")]
                    + [_entry("note", spec_vocabulary.SHARED, "a")])
     assert {k: (v["words"], v["homonyms"]) for k, v in found.items()} == {
         ("b", "a"): (set(), {"note"}), ("c", "a"): (set(), {"note"}), ("c", "b"): (set(), {"note"})}
 
 
-def test_a_word_one_area_defines_twice_couples_nothing(monkeypatch):
+def test_a_word_one_module_defines_twice_couples_nothing(monkeypatch):
     assert _found(monkeypatch, [_entry("note", "a", "a"), _entry("note", "a", "a")]) == {}
 
 
-def test_a_word_meaning_another_areas_element_is_borrowed_not_a_homonym(monkeypatch):
+def test_a_word_meaning_another_modules_element_is_borrowed_not_a_homonym(monkeypatch):
     """b's `note` means a's element: a word of a's coupling by b, and no homonym of a's own `note`."""
     found = _found(monkeypatch, [_entry("note", "a", "a"), _entry("note", "b", "a")])
     assert {k: (v["words"], v["homonyms"]) for k, v in found.items()} == {("a", "b"): ({"note"}, set())}
@@ -59,9 +59,9 @@ def _repo(tmp_path, files, modules):
     return tmp_path
 
 
-def test_imports_between_areas_resolve_bare_dotted_and_from_names(tmp_path):
+def test_imports_between_modules_resolve_bare_dotted_and_from_names(tmp_path):
     """r147: a bare name of the importer's folder, a dotted name under the root and a from-import's module each
-    name another area's file (`import store` names no file of b's folder nor of the root); an import within an area
+    name another module's file (`import store` names no file of b's folder nor of the root); an import within a module
     or of a module the repository does not hold couples nothing."""
     import spec_coupling_imports
     root = _repo(tmp_path, {
@@ -78,15 +78,15 @@ def test_a_file_two_tables_match_is_the_first_tables(tmp_path):
     import spec_coupling_imports
     declared = spec_coupling_imports.groups(_repo(
         tmp_path, {}, '[one]\nmodules = ["src/**/*.py"]\n\n[two]\nmodules = ["src/x_*.py"]\n'))
-    assert spec_coupling_imports.area_of(declared, "src/x_y.py") == "one"
-    assert spec_coupling_imports.area_of(declared, "src/deep/x_y.py") == "one"
-    assert spec_coupling_imports.area_of(declared, "other/x_y.py") is None
+    assert spec_coupling_imports.module_of_file(declared, "src/x_y.py") == "one"
+    assert spec_coupling_imports.module_of_file(declared, "src/deep/x_y.py") == "one"
+    assert spec_coupling_imports.module_of_file(declared, "other/x_y.py") is None
 
 
-def test_an_import_resolves_through_an_area_folder(tmp_path):
-    """b772: after the importer's folder and the root, a name resolves under each folder that holds an area's file,
+def test_an_import_resolves_through_a_module_folder(tmp_path):
+    """b772: after the importer's folder and the root, a name resolves under each folder that holds a module's file,
     a package's file by the folder above its packages: a test's bare name, a module of `src/` and a dotted name
-    through a package (`plumbing.store`), the package's own file in no area, each name an area's file."""
+    through a package (`plumbing.store`), the package's own file in no module, each name a module's file."""
     import spec_coupling_imports
     root = _repo(tmp_path, {
         "src/a_one.py": "", "src/plumbing/__init__.py": "", "src/plumbing/store.py": "",
@@ -102,9 +102,9 @@ def test_an_import_resolves_through_an_area_folder(tmp_path):
     assert spec_coupling_imports.folders(spec_coupling_imports.groups(root), files) == ["src", "tests"]
 
 
-def test_a_name_of_one_stem_in_two_area_folders_is_a_same_stem_clash(tmp_path):
+def test_a_name_of_one_stem_in_two_module_folders_is_a_same_stem_clash(tmp_path):
     """b785: `import store` from b names `a/store.py` and `c/store.py` alike past b's folder and the root, so it is
-    ambiguous and couples nothing; a name one area folder holds still couples."""
+    ambiguous and couples nothing; a name one module folder holds still couples."""
     import spec_coupling_imports
     root = _repo(tmp_path, {
         "a/store.py": "", "c/store.py": "", "c/shelf_c.py": "",
