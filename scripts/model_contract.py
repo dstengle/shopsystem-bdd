@@ -106,7 +106,10 @@ contract:
     first of $SHOPSYSTEM_MODEL_PYTHON, each python3 on PATH outside the
     active virtualenv's bin/, /usr/local/bin/python3 and /usr/bin/python3
     whose `-c "import clingo"` succeeds; when none does, it says so with the
-    command that installs clingo and each interpreter it tried, and exits 2.
+    command that installs clingo and each interpreter it tried on stderr,
+    and exits 2, a check that could not run: its outcome is refused, not
+    failed, as with a grammar tool (gf, gf-rgl or pgf) missing, which is
+    named.
   - check --item b<n> and trace <job> --item b<n> read the whole context as
     it reads once the item b<n>'s lines are laid, as parse --item does, on a
     copy of spec/ and grammar/ beside the context's other files, so a group
@@ -133,7 +136,8 @@ contract:
     theirs) and prints `holds` or `failing` with each decision's path and id,
     then the count; a skipped, xfailed, xpassed or deselected test, or an
     entry that is not a test of the repository, is failing; it exits 1 when
-    the index is stale or any decision fails.
+    the index is stale or any decision fails, and is refused, naming the
+    interpreter, when it has no pytest.
   - rules --json prints one object, "rules", each {"code", "label",
     "kind": "violation" or "warning"}.
   - rules --write writes the rule catalogue grammar/rules.md under --root
@@ -151,8 +155,9 @@ contract:
     token and its position, or the reading rule), the longest prefix that
     parsed, the lexicon words nearest the refused token and the terms that
     may follow, and exits 1. A file's lines are numbered `<n>: `, a refused
-    requirement of a capability file named `<capability>#r<n>`. It exits 2
-    when the grammar cannot be built, and in a context whose spec/index.md
+    requirement of a capability file named `<capability>#r<n>`. It is
+    refused, naming the tool, when the grammar cannot be built, as logic is
+    without a grammar tool; it exits 2 in a context whose spec/index.md
     does not say `language: codified-2`, naming `migrate upgrade`.
   - parse --form prints, in place of a line's tree, its logical form
     (spec_lf): its modality and the referents no part introduces, each

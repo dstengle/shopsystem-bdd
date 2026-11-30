@@ -47,6 +47,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         self.restated = {}      # <cap>#r<n> -> {"text", "line"}, spec/restated.json
         self.restated_by = {}   # <cap>#r<n>@0.29 -> [group ids that restate it]
         self._grammar = None
+        self.toolless = None      # the grammar tool that is missing, so that no statement is parsed (b942)
 
     def fact(self, name, *args):
         self.facts.append((name, args))
