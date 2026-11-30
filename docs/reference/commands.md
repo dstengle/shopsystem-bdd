@@ -565,6 +565,9 @@ The tests are `[batch] tests` of `.shop/delivery.toml` (default `python3 -m pyte
 task's worktree, only the ones the task's change reaches: a capability's `tests/scenarios/test_<capability>.py` when
 the item holds one of its ids or a commit of the task touches its feature, and a `tests/scripts/` test that names a
 Python module the task touches; the pytest plugin `work_items` leaves the others out. `shop work batch review` runs them all.
+The worktree holds no virtual environment, so `python3` is the `.venv/bin/python`, else `venv/bin/python`, of the
+worktree, else of the base checkout; a path under `.venv/` or `venv/` is the base checkout's, and a leading
+`NAME=value` goes into the tests' environment. A chore's check and a check of `[review] checks` are read the same way.
 For an item that holds a chore, it then runs the chore's check there and refuses while it exits non-zero, and refuses a commit of the task that touches a path the chore does not name. A refusal names what is
 missing:
 
