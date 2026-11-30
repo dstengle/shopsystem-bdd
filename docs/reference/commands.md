@@ -72,7 +72,21 @@ the item up. The rest of this page goes command by command.
 ## Things every command shares
 
 - **Exit codes.** `0` success (the outcome `done`, `returned` or `passed`), `1` refused, a check failed, or broken,
-  `2` bad usage. A refusal starts with the tool's name, says why, and changes nothing.
+  `2` bad usage. A refusal starts with the tool's name, says why, and changes nothing. Exit 1 does not say which of the
+  three it was: read the outcome.
+- **The outcome.** The last line on stderr is `outcome: <word>`: `done`, `returned`, `refused`, `passed`, `failed` or
+  `broken`. Bad usage is `refused`, with the reason `bad usage`, and a crash is `broken`, with its traceback; `--help`
+  and a `--hook` command say nothing. A shell gate reads that line and so fails closed when a command crashes before it
+  answers:
+
+  ```bash
+  shop spec check 2>&1 | grep -qx "outcome: passed"
+  ```
+
+  Under `--json` it is the envelope's `outcome`. A chore's check, `[batch] tests` and the tutorial's steps hold when the
+  command exits 0 and leaves no `refused`, `failed` or `broken` outcome unread on stderr: `shop A && grep b` does not
+  hold when A is refused. A check that expects a refusal reads it:
+  `shop ... 2>&1 | grep -qx "outcome: refused"`.
 - **`--root`.** `shop work` and `shop spec` take `--root <dir>` before the subcommand (default: the current directory).
   `shop features generate` and `shop features vocab` take it after. `shop features` takes `--dir` for its feature files,
   `shop tools` takes `--python` for the project's interpreter.
@@ -219,7 +233,8 @@ How to write a good line is in [Writing requirements](../writing-requirements.md
 #### `shop work chore`
 
 Writes a chore into an item in place of requirement lines, and commits the item: the files its work changes and the
-command whose exit code 0 shows the work done. For an item with no behaviour a scenario checks (docs, skill text, a
+command whose exit code 0 shows the work done, with no `refused`, `failed` or `broken`
+[outcome](#things-every-command-shares) of a `shop` command left unread. For an item with no behaviour a scenario checks (docs, skill text, a
 refactor).\
 Synopsis: `shop work chore [--file FILE] --check CHECK name`
 
@@ -569,7 +584,8 @@ The worktree holds no virtual environment, so `python3` is the `.venv/bin/python
 worktree, else of the base checkout; a path under `.venv/` or `venv/` is the base checkout's, and a leading
 `NAME=value` goes into the tests' environment. A chore's check and a check of `[review] checks` are read the same way
 (`python3` left as it is before a script of the plugin's own in a review's check).
-For an item that holds a chore, it then runs the chore's check there and refuses while it exits non-zero, and refuses a commit of the task that touches a path the chore does not name. A refusal names what is
+For an item that holds a chore, it then runs the chore's check there and refuses while it exits non-zero or leaves a `refused`, `failed` or `broken`
+[outcome](#things-every-command-shares) unread (the tests are read the same way), and refuses a commit of the task that touches a path the chore does not name. A refusal names what is
 missing:
 
 ```console
@@ -626,7 +642,8 @@ https://github.com/ex/ctx/pull/1
 #### `shop work batch brief`
 
 Writes the brief of the next review of a batch's pull request, for the `pr-reviewer` agent: the range, the items'
-lines, the judgement decisions, the rules and the `[review] checks` runs. Nothing is committed.\
+lines, the judgement decisions, the rules and the `[review] checks` runs, each with its outcome beside the one at the batch's
+base (`Outcome: failed (base: passed)`), or its exit code when it says no outcome. Nothing is committed.\
 Synopsis: `shop work batch brief batch`
 
 ```console

@@ -4,7 +4,8 @@ workspace may hold a newer generator than the checkout a command runs in) has it
 `scripts/features generate --root <tree>`, run with this interpreter in a process of its own; any other tree (a
 consumer's, whose generator is the plugin's own) by features_generate in this process. Read by spec_apply's
 prepare and by batch_reached, so `work batch start`, `park` and `amend` all write with the tree's generator. A
-run that outlasts its time limit (`$SHOPSYSTEM_GENERATE_TIMEOUT` seconds, default 600) or cannot be
+run holds by the outcome it says (outcome_read, b943). A run that outlasts its time limit
+(`$SHOPSYSTEM_GENERATE_TIMEOUT` seconds, default 600) or cannot be
 started is a GenerateError naming the feature generator (`Unresponsive`, b871), which those commands refuse with (b749, batches r175,
 r176)."""
 import contextlib
@@ -16,6 +17,7 @@ import tempfile
 from pathlib import Path
 
 import features_generate
+import outcome_read
 
 TIMEOUT = 600
 
@@ -65,9 +67,10 @@ def generate(tree, path):
         with contextlib.redirect_stderr(io.StringIO()):     # the groups it skips are the bar's to name
             return features_generate.generate(tree, path)
     done = _run(program, "generate", "--root", str(tree), "--preview", str(path))
-    if done.returncode != 0:
-        said = [line for line in done.stderr.splitlines() if line.strip() and "goes in the next release" not in line]
-        raise features_generate.GenerateError(said[-1] if said else "exit %d" % done.returncode)
+    if not outcome_read.holds(done):
+        said = [line for line in done.stderr.splitlines() if line.strip() and "goes in the next release" not in line
+                and not outcome_read.of(line)]
+        raise features_generate.GenerateError(said[-1] if said else outcome_read.why(done))
     return done.stdout
 
 
@@ -82,7 +85,7 @@ def generate_all(tree, paths):
                 done = _run(program, "--dir", out, "generate", "--root", str(tree), *[Path(p).stem for p in paths])
             except features_generate.GenerateError:
                 done = None
-            if done is not None and done.returncode == 0:
+            if done is not None and outcome_read.holds(done):
                 return {p: _read(Path(out) / ("%s.feature" % Path(p).stem)) for p in paths}
     found = {}
     for path in paths:

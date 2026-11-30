@@ -132,5 +132,4 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    __import__("adapter_cli_respond").notice("spec")
-    sys.exit(main())
+    sys.exit(__import__("adapter_cli_respond").run("spec", main))

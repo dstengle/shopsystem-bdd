@@ -29,6 +29,18 @@ been renamed or retired since.
 | 0.30 | [0.30.0](#0300-released-as-100-codified-requirements) |
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
+## Unreleased
+
+- **A command says its outcome** (b943; decision 0156): the last line every `shop` command writes on stderr is
+  `outcome: <word>` (`done`, `returned`, `refused`, `passed`, `failed` or `broken`), a usage error `refused` with the
+  reason `bad usage` and a crash `broken`; `--help` and a `--hook` command say nothing. Exits are unchanged. A shell
+  gate reads the line: `shop spec check 2>&1 | grep -qx "outcome: passed"`.
+- **What reads a command reads its outcome** (b943): the review brief gives a check's `Outcome: failed (base: passed)`,
+  so that a check refused, which could not run, is told from one that failed; a chore's check, `[batch] tests`, the
+  feature generator's caller and the tutorial's steps do not hold while a `refused`, `failed` or `broken` outcome is
+  left unread on stderr. A check that is `shop A && grep b` no longer passes when A is refused; one that expects a
+  refusal reads it: `shop ... 2>&1 | grep -qx "outcome: refused"`.
+
 ## 0.46.1: a worktree uses the main checkout's virtualenv
 
 - **`shop tools` in a git worktree** (b941): when the worktree has no `.venv` or `venv` and `$VIRTUAL_ENV` names none,

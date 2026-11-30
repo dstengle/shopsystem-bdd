@@ -6,7 +6,8 @@ any `python3`, site packages or none. The steps are docs/tutorial-steps.json's, 
   to go on (/tutorial); nothing elsewhere;
 - `tutorial_hook start`, run by /tutorial: the state at the first step, unless there is one already;
 - `tutorial_hook check`, run by /tutorial: the next step's check run in the folder (a `shop` command through this
-  plugin's scripts/shop, a `git` command as git), the state advanced when it passes; exits 1 when it fails.
+  plugin's scripts/shop, a `git` command as git), the state advanced when it passes; exits 1 when it fails. A `shop`
+  command passes by the outcome the step expects, a `git` command by its exit (outcome_read, b943).
 Whatever goes wrong, an import included, the hook prints nothing more and exits 0: a hook never fails a session's
 start."""
 import sys
@@ -51,6 +52,8 @@ def run(check, folder):
     import re
     import shlex
     import subprocess
+
+    import outcome_read
     words = shlex.split(check["run"])
     if words[0] == "shop":
         words = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "shop"), *words[1:]]
@@ -62,7 +65,9 @@ def run(check, folder):
     def shown(line):
         pattern = ".*".join(re.escape(part) for part in line.strip().split("..."))
         return any(re.fullmatch(pattern, x) for x in got)
-    return done.returncode == 0 and all(shown(x) for x in check["expect"]), got
+    expected = check.get("outcome")
+    held = outcome_read.holds(done) and (not expected or outcome_read.said(done) == expected)
+    return held and all(shown(x) for x in check["expect"]), got
 
 
 def check(folder, steps, page):
@@ -76,7 +81,8 @@ def check(folder, steps, page):
         print("Step %d, \"%s\", is not done yet: %s." % (k + 1, step["heading"], step["check"]["means"]))
         print("$ " + step["check"]["run"])
         print("\n".join(got))
-        print("--- expected, exiting 0:")
+        print("--- expected, %s:" % ("outcome " + step["check"]["outcome"] if step["check"].get("outcome")
+                                    else "exiting 0"))
         print("\n".join(step["check"]["expect"]))
         return 1
     write_state(folder, k + 1)

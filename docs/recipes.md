@@ -424,7 +424,7 @@ Check: `grep -q 'work chore' skills/shaping-items/SKILL.md`
 A chore and requirement lines exclude each other, so `shop work line` on the item is refused, naming the chore. A path
 under `spec/`, `features/` or `.shop/` is refused too: lines own the first two and `shop work` the third. In a batch,
 `shop work batch done` runs the check in the task's worktree after the tests, and refuses the task while it exits
-non-zero or while a commit of the task touches a file the chore does not name.
+non-zero, while it leaves a `refused`, `failed` or `broken` outcome of a `shop` command unread, or while a commit of the task touches a file the chore does not name.
 
 ## See what a line means
 

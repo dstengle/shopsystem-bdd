@@ -4,10 +4,10 @@ worktrees directory, with nothing committed.
 
 The first review (the pull request is unreviewed) reads the range `forked_from..head`: every commit of the batch and
 no other, every requirement line of its in-batch items, the `tier: judgement` design-decisions in force, the rules
-(`CLAUDE.md`), the size of the change and the runs of `[review] checks`, each with its command, exit code and output.
-A re-review reads the range from the last review's head: the open findings, each with the commits for it, in place of
-the items (r3 binds the first review only). Each check is also run once a batch at `forked_from`, and its exit code
-there given beside the one at the head (review S5)."""
+(`CLAUDE.md`), the size of the change and the runs of `[review] checks`, each with its command, its outcome
+(outcome_read's, of one that says it; else its exit code) and output. A re-review reads the range from the last review's head: the open findings, each with the commits for it, in place of
+the items (r3 binds the first review only). Each check is also run once a batch at `forked_from`, and its outcome or
+exit there given beside the one at the head (review S5)."""
 import json
 import re
 import shlex
@@ -22,6 +22,7 @@ import batch_command
 import batch_findings
 import batch_fix
 import batch_plan
+import outcome_read
 from batch_git import (
     SCRIPTS,
     current_branch,
@@ -121,8 +122,8 @@ def _all(commands, *places):
 
 
 def base_runs(root, batch, commands):
-    """{command: exit code} of each check run at the batch's `forked_from`, in a throwaway worktree, once a batch:
-    kept in the first review's scratch directory as `base-runs.json` (review S5, plan 5 rulings Q2)."""
+    """{command: the outcome it said, else its exit code} of each check run at the batch's `forked_from`, in a
+    throwaway worktree, once a batch: kept in the first review's scratch directory as `base-runs.json` (review S5, plan 5 rulings Q2)."""
     cache = batch_findings.scratch(root, batch.name, 1) / "base-runs.json"
     found = json.loads(cache.read_text(encoding="utf-8")) if cache.is_file() else {}
     missing = [c for c in commands if c not in found]
@@ -131,12 +132,26 @@ def base_runs(root, batch, commands):
         remove_tree(root, tree)
         git(root, "worktree", "add", "-q", "--detach", str(tree), batch.forked_from)
         try:
-            found.update({c: done.returncode for c, done in _all(missing, tree, trees_dir(root) / batch.name, root).items()})
+            runs = _all(missing, tree, trees_dir(root) / batch.name, root)
+            found.update({c: _result(done) for c, done in runs.items()})
         finally:
             remove_tree(root, tree)
         cache.parent.mkdir(parents=True, exist_ok=True)
         cache.write_text(json.dumps(found, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return found
+
+
+def _result(done):
+    """The outcome a check's run said, else its exit code."""
+    return outcome_read.said(done) or done.returncode
+
+
+def _compared(here, base):
+    """A check's outcome or exit code with the one it had at the base, which says its kind when that is the other
+    (a base-runs.json of before b943 holds exits)."""
+    other = "%s" if isinstance(here, str) == isinstance(base, str) else (
+        "outcome %s" if isinstance(base, str) else "exit %s")
+    return "%s: %s (base: %s)" % ("Outcome" if isinstance(here, str) else "Exit code", here, other % base)
 
 
 def _runs(root, tree, batch):
@@ -152,8 +167,7 @@ def _runs(root, tree, batch):
     for command in commands:
         done = runs[command]
         tail = "\n".join((done.stdout + done.stderr).splitlines()[-TAIL:])
-        out.append("### `%s`\n\nExit code: %d (base: %d)\n\n%s" % (command, done.returncode, base[command],
-                                                                       _indented(tail)))
+        out.append("### `%s`\n\n%s\n\n%s" % (command, _compared(_result(done), base[command]), _indented(tail)))
     return "\n\n".join(out) or "none: [review] checks is empty"
 
 

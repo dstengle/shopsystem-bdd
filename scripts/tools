@@ -11,7 +11,6 @@ import tools_map
 import tools_refs
 import tools_size
 from adapter_cli_respond import marked, prepare, respond
-from plumbing import shop_refused
 
 CONTRACT = """\
 contract:
@@ -138,15 +137,13 @@ def main():
     size.add_argument("--limit", type=int, default=tools_size.DEFAULT_LIMIT)
     size.set_defaults(run=tools_size.cmd_size)
     args = prepare(parser).parse_args()
-    try:
+
+    def handler(args):
         if getattr(args, "under", False) or (args.command == "map" and args.own_json and args.json):
             under(tools_env.interpreter(args)[0], sys.argv[1:])   # counting a map's tests needs coverage
-    except shop_refused.Refused as why:
-        sys.stderr.write("tools: %s\n" % why)
-        return 1
-    return respond("tools", args.run, args, checks=args.command in ("check", "size"))
+        return args.run(args)
+    return respond("tools", handler, args, checks=args.command in ("check", "size"))
 
 
 if __name__ == "__main__":
-    __import__("adapter_cli_respond").notice("tools")
-    sys.exit(main())
+    sys.exit(__import__("adapter_cli_respond").run("tools", main))

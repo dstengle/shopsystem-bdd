@@ -25,6 +25,7 @@ import batch_plan
 import batch_reach
 import batch_rerun
 import batch_timings
+import outcome_read
 import spec_unbuilt
 from batch_commits import touching_feature, uncited, under_shop
 from batch_git import (
@@ -80,14 +81,15 @@ def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None,
 
 
 def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=(), key=None):
-    """Refused when the tests fail; of a task `key`, its last failures run first (batch_rerun, b474)."""
+    """Refused when the tests do not hold (outcome_read, b943: `[batch] tests` may name a `shop` command); of a task
+    `key`, its last failures run first (batch_rerun, b474)."""
     def run(args):
         return run_tests(root, tree, strict, workspace, unreached, args=args)
     command, done = batch_rerun.tests(root, key, run) if key else run(())
-    if done.returncode != 0:
+    if not outcome_read.holds(done):
         tail = "\n".join((done.stdout + done.stderr).splitlines()[-20:])
-        raise Refused("%s: the tests `%s` failed in %s (exit %d):\n%s" % (command_name, command, tree,
-                                                                       done.returncode, tail))
+        raise Refused("%s: the tests `%s` failed in %s (%s):\n%s" % (command_name, command, tree,
+                                                                  outcome_read.why(done), tail))
 
 
 def item_ids(root, item):
