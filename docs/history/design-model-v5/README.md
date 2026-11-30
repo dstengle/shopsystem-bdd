@@ -19,9 +19,9 @@ words are the glossary, and a temporal logic check). The model is a
 product-level artifact, and the product level has no repository yet, so
 it stays here; its move to a product-level repository is a later request.
 
-The plugin checks design model v5: `shop spec check` holds the graph's rules
+The plugin checks design model v5: `model check` holds the graph's rules
 (`scripts/model.lp`) and reads the parse of every requirement, and
-`shop spec logic` runs the temporal checks. During the conversion
+`model logic` runs the temporal checks. During the conversion
 (`.shop/records/2026-11-03-gf-conversion/`), a capability file is read as
 v5 when its frontmatter says `language: codified-1`, and as 0.29 lines
 otherwise.

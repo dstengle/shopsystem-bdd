@@ -14,15 +14,15 @@ stops you. This is a scratch copy of this repository, with one capability's fron
 language:
 
 ```console
-$ shop features generate backlog
+$ features generate backlog
 features: spec/capabilities/backlog.md says `language: codified-1`: run `migrate upgrade`
-$ shop spec check
+$ model check
 v_p0  a spec file is not codified (no `language: codified-2`, or a capability in `codified-1`): run `migrate upgrade`  (1)
     spec/capabilities/backlog.md
 ...
 ```
 
-`shop features generate` exits 2, and `shop spec check` names the file under `v_p0`. That's why these documents live here,
+`features generate` exits 2, and `model check` names the file under `v_p0`. That's why these documents live here,
 with a banner on top, rather than beside the pages you learn from.
 
 ## What's here
@@ -44,17 +44,17 @@ five files:
 - [`grammar.md`](design-model-v5/grammar.md): the same model stated formally, as edges, constraints and lifecycles.
 - [`ecommerce-example.md`](design-model-v5/ecommerce-example.md): a small shop written in the model.
 
-Two of its ideas are still live, in a different shape: the graph of standing artifacts that `shop spec check` holds,
+Two of its ideas are still live, in a different shape: the graph of standing artifacts that `model check` holds,
 and records that are dated and never edited. Both are described as they are now in
 [the design model reference](../reference/design-model.md). The rest changed:
 
 | in design model v5 | today | changed in |
 |---|---|---|
 | an initiative, realised by a tree of parts and work-items | an item in `.shop/backlog/` | [2.0.0](../../CHANGELOG.md#200-the-workflow-simplified) |
-| the work-queue, pulled from by `work run` | a batch of ready items (`shop work batch start`), reviewed once at its pull request | [2.0.0](../../CHANGELOG.md#200-the-workflow-simplified) |
-| a capability-proposal | requirement lines on an item (`shop work line`) | [2.0.0](../../CHANGELOG.md#200-the-workflow-simplified) |
+| the work-queue, pulled from by `work run` | a batch of ready items (`work batch start`), reviewed once at its pull request | [2.0.0](../../CHANGELOG.md#200-the-workflow-simplified) |
+| a capability-proposal | requirement lines on an item (`work line`) | [2.0.0](../../CHANGELOG.md#200-the-workflow-simplified) |
 | `language: codified-1`, EARS lines in the 1.x grammar | `language: codified-2`, lines in grammar 4 | [4.0.0](../../CHANGELOG.md#400-the-controlled-language-4) |
-| the temporal check, written for telingo | `shop spec logic`: one clingo solve over each line's facts | [1.0.0](../../CHANGELOG.md#100-codified-requirements) |
+| the temporal check, written for telingo | `model logic`: one clingo solve over each line's facts | [1.0.0](../../CHANGELOG.md#100-codified-requirements) |
 
 The [changelog](../../CHANGELOG.md) has the full story of each release.
 
