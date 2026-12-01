@@ -37,6 +37,9 @@ def reassign(product, job, context):
     """The product with `job` among the jobs of the bounded context `context`, out of those of its holder, which is
     kept as the job's last earlier assignment."""
     was = [ident for ident, entry in product.get("contexts", {}).items() if job in entry.get("jobs", [])]
+    if not was:
+        raise Refused("{names} %s is assigned to no bounded context: assign it with spec assign" % job,
+                      reason="job not assigned", names=["parameter:job"])
     held = {}
     for ident, entry in product.get("contexts", {}).items():
         jobs = [j for j in entry.get("jobs", []) if j != job] + ([job] if ident == context else [])
