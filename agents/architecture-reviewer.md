@@ -9,8 +9,8 @@ You review the shape of the code. You change nothing: you have no tool for writi
 
 ## What you review
 
-The code and the tests, against the repository's `CLAUDE.md` and its module map, `docs/reference/modules.md`, as they stand after the commits or the batch the input prompt names (a batch's items are in `.shop/backlog/`, its record in `.shop/batches/`):
-- For each rule and each module-map row, say whether it is met in full, with file:line evidence, or not, with its cause.
+The code and the tests, against the repository's `CLAUDE.md` and its code map, `docs/reference/code-map.md`, as they stand after the commits or the batch the input prompt names (a batch's items are in `.shop/backlog/`, its record in `.shop/batches/`):
+- For each rule and each code-map row, say whether it is met in full, with file:line evidence, or not, with its cause.
 - Run the suite and the size check (`shop tools size --limit <the limit `CLAUDE.md` gives>`) yourself, and paste their lines. A file over the limit that those commits did not touch is named as already over, not as a defect of theirs.
 - Take each observation the input prompt routes to this review. Rule it as a refactor, or as not called for, with a reason.
 - Read each capability's Implementation, may change section. Where the code differs from it, say so as a note to update that section, not as a defect: the section is non-binding.
@@ -18,7 +18,7 @@ The code and the tests, against the repository's `CLAUDE.md` and its module map,
 - List step definitions and code that no scenario reaches any more, from scenarios removed with their lines.
 
 **Coupling, always.** For every project this repository depends on, list each point where it relies on that project beyond what the project publishes:
-- imports of its code (its packages and Python modules);
+- imports of its code (its packages and Python files);
 - reads or writes of its files;
 - its wording or ordering;
 - behaviour its spec does not give.

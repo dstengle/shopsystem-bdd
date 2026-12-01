@@ -674,8 +674,13 @@ the upgrade's one commit:
   `spec/capabilities/` and `features/` are left out: a record and a requirement are never edited in place.
 
 Until it is upgraded, a repository is read and written in the folder it has, so a batch runs before the upgrade as
-after it. A script of yours that imports the plugin's modules gets the folder from `spec_modules.folder(root)`. The
+after it. A script of yours that imports the plugin's Python files gets the folder from `spec_modules.folder(root)`. The
 upgrade is refused, with nothing changed, where a file of the same name is in both folders.
+
+**The code map.** The module map is renamed the code map, so *module* means only a part of the domain model
+(design-decision 0153). The review brief, the agents and the skills now name `docs/reference/code-map.md`: a
+repository that keeps its own `docs/reference/modules.md` moves it there, `git mv docs/reference/modules.md
+docs/reference/code-map.md`, and changes what its `CLAUDE.md` says of it.
 
 ## Older than 0.32?
 

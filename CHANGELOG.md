@@ -46,6 +46,10 @@ been renamed or retired since.
   prose of `spec/index.md` and the comments of the contracts under `spec/adapters/`, and names each other tracked file
   that mentions the old folder, for a session to reword. A repository not upgraded yet is read and written in the
   folder it has. See [From 0.46 to 0.47](docs/upgrading.md#from-046-to-047).
+- **The code map** (b929; decision 0153): the module map is renamed the code map, `docs/reference/code-map.md`, so module
+  means only a part of the domain model, and a Python file is a Python file. The brief, the agents and the skills name
+  it; a repository that keeps its own `docs/reference/modules.md` moves it there. See
+  [From 0.46 to 0.47](docs/upgrading.md#from-046-to-047).
 
 ## 0.46.1: a worktree uses the main checkout's virtualenv
 
