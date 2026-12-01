@@ -40,7 +40,7 @@
 
 Code and test files, every tracked Python file, stay at 300 lines or fewer. `python3 scripts/tools size --limit 300` prints each one over it with its line count and exits 1 when there is any. A change does not push a file over the limit; a file that is over it already is split by the work that names it.
 
-## Module map
+## Code map
 
-The module map, each module of `scripts/` and `tests/` with its concern, is [docs/reference/modules.md](docs/reference/modules.md).
-Read it when placing or reviewing a module. A new concern gets a new module and a row there.
+The code map, each Python file of `scripts/` and `tests/` with its concern, is [docs/reference/code-map.md](docs/reference/code-map.md).
+Read it when placing or reviewing a Python file. A new concern gets a new Python file and a row there.
