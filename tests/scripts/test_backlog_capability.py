@@ -58,7 +58,7 @@ def test_lay_writes_the_file_and_row(ready_repo, tmp_path_factory):
     assert backlog_lines.lay_onto(tmp_path, item, files) == ["shelf"]
     assert files == ["spec/index.md"]
     text = (tmp_path / "spec" / "capabilities" / "shelf.md").read_text()
-    assert text.startswith("---\nid: capability/ex.com/prod/ctx/shelf\ntitle: Shelf\nnarrator: %s\ngroup: service\n"
+    assert text.startswith("---\nid: capability/ex.com/prod/ctx/shelf\nkind: capability\ntitle: Shelf\nnarrator: %s\ngroup: service\n"
                            "module: shelf\nspecifies: service shelf\nlanguage: codified-2\nretired: []\n---\n\n# Shelf\n\n"
                            "## Purpose\n%s\n\n## Behaviour\n" % (NEW[0], NEW[2]))
     assert "### [g1] Fix the parser\n- [r1] %s" % LINE in text

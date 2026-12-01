@@ -10,12 +10,13 @@ import re
 from pathlib import Path
 
 import decision_amend
+import model_forms
 from model_decisions import ROUTES
 from model_parse import DECISIONS, decision_files
 from plumbing import shop_files
 
 TIERS = ("check", "requirement", "judgement")
-HELP = ("write a design-decision, spec/decisions/<nnnn>-<slug>.md, with its frontmatter (id, summary, date, status "
+HELP = ("write a design-decision, spec/decisions/<nnnn>-<slug>.md, with its frontmatter (id, kind, summary, date, status "
         "accepted, tier) and its ## Context, ## Decision and ## Alternatives; rewrite spec/decisions/index.md as "
         "`model decisions` does; commit both")
 EPILOG = """\
@@ -23,6 +24,7 @@ The file written:
 
   ---
   id: design-decision/<context path>/<slug>
+  kind: design-decision
   summary: "<--summary>"
   date: <--date, default today>
   status: accepted
@@ -139,8 +141,9 @@ def marked(text):
 
 def render(number, title, ident, fields, sections, date):
     """The decision's text; `fields` its frontmatter's values by business name."""
-    head = ["id: %s" % ident, "summary: %s" % quoted(fields["summary"], "summary"), "date: %s" % date,
-            "status: accepted", "tier: %s" % fields["tier"]]
+    head = ["id: %s" % ident, "kind: %s" % model_forms.kind_of("design-decision"),
+            "summary: %s" % quoted(fields["summary"], "summary"), "date: %s" % date, "status: accepted",
+            "tier: %s" % fields["tier"]]
     for key, name in (("enforced_by", "enforced by"), ("verified_by", "routes"), ("rests_on", "rests on"),
                       ("supersedes", "supersedes"), ("source", "source")):
         if fields.get(name):

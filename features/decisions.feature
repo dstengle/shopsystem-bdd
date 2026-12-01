@@ -60,13 +60,6 @@ Feature: Decisions
     Then the specification service fails this check
     And the specification service names `v_d8`
 
-  @g7 @r7
-  Scenario: `work decision` writes and commits a decision and the decisions index
-    Given a design-decision d1
-    When the person enters the design-decision d1
-    Then the decisions service keeps the design-decision d1
-    And the decisions service keeps this decisions index
-
   @g8 @r8
   Scenario: `work decision` refuses a decision with no tier
     Given a design-decision d1
@@ -236,3 +229,11 @@ Feature: Decisions
     And the requirement r1 retires the requirement id r3
     When the person validates this specification
     Then the specification service completes this request
+
+  @g27 @r27
+  Scenario: `work decision` writes a decision in the kind form and the decisions index
+    Given a design-decision d1
+    When the person enters the design-decision d1
+    Then the decisions service keeps the design-decision d2
+    And the design-decision d2 conforms to the kind form
+    And the decisions service keeps this decisions index

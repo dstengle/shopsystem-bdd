@@ -6,7 +6,7 @@ group: service
 module: upgrades
 specifies: service upgrades
 language: codified-2
-retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47]
+retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45]
 unbuilt: []
 ---
 
@@ -731,9 +731,6 @@ the tracked file `.gitignore` holds:
 ### [g44] An upgrade rewrites an old command line of an instructions file
 - [r44] While the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall change the old command line and keep the instructions file.
 
-### [g45] A bounded context founded imports the base pack
-- [r45] While this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep a bounded context that imports the `base` pack and complete the request.
-
 ### [g46] A bounded context founded on a branch other than the base branch names the branch
 - [r46] While the branch differs from the base branch and this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep the context scaffold of this repository, name the branch and complete the request.
 
@@ -846,4 +843,56 @@ the tracked file `docs/guide.md` holds:
     cause | work show prints the status of an item
   ~~~
 ```
+
+### [g53] An upgrade to 0.47.0 writes the kind of each file that has none
+- [r53] While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall change every design-decision that does not conform to the kind form, change every capability that does not conform to the kind form, change every vocabulary file that does not conform to the kind form, change every index file that does not conform to the kind form and keep a design-decision that conforms to the kind form.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.46.1"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `spec/decisions/0001-one-cart.md` holds:
+  ---
+  id: design-decision/example.org/acme/shop/one-cart
+  summary: "One cart a customer."
+  date: 2026-01-01
+  status: accepted
+  tier: judgement
+  ---
+  # 0001. One cart
+the tracked file `spec/decisions/0002-one-checkout.md` holds:
+  ---
+  id: design-decision/example.org/acme/shop/one-checkout
+  kind: design-decision
+  summary: "One checkout a cart."
+  date: 2026-01-01
+  status: accepted
+  tier: judgement
+  ---
+  # 0002. One checkout
+the tracked file `spec/vocabulary/cart.md` holds:
+  ---
+  id: vocabulary/example.org/acme/shop/cart
+  module: cart
+  ---
+  # The words of cart
+  ## Terms
+the tracked file `spec/capabilities/checkout.md` holds:
+  ---
+  id: capability/example.org/acme/shop/checkout
+  title: Checkout
+  module: cart
+  language: codified-2
+  retired: []
+  ---
+  # Checkout
+```
+
+### [g54] A bounded context founded imports the base pack and writes its index file and universal conditions in the kind form
+- [r54] While this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep a bounded context that imports the `base` pack, keep an index file that conforms to the kind form, keep a capability that conforms to the kind form and complete the request.
 

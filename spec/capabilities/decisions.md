@@ -6,7 +6,7 @@ group: service
 module: specification
 specifies: service decisions, object design-decision
 language: codified-2
-retired: []
+retired: [g7, r7]
 unbuilt: []
 ---
 
@@ -42,10 +42,6 @@ check to their tier's enforcement.
 ### [g6] An accepted decision supersedes no accepted decision
 - [r6] While a design-decision whose status is `accepted` supersedes a design-decision whose status is `accepted`, if
   the person validates this specification, then the specification service shall fail the check and name `v_d8`.
-
-### [g7] `work decision` writes and commits a decision and the decisions index
-- [r7] When the person enters a design-decision, the decisions service shall keep the design-decision and the decisions
-  index.
 
 ### [g8] `work decision` refuses a decision with no tier
 - [r8] If the person enters a design-decision without a tier, then the decisions service shall refuse the request and
@@ -120,4 +116,7 @@ Restates: design-model-check#r37@0.29.
 
 ### [g26] A superseded decision may name a requirement a later line retired
 - [r26] While a requirement retires the requirement id of a requirement that enforces a design-decision whose status is `superseded`, when the person validates this specification, the specification service shall complete the request.
+
+### [g27] `work decision` writes a decision in the kind form and the decisions index
+- [r27] When the person enters a design-decision, the decisions service shall keep a design-decision that conforms to the kind form and keep the decisions index.
 

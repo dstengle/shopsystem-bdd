@@ -774,26 +774,6 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     keep(e3, subject: x6, object: x3)
 ```
 
-## r45
-From: b609 r45.
-
-```reading
-While this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep a bounded context that imports the `base` pack and complete the request.
-shall [x1: bounded context "the bounded context the request is made in" (indexical), x3: repository "the repository the request is made in" (indexical), x5: agent the person (constant), x7: service the upgrades service (constant), x9: pack `base` (parameter), x10: request "the request the trigger makes" (indexical)]
-  while
-    not [x2: index file]
-      of(x2, x1)
-    not [x4: shop directory]
-      of(x4, x3)
-  when [x6: context id]
-    request(e1, upgrades.found, subject: x5, object: x1)
-    param(e1, context id, x6)
-  response [x8: bounded context]
-    import#2(subject: x8, object: x9)
-    keep(e2, subject: x7, object: x8)
-    complete(e3, subject: x7, object: x10)
-```
-
 ## r46
 From: b802 r46.
 
@@ -922,4 +902,65 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     request(e1, upgrades.upgrade, subject: x5, object: x1)
   response
     keep(e2, subject: x6, object: x3)
+```
+
+## r53
+From: b928 r53.
+
+```reading
+While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall change every design-decision that does not conform to the kind form, change every capability that does not conform to the kind form, change every vocabulary file that does not conform to the kind form, change every index file that does not conform to the kind form and keep a design-decision that conforms to the kind form.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x3: agent the person (constant), x4: service the upgrades service (constant), x6: artifact the kind form (constant)]
+  while
+    cmp(release(x1)) after `0.46.0`
+    cmp(release(x1)) before `0.47.0`
+    cmp(release(x1), before, release(x2))
+  when
+    request(e1, upgrades.upgrade, subject: x3, object: x1)
+  response [x10: design-decision]
+    every [x5: design-decision]
+      not
+        conforms(x5, x6)
+      scope
+        change(e2, subject: x4, object: x5)
+    every [x7: capability]
+      not
+        conforms(x7, x6)
+      scope
+        change(e3, subject: x4, object: x7)
+    every [x8: vocabulary file]
+      not
+        conforms(x8, x6)
+      scope
+        change(e4, subject: x4, object: x8)
+    every [x9: index file]
+      not
+        conforms(x9, x6)
+      scope
+        change(e5, subject: x4, object: x9)
+    conforms(x10, x6)
+    keep(e6, subject: x4, object: x10)
+```
+
+## r54
+Retires: r45. From: b928 r54.
+
+```reading
+While this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep a bounded context that imports the `base` pack, keep an index file that conforms to the kind form, keep a capability that conforms to the kind form and complete the request.
+shall [x1: bounded context "the bounded context the request is made in" (indexical), x3: repository "the repository the request is made in" (indexical), x5: agent the person (constant), x7: service the upgrades service (constant), x9: pack `base` (parameter), x11: artifact the kind form (constant), x13: request "the request the trigger makes" (indexical)]
+  while
+    not [x2: index file]
+      of(x2, x1)
+    not [x4: shop directory]
+      of(x4, x3)
+  when [x6: context id]
+    request(e1, upgrades.found, subject: x5, object: x1)
+    param(e1, context id, x6)
+  response [x8: bounded context, x10: index file, x12: capability]
+    import#2(subject: x8, object: x9)
+    keep(e2, subject: x7, object: x8)
+    conforms(x10, x11)
+    keep(e3, subject: x7, object: x10)
+    conforms(x12, x11)
+    keep(e4, subject: x7, object: x12)
+    complete(e5, subject: x7, object: x13)
 ```

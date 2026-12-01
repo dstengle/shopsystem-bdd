@@ -107,4 +107,10 @@ object vocabulary file kind of file
 object model form kind of artifact
 
 object vocabulary form kind of artifact
+
+object kind form kind of artifact
+
+object id type form kind of artifact
+
+object frontmatter form kind of artifact
 ```

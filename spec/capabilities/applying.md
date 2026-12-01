@@ -136,3 +136,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g65] An item applied keeps its model file and its vocabulary file in their forms
 - [r65] While an item holds a model line, when the batches service applies the item to a specification, the specification service shall keep a model file that conforms to the model form and keep a vocabulary file that conforms to the vocabulary form.
 
+### [g66] Applying an item writes the kind of a capability, a model file and a vocabulary file it brings
+- [r66] While an item holds a capability and the item holds a model line, when the batches service applies the item to a specification, the specification service shall keep a capability that conforms to the kind form, keep a model file that conforms to the kind form and keep a vocabulary file that conforms to the kind form.
+

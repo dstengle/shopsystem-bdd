@@ -209,13 +209,13 @@ item = { option = "--item" }
 command = "work decision"
 cli-only = { options = ["--alternatives", "--by", "--context", "--date", "--enforced-by", "--rests-on", "--slug", "--source"] }
 requirements = [
-  "decisions#r7: When the person enters a design-decision, the decisions service shall keep the design-decision and the decisions index.",
   "decisions#r8: If the person enters a design-decision without a tier, then the decisions service shall refuse the request and name the tier.",
   "decisions#r9: If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary.",
   "decisions#r10: If the person enters a design-decision without a wording, then the decisions service shall refuse the request and name the wording.",
   "decisions#r11: When the person enters a design-decision with a route, the decisions service shall keep a design-decision that has a route.",
   "decisions#r14: When the person enters a design-decision over a design-decision whose status is `accepted`, the decisions service shall set the status of the design-decision to `superseded` and keep the design-decision.",
   "decisions#r15: If the person enters a design-decision over a design-decision whose status is not `accepted`, then the decisions service shall refuse the request and name the design-decision.",
+  "decisions#r27: When the person enters a design-decision, the decisions service shall keep a design-decision that conforms to the kind form and keep the decisions index.",
 ]
 [operations."decisions.enter".parameters]
 title = { positional = 1 }
@@ -1222,6 +1222,7 @@ requirements = [
   "upgrades#r49: While the release of this repository is after `0.45.0` and before `0.46.0` and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall change every model file that does not conform to the model form, change every vocabulary file that does not conform to the vocabulary form, change every capability that does not conform to the capability form, keep a model file that conforms to the model form, keep a vocabulary file that conforms to the vocabulary form and keep a capability that conforms to the capability form.",
   "upgrades#r50: While the release of this repository is after `0.45.0` and before `0.46.0` and the release of this repository is before the release of the plugin and a capability has no requirement, when the person upgrades this repository, the upgrades service shall change the capability and keep the capability that has a section whose heading is `Behaviour`.",
   "upgrades#r51: While the release of this repository is before the release of the plugin and an instructions file of this repository holds no old command line, when the person upgrades this repository, the upgrades service shall keep the instructions file.",
+  "upgrades#r53: While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall change every design-decision that does not conform to the kind form, change every capability that does not conform to the kind form, change every vocabulary file that does not conform to the kind form, change every index file that does not conform to the kind form and keep a design-decision that conforms to the kind form.",
 ]
 
 [operations."upgrades.relocate"]
@@ -1257,8 +1258,8 @@ requirements = [
   "upgrades#r41: While this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id and a context purpose, the upgrades service shall keep an index file that has the context purpose and complete the request.",
   "upgrades#r42: While this bounded context has no index file and this repository has no shop directory and the ignore file of this repository does not conform to the ignore file form, when the person founds this bounded context with a context id, the upgrades service shall change the ignore file of this repository, keep the context scaffold and the ignore file of this repository and complete the request.",
   "upgrades#r43: While this bounded context has no index file and this repository has no shop directory and the ignore file of this repository conforms to the ignore file form, when the person founds this bounded context with a context id, the upgrades service shall keep the context scaffold, not change the ignore file and complete the request.",
-  "upgrades#r45: While this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep a bounded context that imports the `base` pack and complete the request.",
   "upgrades#r46: While the branch differs from the base branch and this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep the context scaffold of this repository, name the branch and complete the request.",
+  "upgrades#r54: While this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep a bounded context that imports the `base` pack, keep an index file that conforms to the kind form, keep a capability that conforms to the kind form and complete the request.",
 ]
 [operations."upgrades.found".parameters]
 "context id" = { option = "--id" }

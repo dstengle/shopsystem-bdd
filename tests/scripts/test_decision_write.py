@@ -21,7 +21,8 @@ def test_the_decision_is_written_whole(backlog_repo, tmp_path_factory):
     assert done.stdout.strip() == "spec/decisions/0001-decide-the-thing.md"
     text = (backlog_repo / "spec/decisions/0001-decide-the-thing.md").read_text()
     data, body = frontmatter(text)
-    assert data == {"id": "design-decision/ex.com/prod/ctx/decide-the-thing", "summary": "The thing is decided: so.",
+    assert data == {"id": "design-decision/ex.com/prod/ctx/decide-the-thing", "kind": "design-decision",
+                    "summary": "The thing is decided: so.",
                     "date": "2026-11-05", "status": "accepted", "tier": "judgement", "source": ["record/one"],
                     "by": "the person, 2026-11-05"}
     assert body == ("# 0001. Decide the thing\n\n## Context\n\nIt came up.\n\n## Decision\n\nSo it is.\n\n"

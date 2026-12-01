@@ -114,3 +114,11 @@ def test_renumber_moves_a_universal_condition_past_spec_and_taken(ready_repo):
     assert blocks.universal == [("U4", UNIVERSAL)] and blocks.upstreams == [UPSTREAM]
     assert blocks[0].relations == (ROW,) and blocks[0].groups[0].given
     assert taken["universal"] == {"U3", "U4"}
+
+
+def test_the_universal_conditions_file_a_lay_makes_says_its_kind(ready_repo, tmp_path):
+    item = all_pieces(ready_repo)
+    shutil.copytree(ready_repo / "spec", tmp_path / "copy" / "spec")
+    backlog_lines.lay_onto(tmp_path / "copy", item, [])
+    assert spec_read.read_universal(tmp_path / "copy").problems == []
+    assert "\nkind: capability\n" in (tmp_path / "copy" / "spec" / "universal.md").read_text().split("\n---\n")[0]
