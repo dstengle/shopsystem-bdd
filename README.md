@@ -149,6 +149,7 @@ Claude picks these up from what you say. You never have to name one.
 
 | skill | what it does |
 |---|---|
+| `brainstorming` | Talks an idea through with you, one question at a time, until what you want and why is clear enough to shape. |
 | `shaping-items` | Sets up a repository with no spec yet, and turns what you want built here into an item with requirement lines, and readies it. |
 | `building-a-batch` | Builds the ready items in a batch and takes it to one reviewed pull request. |
 | `taking-in-a-request` | Answers a request another context asked of this one, from offer to accepted item. |
@@ -167,6 +168,7 @@ Claude picks these up from what you say. You never have to name one.
 
 - [CHANGELOG.md](CHANGELOG.md): what changed in each release, newest first.
 - [LICENSE](LICENSE): Apache License 2.0.
+- [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): what is adapted from superpowers, and its MIT licence.
 - [docs/index.md](docs/index.md): every page of the documentation, by reader.
 - [spec/index.md](spec/index.md): this plugin's own bounded context, its modules and capabilities; its model is in
   [spec/model/](spec/model/), its words in [spec/vocabulary/](spec/vocabulary/).

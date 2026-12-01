@@ -171,7 +171,8 @@ group serving one of these jobs. [Concepts](concepts.md#product-job-and-trace) h
 
 ## 5. Say what you want
 
-Say it in your own words, as you would to a colleague:
+Say it in your own words, as you would to a colleague. If you aren't sure yet what you want, say that instead, and the
+session talks it through with you first, with its `brainstorming` skill:
 
 ```text
 I want a command-line notes tool. I add a note with a title and a tag, I list the notes, and I remove one.

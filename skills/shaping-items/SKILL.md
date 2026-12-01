@@ -1,6 +1,6 @@
 ---
 name: shaping-items
-description: Use when a brainstorming with the person settles work to do, in a repository with a codified spec (spec/index.md with `language: codified-2`, the controlled language 4), before any design document or plan is written. Also use when the person describes behaviour they want built here, when a delivered line must change, or when `shop work ready` refuses an item's lines; and in a repository with no spec yet, when the person asks to set it up for the plugin or says they want an app built there.
+description: Use when a brainstorming with the person settles work to do, in a repository with a codified spec (spec/index.md with `language: codified-2`, the controlled language 4), before any design document or plan is written. Also use when the person describes behaviour they want built here and what to build is settled (else brainstorming), when a delivered line must change, or when `shop work ready` refuses an item's lines; and in a repository with no spec yet, when the person asks to set it up for the plugin or says they want an app built there.
 ---
 
 # Shaping Items
@@ -13,7 +13,7 @@ An item's lines stay on the item (its `## Requirements`) until its batch merges;
 
 Scripts: `<this skill's base directory>/../../scripts/`. For larger work a design record is still written, beside the items, never in place of them. A design-decision it settles is written with `shop work decision` (`--help` gives its fields), and `shop spec forms` names the command for any other file.
 
-In this repository this skill wins over superpowers:brainstorming's ending: when both fire, the brainstorming ends here, in items with lines, not in "write the design doc" and a plan. A design record may sit beside the items.
+A brainstorming (this plugin's skill, or superpowers' where it fired) ends here, in items, not in a design doc and a plan.
 
 An item's own line is reworded by `python3 <scripts>/shop work line <b> --reword <capability>#r<n> "<the new line>"` (same id and group) and taken out by `python3 <scripts>/shop work line <b> --remove <capability>#r<n>` (its group too when it was the last line, and the id it retires), each committing the item; never by editing the bullet. A ready item's lines change once `python3 <scripts>/shop work reopen <b>` has moved it back to `shaped`; `shop work ready` readies it again. A line already in `spec/` is never edited in place: a changed one is a new line that retires it, `python3 <scripts>/shop work line <b> --retires <capability>#r<n> "<the new line>"` (it goes into that capability, its new id into `unbuilt:` and the old id under `retired:` when the batch applies it; a universal condition: `--universal "<statement>" --retires universal#U<n>`). A line that parses unchanged and means the same keeps its id. `shop work line <b> --recodify <capability>` is only for a capability whose file still says `language: codified-1` (`shop spec check` refuses it, naming `shop migrate upgrade`, which switches every file).
 
