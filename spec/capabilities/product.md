@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20]
-unbuilt: []
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49]
+unbuilt: [r88, r89, r90, r91, r92, r93, r94, r95]
 ---
 
 # Product
@@ -168,14 +168,8 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 ### [g46] A subdomain is dropped from the product
 - [r46] When the person drops a subdomain, the product service shall not keep the subdomain in the product and complete the request.
 
-### [g47] A subdomain a bounded context addresses is not dropped
-- [r47] While a bounded context addresses a subdomain, if the person drops the subdomain, then the product service shall refuse the request and name the bounded context.
-
 ### [g48] A bounded context is dropped from the product
 - [r48] When the person drops a bounded context, the product service shall not keep the bounded context in the product and complete the request.
-
-### [g49] A bounded context that holds a job is not dropped
-- [r49] While a bounded context holds a job, if the person drops the bounded context, then the product service shall refuse the request and name the job.
 
 ### [g58] A job's trace for an item holds the requirements of the item's groups that serve it
 - [r58] While an item holds a requirement group and the requirement group serves a job and the requirement group has a requirement, when the person traces the job with the item, the product service shall return the requirement.
@@ -274,4 +268,28 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g87] A bounded context is not declared before the product has an id
 - [r87] While this product has no id, if the person declares a bounded context, then the product service shall refuse the request and name this product.
+
+### [g88] A subdomain is not declared before the product has an id
+- [r88] While this product has no id, if the person declares a subdomain, then the product service shall refuse the request and name this product.
+
+### [g89] A job whose id is out of the job id form is refused
+- [r89] If the person declares a job with an id that does not conform to the job id form, then the product service shall refuse the request and name the id.
+
+### [g90] A job the product does not hold is not unassigned
+- [r90] If the person unassigns a job that is not in the product from a bounded context, then the product service shall refuse the request and name the job and the `job outside the product` reason.
+
+### [g91] A job outside the product that no requirement group serves is not traced
+- [r91] While a job is not in the product and no requirement group serves the job, if the person traces the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
+
+### [g92] A job not dropped names everything that refers to it
+- [r92] While a job needs a need and a bounded context holds the need and a subdomain serves the need, if the person drops the need, then the product service shall refuse the request, name every job that needs the need, name the bounded context and name every subdomain that serves the need.
+
+### [g93] A product actor not dropped names everything that refers to it
+- [r93] While a job has a product actor and a bounded context holds the product actor, if the person drops the product actor, then the product service shall refuse the request and name every job that has the product actor and every bounded context that holds the product actor.
+
+### [g94] A subdomain not dropped names every bounded context that addresses it
+- [r94] While a bounded context addresses a subdomain, if the person drops the subdomain, then the product service shall refuse the request and name every bounded context that addresses the subdomain.
+
+### [g95] A bounded context not dropped names every job it holds
+- [r95] While a bounded context holds a job, if the person drops the bounded context, then the product service shall refuse the request and name every job that the bounded context holds.
 

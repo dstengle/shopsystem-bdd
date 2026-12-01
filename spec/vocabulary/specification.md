@@ -356,3 +356,4 @@ module: specification
 - **reassign** (verb, action) → operation product.reassign. The person gives a job of the product that a bounded context holds to another bounded context, whose capabilities serve it from then on. Forms: reassigns, reassigned. Frame: <actor> reassigns <job> to <bounded context>.
 - **holder** (noun) → object holder. The bounded context that holds a job of the product. Plural: holders.
 - **earlier assignment** (noun) → object earlier assignment. A bounded context that held a job before the job was reassigned, kept with the job as its history. Plural: earlier assignments.
+- **the job id form** (proper noun) → object job id form. Lower-case words joined by hyphens, as `keep-notes`, the id a job is declared with.

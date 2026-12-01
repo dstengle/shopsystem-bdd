@@ -452,13 +452,13 @@ service product
   operation declare(product, id, purpose)  outcomes: done → the product | refused: product not in the product form, id not in the product id form, id other than the product's id
   operation declare actor(product actor)  outcomes: done → the product actor | refused: product not in the product form, product with no id, product actor not in the product actor form
   operation declare job(job, id, product actor, job statement, need)
-    outcomes: done → the job | refused: job statement not in the job statement form, product actor outside the product, need outside the product, need that depends on the job, product not in the product form, job statement mentioning another product actor
-  operation declare subdomain(subdomain, id, subdomain type, job)  outcomes: done → the subdomain | refused: subdomain type not in the subdomain type form, job outside the product, id not in the subdomain id form
+    outcomes: done → the job | refused: job statement not in the job statement form, product actor outside the product, need outside the product, need that depends on the job, product not in the product form, job statement mentioning another product actor, id not in the job id form
+  operation declare subdomain(subdomain, id, subdomain type, job)  outcomes: done → the subdomain | refused: subdomain type not in the subdomain type form, job outside the product, id not in the subdomain id form, product with no id
   operation declare context(bounded context, id, subdomain, shop)  outcomes: done → the bounded context | refused: id outside the product, subdomain outside the product, id not in the context id form, bounded context with no subdomain, product with no id
   operation assign(job, bounded context)  outcomes: done → the job | refused: job assigned already, id not in the context id form, bounded context outside the product, job outside the product
   operation map(product actor, bounded context, actor)  outcomes: done → the product actor | refused: product actor outside the product, id not in the context id form, actor outside the domain model, bounded context outside the product
-  operation trace(job, item)  outcomes: returned | refused: job that no requirement group serves
-  operation unassign(job, bounded context)  outcomes: done → the job | refused: job not assigned to the bounded context
+  operation trace(job, item)  outcomes: returned | refused: job that no requirement group serves, job outside the product
+  operation unassign(job, bounded context)  outcomes: done → the job | refused: job not assigned to the bounded context, job outside the product
   operation drop job(job)  outcomes: done → the job | refused: job a job needs, job a bounded context holds, job a subdomain serves, job outside the product
   operation drop actor(product actor)  outcomes: done → the product actor | refused: product actor of a job, product actor a bounded context holds, product actor outside the product
   operation drop subdomain(subdomain)  outcomes: done → the subdomain | refused: subdomain a bounded context addresses, subdomain outside the product
@@ -537,4 +537,6 @@ object holder kind of bounded context
 
 object earlier assignment
   relations: holds → bounded context (one)
+
+object job id form kind of artifact
 ```

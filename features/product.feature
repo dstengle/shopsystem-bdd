@@ -485,15 +485,6 @@ Feature: Product
     And the product service does not keep the subdomain s1
     And the product service completes this request
 
-  @g47 @r47
-  Scenario: A subdomain a bounded context addresses is not dropped
-    Given a bounded context b1
-    And a subdomain s1
-    And the bounded context b1 addresses the subdomain s1
-    When the person drops the subdomain s1
-    Then the product service refuses this request
-    And the product service names the bounded context b1
-
   @g48 @r48
   Scenario: A bounded context is dropped from the product
     Given a bounded context b1
@@ -501,15 +492,6 @@ Feature: Product
     Then this product does not hold the bounded context b1
     And the product service does not keep the bounded context b1
     And the product service completes this request
-
-  @g49 @r49
-  Scenario: A bounded context that holds a job is not dropped
-    Given a job j1
-    And a bounded context b1
-    And the bounded context b1 holds the job j1
-    When the person drops the bounded context b1
-    Then the product service refuses this request
-    And the product service names the job j1
 
   @g50 @r50
   Scenario: A job is unassigned from a bounded context
@@ -878,3 +860,133 @@ Feature: Product
     When the person declares the bounded context b1
     Then the product service refuses this request
     And the product service names this product
+
+  @g88 @r88
+  Scenario: A subdomain is not declared before the product has an id
+    Given this product has no id
+    And a subdomain s1
+    When the person declares the subdomain s1
+    Then the product service refuses this request
+    And the product service names this product
+
+  @g89 @r89
+  Scenario: A job whose id is out of the job id form is refused
+    Given an id i1
+    And the id i1 does not conform to the job id form
+    And a job j1
+    When the person declares the job j1 with the id i1
+    Then the product service refuses this request
+    And the product service names the id i1
+
+  @g90 @r90
+  Scenario: A job the product does not hold is not unassigned
+    Given a job j1
+    And this product does not hold the job j1
+    And a bounded context b1
+    When the person unassigns the job j1 from the bounded context b1
+    Then the product service refuses this request
+    And the product service names the job j1
+    And the product service names `job outside the product`
+
+  @g91 @r91
+  Scenario: A job outside the product that no requirement group serves is not traced
+    Given a job j1
+    And this product does not hold the job j1
+    And no requirement group serves the job j1
+    When the person traces the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
+    And the product service names `job outside the product`
+
+  @g92 @r92
+  Scenario: A job not dropped names everything that refers to it
+    Given a job j1
+    And a need n1
+    And the job j1 needs the need n1
+    And a bounded context b1
+    And the bounded context b1 holds the need n1
+    And a subdomain s1
+    And the subdomain s1 serves the need n1
+    And a job j2
+    And the job j2 needs the need n1
+    And a job j3
+    And the job j3 needs the need n1
+    And a job j4
+    And the job j4 does not need the need n1
+    And a subdomain s2
+    And the subdomain s2 serves the need n1
+    And a subdomain s3
+    And the subdomain s3 serves the need n1
+    And a subdomain s4
+    And the subdomain s4 does not serve the need n1
+    When the person drops the need n1
+    Then the product service refuses this request
+    And the product service names the job j2
+    And the product service names the job j3
+    And the product service does not name the job j4
+    And the product service names the bounded context b1
+    And the product service names the subdomain s2
+    And the product service names the subdomain s3
+    And the product service does not name the subdomain s4
+
+  @g93 @r93
+  Scenario: A product actor not dropped names everything that refers to it
+    Given a product actor p1
+    And a job j1
+    And the job j1 has the product actor p1
+    And a bounded context b1
+    And the bounded context b1 holds the product actor p1
+    And a job j2
+    And the job j2 has the product actor p1
+    And a job j3
+    And the job j3 has the product actor p1
+    And a job j4
+    And the job j4 does not have the product actor p1
+    And a bounded context b2
+    And the bounded context b2 holds the product actor p1
+    And a bounded context b3
+    And the bounded context b3 holds the product actor p1
+    And a bounded context b4
+    And the bounded context b4 does not hold the product actor p1
+    When the person drops the product actor p1
+    Then the product service refuses this request
+    And the product service names the job j2
+    And the product service names the job j3
+    And the product service does not name the job j4
+    And the product service names the bounded context b2
+    And the product service names the bounded context b3
+    And the product service does not name the bounded context b4
+
+  @g94 @r94
+  Scenario: A subdomain not dropped names every bounded context that addresses it
+    Given a bounded context b1
+    And a subdomain s1
+    And the bounded context b1 addresses the subdomain s1
+    And a bounded context b2
+    And the bounded context b2 addresses the subdomain s1
+    And a bounded context b3
+    And the bounded context b3 addresses the subdomain s1
+    And a bounded context b4
+    And the bounded context b4 does not address the subdomain s1
+    When the person drops the subdomain s1
+    Then the product service refuses this request
+    And the product service names the bounded context b2
+    And the product service names the bounded context b3
+    And the product service does not name the bounded context b4
+
+  @g95 @r95
+  Scenario: A bounded context not dropped names every job it holds
+    Given a job j1
+    And a bounded context b1
+    And the bounded context b1 holds the job j1
+    And a job j2
+    And the bounded context b1 holds the job j2
+    And a job j3
+    And the bounded context b1 holds the job j3
+    And a job j4
+    And the bounded context b1 does not hold the job j4
+    When the person drops the bounded context b1
+    Then the product service refuses this request
+    And the product service names the job j2
+    And the product service names the job j3
+    And the product service does not name the job j4

@@ -1559,6 +1559,7 @@ requirements = [
   "product#r44: When the person declares a job with a product actor and a job statement that conforms to the job statement form, the product service shall keep the job in the product and complete the request.",
   "product#r60: If the person declares a job with a product actor that is in the product and a job statement that mentions a different product actor that is in the product, then the product service shall refuse the request and name the job statement.",
   "product#r62: If the person declares a job with a job statement and without a product actor, then the product service shall refuse the request.",
+  "product#r89: If the person declares a job with an id that does not conform to the job id form, then the product service shall refuse the request and name the id.",
 ]
 [operations."product.declare job".parameters]
 id = { positional = 1, example = "j1" }
@@ -1574,6 +1575,7 @@ requirements = [
   "product#r17: If the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.",
   "product#r73: If the person declares a subdomain with an id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.",
   "product#r75: While this product holds a product detail, when the person declares a subdomain with an id and a subdomain type, the product service shall keep the product detail in the product and complete the request.",
+  "product#r88: While this product has no id, if the person declares a subdomain, then the product service shall refuse the request and name this product.",
 ]
 [operations."product.declare subdomain".parameters]
 id = { positional = 1, example = "specification" }
@@ -1757,6 +1759,7 @@ command = "spec unassign"
 requirements = [
   "product#r50: When the person unassigns a job from a bounded context, the product service shall not keep the job in the bounded context and complete the request.",
   "product#r51: If the person unassigns a job from a bounded context that does not hold the job, then the product service shall refuse the request and name the job.",
+  "product#r90: If the person unassigns a job that is not in the product from a bounded context, then the product service shall refuse the request and name the job and the `job outside the product` reason.",
 ]
 [operations."product.unassign".parameters]
 job = { positional = 1, example = "j1" }
@@ -1770,6 +1773,7 @@ requirements = [
   "product#r54: While a bounded context holds a job, if the person drops the job, then the product service shall refuse the request and name the bounded context.",
   "product#r55: While a subdomain serves a job, if the person drops the job, then the product service shall refuse the request and name the subdomain.",
   "product#r64: If the person drops a job that is not in the product, then the product service shall refuse the request and name the job.",
+  "product#r92: While a job needs a need and a bounded context holds the need and a subdomain serves the need, if the person drops the need, then the product service shall refuse the request, name every job that needs the need, name the bounded context and name every subdomain that serves the need.",
 ]
 [operations."product.drop job".parameters]
 job = { positional = 1, example = "j1" }
@@ -1781,6 +1785,7 @@ requirements = [
   "product#r56: When the person drops a product actor, the product service shall not keep the product actor in the product and complete the request.",
   "product#r57: While a job has a product actor, if the person drops the product actor, then the product service shall refuse the request and name the job.",
   "product#r65: If the person drops a product actor that is not in the product, then the product service shall refuse the request and name the product actor.",
+  "product#r93: While a job has a product actor and a bounded context holds the product actor, if the person drops the product actor, then the product service shall refuse the request and name every job that has the product actor and every bounded context that holds the product actor.",
 ]
 [operations."product.drop actor".parameters]
 "product actor" = { positional = 1, example = "the developer" }
@@ -1789,8 +1794,8 @@ requirements = [
 command = "spec drop subdomain"
 requirements = [
   "product#r46: When the person drops a subdomain, the product service shall not keep the subdomain in the product and complete the request.",
-  "product#r47: While a bounded context addresses a subdomain, if the person drops the subdomain, then the product service shall refuse the request and name the bounded context.",
   "product#r66: If the person drops a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.",
+  "product#r94: While a bounded context addresses a subdomain, if the person drops the subdomain, then the product service shall refuse the request and name every bounded context that addresses the subdomain.",
 ]
 [operations."product.drop subdomain".parameters]
 subdomain = { positional = 1, example = "specification" }
@@ -1799,9 +1804,9 @@ subdomain = { positional = 1, example = "specification" }
 command = "spec drop context"
 requirements = [
   "product#r48: When the person drops a bounded context, the product service shall not keep the bounded context in the product and complete the request.",
-  "product#r49: While a bounded context holds a job, if the person drops the bounded context, then the product service shall refuse the request and name the job.",
   "product#r63: If the person drops a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.",
   "product#r67: If the person drops a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.",
+  "product#r95: While a bounded context holds a job, if the person drops the bounded context, then the product service shall refuse the request and name every job that the bounded context holds.",
 ]
 [operations."product.drop context".parameters]
 "bounded context" = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/shopsystem-bdd" }
@@ -1928,6 +1933,7 @@ requirements = [
   "product#r36: While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a different requirement that governs the operation and the requirement has the requirement id, when the person traces the job, the product service shall return the requirement.",
   "product#r58: While an item holds a requirement group and the requirement group serves a job and the requirement group has a requirement, when the person traces the job with the item, the product service shall return the requirement.",
   "product#r68: While an item holds a requirement group that serves a job and no capability has a requirement group that serves the job, if the person traces the job without an item, then the product service shall refuse the request and name the item.",
+  "product#r91: While a job is not in the product and no requirement group serves the job, if the person traces the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.",
 ]
 [operations."product.trace".parameters]
 job = { positional = 1, example = "j1" }

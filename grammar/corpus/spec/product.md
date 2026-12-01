@@ -708,21 +708,6 @@ shall [x1: agent the person (constant), x3: service the product service (constan
     complete(e3, subject: x3, object: x5)
 ```
 
-## r47
-From: b795 r47.
-
-```reading
-While a bounded context addresses a subdomain, if the person drops the subdomain, then the product service shall refuse the request and name the bounded context.
-shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  while [x1: bounded context, x2: subdomain]
-    address(subject: x1, object: x2)
-  if
-    request(e1, product.drop subdomain, subject: x3, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
-```
-
 ## r48
 From: b795 r48.
 
@@ -736,21 +721,6 @@ shall [x1: agent the person (constant), x3: service the product service (constan
       in(x2, x4)
       keep(e2, subject: x3, object: x2)
     complete(e3, subject: x3, object: x5)
-```
-
-## r49
-From: b795 r49.
-
-```reading
-While a bounded context holds a job, if the person drops the bounded context, then the product service shall refuse the request and name the job.
-shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  while [x1: bounded context, x2: job]
-    in(x2, x1)
-  if
-    request(e1, product.drop context, subject: x3, object: x1)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
 ```
 
 ## r50
@@ -1364,4 +1334,155 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
   response
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x1)
+```
+
+## r88
+From: b842 r88.
+
+```reading
+While this product has no id, if the person declares a subdomain, then the product service shall refuse the request and name this product.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  while
+    not [x2: id]
+      of(x2, x1)
+  if [x4: subdomain]
+    request(e1, product.declare subdomain, subject: x3, object: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
+
+## r89
+From: b842 r89.
+
+```reading
+If the person declares a job with an id that does not conform to the job id form, then the product service shall refuse the request and name the id.
+shall [x1: agent the person (constant), x4: artifact the job id form (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: job, x3: id]
+    not
+      conforms(x3, x4)
+    request(e1, product.declare job, subject: x1, object: x2)
+    param(e1, id, x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r90
+From: b842 r90.
+
+```reading
+If the person unassigns a job that is not in the product from a bounded context, then the product service shall refuse the request and name the job and the `job outside the product` reason.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical), x7: reason `job outside the product` (parameter)]
+  if [x2: job, x4: bounded context]
+    not
+      in(x2, x3)
+    request(e1, product.unassign, subject: x1, object: x2, from: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+    name(e4, subject: x5, object: x7)
+```
+
+## r91
+From: b842 r91.
+
+```reading
+While a job is not in the product and no requirement group serves the job, if the person traces the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
+shall [x2: product "the product this bounded context belongs to" (indexical), x4: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical), x7: reason `job outside the product` (parameter)]
+  while [x1: job]
+    not
+      in(x1, x2)
+    not [x3: requirement group]
+      serve(subject: x3, object: x1)
+  if
+    request(e1, product.trace, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+    name(e4, subject: x5, object: x7)
+```
+
+## r92
+From: b842 r92.
+
+```reading
+While a job needs a need and a bounded context holds the need and a subdomain serves the need, if the person drops the need, then the product service shall refuse the request, name every job that needs the need, name the bounded context and name every subdomain that serves the need.
+shall [x5: agent the person (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: job, x2: need, x3: bounded context, x4: subdomain]
+    need(subject: x1, object: x2)
+    in(x2, x3)
+    serve#2(subject: x4, object: x2)
+  if
+    request(e1, product.drop job, subject: x5, object: x2)
+  response
+    refuse(e2, subject: x6, object: x7)
+    every [x8: job]
+      need(subject: x8, object: x2)
+      scope
+        name(e3, subject: x6, object: x8)
+    name(e4, subject: x6, object: x3)
+    every [x9: subdomain]
+      serve#2(subject: x9, object: x2)
+      scope
+        name(e5, subject: x6, object: x9)
+```
+
+## r93
+From: b842 r93.
+
+```reading
+While a job has a product actor and a bounded context holds the product actor, if the person drops the product actor, then the product service shall refuse the request and name every job that has the product actor and every bounded context that holds the product actor.
+shall [x4: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: job, x2: product actor, x3: bounded context]
+    of(x2, x1)
+    in(x2, x3)
+  if
+    request(e1, product.drop actor, subject: x4, object: x2)
+  response
+    refuse(e2, subject: x5, object: x6)
+    every [x7: job]
+      of(x2, x7)
+      scope
+        name(e3, subject: x5, object: x7)
+    every [x8: bounded context]
+      in(x2, x8)
+      scope
+        name(e4, subject: x5, object: x8)
+```
+
+## r94
+Retires: r47. From: b842 r94.
+
+```reading
+While a bounded context addresses a subdomain, if the person drops the subdomain, then the product service shall refuse the request and name every bounded context that addresses the subdomain.
+shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  while [x1: bounded context, x2: subdomain]
+    address(subject: x1, object: x2)
+  if
+    request(e1, product.drop subdomain, subject: x3, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    every [x6: bounded context]
+      address(subject: x6, object: x2)
+      scope
+        name(e3, subject: x4, object: x6)
+```
+
+## r95
+Retires: r49. From: b842 r95.
+
+```reading
+While a bounded context holds a job, if the person drops the bounded context, then the product service shall refuse the request and name every job that the bounded context holds.
+shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  while [x1: bounded context, x2: job]
+    in(x2, x1)
+  if
+    request(e1, product.drop context, subject: x3, object: x1)
+  response
+    refuse(e2, subject: x4, object: x5)
+    every [x6: job]
+      in(x6, x1)
+      scope
+        name(e3, subject: x4, object: x6)
 ```
