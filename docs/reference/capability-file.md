@@ -96,8 +96,9 @@ This is the part everything else is generated from. Two groups from `items.md`:
 ```
 
 `### [g<n>] <title>` opens a group; the title becomes the scenario's name. `- [r<n>] <line>` is one requirement.
-A group may hold several lines, which make one scenario together; two groups of one capability may not share their
-features, condition and trigger (`v15n`). A long line may be wrapped, its later lines indented two spaces.
+A group holds one line, which makes one scenario (`v15l`), and two groups of one capability may not share their
+features, condition and trigger (`v15n`): join such lines into one, `shall A and B`. A long line may be wrapped, its
+later lines indented two spaces.
 
 A group may say, on the line under its heading, the jobs of the product it serves:
 

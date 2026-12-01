@@ -160,7 +160,7 @@ Every line of the spec is parsed in the context's grammar. A line that does not 
 ### The vocabulary
 
 The vocabulary is the lexicon every line is parsed with, so its entries are checked before any line is.
-`shop spec lexicon --check` checks the vocabulary alone, before any line: it prints v_t4-v_t15, among them v_t7-v_t10,
+`shop spec lexicon --check` checks the vocabulary alone, before any line: it prints v_t4-v_t17, among them v_t7-v_t10,
 which `shop spec rules` does not list (they are in [`grammar/rules.md`](../../grammar/rules.md)).
 
 | code | `shop spec rules` says | when it fires |
@@ -182,6 +182,7 @@ which `shop spec rules` does not list (they are in [`grammar/rules.md`](../../gr
 | `v_t19` | a vocabulary entry names an element the domain model does not declare | Declare the element in `spec/modules/<module>.md`, or name one that is declared. |
 | `v_t20` | two entries of one vocabulary layer name one element, and neither is a form of the other | Keep one entry and list the other spelling under `Forms:`. |
 | `v_t21` | a context with a domain model imports the retired pack cli: run `shop migrate upgrade` | Import `request` in place of `cli`; see [upgrading](../upgrading.md#0380-the-domain-contract). |
+| `v_t22` | a vocabulary entry's part of speech does not fit the element it names | Write the part of speech of the element's kind, or name an element of another kind: a `noun` names an object or a value, a `proper noun` a service, an actor or an object, an `adjective` a value, an `attribute` an attribute, a `verb, action` an operation, a `verb, state` a relation. |
 
 ### The domain model
 
