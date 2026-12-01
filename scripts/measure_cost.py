@@ -43,8 +43,9 @@ def duration(seconds):
 
 
 def prices(root):
-    """PRICES with `.shop/delivery.toml`'s `[prices."<model>"]` over it: each a table of `input`, `output` and
-    `cache_read`, numbers of 0 or more, all three and nothing else; anything else is refused, naming the key."""
+    """PRICES with `.shop/delivery.toml`'s `[prices."<model>"]` over it: by the delivery settings form, each a table of
+    `input`, `output` and `cache_read`, finite numbers of 0 or more, all three and nothing else. Other keys, and a value
+    that is no number or is under 0, are refused here, naming the key; `work settings set` refuses one not finite."""
     try:
         given = batch_git.delivery(root).get("prices", {})
     except WorkRefused as why:
