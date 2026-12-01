@@ -4,8 +4,9 @@ before theirs, taking only a step of a scenario whose When reassigns (`ours`). A
 product the Givens describe (product_handlers_assign's `held`) is written into the product file and committed, with a
 holder h1 a bounded context `bounded-context/example.org/<h>` that holds the job a Given says has it, and an earlier
 assignment e1 a Given says a job has an entry of the job's `earlier`, `bounded-context/example.org/<e>`. A job no
-Given says anything of the holder of is held by `bounded-context/example.org/held`, so that only what the line says
-is wrong; one no bounded context holds (r86), or the product does not hold (r82), is held by none. The Thens read the
+Given says anything of the holder of, one the product does not hold too (r82), is held by
+`bounded-context/example.org/held`, so that only what the line says is wrong (r82's job, held by no bounded context,
+would be refused by r86 alone); one no bounded context holds (r86) by none. The Thens read the
 kept product file: the job under the bounded context's `jobs` or out of the holder's, the job's `earlier`, whose last
 entry is the holder an earlier assignment the run made holds; a change kept in one commit of the product file; what a
 refusal names (an error exit, the value)."""
@@ -69,7 +70,7 @@ def held(step):
     for job, found in w["earlier"].items():
         product["jobs"][job]["earlier"] = [value(step, e) for e in found]
     placed = {j for entry in contexts.values() for j in entry.get("jobs", [])}
-    free = [j for j in product["jobs"] if j not in placed]
+    free = [name for name, kind in p["kinds"].items() if kind == "job" and name not in placed]
     if free and not w["unheld"]:
         contexts[A.context_id(p, "held")] = {"addresses": [], "jobs": free}
     return product
