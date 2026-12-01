@@ -3,12 +3,14 @@ actors and its jobs to be done, each job with its id, its actors, its job statem
 is a dict `{"id", "purpose", "actors": [...], "jobs": {id: {"actors", "statement", "needs"}}}`, read and kept by the
 store the caller gives (product_store's). `declare` keeps the product's id and purpose, `declare_actor` an actor,
 `declare_job` a job, a job declared again in place of the one of its id (its other keys kept, b673). A job is refused, naming the business
-reference, when it has no product actor or one the product does not hold (checked first, b813), its statement is not of the job statement form (`conforms`, its form only), the product actor its
+reference, when its id is not of the job id form (`WORDS`: lower-case words joined by hyphens, as `keep-notes`; checked
+first, b842, r89; a job kept already under another id is still read), it has no product actor or one the product does
+not hold (checked next, b813), its statement is not of the job statement form (`conforms`, its form only), the product actor its
 statement mentions is not the product's or not one of the job's actors (b798), an actor of it is not the product's, a need of it is no job the product holds, or a need depends on the job, directly or through the jobs
 it needs (`depends`), so that needs never close a cycle. The product is refused, naming the id, when its id is not of
 the product id form (`IDENT`: a dotted domain, then a path, as `example.org/notes`) or it has an id and is declared
 with another (b827, r70, r71); an actor when the product has no id yet, naming the product file (`identified`, which
-product_map's bounded contexts call too; r74), or when it is not of the product actor form (`ACTOR`: `the`
+product_map's subdomains and bounded contexts call too; r74), or when it is not of the product actor form (`ACTOR`: `the`
 and a noun, as `the writer`), naming it (r72)."""
 import re
 
@@ -24,6 +26,8 @@ SAID = "When <situation>, <actor> wants <motivation>, so they can <outcome>."
 IDENT = re.compile(r"[a-z0-9-]+(\.[a-z0-9-]+)+(/[A-Za-z0-9][A-Za-z0-9._-]*)+")
 # the product actor form: `the` and a noun of one word or more, as `the writer` (b827)
 ACTOR = re.compile(r"the( [A-Za-z0-9][A-Za-z0-9-]*)+")
+# the job id form (b842), and the subdomain id form (b827): lower-case words joined by hyphens, as keep-notes
+WORDS = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
 def empty():
@@ -61,7 +65,7 @@ def declare(product, ident, purpose):
 
 
 def identified(product):
-    """Refused naming the product file while the product has no id (r74, r87)."""
+    """Refused naming the product file while the product has no id (r74, r87, r88)."""
     if not product.get("id"):
         from product_store import REL
         raise Refused("{names} holds a product with no id: declare it first with spec product <id>",
@@ -80,8 +84,11 @@ def declare_actor(product, actor):
 
 
 def declare_job(product, ident, actors, statement, needs):
-    """The product with the job of `ident`; refused naming the job statement, an actor or a need as above, the
-    product actor first: a job with none, or with one the product does not hold (b813)."""
+    """The product with the job of `ident`; refused naming the id, the job statement, an actor or a need as above, the
+    id first (r89), then the product actor: a job with none, or with one the product does not hold (b813)."""
+    if not WORDS.fullmatch(ident):
+        raise Refused("{names} %s is not of the job id form: lower-case words joined by hyphens, as keep-notes" % ident,
+                      reason="id not in the job id form", names=["parameter:id"])
     if not actors:
         raise Refused("a job is declared with its product actor: give {names}, an actor of the product",
                       reason="product actor outside the product", names=["parameter:product actor"])

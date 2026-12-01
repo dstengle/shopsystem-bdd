@@ -32,6 +32,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The product's refusals name every blocker, and an unknown job as unknown** (b842): `shop spec drop` refuses naming
+  everything that still refers to what it drops at once, each with what to do of it; `shop spec unassign` and `shop
+  spec trace` say of a job that is no job of the product that it is a job outside the product (a job a requirement group
+  serves is traced as before); `shop spec job` refuses an id that is not lower-case words joined by hyphens (a job kept
+  already under another id is still read, assigned and dropped); `shop spec subdomain` is refused before `shop spec product`.
 - **A bounded context of the domain map addresses a subdomain** (b681; decision 0128): `shop spec context` with no
   `--addresses` is refused naming the bounded context, and `shop spec check` warns of one kept before,
   `w_unaddressing_ctx`. `shop spec drop subdomain` says what serves a context's only subdomain.

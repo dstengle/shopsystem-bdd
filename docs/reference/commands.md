@@ -1303,8 +1303,10 @@ declared the product actor the developer
 
 Declares a job to be done of the product with its id, its actors, its job statement and the jobs it needs first,
 kept in the product file in one commit; a job declared again replaces the one of its id and keeps its earlier
-assignments (`shop spec reassign`). The product actor is checked
-first: a job with no `--actor`, or with an actor the product does not hold, is refused naming `--actor`. The job
+assignments (`shop spec reassign`). An id not of the job id form, lower-case words joined by hyphens (as
+`keep-notes`), is refused naming the id, before anything else; a job kept already under another id can still be
+assigned and dropped, and only its declaration again is refused. The product actor is checked
+next: a job with no `--actor`, or with an actor the product does not hold, is refused naming `--actor`. The job
 statement is checked for the job statement form only, `When <situation>, <actor> wants <motivation>, so they can
 <outcome>.`; a statement of another form is refused naming `--statement`, a statement whose actor the product does
 not hold naming the actor and `--actor`, a statement whose actor is not one of the job's `--actor`s naming
@@ -1320,7 +1322,8 @@ declared the job j1
 ### `shop spec subdomain`
 
 Declares a subdomain of the product's domain map with its id, its subdomain type and the jobs it serves, kept in the
-product file in one commit; a subdomain declared again replaces the one of its id. An id not of the subdomain id
+product file in one commit; a subdomain declared again replaces the one of its id. While the product has no id (no
+`shop spec product` yet) it is refused naming the product file, before anything else. An id not of the subdomain id
 form, lower-case words joined by hyphens (as `note-keeping`), is refused naming the id. A type other than `core`,
 `supporting` or `generic` is refused naming `--type`, and a job that is no job of the product naming `--serves`.\
 Synopsis: `shop spec subdomain <id> --type <type> [--serves <job> ...]`
@@ -1352,7 +1355,8 @@ Prints a job's trace, writing nothing: the requirements of the requirement group
 `serves:` line), every requirement the requests of a requirement in the trace reach (a line triggered on a request it
 covers, followed up to three hops), each adapter spec whose `realises:` names a port line in the trace, and the
 traces of the jobs it needs (its needs in the product file), each requirement and adapter spec once with why it is
-in the trace. A job no requirement group serves is refused naming it.\
+in the trace. A job no requirement group serves is refused naming it, as a job outside the product when it is no job
+of the product and no open item's group serves it either; a job a group serves is traced, declared or not.\
 Synopsis: `shop spec trace [--json] [--item b<n>] <job>`
 
 - `--item b<n>`: trace the job as the specification reads once the item's lines and `serves:` pairs are applied
@@ -1452,7 +1456,8 @@ mapped the product actor the developer to the person in the bounded context boun
 
 Takes a job back from the bounded context it is assigned to, in one commit of the product file, so it can be assigned
 again with `shop spec assign`; it is kept as no earlier assignment, since it takes back a wrong declaration (`shop spec
-reassign` moves a job and keeps one). A job the bounded context does not hold is refused naming the job.\
+reassign` moves a job and keeps one). A job that is no job of the product is refused naming it as a job outside the product, and
+one the bounded context does not hold naming the job.\
 Synopsis: `shop spec unassign <job> --from <bounded context>`
 
 ```console
@@ -1462,9 +1467,9 @@ unassigned the job j1 from the bounded context bounded-context/missingmass.io/sh
 
 ### `shop spec drop job`
 
-Takes a job out of the product file, in one commit. A job still referred to is refused naming what refers to it: a
-job that needs it (the job), a bounded context that holds it (the bounded context; `shop spec unassign` it first) or a
-subdomain that serves it (the subdomain). A job the product does not hold is refused naming it.\
+Takes a job out of the product file, in one commit. A job still referred to is refused naming everything that
+refers to it at once, each with what to do of it: every job that needs it, the bounded context that holds it (`shop spec
+unassign` it first) and every subdomain that serves it. A job the product does not hold is refused naming it.\
 Synopsis: `shop spec drop job <job>`
 
 ```console
@@ -1474,9 +1479,9 @@ dropped the job j1
 
 ### `shop spec drop actor`
 
-Takes a product actor out of the product file, in one commit. One a job has (among its actors or in its job
-statement) is refused naming the job, one a bounded context maps naming the bounded context, and one the product
-does not hold naming it.\
+Takes a product actor out of the product file, in one commit. One still referred to is refused naming every job
+that has it (among its actors or in its job statement) and every bounded context that maps it at once, each with what
+to do of it, and one the product does not hold naming it.\
 Synopsis: `shop spec drop actor <product actor>`
 
 ```console
@@ -1487,7 +1492,7 @@ dropped the product actor the developer
 ### `shop spec drop subdomain`
 
 Takes a subdomain out of the product's domain map, in one commit. One a bounded context addresses is refused naming
-the bounded context, to be declared again without it, or with another subdomain when it addresses no other, or
+every bounded context that does, each to be declared again without it, or with another subdomain when it addresses no other, or
 dropped; one the product does not hold is refused naming it.\
 Synopsis: `shop spec drop subdomain <subdomain>`
 
@@ -1499,7 +1504,7 @@ dropped the subdomain specification
 ### `shop spec drop context`
 
 Takes a bounded context out of the product's domain map, in one commit, with the product actors it maps. One that
-holds a job is refused naming the job, one the product does not hold naming it, and an id not of the context id
+holds a job is refused naming every job it holds, each to be unassigned first, one the product does not hold naming it, and an id not of the context id
 form `bounded-context/<domain>/<path>` naming the id.\
 Synopsis: `shop spec drop context <bounded context>`
 
