@@ -1,7 +1,10 @@
 """A job outside the product: its unassignment is refused with the reason `job outside the product`, its name compared
-(b842, product r90)."""
+(b842, product r90), and so is its trace while no requirement group serves it, not one an item's group serves (r91)."""
+from pathlib import Path
+
 import product_drop
 import product_store
+import product_trace
 import pytest
 from plumbing.shop_refused import Refused
 
@@ -30,3 +33,34 @@ def test_an_unassigned_job_outside_the_product_is_refused_as_such(job):
                                       ("job/example.org/keep-notes", "keep-notes")])
 def test_a_job_of_the_product_by_its_name_is_not_outside_it(held, job):
     assert _reason(_product([held]), job) == "job not assigned to the bounded context"
+
+
+@pytest.fixture
+def traced(tmp_path, monkeypatch):
+    """(reason, names) of the refused trace of a job no capability's group serves, in a folder holding `product`, the
+    open items `items` each serving it."""
+    monkeypatch.setattr(product_trace.spec_context, "load", lambda root: None)
+    monkeypatch.setattr(product_trace, "serving", lambda ctx, job: [])
+
+    def run(product, job, items=()):
+        monkeypatch.setattr(product_trace, "holders", lambda root, j: list(items))
+        if product:
+            path = Path(tmp_path) / product_store.REL
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(product_store.render(product))
+        with pytest.raises(Refused) as refused:
+            product_trace.trace(tmp_path, job)
+        assert job in str(refused.value)
+        return refused.value.reason, refused.value.names
+    return run
+
+
+def test_a_trace_of_an_unserved_job_says_whether_the_product_holds_it(traced):
+    product = _product(["keep-notes"])
+    assert traced(product, "nojob") == ("job outside the product", ["parameter:job"])
+    assert traced(product, "job/example.org/keep-notes")[0] == "job that no requirement group serves"
+    assert traced(product, "nojob", ["b1"]) == ("job that no requirement group serves", ["parameter:job", "item:b1"])
+
+
+def test_a_trace_of_an_unserved_job_with_no_product_file_is_refused_as_outside_the_product(traced):
+    assert traced(None, "nojob") == ("job outside the product", ["parameter:job"])

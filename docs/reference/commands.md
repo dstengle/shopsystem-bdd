@@ -1355,7 +1355,8 @@ Prints a job's trace, writing nothing: the requirements of the requirement group
 `serves:` line), every requirement the requests of a requirement in the trace reach (a line triggered on a request it
 covers, followed up to three hops), each adapter spec whose `realises:` names a port line in the trace, and the
 traces of the jobs it needs (its needs in the product file), each requirement and adapter spec once with why it is
-in the trace. A job no requirement group serves is refused naming it.\
+in the trace. A job no requirement group serves is refused naming it, as a job outside the product when it is no job
+of the product and no open item's group serves it either; a job a group serves is traced, declared or not.\
 Synopsis: `shop spec trace [--json] [--item b<n>] <job>`
 
 - `--item b<n>`: trace the job as the specification reads once the item's lines and `serves:` pairs are applied

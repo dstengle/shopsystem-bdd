@@ -8,7 +8,7 @@ module: specification
 specifies: service product
 language: codified-2
 retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49]
-unbuilt: [r91, r92, r93, r94, r95]
+unbuilt: [r92, r93, r94, r95]
 ---
 
 # Product
