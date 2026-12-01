@@ -16,7 +16,7 @@ import backlog_module_move
 import spec_modules
 from backlog_items import Refused
 from plumbing import shop_files
-from upgrades.module_field import module_of
+from plumbing.frontmatter import module_of
 
 IMPORTS = re.compile(r"^imports:\s*\[(.*)\]\s*$", re.MULTILINE)
 

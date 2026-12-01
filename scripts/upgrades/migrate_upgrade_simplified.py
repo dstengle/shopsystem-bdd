@@ -3,7 +3,8 @@ and writes none:
 - when `.shop/work/` exists, `.shop/work/FROZEN.md` holds `FROZEN_TEXT`: the queue of plugin 0.30 is frozen;
 - each request of `.shop/work/requests/` that is not closed and whose asker is neither `internal` nor this context
   moves to `.shop/requests/`, its name and id unchanged (D8); a peer's negotiation in flight goes on;
-- when `spec/decisions/` exists, `spec/decisions/index.md` is rewritten as `model decisions` writes it (plan-6 M5);
+- when `spec/decisions/` exists, `spec/decisions/index.md` is rewritten as `model decisions` writes it (plan-6 M5),
+  read through the scratch copy (migrate_upgrade_scratch);
 - `notes`: each initiative neither done nor abandoned, each proposal never applied, each internal request not closed,
   and each request moved, by id and title;
 - `failures`: a request file whose frontmatter does not read (a destination that exists is `migrate_upgrade`'s
@@ -17,6 +18,7 @@ from model_parse import frontmatter
 from plumbing.shop_files import Refused, context_path
 from request_text import FROZEN, REQUESTS
 
+from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
 
 WORK = Path(".shop/work")
@@ -98,5 +100,6 @@ def plan(root):
         initiatives(root, changes.notes)
         requests(root, changes)
     if (root / "spec/decisions").is_dir():
-        changes.texts["spec/decisions/index.md"] = model_report.render_decisions(root)
+        with migrate_upgrade_scratch.laid(root) as copy:
+            changes.texts["spec/decisions/index.md"] = model_report.render_decisions(copy)
     return changes

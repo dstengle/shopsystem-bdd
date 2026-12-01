@@ -7,7 +7,8 @@
   refusal (spec_language's, spec_refusal4's naming the verb and the frame: a subject an actor's Frame: no longer takes,
   b847, b853: `refused`), for a session to reword;
 - writes spec/index.md's `## Composition` in the index form (spec_composition, b606), so the first `work batch start`
-  after the upgrade does not drop its old subsections unseen."""
+  after the upgrade does not drop its old subsections unseen.
+The tree is read through its scratch copy (migrate_upgrade_scratch)."""
 import re
 from pathlib import Path
 
@@ -16,6 +17,7 @@ import spec_grammar4
 import spec_language
 import spec_read
 
+from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
 
 NAME = "the stricter rules"
@@ -73,9 +75,9 @@ def plan(root):
     index = root / "spec" / "index.md"
     if not index.is_file() or not spec_grammar4.marked(root):
         return changes
-    text = index.read_text()
-    composed = spec_composition.composed(root, text)
-    if composed != text:
-        changes.texts["spec/index.md"] = composed
-    changes.notes = [line(code, args, root) for code, args in found(root)] + refused(root)
+    with migrate_upgrade_scratch.laid(root) as copy:
+        composed = spec_composition.composed(copy, (copy / "spec" / "index.md").read_text())
+        if composed != index.read_text():
+            changes.texts["spec/index.md"] = composed
+        changes.notes = [line(code, args, copy) for code, args in found(copy)] + refused(copy)
     return changes

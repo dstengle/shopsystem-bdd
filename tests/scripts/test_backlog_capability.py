@@ -4,10 +4,10 @@ import shutil
 
 import backlog_items
 import backlog_lines
+import backlog_section
 import readiness_bar
 from backlog_section import Block, Group
 from backlog_testing import git, work, write_item
-from upgrades import module_field
 
 LINE = ("While an initiative is `started`, when the person runs `work abandon` on the initiative, `work` shall set the "
         "status of the initiative to `abandoned`.")
@@ -159,11 +159,11 @@ def test_lay_keeps_the_retired_subsections_of_an_index_shaped_as_this_repository
 
 
 def test_a_new_capability_in_the_old_form_is_read_and_written_with_module(ready_repo):
-    """f1 of batch-189: the item file's old field of the module (`upgrades.module_field.OLD`) is read as `module:`, the
+    """f1 of batch-189: the item file's old field of the module (`backlog_section.OLD`) is read as `module:`, the
     item's next command writes `module:` alone, and the old field and `module:` in one block are refused."""
     path = write_item(ready_repo, "b1", status="shaped")
     head = path.read_text() + "\n## Requirements\n\n### shelf\n\nnarrator: %s\ngroup: service\npurpose: %s\n" % (NEW[0], NEW[2])
-    old = "%s: stock\n" % module_field.OLD
+    old = "%s: stock\n" % backlog_section.OLD
     path.write_text(head + old + "kind: port\n")
     assert blocks(ready_repo) == [Block("shelf", [], [], new=NEW + ("stock", "port"))]
     done = work(ready_repo, "line", "b1", "--into", "shelf", LINE)

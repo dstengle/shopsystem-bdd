@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import adapter_cli_respond
+import spec_modules
 from model_facts import Model
 
 LP = Path(__file__).resolve().with_name("model.lp")
@@ -134,6 +135,15 @@ def lexical(problems, labels):
     return [(code, [term, message]) for code, term, message in problems]
 
 
+def checked(args, run):
+    """`run()`, a check of the specification at `args.root`; one whose model files are in an old modules folder is not
+    read further: the folder is its one file problem and the check fails (b927, checking r183)."""
+    try:
+        return run()
+    except spec_modules.OldFolder as why:
+        return _printed(args, [], [], {}, [], [], [str(why)])
+
+
 def check(args):
     model = Model(args.root).read()
     found, labels = solve(model)
@@ -145,22 +155,28 @@ def check(args):
     found += lexical(getattr(args, "lexicon", ()), labels)       # `spec check --item`: the lay's lexicon (b848)
     violations = [f for f in found if f[0].startswith("v")]
     warnings = [f for f in found if f[0].startswith("w_")]
+    failed = _printed(args, violations, warnings, labels, reasons, model.dangling, model.problems)
+    if model.toolless:        # a grammar tool is missing: what was found is said, and the check is refused (b942)
+        raise model.toolless
+    return failed
+
+
+def _printed(args, violations, warnings, labels, reasons, dangling, problems):
+    """The findings printed, and the check's exit."""
     if args.json:
         printed = sorted({name for name, _ in violations + warnings}, key=rule_order(labels).index)
         print(json.dumps({"violations": violations, "warnings": warnings,
-                          "unresolved": model.dangling, "problems": model.problems, "item": reasons,
+                          "unresolved": dangling, "problems": problems, "item": reasons,
                           "labels": {code: labels[code] for code in printed}}, indent=1))
     else:
         rows(violations, labels, "", args.limit)
         rows(warnings, labels, "warning ", args.limit)
         for reason in reasons:
             print(f"item: {reason}")
-        for d in model.dangling:
+        for d in dangling:
             print(f"unresolved: {d}")
-        for p in model.problems:
+        for p in problems:
             print(f"file: {p}")
         print(f"{len(violations)} violations, {len(warnings)} warnings, "
-              f"{len(model.dangling)} unresolved references, {len(model.problems)} file problems")
-    if model.toolless:        # a grammar tool is missing: what was found is said, and the check is refused (b942)
-        raise model.toolless
-    return 1 if violations or model.dangling or model.problems else 0
+              f"{len(dangling)} unresolved references, {len(problems)} file problems")
+    return 1 if violations or dangling or problems else 0

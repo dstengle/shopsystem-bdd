@@ -18,8 +18,8 @@ import domain_model_parse
 import spec_modules
 from domain_model_parse import Parameter
 from model_parse import frontmatter
+from plumbing.frontmatter import module_of
 from plumbing.shop_refused import Refused
-from upgrades.module_field import module_of
 
 Element = namedtuple("Element", "kind id module")
 KINDS = ("object", "attribute", "value", "relation", "lifecycle", "service", "operation", "actor", "event")

@@ -12,11 +12,11 @@ import re
 from collections import namedtuple
 
 from backlog_items import Refused, commit, find, label, one_line
-from upgrades.module_field import FIELDS
 
 HEAD = "### retirements"
 LINE = re.compile(r"^- (model line|term) `(.+)` in ([a-z0-9]+(?:-[a-z0-9]+)*)$")
-MODULE = re.compile(r"^- (?:%s) `([a-z0-9]+(?:-[a-z0-9]+)*)`$" % "|".join(FIELDS))   # the old word read as `module`
+OLD = "area"     # a module's word in an item of a release before 0.46.0, which no upgrade step rewrites: read as `module`
+MODULE = re.compile(r"^- (?:module|%s) `([a-z0-9]+(?:-[a-z0-9]+)*)`$" % OLD)
 Retirement = namedtuple("Retirement", "kind what module")
 FLAGS = ("retire_model", "retire_term", "retire_module")
 

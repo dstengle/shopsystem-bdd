@@ -42,9 +42,9 @@ from backlog_section_render import (  # noqa: F401
     laid_group,
     render,
 )
-from upgrades.module_field import OLD
 
 SECTION = "Requirements"
+OLD = "area"     # the field of an item of a release before 0.46.0, which no upgrade step rewrites
 TAKES = ("idea", "shaped", "in-batch")     # an in-batch item's lines are laid again by `work batch amend` (b460)
 Group = namedtuple("Group", "id title requirements given relied", defaults=((), ()))   # relied: (r<n>, ids) (b705)
 Block = namedtuple("Block", "capability terms groups relations retired language new retires serves",
@@ -184,7 +184,7 @@ class _Reader:
     def new(self, m):
         """`narrator:`, `group:` and `purpose:`, then `module:` when the person named one (b645) and `kind:` when that
         module is a driven port (b701), in that order, first in the block of a capability the item makes; the field
-        an item of an earlier release names the module by (upgrades.module_field's `OLD`) is its `module:`."""
+        an item of an earlier release names the module by (`OLD`) is its `module:`."""
         field = "module" if m.group(1) == OLD else m.group(1)
         blocks = self.blocks
         have = (blocks[-1].new or ()) if blocks else ()
