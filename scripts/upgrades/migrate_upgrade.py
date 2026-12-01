@@ -8,6 +8,7 @@ import sys
 import types
 from pathlib import Path
 
+import spec_modules
 from plumbing import shop_files
 from plumbing.migrate_write import check_moves, git, top_level, uncommitted
 
@@ -22,6 +23,7 @@ from upgrades import (
     migrate_upgrade_ids,
     migrate_upgrade_kinds,
     migrate_upgrade_modules,
+    migrate_upgrade_modules_folder,
     migrate_upgrade_simplified,
     migrate_upgrade_stricter,
     migrate_upgrade_values,
@@ -64,7 +66,11 @@ STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>
            "capabilities |, and .shop/modules.toml's files"), migrate_upgrade_modules),
          ("0.47.0", migrate_upgrade_kinds.NAME,
           "write the kind: of each design-decision, capability, vocabulary file and index file that says none",
-          migrate_upgrade_kinds)]
+          migrate_upgrade_kinds),
+         ("0.47.0", migrate_upgrade_modules_folder.NAME,
+          ("move each file of %s/ to %s/, write the new path in the prose of spec/index.md and in the comments of the "
+           "contracts under spec/adapters/, and name each other file that mentions the old folder, for a session to reword")
+          % (spec_modules.OLD, spec_modules.FOLDER), migrate_upgrade_modules_folder)]
 
 
 def number(version):
@@ -144,6 +150,9 @@ def apply(root, changes):
     for temporary, new in held:
         (root / new).parent.mkdir(parents=True, exist_ok=True)     # a request moved to .shop/requests/ (0.31.0)
         git(root, "mv", temporary, new)
+    for folder in {(root / old).parent for old, _ in changes.moves}:     # a folder all of whose files moved (0.47.0)
+        if folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
     for rel, text in changes.texts.items():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)     # the domain model's and the vocabulary's folders (0.38.0)
         with open(root / rel, "w", newline="") as handle:
