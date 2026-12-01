@@ -7,8 +7,9 @@ reference, when it has no product actor or one the product does not hold (checke
 statement mentions is not the product's or not one of the job's actors (b798), an actor of it is not the product's, a need of it is no job the product holds, or a need depends on the job, directly or through the jobs
 it needs (`depends`), so that needs never close a cycle. The product is refused, naming the id, when its id is not of
 the product id form (`IDENT`: a dotted domain, then a path, as `example.org/notes`) or it has an id and is declared
-with another (b827, r70, r71); an actor when the product has no id yet, naming the product file (r74), or when it is
-not of the product actor form (`ACTOR`: `the` and a noun, as `the writer`), naming it (r72)."""
+with another (b827, r70, r71); an actor when the product has no id yet, naming the product file (`identified`, which
+product_map's bounded contexts call too; r74), or when it is not of the product actor form (`ACTOR`: `the`
+and a noun, as `the writer`), naming it (r72)."""
 import re
 
 from plumbing.shop_refused import Refused
@@ -59,13 +60,18 @@ def declare(product, ident, purpose):
     return {**product, "id": ident, "purpose": purpose}
 
 
-def declare_actor(product, actor):
-    """The product with the actor among its actors (kept once); refused naming the product file while the product has
-    no id (r74), and naming the actor when it is not of the product actor form (r72)."""
+def identified(product):
+    """Refused naming the product file while the product has no id (r74, r87)."""
     if not product.get("id"):
         from product_store import REL
         raise Refused("{names} holds a product with no id: declare it first with spec product <id>",
                       reason="product with no id", names=["file:%s" % REL])
+
+
+def declare_actor(product, actor):
+    """The product with the actor among its actors (kept once); refused naming the product file while the product has
+    no id (r74), and naming the actor when it is not of the product actor form (r72)."""
+    identified(product)
     if not ACTOR.fullmatch(actor):
         raise Refused("{names} %r is not of the product actor form: the and a noun, as 'the writer'" % actor,
                       reason="product actor not in the product actor form", names=["parameter:product actor"])

@@ -4,15 +4,17 @@ it addresses and the shop that keeps it, none for a third-party provider. In the
 `subdomains: {id: {"type", "serves"}}` and `contexts: {id: {"addresses", "shop"?}}`, kept by the store the caller
 gives (product_store's). `declare_subdomain` keeps a subdomain and `declare_context` a bounded context, each declared
 again in place of the one of its id (its other keys kept). A subdomain is refused, naming the parameter, when its type
-is not of the subdomain type form (`TYPES`) or a job it serves is no job of the product; a bounded context when its id
-is not of the context id form, `bounded-context/<domain>/<path>` (migrate init's `FORM`, `conformed`, b793), lies
-outside the product's id (`covers`), it addresses no subdomain (the bounded context named; decision 0128, b681, r77)
+is not of the subdomain type form (`TYPES`) or a job it serves is no job of the product; a bounded context while the
+product has no id, naming the product file (product_layer's `identified`, b978, r87), when its id is not of the context
+id form, `bounded-context/<domain>/<path>` (migrate init's `FORM`, `conformed`, b793), lies outside the product's id (`covers`), it addresses no
+subdomain (the bounded context named; decision 0128, b681, r77)
 or a subdomain it addresses is no subdomain of the product, in that order. A subdomain's id
 is checked first, refused naming it when it is not of the subdomain id form (`IDENT`: lower-case words joined by
 hyphens, as `note-keeping`; b827, r73)."""
 import re
 
 from plumbing.shop_refused import Refused
+from product_layer import identified
 
 # the subdomain type form: the types of subdomain decision 0128 names
 TYPES = ("core", "supporting", "generic")
@@ -55,9 +57,10 @@ def declare_subdomain(product, ident, kind, jobs):
 
 def declare_context(product, ident, subdomains, shop):
     """The product with the bounded context of `ident`, kept by `shop` or, with none, a third-party provider; refused
-    naming the id, the bounded context that addresses no subdomain, or a subdomain, as above."""
-    if not covers(product.get("id"), conformed(ident, "parameter:id")):
-        raise Refused("{names} %s lies outside the product's id %s" % (ident, product.get("id") or "(none declared)"),
+    naming the product file while the product has no id, the id, the bounded context that addresses no subdomain, or a subdomain, as above."""
+    identified(product)
+    if not covers(product["id"], conformed(ident, "parameter:id")):
+        raise Refused("{names} %s lies outside the product's id %s" % (ident, product["id"]),
                       reason="id outside the product", names=["parameter:id"])
     if not subdomains:
         raise Refused("{names}: a bounded context of the domain map addresses one or more subdomains",
