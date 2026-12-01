@@ -33,6 +33,15 @@ def assign(product, job, context):
     return {**product, "contexts": {**held, context: {**entry, "jobs": entry.get("jobs", []) + [job]}}}
 
 
+def reassign(product, job, context):
+    """The product with `job` among the jobs of the bounded context `context`, out of those of the one that held it."""
+    held = {}
+    for ident, entry in product.get("contexts", {}).items():
+        jobs = [j for j in entry.get("jobs", []) if j != job] + ([job] if ident == context else [])
+        held[ident] = {k: v for k, v in entry.items() if k != "jobs"} | ({"jobs": jobs} if jobs else {})
+    return {**product, "contexts": held}
+
+
 def map_actor(product, actor, context, called, here=None):
     """The product with the product actor `actor` among the actors of the bounded context `context`, called `called`
     there; refused naming the id when it is not of the context id form, the product actor when the product does not
