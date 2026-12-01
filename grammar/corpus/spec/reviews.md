@@ -380,3 +380,29 @@ shall [x3: agent the person (constant), x4: service the batches service (constan
     of(x7, x6)
     apply(e3, subject: x4, object: x1, to: x7)
 ```
+
+## r21
+From: b983 r21.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and an item in the batch is `in-batch` and a kept change that touches an adapter contract cites the item and a proposed change of the batch holds the kept change, when the person submits the batch, the batches service shall keep a proposed change of the batch that holds the kept change.
+shall [x7: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: batch, x3: item, x4: kept change, x5: adapter contract, x6: proposed change]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    in(x3, x1)
+    status(x3) = `in-batch`
+    touch(subject: x4, object: x5)
+    cite(subject: x4, object: x3)
+    of(x6, x1)
+    in(x4, x6)
+  when
+    request(e1, batches.submit, subject: x7, object: x1)
+  response [x9: proposed change]
+    of(x9, x1)
+    in(x4, x9)
+    keep(e2, subject: x8, object: x9)
+```

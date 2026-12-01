@@ -8,7 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1]
-unbuilt: []
+unbuilt: [r21]
 ---
 
 # Reviews
@@ -72,4 +72,7 @@ A batch's change submitted for review once its tasks are done, holding only the 
 
 ### [g20] A batch submitted keeps a change that cites its items, its specification rebuilt from the base with each in-batch item applied
 - [r20] While an item in a batch is `in-batch`, when the person submits the batch, the batches service shall keep a proposed change of the batch that cites the item and apply the item to the specification of the workspace of the batch.
+
+### [g21] A batch submitted again keeps a kept change of a task to a file the rebuild writes, its branch merged already too
+- [r21] While a batch is `building` and every task of the batch is `done` and an item in the batch is `in-batch` and a kept change that touches an adapter contract cites the item and a proposed change of the batch holds the kept change, when the person submits the batch, the batches service shall keep a proposed change of the batch that holds the kept change.
 
