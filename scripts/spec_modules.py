@@ -19,9 +19,10 @@ class OldFolder(Refused):
 
     def __init__(self, root):
         at = _from_top(root)
-        super().__init__("{names} (from the top folder) is the modules folder of a release before 0.47.0: run shop "
+        super().__init__("{names} is the modules folder of a release before 0.47.0: run shop "
                          "migrate upgrade; where no upgrade step is pending, or a model file is still there after it, "
-                         "move the file to %s%s/ by hand, merging it into a file of its name there" % (at, FOLDER),
+                         "move the file to %s%s/ by hand, merging it into a file of its name there (paths from the top "
+                         "folder)" % (at, FOLDER),
                          reason="old modules folder", names=["old modules folder:%s%s/" % (at, OLD)])
 
 

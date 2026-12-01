@@ -12,9 +12,9 @@ from plumbing.shop_refused import Refused
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 # the upgrade steps that write or read the folder as it was before 0.47.0
-SAID = ("%(top)sspec/model/ (from the top folder) is the modules folder of a release before 0.47.0: run shop migrate "
+SAID = ("%(top)sspec/model/ is the modules folder of a release before 0.47.0: run shop migrate "
         "upgrade; where no upgrade step is pending, or a model file is still there after it, move the file to "
-        "%(top)sspec/modules/ by hand, merging it into a file of its name there")
+        "%(top)sspec/modules/ by hand, merging it into a file of its name there (paths from the top folder)")
 BEFORE = {"upgrades/migrate_upgrade_domain.py", "upgrades/migrate_upgrade_domain_scaffold.py",
           "upgrades/migrate_upgrade_modules.py"}
 SPELLED = re.compile(r"""spec/mod(?:el|ules)\b|join\([^)]*\bspec["']?,\s*["']mod(?:el|ules)["']"""

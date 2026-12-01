@@ -10,9 +10,9 @@ import shop_run
 from backlog_testing import git, state, work, write_item
 from test_backlog_terms import modelled  # noqa: F401  (the fixture)
 
-MENDS = ("%(top)sspec/model/ (from the top folder) is the modules folder of a release before 0.47.0: run shop migrate "
+MENDS = ("%(top)sspec/model/ is the modules folder of a release before 0.47.0: run shop migrate "
          "upgrade; where no upgrade step is pending, or a model file is still there after it, move the file to "
-         "%(top)sspec/modules/ by hand, merging it into a file of its name there")
+         "%(top)sspec/modules/ by hand, merging it into a file of its name there (paths from the top folder)")
 SAID = MENDS % {"top": ""}
 LINE = "When the person adds a note, the notes service shall file the note."
 HELD = "\n## Requirements\n\n### notebook\n\n#### [g90] Kept\n- [r90] %s\n" % LINE

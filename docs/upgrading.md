@@ -711,9 +711,9 @@ required fields are not as its file form says (`shop spec forms --json`), a reco
 file's kind; add a field it names by hand, as a `title:` of a capability, and write the file's id in its type.
 
 **The old layout is refused.** A repository whose `spec/model/` holds a model file, with `spec/modules/` beside it or
-not, is read by no command of the domain model: each refuses it (`spec/model/ (from the top folder) is the modules
-folder of a release before 0.47.0: run shop migrate upgrade`), and `shop spec check` fails with that as its one file
-problem. An adapter spec's is refused the same way, named by its path from the top folder
+not, is read by no command of the domain model: each refuses it (`spec/model/ is the modules folder of a release before
+0.47.0: run shop migrate upgrade`, and what to do when that does not mend it), and `shop spec check` fails with that as
+its one file problem. An adapter spec's is refused the same way, named by its path from the top folder
 (`adapters/<name>/spec/model/`). Run the upgrade before a batch. Where no upgrade step is pending (an older branch
 merged in), or a model file is still there after the upgrade (an untracked or ignored one), move the file to the
 `spec/modules/` beside it by hand, merging it into a file of its name there. `shop work list`, `show` and `backlog`, the
