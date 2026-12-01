@@ -2246,6 +2246,30 @@ a subdomain that no bounded context addresses
   addresses("b","s").
   ```
 
+## w_core_provider
+
+a third-party provider, a bounded context of the domain map that no shop hosts, addresses a core subdomain (one it addresses is generic as a rule)
+
+- Purpose: A core subdomain is given its solution by a bounded context a shop of the product hosts, never bought from a third-party provider unnoticed.
+- Since: b682
+- Severity: warning
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  addresses("b","s").
+  psub_type("s","core").
+  ```
+
+- Passes on:
+
+  ```prolog
+  addresses("b","s").
+  psub_type("s","core").
+  hosted("b").
+  ```
+
 ## w_unreached_sub
 
 a subdomain of a job held here whose trace reaches no bounded context that addresses it

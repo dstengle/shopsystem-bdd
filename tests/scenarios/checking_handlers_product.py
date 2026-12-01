@@ -1,4 +1,4 @@
-"""Handlers of checking's product check (r114-r123, b643; decisions 0140-0144), each a `work_queue_world.local` that
+"""Handlers of checking's product check (r114-r123, b643; r181, b682; decisions 0140-0144), each a `work_queue_world.local` that
 takes only a step of a scenario of one of its groups (`mine`). The Givens are taken as said; the world each group's
 scenario needs is written at the When over the domain-model fixture (tests/scripts/fixtures/domain-model/, the
 bounded context `example.org/fixture/domain-model`): the product file `.shop/product/product.toml` (product_store's
@@ -10,7 +10,8 @@ reaches `shelf` (product_handlers_trace's, on a request to archive a note: c2, r
 port `stock-port` (c2, r121); a guarantees capability `rules` (c2, r122); and, so that `w_unserved_cap` is seen live,
 `drawer`, which no job's trace reaches. The When runs `spec check`; the Thens read its exit and the rows under the
 rule the group's line is about (`RULES`). A product not of the product form (r124) has `jobs = ["keep-notes"]`, and
-"this product" is named by the product file's path."""
+"this product" is named by the product file's path. The third-party provider (t1, r181) is the bounded context
+`example.org/fixture/other` with no shop, addressing the core subdomain `note-taking` (c1) and a supporting one."""
 import hashlib
 import shutil
 import sys
@@ -26,8 +27,9 @@ JOB, NEED, ACTOR, SUBDOMAIN = "keep-notes", "file-notes", "the note keeper", "no
 RULES = {"g114": "w_unheld_job", "g115": "w_unserved_job", "g116": "w_untriggered_actor", "g117": "v_need_cycle",
          "g118": "w_unaddressed_sub", "g119": "w_unreached_sub", "g123": "v_job_elsewhere",
          "g120": "w_unserved_cap", "g121": "w_unserved_cap", "g122": "w_unserved_cap", "g124": "w_unformed_product",
-         "g161": "w_unplayed_actor"}
-SAYS = {"job": JOB, "need": NEED, "product actor": ACTOR, "subdomain": SUBDOMAIN, "bounded context": OTHER}
+         "g161": "w_unplayed_actor", "g181": "w_core_provider"}
+SAYS = {"job": JOB, "need": NEED, "product actor": ACTOR, "subdomain": SUBDOMAIN, "bounded context": OTHER,
+        "third-party provider": OTHER, "core subdomain": SUBDOMAIN}
 CAPABILITY = """---
 id: capability/example.org/fixture/domain-model/%(name)s
 kind: capability
@@ -92,6 +94,11 @@ def product(group):
         return out
     if group == "g118":
         return {**out, "subdomains": {SUBDOMAIN: {"type": "core", "serves": []}}}
+    if group == "g181":
+        return {**out, "subdomains": {SUBDOMAIN: {"type": "core", "serves": []},
+                                      "tagging": {"type": "supporting", "serves": []}},
+                "contexts": {OTHER: {"addresses": [SUBDOMAIN, "tagging"]},
+                             CONTEXT: {"addresses": [SUBDOMAIN], "shop": "example.org/fixture/shop"}}}
     if group == "g123":
         return {**out, "contexts": {OTHER: {"addresses": [], "jobs": [JOB]}}}
     here = {"addresses": [], "jobs": [JOB]}
@@ -205,7 +212,10 @@ def then_names(step):
         return False
     done = step.context["result"]
     said = SAYS[step.context["product check"][step.names[-1]]] if step.names else REL     # this product: its file
-    assert any(said in row for row in rows(done.stdout, RULES[group_of(step)])), done.stdout + done.stderr
+    found = rows(done.stdout, RULES[group_of(step)])
+    assert any(said in row for row in found), done.stdout + done.stderr
+    if group_of(step) == "g181":    # its subdomain named beside it; no supporting one, nor a context a shop hosts
+        assert found == ["%s, %s" % (OTHER, SUBDOMAIN)], found
 
 
 def then_not_returned(step):

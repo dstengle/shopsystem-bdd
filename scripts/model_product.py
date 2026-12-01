@@ -1,12 +1,13 @@
 """The product check's facts in `spec`'s facts (`ProductReading`, b643, checking r114-r123; decisions 0140-0144): what
 model.lp's v_job_elsewhere, v_need_cycle, w_unheld_job, w_untriggered_actor, w_unplayed_actor (b849), w_unaddressed_sub,
-w_unreached_sub, w_unserved_job and w_unserved_cap read, off the shop's product file (product_store's `.shop/product/product.toml`) and
+w_core_provider (b682), w_unreached_sub, w_unserved_job and w_unserved_cap read, off the shop's product file (product_store's `.shop/product/product.toml`) and
 the trace of each job this bounded context serves or holds (product_trace's `joined`, derived as `spec trace` derives
 it). A job is named by its name (`name_of`), a bounded context by its id less `bounded-context/`.
 
 Of the product: `pjob(J)`, `pjob_actor(J, P)` and `pneeds(J, N)` of each job; `held_by(J, B)` of each job a bounded
 context's `jobs` hold and `here(B)` of this one (a job held here also a `job` node, which w_unserved_job reads);
-`psub(S)` and `psub_serves(S, J)` of each subdomain; `addresses(B, S)` of each bounded context; `plays(P, A)` of each
+`psub(S)`, `psub_type(S, T)` and `psub_serves(S, J)` of each subdomain; `addresses(B, S)` of each bounded context and
+`hosted(B)` of each a shop keeps, the rest being third-party providers (decision 0143); `plays(P, A)` of each
 product actor this bounded context maps to its actor A, and `triggers_as(P, Q)` of each requirement Q whose trigger's
 request A makes (model_domain_lines' `requester`). Of this bounded context: `served_here(J)` of each job a requirement
 group serves; `job_reaches(J, Q)` of each requirement of J's trace of its own (a provider's that an adapter spec's `uses:`
@@ -72,8 +73,11 @@ class ProductReading:
                 held |= {name(job)} if bare(context) == here else set()
             for subdomain in entry.get("addresses", []):
                 self.fact("addresses", bare(context), subdomain)
+            if entry.get("shop"):
+                self.fact("hosted", bare(context))
         for subdomain, entry in product.get("subdomains", {}).items():
             self.fact("psub", subdomain)
+            self.fact("psub_type", subdomain, entry.get("type", ""))
             for job in entry.get("serves", []):
                 self.fact("psub_serves", subdomain, name(job))
         for job in sorted(held):
