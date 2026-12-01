@@ -64,6 +64,7 @@ requirements = [
   "parsing#r29: When the person parses a requirement that uses `reply-failure`, the language service shall complete the request.",
   "parsing#r30: While a term redefines the `request` pack, when the person parses a requirement that uses the term, the language service shall return one logical form of the requirement and complete the request.",
   "parsing#r31: While a term redefines the `request` pack, when the person parses a requirement that uses a term that the pack has, the language service shall return one logical form of the requirement and complete the request.",
+  "parsing#r32: While this specification has an old modules folder that holds a model file, if the person parses a requirement, then the language service shall refuse the request and name the old modules folder.",
 ]
 [operations."language.parse".parameters]
 text = { positional = 1 }
@@ -1906,6 +1907,7 @@ requirements = [
   "checking#r180: While this product holds a bounded context that addresses no subdomain, when the person validates this specification, the specification service shall name the bounded context and complete the request.",
   "checking#r181: While this product holds a third-party provider that addresses a core subdomain, when the person validates this specification, the specification service shall name the third-party provider and complete the request.",
   "checking#r182: While an adapter spec holds a contract that does not conform to the contract form, if the person validates the adapter spec, then the specification service shall fail the check and name the contract.",
+  "checking#r183: While this specification has an old modules folder that holds a model file, if the person validates this specification, then the specification service shall fail the check and name the old modules folder.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

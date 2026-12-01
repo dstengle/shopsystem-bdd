@@ -8,7 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
-unbuilt: []
+unbuilt: [r32]
 ---
 
 # Parsing
@@ -103,3 +103,7 @@ A line parsed in the controlled language to one meaning or refused with why, its
 
 ### [g31] A requirement that uses a term of the request pack is read by the pack's term beside a term that redefines it
 - [r31] While a term redefines the `request` pack, when the person parses a requirement that uses a term that the pack has, the language service shall return one logical form of the requirement and complete the request.
+
+### [g32] A requirement of a specification with an old modules folder is refused, not read
+- [r32] While this specification has an old modules folder that holds a model file, if the person parses a requirement, then the language service shall refuse the request and name the old modules folder.
+
