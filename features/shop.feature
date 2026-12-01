@@ -62,3 +62,51 @@ Feature: Shop
     When the person entrusts the bounded context b1 with the id i1
     Then the shop service refuses this request
     And the shop service names the id i1
+
+  @g8 @r8
+  Scenario: A kept bounded context whose id is out of the context id form fails the inspection of the shop
+    Given an id i1
+    And a bounded context b1
+    And the bounded context b1 has the id i1
+    And the id i1 does not conform to the context id form
+    And this shop holds the bounded context b1
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the id i1
+
+  @g9 @r9
+  Scenario: A shop of a repository with no plugin version file fails its inspection
+    Given this repository has no plugin version file
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names this repository
+
+  @g10 @r10
+  Scenario: A shop of a repository whose plugin version file holds no version fails its inspection
+    Given a plugin version file p1
+    And this repository has the plugin version file p1
+    And the plugin version file p1 holds no version
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the plugin version file p1
+
+  @g11 @r11
+  Scenario: A shop that keeps its configuration passes its inspection
+    Given an id i1
+    And a bounded context b1
+    And the bounded context b1 has the id i1
+    And the id i1 conforms to the context id form
+    And this shop holds the bounded context b1
+    And a version v1
+    And a plugin version file p1
+    And the plugin version file p1 holds the version v1
+    And this repository has the plugin version file p1
+    When the person inspects this shop
+    Then the shop service completes this request
+
+  @g12 @r12
+  Scenario: A shop that keeps no bounded context fails its inspection
+    Given this shop holds no bounded context
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the context configuration

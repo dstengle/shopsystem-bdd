@@ -97,3 +97,88 @@ shall [x1: agent the person (constant), x4: artifact the context id form (consta
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x3)
 ```
+
+## r8
+From: b866 r8.
+
+```reading
+While a bounded context whose id does not conform to the context id form is in the shop, if the person inspects the shop, then the shop service shall fail the check and name the id.
+shall [x3: artifact the context id form (constant), x4: shop "the shop the request is made in" (indexical), x5: agent the person (constant), x6: service the shop service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: bounded context, x2: id]
+    of(x2, x1)
+    not
+      conforms(x2, x3)
+    in(x1, x4)
+  if
+    request(e1, shop.inspect, subject: x5, object: x4)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+```
+
+## r9
+From: b866 r9.
+
+```reading
+While this repository has no plugin version file, if the person inspects the shop, then the shop service shall fail the check and name this repository.
+shall [x1: repository "the repository the request is made in" (indexical), x3: agent the person (constant), x4: shop "the shop the request is made in" (indexical), x5: service the shop service (constant), x6: check "the check the trigger makes" (indexical)]
+  while
+    not [x2: plugin version file]
+      of(x2, x1)
+  if
+    request(e1, shop.inspect, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
+
+## r10
+From: b866 r10.
+
+```reading
+While a plugin version file of this repository holds no version, if the person inspects the shop, then the shop service shall fail the check and name the plugin version file.
+shall [x2: repository "the repository the request is made in" (indexical), x4: agent the person (constant), x5: shop "the shop the request is made in" (indexical), x6: service the shop service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: plugin version file]
+    of(x1, x2)
+    not [x3: version]
+      in(x3, x1)
+  if
+    request(e1, shop.inspect, subject: x4, object: x5)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+```
+
+## r11
+From: b866 r11.
+
+```reading
+While a bounded context whose id conforms to the context id form is in the shop and this repository has a plugin version file that holds a version, when the person inspects the shop, the shop service shall complete the request.
+shall [x3: artifact the context id form (constant), x4: shop "the shop the request is made in" (indexical), x5: repository "the repository the request is made in" (indexical), x8: agent the person (constant), x9: service the shop service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: bounded context, x2: id, x6: plugin version file, x7: version]
+    of(x2, x1)
+    conforms(x2, x3)
+    in(x1, x4)
+    in(x7, x6)
+    of(x6, x5)
+  when
+    request(e1, shop.inspect, subject: x8, object: x4)
+  response
+    complete(e2, subject: x9, object: x10)
+```
+
+## r12
+From: b866 r12.
+
+```reading
+While no bounded context is in the shop, if the person inspects the shop, then the shop service shall fail the check and name the context configuration.
+shall [x2: shop "the shop the request is made in" (indexical), x3: agent the person (constant), x4: service the shop service (constant), x5: check "the check the trigger makes" (indexical), x6: file the context configuration (constant)]
+  while
+    not [x1: bounded context]
+      in(x1, x2)
+  if
+    request(e1, shop.inspect, subject: x3, object: x2)
+  response
+    fail(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x6)
+```

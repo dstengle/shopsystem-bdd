@@ -35,3 +35,18 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 ### [g7] A bounded context with an id out of the context id form is not entrusted to the shop
 - [r7] If the person entrusts a bounded context with an id that does not conform to the context id form, then the shop service shall refuse the request and name the id.
 
+### [g12] A shop that keeps no bounded context fails its inspection
+- [r12] While no bounded context is in the shop, if the person inspects the shop, then the shop service shall fail the check and name the context configuration.
+
+### [g8] A kept bounded context whose id is out of the context id form fails the inspection of the shop
+- [r8] While a bounded context whose id does not conform to the context id form is in the shop, if the person inspects the shop, then the shop service shall fail the check and name the id.
+
+### [g9] A shop of a repository with no plugin version file fails its inspection
+- [r9] While this repository has no plugin version file, if the person inspects the shop, then the shop service shall fail the check and name this repository.
+
+### [g10] A shop of a repository whose plugin version file holds no version fails its inspection
+- [r10] While a plugin version file of this repository holds no version, if the person inspects the shop, then the shop service shall fail the check and name the plugin version file.
+
+### [g11] A shop that keeps its configuration passes its inspection
+- [r11] While a bounded context whose id conforms to the context id form is in the shop and this repository has a plugin version file that holds a version, when the person inspects the shop, the shop service shall complete the request.
+

@@ -100,3 +100,5 @@ module: execution
 - **test command** (noun) → object test command. The command that runs the tests of a task or of a batch, the setting `[batch] tests` of a settings file or the command the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. Plural: test commands.
 - **variable** (noun) → object variable. A word `<name>=<value>` at the start of a test command, set in the environment its tests run in. Plural: variables.
 - **base checkout** (noun) → object base checkout. The working tree the commands of a batch are run in, whose linked worktrees are the workspaces of its tasks. This: the working tree the request is made in.
+- **inspect** (verb, action) → operation shop.inspect. The person asks whether a shop keeps every part of its configuration. Forms: inspects, inspected. Frame: <actor> inspects <shop>.
+- **the context configuration** (proper noun) → object context configuration. The file `.shop/contexts.toml` of the shop, which keeps its bounded contexts, each by its id.
