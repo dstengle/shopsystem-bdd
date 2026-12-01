@@ -73,7 +73,8 @@ been renamed or retired since.
 - **An upgrade brings each adapter spec to the file forms of 0.46.0 and 0.47.0** (b963): three upgrade steps at 0.48.0,
   "adapter specs: modules", "adapter specs: kinds" and "adapter specs: the modules folder", do in each tracked
   `adapters/<name>/spec/` that says `kind: adapter` what the earlier steps did in `spec/`. Its index keeps its kind, and
-  `provider/` and `adr/` are left as they are. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+  `provider/` and `adr/` are left as they are. The 0.47.0 step "the modules folder" names no file of an adapter spec
+  these steps name (b1000). See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
 - **An upgrade from before 0.47.0 is refused while a batch is open** (b997): `shop migrate upgrade` changes nothing and
   names the batch, its status and what to do: finish it with the plugin release the repository is on, or `shop work
   batch abandon` it and start it again after the upgrade; one `awaiting-merge` is merged and recorded with `shop work
