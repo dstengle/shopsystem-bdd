@@ -65,6 +65,50 @@ def test_a_task_s_own_change_the_rebuild_changed_otherwise_is_refused_naming_the
     assert git(tmp_path, "rev-parse", "HEAD") == head and not git(tmp_path, "status", "--porcelain")
 
 
+def _rebuilt_again(tmp_path, body="body"):
+    """`theirs` merged into main, its changes kept, and main then given the rebuild again with `body`, without them;
+    the lines commit."""
+    since = _rebuilt(tmp_path)
+    batch_merge.merge(tmp_path, "theirs", "merge theirs", since=since)
+    (tmp_path / "spec" / "cap.md").write_text(HEAD % ("r1, r3, r9", body))
+    git(tmp_path, "rm", "-q", "spec/theirs.md")
+    git(tmp_path, "commit", "-q", "-am", "ours: the rebuild again")
+    return since
+
+
+def test_a_branch_merged_before_keeps_its_changes_to_the_rebuilt_paths(tmp_path):
+    """b983: a branch merged already is merged again onto a second rebuild, what it changed after its lines commit
+    kept in one commit with the merge's message, `unbuilt:` as the rebuild holds it."""
+    since = _rebuilt_again(tmp_path)
+    before = git(tmp_path, "rev-parse", "HEAD")
+    batch_merge.merge(tmp_path, "theirs", "kept\n\nItem: b2", since=since)
+    assert (tmp_path / "spec" / "cap.md").read_text() == HEAD % ("r1, r3, r9", "body corrected")
+    assert (tmp_path / "spec" / "theirs.md").read_text() == "theirs\n"
+    assert not (tmp_path / "features" / "cap.feature").exists() and not git(tmp_path, "status", "--porcelain")
+    assert git(tmp_path, "rev-parse", "HEAD^") == before
+    assert git(tmp_path, "log", "-1", "--format=%B").strip() == "kept\n\nItem: b2"
+
+
+def test_a_branch_merged_before_whose_changes_the_rebuild_holds_commits_nothing(tmp_path):
+    """b983: what the branch changed is there already, as after a later task's branch that merged it: no commit."""
+    since = _rebuilt_again(tmp_path)
+    batch_merge.merge(tmp_path, "theirs", "kept", since=since)
+    head = git(tmp_path, "rev-parse", "HEAD")
+    batch_merge.merge(tmp_path, "theirs", "kept again", since=since)
+    assert git(tmp_path, "rev-parse", "HEAD") == head and not git(tmp_path, "status", "--porcelain")
+
+
+def test_a_branch_merged_before_whose_change_does_not_merge_is_refused_naming_the_path(tmp_path):
+    """b983: refused as at a first merge, and the worktree left as it was."""
+    since = _rebuilt_again(tmp_path, body="body rebuilt")
+    head = git(tmp_path, "rev-parse", "HEAD")
+    with pytest.raises(Refused) as refused:
+        batch_merge.merge(tmp_path, "theirs", "kept", 'b2 "Two"', since=since)
+    assert str(refused.value) == ('theirs does not merge: spec/cap.md, as b2 "Two" changed it after its lines, '
+                                  "conflicts with the batch's rebuilt specification")
+    assert git(tmp_path, "rev-parse", "HEAD") == head and not git(tmp_path, "status", "--porcelain")
+
+
 def _two_sides(tmp_path):
     """A file whose first line `ours` (main) and `theirs` change otherwise."""
     git(tmp_path, "init", "-q", "-b", "main")

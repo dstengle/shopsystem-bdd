@@ -870,3 +870,11 @@ Feature: Product
     When the person reassigns the job j1 to the bounded context b1
     Then the product service refuses this request
     And the product service names the job j1
+
+  @g87 @r87
+  Scenario: A bounded context is not declared before the product has an id
+    Given this product has no id
+    And a bounded context b1
+    When the person declares the bounded context b1
+    Then the product service refuses this request
+    And the product service names this product

@@ -117,3 +117,20 @@ def test_an_adapter_spec_is_checked_in_its_own_folder(tmp_path):
     for done in checks("artifact"):
         assert done.gave("failed") and "the term artifact of the provider" in done.stdout, done.stdout + done.stderr
         assert "adapters//" not in done.stdout
+
+
+def test_a_held_contract_s_relation_out_of_its_form_is_a_file_problem_of_spec_check(tmp_path):
+    """b981: a relation with no arrow, read for a frame's `<from>` and `<to>`, crashed `spec check`."""
+    for part in ("spec", "features"):
+        shutil.copytree(FIXTURE / part, tmp_path / "ctx" / part)
+    folder = tmp_path / "ctx" / "adapters" / "stock-inventory"
+    (folder / "spec").mkdir(parents=True)
+    (folder / "spec" / "index.md").write_text(INDEX)
+    kept = folder / "provider" / "example.org" / "fixture" / "inventory" / "1.2.0" / "contract.toml"
+    kept.parent.mkdir(parents=True)
+    term = '"carry (verb, state): Forms: carries, carried. Frame: <from> carries <to>."]'
+    text = (CONTRACT % ("crate", "crate", "crate")).replace('"]', '", %s' % term, 1)
+    kept.write_text(text + 'relations = ["carries"]\n')
+    done = shop_run.run("spec", "check", cwd=folder)
+    assert done.gave("failed"), done.stdout + done.stderr
+    assert "%s: objects.crate: relations: 'carries' is not " % kept.relative_to(folder).as_posix() in done.stdout

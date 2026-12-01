@@ -77,3 +77,10 @@ def test_an_id_out_of_the_context_id_form_is_refused_naming_it_and_nothing_is_ke
     assert refused.value.reason == "id not in the context id form"
     assert "nonsense id" in str(refused.value)
     assert not (repo / shop_contexts.REL).exists()
+
+
+def test_a_refused_id_out_of_the_context_id_form_is_named_by_its_value_once(tmp_path):
+    with pytest.raises(Refused) as refused:
+        shop_contexts.keep(_repo(tmp_path), "nonsense id")
+    assert refused.value.names == ["id:nonsense id"]
+    assert str(refused.value).startswith("nonsense id is not of the context id form")

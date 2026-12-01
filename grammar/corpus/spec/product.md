@@ -1349,3 +1349,19 @@ shall [x1: agent the person (constant), x5: service the product service (constan
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x2)
 ```
+
+## r87
+From: b978 r87.
+
+```reading
+While this product has no id, if the person declares a bounded context, then the product service shall refuse the request and name this product.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  while
+    not [x2: id]
+      of(x2, x1)
+  if [x4: bounded context]
+    request(e1, product.declare context, subject: x3, object: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```

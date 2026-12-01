@@ -5,7 +5,8 @@ domain model and requirements and printed, nothing written; `spec publish` keeps
 The form: `context` (the id of `spec/index.md`) and `version` at the top, a kept contract's `status` (`published` or
 `superseded`), `requirements`, every requirement of the context as `<capability>#r<n>: <line>`, and `terms`, every
 term of its own (no pack's) as `<term> (<part of speech>): <text>` (b348); a table `[objects."<object>"]` of each
-object (`module`, `kind_of`, `attributes`, `lifecycles`, `relations`, each written as the model block writes it); a
+object (`module`, `kind_of`, `attributes`, `lifecycles`, `relations`, each written as the model block writes it, a
+relation `<phrase> → <object> (<cardinality>)`, the cardinality possibly blank, b981); a
 table `[operations."<service>.<operation>"]` of each operation (`parameters`, each `<name> (<type>)`; `outcomes`, each
 `<kind> → <phrase>`; `reasons`, its refusal's; `requirements`, the requirements that govern it as `spec annotate`
 gathers them, `<capability>#r<n>: <line>`; `properties`, domain_model_props'); a table `[events."<phrase>"]` of each
@@ -15,6 +16,7 @@ bytes) from conforming, `readable(text)` the parts of it that conform (b621: wha
 never crashes on it).
 """
 import json
+import re
 import tomllib
 from pathlib import Path
 
@@ -24,6 +26,8 @@ TABLES = {"objects": {"module": str, "kind_of": str, "attributes": list, "lifecy
           "operations": {"parameters": list, "outcomes": list, "reasons": list, "requirements": list,
                          "properties": list},
           "events": {"raised_by": str, "properties": list}}
+NAME = r"[^\s→|()](?:[^→|()]*[^\s→|()])?"
+RELATION = re.compile(r"[^\s→](?:[^→]*[^\s→])? → %s(?: \| %s)* \([^()]*\)" % (NAME, NAME))
 
 
 def _string(value):
@@ -115,6 +119,9 @@ def _typed(where, data, keys):
             yield "%s: %s is no key of the contract form" % (where, key)
         elif not isinstance(value, want) or want is list and not all(isinstance(v, str) for v in value):
             yield "%s: %s is not %s" % (where, key, "a string" if want is str else "a list of strings")
+        elif key == "relations":
+            yield from ("%s: relations: '%s' is not <phrase> → <object> (<cardinality>)" % (where, v)
+                        for v in value if not RELATION.fullmatch(v))
 
 
 def _read(text):

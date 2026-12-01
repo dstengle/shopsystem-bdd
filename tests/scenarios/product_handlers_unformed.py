@@ -1,13 +1,15 @@
-"""Handlers of features/product.feature's declarations checked for their form and order (product r70-r74, b827),
+"""Handlers of features/product.feature's declarations checked for their form and order (product r70-r74, b827; r87, b978),
 beside product_handlers.py, whose Givens of instances and of what does not conform they share; each a
-`work_queue_world.local` tried before the other product handlers', taking only a step of a scenario of r70-r74
+`work_queue_world.local` tried before the other product handlers', taking only a step of a scenario of `TAGS`
 (`ours`). The Givens are kept: this product's id (`this product has the id i1`, `example.org/i1`), this product with
-no id, an id this product does not have. At the When of `spec product`, `spec actor` or `spec subdomain` the product
-they describe is written into the product file and committed (its id `example.org` unless a Given gives it one or
+no id, an id this product does not have. At the When of `spec product`, `spec actor`, `spec subdomain` or `spec context` the
+product they describe is written into the product file and committed (its id `example.org` unless a Given gives it one or
 says it has none), and the command run with the values the instances stand for (`value`): a product's id
 `example.org/<i>`, `garden-<i>` (no dotted domain) when a Given says it does not conform to the product id form; a
 product actor `the <p> user`, `<p> user` (no `the`) when it does not conform to the product actor form; a
-subdomain's id `<i>`, `Watering_<i>` when it does not conform to the subdomain id form. The Thens read the refusal (an
+subdomain's id `<i>`, `Watering_<i>` when it does not conform to the subdomain id form; a bounded context
+`bounded-context/example.org/<b>`, of the context id form, addressing the subdomain the product file holds (`HELD`), so
+that only what the line says is wrong. The Thens read the refusal (an
 error exit, no traceback, nothing committed) and what it names: the value, or this product's file."""
 import hashlib
 import sys
@@ -16,8 +18,10 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 P = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "product_handlers.py").encode()).hexdigest()[:12]]
 W = sys.modules["shop_work_queue_world"]
-TAGS = {"r70", "r71", "r72", "r73", "r74"}
-COMMANDS = {"`spec product`": "product", "`spec actor`": "actor", "`spec subdomain`": "subdomain"}
+TAGS = {"r70", "r71", "r72", "r73", "r74", "r87"}
+COMMANDS = {"`spec product`": "product", "`spec actor`": "actor", "`spec subdomain`": "subdomain",
+            "`spec context`": "context"}
+HELD = "note-keeping"       # the subdomain of the product file a bounded context addresses
 
 
 def ours(step):
@@ -59,12 +63,17 @@ def runs(step):
     w, repo, command = world(step), step.repo, COMMANDS[step.term]
     kinds = {P.world(step)["kinds"].get(n): n for n in step.names}
     (repo / P.REL).parent.mkdir(parents=True, exist_ok=True)
-    (repo / P.REL).write_text(P.scripts("product_store").render({"id": w["id"], "actors": [], "jobs": {}}))
+    product = {"id": w["id"], "actors": [], "jobs": {}}
+    if command == "context":
+        product["subdomains"] = {HELD: {"type": "core", "serves": []}}
+    (repo / P.REL).write_text(P.scripts("product_store").render(product))
     step.context["head"] = W.init(repo)
     if command == "product":
         args = ["product", value(step, kinds["id"]), "--purpose", "The purpose of the product."]
     elif command == "actor":
         args = ["actor", value(step, kinds["product actor"])]
+    elif command == "context":
+        args = ["context", "bounded-context/example.org/%s" % kinds["bounded context"], "--addresses", HELD]
     else:
         args = ["subdomain", value(step, kinds["id"], command), "--type", "core"]
     w["command"] = command
