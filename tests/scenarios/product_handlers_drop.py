@@ -1,4 +1,4 @@
-"""Handlers of features/product.feature's declarations taken back (product r45-r57, b795), beside product_handlers.py,
+"""Handlers of features/product.feature's declarations taken back (product r45-r57, b795; r90, r92-r95, b842), beside product_handlers.py,
 whose world, Givens of instances, refusal and completion they share; each a `work_queue_world.local` tried before its,
 taking only a step of a scenario whose When unassigns or drops (`ours`). The Givens are kept as relations: a bounded
 context that holds a job (assigned to it) or a product actor (mapped to `the person`), that addresses a subdomain, a
@@ -110,7 +110,8 @@ def runs(step):
     repo, kinds = step.repo, {w["kinds"].get(n): n for n in step.names}
     if step.term.startswith("`spec unassign"):
         pair = (kinds["bounded context"], kinds["job"])
-        if pair not in w.get("unheld", []) and ("hold", *pair) not in w["rels"]:
+        outside = kinds["job"] in w["p"]["outside"]     # r90: a job outside the product, which no context holds
+        if not outside and pair not in w.get("unheld", []) and ("hold", *pair) not in w["rels"]:
             w["rels"].append(("hold", *pair))     # r51's If takes precedence where it does not hold the job
         args = ["unassign", value(w, kinds["job"]), "--from", value(w, kinds["bounded context"])]
     else:
@@ -154,12 +155,15 @@ def then_not(step):
 
 
 def then_names(step):
-    """The product service names x: an error exit, x's value in what it said."""
-    if not ours(step) or "when" not in world(step) or step.term != "name" or not step.names:
+    """The product service names x (an error exit, x's value in what it said) or the reason `<r>` (its words in what
+    it said: r90, b842)."""
+    if not ours(step) or "when" not in world(step) or step.term != "name":
         return False
-    done = step.context["result"]
+    done, code = step.context["result"], next((n.strip("`") for n in step.nps if n.startswith("`")), None)
+    if not step.names and code is None:
+        return False
     said = done.stdout + done.stderr
-    assert done.returncode != 0 and value(world(step), step.names[-1]) in said, said
+    assert done.returncode != 0 and (code or value(world(step), step.names[-1])) in said, said
 
 
 W.local("GivenDoes")(given_rel)

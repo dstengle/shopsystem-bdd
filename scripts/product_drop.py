@@ -8,14 +8,24 @@ the bounded context; a subdomain a bounded context addresses naming the bounded 
 a job naming the job. A job unassigned from a bounded context that does not hold it is refused naming the job; a drop
 of what the product does not hold is refused naming it (b812, product r64-r67), the reason `<what> outside the
 product`, and a bounded context whose id is not of the context id form naming the id (r63)."""
+from model_product import name_of
 from plumbing.shop_refused import Refused
 from product_layer import FORM
 from product_map import conformed
 
 
+def outside(product, job):
+    """Refused naming `job`, with the reason `job outside the product`, when the product has no job of its name
+    (`name_of`; r90, r91)."""
+    if name_of(job) not in {name_of(j) for j in product.get("jobs", {})}:
+        raise Refused("{names} %s is a job outside the product: spec job declares one" % job,
+                      reason="job outside the product", names=["parameter:job"])
+
+
 def unassign(product, job, context):
-    """The product with `job` out of the jobs of the bounded context `context`; refused naming the job when the
-    bounded context does not hold it."""
+    """The product with `job` out of the jobs of the bounded context `context`; refused naming the job when it is no
+    job of the product, compared by its name (`outside`, b842, r90), or the bounded context does not hold it."""
+    outside(product, job)
     held = product.get("contexts", {})
     entry = held.get(context, {})
     if job not in entry.get("jobs", []):
