@@ -1,5 +1,7 @@
-"""A job outside the product: its unassignment is refused with the reason `job outside the product`, its name compared
-(b842, product r90), and so is its trace while no requirement group serves it, not one an item's group serves (r91)."""
+"""A job outside the product: unassigned from a bounded context that does not hold it, it is refused with the reason
+`job outside the product`, its name compared (product r97); one the bounded context holds is unassigned, an id out of
+the job id form among them (b988, r96). Its trace is refused so while no requirement group serves it,
+not one an item's group serves (r91)."""
 from pathlib import Path
 
 import product_drop
@@ -33,6 +35,25 @@ def test_an_unassigned_job_outside_the_product_is_refused_as_such(job):
                                       ("job/example.org/keep-notes", "keep-notes")])
 def test_a_job_of_the_product_by_its_name_is_not_outside_it(held, job):
     assert _reason(_product([held]), job) == "job not assigned to the bounded context"
+
+
+@pytest.mark.parametrize("job", ["Take_Repair", "undeclared", "job/example.org/undeclared"])
+def test_a_job_outside_the_product_that_the_bounded_context_holds_is_unassigned(job):
+    product = _product(["keep-notes"])
+    product["contexts"][CONTEXT]["jobs"] = ["Take_Repair", "undeclared", "job/example.org/undeclared", "keep-notes"]
+    kept = product_drop.unassign(product, job, CONTEXT)
+    left = [j for j in product["contexts"][CONTEXT]["jobs"] if j != job]
+    assert kept == {**product, "contexts": {CONTEXT: {"addresses": [], "jobs": left}}}
+
+
+def test_a_bounded_context_is_dropped_once_the_undeclared_jobs_it_holds_are_unassigned():
+    product = _product([])
+    product["contexts"][CONTEXT]["jobs"] = ["Take_Repair", "undeclared"]
+    with pytest.raises(Refused) as refused:
+        product_drop.drop_context(product, CONTEXT)
+    for name in refused.value.names:
+        product = product_drop.unassign(product, name.removeprefix("job:"), CONTEXT)
+    assert product_drop.drop_context(product, CONTEXT)["contexts"] == {}
 
 
 @pytest.fixture
