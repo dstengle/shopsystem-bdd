@@ -1,8 +1,13 @@
 """adapter_uses (b637): an adapter spec's `uses:` read, the provider operations a held contract declares, and the
 port operations it realises; the scenarios of checking r135, r136 drive the failing checks and product r35 the trace,
 these the cases that pass."""
-import adapter_uses
+import pathlib
+import shutil
 
+import adapter_uses
+import shop_run
+
+FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 PROVIDER = "bounded-context/example.org/fixture/inventory"
 INDEX = """---
 id: bounded-context/example.org/fixture/domain-model/adapter/stock-inventory
@@ -84,3 +89,111 @@ def test_a_trace_follows_an_adapter_spec_in_it_into_its_provider_s_requirements(
     assert [(rid, why) for rid, _, why in found] == [
         ("holding#r1", "governs the operation inventory.hold of %s@1.2.0, which a1 uses for stock.reserve" % PROVIDER)]
     assert product_trace.provided(tmp_path, [("a1", ["stock-port#r1"], root)], {"notebook#r1"}) == []
+
+
+MODEL = """---
+id: module/example.org/fixture/stock
+module: stock
+kind: port
+imports: [notes]
+---
+
+# Stock
+
+## Purpose
+
+The stock the notes service reaches through a driven port.
+
+```model
+object reservation kind of request
+  relations: for → note (one)
+
+service stock
+  operation reserve(note, quantity)  outcomes: done → the reservation
+```
+"""
+VOCABULARY = """---
+id: vocabulary/example.org/fixture/stock
+kind: vocabulary
+module: stock
+---
+
+# The words of stock
+
+## Terms
+
+- **reservation** (noun) → object reservation. Stock set aside for a note.
+- **reserve** (verb, action) → operation stock.reserve. Forms: reserves, reserved. Frame: <actor> reserves <note>.
+- **the stock service** (proper noun) → service stock.
+"""
+PORT = """---
+id: capability/example.org/fixture/domain-model/stock-port
+kind: capability
+title: Stock port
+narrator: the notes service
+group: service
+module: stock
+specifies: service stock
+language: codified-2
+retired: []
+unbuilt: []
+---
+
+# Stock port
+
+## Purpose
+What the notes service needs of the stock it reaches.
+
+## Behaviour
+
+### [g1] A note reserved is reserved
+- [r1] When the notes service reserves a note, the stock service shall complete the request.
+"""
+
+
+def nested(tmp_path):
+    """A bounded context with the driven port `stock`, and the folder its adapter spec is kept in."""
+    for part in ("spec", "features"):
+        shutil.copytree(FIXTURE / part, tmp_path / "ctx" / part)
+    spec = tmp_path / "ctx" / "spec"
+    (spec / "modules" / "stock.md").write_text(MODEL)
+    (spec / "vocabulary" / "stock.md").write_text(VOCABULARY)
+    (spec / "capabilities" / "stock-port.md").write_text(PORT)
+    notes, index = spec / "modules" / "notes.md", spec / "index.md"
+    notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
+    row = "| notes | core | notebook |\n"
+    index.write_text(index.read_text().replace(row, row + "| stock | port | stock-port |\n"))
+    folder = tmp_path / "ctx" / "adapters" / "stock-inventory"
+    kept = folder / "provider" / "example.org" / "fixture" / "inventory" / "1.2.0"
+    kept.mkdir(parents=True)
+    (kept / "contract.toml").write_text(CONTRACT)
+    (folder / "spec").mkdir()
+    (tmp_path / "link").symlink_to(folder)
+    return folder
+
+
+def test_an_adapter_spec_is_checked_in_its_own_folder(tmp_path, monkeypatch):
+    """`spec check` run in the adapter spec's folder, from below it and through a symlink reads it as its whole path:
+    one whose port operation uses an operation passes; one that uses none, or realises no line, is named."""
+    folder = nested(tmp_path)
+    index = folder / "spec" / "index.md"
+    text = INDEX.replace("# stock over inventory", "# stock over inventory\n\n## Purpose\n\nOver inventory.\n\n"
+                         "## Composition").replace("kind: adapter", "kind: adapter\ntitle: stock over inventory\n"
+                                                   "language: codified-2\nimports: [request]")
+
+    def checks(written):
+        index.write_text(written)
+        return [shop_run.run("spec", "check", cwd=folder),
+                shop_run.run("spec", "--root", "..", "check", cwd=folder / "spec"),
+                shop_run.run("spec", "--root", "link", "check", cwd=tmp_path),
+                shop_run.run("spec", "--root", folder, "check")]
+
+    for done in checks(text % (PROVIDER, "  - stock.reserve → inventory.hold\n")):
+        assert done.gave("passed"), done.stdout + done.stderr
+    for done in checks(text.replace("[stock-port#r1]", "[stock-port#r1, stock-port#r9]") % (PROVIDER, "")):
+        assert done.gave("failed"), done.stdout + done.stderr
+        assert "the port operation stock.reserve, which stock-port#r1 governs, uses no operation" in done.stdout
+        assert "realises the requirement id stock-port#r9, which no requirement has" in done.stdout
+    monkeypatch.chdir(folder)
+    assert adapter_uses.realised(".") == {"stock.reserve": ["stock-port#r1"]}
+    assert adapter_uses.realised(tmp_path / "link") == {"stock.reserve": ["stock-port#r1"]}

@@ -10,6 +10,7 @@ to the version form (contract_publish's `VERSION`) a file problem naming it, nev
 checking r93) (`uncontracted`); adapter_provider's problems of its providers' words and assumed descriptions
 (b550); adapter_uses' problems of the provider operations each port operation it realises uses (b637). Its `adr/`, the adapter decisions, is accepted as it is; nothing here reads it further."""
 import re
+from pathlib import Path
 
 import adapter_provider
 import adapter_uses
@@ -25,10 +26,16 @@ REQ = re.compile(r"^(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#(?P<r>r[1-9]\d*)$")
 PROVIDER = re.compile(rf"^(?P<id>bounded-context/{CONTEXT_PATH})(?:@(?P<version>\S+))?$")
 
 
+def parent(root):
+    """The folder of the bounded context whose spec holds the adapter spec at `root`, two folders up from `root` as it
+    resolves: a relative root (`.`, `..`, a symlink) reads as the whole path (b619)."""
+    return Path(root).resolve().parent.parent
+
+
 def parent_id(root):
     """The id of the bounded context whose spec holds `root` at `adapters/<name>/`, or None."""
-    index = root.parent.parent / "spec" / "index.md"
-    if root.parent.name != "adapters" or not index.is_file():
+    index = parent(root) / "spec" / "index.md"
+    if Path(root).resolve().parent.name != "adapters" or not index.is_file():
         return None
     found = frontmatter(index.read_text())[0].get("id")
     return str(found) if found else None
@@ -44,11 +51,12 @@ def path(root, data, ident, problems):
         if not m:
             problems.append(f"spec/index.md: id {ident!r} is not bounded-context/<owner>/<product>/<context name>")
         return m and m.group(1)
-    parent = parent_id(root)
-    head = re.escape(parent) if parent else rf"bounded-context/{CONTEXT_PATH}"
+    root = Path(root).resolve()
+    within = parent_id(root)
+    head = re.escape(within) if within else rf"bounded-context/{CONTEXT_PATH}"
     if not re.fullmatch(rf"{head}/adapter/{NAME}", ident):
         problems.append(f"spec/index.md: id {ident!r} does not conform to the adapter spec id form "
-                        f"{parent or 'bounded-context/<owner>/<product>/<context name>'}/adapter/<name>")
+                        f"{within or 'bounded-context/<owner>/<product>/<context name>'}/adapter/<name>")
         return None
     if not ident.endswith("/adapter/" + root.name):
         problems.append(f"spec/index.md: id {ident!r} does not match the adapter spec: it names no folder "
@@ -61,7 +69,7 @@ def path(root, data, ident, problems):
 
 def unrealised(root, ids):
     """A problem for each id under `realises:` that names no live requirement of the parent's spec."""
-    spec = root.parent.parent / "spec" / "capabilities"
+    spec = parent(root) / "spec" / "capabilities"
     out = []
     for ident in ids:
         m = REQ.match(str(ident).strip())

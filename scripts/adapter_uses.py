@@ -52,7 +52,8 @@ def realised(root, governing=None):
     """{port operation: [port line id]} of each operation a port line the adapter spec realises governs; `governing`
     the parent's (adapter_annotate's), read when not given."""
     ids = [str(i).strip() for i in as_list(_index(root).get("realises"))]
-    parent = Path(root).parent.parent
+    import model_adapter
+    parent = model_adapter.parent(root)
     ports = _ported(parent)
     ports_ids = [i for i in ids if i.partition("#")[0] in ports]
     if not ports_ids:

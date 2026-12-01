@@ -1,8 +1,39 @@
 """adapter_provider (b550): a contract's term lines read in the glossary's entry form, a renamed word in every place
 the contract names it, and the terms read into an adapter spec's lexicon; the scenarios of checking r106-r109 drive
 the clash and the assumed description."""
+import pathlib
+import shutil
+
 import adapter_provider
+import shop_run
 import spec_lexicon
+
+FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
+INDEX = """---
+id: bounded-context/example.org/fixture/domain-model/adapter/stock-inventory
+title: stock over inventory
+kind: adapter
+realises: [notebook#r1]
+providers: [bounded-context/example.org/fixture/inventory@1.2.0]
+language: codified-2
+imports: [request]
+---
+
+# stock over inventory
+
+## Purpose
+
+The adapter that realises the notes service's needs with inventory's operations.
+
+## Composition
+"""
+CONTRACT = """context = "bounded-context/example.org/fixture/inventory"
+version = "1.2.0"
+status = "published"
+terms = ["%s (noun): A set. Plural: %ss."]
+
+[objects."%s"]
+"""
 
 OBJECTS = {"note": {"attributes": ["text (text)", "status: draft | active | retired"],
                     "relations": ["carries → tag (many)"]},
@@ -60,3 +91,29 @@ def test_a_word_of_an_earlier_contract_clashes_with_a_later_one(monkeypatch):
     monkeypatch.setattr(adapter_provider, "contracts", lambda root: [("a", "p1", first), ("b", "p2", second)])
     terms, clashes = adapter_provider._read("root")
     assert len(terms) == 1 and clashes == [("note", "p2", "the contract of p1")]
+
+
+def test_an_adapter_spec_is_checked_in_its_own_folder(tmp_path):
+    """`spec check` run in the adapter spec's folder, from below it and through a symlink reads it as its whole path:
+    one that conforms passes; a provider's clashing term (`artifact`, the request pack's) is named."""
+    for part in ("spec", "features"):
+        shutil.copytree(FIXTURE / part, tmp_path / "ctx" / part)
+    folder = tmp_path / "ctx" / "adapters" / "stock-inventory"
+    (folder / "spec").mkdir(parents=True)
+    (folder / "spec" / "index.md").write_text(INDEX)
+    kept = folder / "provider" / "example.org" / "fixture" / "inventory" / "1.2.0"
+    kept.mkdir(parents=True)
+    (tmp_path / "link").symlink_to(folder)
+
+    def checks(word):
+        (kept / "contract.toml").write_text(CONTRACT % (word, word, word))
+        return [shop_run.run("spec", "check", cwd=folder),
+                shop_run.run("spec", "--root", "..", "check", cwd=folder / "spec"),
+                shop_run.run("spec", "--root", "link", "check", cwd=tmp_path),
+                shop_run.run("spec", "--root", folder, "check")]
+
+    for done in checks("crate"):
+        assert done.gave("passed"), done.stdout + done.stderr
+    for done in checks("artifact"):
+        assert done.gave("failed") and "the term artifact of the provider" in done.stdout, done.stdout + done.stderr
+        assert "adapters//" not in done.stdout
