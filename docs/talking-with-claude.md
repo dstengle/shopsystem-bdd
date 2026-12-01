@@ -9,6 +9,7 @@ plugin's tools: the session works out what to run.
 | you say | the skill that takes it | you're asked to |
 |---|---|---|
 | "Set up this repository for the plugin." | [shaping-items](../skills/shaping-items/SKILL.md) | give the context's id, and a GitHub repository |
+| "I have an idea, I'm not sure what I want yet." | [brainstorming](../skills/brainstorming/SKILL.md), then [shaping-items](../skills/shaping-items/SKILL.md) | answer one question at a time |
 | "I want an app that keeps my notes." | [shaping-items](../skills/shaping-items/SKILL.md), then [building-a-batch](../skills/building-a-batch/SKILL.md) | answer a question or two, merge the pull request |
 | "I'd like `shop work show` to print the status too." | [shaping-items](../skills/shaping-items/SKILL.md), then [building-a-batch](../skills/building-a-batch/SKILL.md) | merge the pull request |
 | "It's for a writer, who wants to note a thought down and find it later." | [shaping-items](../skills/shaping-items/SKILL.md) ([your product and its jobs](#your-product-and-its-jobs)) | say who it's for and what they want done |
@@ -19,7 +20,7 @@ plugin's tools: the session works out what to run.
 
 A skill is the set of instructions Claude follows for one kind of work. The links show exactly what Claude is told.
 
-Take the third row. You say you'd like `shop work show` to print an item's status. Claude makes an item (a piece of work
+Take the fourth row. You say you'd like `shop work show` to print an item's status. Claude makes an item (a piece of work
 in the backlog) and writes what you asked for as a requirement line, one sentence the plugin can parse:
 
 ```requirement
@@ -32,10 +33,17 @@ with every command the session runs.
 
 ## Each skill, in plain words
 
+**Brainstorming.** You bring an idea, or a problem and no idea yet. Claude reads what the project already says, then
+asks what you want and why, one question a message, and plays back each part as it understands it, your words apart
+from its own proposals. When nothing open would change what gets built, it says what it's about to shape and shapes
+it, with no document for you to approve. Say "just go ahead" at any point and it stops asking, tells you the calls it
+makes and shapes. If you only want to think, say so: it keeps the open question as an idea in the backlog and builds
+nothing. If you've already said everything, there's no conversation at all.
+
 **Shaping items.** You describe behaviour you want. Claude turns it into an item with requirement lines and checks
 them against the readiness bar: every line parses to one meaning, the logic check finds no clash, and the lines
-generate scenarios. Then it readies the item. If you're mid-brainstorm, the conversation ends in items with lines,
-not a long design document.
+generate scenarios. Then it readies the item. If you're mid-[brainstorm](../skills/brainstorming/SKILL.md), that
+conversation ends here, in items with lines, not a long design document.
 
 **Building a batch.** A batch builds several ready items together, like a sprint, on one branch. Claude hands the
 batch to one fresh agent, the driver, which builds each item in parallel and opens one pull request. The pull
