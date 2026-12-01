@@ -1,6 +1,7 @@
 """product_map: a bounded context that addresses no subdomain is refused naming it, after its id's form and the cover
 of the product's id and before anything of its subdomains, and the refusal of an id outside the product names the
-declared id (b681, product r77, r78); product_drop's refusal of a context's only subdomain says what serves it."""
+declared id (b681, product r77, r78); while the product has no id it is refused before all that, naming the product
+file (b978, r87); product_drop's refusal of a context's only subdomain says what serves it."""
 import product_drop
 import product_map
 import product_store
@@ -24,6 +25,13 @@ def test_a_context_with_no_subdomain_is_refused_after_its_ids_form_and_cover(ide
         product_map.declare_context(_product(), ident, [], None)
     assert (refused.value.reason, refused.value.names) == (reason, names)
     assert ident in str(refused.value)
+
+
+@pytest.mark.parametrize("ident,subdomains", [(CONTEXT, ["note-taking"]), ("example.org/notes", []), (CONTEXT, [])])
+def test_a_context_is_refused_naming_the_product_file_while_the_product_has_no_id(ident, subdomains):
+    with pytest.raises(Refused) as refused:
+        product_map.declare_context({**_product(), "id": None}, ident, subdomains, None)
+    assert (refused.value.reason, refused.value.names) == ("product with no id", ["file:" + product_store.REL])
 
 
 def test_a_context_declared_again_with_no_subdomain_is_refused():

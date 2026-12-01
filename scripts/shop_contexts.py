@@ -3,8 +3,9 @@ context id, kept in `.shop/contexts.toml` (`contexts = [...]`, one id a line, in
 context keep` writes and commits. The shop's product id is the id of its product, read off the product file
 (product_store, b666), none while no product file is kept or it gives no id (`product_id`); it covers an id
 `bounded-context/<product id>/<name>` (product_map's `covers`). An id that is not of the context id form is refused
-first, naming the id (product_map's `conformed`, shop r7, b650). While the shop's product has an id, an id it does not
-cover is refused naming the id (shop r6); with none, any id of the form is kept (shop r1); one kept already is refused
+first, naming the id by its value (product_map's `conformed`, shop r7, b650). While the shop's product has an
+id, an id it does not cover is refused naming the id (shop r6); with none, any id of the form is kept (shop r1); one
+kept already is refused
 naming the id (`keep`). The listing prints each id kept, or, while the shop keeps none, this bounded context's id alone
 (`listed`)."""
 import tomllib
@@ -52,8 +53,8 @@ def render(ids):
 def keep(root, ident):
     """The bounded context of `ident` kept in the shop and committed; refused, naming the id, when it is not of the
     context id form, the shop's product has an id that does not cover it, or the shop keeps one under it already."""
-    conformed(ident, "parameter:id")
     names = ["id:%s" % ident]
+    conformed(ident, names[0])
     product = product_id(root)
     if product and not covers(product, ident):
         raise Refused("{names} lies outside the product %s of this shop" % product,

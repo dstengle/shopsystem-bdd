@@ -1333,7 +1333,8 @@ declared the subdomain specification
 ### `shop spec context`
 
 Declares a bounded context of the product's domain map with its id, the subdomains it addresses and the shop that
-keeps it, kept in the product file in one commit; with no `--shop` it is a third-party provider. The id is of the
+keeps it, kept in the product file in one commit; with no `--shop` it is a third-party provider. While the product has
+no id (no `shop spec product` yet) it is refused naming the product file, before anything else. The id is of the
 context id form `shop migrate init` and `shop work context` take, `bounded-context/<domain>/<path>`: one of another form is
 refused naming it, so one bounded context is never kept under two ids. An id that does not lie under the product's id
 is refused naming the id, a bounded context given no subdomain naming the bounded context and `--addresses`, and a
