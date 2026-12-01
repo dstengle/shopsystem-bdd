@@ -62,7 +62,7 @@ FRONTMATTER = {
     "batch measurement": Frontmatter({"measurement": "measurement"}, RECORD.required),
     "design record folder": Frontmatter({"design": "record"}, RECORD.required),
     "plan record folder": Frontmatter({"design": "record"}, RECORD.required),
-    "design-decision": _one("design-decision", "summary", "status", "tier"),
+    "design-decision": _one("design-decision", "summary", "status"),
     "capability": CAPABILITY,
     "universal conditions file": CAPABILITY,
     "domain model module": Frontmatter({"module": "module", "port": "module"}, ("imports",)),

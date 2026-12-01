@@ -1,13 +1,15 @@
 """The frontmatter of a bounded context's files in `spec check` (b930, checking r177-r179): each file of a file form
 with frontmatter (model_forms' `FRONTMATTER`) is read at the form's path and held to the form. It is a file problem when its
-`kind:` is none the form names (the kind form), when its `id:` is missing or of a type that is not its kind's (the id
-type form) and when a field the form requires is not in it (the frontmatter form), the field's value read by no check
-here.
+`kind:` is none the form names (the kind form), when its `id:` is missing, has no slash or is of a type that is not its
+kind's (the id type form) and when a field the form requires is not in it (the frontmatter form), the field's value
+read by no check here. A kind and an id type problem name `shop migrate upgrade`; a missing field, which no upgrade
+writes, does not.
 
 Out of the check: a file with no frontmatter; a record, whose kind and id `read_records` reads and which is never
-edited once committed, so its forms in the table are the writers' only (`RECORDS`); an adapter spec's index, which says
-`kind: adapter` and is checked by model_adapter under the adapter spec's own root; and a design-decision's
-`tier:`, a decision in force without which is `w_untiered`'s and a superseded or rejected one needs none (`WARNED`)."""
+edited once committed, so its forms in the table are the writers' only (`RECORDS`); and an adapter spec's index, which
+says `kind: adapter` and is checked by model_adapter under the adapter spec's own root. A design-decision's `tier:`
+is no field its form requires: a decision in force without one is `w_untiered`'s, a superseded or rejected one needs
+none."""
 import re
 from pathlib import Path
 
@@ -17,7 +19,6 @@ import spec_modules
 from model_parse import decision_files, frontmatter
 
 RECORDS = ("record", "batch measurement", "design record folder", "plan record folder")
-WARNED = {"design-decision": ("tier",)}     # the required fields a warning holds, of the form that requires them
 UPGRADE = "shop migrate upgrade brings a repository of an older release to its form"
 
 
@@ -46,14 +47,14 @@ def wrong(form, data):
     head, kind = model_forms.FRONTMATTER[form], data.get("kind")
     kind, out = kind if kind is None else str(kind), []
     if kind not in head.kinds:
-        out.append("%s; a file of the form %s says kind: %s"
-                   % ("no kind:" if kind is None else "kind %r" % kind, form, " or ".join(head.kinds)))
+        out.append("%s; a file of the form %s says kind: %s; %s"
+                   % ("no kind:" if kind is None else "kind %r" % kind, form, " or ".join(head.kinds), UPGRADE))
     ident, types = data.get("id"), sorted({head.kinds[kind]} if kind in head.kinds else set(head.kinds.values()))
-    if ident is None or str(ident).partition("/")[0] not in types:
-        out.append("%s; a file of the form %s has an id of the type %s"
-                   % ("no id:" if ident is None else "id %r" % ident, form, " or ".join(types)))
-    out += ["no %s:; a file of the form %s has one" % (field, form) for field in head.required
-            if field not in data and field not in WARNED.get(form, ())]
+    before, slash, _ = str(ident).partition("/")
+    if not slash or before not in types:
+        out.append("%s; a file of the form %s has an id of the type %s, written before its first slash; %s"
+                   % ("no id:" if ident is None else "id %r" % ident, form, " or ".join(types), UPGRADE))
+    out += ["no %s:; a file of the form %s has one" % (field, form) for field in head.required if field not in data]
     return out
 
 
@@ -67,5 +68,5 @@ def problems(root):
             data = _read(path)
             if not data or form.name == "index file" and data.get("kind") == model_adapter.KIND:
                 continue
-            out += ["%s: %s; %s" % (path.relative_to(root).as_posix(), said, UPGRADE) for said in wrong(form.name, data)]
+            out += ["%s: %s" % (path.relative_to(root).as_posix(), said) for said in wrong(form.name, data)]
     return out

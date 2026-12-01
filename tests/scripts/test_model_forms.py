@@ -130,7 +130,7 @@ def test_json_gives_the_frontmatter_of_each_form_that_has_any(tmp_path):
     said = {f["form"]: f for f in json.loads(done.stdout)["content"]["frontmatter"]}
     assert set(said) <= {f.name for f in model_forms.FORMS} and len(said) == len(model_forms.FRONTMATTER)
     assert said["design-decision"] == {"form": "design-decision", "kinds": {"design-decision": "design-decision"},
-                                       "required": ["summary", "status", "tier"]}
+                                       "required": ["summary", "status"]}
     assert said["domain model module"]["kinds"] == {"module": "module", "port": "module"}
     assert said["record"]["kinds"]["analysis"] == "record"
     for form in ("capability", "universal conditions file"):
