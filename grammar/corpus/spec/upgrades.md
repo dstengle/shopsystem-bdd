@@ -964,3 +964,29 @@ shall [x1: bounded context "the bounded context the request is made in" (indexic
     keep(e4, subject: x7, object: x12)
     complete(e5, subject: x7, object: x13)
 ```
+
+## r55
+From: b931 r55.
+
+```reading
+While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin and an old modules folder holds a model file, when the person upgrades this repository, the upgrades service shall keep a modules folder that holds the model file, keep no old modules folder, change the index file of this bounded context and return every tracked file that mentions an old modules folder.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant), x9: bounded context "the bounded context the request is made in" (indexical)]
+  while [x3: old modules folder, x4: model file]
+    cmp(release(x1)) after `0.46.0`
+    cmp(release(x1)) before `0.47.0`
+    cmp(release(x1), before, release(x2))
+    in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x5, object: x1)
+  response [x7: modules folder, x10: index file]
+    in(x4, x7)
+    keep(e2, subject: x6, object: x7)
+    not [x8: old modules folder]
+      keep(e3, subject: x6, object: x8)
+    of(x10, x9)
+    change(e4, subject: x6, object: x10)
+    every [x11: tracked file, x12: old modules folder]
+      mention(subject: x11, object: x12)
+      scope
+        return(e5, subject: x6, object: x11)
+```
