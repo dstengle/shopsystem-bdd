@@ -1,4 +1,5 @@
-"""Handlers of features/product.feature's domain map (product r15-r21, r77, r78, b642, b681), beside product_handlers.py, whose world,
+"""Handlers of features/product.feature's domain map (product r15, r19, r34, r75, r76, r78, b642, b681;
+r98-r102, b987), beside product_handlers.py, whose world,
 Givens of instances, refusal and completion they share; each a `work_queue_world.local` tried before its. At the When
 of `spec subdomain` or `spec context` the product the Givens describe is written into the product file with the id
 `example.org` (the product's id i1 of a Given) and committed: before a subdomain is declared, each job
@@ -10,7 +11,7 @@ subdomain type `core`, `central` when a Given says it does not conform to the su
 id `bounded-context/example.org/<i>`, `bounded-context/other.org/<i>` when a Given says the product's id does not cover
 it, without `bounded-context/` when a Given says it does not conform to the context id form (b793); a subdomain's id `<i>`;
 a shop `example.org/shop-<s>`; a bounded context whose When says nothing of a subdomain is given one, so that only what
-the line says is wrong, and none when it says `without a subdomain` (r77, b681); a subdomain known by its id when the When gives one. The Thens read the subdomain
+the line says is wrong, and none when it says `without a subdomain` (r102, b681); a subdomain known by its id when the When gives one. The Thens read the subdomain
 (with its type and jobs) or the bounded context (with its subdomains and its shop, none for a provider) back from
 the kept product file, the product of a Given's shop (its id covering the shop's, b706), and what a
 refusal names: the value, with its option but for an id, which is the declared one (r78)."""
@@ -23,7 +24,7 @@ P = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "product_handlers
 W = sys.modules["shop_work_queue_world"]
 COMMANDS = ("`spec subdomain`", "`spec context`")
 OPTIONS = {"subdomain type": "--type", "job": "--serves", "subdomain": "--addresses",
-           "bounded context": "--addresses"}     # one refused for the subdomain it is not given (r77)
+           "bounded context": "--addresses"}     # one refused for the subdomain it is not given (r102)
 SUPPLIED = "supplied"       # the subdomain of a bounded context whose When says nothing of one
 
 
@@ -42,7 +43,7 @@ def value(w, name):
 
 def context_id(w, name, domain="example.org"):
     """A bounded context's id `bounded-context/<domain>/<i>` of the context id form, `<domain>/<i>` when a Given says
-    it does not conform to the context id form (r37, r38, b793)."""
+    it does not conform to the context id form (r100, r38, b793)."""
     return "%s/%s" % (domain, name) if name in w["unformed"] else "bounded-context/%s/%s" % (domain, name)
 
 

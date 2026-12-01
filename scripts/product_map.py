@@ -1,4 +1,4 @@
-"""The product's domain map (b642, product r15-r21; decisions 0128, 0143): its subdomains, each by its id with its
+"""The product's domain map (b642, product r15, r19, r98-r102; decisions 0128, 0143): its subdomains, each by its id with its
 subdomain type and the jobs it serves, and the bounded contexts that address them, each by its id with the subdomains
 it addresses and the shop that keeps it, none for a third-party provider. In the product dict of product_layer,
 `subdomains: {id: {"type", "serves"}}` and `contexts: {id: {"addresses", "shop"?}}`, kept by the store the caller
@@ -8,7 +8,7 @@ the product file (product_layer's `identified`; b978, r87; b842, r88). A subdoma
 when its type is not of the subdomain type form (`TYPES`) or a job it serves is no job of the product; a bounded
 context when its id is not of the context id form, `bounded-context/<domain>/<path>` (migrate init's `FORM`,
 `conformed`, b793), lies outside the product's id (`covers`), it addresses no subdomain (the bounded context named;
-decision 0128, b681, r77) or a subdomain it addresses is no subdomain of the product, in that order. A subdomain's id
+decision 0128, b681, r102) or a subdomain it addresses is no subdomain of the product, in that order. A subdomain's id
 is checked before its type, refused naming it when it is not of the subdomain id form (product_layer's `WORDS`, as
 `note-keeping`; b827, r104)."""
 from plumbing.shop_refused import Refused
