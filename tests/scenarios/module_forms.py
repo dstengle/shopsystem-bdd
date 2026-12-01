@@ -1,12 +1,18 @@
 """The 0.46 forms of a module's files (decision 0153), as the vocabulary defines them, read by the applying and
 upgrades handlers: what keeps a model file from the model form (`model`: its id `module/<context>/<x>`, its kind
 `module` or `port`, its `imports:`, no old field), a vocabulary file from the vocabulary form (`vocabulary`: its
-`module:`, no old field) and a capability file from the capability form (`capability`: its `module:` and
-`specifies:`, no old field, no empty section but `## Behaviour`), each [] when it conforms; the old
-field is upgrades.module_field's `OLD`."""
+`module:`, no old field) a capability file from the capability form (`capability`: its `module:` and
+`specifies:`, no old field, no empty section but `## Behaviour`) and a file of `spec/` from the kind form (`kind`: the
+`kind:` its vocabulary entry names for the file's folder, said here again, so that the plugin's table of file forms is
+checked against the entry and not against itself), each [] when it conforms; the old field is
+upgrades.module_field's `OLD`."""
 import re
 
 from upgrades.module_field import OLD
+
+KINDS = {"spec/index.md": ("bounded-context",), "spec/universal.md": ("capability",),
+         "spec/capabilities": ("capability",), "spec/vocabulary": ("vocabulary",), "spec/model": ("module", "port"),
+         "spec/decisions": ("design-decision",)}
 
 
 def head(text):
@@ -50,3 +56,10 @@ def capability(text):
     """What keeps the capability file `text` from the capability form."""
     problems = _no_old_field(text) + ["no %s:" % f for f in ("module", "specifies") if _field(text, f) is None]
     return problems + ["the empty section ## %s" % s for s in empty_sections(text) if s != "Behaviour"]
+
+
+def kind(text, rel):
+    """What keeps the file `rel` from the kind form."""
+    allowed = KINDS.get(rel) or KINDS[rel.rpartition("/")[0]]
+    return [] if _field(text, "kind") in allowed else ["the kind %r of %s is none of %s" % (_field(text, "kind"), rel,
+                                                                                            ", ".join(allowed))]

@@ -7,6 +7,7 @@ import model_forms
 import pytest
 import shop_run
 from backlog_testing import REPO, SCRIPTS
+from plumbing.frontmatter import frontmatter
 
 
 def run(*args):
@@ -84,3 +85,37 @@ def test_check_refuses_each_form_by_hand_and_passes_with_none(monkeypatch, capsy
     monkeypatch.setattr(model_forms, "FORMS", model_forms.FORMS + [model_forms.Form("x", "x.md", "by hand")])
     assert model_forms.cmd_forms(args) == 1
     assert "x (x.md) is written by hand" in capsys.readouterr().err
+
+
+def test_json_gives_the_frontmatter_of_each_form_that_has_any(tmp_path):
+    """Each form with frontmatter by its name, its kinds with the type of its id and the fields it requires (b928)."""
+    done = run(SCRIPTS / "spec", "--root", tmp_path, "forms", "--json")
+    said = {f["form"]: f for f in json.loads(done.stdout)["content"]["frontmatter"]}
+    assert set(said) <= {f.name for f in model_forms.FORMS} and len(said) == len(model_forms.FRONTMATTER)
+    assert said["design-decision"] == {"form": "design-decision", "kinds": {"design-decision": "design-decision"},
+                                       "required": ["summary", "status", "tier"]}
+    assert said["domain model module"]["kinds"] == {"module": "module", "port": "module"}
+    assert said["record"]["kinds"]["analysis"] == "record"
+    for form in ("capability", "universal conditions file"):
+        assert (said[form]["kinds"], said[form]["required"]) == ({"capability": "capability"}, ["title", "language"])
+    assert model_forms.kind_of("index file") == "bounded-context"
+    assert model_forms.kind_of("vocabulary term") == "vocabulary"
+
+
+@pytest.mark.parametrize("form, folder", [("item", ".shop/backlog/b*.md"), ("quote", ".shop/quotes/*.md"),
+                                          ("directive", ".shop/directives/*.md"),
+                                          ("batch plan", ".shop/batches/*/plan.md"),
+                                          ("review record", ".shop/batches/*/review-*.md"),
+                                          ("defect", ".shop/batches/*/defect-*.md"), ("request", ".shop/requests/q*.md"),
+                                          ("batch measurement", ".shop/records/measurements/*.md"),
+                                          ("domain model module", "spec/model/*.md")])
+def test_the_files_of_this_repository_have_their_forms_frontmatter(form, folder):
+    """Each file of a form whose files say their kind already says one of the form's, with an id of its type and the
+    fields the form requires."""
+    head = model_forms.FRONTMATTER[form]
+    found = sorted(REPO.glob(folder))
+    assert found, folder
+    for path in found:
+        data, _ = frontmatter(path.read_text())
+        assert str(data.get("id")).split("/")[0] == head.kinds.get(data.get("kind")), (path, data)
+        assert not [f for f in head.required if f not in data], (path, data)

@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 import model_decisions
+import model_forms
 import shop_frozen
 import shop_ids
 from model_parse import as_list, decision_files, frontmatter, scalar
@@ -16,9 +17,8 @@ STATUSES = {     # design model v5's lifecycles of what is still read (GF conver
 # The kinds of plugin 0.30's queue, frozen under .shop/work/ (plan 9, D5): a reference to one is history, never resolved.
 FROZEN_KINDS = {"initiative", "work-item", "capability-proposal", "glossary-proposal", "job-proposal", "map-proposal",
                 "vision-proposal", "map-escalation"}
-RECORD_KINDS = {"observation", "measurement", "review-finding", "decision-argument", "initiative-archive",
-                "design", "analysis"}     # design and analysis are history (C21)
-HISTORY = {"design": "record", "analysis": "record"}     # their ids are record/<path>/<name>
+RECORD_KINDS = set(model_forms.RECORD.kinds)
+HISTORY = {kind: ident for kind, ident in model_forms.RECORD.kinds.items() if ident != kind}     # record/<path>/<name>
 WORK = Path(".shop") / "work"
 RECORDS = Path(".shop") / "records"
 RECORD_FOLDER = re.compile(r"\d{4}-\d{2}-\d{2}-.+")     # a record's folder, .shop/records/<date>-<topic>/

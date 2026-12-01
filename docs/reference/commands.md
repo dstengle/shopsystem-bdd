@@ -1168,8 +1168,10 @@ Prints every file form a context keeps: its name, its path and the command that 
 that will give it one).\
 Synopsis: `shop spec forms [--json] [--check]`
 
-- `--json`: print `{"forms": [{"name", "path", "writer", "kind"}]}`, each form's `kind` the kind of its writer:
-  `command`, `item` (a plugin item that will give it one) or `hand`.
+- `--json`: print `{"forms": [{"name", "path", "writer", "kind"}], "frontmatter": [{"form", "kinds", "required"}]}`,
+  each form's `kind` the kind of its writer: `command`, `item` (a plugin item that will give it one) or `hand`; and of
+  each form with frontmatter, by its name, the kinds its `kind:` may say, each with the type of its `id:`, and the
+  fields it requires besides the two.
 - `--check`: print nothing and exit 0 unless a form is written by hand; each such form is named on stderr and it
   exits 1.
 
