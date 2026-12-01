@@ -33,15 +33,16 @@ def _regex(pattern):
 
 def groups(root):
     """[(module, [regex, ...])] of `.shop/modules.toml` in its file order; none without the file. A table of a
-    release before 0.46.0, its files under `modules` and not `files`, is refused naming it (b927)."""
+    release before 0.46.0, its files under `modules` and not `files`, is refused naming it and its rename (b927, b994)."""
     path = Path(root) / MODULES
     if not path.is_file():
         return []
     tables = [(m, t) for m, t in tomllib.loads(path.read_text()).items() if isinstance(t, dict)]
     for module, table in tables:
         if "modules" in table and "files" not in table:
-            raise Refused("%s: the table [%s] has modules, which a release before 0.46.0 read, and no files: run shop "
-                          "migrate upgrade" % (MODULES.as_posix(), module),
+            raise Refused("%s: the table [%s] has modules, which a release before 0.46.0 read, and no files: rename its "
+                          "modules to files, which shop migrate upgrade does in a repository before 0.46.0"
+                          % (MODULES.as_posix(), module),
                           reason="module table with no files", names=["module:%s" % module])
     return [(module, [_regex(p) for p in table.get("files", [])]) for module, table in tables]
 
