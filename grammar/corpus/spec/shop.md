@@ -81,3 +81,19 @@ shall [x1: shop "the shop the request is made in" (indexical), x4: agent the per
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x6)
 ```
+
+## r7
+From: b650 r7.
+
+```reading
+If the person entrusts a bounded context with an id that does not conform to the context id form, then the shop service shall refuse the request and name the id.
+shall [x1: agent the person (constant), x4: artifact the context id form (constant), x5: service the shop service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: bounded context, x3: id]
+    not
+      conforms(x3, x4)
+    request(e1, shop.keep, subject: x1, object: x2)
+    param(e1, id, x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```

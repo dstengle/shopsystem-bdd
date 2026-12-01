@@ -1506,6 +1506,7 @@ requirements = [
   "shop#r1: When the person entrusts a bounded context with an id, the shop service shall keep the bounded context in the shop and complete the request.",
   "shop#r3: While a bounded context that has an id is in the shop, if the person entrusts a bounded context with the id, then the shop service shall refuse the request and name the id.",
   "shop#r6: While the product of the shop has an id, if the person entrusts a bounded context with another id that the id does not cover, then the shop service shall refuse the request and name the id.",
+  "shop#r7: If the person entrusts a bounded context with an id that does not conform to the context id form, then the shop service shall refuse the request and name the id.",
 ]
 [operations."shop.keep".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/language" }
