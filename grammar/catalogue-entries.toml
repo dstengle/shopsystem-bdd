@@ -898,6 +898,11 @@ purpose = "Every subdomain of the product is given its solution by a bounded con
 since = "b643"
 changed = []
 
+[rules.w_unaddressing_ctx]
+purpose = "Every bounded context of the domain map gives its solution to a subdomain, so none is kept that solves nothing."
+since = "b681"
+changed = []
+
 [rules.w_unreached_sub]
 purpose = "A job's trace reaches a bounded context that addresses each subdomain serving the job."
 since = "b643"

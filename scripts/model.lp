@@ -642,6 +642,11 @@ label("w_unaddressed_sub", "a subdomain that no bounded context addresses").
 % pass w_unaddressed_sub: psub("s"). addresses("b","s").
 sub_addressed(S)   :- addresses(_, S).
 w_unaddressed_sub(S) :- psub(S), not sub_addressed(S).
+label("w_unaddressing_ctx", "a bounded context of the domain map that addresses no subdomain").
+% fail w_unaddressing_ctx: pcontext("b").
+% pass w_unaddressing_ctx: pcontext("b"). addresses("b","s").
+ctx_addresses(B)   :- addresses(B, _).
+w_unaddressing_ctx(B) :- pcontext(B), not ctx_addresses(B).
 label("w_unreached_sub", "a subdomain of a job held here whose trace reaches no bounded context that addresses it").
 % fail w_unreached_sub: here("b"). held_by("j","b"). psub_serves("s","j").
 % pass w_unreached_sub: here("b"). held_by("j","b"). psub_serves("s","j"). job_reaches_context("j","b"). addresses("b","s").
@@ -689,6 +694,6 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
 #show v_p0/1. #show v_p1/2. #show v_p2/1. #show v_p3/2.
 #show v_job_elsewhere/2. #show v_need_cycle/2. #show w_unheld_job/1. #show w_unformed_product/2. #show w_untriggered_actor/2. #show w_unplayed_actor/2.
-#show w_unaddressed_sub/1. #show w_unreached_sub/2.
+#show w_unaddressed_sub/1. #show w_unaddressing_ctx/1. #show w_unreached_sub/2.
 #show w_unserved_cap/1. #show w_unserved_job/1. #show w_seam_unused/1. #show w_uncited_obs/1.
 #show w_many_requests/1. #show w_untiered/1. #show w_unrouted/1. #show w_example/2. #show w_value_kind/1.

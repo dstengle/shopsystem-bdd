@@ -4,7 +4,7 @@ scenario needs is written at the When over the domain-model fixture (tests/scrip
 bounded context `example.org/fixture/domain-model`): the product file `.shop/product/product.toml` (product_store's
 `render`) holding the job `keep-notes` (j1), its need `file-notes` (n1), the product actor `the note keeper` (p1)
 played here by the person (by no actor here of r161), the subdomain `note-taking` (s1) and another bounded context `example.org/fixture/other`
-(b1), as each group's line says; notebook's g1 serving the job when a group serves it here. Of the capabilities'
+(b1), as each group's line says (of r180, which addresses no subdomain while this one addresses s1); notebook's g1 serving the job when a group serves it here. Of the capabilities'
 groups (r120-r122): notebook's g2 serving the job, whose r2 asks the notes service to archive a note, so the job
 reaches `shelf` (product_handlers_trace's, on a request to archive a note: c2, r120); checking_handlers_port's driven
 port `stock-port` (c2, r121); a guarantees capability `rules` (c2, r122); and, so that `w_unserved_cap` is seen live,
@@ -26,7 +26,7 @@ JOB, NEED, ACTOR, SUBDOMAIN = "keep-notes", "file-notes", "the note keeper", "no
 RULES = {"g114": "w_unheld_job", "g115": "w_unserved_job", "g116": "w_untriggered_actor", "g117": "v_need_cycle",
          "g118": "w_unaddressed_sub", "g119": "w_unreached_sub", "g123": "v_job_elsewhere",
          "g120": "w_unserved_cap", "g121": "w_unserved_cap", "g122": "w_unserved_cap", "g124": "w_unformed_product",
-         "g161": "w_unplayed_actor"}
+         "g161": "w_unplayed_actor", "g180": "w_unaddressing_ctx"}
 SAYS = {"job": JOB, "need": NEED, "product actor": ACTOR, "subdomain": SUBDOMAIN, "bounded context": OTHER}
 CAPABILITY = """---
 id: capability/example.org/fixture/domain-model/%(name)s
@@ -92,6 +92,9 @@ def product(group):
         return out
     if group == "g118":
         return {**out, "subdomains": {SUBDOMAIN: {"type": "core", "serves": []}}}
+    if group == "g180":         # another context, which addresses a subdomain, is not named
+        return {**out, "subdomains": {SUBDOMAIN: {"type": "core", "serves": []}},
+                "contexts": {OTHER: {"addresses": []}, CONTEXT: {"addresses": [SUBDOMAIN]}}}
     if group == "g123":
         return {**out, "contexts": {OTHER: {"addresses": [], "jobs": [JOB]}}}
     here = {"addresses": [], "jobs": [JOB]}
@@ -205,7 +208,9 @@ def then_names(step):
         return False
     done = step.context["result"]
     said = SAYS[step.context["product check"][step.names[-1]]] if step.names else REL     # this product: its file
-    assert any(said in row for row in rows(done.stdout, RULES[group_of(step)])), done.stdout + done.stderr
+    found = rows(done.stdout, RULES[group_of(step)])
+    assert any(said in row for row in found), done.stdout + done.stderr
+    assert group_of(step) != "g180" or not any(CONTEXT in row for row in found), found
 
 
 def then_not_returned(step):
