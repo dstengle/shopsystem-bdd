@@ -2477,3 +2477,20 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x4
     name(e2, subject: x6, object: x2)
     complete(e3, subject: x6, object: x7)
 ```
+
+## r182
+From: b621 r182.
+
+```reading
+While an adapter spec holds a contract that does not conform to the contract form, if the person validates the adapter spec, then the specification service shall fail the check and name the contract.
+shall [x3: artifact the contract form (constant), x4: agent the person (constant), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: adapter spec, x2: contract]
+    not
+      conforms(x2, x3)
+    in(x2, x1)
+  if
+    request(e1, specification.check, subject: x4, object: x1)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```
