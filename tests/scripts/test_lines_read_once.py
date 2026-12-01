@@ -69,7 +69,7 @@ def test_generate_translates_each_tree_at_most_once(repo, monkeypatch):
     assert calls and set(calls.values()) == {1}, calls
 
 
-def test_spec_check_parses_each_line_once(tmp_path, monkeypatch, capsys):
+def test_spec_check_parses_each_line_once(tmp_path, monkeypatch):
     toolchain.require()
     shutil.copytree(MODELLED, tmp_path / "notes")
     calls = counted(monkeypatch, spec_grammar4, "_parse", lambda args: args[1])
