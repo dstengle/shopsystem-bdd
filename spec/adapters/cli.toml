@@ -1580,10 +1580,11 @@ job = { option = "--serves", repeat = true, example = "j1" }
 command = "spec context"
 requirements = [
   "product#r19: When the person declares a bounded context with an id and a subdomain and without a shop, the product service shall keep the bounded context in the product and complete the request.",
-  "product#r20: If the person declares a bounded context with an id that the id of this product does not cover, then the product service shall refuse the request and name the id.",
   "product#r21: If the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.",
   "product#r34: While a shop has a product, when the person declares a bounded context with an id and a subdomain and the shop, the product service shall keep the bounded context in the product and complete the request.",
   "product#r37: If the person declares a bounded context with an id that does not conform to the context id form, then the product service shall refuse the request and name the id.",
+  "product#r77: If the person declares a bounded context with an id and without a subdomain, then the product service shall refuse the request and name the bounded context.",
+  "product#r78: While this product has an id, if the person declares a bounded context with another id that the id does not cover, then the product service shall refuse the request and name the id.",
 ]
 [operations."product.declare context".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/shopsystem-bdd" }
@@ -1890,6 +1891,7 @@ requirements = [
   "checking#r177: While a file does not conform to the kind form, if the person validates this specification, then the specification service shall fail the check and name the file.",
   "checking#r178: While a file does not conform to the id type form, if the person validates this specification, then the specification service shall fail the check and name the file.",
   "checking#r179: While a file does not conform to the frontmatter form, if the person validates this specification, then the specification service shall fail the check and name the file.",
+  "checking#r180: While this product holds a bounded context that addresses no subdomain, when the person validates this specification, the specification service shall name the bounded context and complete the request.",
   "checking#r181: While this product holds a third-party provider that addresses a core subdomain, when the person validates this specification, the specification service shall name the third-party provider and complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",

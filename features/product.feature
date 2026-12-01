@@ -169,17 +169,6 @@ Feature: Product
     And the product service keeps the bounded context b1
     And the product service completes this request
 
-  @g20 @r20
-  Scenario: A bounded context whose id lies outside the product is refused
-    Given an id i2
-    And this product has the id i2
-    And an id i1
-    And the id i2 does not cover the id i1
-    And a bounded context b1
-    When the person declares the bounded context b1 with the id i1
-    Then the product service refuses this request
-    And the product service names the id i2
-
   @g21 @r21
   Scenario: A bounded context addressing a subdomain the product does not hold is refused
     Given a subdomain s1
@@ -752,3 +741,22 @@ Feature: Product
     When the person declares the product actor p1
     Then the product service refuses this request
     And the product service names this product
+
+  @g77 @r77
+  Scenario: A bounded context that addresses no subdomain is not declared
+    Given a bounded context b1
+    And an id i1
+    When the person declares the bounded context b1 with the id i1 and without a subdomain
+    Then the product service refuses this request
+    And the product service names the bounded context b1
+
+  @g78 @r78
+  Scenario: A bounded context whose id lies outside the product is refused naming the id
+    Given an id i1
+    And this product has the id i1
+    And an id i2
+    And the id i1 does not cover the id i2
+    And a bounded context b1
+    When the person declares the bounded context b1 with the id i2
+    Then the product service refuses this request
+    And the product service names the id i2

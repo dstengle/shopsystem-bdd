@@ -481,6 +481,9 @@ Restates: design-model-check#r13@0.29.
 ### [g179] A file that lacks a field its file form requires fails the check
 - [r179] While a file does not conform to the frontmatter form, if the person validates this specification, then the specification service shall fail the check and name the file.
 
+### [g180] A bounded context of the domain map that addresses no subdomain is named
+- [r180] While this product holds a bounded context that addresses no subdomain, when the person validates this specification, the specification service shall name the bounded context and complete the request.
+
 ### [g181] A third-party provider that addresses a core subdomain is named
 - [r181] While this product holds a third-party provider that addresses a core subdomain, when the person validates this specification, the specification service shall name the third-party provider and complete the request.
 

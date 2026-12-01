@@ -2246,6 +2246,28 @@ a subdomain that no bounded context addresses
   addresses("b","s").
   ```
 
+## w_unaddressing_ctx
+
+a bounded context of the domain map that addresses no subdomain
+
+- Purpose: Every bounded context of the domain map gives its solution to a subdomain, so none is kept that solves nothing.
+- Since: b681
+- Severity: warning
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  pcontext("b").
+  ```
+
+- Passes on:
+
+  ```prolog
+  pcontext("b").
+  addresses("b","s").
+  ```
+
 ## w_core_provider
 
 a third-party provider, a bounded context of the domain map that no shop hosts, addresses a core subdomain (one it addresses is generic as a rule)

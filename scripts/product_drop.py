@@ -75,9 +75,9 @@ def drop_subdomain(product, subdomain):
     _held(product.get("subdomains", {}), subdomain, "subdomain")
     for context, entry in product.get("contexts", {}).items():
         if subdomain in entry.get("addresses", []):
-            raise Refused("the bounded context {names} addresses the subdomain %s: declare it again without it first"
-                          % subdomain, reason="subdomain a bounded context addresses",
-                          names=["bounded context:%s" % context])
+            raise Refused("the bounded context {names} addresses the subdomain %s: declare it again without it, or "
+                          "with another subdomain when it addresses no other, or drop it first" % subdomain,
+                          reason="subdomain a bounded context addresses", names=["bounded context:%s" % context])
     return {**product, "subdomains": {k: v for k, v in product.get("subdomains", {}).items() if k != subdomain}}
 
 
