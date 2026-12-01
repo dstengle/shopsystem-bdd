@@ -85,20 +85,24 @@ def plugin_version():
 
 def repository_version(root):
     path = root / VERSION_FILE
-    return path.read_text().strip() if path.is_file() else UNRECORDED
+    return path.read_text(encoding="utf-8").strip() if path.is_file() else UNRECORDED
 
 
 def no_version(root):
-    """What `.shop/plugin-version` holds when that is no version (dotted numbers), else None."""
+    """What `.shop/plugin-version` holds when that is no version (dotted numbers), else None; no text is read
+    of a file that is not UTF-8."""
     path = root / VERSION_FILE
     if not path.is_file():
         return None
-    held = path.read_text().strip()
+    try:
+        held = path.read_text(encoding="utf-8").strip()
+    except UnicodeDecodeError:
+        return "it is not UTF-8"
     return None if re.fullmatch(r"\d+(\.\d+)*", held) else ('it holds "%s"' % held if held else "it is empty")
 
 
 def refusal(held):
-    return "%s holds no version, and that %s" % (VERSION_FILE, held)
+    return "%s holds no version: %s" % (VERSION_FILE, held)
 
 
 def pending(root):

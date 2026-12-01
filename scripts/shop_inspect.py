@@ -15,6 +15,7 @@ from plumbing.shop_refused import Refused
 from product_map import conformed
 
 KEEP = "`shop work context keep bounded-context/<domain>/<path>`"
+WRITE = "write the release the repository is on in it, one line, commit the file, then run `shop migrate upgrade`"
 
 
 def contexts(root):
@@ -42,15 +43,16 @@ def unformed(ident):
 
 
 def version(root):
-    """The finding of the plugin version file, missing or holding no version."""
-    from upgrades.migrate_upgrade import VERSION_FILE, no_version, refusal
+    """The finding of the plugin version file, missing or holding no version. The upgrade takes a repository with no
+    file for one of UNRECORDED and runs every step, so a later one that lost its file writes the release first."""
+    from upgrades.migrate_upgrade import UNRECORDED, VERSION_FILE, no_version, refusal
     if not (root / VERSION_FILE).is_file():
-        return [("repository:%s" % root.resolve(), "this repository %s has no plugin version file %s: write it with "
-                 "`shop migrate upgrade`" % (root.resolve(), VERSION_FILE))]
+        return [("repository:%s" % root.resolve(), "this repository %s has no plugin version file %s; %s (only a "
+                 "repository of %s or before, which never had the file, runs it without writing one)"
+                 % (root.resolve(), VERSION_FILE, WRITE, UNRECORDED))]
     held = no_version(root)
     if held:
-        return [("plugin version file:%s" % VERSION_FILE, "the plugin version file %s: write the plugin's release the "
-                 "repository is on in it, one line, then run `shop migrate upgrade`" % refusal(held))]
+        return [("plugin version file:%s" % VERSION_FILE, "the plugin version file %s; %s" % (refusal(held), WRITE))]
     return []
 
 

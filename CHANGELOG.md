@@ -37,6 +37,12 @@ been renamed or retired since.
   (`.shop/contexts.toml`) that keeps no bounded context, a kept id out of the context id form, and the plugin version
   file missing or holding no version. It reads only, and nothing else runs it. Setting a repository up now keeps its
   context (`shop work context keep`) and inspects the shop; the notes example keeps both files.
+- **A shop configuration file that is not UTF-8 is named, and the remedies of the plugin version file work** (b990):
+  `shop work inspect`, `shop work context keep` and `shop work context list` name a context configuration that is not
+  UTF-8, and `shop work inspect`, `shop migrate status`, its SessionStart hook and `shop migrate upgrade` say a
+  `.shop/plugin-version` that is not UTF-8 holds no version, in place of a crash. The inspection says to write the release
+  the repository is on in a missing or wrong plugin version file, commit it and then upgrade; a missing file was said to
+  be mended by `shop migrate upgrade` alone, which ran every step on a repository of a later release.
 - **The product's refusals name every blocker, and an unknown job as unknown** (b842): `shop spec drop` refuses naming
   everything that still refers to what it drops at once, each with what to do of it; `shop spec unassign` and `shop
   spec trace` say of a job that is no job of the product that it is a job outside the product (a job the bounded context
