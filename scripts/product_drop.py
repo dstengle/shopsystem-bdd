@@ -89,11 +89,10 @@ def drop_actor(product, actor):
 def drop_subdomain(product, subdomain):
     """The product without the subdomain `subdomain`; refused as above."""
     _held(product.get("subdomains", {}), subdomain, "subdomain")
-    for context, entry in product.get("contexts", {}).items():
-        if subdomain in entry.get("addresses", []):
-            raise Refused("the bounded context {names} addresses the subdomain %s: declare it again without it, or "
-                          "with another subdomain when it addresses no other, or drop it first" % subdomain,
-                          reason="subdomain a bounded context addresses", names=["bounded context:%s" % context])
+    _free([("subdomain a bounded context addresses", "bounded context:%s" % context,
+            "the bounded context %s addresses the subdomain %s: declare it again without it, or with another subdomain "
+            "when it addresses no other, or drop it first" % (context, subdomain))
+           for context, entry in product.get("contexts", {}).items() if subdomain in entry.get("addresses", [])])
     return {**product, "subdomains": {k: v for k, v in product.get("subdomains", {}).items() if k != subdomain}}
 
 
