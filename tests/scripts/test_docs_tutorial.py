@@ -4,8 +4,8 @@ repository's scripts/, with tests/scripts/stub_gh.py as $SHOPSYSTEM_WORK_GH and 
 GitHub remote the page names) and prints what the page shows; each file the page shows whole (an HTML comment naming
 its path before the block) is written, the batch's work among them (notes.py, the laid capability, the feature's
 steps, cli.toml), since no agent runs in a test; the person's merge is made on the stand-in. Then `spec check` passes,
-and the folder's spec/, features/, notes.py and .shop/product/product.toml are docs/examples/notes-cli's: the same
-files with the same text, the `.gitkeep` placeholders aside and `spec/universal.md`, which `migrate init` writes and
+and the folder's spec/, features/, notes.py, .shop/product/product.toml and .shop/contexts.toml are
+docs/examples/notes-cli's: the same files with the same text, the `.gitkeep` placeholders aside and `spec/universal.md`, which `migrate init` writes and
 which holds no condition. The grammar tools come from toolchain.require(), never a skip. docs_tutorial reads and
 runs the page."""
 import os
@@ -22,7 +22,7 @@ from docs_testing import EXAMPLE, REPO
 
 PAGE = "docs/tutorial.md"
 REMOTE = "https://github.com/example/notes-cli.git"
-COMPARED = ("spec", "features", "notes.py", ".shop/product/product.toml")
+COMPARED = ("spec", "features", "notes.py", ".shop/product/product.toml", ".shop/contexts.toml")
 
 
 @pytest.fixture

@@ -1,0 +1,78 @@
+"""`work inspect` (b866, shop r8-r12): whether the shop keeps every part of its configuration. It fails the check
+naming every part that is missing or wrong at once, each with the command that mends it (`found`), else it passes: the
+context configuration `.shop/contexts.toml` while it keeps no bounded context or cannot be read (shop_contexts, r12), each
+kept id out of the context id form (r8), and the plugin version file `.shop/plugin-version`, this repository named
+while it has none (r9), the file while it holds no version (r10), read as `migrate upgrade` reads it.
+It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
+the product file is not inspected (b975)."""
+import sys
+from pathlib import Path
+
+import shop_contexts
+from plumbing import domain_envelope
+from plumbing.domain_envelope import Response
+from plumbing.shop_refused import Refused
+from product_map import conformed
+
+KEEP = "`shop work context keep bounded-context/<domain>/<path>`"
+
+
+def contexts(root):
+    """The findings of the context configuration, each a (what it names, message)."""
+    part = "context configuration:%s" % shop_contexts.REL
+    try:
+        kept = shop_contexts.kept(root)
+    except Refused as why:
+        return [(part, "the context configuration %s; correct the file, then keep each bounded context with %s"
+                 % (why, KEEP))]
+    if not kept:
+        return [(part, "the context configuration %s keeps no bounded context: keep each with %s"
+                 % (shop_contexts.REL, KEEP))]
+    return [found for ident in kept for found in unformed(ident)]
+
+
+def unformed(ident):
+    """The finding of a kept id out of the context id form (the check `work context keep` makes, b650), else none."""
+    try:
+        conformed(ident, "id:%s" % ident)
+    except Refused as why:
+        return [("id:%s" % ident, "%s: take its line out of %s, then keep the bounded context under its id of the form "
+                 "with %s" % (why, shop_contexts.REL, KEEP))]
+    return []
+
+
+def version(root):
+    """The finding of the plugin version file, missing or holding no version."""
+    from upgrades.migrate_upgrade import VERSION_FILE, no_version, refusal
+    if not (root / VERSION_FILE).is_file():
+        return [("repository:%s" % root.resolve(), "this repository %s has no plugin version file %s: write it with "
+                 "`shop migrate upgrade`" % (root.resolve(), VERSION_FILE))]
+    held = no_version(root)
+    if held:
+        return [("plugin version file:%s" % VERSION_FILE, "the plugin version file %s: write the plugin's release the "
+                 "repository is on in it, one line, then run `shop migrate upgrade`" % refusal(held))]
+    return []
+
+
+def found(root):
+    """Every part of the shop's configuration that is missing or wrong, each a (what it names, message)."""
+    return contexts(root) + version(root)
+
+
+def cmd_inspect(args):
+    findings = found(Path(args.root))
+    for _, message in findings:
+        print("failed: %s" % message, file=sys.stderr)
+    if findings:
+        return Response("failed", None, [domain_envelope.error(message, [name]) for name, message in findings])
+    passed = "the shop keeps every part of its configuration"
+    print(passed)
+    return Response("passed", passed)
+
+
+def add_parser(sub):
+    sub.add_parser("inspect", help="check that the shop keeps every part of its configuration, naming each part "
+                                   "that is missing or wrong")
+
+
+COMMANDS = {"inspect": cmd_inspect}

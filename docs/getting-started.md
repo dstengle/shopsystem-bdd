@@ -74,6 +74,8 @@ The session:
   (`shop migrate init --id <id> --purpose "<purpose>"`): `spec/index.md` with the purpose under `## Purpose`,
   `spec/universal.md`, the empty `spec/modules/`, `spec/vocabulary/` and `spec/capabilities/`, `.shop/` for the backlog
   and records, `features/` and `tests/scenarios/conftest.py`, in one commit;
+- keeps the context in the shop under its id (`shop work context keep <id>`), in `.shop/contexts.toml`, and inspects the
+  shop's configuration (`shop work inspect`), which names every part that is missing or wrong, with what mends it;
 - asks for, or creates with `gh`, the GitHub repository it pushes to, since a batch ends in a pull request there.
 
 What you see is the grammar tools it found, and the commit:
