@@ -686,6 +686,24 @@ upgrade is refused, with nothing changed, where a file of the same name is in bo
 repository that keeps its own `docs/reference/modules.md` moves it there, `git mv docs/reference/modules.md
 docs/reference/code-map.md`, and changes what its `CLAUDE.md` says of it.
 
+## From 0.47 to 0.48
+
+**The adapter specs.** An adapter spec, `adapters/<name>/spec/` with `kind: adapter` in its `spec/index.md`, is a
+context of its own (design-decision 0135), which the steps 0.46.0 "modules", 0.47.0 "kinds" and 0.47.0 "the modules
+folder" left as it was. Three steps at 0.48.0 bring each tracked one to the same forms, each from the tree the one
+before left, in the upgrade's one commit:
+
+- **"adapter specs: modules"** does in it what [From 0.45 to 0.46](#from-045-to-046) says of `spec/`;
+- **"adapter specs: kinds"** writes the `kind:` of each design-decision, capability and vocabulary file of it that says
+  none; its `spec/index.md` keeps `kind: adapter`;
+- **"adapter specs: the modules folder"** moves its `spec/model/` to its `spec/modules/`, and names each other file
+  under `adapters/<name>/` that mentions the old folder, for a session to reword. A file outside that folder is not
+  looked at: reword one that names `adapters/<name>/spec/model/` yourself.
+
+Nothing under an adapter spec's `provider/` (the providers' contracts) or `adr/` (the adapter decisions) is written or
+named. A file in its form already is kept, and a repository with no adapter spec is left alone. Then
+`shop spec check --root adapters/<name>` for each.
+
 ## Older than 0.32?
 
 `shop migrate upgrade` applies every pending step in order, oldest first, in one commit. `shop migrate status` lists
