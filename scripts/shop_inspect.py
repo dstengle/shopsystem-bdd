@@ -1,7 +1,8 @@
 """`work inspect` (b866, shop r8-r12): whether the shop keeps every part of its configuration. It fails the check
 naming every part that is missing or wrong at once, each with the command that mends it (`found`), else it passes: the
 context configuration `.shop/contexts.toml` while it keeps no bounded context or cannot be read (shop_contexts, r12), each
-kept id out of the context id form (r8).
+kept id out of the context id form (r8), and the plugin version file `.shop/plugin-version`, this repository named
+while it has none (r9).
 It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
 the product file is not inspected (b975)."""
 import sys
@@ -40,9 +41,18 @@ def unformed(ident):
     return []
 
 
+def version(root):
+    """The finding of the plugin version file, missing or holding no version."""
+    from upgrades.migrate_upgrade import VERSION_FILE
+    if not (root / VERSION_FILE).is_file():
+        return [("repository:%s" % root.resolve(), "this repository %s has no plugin version file %s: write it with "
+                 "`shop migrate upgrade`" % (root.resolve(), VERSION_FILE))]
+    return []
+
+
 def found(root):
     """Every part of the shop's configuration that is missing or wrong, each a (what it names, message)."""
-    return contexts(root)
+    return contexts(root) + version(root)
 
 
 def cmd_inspect(args):
