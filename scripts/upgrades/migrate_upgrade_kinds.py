@@ -2,7 +2,6 @@
 them), vocabulary file and index file whose frontmatter says no kind its file form names (model_forms' `FRONTMATTER`)
 is written with the form's kind after its `id:`, nothing else of it changed. One that says such a kind already is kept,
 as is a file with no frontmatter. No model file is written: the 0.46.0 step gave each its kind."""
-import re
 from pathlib import Path
 
 import model_forms
