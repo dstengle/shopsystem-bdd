@@ -1,4 +1,4 @@
-"""upgrades' old command lines of an instructions file (b632, r44; b933, r51), each handler a `local` of work_queue_world's table,
+"""upgrades' old command lines of an instructions file (b632, r61; b933, r51), each handler a `local` of work_queue_world's table,
 imported by the glob after migration_tools_handlers_thens so taken before its handlers: "the instructions file i1
 holds the old command line o1" writes `CLAUDE.md` into the given block, its old command lines (a backticked one, a
 fenced one of two commands) beside a line that only mentions a name; the Thens read it as `migrate upgrade` left it,

@@ -1,4 +1,4 @@
-"""migrate_upgrade_commands (b632, upgrades#r44): each old command line of an instructions file run as `shop <name>`,
+"""migrate_upgrade_commands (b632, upgrades#r61): each old command line of an instructions file run as `shop <name>`,
 a mention left alone, no other file read."""
 import json
 import subprocess

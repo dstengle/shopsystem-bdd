@@ -1,4 +1,4 @@
-"""The old command lines of an upgrade (b632, upgrades#r44; decision 0132), planned on every upgrade from a release
+"""The old command lines of an upgrade (b632, upgrades#r61; decision 0132), planned on every upgrade from a release
 before the plugin's, tied to no release as the scenario conftest's is (migrate_upgrade_conftest): in a consumer's
 instructions files, and no other file (the hooks of `.claude/settings.json`, `CLAUDE.md`, `.shop/delivery.toml`'s
 `[batch] tests` and `[review] checks`, the pages under `docs/`), each command that runs `work`, `spec`, `model`,
