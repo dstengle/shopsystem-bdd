@@ -513,18 +513,6 @@ Feature: Applying
     And the specification service keeps the capability c1
     And the specification service does not keep the capability c2
 
-  @g65 @r65
-  Scenario: An item applied keeps its model file and its vocabulary file in their forms
-    Given a model line m1
-    And an item i1
-    And the item i1 holds the model line m1
-    And a specification s1
-    When the batches service applies the item i1 to the specification s1
-    Then the specification service keeps the model file m2
-    And the model file m2 conforms to the model form
-    And the specification service keeps the vocabulary file v1
-    And the vocabulary file v1 conforms to the vocabulary form
-
   @g66 @r66
   Scenario: Applying an item writes the kind of a capability, a model file and a vocabulary file it brings
     Given a capability c1
@@ -540,3 +528,19 @@ Feature: Applying
     And the model file m2 conforms to the kind form
     And the specification service keeps the vocabulary file v1
     And the vocabulary file v1 conforms to the kind form
+
+  @g68 @r68
+  Scenario: An item applied keeps its model file in the modules folder and its model file and vocabulary file in their forms
+    Given a model line m1
+    And an item i1
+    And the item i1 holds the model line m1
+    And a specification s1
+    And a model file m2
+    And a modules folder m3
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps the modules folder m3
+    And the modules folder m3 holds the model file m2
+    And the specification service keeps the model file m4
+    And the model file m4 conforms to the model form
+    And the specification service keeps the vocabulary file v1
+    And the vocabulary file v1 conforms to the vocabulary form
