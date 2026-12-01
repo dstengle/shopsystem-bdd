@@ -637,6 +637,10 @@ label("w_unplayed_actor", "a product actor of a job held here that no actor of t
 % pass w_unplayed_actor: here("b"). held_by("j","b"). pjob_actor("j","p"). plays("p","the person").
 actor_played(P)    :- plays(P, _).
 w_unplayed_actor(J, P) :- held_here(J), pjob_actor(J, P), not actor_played(P).
+label("w_core_provider", "a third-party provider, a bounded context of the domain map that no shop hosts, addresses a core subdomain (one it addresses is generic as a rule)").
+% fail w_core_provider: addresses("b","s"). psub_type("s","core").
+% pass w_core_provider: addresses("b","s"). psub_type("s","core"). hosted("b").
+w_core_provider(B, S) :- addresses(B, S), psub_type(S, "core"), not hosted(B).
 label("w_unaddressed_sub", "a subdomain that no bounded context addresses").
 % fail w_unaddressed_sub: psub("s").
 % pass w_unaddressed_sub: psub("s"). addresses("b","s").
@@ -647,10 +651,6 @@ label("w_unaddressing_ctx", "a bounded context of the domain map that addresses 
 % pass w_unaddressing_ctx: pcontext("b"). addresses("b","s").
 ctx_addresses(B)   :- addresses(B, _).
 w_unaddressing_ctx(B) :- pcontext(B), not ctx_addresses(B).
-label("w_core_provider", "a third-party provider, a bounded context of the domain map that no shop hosts, addresses a core subdomain (one it addresses is generic as a rule)").
-% fail w_core_provider: addresses("b","s"). psub_type("s","core").
-% pass w_core_provider: addresses("b","s"). psub_type("s","core"). hosted("b").
-w_core_provider(B, S) :- addresses(B, S), psub_type(S, "core"), not hosted(B).
 label("w_unreached_sub", "a subdomain of a job held here whose trace reaches no bounded context that addresses it").
 % fail w_unreached_sub: here("b"). held_by("j","b"). psub_serves("s","j").
 % pass w_unreached_sub: here("b"). held_by("j","b"). psub_serves("s","j"). job_reaches_context("j","b"). addresses("b","s").
