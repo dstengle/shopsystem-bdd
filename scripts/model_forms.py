@@ -46,6 +46,9 @@ RECORD = Frontmatter({"analysis": "record", "design": "record", "measurement": "
                       "observation": "observation", "initiative-archive": "initiative-archive"}, ("about",))
 CAPABILITY = _one("capability", "title", "language")
 
+# the kind of an adapter spec's index file, stated here so that an upgrade step reads it and loads no contract registry
+ADAPTER = "adapter"
+
 # the frontmatter of each form that has any, by the form's name in FORMS
 FRONTMATTER = {
     "item": _one("item", "status", "provenance"),

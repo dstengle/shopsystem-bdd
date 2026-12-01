@@ -18,10 +18,11 @@ import adapter_uses
 import contract_form
 import contract_publish
 import contract_registry
+import model_forms
 import spec_read
 from model_parse import as_list, frontmatter
 
-KIND = "adapter"
+KIND = model_forms.ADAPTER
 NAME = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 CONTEXT_PATH = rf"{NAME}(?:\.{NAME})*/{NAME}/{NAME}"     # <owner>/<product>/<context name>; the owner may be a domain
 REQ = re.compile(r"^(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#(?P<r>r[1-9]\d*)$")
