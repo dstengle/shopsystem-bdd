@@ -49,6 +49,30 @@ def test_it_lists_the_catalogues_the_corpus_and_the_packs():
         assert path in paths, path
 
 
+# the forms of an adapter spec's files and of the driven port it realises, each (path, writer)
+ADAPTER_FORMS = {
+    "adapter spec": ("adapters/<name>/spec/index.md", "plugin item b976 (no command yet)"),
+    "adapter decision": ("adapters/<name>/adr/<nnnn>-<slug>.md", "plugin item b976 (no command yet)"),
+    "capability of an adapter spec": ("adapters/<name>/spec/capabilities/<name>.md",
+                                      "plugin item b976 (no command yet)"),
+    "driven port": ("spec/modules/<port>.md", "work line --port"),
+}
+
+
+@pytest.mark.parametrize("name", sorted(ADAPTER_FORMS))
+def test_it_lists_the_files_of_an_adapter_spec_and_the_driven_port(name):
+    """Each once, with its path and writer (b624), and with no frontmatter entry of its own: the check reads an adapter
+    spec's files under their own root, and a driven port as a domain model module."""
+    assert [(f.path, f.writer) for f in model_forms.FORMS if f.name == name] == [ADAPTER_FORMS[name]]
+    assert name not in model_forms.FRONTMATTER
+
+
+@pytest.mark.parametrize("name", sorted(ADAPTER_FORMS))
+def test_the_reference_page_prints_the_forms_of_an_adapter_spec_as_the_command_does(name):
+    page = (REPO / "docs/reference/capability-file.md").read_text()
+    assert re.search(r"^%s +%s +%s$" % tuple(map(re.escape, (name, *ADAPTER_FORMS[name]))), page, re.MULTILINE), name
+
+
 def test_it_lists_no_working_rules():
     """CLAUDE.md is the person's and the sessions' working rules, no file form of a bounded context (b473)."""
     assert "CLAUDE.md" not in {f.path for f in model_forms.FORMS}
@@ -131,7 +155,7 @@ def entry_kinds():
     text = (REPO / "spec/vocabulary/upgrades.md").read_text()
     entry = re.search(r"^- \*\*the kind form\*\* .* gives them: (.*)\.$", text, re.MULTILINE).group(1)
     named = {}
-    entry = re.sub(r" \([^)]*\)", "", entry)       # an adapter spec's index is of no file form
+    entry = re.sub(r" \([^)]*\)", "", entry)       # an adapter spec's index is checked by model_adapter
     for part in re.split(r", | and (?=`[a-z-]+` in)", entry):
         # "a record ... being in it": a record is of the form with any of the record kinds
         part = part.replace("a record ", "%s in `.shop/records/` " % " ".join("`%s`" % k for k in RECORD_KINDS))

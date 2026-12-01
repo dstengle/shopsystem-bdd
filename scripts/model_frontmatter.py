@@ -6,8 +6,8 @@ here.
 
 Out of the check: a file with no frontmatter; a record, whose kind and id `read_records` reads and which is never
 edited once committed, so its forms in the table are the writers' only (`RECORDS`); an adapter spec's index, which says
-`kind: adapter` and is of no file form (model_adapter); and a design-decision's `tier:`, a decision in force without
-which is `w_untiered`'s and a superseded or rejected one needs none (`WARNED`)."""
+`kind: adapter` and is checked by model_adapter under the adapter spec's own root; and a design-decision's
+`tier:`, a decision in force without which is `w_untiered`'s and a superseded or rejected one needs none (`WARNED`)."""
 import re
 from pathlib import Path
 
