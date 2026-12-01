@@ -1,7 +1,7 @@
-"""Handlers of features/product.feature's domain map (product r15-r21, b642), beside product_handlers.py, whose world,
+"""Handlers of features/product.feature's domain map (product r15-r21, r77, r78, b642, b681), beside product_handlers.py, whose world,
 Givens of instances, refusal and completion they share; each a `work_queue_world.local` tried before its. At the When
 of `spec subdomain` or `spec context` the product the Givens describe is written into the product file with the id
-`example.org` (the product's id i2 of a Given stands for it) and committed: before a subdomain is declared, each job
+`example.org` (the product's id i1 of a Given) and committed: before a subdomain is declared, each job
 the Givens bring in, held unless a Given says this product does not hold it (`the bounded context b1 has the id i1`
 kept as b1's id, which product_handlers_assign reads); before a bounded context is declared,
 each subdomain, held unless a Given says not. The command is run with the values the instances stand for (`value`): a
@@ -11,7 +11,7 @@ it, without `bounded-context/` when a Given says it does not conform to the cont
 a shop `example.org/shop-<s>`; a subdomain known by its id when the When gives one. The Thens read the subdomain
 (with its type and jobs) or the bounded context (with its subdomains and its shop, none for a provider) back from
 the kept product file, the product of a Given's shop (its id covering the shop's, b706), and what a
-refusal names with its option."""
+refusal names: the value, with its option but for an id, which is the declared one (r78)."""
 import hashlib
 import sys
 from pathlib import Path
@@ -27,8 +27,6 @@ def value(w, name):
     kind = w["kinds"].get(name)
     if kind == "subdomain type":
         return "central" if name in w["unformed"] else "core"
-    if kind == "id" and name == w.get("product id"):
-        return "example.org"
     if kind == "id" and w.get("context"):
         return context_id(w, name, "other.org" if name in w.get("uncovered", ()) else "example.org")
     if kind == "shop":
@@ -43,7 +41,7 @@ def context_id(w, name, domain="example.org"):
 
 
 def given_has(step):
-    """`this product has the id i2`: the product's id, which the product file gives as `example.org`; `the shop s1 has
+    """`this product has the id i1`: the product's id, which the product file gives as `example.org`; `the shop s1 has
     the product p1`: p1 is the shop's product, the shop's id one the product's id covers (b706, r34)."""
     if not P.mine(step) or step.term != "has":
         return False
@@ -51,8 +49,8 @@ def given_has(step):
     kinds = [w["kinds"].get(n) for n in step.names]
     if kinds == ["bounded context", "id"]:
         w.setdefault("context ids", {})[step.names[0]] = step.names[1]
-    elif kinds[-1:] == ["id"]:
-        w["product id"] = step.names[-1]
+    elif kinds == ["id"]:
+        return None         # the product's id, the product file's `example.org` (`held`)
     elif len(step.names) == 2 and [w["kinds"].get(n) for n in step.names] == ["shop", "product"]:
         w.setdefault("products", {})[step.names[0]] = step.names[1]
     else:
@@ -60,7 +58,7 @@ def given_has(step):
 
 
 def given_not(step):
-    """`the id i2 does not cover the id i1`: the bounded context's id i1 lies outside the product's."""
+    """`the id i1 does not cover the id i2`: the bounded context's id i2 lies outside the product's, i1."""
     if not P.mine(step) or step.term not in ("cover", "covers"):
         return False
     P.world(step).setdefault("uncovered", set()).add(step.names[-1])
@@ -125,7 +123,7 @@ def the_shops(step, w):
 
 def then(step):
     """The product p1 holds x, p1 the shop's product (`the_shops`); this product holds x; `spec` writes x (one commit of the product file, x in it); `spec` names x (its value, and
-    the option it is given by; the product's id, which the context's id lies outside)."""
+    the option it is given by; a declared id its value alone)."""
     if not P.mine(step) or "when" not in P.world(step) or step.term not in ("holds", "write", "name"):
         return False
     w, done = P.world(step), step.context["result"]
