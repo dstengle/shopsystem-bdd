@@ -16,6 +16,7 @@ from pathlib import Path
 
 import spec_frames
 import spec_lexicon
+import spec_modules
 
 PLUGIN = Path(__file__).resolve().parents[1] / "grammar" / "packs"
 IMPORTS = re.compile(r"^imports:\s*\[(?P<names>[^\]]*)\]\s*$", re.MULTILINE)
@@ -84,7 +85,7 @@ def layers(root, lexicon=None):
             where = path.relative_to(root).as_posix() if path.is_relative_to(root) else "grammar/packs/%s.md" % name
             out += [("pack %s" % name, t) for t in terms(path, where)]
     lexicon = lexicon or spec_lexicon.read(root)
-    if (root / "spec" / "model").is_dir():     # one namespace a module (the domain contract), after the packs
+    if spec_modules.exists(root):     # one namespace a module (the domain contract), after the packs
         import spec_vocabulary
         module = {e.where: e.layer for e in spec_vocabulary.entries(root)}
         return out + [("module %s" % module.get(t.where, t.where), t) for t in lexicon.terms]

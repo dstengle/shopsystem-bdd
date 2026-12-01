@@ -77,7 +77,7 @@ def model(text, after, added):
 
 
 # the history replayed over request-4: each step a change of its model and vocabulary, kept after the ones before
-WORK, TERMS = ("spec", "model", "work.md"), ("spec", "vocabulary", "work.md")
+WORK, TERMS = ("spec", "modules", "work.md"), ("spec", "vocabulary", "work.md")
 LEDGER = "- **ledger** (noun) → object ledger. A record of the work.\n"
 WEIGHT = ("- **weight** (attribute) → attribute line.weight.\n- **light** (adjective) → value line.weight light.\n"
           "- **heavy** (adjective) → value line.weight heavy.\n")

@@ -59,7 +59,7 @@ b250 "Items carry labels": items#r31 While an item has a label, when the person 
 ```
 
 `--into` names the capability; the model lines and the entry go to its `module:` (here `tracking`), into
-`spec/model/tracking.md` and `spec/vocabulary/tracking.md` when a batch applies them. A model line in the
+`spec/modules/tracking.md` and `spec/vocabulary/tracking.md` when a batch applies them. A model line in the
 [model's syntax](reference/domain-model.md) joins the element the module already declares: `item: has → label` adds a
 relation to `object item`. A vocabulary entry has the form `- **<word>** (<part of speech>) → <element>. <one
 sentence>.` Leave off the leading `- ` and `work line` tells you so:

@@ -1,5 +1,5 @@
 """`spec coupling` (b612, checking r145-r149): the specification service's report of the coupling between the modules
-of the context's domain model (`spec/model/`), each module a context the disentangling (decisions 0129-0133) will make.
+of the context's domain model (`spec/modules/`), each module a context the disentangling (decisions 0129-0133) will make.
 A coupling is of the module depended on, by another module, and holds what couples them: each word the other module's
 vocabulary layer borrows, an entry of it meaning an element of the module's model (r149, b762, `words`); each element of the module that an
 element of the other's model refers to by its word (a relation's or an object attribute's target, a `kind of`, an

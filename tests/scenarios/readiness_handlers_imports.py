@@ -49,7 +49,7 @@ def _spec(step):
         shutil.copytree(FIXTURE, step.repo / "spec", dirs_exist_ok=True)
         step.context["model_spec"] = True
         if spelled(step):         # r70: an object text a notes term means, and page kind of it
-            model = step.repo / "spec" / "model" / "notes.md"
+            model = step.repo / "spec" / "modules" / "notes.md"
             model.write_text(model.read_text().replace("service notes\n", MODEL + "service notes\n"))
             words = step.repo / "spec" / "vocabulary" / "notes.md"
             words.write_text(words.read_text().rstrip("\n") + "\n" + TERMS)

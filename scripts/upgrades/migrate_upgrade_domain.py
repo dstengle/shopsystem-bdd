@@ -11,11 +11,12 @@ Relations` tables (spec_lexicon's old reading) and the lines (migrate_upgrade_do
 - `imports: [cli]` -> `imports: [request]`, `## Glossary`, `## Terms` and `## Relations` taken out, each capability
   given `area: <context>`, and `spec/moves.json` written empty.
 `notes` is what a session rewords, by file and id (migrate_upgrade_domain_report); no line is reworded and no id is
-given. A context with `spec/model/` already is left alone, so a second run changes nothing."""
+given. A context with a modules folder already (spec_modules) is left alone, so a second run changes nothing."""
 import re
 from pathlib import Path
 
 import spec_lexicon
+import spec_modules
 import spec_packs
 import spec_read
 from model_parse import frontmatter
@@ -86,7 +87,7 @@ def plan(root):
     root = Path(root)
     changes = Changes()
     changes.notes = []
-    if not (root / "spec/index.md").is_file() or (root / "spec/model").is_dir():
+    if not (root / "spec/index.md").is_file() or spec_modules.exists(root):
         return changes
     lexicon = spec_lexicon.read(root)
     said = lines(root)

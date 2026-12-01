@@ -45,7 +45,7 @@ def fixture(repo, overlapping=False):
     program = (FIXTURE / "notes_cli.py").read_text()
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
                                                        repr(str(ROOT / "scripts"))))
-    model = repo / "spec" / "model" / "notes.md"
+    model = repo / "spec" / "modules" / "notes.md"
     text = model.read_text()
     assert "  operation list()" in text, text
     model.write_text(text.replace("  operation list()", OPERATION + "  operation list()", 1))

@@ -53,7 +53,7 @@ contract of each of its interfaces beside them:
 
 | part | where | what it holds |
 |---|---|---|
-| the domain model | `spec/model/<module>.md` | the structure, no rules: objects with their attributes, lifecycles and relations; services with their operations, each operation's parameters, kinds of outcome and refusal reasons; events and actors |
+| the domain model | `spec/modules/<module>.md` | the structure, no rules: objects with their attributes, lifecycles and relations; services with their operations, each operation's parameters, kinds of outcome and refusal reasons; events and actors |
 | the vocabulary | `spec/vocabulary/<module>.md` | the words a line may use, each naming one element of the model: `shape` names the operation `backlog.shape` |
 | the requirements | `spec/capabilities/<name>.md`, `spec/universal.md` | the business rules, one line each: what a service does when an operation is requested of it |
 | the decisions | `spec/decisions/<nnnn>-<slug>.md` | the design choices, each with how it is held to: by a test, by a requirement line, or by a reviewer's judgement |

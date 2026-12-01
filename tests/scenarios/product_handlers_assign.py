@@ -28,9 +28,9 @@ MODEL = "---\nid: model/example.org/here/people\nmodule: people\nkind: core\nimp
 
 def here(repo):
     """This bounded context: its index and a domain model holding the actor `the person` alone (r40)."""
-    (repo / "spec" / "model").mkdir(parents=True, exist_ok=True)
+    (repo / "spec" / "modules").mkdir(parents=True, exist_ok=True)
     (repo / "spec" / "index.md").write_text("---\nid: %s\ntitle: Here\nlanguage: codified-2\n---\n\n# Here\n" % HERE_ID)
-    (repo / "spec" / "model" / "people.md").write_text(MODEL)
+    (repo / "spec" / "modules" / "people.md").write_text(MODEL)
     return HERE_ID
 
 

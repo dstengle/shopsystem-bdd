@@ -10,7 +10,7 @@ of its file."""
 import backlog_items
 import backlog_moves
 
-# The refusal reasons the domain model declares of these operations (spec/model/tracking.md; items r60-r63).
+# The refusal reasons the domain model declares of these operations (spec/modules/tracking.md; items r60-r63).
 NOT_READY = "item not ready"
 NOT_IN_BATCH = "item not in-batch"
 

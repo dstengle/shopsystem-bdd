@@ -1,4 +1,4 @@
-"""domain_model: a `spec/model/<module>.md` block read into a Model (the domain contract design, §4.1)."""
+"""domain_model: a `spec/modules/<module>.md` block read into a Model (the domain contract design, §4.1)."""
 import pathlib
 import textwrap
 
@@ -50,8 +50,8 @@ DECISIONS = textwrap.dedent("""\
 
 
 def _module(tmp_path, text=DECISIONS, name="specification"):
-    (tmp_path / "spec" / "model").mkdir(parents=True, exist_ok=True)
-    (tmp_path / "spec" / "model" / ("%s.md" % name)).write_text(text)
+    (tmp_path / "spec" / "modules").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "spec" / "modules" / ("%s.md" % name)).write_text(text)
     return domain_model.load(tmp_path)
 
 
@@ -139,8 +139,8 @@ def test_an_operation_names_the_actors_that_may_request_it_with_by(tmp_path):
 
 
 def test_an_object_kind_of_another_and_values_written_in_order(tmp_path):
-    (tmp_path / "spec" / "model").mkdir(parents=True)
-    (tmp_path / "spec" / "model" / "a.md").write_text("---\nmodule: a\n---\n\n```model\nobject session kind of agent\n"
+    (tmp_path / "spec" / "modules").mkdir(parents=True)
+    (tmp_path / "spec" / "modules" / "a.md").write_text("---\nmodule: a\n---\n\n```model\nobject session kind of agent\n"
                                                      "  attributes: rank: low < high; colour: red | blue\n```\n")
     obj = domain_model.load(tmp_path).objects["session"]
     assert obj.kind_of == "agent"
@@ -178,7 +178,7 @@ def test_a_line_that_does_not_read_is_refused_naming_file_and_line(tmp_path, bad
     text = "---\nmodule: a\nkind: core\n---\n\n```model\n" + bad + "```\n"
     with pytest.raises(Refused) as found:
         _module(tmp_path, text, "a")
-    assert "spec/model/a.md:%d" % (line + 6) in str(found.value)
+    assert "spec/modules/a.md:%d" % (line + 6) in str(found.value)
 
 
 def test_no_model_directory_is_an_empty_model(tmp_path):

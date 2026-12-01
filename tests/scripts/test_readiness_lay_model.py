@@ -1,5 +1,5 @@
 """work line and the readiness bar in a context with a domain model (the domain contract design, §10): an item's
-model lines and vocabulary entries kept in its `### <module> model` block byte-stable, laid into spec/model/ and
+model lines and vocabulary entries kept in its `### <module> model` block byte-stable, laid into spec/modules/ and
 spec/vocabulary/ with its requirement lines, and the item passing `work ready`."""
 import pathlib
 import shutil
@@ -69,11 +69,11 @@ def test_the_lay(modelled, tmp_path):
     shutil.copytree(FIXTURE, into)
     item, files = backlog_items.find(modelled, "b1"), []
     backlog_lines.lay_onto(into, item, files)
-    model = (into / "spec/model/notes.md").read_text()
+    model = (into / "spec/modules/notes.md").read_text()
     assert "  operation list()  outcomes: returned → every note\n  operation pin(note)  outcomes: done" in model
     assert "  relations: carries → tag (many)\n  relations: pinned on → tag (one, optional)" in model
     assert TERM in (into / "spec/vocabulary/notes.md").read_text()
-    assert {"spec/model/notes.md", "spec/vocabulary/notes.md"} <= set(files)
+    assert {"spec/modules/notes.md", "spec/vocabulary/notes.md"} <= set(files)
 
 
 def test_a_model_line_that_does_not_read_is_refused(modelled):
@@ -105,10 +105,10 @@ def test_a_new_capability_takes_model_lines_in_its_own_module(modelled, tmp_path
     shutil.copytree(FIXTURE, into)
     item, files = backlog_items.find(modelled, "b1"), []
     backlog_lines.lay_onto(into, item, files)
-    model = (into / "spec/model/shelving.md").read_text()
+    model = (into / "spec/modules/shelving.md").read_text()
     assert "id: module/" in model and "kind: module\n" in model and "%s:" % OLD not in model and "Shelves of notes." in model
     assert "```model\nobject shelf\n  attributes: name (text)\n```" in model
-    assert "spec/model/shelving.md" in files
+    assert "spec/modules/shelving.md" in files
 
 
 def test_model_lines_for_an_unmade_capability_are_refused(modelled):

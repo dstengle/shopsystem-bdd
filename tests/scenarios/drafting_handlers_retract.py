@@ -47,7 +47,7 @@ def _world(step):
     world = step.context.get("retract")
     if world is None:
         spec = step.repo / "spec"
-        for folder in ("model", "vocabulary", "capabilities"):
+        for folder in ("modules", "vocabulary", "capabilities"):
             (spec / folder).mkdir(parents=True, exist_ok=True)
             (spec / folder / ".gitkeep").write_text("")
         (spec / "index.md").write_text(INDEX)

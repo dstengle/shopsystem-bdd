@@ -45,7 +45,7 @@ def build(step):
     index = repo / "spec" / "index.md"
     assert "imports: [request]\n" in index.read_text()
     index.write_text(index.read_text().replace("imports: [request]\n", "imports: [request, p1]\n", 1))
-    model = repo / "spec" / "model" / "notes.md"
+    model = repo / "spec" / "modules" / "notes.md"
     text = model.read_text()
     at = text.rindex("```")
     model.write_text(text[:at] + OBJECTS + text[at:])

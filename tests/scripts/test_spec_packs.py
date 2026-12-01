@@ -115,7 +115,7 @@ def test_a_packs_kind_a_model_object_kinds_of_another_is_under_it(tmp_path):
     root = tmp_path / "c"
     index = root / "spec" / "index.md"
     index.write_text(index.read_text().replace("imports: [request]", "imports: [request, base]"))
-    notes = root / "spec" / "model" / "notes.md"
+    notes = root / "spec" / "modules" / "notes.md"
     notes.write_text(notes.read_text().replace("object tag\n", "object file kind of text\n\nobject text\n\nobject tag\n"))
     kinds = spec_rgl_vocab.read(root).kinds
     assert (kinds["file"], kinds["text"], kinds["version"]) == ("text", "thing", "thing")

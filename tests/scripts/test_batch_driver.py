@@ -18,7 +18,7 @@ def _brief(root, monkeypatch, ids=("notes#r1", "notes#r2")):
 
 
 def _built(root):
-    (root / "spec" / "model").mkdir(parents=True)
+    (root / "spec" / "modules").mkdir(parents=True)
     (root / "spec" / "adapters").mkdir()
     (root / "spec" / "adapters" / "cli.toml").write_text("[programs]\n", encoding="utf-8")
     (root / "tests" / "scenarios").mkdir(parents=True)

@@ -55,7 +55,7 @@ def lodging(step, lodged=LODGED, on="the shelf"):
     text = LODGING.replace("on the shelf", "on " + on)
     VALUE.line(text + ".", text + " and the summary `s1`.")(step)
     spec = step.repo / "spec"
-    for path, end, more in (("model/decisions.md", "\nactor the person", SHELF), ("model/registry.md", "```\n", LODGE)):
+    for path, end, more in (("modules/decisions.md", "\nactor the person", SHELF), ("modules/registry.md", "```\n", LODGE)):
         text = (spec / path).read_text()
         at = text.rindex(end)
         (spec / path).write_text(text[:at] + more + text[at:])

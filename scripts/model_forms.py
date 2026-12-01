@@ -8,6 +8,8 @@ import json
 import sys
 from typing import NamedTuple
 
+import spec_modules
+
 SCRIPTS = ("work", "spec", "measure", "features", "migrate", "tools")
 
 
@@ -103,7 +105,7 @@ FORMS = [
     Form("capability", "spec/capabilities/<name>.md", "work line --capability"),
     Form("item's model lines", ".shop/backlog/b<n>.md ## Requirements ### <module> model",
          "work line --model"),
-    Form("domain model module", "spec/model/<module>.md", "plugin item b398 (no command yet)"),
+    Form("domain model module", spec_modules.FOLDER + "/<module>.md", "plugin item b398 (no command yet)"),
     Form("vocabulary term", "spec/vocabulary/<module>.md", "plugin item b398 (no command yet)"),
     Form("adapter contract", "spec/adapters/<port>.toml", "work line --expose"),
     Form("adapter contract's requirements", "spec/adapters/<port>.toml, each operation's requirements", "spec annotate"),

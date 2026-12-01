@@ -17,8 +17,8 @@ event an order is charged: raised by payments.charge; delivery: at least once, i
 
 
 def _model(tmp_path, block):
-    (tmp_path / "spec" / "model").mkdir(parents=True)
-    (tmp_path / "spec" / "model" / "a.md").write_text("---\nmodule: a\nkind: core\n---\n\n```model\n" + block + "```\n")
+    (tmp_path / "spec" / "modules").mkdir(parents=True)
+    (tmp_path / "spec" / "modules" / "a.md").write_text("---\nmodule: a\nkind: core\n---\n\n```model\n" + block + "```\n")
     return domain_model.read(tmp_path)
 
 

@@ -53,7 +53,7 @@ def _world(step, tag):
     spec = step.repo / "spec"
     if tag == "g176":
         life = _module("readiness_handlers_lifecycle")
-        notes = spec / "model" / "notes.md"
+        notes = spec / "modules" / "notes.md"
         notes.write_text(notes.read_text().replace("imports: []", "imports: [desk]", 1))
         for rel, body in life.DESK.items():
             (spec / rel).write_text(body)

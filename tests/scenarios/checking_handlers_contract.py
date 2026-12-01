@@ -56,7 +56,7 @@ def build(step):
     facts = {term for term, _ in w["facts"]}
     prop = UNREFERRED if ("exist", False) in w["facts"] else HAD if "has" in facts else None
     if prop:
-        path = repo / "spec" / "model" / "notes.md"
+        path = repo / "spec" / "modules" / "notes.md"
         text = path.read_text()
         assert LINE + "\n" in text, text
         path.write_text(text.replace(LINE + "\n", "%s  %s\n" % (LINE, prop), 1))

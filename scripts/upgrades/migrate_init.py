@@ -1,7 +1,7 @@
 """`migrate init --id <bounded context id> [--purpose <context purpose>]` (b318): a new bounded context founded in the
 repository it is run in, its context scaffold written and committed in one commit: `spec/index.md` (the id, its
 kind, the last part of the id the title, `language: codified-2`, `imports: [base, request]` (the base pack, b609), the context purpose, if given, under `## Purpose`, b464),
-`spec/universal.md` (no condition), `spec/model/`, `spec/vocabulary/`,
+`spec/universal.md` (no condition), `spec/modules/`, `spec/vocabulary/`,
 `spec/capabilities/`, `.shop/backlog/`, `.shop/records/README.md` (an empty records index), `.shop/plugin-version`
 (the plugin's release), `.shop/delivery.toml` (every key commented out at its default), `features/` and
 `tests/scenarios/conftest.py`, each empty directory with a `.gitkeep`, and the ignore file `.gitignore` naming the
@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import model_forms
+import spec_modules
 from plumbing import shop_files
 from plumbing.migrate_write import top_level
 from plumbing.shop_refused import Refused
@@ -23,7 +24,7 @@ from record_write import README_HEAD
 from upgrades.migrate_upgrade import identity, plugin_version
 
 FORM = re.compile(r"bounded-context/[a-z0-9-]+(\.[a-z0-9-]+)+(/[A-Za-z0-9][A-Za-z0-9._-]*)+")
-KEEP = ("spec/model/.gitkeep", "spec/vocabulary/.gitkeep", "spec/capabilities/.gitkeep", ".shop/backlog/.gitkeep")
+KEEP = (spec_modules.FOLDER + "/.gitkeep", "spec/vocabulary/.gitkeep", "spec/capabilities/.gitkeep", ".shop/backlog/.gitkeep")
 CONFTEST = "tests/scenarios/conftest.py"
 IGNORE = ".gitignore"
 IGNORED = (".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/")

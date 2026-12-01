@@ -72,7 +72,7 @@ The session:
 - asks you for the context's id, `bounded-context/<domain>/<path>` (say `bounded-context/example.org/notes/notes-cli`),
   and for its purpose, what the context is for in a sentence or two, and founds the context with them
   (`shop migrate init --id <id> --purpose "<purpose>"`): `spec/index.md` with the purpose under `## Purpose`,
-  `spec/universal.md`, the empty `spec/model/`, `spec/vocabulary/` and `spec/capabilities/`, `.shop/` for the backlog
+  `spec/universal.md`, the empty `spec/modules/`, `spec/vocabulary/` and `spec/capabilities/`, `.shop/` for the backlog
   and records, `features/` and `tests/scenarios/conftest.py`, in one commit;
 - asks for, or creates with `gh`, the GitHub repository it pushes to, since a batch ends in a pull request there.
 

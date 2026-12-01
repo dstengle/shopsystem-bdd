@@ -196,7 +196,7 @@ said.
 flowchart BT
   RGL["GF's resource grammar (English)"] --> B["base grammar: When, While, shall, a, the, every ..."]
   B --> P["packs: request, spec, time"]
-  P --> V["vocabulary: spec/vocabulary/, each word an element of spec/model/"]
+  P --> V["vocabulary: spec/vocabulary/, each word an element of spec/modules/"]
   V --> L["the grammar your lines are parsed in"]
 ```
 

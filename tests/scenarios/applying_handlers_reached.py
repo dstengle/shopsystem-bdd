@@ -49,7 +49,7 @@ def _modelled(step):
     """The fixture's model, vocabulary and notebook beside the codified spec, the index importing the request pack."""
     R().codify(step)
     spec = step.repo / "spec"
-    for folder in ("model", "vocabulary"):
+    for folder in ("modules", "vocabulary"):
         shutil.copytree(FIXTURE / folder, spec / folder, dirs_exist_ok=True)
     shutil.copy(FIXTURE / "capabilities" / "notebook.md", spec / "capabilities" / "notebook.md")
     index = spec / "index.md"
