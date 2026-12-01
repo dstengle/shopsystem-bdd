@@ -8,7 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44]
-unbuilt: []
+unbuilt: [r63]
 ---
 
 # Upgrades
@@ -1043,4 +1043,35 @@ the tracked file `adapters/depot/spec/model/stock.md` holds:
 
 ### [g62] An upgrade from 0.45.0 or later keeps an old command line of an instructions file
 - [r62] While the release of this repository is not before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall not change the old command line.
+
+### [g63] Relocating a bounded context writes the kind of its index file, design-decisions and capabilities
+- [r63] While a bounded context has an index file that does not conform to the kind form, when the person relocates the bounded context, the upgrades service shall keep an index file that conforms to the kind form, keep a design-decision that conforms to the kind form and keep a capability that conforms to the kind form.
+
+```given
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/shop
+  title: shop
+  ---
+  # shop
+the tracked file `decisions/0001-a.md` holds:
+  ---
+  id: decision/0001-a
+  status: accepted
+  ---
+  # a
+the tracked file `spec/capabilities/thing.md` holds:
+  ---
+  title: thing
+  narrator: a client
+  group: service
+  rests_on: []
+  retired: []
+  ---
+  # thing
+  ## Purpose
+  Something.
+  ## Behaviour
+  - [r1] **When** a, `thing` shall a.
+```
 

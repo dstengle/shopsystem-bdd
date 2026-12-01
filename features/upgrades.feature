@@ -1665,3 +1665,48 @@ Feature: Upgrades
     And the instructions file i1 holds the old command line o1
     When the person upgrades this repository
     Then the upgrades service does not change the old command line o1
+
+  @g63 @r63
+  Scenario: Relocating a bounded context writes the kind of its index file, design-decisions and capabilities
+    Given the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/shop
+      title: shop
+      ---
+      # shop
+      """
+    And the tracked file `decisions/0001-a.md` holds:
+      """
+      ---
+      id: decision/0001-a
+      status: accepted
+      ---
+      # a
+      """
+    And the tracked file `spec/capabilities/thing.md` holds:
+      """
+      ---
+      title: thing
+      narrator: a client
+      group: service
+      rests_on: []
+      retired: []
+      ---
+      # thing
+      ## Purpose
+      Something.
+      ## Behaviour
+      - [r1] **When** a, `thing` shall a.
+      """
+    And an index file i1
+    And the index file i1 does not conform to the kind form
+    And a bounded context b1
+    And the bounded context b1 has the index file i1
+    When the person relocates the bounded context b1
+    Then the upgrades service keeps the index file i2
+    And the index file i2 conforms to the kind form
+    And the upgrades service keeps the design-decision d1
+    And the design-decision d1 conforms to the kind form
+    And the upgrades service keeps the capability c1
+    And the capability c1 conforms to the kind form

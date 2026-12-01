@@ -1242,6 +1242,7 @@ requirements = [
   "upgrades#r6: While a Behaviour line of a capability has no line id, when the person relocates a bounded context, the upgrades service shall keep a line id of the Behaviour line.",
   "upgrades#r7: While a ledger entry has a stem and a tracked file in an old-layout directory has the same stem, if the person relocates a bounded context, then the upgrades service shall refuse the request and name the tracked file.",
   "upgrades#r8: While this repository holds an uncommitted change, if the person relocates a bounded context, then the upgrades service shall refuse the request and name the uncommitted change.",
+  "upgrades#r63: While a bounded context has an index file that does not conform to the kind form, when the person relocates the bounded context, the upgrades service shall keep an index file that conforms to the kind form, keep a design-decision that conforms to the kind form and keep a capability that conforms to the kind form.",
 ]
 [operations."upgrades.relocate".parameters]
 "bounded context" = { option = "--context" }

@@ -1093,3 +1093,24 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     not
       change(e2, subject: x6, object: x4)
 ```
+
+## r63
+From: b971 r63.
+
+```reading
+While a bounded context has an index file that does not conform to the kind form, when the person relocates the bounded context, the upgrades service shall keep an index file that conforms to the kind form, keep a design-decision that conforms to the kind form and keep a capability that conforms to the kind form.
+shall [x3: artifact the kind form (constant), x4: agent the person (constant), x5: service the upgrades service (constant)]
+  while [x1: bounded context, x2: index file]
+    not
+      conforms(x2, x3)
+    of(x2, x1)
+  when
+    request(e1, upgrades.relocate, subject: x4, object: x1)
+  response [x6: index file, x7: design-decision, x8: capability]
+    conforms(x6, x3)
+    keep(e2, subject: x5, object: x6)
+    conforms(x7, x3)
+    keep(e3, subject: x5, object: x7)
+    conforms(x8, x3)
+    keep(e4, subject: x5, object: x8)
+```
