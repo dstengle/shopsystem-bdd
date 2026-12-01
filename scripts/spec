@@ -33,7 +33,14 @@ def cmd_facts(args):
 
 def cmd_check(args):
     from model_check import check, needing_clingo
-    return needing_clingo("check", lambda: __import__("spec_preview").rooted(args, check))
+    return needing_clingo("check", lambda: __import__("spec_preview").rooted(args, lambda a: _held(check, a)))
+
+
+def _held(run, args):
+    """`run(args)` with its root held: the spec's inputs statted and each line parsed once (b956)."""
+    import spec_held
+    with spec_held.held(args.root):
+        return run(args)
 
 
 def cmd_explain(args):

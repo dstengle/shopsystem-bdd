@@ -14,6 +14,7 @@ every function of the grammar) or that `LIMIT` cut (its trees on GF's order of t
 was parsed with. An entry is written by a rename, so processes side by side read a whole one or none; a cache that
 cannot be written or read is passed over, never an error.
 """
+import functools
 import hashlib
 import json
 import os
@@ -29,8 +30,20 @@ def _base():
     return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "shopsystem-bdd" / "parse"
 
 
+def _json(value):
+    return json.dumps(value, ensure_ascii=False)
+
+
+@functools.lru_cache(maxsize=4)
+def _sorted(words):
+    """The JSON of a frozenset of words in order, once for each of the last few (b956): the key of every line of a
+    vocabulary holds it."""
+    return _json(sorted(words))
+
+
 def key(sha, grammar, text, words, limit=0):
-    blob = json.dumps([VERSION, sha, grammar, text, sorted(words), limit], ensure_ascii=False)
+    said = _sorted(words) if isinstance(words, frozenset) else _json(sorted(words))
+    blob = "[%s, %s, %s, %s, %s, %s]" % (*map(_json, (VERSION, sha, grammar, text)), said, _json(limit))
     return hashlib.sha256(blob.encode()).hexdigest()
 
 
