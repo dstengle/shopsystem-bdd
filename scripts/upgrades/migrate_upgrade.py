@@ -185,22 +185,20 @@ def identity(root):
 
 
 def open_batch(root):
-    """What a repository before 0.47.0 is told of its open batch, or of a batch file that does not read, else None:
-    the batch, its status and its ways out (r64)."""
+    """What a repository before 0.47.0 is told of its open batch, else None: the batch, its status and its ways out
+    (r64). The status alone is read, so a plan that does not read whole neither hides an open batch nor is a bar."""
     if number(repository_version(root)) >= number(BATCH_KEEPS):
         return None
-    try:
-        batch = batch_plan.open_batch(root)
-    except shop_files.Refused as refused:
-        return str(refused)
-    if batch is None:
-        return None
-    if batch.status == "awaiting-merge":
-        way = "merge it and run shop work batch merged %s first" % batch.name
-    else:
-        way = ("finish it with plugin release %s, the one this repository is on, or run shop work batch abandon %s and "
-               "start it again after the upgrade") % (repository_version(root), batch.name)
-    return "%s is %s: %s" % (batch.name, batch.status, way)
+    plans = {"batch-" + plan.parent.name: plan for plan in (root / batch_plan.BATCHES).glob("*/plan.md")
+             if plan.is_file()}
+    for name in sorted(filter(batch_plan.is_batch, plans), key=batch_plan.number):
+        status = shop_files.frontmatter(plans[name].read_text(encoding="utf-8", errors="replace"))[0].get("status")
+        if status == "awaiting-merge":
+            return "%s is %s: merge it and run shop work batch merged %s first" % (name, status, name)
+        if status in batch_plan.OPEN:
+            return ("%s is %s: finish it with plugin release %s, the one this repository is on, or run shop work batch "
+                    "abandon %s and start it again after the upgrade") % (name, status, repository_version(root), name)
+    return None
 
 
 def upgrade(root):

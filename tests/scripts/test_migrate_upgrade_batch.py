@@ -38,6 +38,11 @@ def shop(version, *batches):
                        **{".shop/batches/%d/plan.md" % n: PLAN % {"n": n, "status": status} for n, status in batches}})
 
 
+def commit_all(root):
+    subprocess.run(["git", "add", "-A", "-f"], cwd=root, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "a batch's plan"], cwd=root, check=True)
+
+
 def head(root):
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True).stdout
 
@@ -69,13 +74,51 @@ def test_a_batch_that_is_not_open_is_no_bar(status):
     assert head(root) and (root / ".shop/plugin-version").read_text() != "0.46.1\n"
 
 
-def test_a_batch_file_that_does_not_read_is_named_and_nothing_changes():
-    root = shop("0.46.1", (7, "asleep"))
+def misread(root, n, status):
+    """The plan of batch `n` written with each thing that stops it being read whole, its status `status`: a task row of
+    two cells, a title that is not its name, a byte that is not UTF-8."""
+    text = (PLAN % {"n": n, "status": status}).replace("# batch-%d\n" % n, "# Batch the first\n")
+    plan = root / ".shop/batches" / str(n) / "plan.md"
+    plan.parent.mkdir(parents=True, exist_ok=True)
+    plan.write_bytes(text.replace("| t1 | b1 | running |", "| t1 | b1 |").encode() + b"\xff\n")
+    commit_all(root)
+
+
+@pytest.mark.parametrize("status", ["merged", "abandoned", "asleep"])
+def test_a_batch_that_is_not_open_and_does_not_read_is_no_bar(status):
+    root = shop("0.46.1")
+    misread(root, 6, status)
+    done = migrate(root, "upgrade")
+    assert done.gave("done"), done.stderr
+    assert (root / ".shop/plugin-version").read_text() != "0.46.1\n"
+
+
+def test_an_open_batch_is_named_beside_a_closed_one_that_does_not_read():
+    root = shop("0.46.1", (7, "building"))
+    misread(root, 6, "merged")
     before = head(root)
     done = migrate(root, "upgrade")
     assert done.gave("refused"), done.stdout
-    assert "migrate changed nothing; .shop/batches/7/plan.md: status 'asleep' is not one of" in done.stderr
+    assert done.stderr.strip() == "migrate changed nothing; batch-7 is building: " + LEAVE
     assert (status_of(root), head(root)) == ("", before)
+
+
+@pytest.mark.parametrize("status", WAYS)
+def test_an_open_batch_that_does_not_read_is_named(status):
+    root = shop("0.46.1")
+    misread(root, 7, status)
+    before = head(root)
+    done = migrate(root, "upgrade")
+    assert done.gave("refused"), done.stdout
+    assert done.stderr.strip() == "migrate changed nothing; batch-7 is %s: %s" % (status, WAYS[status])
+    assert (status_of(root), head(root)) == ("", before)
+
+
+def test_a_plan_in_a_folder_that_is_not_a_number_is_no_bar():
+    root = repository({"spec/index.md": INDEX, ".shop/plugin-version": "0.46.1\n",
+                       ".shop/batches/x/plan.md": PLAN % {"n": 7, "status": "building"}})
+    done = migrate(root, "upgrade")
+    assert done.gave("done"), done.stderr
 
 
 def upgraded_to(version, root, monkeypatch, capsys):
