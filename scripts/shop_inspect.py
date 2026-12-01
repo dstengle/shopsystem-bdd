@@ -1,6 +1,7 @@
 """`work inspect` (b866, shop r8-r12): whether the shop keeps every part of its configuration. It fails the check
 naming every part that is missing or wrong at once, each with the command that mends it (`found`), else it passes: the
-context configuration `.shop/contexts.toml` while it keeps no bounded context or cannot be read (shop_contexts, r12).
+context configuration `.shop/contexts.toml` while it keeps no bounded context or cannot be read (shop_contexts, r12), each
+kept id out of the context id form (r8).
 It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
 the product file is not inspected (b975)."""
 import sys
@@ -10,6 +11,7 @@ import shop_contexts
 from plumbing import domain_envelope
 from plumbing.domain_envelope import Response
 from plumbing.shop_refused import Refused
+from product_map import conformed
 
 KEEP = "`shop work context keep bounded-context/<domain>/<path>`"
 
@@ -25,6 +27,16 @@ def contexts(root):
     if not kept:
         return [(part, "the context configuration %s keeps no bounded context: keep each with %s"
                  % (shop_contexts.REL, KEEP))]
+    return [found for ident in kept for found in unformed(ident)]
+
+
+def unformed(ident):
+    """The finding of a kept id out of the context id form (the check `work context keep` makes, b650), else none."""
+    try:
+        conformed(ident, "id:%s" % ident)
+    except Refused as why:
+        return [("id:%s" % ident, "%s: take its line out of %s, then keep the bounded context under its id of the form "
+                 "with %s" % (why, shop_contexts.REL, KEEP))]
     return []
 
 
