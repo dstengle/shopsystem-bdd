@@ -1,6 +1,6 @@
 """`migrate init --id <bounded context id> [--purpose <context purpose>]` (b318): a new bounded context founded in the
-repository it is run in, its context scaffold written and committed in one commit: `spec/index.md` (the id, its last
-part the title, `language: codified-2`, `imports: [base, request]` (the base pack, b609), the context purpose, if given, under `## Purpose`, b464),
+repository it is run in, its context scaffold written and committed in one commit: `spec/index.md` (the id, its
+kind, the last part of the id the title, `language: codified-2`, `imports: [base, request]` (the base pack, b609), the context purpose, if given, under `## Purpose`, b464),
 `spec/universal.md` (no condition), `spec/model/`, `spec/vocabulary/`,
 `spec/capabilities/`, `.shop/backlog/`, `.shop/records/README.md` (an empty records index), `.shop/plugin-version`
 (the plugin's release), `.shop/delivery.toml` (every key commented out at its default), `features/` and
@@ -14,6 +14,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import model_forms
 from plumbing import shop_files
 from plumbing.migrate_write import top_level
 from plumbing.shop_refused import Refused
@@ -30,6 +31,7 @@ BASE = "main"       # the base branch: `.shop/delivery.toml`'s default, which th
 
 INDEX = """---
 id: {id}
+kind: {kind}
 title: {title}
 language: codified-2
 imports: [base, request]
@@ -44,6 +46,7 @@ imports: [base, request]
 
 UNIVERSAL = """---
 id: capability/{path}/universal
+kind: {kind}
 title: Universal conditions
 narrator: every trace of every delivery and every tool
 group: guarantees
@@ -144,8 +147,9 @@ def scaffold(ident, purpose=None):
     index file's `## Purpose` (b464)."""
     path = ident.split("/", 1)[1]
     said = "\n%s\n" % purpose.strip() if purpose and purpose.strip() else ""
-    return {"spec/index.md": INDEX.format(id=ident, title=ident.rsplit("/", 1)[1], purpose=said),
-            "spec/universal.md": UNIVERSAL.format(path=path),
+    return {"spec/index.md": INDEX.format(id=ident, kind=model_forms.kind_of("index file"),
+                                          title=ident.rsplit("/", 1)[1], purpose=said),
+            "spec/universal.md": UNIVERSAL.format(path=path, kind=model_forms.kind_of("universal conditions file")),
             **{rel: "" for rel in KEEP},
             ".shop/records/README.md": README_HEAD,
             ".shop/plugin-version": plugin_version() + "\n",

@@ -1,4 +1,4 @@
-"""upgrades' founding that imports the base pack (r45, b609), each handler a `local` of work_queue_world's table
+"""upgrades' founding that imports the base pack (r54, r45 before, b609), each handler a `local` of work_queue_world's table
 taken before migration-tools' own: "the upgrades service keeps the bounded context b1" the context scaffold
 `migrate init` kept in its one commit (upgrades_handlers_found's `scaffolded`), and "the bounded context b1 imports
 `base`" the frontmatter `imports:` of the index file it kept naming the pack."""
