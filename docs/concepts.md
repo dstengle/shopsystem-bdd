@@ -101,6 +101,7 @@ repository's own:
 ```yaml
 ---
 id: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+kind: bounded-context
 title: shopsystem-bdd
 language: codified-2
 imports: [request, spec]
@@ -248,6 +249,7 @@ The frontmatter of [`spec/capabilities/items.md`](../spec/capabilities/items.md)
 ```yaml
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/items
+kind: capability
 title: Items
 narrator: the person
 group: service
@@ -699,6 +701,7 @@ Its **tier** says how the decision is kept:
 ```yaml
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/python-files-stay-at-300-lines
+kind: design-decision
 summary: "Every tracked Python file stays at 300 lines or fewer, and the suite fails on one over it."
 date: 2026-11-05
 status: accepted

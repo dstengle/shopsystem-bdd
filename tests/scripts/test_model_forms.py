@@ -84,10 +84,22 @@ def test_it_prints_every_form_on_its_line(tmp_path):
     lines = done.stdout.splitlines()
     assert len(lines) == len(model_forms.FORMS)
     for line, form in zip(lines, model_forms.FORMS):
-        assert re.fullmatch(r"%s +%s +%s" % tuple(map(re.escape, form)), line), line
+        kinds = model_forms.FRONTMATTER[form.name].kinds if form.name in model_forms.FRONTMATTER else ()
+        said = r" +" + re.escape("kind: " + " | ".join(kinds)) if kinds else ""
+        assert re.fullmatch(r"%s +%s +%s" % tuple(map(re.escape, form)) + said, line), line
     for path, writer in (("spec/decisions/<nnnn>-<slug>.md", "work decision"),
                          (".shop/records/<date>-<slug>.md", "work record")):
         assert any(f.path == path and f.writer == writer for f in model_forms.FORMS)
+
+
+def test_each_frontmatter_example_of_the_docs_says_its_kind():
+    """A reader copies an example as it is, and the check refuses a file with no `kind:` (b962)."""
+    heads = [(page, head) for page in sorted((REPO / "docs").rglob("*.md"))
+             if "history" not in page.relative_to(REPO).parts
+             for head in re.findall(r"(?m)^\s*id: [a-z-]+/(?:.+\n)+?(?=\s*(?:---|```|\n))", page.read_text())]
+    assert len(heads) >= 20
+    bare = [(page.name, head.split()[1]) for page, head in heads if not re.search(r"(?m)^\s*kind: ", head)]
+    assert not bare
 
 
 def test_json_is_one_object(tmp_path):

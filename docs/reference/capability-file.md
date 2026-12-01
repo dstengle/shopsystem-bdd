@@ -46,6 +46,7 @@ Here is `spec/capabilities/items.md`, abridged. Each part is explained below it.
 ```yaml
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/items
+kind: capability
 title: Items
 narrator: the person
 group: service
@@ -173,6 +174,7 @@ with `shop work line --given`.
 ```markdown
 ---
 id: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+kind: bounded-context
 title: shopsystem-bdd
 language: codified-2
 imports: [request, spec]
@@ -207,6 +209,7 @@ repeated in a capability. Its frontmatter has `retired:` too; its Behaviour is b
 ```markdown
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/universal
+kind: capability
 title: Universal conditions
 narrator: every trace of every delivery and every tool
 group: guarantees
@@ -232,6 +235,7 @@ and regenerates `spec/decisions/index.md`; don't write one by hand. Here's `0104
 ```markdown
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-response-envelope
+kind: design-decision
 summary: "Every operation answers with one envelope of outcome, content, errors and notices, its errors naming business references; a failure of the infrastructure is outside the domain. U16 retires into this decision."
 date: 2026-11-19
 status: accepted
@@ -378,43 +382,43 @@ On the new branch `batch-34`, one commit did four things:
 
 ## Who writes which file
 
-`shop spec forms` prints every file form a context keeps, its path, and the command that writes it. Where it says "no
-command yet", it names the plugin's item that will give the form one; `shop spec forms --check` fails on any form left
-to be written by hand. This is its output after 0.47.0, verbatim:
+`shop spec forms` prints every file form a context keeps, its path, the command that writes it and, of a form with
+frontmatter, the kinds its `kind:` may say. Where it says "no command yet", it names the plugin's item that will give the form
+one; `shop spec forms --check` fails on any form left to be written by hand. This is its output after 0.47.0, verbatim:
 
 ```console
 $ shop spec forms
-item                             .shop/backlog/b<n>.md                                                  work idea
+item                             .shop/backlog/b<n>.md                                                  work idea                          kind: item
 item's requirement line          .shop/backlog/b<n>.md ## Requirements                                  work line
 item's chore                     .shop/backlog/b<n>.md ## Chore                                         work chore
 item's term bullet               .shop/backlog/b<n>.md ## Requirements                                  work line --term
 requirement line in spec         spec/capabilities/<name>.md ## Behaviour                               work batch start
-batch plan                       .shop/batches/<n>/plan.md                                              work batch start
-review record                    .shop/batches/<n>/review-<k>.md                                        work batch reviewed
-defect                           .shop/batches/<n>/defect-<k>.md                                        measure defect
-batch measurement                .shop/records/measurements/<date>-<batch>.md                           measure batch
-request                          .shop/requests/q<n>.md                                                 work request
-quote                            .shop/quotes/<n>.md                                                    work quote
-directive                        .shop/directives/<n>.md                                                work directive
-design-decision                  spec/decisions/<nnnn>-<slug>.md                                        work decision
+batch plan                       .shop/batches/<n>/plan.md                                              work batch start                   kind: batch
+review record                    .shop/batches/<n>/review-<k>.md                                        work batch reviewed                kind: review
+defect                           .shop/batches/<n>/defect-<k>.md                                        measure defect                     kind: defect
+batch measurement                .shop/records/measurements/<date>-<batch>.md                           measure batch                      kind: measurement
+request                          .shop/requests/q<n>.md                                                 work request                       kind: request
+quote                            .shop/quotes/<n>.md                                                    work quote                         kind: quote
+directive                        .shop/directives/<n>.md                                                work directive                     kind: directive
+design-decision                  spec/decisions/<nnnn>-<slug>.md                                        work decision                      kind: design-decision
 decisions index                  spec/decisions/index.md                                                spec decisions
 rule catalogue                   grammar/rules.md                                                       spec rules --write
 construct catalogue              grammar/constructs.md                                                  spec constructs --write
 catalogue entries                grammar/catalogue-entries.toml                                         spec catalogue entry
 spec corpus block                grammar/corpus/spec/<capability>.md                                    work batch start
 term pack                        spec/packs/<name>.md                                                   work line --pack
-record                           .shop/records/<date>-<slug>.md                                         work record
+record                           .shop/records/<date>-<slug>.md                                         work record                        kind: analysis | design | measurement | review-finding | decision-argument | observation | initiative-archive
 records index row                .shop/records/README.md                                                work record
 feature                          features/<capability>.feature                                          features generate
-index file                       spec/index.md                                                          migrate init
-universal conditions file        spec/universal.md                                                      migrate init
+index file                       spec/index.md                                                          migrate init                       kind: bounded-context
+universal conditions file        spec/universal.md                                                      migrate init                       kind: capability
 records index                    .shop/records/README.md                                                migrate init
 plugin version                   .shop/plugin-version                                                   migrate upgrade
 restated ids                     spec/restated.json                                                     migrate upgrade
-capability                       spec/capabilities/<name>.md                                            work line --capability
+capability                       spec/capabilities/<name>.md                                            work line --capability             kind: capability
 item's model lines               .shop/backlog/b<n>.md ## Requirements ### <module> model               work line --model
-domain model module              spec/modules/<module>.md                                               plugin item b398 (no command yet)
-vocabulary term                  spec/vocabulary/<module>.md                                            plugin item b398 (no command yet)
+domain model module              spec/modules/<module>.md                                               plugin item b398 (no command yet)  kind: module | port
+vocabulary term                  spec/vocabulary/<module>.md                                            plugin item b398 (no command yet)  kind: vocabulary
 adapter contract                 spec/adapters/<port>.toml                                              work line --expose
 adapter contract's requirements  spec/adapters/<port>.toml, each operation's requirements               spec annotate
 capability moves                 spec/moves.json                                                        migrate upgrade
@@ -425,8 +429,8 @@ observation                      .shop/records/observations.md ## <id>          
 delivery settings                .shop/delivery.toml                                                    work settings set
 kept bounded contexts            .shop/contexts.toml                                                    work context keep
 product file                     .shop/product/product.toml                                             spec product
-design record folder             .shop/records/<date>-<topic>/design.md                                 work record --design
-plan record folder               .shop/records/<date>-<topic>/plan-<k>.md                               work record --plan
+design record folder             .shop/records/<date>-<topic>/design.md                                 work record --design               kind: design
+plan record folder               .shop/records/<date>-<topic>/plan-<k>.md                               work record --plan                 kind: design
 published contract               .shop/contracts/<version>/contract.toml                                spec publish
 obtained contract                adapters/<name>/provider/<upstream's id path>/<version>/contract.toml  spec obtain
 adapter spec                     adapters/<name>/spec/index.md                                          plugin item b976 (no command yet)
