@@ -1,6 +1,7 @@
 """The frontmatter of a bounded context's files in `spec check` (b930, checking r177-r179): each file of a file form
 with frontmatter (model_forms' `FRONTMATTER`) is read at the form's path and held to the form. It is a file problem when its
-`kind:` is none the form names (the kind form).
+`kind:` is none the form names (the kind form), when its `id:` is missing or of a type that is not its kind's (the id
+type form).
 
 Out of the check: a file with no frontmatter; a record, whose kind and id `read_records` reads and which is never
 edited once committed, so its forms in the table are the writers' only (`RECORDS`); an adapter spec's index, which says
@@ -44,6 +45,10 @@ def wrong(form, data):
     if kind not in head.kinds:
         out.append("%s; a file of the form %s says kind: %s"
                    % ("no kind:" if kind is None else "kind %r" % kind, form, " or ".join(head.kinds)))
+    ident, types = data.get("id"), sorted({head.kinds[kind]} if kind in head.kinds else set(head.kinds.values()))
+    if ident is None or str(ident).partition("/")[0] not in types:
+        out.append("%s; a file of the form %s has an id of the type %s"
+                   % ("no id:" if ident is None else "id %r" % ident, form, " or ".join(types)))
     return out
 
 
