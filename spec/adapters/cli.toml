@@ -1983,5 +1983,5 @@ requirements = [
   "product#r86: If the person reassigns a job that no bounded context holds to a bounded context, then the product service shall refuse the request and name the job.",
 ]
 [operations."product.reassign".parameters]
-job = { option = "--job", example = "job-1" }
-"bounded context" = { option = "--bounded-context", example = "bounded context-1" }
+job = { positional = 1, example = "j1" }
+"bounded context" = { option = "--to", example = "bounded-context/missingmass.io/shopsystem/shopsystem-bdd" }
