@@ -139,6 +139,17 @@ $ shop spec assign clear-notes --to bounded-context/example.org/notes/notes-cli
 assigned the job clear-notes to the bounded context bounded-context/example.org/notes/notes-cli
 ```
 
+The domain map says which shop keeps the context; the shop itself keeps it under its id, and then inspects its
+configuration: the bounded contexts it keeps and the plugin's release, in `.shop/plugin-version`. The inspection
+names every part that is missing or wrong, with the command that mends it; here there is none.
+
+```console
+$ shop work context keep bounded-context/example.org/notes/notes-cli
+kept bounded-context/example.org/notes/notes-cli
+$ shop work inspect
+the shop keeps every part of its configuration
+```
+
 Then it gives the context's index its short title, `notes`, and the one pack you asked for: `shop migrate init` imports
 `base` and `request`, and the notes words need only `request` (*request*, *service*, *refuse*, *return* and the rest).
 No command writes these two fields, so the session writes the file, `spec/index.md`, and commits it:
@@ -189,7 +200,8 @@ warning w_unserved_job  a job nothing serves  (3)
 0 violations, 9 warnings, 0 unresolved references, 0 file problems
 ```
 
-**The files:** the subdomain, the context and its three jobs in `.shop/product/product.toml`; `spec/index.md`.
+**The files:** the subdomain, the context and its three jobs in `.shop/product/product.toml`; the context in
+`.shop/contexts.toml`; `spec/index.md`.
 
 ## 4. The capability
 

@@ -188,6 +188,7 @@ forbidden_modules =
     shop_contexts
     shop_frozen
     shop_ids
+    shop_inspect
     spec_catalogued
     spec_composition
     spec_context

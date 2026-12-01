@@ -18,7 +18,7 @@ files = ["scripts/backlog_*.py", "scripts/request_*.py", "scripts/request_hook",
 
 [execution]
 files = ["scripts/work", "scripts/shop", "scripts/batch_*.py", "scripts/delivery_settings.py",
-           "scripts/shop_contexts.py", "scripts/work_items.py",
+           "scripts/shop_contexts.py", "scripts/shop_inspect.py", "scripts/work_items.py",
            "scripts/review_*.py"]
 
 [measurement]

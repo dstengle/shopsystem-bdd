@@ -32,6 +32,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A shop's configuration is inspected** (b866): `shop work inspect` fails the check naming every part of the shop's
+  configuration that is missing or wrong at once, each with what mends it: a context configuration
+  (`.shop/contexts.toml`) that keeps no bounded context, a kept id out of the context id form, and the plugin version
+  file missing or holding no version. It reads only, and nothing else runs it. Setting a repository up now keeps its
+  context (`shop work context keep`) and inspects the shop; the notes example keeps both files.
 - **The product's refusals name every blocker, and an unknown job as unknown** (b842): `shop spec drop` refuses naming
   everything that still refers to what it drops at once, each with what to do of it; `shop spec unassign` and `shop
   spec trace` say of a job that is no job of the product that it is a job outside the product (a job a requirement group

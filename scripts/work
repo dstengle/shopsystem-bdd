@@ -28,6 +28,7 @@ import request_cli
 import request_moves
 import request_view
 import shop_contexts
+import shop_inspect
 from adapter_cli_respond import prepare, respond
 from plumbing import shop_files
 
@@ -144,6 +145,7 @@ def main(argv=None):
     decision_write.add_parser(sub)
     delivery_settings.add_parser(sub)
     shop_contexts.add_parser(sub)
+    shop_inspect.add_parser(sub)
     record_write.add_parser(sub)
     observation_write.add_parser(sub)
     request_cli.add_parsers(sub)
@@ -154,7 +156,7 @@ def main(argv=None):
                **conversation_cli.COMMANDS, **request_cli.COMMANDS, **decision_write.COMMANDS,
                **record_write.COMMANDS, **observation_write.COMMANDS, **backlog_chore.COMMANDS,
                **backlog_note.COMMANDS, **backlog_split.COMMANDS, **delivery_settings.COMMANDS,
-               **shop_contexts.COMMANDS}[args.cmd]
+               **shop_contexts.COMMANDS, **shop_inspect.COMMANDS}[args.cmd]
     return respond("work", handler, args, names=getattr(handler, "parameters", None))
 
 
