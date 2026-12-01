@@ -4,10 +4,12 @@ simplification plan 1). `unbuilt(root)` reads the ids of every codified capabili
 is not codified (they mark nothing), and `mark(items, root)` puts a strict xfail on each pytest-bdd scenario of a
 listed requirement, so a scenario that starts passing fails the suite until its id leaves `unbuilt:`; non-strict when
 `$SHOPSYSTEM_UNBUILT_NONSTRICT` names `root`, as `work batch done` sets it for a task's run, where another in-batch
-item's scenario that passes is no fault of the task (batches r19). Standard library, and pytest in `mark` only."""
+item's scenario that passes is no fault of the task (batches r19). `scenario_of(function)` is the scenario of a test
+function, under pytest-bdd 8 and 9 alike. Standard library, and pytest in `mark` only."""
 import os
 import pathlib
 import re
+import sys
 
 from model_parse import frontmatter
 from spec_read import MARKERS, capability
@@ -85,6 +87,19 @@ def strict(root):
     return not named or pathlib.Path(named).resolve() != pathlib.Path(root).resolve()
 
 
+def scenario_of(function):
+    """The pytest-bdd scenario of a test function: what pytest-bdd 8 sets on it, else what pytest-bdd 9's registry
+    holds of it; None of a function of no scenario."""
+    found = getattr(function, "__scenario__", None)
+    registry = getattr(sys.modules.get("pytest_bdd.scenario"), "scenario_wrapper_template_registry", None)
+    if found is not None or registry is None:
+        return found
+    try:
+        return registry.get(function)
+    except TypeError:       # no weak reference, or no hash, of it: the registry cannot hold it
+        return None
+
+
 def mark(items, root):
     """An xfail on each scenario item whose feature's capability lists one of the item's r<n> marks, strict unless
     `strict(root)` says not."""
@@ -94,7 +109,7 @@ def mark(items, root):
         return
     hard = strict(root)
     for item in items:
-        scenario = getattr(getattr(item, "function", None), "__scenario__", None)
+        scenario = scenario_of(getattr(item, "function", None))
         if scenario is None:
             continue
         cap = pathlib.Path(scenario.feature.filename).stem

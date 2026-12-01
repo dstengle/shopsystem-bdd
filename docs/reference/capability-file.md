@@ -1,5 +1,5 @@
 <!-- Outputs on this page come from plugin 0.38.0, branch domain-contract, run 2026-11-19 in this repository and in a
-scratch clone of it (no remote); `shop spec forms` prints as after 0.47.0, run 2026-12-01. Every
+scratch clone of it (no remote); `shop spec forms` prints as in 0.48.0, run 2026-12-01. Every
 requirement line quoted here is a live line of this repository's spec. -->
 
 # The files of a spec
@@ -96,8 +96,9 @@ This is the part everything else is generated from. Two groups from `items.md`:
 ```
 
 `### [g<n>] <title>` opens a group; the title becomes the scenario's name. `- [r<n>] <line>` is one requirement.
-A group may hold several lines, which make one scenario together; two groups of one capability may not share their
-features, condition and trigger (`v15n`). A long line may be wrapped, its later lines indented two spaces.
+A group holds one line, which makes one scenario (`v15l`), and two groups of one capability may not share their
+features, condition and trigger (`v15n`): join such lines into one, `shall A and B`. A long line may be wrapped, its
+later lines indented two spaces.
 
 A group may say, on the line under its heading, the jobs of the product it serves:
 
@@ -384,7 +385,7 @@ On the new branch `batch-34`, one commit did four things:
 
 `shop spec forms` prints every file form a context keeps, its path, the command that writes it and, of a form with
 frontmatter, the kinds its `kind:` may say. Where it says "no command yet", it names the plugin's item that will give the form
-one; `shop spec forms --check` fails on any form left to be written by hand. This is its output after 0.47.0, verbatim:
+one; `shop spec forms --check` fails on any form left to be written by hand. This is its output in 0.48.0, verbatim:
 
 ```console
 $ shop spec forms

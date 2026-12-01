@@ -139,8 +139,10 @@ takes an item that is `idea`, `shaped` or `in-batch`; an in-batch item's changed
 Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retires CAP#rN] [--retirement-list FILE] [--no-line] [--reword CAP#rN] [--remove CAP#rN|CAP] [--term TERM] [--recodify CAP] [--relation RELATION] [--model MODEL] [--given GROUP BLOCK] [--universal UNIVERSAL] [--capability CAPABILITY] [--narrator NARRATOR] [--module MODULE] [--port] [--expose TABLES] [--withhold SERVICE.OPERATION] [--pack NAME] [--move-model HEADER] [--move-term TERM] [--import PACK] [--remove-model MODEL] [--reword-model HEADER] [--remove-term TERM] [--reword-term TERM] [--remove-universal U<n>] [--replace-universal U<n>] [--remove-upstream ID] [--replace-upstream ID] [--remove-given CAP#g<n>] [--replace-given CAP#g<n>] [--reinstate-model HEADER] [--reinstate-term TERM] [--remove-import PACK] [--retire-model HEADER] [--retire-term TERM] [--serves CAP#gN JOB [CAP#gN JOB ...]] [--relied-on-by CAP#rN[,...]] [--upstream UPSTREAM] [--json] name [text]`
 
 - `--into <capability>`: the codified capability the line goes into.
-- `--group "<title>"`: open a new group with this title (default: the item's title). `--in g<n>` joins one of the
-  item's groups instead. Both go with a requirement line only; beside another piece they are refused.
+- `--group "<title>"`: the title of the line's group (default: the item's title). A group is one line, so give each
+  line a title of its own: a second line of one title goes into the same group, which `shop work ready` refuses
+  (`v15l`). Two statements of one trigger and condition are one line, `shall A and B`. `--in g<n>` names one of the
+  item's groups for `--relied-on-by`, below. Beside a piece that is no requirement line, both are refused.
 - `--retires <cap>#r<n>`: the line replaces a live requirement, whose id goes to `retired:`, and the pair of the
   two to the block's `retires:` line. Ids are never reused. With `--no-line` and no line, the requirement is retired
   with nothing in its place, and no pair is written. Each design-decision whose `enforced_by` names the retired
@@ -1060,8 +1062,10 @@ observation/example.com/shop/ctx/2026-11-21-the-batch-brief-names-no-test
 ## shop spec: the spec, checked
 
 `shop spec` reads `spec/` and `.shop/`, checks them, and parses lines. It was called `model` before 0.38.0; `model`
-still works in 0.38 and prints a notice that it goes in the next release. Only `decisions`, `rules --write` and
-`constructs --write` write files, and none of them commits.
+still works in 0.38 and prints a notice that it goes in the next release. `decisions`, `rules --write`,
+`constructs --write`, `annotate` and `catalogue entry` write files and commit nothing. The product's commands
+(`product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`, `plays`, `unassign`, `drop`), `publish` and
+`obtain` commit what they keep.
 
 ### `shop spec parse`
 
@@ -1098,7 +1102,7 @@ refusal is in [Writing requirements](../writing-requirements.md).
 Lists the context's words by category: actors, kinds, attributes, events, conditions.\
 Synopsis: `shop spec lexicon [--check]`
 
-- `--check`: report problems with the terms (`v_t4` to `v_t15`), and exit 1 when there is any.
+- `--check`: report problems with the terms (`v_t4` to `v_t17`), and exit 1 when there is any.
 
 ```console
 $ shop spec lexicon
@@ -1472,8 +1476,9 @@ mapped the product actor the developer to the person in the bounded context boun
 
 Takes a job back from the bounded context it is assigned to, in one commit of the product file, so it can be assigned
 again with `shop spec assign`; it is kept as no earlier assignment, since it takes back a wrong declaration (`shop spec
-reassign` moves a job and keeps one). A job that is no job of the product is refused naming it as a job outside the product, and
-one the bounded context does not hold naming the job.\
+reassign` moves a job and keeps one). A job the bounded context holds is taken back by the id it is held
+under, whether or not the product declares it. One it does not hold is refused naming it, as a job outside the product
+when it is no job of the product.\
 Synopsis: `shop spec unassign <job> --from <bounded context>`
 
 ```console

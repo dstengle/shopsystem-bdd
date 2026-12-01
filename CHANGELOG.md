@@ -39,8 +39,8 @@ been renamed or retired since.
   context (`shop work context keep`) and inspects the shop; the notes example keeps both files.
 - **The product's refusals name every blocker, and an unknown job as unknown** (b842): `shop spec drop` refuses naming
   everything that still refers to what it drops at once, each with what to do of it; `shop spec unassign` and `shop
-  spec trace` say of a job that is no job of the product that it is a job outside the product (a job a requirement group
-  serves is traced as before); `shop spec job` refuses an id that is not lower-case words joined by hyphens (a job kept
+  spec trace` say of a job that is no job of the product that it is a job outside the product (a job the bounded context
+  holds is unassigned, and a job a requirement group serves is traced, as before); `shop spec job` refuses an id that is not lower-case words joined by hyphens (a job kept
   already under another id is still read, assigned and dropped); `shop spec subdomain` is refused before `shop spec product`.
 - **A bounded context of the domain map addresses a subdomain** (b681; decision 0128): `shop spec context` with no
   `--addresses` is refused naming the bounded context, and `shop spec check` warns of one kept before,
@@ -49,6 +49,9 @@ been renamed or retired since.
   `id:` of another type, or a field the form requires that is not there, of every item, batch file, request, quote,
   directive and spec file with frontmatter. A record is left to its own checks, and a design-decision's `tier:` to
   `w_untiered`. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+- **The reference says the lexicon's codes, the `shop spec` commands that write and one line a group as they are**
+  (b985): `shop spec lexicon --check` prints `v_t4` to `v_t17`, `v_t22` has its row, the commands that write files are
+  each named with whether they commit, and a group is one line (`v15l`), in the shaping-items skill too.
 - **An upgrade from 0.45.0 or later rewrites no old command line** (b966): a page that tells history, under `docs/`
   say, stays as it is. `shop migrate upgrade` rewrites them only of a repository before 0.45.0, once, naming each file;
   a page put back by hand stays put back. See [From 0.45 to 0.46](docs/upgrading.md#from-045-to-046).
@@ -56,9 +59,12 @@ been renamed or retired since.
   "adapter specs: modules", "adapter specs: kinds" and "adapter specs: the modules folder", do in each tracked
   `adapters/<name>/spec/` that says `kind: adapter` what the earlier steps did in `spec/`. Its index keeps its kind, and
   `provider/` and `adr/` are left as they are. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
-- **`shop migrate run` writes the `kind:` of each file it leaves in `spec/`** (b971): the index file, each
-  design-decision and each capability. The missing `language:` is named by `shop spec check` until a session codifies
-  the files. See [On the old system?](docs/upgrading.md#on-the-old-system).
+- **`shop migrate run` writes the `kind:` of the index file, each design-decision and each capability** (b971). The
+  missing `language:` is named by `shop spec check` until a session codifies the files. See
+  [On the old system?](docs/upgrading.md#on-the-old-system).
+- **pytest-bdd 9 works too** (b256): an unbuilt id's scenario is a strict expected failure under pytest-bdd 9 as under
+  8. pytest 9.2 needs pytest-bdd 9: with 8.1.0 every scenario fails there. A new project is still given pytest 9.1.1 and
+  pytest-bdd 8.1.0.
 
 ## 0.47.0: every artifact file says its kind, the modules folder, and a brainstorming skill
 

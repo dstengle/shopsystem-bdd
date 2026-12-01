@@ -47,8 +47,8 @@ Feature: Notes
 - **git, and `gh` logged in** (`gh auth login`), for a batch's pull request and a request's issue.
 - **Claude Code.**
 
-The session installs the rest: a virtualenv for your project with pytest 9.1 and pytest-bdd 8.1 (with pytest-bdd 9,
-an id the spec has not built yet is no longer an expected failure), and the grammar tools.
+The session installs the rest: a virtualenv for your project with pytest 9.1 and pytest-bdd 8.1 (pytest-bdd 9 works
+too; pytest 9.2 needs it, since with pytest-bdd 8.1 every scenario fails there), and the grammar tools.
 
 ## 2. Install the plugin
 

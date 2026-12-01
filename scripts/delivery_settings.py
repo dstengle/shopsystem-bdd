@@ -40,7 +40,7 @@ FORM = {((), "base"): ("a text", _text), ((), "batch_size"): ("a whole number of
         (("batch",), "worktrees"): ("a text", _text), (("batch",), "rules"): ("a list of texts", _texts),
         (("review",), "size"): ("a whole number of 1 or more", _count),
         (("review",), "checks"): ("a list of texts", _texts)}
-PRICE = ("a table of %s, numbers of 0 or more" % ", ".join(FIELDS), _price)
+PRICE = ("a table of %s, finite numbers of 0 or more" % ", ".join(FIELDS), _price)
 NAMES = ["base", "batch_size", "batch.push", "batch.tests", "batch.worktrees", "batch.rules", "review.size",
          "review.checks", "prices.<model>"]
 

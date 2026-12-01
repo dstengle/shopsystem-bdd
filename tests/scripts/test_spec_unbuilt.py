@@ -3,7 +3,8 @@ problem, and the strict xfail put on the scenarios of the listed requirements (w
 import subprocess
 import sys
 from pathlib import Path
-from types import SimpleNamespace
+from types import ModuleType, SimpleNamespace
+from weakref import WeakKeyDictionary
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "scripts"))
@@ -94,6 +95,39 @@ def test_mark_adds_a_strict_xfail(tmp_path):
     marker = unbuilt.markers[0].mark
     assert marker.name == "xfail"
     assert marker.kwargs == {"strict": True, "reason": "unbuilt: demo#r2"}
+
+
+def registered(monkeypatch):
+    """A stand-in for pytest-bdd 9's module of scenarios, the registry it keeps each test function's scenario in."""
+    module = ModuleType("pytest_bdd.scenario")
+    module.scenario_wrapper_template_registry = WeakKeyDictionary()
+    monkeypatch.setitem(sys.modules, "pytest_bdd.scenario", module)
+    return module.scenario_wrapper_template_registry
+
+
+def test_mark_reads_the_scenario_pytest_bdd_9_registers(tmp_path, monkeypatch):
+    root = root_with(tmp_path, "unbuilt: [r2]\n")
+    item, registry = Item("demo.feature", ["g2", "r2"]), registered(monkeypatch)
+    scenario = item.function.__scenario__
+
+    def test_unbuilt():
+        pass
+    item.function = test_unbuilt
+    registry[test_unbuilt] = scenario
+    assert spec_unbuilt.scenario_of(test_unbuilt) is scenario
+    spec_unbuilt.mark([item], root)
+    assert [m.mark.kwargs for m in item.markers] == [{"strict": True, "reason": "unbuilt: demo#r2"}]
+
+
+def test_a_function_of_no_scenario_has_none(monkeypatch):
+    """Nor one pytest-bdd 9's registry cannot take, nor with no pytest-bdd loaded."""
+    def test_plain():
+        pass
+    registered(monkeypatch)
+    for function in (test_plain, None, 1):
+        assert spec_unbuilt.scenario_of(function) is None
+    monkeypatch.delitem(sys.modules, "pytest_bdd.scenario")
+    assert spec_unbuilt.scenario_of(test_plain) is None
 
 
 CONFTEST = """import sys

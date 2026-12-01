@@ -321,17 +321,17 @@ Read more: [The catalogues](reference/design-model.md#the-catalogues-are-specifi
 
 ### Group
 
-A group is one or more lines that together make one scenario, under a title a person can read.
+A group is one line and the scenario it makes, under a title a person can read.
 
 - **Lives in:** a capability's `## Behaviour`, as a `### [g<n>] <title>` heading.
-- **Written by:** `shop work line --group "<title>"` opens one in an item; `--in g<n>` adds a line to it.
+- **Written by:** `shop work line --group "<title>"` opens one in an item, with its line.
 
 ```markdown
 ### [g14] An idea shaped becomes shaped
 - [r14] While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
 ```
 
-Most groups hold one line. The title is what you'll see as the scenario's name.
+Two responses to one trigger are one line, `shall A and B`. The title is what you'll see as the scenario's name.
 Read more: [Behaviour: groups of lines](reference/capability-file.md#behaviour-groups-of-lines).
 
 ### Given block

@@ -1,6 +1,6 @@
-"""Handlers of features/product.feature's declarations taken back (product r45-r57, b795; r90, r92-r95, b842), beside
-product_handlers.py, whose world, Givens of instances, refusal and completion they share; each a `work_queue_world.local` tried before its,
-taking only a step of a scenario whose When unassigns or drops (`ours`). The Givens are kept as relations: a bounded
+"""Handlers of features/product.feature's declarations taken back (product r45-r57, b795; r92-r95, b842; r96, r97,
+b988), beside product_handlers.py, whose world, Givens of instances, refusal and completion they share; each a
+`work_queue_world.local` tried before its, taking only a step of a scenario whose When unassigns or drops (`ours`). The Givens are kept as relations: a bounded
 context that holds a job (assigned to it) or a product actor (mapped to `the person`), that addresses a subdomain, a
 subdomain that serves a job, a job that needs a need, a job that has a product actor. At the When of `spec unassign`
 or `spec drop` the product they describe is written into the product file with the id `example.org` and committed:
@@ -9,8 +9,8 @@ bounded context (`bounded-context/example.org/<b>`) the Givens bring in, with th
 a bounded context no Given says does not hold it is held by it (r50's world: r51's If takes precedence where it does
 not hold the job). The command is run
 with the values the instances stand for: `spec unassign <job> --from <bounded context>`, `spec drop job|actor|
-subdomain|context <it>`. What a Given says this product does not hold is left out of it (r64-r67, b812), and a
-bounded context with the id i1 a Given gives it has that id, `example.org/<i>` when a Given says it does not conform
+subdomain|context <it>`. What a Given says this product does not hold is left out of it (r64-r67, b812), while a job left out
+stays among the jobs of a bounded context a Given says holds it (r96, b988), and a bounded context with the id i1 a Given gives it has that id, `example.org/<i>` when a Given says it does not conform
 to the context id form (r63). The Thens read the kept product file: the bounded context, or this product, not holding the
 thing; the product service not keeping it (one commit of the product file, the thing out of the bounded context or
 the product); what a refusal names (an error exit, the value)."""
@@ -93,7 +93,7 @@ def held(w):
             product["subdomains"][name] = {"type": "core", "serves": [b for v, a, b in rels if v == "serve" and a == name]}
         if kind == "bounded context":
             entry = {"addresses": [b for v, a, b in rels if v == "address" and a == name]}
-            jobs = [b for v, a, b in rels if v == "hold" and a == name and kinds.get(b) in ("job", "need")]
+            jobs = [b for v, a, b in rels if v == "hold" and a == name and w["kinds"].get(b) in ("job", "need")]
             actors = {value(w, b): "the person" for v, a, b in rels if v == "hold" and a == name
                       and kinds.get(b) == "product actor"}
             entry.update({"jobs": jobs} if jobs else {})
@@ -113,8 +113,7 @@ def runs(step):
     repo, kinds = step.repo, {w["kinds"].get(n): n for n in step.names}
     if step.term.startswith("`spec unassign"):
         pair = (kinds["bounded context"], kinds["job"])
-        outside = kinds["job"] in w["p"]["outside"]     # r90: a job outside the product, which no context holds
-        if not outside and pair not in w.get("unheld", []) and ("hold", *pair) not in w["rels"]:
+        if pair not in w.get("unheld", []) and ("hold", *pair) not in w["rels"]:
             w["rels"].append(("hold", *pair))     # r51's If takes precedence where it does not hold the job
         args = ["unassign", value(w, kinds["job"]), "--from", value(w, kinds["bounded context"])]
     else:
@@ -159,7 +158,7 @@ def then_not(step):
 
 def then_names(step):
     """The product service names x (an error exit, x's value in what it said) or the reason `<r>` (its words in what
-    it said: r90, b842)."""
+    it said: r97, b988)."""
     if not ours(step) or "when" not in world(step) or step.term != "name":
         return False
     done, code = step.context["result"], next((n.strip("`") for n in step.nps if n.startswith("`")), None)
