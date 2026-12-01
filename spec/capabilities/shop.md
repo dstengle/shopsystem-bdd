@@ -32,3 +32,6 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 ### [g6] The shop's product id is the product's id
 - [r6] While the product of the shop has an id, if the person entrusts a bounded context with another id that the id does not cover, then the shop service shall refuse the request and name the id.
 
+### [g7] A bounded context with an id out of the context id form is not entrusted to the shop
+- [r7] If the person entrusts a bounded context with an id that does not conform to the context id form, then the shop service shall refuse the request and name the id.
+

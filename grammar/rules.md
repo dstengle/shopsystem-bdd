@@ -2224,6 +2224,30 @@ a product actor of a job held here that no actor of this bounded context plays
   plays("p","the person").
   ```
 
+## w_core_provider
+
+a third-party provider, a bounded context of the domain map that no shop hosts, addresses a core subdomain (one it addresses is generic as a rule)
+
+- Purpose: A core subdomain is given its solution by a bounded context a shop of the product hosts, never bought from a third-party provider unnoticed.
+- Since: b682
+- Severity: warning
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  addresses("b","s").
+  psub_type("s","core").
+  ```
+
+- Passes on:
+
+  ```prolog
+  addresses("b","s").
+  psub_type("s","core").
+  hosted("b").
+  ```
+
 ## w_unaddressed_sub
 
 a subdomain that no bounded context addresses
@@ -2243,6 +2267,28 @@ a subdomain that no bounded context addresses
 
   ```prolog
   psub("s").
+  addresses("b","s").
+  ```
+
+## w_unaddressing_ctx
+
+a bounded context of the domain map that addresses no subdomain
+
+- Purpose: Every bounded context of the domain map gives its solution to a subdomain, so none is kept that solves nothing.
+- Since: b681
+- Severity: warning
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  pcontext("b").
+  ```
+
+- Passes on:
+
+  ```prolog
+  pcontext("b").
   addresses("b","s").
   ```
 

@@ -720,9 +720,10 @@ $ shop work settings set review.size 1500
 
 #### `shop work context keep`
 
-Keeps a bounded context in this shop under its context id, in `.shop/contexts.toml`, and commits it. The shop's
-product id is its product's id, read off `.shop/product/product.toml`; while the product has an id, an id outside it is
-refused, naming it, and with none any id is kept. An id the shop keeps already is refused, naming it.\
+Keeps a bounded context in this shop under its context id, in `.shop/contexts.toml`, and commits it. An id
+that is not of the context id form, `bounded-context/<domain>/<path>`, is refused, naming it. The shop's product id is
+its product's id, read off `.shop/product/product.toml`; while the product has an id, an id outside it is refused,
+naming it, and with none any id of the form is kept. An id the shop keeps already is refused, naming it.\
 Synopsis: `shop work context keep id`
 
 ```console
@@ -1333,9 +1334,9 @@ Declares a bounded context of the product's domain map with its id, the subdomai
 keeps it, kept in the product file in one commit; with no `--shop` it is a third-party provider. The id is of the
 context id form `shop migrate init` and `shop work context` take, `bounded-context/<domain>/<path>`: one of another form is
 refused naming it, so one bounded context is never kept under two ids. An id that does not lie under the product's id
-is refused naming the id, and a subdomain that is no subdomain of the product naming
-`--addresses`.\
-Synopsis: `shop spec context <id> [--addresses <subdomain> ...] [--shop <shop>]`
+is refused naming the id, a bounded context given no subdomain naming the bounded context and `--addresses`, and a
+subdomain that is no subdomain of the product naming `--addresses`.\
+Synopsis: `shop spec context <id> --addresses <subdomain> ... [--shop <shop>]`
 
 ```console
 $ shop spec context bounded-context/missingmass.io/shopsystem/shopsystem-bdd --addresses specification --shop missingmass.io/shopsystem/shop
@@ -1465,7 +1466,8 @@ dropped the product actor the developer
 ### `shop spec drop subdomain`
 
 Takes a subdomain out of the product's domain map, in one commit. One a bounded context addresses is refused naming
-the bounded context, and one the product does not hold naming it.\
+the bounded context, to be declared again without it, or with another subdomain when it addresses no other, or
+dropped; one the product does not hold is refused naming it.\
 Synopsis: `shop spec drop subdomain <subdomain>`
 
 ```console

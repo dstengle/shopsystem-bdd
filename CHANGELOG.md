@@ -32,6 +32,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A bounded context of the domain map addresses a subdomain** (b681; decision 0128): `shop spec context` with no
+  `--addresses` is refused naming the bounded context, and `shop spec check` warns of one kept before,
+  `w_unaddressing_ctx`. `shop spec drop subdomain` says what serves a context's only subdomain.
 - **`shop spec check` refuses a file that is not of its file form** (b930): a `kind:` the form does not name or none, an
   `id:` of another type, or a field the form requires that is not there, of every item, batch file, request, quote,
   directive and spec file with frontmatter. A record is left to its own checks, and a design-decision's `tier:` to

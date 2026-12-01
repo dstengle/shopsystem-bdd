@@ -281,23 +281,6 @@ shall [x1: agent the person (constant), x5: service the product service (constan
     complete(e3, subject: x5, object: x7)
 ```
 
-## r20
-From: b642 r20.
-
-```reading
-If the person declares a bounded context with an id that the id of this product does not cover, then the product service shall refuse the request and name the id.
-shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
-  if [x2: bounded context, x3: id, x5: id]
-    of(x5, x4)
-    not
-      cover(subject: x5, object: x3)
-    request(e1, product.declare context, subject: x1, object: x2)
-    param(e1, id, x3)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x5)
-```
-
 ## r21
 From: b642 r21.
 
@@ -1165,4 +1148,38 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
   response
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x1)
+```
+
+## r77
+From: b681 r77.
+
+```reading
+If the person declares a bounded context with an id and without a subdomain, then the product service shall refuse the request and name the bounded context.
+shall [x1: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: bounded context, x3: id]
+    request(e1, product.declare context, subject: x1, object: x2)
+    param(e1, id, x3)
+    noparam(e1, subdomain)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r78
+Retires: r20. From: b681 r78.
+
+```reading
+While this product has an id, if the person declares a bounded context with another id that the id does not cover, then the product service shall refuse the request and name the id.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: id]
+    of(x2, x1)
+  if [x4: bounded context, x5: id]
+    distinct(x5, x2)
+    not
+      cover(subject: x2, object: x5)
+    request(e1, product.declare context, subject: x3, object: x4)
+    param(e1, id, x5)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x5)
 ```
