@@ -59,6 +59,9 @@ been renamed or retired since.
 - **`shop migrate run` writes the `kind:` of each file it leaves in `spec/`** (b971): the index file, each
   design-decision and each capability. The missing `language:` is named by `shop spec check` until a session codifies
   the files. See [On the old system?](docs/upgrading.md#on-the-old-system).
+- **pytest-bdd 9 works too** (b256): an unbuilt id's scenario is a strict expected failure under pytest-bdd 9 as under
+  8. pytest 9.2 needs pytest-bdd 9: with 8.1.0 every scenario fails there. A new project is still given pytest 9.1.1 and
+  pytest-bdd 8.1.0.
 
 ## 0.47.0: every artifact file says its kind, the modules folder, and a brainstorming skill
 
