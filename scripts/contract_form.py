@@ -10,7 +10,9 @@ table `[operations."<service>.<operation>"]` of each operation (`parameters`, ea
 `<kind> → <phrase>`; `reasons`, its refusal's; `requirements`, the requirements that govern it as `spec annotate`
 gathers them, `<capability>#r<n>: <line>`; `properties`, domain_model_props'); a table `[events."<phrase>"]` of each
 event (`raised_by`, `properties`). Every value but the top's and `module`, `kind_of` and `raised_by` is a list of
-strings. `render(root, version)` gives the contract's text, `problems(text)` what keeps a text from conforming.
+strings. `render(root, version)` gives the contract's text, `problems(text)` what keeps a text (or its
+bytes) from conforming, `readable(text)` the parts of it that conform (b621: what reads a held contract out of the form
+never crashes on it).
 """
 import json
 import tomllib
@@ -115,11 +117,30 @@ def _typed(where, data, keys):
             yield "%s: %s is not %s" % (where, key, "a string" if want is str else "a list of strings")
 
 
+def _read(text):
+    return tomllib.loads(text.decode("utf-8") if isinstance(text, bytes) else text)
+
+
+def readable(text):
+    """The contract `text` read, each part of it that does not conform to the contract form left out."""
+    try:
+        data = _read(text)
+    except ValueError:
+        return {}
+    fits = lambda table, keys: {k: v for k, v in table.items() if not list(_typed("", {k: v}, keys))}
+    out = fits(data, {**TOP, **OPTIONAL})
+    for section, keys in TABLES.items():
+        found = data.get(section, {})
+        if isinstance(found, dict):
+            out[section] = {name: fits(table, keys) for name, table in found.items() if isinstance(table, dict)}
+    return out
+
+
 def problems(text):
     """What keeps `text` from conforming to the contract form, each a sentence; none of a contract that conforms."""
     try:
-        data = tomllib.loads(text)
-    except tomllib.TOMLDecodeError as e:
+        data = _read(text)
+    except ValueError as e:     # no TOML, or no UTF-8
         return ["the contract does not read as TOML: %s" % e]
     out = ["the contract has no %s" % key for key in TOP if not isinstance(data.get(key), str)]
     out += list(_typed("the contract", {k: v for k, v in data.items() if k not in TABLES}, {**TOP, **OPTIONAL}))

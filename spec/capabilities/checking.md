@@ -487,6 +487,9 @@ Restates: design-model-check#r13@0.29.
 ### [g181] A third-party provider that addresses a core subdomain is named
 - [r181] While this product holds a third-party provider that addresses a core subdomain, when the person validates this specification, the specification service shall name the third-party provider and complete the request.
 
+### [g182] An adapter spec that holds a contract out of the contract form is refused
+- [r182] While an adapter spec holds a contract that does not conform to the contract form, if the person validates the adapter spec, then the specification service shall fail the check and name the contract.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

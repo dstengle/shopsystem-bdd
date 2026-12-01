@@ -14,7 +14,6 @@ its own contract) and not renamed clashes: it is left out of the lexicon and a f
 evidence only when its scenarios run (decision 0120): each of its requirement ids that no scenario of its feature
 refers to (`@r<n>`) is a file problem naming the id (`unscenarioed`)."""
 import re
-import tomllib
 from pathlib import Path
 
 from model_parse import as_list, frontmatter
@@ -41,7 +40,9 @@ def renames(root):
 
 
 def contracts(root):
-    """(where, provider id, contract) of each provider's contract the adapter spec holds, in `providers:` order."""
+    """(where, provider id, contract) of each provider's contract the adapter spec holds, in `providers:` order, what
+    of it does not conform to the contract form left out (model_adapter's `unformed` names it)."""
+    import contract_form
     import contract_registry
     import model_adapter
     root, out = Path(root), []
@@ -49,7 +50,8 @@ def contracts(root):
         m = model_adapter.PROVIDER.match(str(given).strip())
         kept = contract_registry.held(root, m.group("id"), m.group("version")) if m else []
         if kept:
-            out.append((kept[-1].relative_to(root).as_posix(), m.group("id"), tomllib.loads(kept[-1].read_text())))
+            out.append((kept[-1].relative_to(root).as_posix(), m.group("id"),
+                        contract_form.readable(kept[-1].read_bytes())))
     return out
 
 

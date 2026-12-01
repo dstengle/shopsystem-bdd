@@ -1570,3 +1570,13 @@ Feature: Checking
     When the person validates this specification
     Then the specification service names the third-party provider t1
     And the specification service completes this request
+
+  @g182 @r182
+  Scenario: An adapter spec that holds a contract out of the contract form is refused
+    Given a contract c1
+    And the contract c1 does not conform to the contract form
+    And an adapter spec a1
+    And the adapter spec a1 holds the contract c1
+    When the person validates the adapter spec a1
+    Then the specification service fails this check
+    And the specification service names the contract c1

@@ -10,7 +10,8 @@ the When gives, else one named as the statement (`the j2 user`), and the product
 Given says it does not hold that product actor (r42, r43, b798); an id i1 is `example.org/i1` of a product and `i1`
 of a job, a job known by its id when the When gives one. A job the When declares with no statement is given one of
 the form, so that only what the line says is wrong. A
-product detail p1 is a table `[p1]` the product form does not name, written after the rendered product (b673, r8-r10);
+product detail p1 is a table `[p1]` the product form does not name, written after the rendered product (b673, r8-r10),
+its one entry the given block's when it holds one, read back as the same values (b678, r75, r76);
 a product that does not conform to the product form has `jobs = ["j1"]` (r11-r13). The Thens read what the run
 printed, its exit (a refusal no traceback), and the product file and commit it kept; "this product" is named by the
 product file's path."""
@@ -37,9 +38,14 @@ def world(step):
                                                "details": [], "texts": {}})
 
 
-def detail(name):
+def detail(w, name):
     """The text of the product detail `name` in the product file: a table no part of the product form names."""
-    return '\n[%s]\nsubdomains = ["s-%s"]\n' % (name, name)
+    return "\n[%s]\n%s\n" % (name, w["texts"].get(name, 'subdomains = ["s-%s"]' % name))
+
+
+def details(w):
+    """The text of every product detail the Givens say this product holds."""
+    return "".join(detail(w, name) for name in w["details"])
 
 
 def scripts(name):
@@ -83,12 +89,14 @@ def given_instance(step):
 
 
 def given_text(step):
-    """`the job statement `j2` holds "When ..."`: the group's given block, j2's text in place of FORMED (r14)."""
+    """`the job statement `j2` holds "When ..."`: the group's given block, j2's text in place of FORMED (r14); `the product
+    detail `p1` holds "v = ..."`: the entry of p1's table (r75, r76)."""
     if not mine(step):
         return False
     text = step.quoted[0][1:-1]
     world(step)["texts"][step.names[0].strip("`")] = text
-    world(step)["spoken"] = speaker(text)
+    if step.kind == "job statement":
+        world(step)["spoken"] = speaker(text)
 
 
 def given_does(step):
@@ -158,12 +166,12 @@ def runs(step):
         if w["supplied"] and w["supplied"] not in w["before"]["actors"] and mentioned(
                 w, statement or kinds["job"]) not in w["outside"]:
             w["before"]["actors"].append(w["supplied"])
-    text = scripts("product_store").render(w["before"]) + "".join(detail(name) for name in w["details"])
+    text = scripts("product_store").render(w["before"]) + details(w)
     if w.get("unformed product"):
         text = text.replace("actors = ", 'jobs = ["j1"]\nactors = ', 1)
     if any((w["before"]["actors"], w["before"]["jobs"], w["details"], w.get("unformed product"), w["before"].get("id"))):
         (repo / REL).parent.mkdir(parents=True, exist_ok=True)
-        (repo / REL).write_text(text)
+        (repo / REL).write_text(text, encoding="utf-8")
     step.context["head"] = W.init(repo)
     if step.term == "`spec product`":
         args = ["product", value(w, kinds["id"], "product"), "--purpose", value(w, kinds["purpose"])]
@@ -185,7 +193,7 @@ def git(repo, *args):
 
 def kept(step):
     path = step.repo / REL
-    return tomllib.loads(path.read_text()) if path.is_file() else {}
+    return tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
 
 
 def holds(step, w, name):
@@ -205,8 +213,10 @@ def holds(step, w, name):
         return (product.get("id"), product.get("purpose")) == (value(w, given["id"], "product"),
                                                               value(w, given["purpose"]))
     if kind == "product detail":
+        if name in w["texts"]:      # the values compared as written: no nan equals itself
+            return repr(product.get(name)) == repr(tomllib.loads(w["texts"][name]))
         path = step.repo / REL
-        return detail(name) in path.read_text() and product.get(name) == {"subdomains": ["s-%s" % name]}
+        return detail(w, name) in path.read_text() and product.get(name) == {"subdomains": ["s-%s" % name]}
     raise AssertionError("no product holds a %s" % kind)
 
 
@@ -247,6 +257,7 @@ def completes(step):
 
 W.local("GivenK")(given_instance)
 sys.modules["vocab"].handler("GivenCode", "job statement")(given_text)     # a claim `features vocab --check` sees
+sys.modules["vocab"].handler("GivenCode", "product detail")(given_text)
 W.local("GivenDoes")(given_does)
 W.local("GivenDoesNot")(given_not)
 W.local("WhenRuns")(runs)

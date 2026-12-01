@@ -72,19 +72,40 @@ def _requirements(path):
     return {r.line_no: f"{path.stem}#{r.id}" for g in groups for r in g.requirements}
 
 
+def _held(root, file, given):
+    """The path of `file`, a relative one under `root`; refused, naming it as it was `given`, when it does not exist,
+    is a folder or is no text that can be read."""
+    path = Path(root) / file
+    try:
+        path.read_text()
+    except (FileNotFoundError, NotADirectoryError):
+        reason, why = "no such file", "no file %s" % given
+    except IsADirectoryError:
+        reason, why = "not a file", "%s is a folder, not a file" % given
+    except UnicodeDecodeError:
+        reason, why = "no text", "%s is no text" % given
+    except OSError as err:
+        reason, why = "unreadable file", "%s cannot be read: %s" % (given, err.strerror)
+    else:
+        return path
+    raise Refused("{names}: " + why, reason=reason, names=["parameter:file"])
+
+
 def cmd_parse(args):
     """`model parse` in grammar 4 (CNL 4's I7a): each line's tree, or its refusal with the longest prefix that parsed,
     the nearest lexicon words and the terms that may follow; a refused requirement of a capability file named
     `<capability>#r<n>` (I9); a line that parses and that a reading rule refuses (spec_lf_read, I11b) printed with its
     refusal and its tree. A context whose `spec/index.md` does not say `language: codified-2` is refused, naming
-    `migrate upgrade`. With `--item b<n>`, the line (or the file) read on a copy with the item laid (spec_preview)."""
+    `migrate upgrade`. A relative `--file` is read under the root (`_held`). With `--item b<n>`, the line (or the file)
+    read on a copy with the item laid (spec_preview)."""
     if getattr(args, "item", None):
         import argparse
 
         import spec_preview
         with spec_preview.laid(args.root, args.item) as copy:
-            file = spec_preview.on_copy(args.root, copy, args.file) if args.file else None
-            return cmd_parse(argparse.Namespace(**{**vars(args), "root": str(copy), "file": file, "item": None}))
+            file = spec_preview.on_copy(args.root, copy, args.file) if args.file is not None else None
+            return cmd_parse(argparse.Namespace(**{**vars(args), "root": str(copy), "file": file, "item": None,
+                                                   "given": args.file}))
     import spec_gf
     import spec_grammar4
     import spec_language
@@ -92,8 +113,9 @@ def cmd_parse(args):
     if not spec_grammar4.marked(args.root):
         print("model parse reads grammar 4: spec/index.md does not say `language: codified-2`; run `shop migrate upgrade`")
         return 2
-    lines = _statements(Path(args.file)) if args.file else [(None, args.line)]
-    refused, named = 0, _requirements(Path(args.file)) if args.file else {}
+    file = _held(args.root, args.file, getattr(args, "given", None) or args.file) if args.file is not None else None
+    lines = _statements(file) if file else [(None, args.line)]
+    refused, named = 0, _requirements(file) if file else {}
     for n, line in lines:
         head = f"{n}: " if n is not None else ""
         try:

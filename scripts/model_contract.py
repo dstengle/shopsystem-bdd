@@ -156,8 +156,10 @@ contract:
     token and its position, or the reading rule), the longest prefix that
     parsed, the lexicon words nearest the refused token and the terms that
     may follow, and exits 1. A file's lines are numbered `<n>: `, a refused
-    requirement of a capability file named `<capability>#r<n>`. It is
-    refused, naming the tool, when the grammar cannot be built, as logic is
+    requirement of a capability file named `<capability>#r<n>`. A relative F
+    is read under --root, an absolute one as given; an F that does not exist,
+    is a folder or is no text is refused, naming it, with --item too. parse
+    is refused, naming the tool, when the grammar cannot be built, as logic is
     without a grammar tool; it exits 2 in a context whose spec/index.md
     does not say `language: codified-2`, naming `migrate upgrade`.
   - parse --form prints, in place of a line's tree, its logical form
