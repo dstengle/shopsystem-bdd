@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/behaviour-lines-are-ears
+kind: design-decision
 summary: "Every Behaviour line is one EARS requirement in one of EARS's patterns, with \"shall\", one system response, one sentence."
 date: 2026-10-19
 status: accepted

@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-adapter-spec-records-the-provider-operations-each-port-operation-uses-checked
+kind: design-decision
 summary: "For each port operation an adapter spec names, in its uses:, the set of provider operations used to realise it, of one provider or several; spec check holds them to the held contracts and a job's trace follows each into its provider's requirements."
 date: 2026-11-26
 status: accepted

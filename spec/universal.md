@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/universal
+kind: capability
 title: Universal conditions
 narrator: every trace of every delivery and every tool
 group: guarantees

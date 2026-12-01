@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/review
+kind: capability
 title: Review
 narrator: the script `work run`, closing a work-item or an initiative
 group: guarantees

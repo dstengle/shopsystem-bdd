@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/requirements-require-standard-operations-they-do-not-define-them
+kind: design-decision
 summary: "A requirement line names a standard operation such as ordering, uniqueness or a count with its key and direction in neutral words, the logical form keeps it as one named atom of the standard meaning, the test checks it with ordinary code on the actual output, and the glossary adds an order only where a value's type gives none."
 date: 2026-11-12
 status: accepted

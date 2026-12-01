@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/parsing
+kind: capability
 title: Parsing
 narrator: the person
 group: service

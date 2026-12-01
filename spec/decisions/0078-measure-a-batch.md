@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/measure-a-batch
+kind: design-decision
 summary: "`measure batch <batch>` measures one batch from git and its sessions' transcripts: wall time, session time, tokens and cost by role, the pull request's findings by grade, its defects and its knobs."
 date: 2026-11-05
 status: accepted

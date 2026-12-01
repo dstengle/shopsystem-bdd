@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/context-requests
+kind: capability
 title: Context requests
 narrator: the person
 group: service

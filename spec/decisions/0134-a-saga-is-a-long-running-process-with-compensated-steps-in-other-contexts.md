@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-saga-is-a-long-running-process-with-compensated-steps-in-other-contexts
+kind: design-decision
 summary: "Not every core activity that calls another context is a saga: a port request, a long-running process and a saga are told apart, derived from the model and the lines, never labelled by hand."
 date: 2026-11-25
 status: accepted

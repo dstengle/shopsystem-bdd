@@ -1,5 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/tracking
+kind: vocabulary
 module: tracking
 ---
 

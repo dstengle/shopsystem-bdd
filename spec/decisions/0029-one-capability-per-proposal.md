@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/one-capability-per-proposal
+kind: design-decision
 summary: "A capability-proposal argues exactly one capability; a capability-change initiative may have several, each passing the gate and reaching formulated on its own."
 date: 2026-10-16
 status: superseded

@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-upstream-owns-its-contract-s-detail
+kind: design-decision
 summary: "A downstream obtains a published contract pinned at a version and never edits it; what it needs and cannot map becomes a request."
 date: 2026-11-24
 status: accepted

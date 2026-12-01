@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/worker-results-are-files
+kind: design-decision
 summary: "A worker is a fresh session given one brief file, and its outcome is a JSON result file of its stage's form that work run reads; work run never parses a worker's prose and never resumes a worker."
 date: 2026-10-19
 status: superseded

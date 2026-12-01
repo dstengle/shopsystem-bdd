@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/code-analysis
+kind: capability
 title: Code analysis
 narrator: the person
 group: service

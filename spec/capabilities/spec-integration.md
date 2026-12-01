@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/spec-integration
+kind: capability
 title: Spec integration
 narrator: the person at the gate
 group: guarantees

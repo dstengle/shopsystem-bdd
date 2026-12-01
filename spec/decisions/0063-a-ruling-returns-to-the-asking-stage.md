@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-ruling-returns-to-the-asking-stage
+kind: design-decision
 summary: "A ruling returns the work-item from `awaiting-ruling` to the status the stage that asked its question started from, not always to `planned`."
 date: 2026-10-22
 status: superseded

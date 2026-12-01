@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/work-queue
+kind: capability
 title: Work queue
 narrator: a person, session or script reading work-items or writing their transitions
 group: service

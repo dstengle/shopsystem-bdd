@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/retired-ids-in-capability-frontmatter
+kind: design-decision
 summary: "A capability's retired requirement ids are listed in its frontmatter as retired: [r<n>, ...]."
 date: 2026-10-15
 status: accepted

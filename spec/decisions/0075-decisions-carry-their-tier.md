@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/decisions-carry-their-tier
+kind: design-decision
 summary: "A decision file's frontmatter gives its tier, check, requirement or judgement, and for a check or requirement decision the tests or requirements that enforce it; it replaces light-decisions' list of fields."
 date: 2026-11-05
 status: accepted

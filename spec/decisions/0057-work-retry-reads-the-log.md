@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/work-retry-reads-the-log
+kind: design-decision
 summary: "`work retry` returns a `failed` work-item to the status before that `log.jsonl` gives in its transition into `failed`, so a work-item whose push failed after a transition's commit returns to the status that transition made."
 date: 2026-10-22
 status: superseded

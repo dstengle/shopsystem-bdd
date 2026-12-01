@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/red-green
+kind: capability
 title: Red-green
 narrator: the script `work run`, which started the implementer
 group: guarantees

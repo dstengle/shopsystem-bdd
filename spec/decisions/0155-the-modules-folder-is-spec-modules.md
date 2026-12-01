@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-modules-folder-is-spec-modules
+kind: design-decision
 summary: "The domain model's module files live in spec/modules/<module>.md, as capabilities live in spec/capabilities/ and decisions in spec/decisions/; spec/model/ goes."
 date: 2026-11-28
 status: accepted

@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/intake
+kind: capability
 title: Intake
 narrator: a session answering a peer bounded context's request
 group: service

@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/requirements-retired-never-edited
+kind: design-decision
 summary: "A requirement is never edited in place nor overridden by another; a changed requirement is a new id, and the old id goes to the capability's `retired:`."
 date: 2026-11-05
 status: accepted

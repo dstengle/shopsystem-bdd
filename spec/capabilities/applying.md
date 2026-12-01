@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/applying
+kind: capability
 title: Applying
 narrator: the batches service
 group: service

@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/toolchain
+kind: capability
 title: Toolchain
 narrator: the person
 group: service

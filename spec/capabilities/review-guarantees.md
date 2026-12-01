@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/review-guarantees
+kind: capability
 title: Review guarantees
 narrator: the session that started a review
 group: guarantees

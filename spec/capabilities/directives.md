@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/directives
+kind: capability
 title: Directives
 narrator: a session
 group: service

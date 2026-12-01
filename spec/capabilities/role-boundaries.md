@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/role-boundaries
+kind: capability
 title: Role boundaries
 narrator: the person using the workflow
 group: guarantees

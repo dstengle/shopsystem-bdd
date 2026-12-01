@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/work-file-forms
+kind: design-decision
 summary: "Initiatives, parts and records are Markdown files whose frontmatter has the grammar's fields, in the forms `model --help` states."
 date: 2026-10-15
 status: superseded

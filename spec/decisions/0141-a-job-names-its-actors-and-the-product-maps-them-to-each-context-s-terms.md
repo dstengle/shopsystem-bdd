@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-job-names-its-actors-and-the-product-maps-them-to-each-context-s-terms
+kind: design-decision
 summary: "A job may have several actors; the product layer maps each product actor to the term each bounded context calls it by, and each actor triggers a line of the job's serving groups."
 date: 2026-11-25
 status: accepted

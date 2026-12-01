@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/git-is-the-store-and-the-isolation
+kind: design-decision
 summary: "To keep a thing is one commit of its named files on the branch checked out, to share it is to push to the upstream remote, and a workspace is a branch with its worktree; U13 retires into this decision."
 date: 2026-11-19
 status: accepted

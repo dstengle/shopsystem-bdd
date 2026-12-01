@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/feature-file-tools
+kind: capability
 title: Feature file tools
 narrator: a session reading or generating feature files
 group: service

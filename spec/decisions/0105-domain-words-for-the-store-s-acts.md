@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/domain-words-for-the-store-s-acts
+kind: design-decision
 summary: "The requirements say keep, share, workspace, shared store, submit, proposed change, entry and close for what git and the issue host do."
 date: 2026-11-19
 status: accepted

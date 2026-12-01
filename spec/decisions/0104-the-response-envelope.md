@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-response-envelope
+kind: design-decision
 summary: "Every operation answers with one envelope of outcome, content, errors and notices, its errors naming business references; a failure of the infrastructure is outside the domain. U16 retires into this decision."
 date: 2026-11-19
 status: accepted

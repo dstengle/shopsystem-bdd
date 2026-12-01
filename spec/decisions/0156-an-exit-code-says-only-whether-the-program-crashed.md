@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-exit-code-says-only-whether-the-program-crashed
+kind: design-decision
 summary: "Every command exits 0 when it ran and gave its response, a refusal, a failed check and bad usage included, and 1 only when the program crashed; the response's outcome carries the meaning."
 date: 2026-11-30
 status: accepted

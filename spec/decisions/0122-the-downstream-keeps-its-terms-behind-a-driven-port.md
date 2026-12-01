@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-downstream-keeps-its-terms-behind-a-driven-port
+kind: design-decision
 summary: "The core reads no upstream word; each upstream is reached through a port area in the downstream's own words."
 date: 2026-11-24
 status: accepted

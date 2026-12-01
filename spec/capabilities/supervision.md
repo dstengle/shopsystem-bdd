@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/supervision
+kind: capability
 title: Supervision
 narrator: the person who started `work run`
 group: service

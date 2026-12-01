@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/which-adapter-is-wired-in-is-a-technical-architecture-decision
+kind: design-decision
 summary: "A downstream records which adapter of a port it runs as a technical architecture decision; it may start hard-wired and later be made configuration."
 date: 2026-11-24
 status: accepted

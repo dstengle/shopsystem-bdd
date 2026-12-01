@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/readiness
+kind: capability
 title: Readiness
 narrator: a person or session readying an item
 group: service

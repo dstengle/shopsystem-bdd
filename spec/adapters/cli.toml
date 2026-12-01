@@ -1,5 +1,5 @@
 # The CLI adapter's contract of this bounded context (the domain contract design, §6.1): each operation of the
-# domain model (spec/model/) with the command that requests it and its parameters' options, checked both ways
+# domain model (spec/modules/) with the command that requests it and its parameters' options, checked both ways
 # against the programs' argparse by `model check` (v_a1-v_a4).
 adapter = "cli"
 json = "--json"

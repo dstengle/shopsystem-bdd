@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/superpowers-composed-not-required
+kind: design-decision
 summary: "The plugin declares no dependency on superpowers; a skill may name a superpowers skill it composes with, and never requires it."
 date: 2026-11-05
 status: superseded

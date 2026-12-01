@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-script-supervises-delivery
+kind: design-decision
 summary: "scripts/work run pulls an initiative's work-items through their stages, starting a fresh claude -p worker for each stage, and is the only writer of a work-item's status; no language-model session controls delivery."
 date: 2026-10-19
 status: superseded

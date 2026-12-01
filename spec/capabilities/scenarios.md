@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/scenarios
+kind: capability
 title: Scenarios
 narrator: the person
 group: service

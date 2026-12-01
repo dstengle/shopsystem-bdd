@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-adapter-is-a-nested-context-with-its-own-spec-checked
+kind: design-decision
 summary: "An adapter spec is a context nested in its parent's spec, its id the parent's with /adapter/<name>, whose realised ids are the parent's live requirements and whose providers' contracts are kept; spec check enforces it."
 date: 2026-11-25
 status: accepted

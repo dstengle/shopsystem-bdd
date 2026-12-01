@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/planning
+kind: capability
 title: Planning
 narrator: the script `work run`, which started the planner
 group: guarantees

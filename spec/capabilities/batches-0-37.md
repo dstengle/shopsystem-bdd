@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/batches-0-37
+kind: capability
 title: Batches
 narrator: a person or session building a batch
 group: service

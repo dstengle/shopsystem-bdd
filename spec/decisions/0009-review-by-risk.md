@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/review-by-risk
+kind: design-decision
 summary: "A per-task review on Opus only for tasks touching concurrency, the published contract, data integrity or stored data; every other task is covered by the batch's branch review."
 date: 2026-10-01
 status: superseded

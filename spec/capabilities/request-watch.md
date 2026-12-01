@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/request-watch
+kind: capability
 title: Request watch
 narrator: a session
 group: service

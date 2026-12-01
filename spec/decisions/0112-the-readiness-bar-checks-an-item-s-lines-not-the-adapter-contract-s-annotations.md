@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-readiness-bar-checks-an-item-s-lines-not-the-adapter-contract-s-annotations
+kind: design-decision
 summary: "work ready leaves spec annotate and v_a5/v_a6 to spec check and the batch's tests, so the bar reads the model facts once."
 date: 2026-11-21
 status: accepted

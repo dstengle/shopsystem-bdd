@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-knob-is-changed-by-a-decision
+kind: design-decision
 summary: "A change to a knob of the batch workflow (batch size, review size or checks, the readiness bar) is made with a design-decision that gives the figures of `measure compare` before and after."
 date: 2026-11-05
 status: accepted

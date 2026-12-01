@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/drafting
+kind: capability
 title: Drafting
 narrator: the person
 group: service

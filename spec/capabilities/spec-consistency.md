@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/spec-consistency
+kind: capability
 title: Spec consistency
 narrator: the person keeping a spec
 group: guarantees

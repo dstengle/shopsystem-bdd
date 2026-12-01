@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-2-0-layout
+kind: design-decision
 summary: "What a consuming repository keeps under .shop/ in plugin 2.0: the backlog, batches, requests, quotes, records, the plugin version and the delivery settings, and plugin 1.x's queue frozen as history."
 date: 2026-11-05
 status: accepted

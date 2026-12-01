@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-upstream-s-may-outcomes-are-handled-downstream-as-when-or-if-lines
+kind: design-decision
 summary: "Every outcome an upstream may give on an operation the downstream requests reaches a core line through the port, or is shown unreachable; may lines are a stub's allowed replies, scenarios choose which happens."
 date: 2026-11-24
 status: accepted

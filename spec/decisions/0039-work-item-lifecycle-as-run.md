@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/work-item-lifecycle-as-run
+kind: design-decision
 summary: "work run moves work-items drafted → researched → planned → ready → claimed → done → green, with awaiting-ruling for every question to the person, and runs the suite itself before an item is done; a stopped or refused implementer releases its claim."
 date: 2026-10-19
 status: superseded

@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-ledger-is-tracked
+kind: design-decision
 summary: "Each initiative's ledger is `.shop/work/<initiative>/ledger.md`, tracked and archived with the initiative, and `delivering-an-initiative` and `initiative-round` write it with `work note`."
 date: 2026-10-23
 status: superseded

@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/execution-reaches-the-specification-in-process-through-spec-apply-with-no-adapter-seam
+kind: design-decision
 summary: "The batches service reaches the specification through the specification service's module spec_apply, in the same process, with no driven port and no adapter swapped in by the environment."
 date: 2026-11-28
 status: accepted

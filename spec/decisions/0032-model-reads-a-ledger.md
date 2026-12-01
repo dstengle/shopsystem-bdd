@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/model-reads-a-ledger
+kind: design-decision
 summary: "Where a repository keeps its decisions as a ledger in spec/decisions.md and has no decisions/ directory, model reads each ## design-decision/<slug> heading as a design-decision."
 date: 2026-10-16
 status: rejected

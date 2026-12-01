@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/u4-is-checked-after-every-scenario
+kind: design-decision
 summary: "U4 (work commits every transition and pushes the commit) is verified by the check that runs after every generated scenario."
 date: 2026-11-10
 status: superseded

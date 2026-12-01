@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/feature-files-written-by-features-generate
+kind: design-decision
 summary: "Every feature file is what `features generate` writes from its codified capability; no session or person edits one."
 date: 2026-11-05
 status: accepted

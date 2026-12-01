@@ -13,12 +13,12 @@ and why, is told in the last sections of `how-we-got-here.md`.
 Version 5 holds two languages, and says so first:
 
 - **the graph**: kinds, edges and rules over the facts read from the
-  files' frontmatter, checked by `model check` (clingo, `scripts/model.lp`;
+  files' frontmatter, checked by `shop spec check` (clingo, `scripts/model.lp`;
   `grammar.md` §1–§5);
 - **the requirement language**: every requirement is a sentence that
   parses to exactly one tree in a GF grammar whose words are the
   glossary (the lexicon), and the requirements of a context are checked
-  together by one clingo solve over their facts (`model logic`,
+  together by one clingo solve over their facts (`shop spec logic`,
   `grammar/check.lp`; `grammar.md` §6–§7).
 
 The two are joined by facts: `parsed(Q)`, `unparsed(Q, Why)`,
@@ -78,7 +78,7 @@ its contract.
 | **design-decision** | one file, ADR form. Frontmatter: `id`, `summary`, `date`, `status`, `supersedes`, `revisit_when`, `source`. `## Decision` standing; the rest record | `spec/decisions/<n>-<slug>.md`; `index.md` there is generated |
 
 **Feature files** are generated containers: one per service capability,
-named for it, written by `features generate` from the capability's
+named for it, written by `shop features generate` from the capability's
 groups and never edited by hand. A guarantees capability has none: its
 requirements parse and are logic-checked, and measurement or trials
 check them. **Steps** are the linearisations of step functions of the
@@ -94,7 +94,7 @@ step and the system — and sit outside the model.
 | `depends_on` | capability → capability, across a seam | **derived**: the union of `serves[*].using` | script |
 | `member_of` | requirement → requirement group | exactly one group | hand |
 | `in` | requirement group → capability | exactly one capability; `has_req(C, Q)` is derived | hand |
-| `generates` | requirement group → scenario | exactly one scenario, unless logic-only | `features generate` |
+| `generates` | requirement group → scenario | exactly one scenario, unless logic-only | `shop features generate` |
 | `restates` | requirement group → a 0.29 id | the conversion's trace; a source only, not a node | the conversion |
 | `rests_on` | capability → design-decision | assumption | hand |
 | `supersedes` | design-decision → design-decision | history | hand, in the decision file |
@@ -143,10 +143,10 @@ The grammar, its guards and its growth rule are `grammar.md` §6.
 about its requirement (roles, pre-state, trigger, responses, sets), one
 generic instance a noun phrase. `When T, R` is read as always (T → next
 R) and `While C, R` as always (C → R), unrolled once over two states.
-`model logic` is one clingo solve of `grammar/check.lp` over the pairs of
+`shop spec logic` is one clingo solve of `grammar/check.lp` over the pairs of
 requirements and U's that share vocabulary: L1 a clash witness naming
 both ids, L2 duplicates, L3 and L4 graph rules on the transitions, L5 an
-untriggered event obligation. `features generate` reads each scenario
+untriggered event obligation. `shop features generate` reads each scenario
 off its requirements' facts, with no solver: the pre-state gives the
 Givens, the trigger the When, the responses the Thens. A `given` block
 gives only example data (file contents, tables).
@@ -208,8 +208,8 @@ accepted line's requirement id.
 
 **Who writes what.** The asker writes the lines and its answers; the
 upstream writes each line's outcome, its questions and the resolution.
-Each side writes its part only through a tool (`work request`,
-`work outcome`, `work reply`, `work turn`, `work resolve`).
+Each side writes its part only through a tool (`shop work request`,
+`shop work outcome`, `shop work reply`, `shop work turn`, `shop work resolve`).
 
 **Internal requests.** A request whose asker is the context itself, citing
 one or more origins. Same form, same protocol, same fulfilment.
@@ -251,7 +251,7 @@ never a `priority` or a `source`. `part_of` never crosses a seam.
 | **capability-proposal** (a proposal) | a bounded-context | `drafted` ⇄ `awaiting-answer` → `approved` (the person) → `formulated` (its groups' scenarios generated and committed); `withdrawn` from any open status | requirements, groups and design-decisions; then their scenarios |
 | **glossary-proposal** (a proposal) | a bounded-context | `drafted` ⇄ `awaiting-answer` → `approved`; `withdrawn` | terms of the glossary |
 | **map-escalation** | whoever hit it | open → ruled | a map change, or a ruling recorded |
-| **work-item** | a capability | `drafted → researched → planned → ready → claimed → done → green`; `awaiting-answer` from a stage that asks, back by `work answer`; `failed` when a stage is discarded, back by `work retry`; `withdrawn` | scenarios green; code |
+| **work-item** | a capability | `drafted → researched → planned → ready → claimed → done → green`; `awaiting-answer` from a stage that asks, back by `shop work answer`; `failed` when a stage is discarded, back by `work retry`; `withdrawn` | scenarios green; code |
 
 A **proposal** proposes changes in `adds`, `changes` and `removes`. A
 capability-proposal argues exactly one capability: it adds and removes
@@ -397,7 +397,7 @@ asks and what it cites.
 | what is this system meant to do | product-vision, jobs, context-map |
 | what does it do now | every requirement on `main`; Not yet |
 | why does this requirement exist | its id → the capability-proposal that added it → initiative → `fulfils` → request → job-thread or origins; for a converted one, `restates` → the 0.29 text |
-| is the spec consistent | `model check` (the graph, the parse) and `model logic` (contradictions, transitions, reachability) |
+| is the spec consistent | `shop spec check` (the graph, the parse) and `shop spec logic` (contradictions, transitions, reachability) |
 | what is open for an initiative | its parts not closed; the requests it raised not delivered |
 | what is this bounded-context being asked for | its requests, by status and whose turn it is |
 | what is waiting on a person | the questions on nodes with no answer written |
@@ -456,7 +456,7 @@ glossary, and never tracked.
 | C18 | `changes` applies only to groups (title, membership) and terms. A changed requirement is `removes` old + `adds` new | "retire, never edit" (decision 4) |
 | C19 | `resolution(Q,R)` has no version | the live code dropped it; ids are never reused, so the version adds nothing |
 | C20 | A request line is "a line that parses in the upstream's grammar", not "strict EARS" | G2 |
-| C21 | Record kinds `design` and `analysis` are added (history) | the live `model check` rejects `kind: design` on these very records |
+| C21 | Record kinds `design` and `analysis` are added (history) | the live `shop spec check` rejects `kind: design` on these very records |
 | C22 | `cross-context-request` goes, with v1, v7/v7b (LP's), v_b2, v_k1, v_k2 and the `needs/from_cap/across` inputs | retired in v4, still in the live code |
 | C23 | job-thread is a root, not a part | v4 says root; the live code still treats it as a v3 part |
 | C24 | Rule codes get one meaning each (§7.2) | grammar.md and `model.lp` reuse six codes for different rules |
@@ -464,7 +464,7 @@ glossary, and never tracked.
 | C26 | New id rules **v15g** (group id form and uniqueness), **v15h** (`U<n>` form and uniqueness), **v15i** (an id is never reused: it is neither live nor in `retired:`), **v15j** (a `Restates:` id existed in 0.29 per `spec/restated.json`) | fresh ids, decision 4 |
 | C27 | New term rules **v_t4** (a term has a category), **v_t5** (a value names exactly one attribute of one kind), **v_t6** (no two terms linearise the same). v_t1 now checks prose sections only | categories make the lexicon well-typed; a parsed line can only use lexicon words |
 | C28 | v_s1–v_s3 and v15f work on groups: a scenario names no group; a group has no scenario (and is not logic-only); a requirement is in no group or in two | C4, C6 |
-| C29 | The temporal checks L1–L4 (§12) live in `model logic`, outside `model.lp` | decision 9 |
+| C29 | The temporal checks L1–L4 (§12) live in `shop spec logic`, outside `model.lp` | decision 9 |
 | C30 | G §6 sentence forms stay as a non-normative reading form; `LINE = EARS` and "formulated as" go | no parser was ever written for them; the requirement grammar is the GF grammar |
 | C31 | v4's layout section is fitted to the live layout: `spec/decisions/`, `.shop/work`, `.shop/records`, plus `spec/universal.md`, `spec/restated.json`, `grammar/` (the plugin's core grammars) and the grammar cache (§11.3) | live files |
 | C32 | `under(W,C)` stays work-item → capability. DOM's reading (work-item → proposal) is `part_of` | v4 and the live code agree |
@@ -472,8 +472,8 @@ glossary, and never tracked.
 | C34 | A `given` block holds example data only, known by its shape (v15m); the Givens come from the statement | revision 2, point B: a While clause gives its Given |
 | C35 | Relations are rows of `## Relations` with `Kind of:` expansion; a preposition means the row for its kind pair (v_t8, v_t10) | revision 2, point D: no entry for each meaning of "on" or "for" |
 | C36 | A condition is a `Def` sentence or primitive; a term entry is one sentence (v_t7); the `Means` field goes (v_t9) | revision 2, points E and F |
-| C37 | `model logic` translates each fun into `&tel` formulas, solves on telingo's incremental horizon over each group's cone, and names conflicts by unsat cores; L3 is a core holding a transition guard; L4 is asked of the solver. `features generate` reads scenarios off minimal traces | revision 2, points A and B: one translation |
-| C38 | `model logic` translates each fun into facts, and checks the whole context in one brave clingo solve of the fixed `grammar/check.lp` over pairs that share vocabulary, one generic instance a noun phrase: L1 a clash witness naming both ids, L2 duplicates, L3/L4 graph rules on the transitions, L5 an untriggered event obligation. `features generate` reads each requirement's facts, with no solver. telingo, cones, pools and traces go; C37 is replaced | revision 3 (`.shop/records/2026-11-03-gf-conversion/design-r3.md`): the per-group solve took minutes; a pair check is milliseconds |
+| C37 | `shop spec logic` translates each fun into `&tel` formulas, solves on telingo's incremental horizon over each group's cone, and names conflicts by unsat cores; L3 is a core holding a transition guard; L4 is asked of the solver. `shop features generate` reads scenarios off minimal traces | revision 2, points A and B: one translation |
+| C38 | `shop spec logic` translates each fun into facts, and checks the whole context in one brave clingo solve of the fixed `grammar/check.lp` over pairs that share vocabulary, one generic instance a noun phrase: L1 a clash witness naming both ids, L2 duplicates, L3/L4 graph rules on the transitions, L5 an untriggered event obligation. `shop features generate` reads each requirement's facts, with no solver. telingo, cones, pools and traces go; C37 is replaced | revision 3 (`.shop/records/2026-11-03-gf-conversion/design-r3.md`): the per-group solve took minutes; a pair check is milliseconds |
 
 ### 10.2 Rule codes with one meaning each
 

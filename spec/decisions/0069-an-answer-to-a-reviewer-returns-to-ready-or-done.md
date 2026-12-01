@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-answer-to-a-reviewer-returns-to-ready-or-done
+kind: design-decision
 summary: "An answer to a reviewer's question on a work-item takes the work-item from `awaiting-answer` to `ready` when it asks for a change and to `done` when it accepts the work-item as it is, replacing decision 0063's row for a reviewer's question."
 date: 2026-10-25
 status: superseded

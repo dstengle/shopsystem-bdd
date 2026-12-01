@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/reading
+kind: capability
 title: Reading
 narrator: the person
 group: service

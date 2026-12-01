@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-third-party-provider-is-a-bounded-context-of-the-domain-map-that-no-shop-hosts
+kind: design-decision
 summary: "An outside provider appears in the product's domain map as a bounded context addressing a subdomain (generic as a rule), hosted by no shop, its contract held in the adapter specs that use it."
 date: 2026-11-25
 status: accepted

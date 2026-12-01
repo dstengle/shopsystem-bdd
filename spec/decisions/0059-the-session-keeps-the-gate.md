@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-session-keeps-the-gate
+kind: design-decision
 summary: "The session the person talks to keeps the gate and decides from short replies, while rounds, a trial-runner and work run do the work in files."
 date: 2026-10-22
 status: superseded

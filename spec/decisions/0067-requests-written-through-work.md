@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/requests-written-through-work
+kind: design-decision
 summary: "Each side writes its part of a request only through `work`, each part by its own command, the asker its lines and answers and the upstream each line outcome, its questions and the resolution, never by editing what the request is kept in; `work turn` only passes the turn, and how `work` keeps a request is its own and may change."
 date: 2026-10-23
 status: accepted

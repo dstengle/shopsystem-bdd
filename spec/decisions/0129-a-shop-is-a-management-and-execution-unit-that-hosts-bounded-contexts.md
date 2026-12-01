@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-shop-is-a-management-and-execution-unit-that-hosts-bounded-contexts
+kind: design-decision
 summary: "A shop is the unit work is managed and executed in, configured in .shop, and maps to no DDD concept; a bounded context's id is under the product, not under the shop."
 date: 2026-11-25
 status: accepted

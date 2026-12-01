@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/github-issues-carry-context-requests
+kind: design-decision
 summary: "A context request's turns travel as entries on an issue of the upstream's repository; the issue host is a driven port that another channel can replace."
 date: 2026-11-19
 status: accepted

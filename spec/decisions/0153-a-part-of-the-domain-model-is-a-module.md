@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-part-of-the-domain-model-is-a-module
+kind: design-decision
 summary: "The word area is retired: a named part of one bounded context's domain model is a module (DDD), its kind leaves the model files for the product's subdomain types, and a driven port is named a port."
 date: 2026-11-28
 status: accepted

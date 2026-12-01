@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/workflow-capabilities-are-guarantees
+kind: design-decision
 summary: "The ten workflow capabilities are guarantees, checked by `measure` on real batches as role-boundaries is, and their scenarios do not run as fixture sessions."
 date: 2026-10-23
 status: superseded

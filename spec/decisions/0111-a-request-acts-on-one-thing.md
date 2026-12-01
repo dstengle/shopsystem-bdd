@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-request-acts-on-one-thing
+kind: design-decision
 summary: "The object slot of a request, a verb naming an operation, takes one thing's noun phrase, so that one verb's frames on a container and on the service's collection read one way each."
 date: 2026-11-20
 status: accepted

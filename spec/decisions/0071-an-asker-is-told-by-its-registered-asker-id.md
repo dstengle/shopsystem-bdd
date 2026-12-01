@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-asker-is-told-by-its-registered-asker-id
+kind: design-decision
 summary: "For now `work` tells one asker from another by the asker id its repository is registered under, and the upstream's allow list holds those asker ids."
 date: 2026-10-27
 status: accepted

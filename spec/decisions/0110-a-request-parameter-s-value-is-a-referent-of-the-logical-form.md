@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-request-parameter-s-value-is-a-referent-of-the-logical-form
+kind: design-decision
 summary: "Every wording of a request parameter's value translates to one referent of the logical form with conditions on it, so that a later wording keeps the meaning of an earlier one."
 date: 2026-11-20
 status: accepted

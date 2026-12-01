@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/brainstorming
+kind: capability
 title: Brainstorming
 narrator: the person shaping work in a conversation
 group: guarantees

@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-v3-agents
+kind: design-decision
 summary: "The plugin's agents on design model v3, each with exactly its role's tools and its model in its definition: bdd-planner joins them, the supervisor starts the delivery workers, and only initiative-round can start an agent."
 date: 2026-10-19
 status: superseded

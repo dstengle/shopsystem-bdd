@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/scripts-stdlib-only
+kind: design-decision
 summary: "The plugin's scripts are plain Python 3 on the standard library; --help is each one's contract."
 date: 2026-10-07
 status: superseded

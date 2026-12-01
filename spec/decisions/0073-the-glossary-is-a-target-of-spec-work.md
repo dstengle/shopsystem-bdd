@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-glossary-is-a-target-of-spec-work
+kind: design-decision
 summary: "The glossary is a target of spec work in its own right, beside the capabilities: its terms are proposed by a glossary-proposal of their own, approved at the gate before they are applied to spec/index.md, and its questions are always the person's."
 date: 2026-10-28
 status: superseded

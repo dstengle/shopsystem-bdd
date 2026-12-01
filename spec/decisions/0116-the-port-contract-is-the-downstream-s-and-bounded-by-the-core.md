@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-port-contract-is-the-downstream-s-and-bounded-by-the-core
+kind: design-decision
 summary: "A port holds only what core lines use, and each port line names the core lines that rely on it."
 date: 2026-11-24
 status: accepted

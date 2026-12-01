@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/hooks-are-a-driving-adapter
+kind: design-decision
 summary: "Claude Code's SessionStart and UserPromptSubmit hooks drive notifications; hooks/hooks.json and cli.toml's hook entries are their contract, and a hook never fails the session."
 date: 2026-11-19
 status: accepted

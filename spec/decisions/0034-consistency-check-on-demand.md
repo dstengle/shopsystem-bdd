@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/consistency-check-on-demand
+kind: design-decision
 summary: "The spec consistency check runs when the person asks for it; integration and formulation rounds do not run it."
 date: 2026-10-17
 status: superseded

@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/decision-tiers
+kind: capability
 title: Decision tiers
 narrator: a person or session keeping the decisions
 group: service

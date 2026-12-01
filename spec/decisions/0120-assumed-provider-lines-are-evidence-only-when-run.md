@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/assumed-provider-lines-are-evidence-only-when-run
+kind: design-decision
 summary: "A provider description that is not a published contract is checked only by running its scenarios against the provider, on a schedule."
 date: 2026-11-24
 status: accepted

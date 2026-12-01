@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/migration-in-one-pass
+kind: design-decision
 summary: "A consuming repository moves from the old system to the final layout in one migration, with one gate: scripts/migrate makes every mechanical change and is the only code that knows the old layout; the session does what needs judgment."
 date: 2026-10-19
 status: accepted

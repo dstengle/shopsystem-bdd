@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/formulation
+kind: capability
 title: Formulation
 narrator: the person who approved the lines
 group: guarantees

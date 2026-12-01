@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-plugin-has-a-brainstorming-skill-of-its-own-based-on-superpowers
+kind: design-decision
 summary: "The plugin ships its own brainstorming skill, adapted from superpowers' MIT-licensed one with its notice kept, and declares no dependency on superpowers."
 date: 2026-11-30
 status: accepted

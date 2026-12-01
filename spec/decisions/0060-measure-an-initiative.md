@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/measure-an-initiative
+kind: design-decision
 summary: "`measure initiative` measures one initiative's deliveries from what `work run` records, and the old system's `measure batch` is removed with every line of it."
 date: 2026-10-22
 status: superseded

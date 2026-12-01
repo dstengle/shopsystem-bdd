@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/backlog
+kind: capability
 title: Backlog
 narrator: a person or session keeping the backlog
 group: service

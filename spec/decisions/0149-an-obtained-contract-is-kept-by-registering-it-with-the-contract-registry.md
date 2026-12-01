@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-obtained-contract-is-kept-by-registering-it-with-the-contract-registry
+kind: design-decision
 summary: "spec obtain asks the contract registry to register an obtained contract for each adapter spec of its provider, at the version the adapter spec pins, and acts on each reply; no core code names where the contract is kept."
 date: 2026-11-26
 status: accepted

@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/quotes
+kind: capability
 title: Quotes
 narrator: a session
 group: service

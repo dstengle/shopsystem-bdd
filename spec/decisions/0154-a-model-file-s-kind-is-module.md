@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-model-file-s-kind-is-module
+kind: design-decision
 summary: "A model file's kind: names its file form, module (a driven port's file port), as an item's kind: item does; its area: line goes, and capability and vocabulary files name their module with module:."
 date: 2026-11-28
 status: accepted

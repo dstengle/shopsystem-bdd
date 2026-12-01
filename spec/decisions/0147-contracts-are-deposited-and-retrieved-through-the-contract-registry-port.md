@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/contracts-are-deposited-and-retrieved-through-the-contract-registry-port
+kind: design-decision
 summary: "Publish deposits and fetch and obtain retrieve a contract through the contract registry port and act on its replies; where contracts are kept is the adapter's, and no line or core code names a path."
 date: 2026-11-26
 status: accepted

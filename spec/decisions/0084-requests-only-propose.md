@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/requests-only-propose
+kind: design-decision
 summary: "A request's lines only propose; the upstream writes the requirement in its own terms, and how a request is kept or exchanged is the upstream's implementation, never a line."
 date: 2026-11-05
 status: accepted

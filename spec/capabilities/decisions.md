@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/decisions
+kind: capability
 title: Decisions
 narrator: the person
 group: service

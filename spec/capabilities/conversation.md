@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/conversation
+kind: capability
 title: Conversation
 narrator: the person reading why a piece of work was asked for
 group: service

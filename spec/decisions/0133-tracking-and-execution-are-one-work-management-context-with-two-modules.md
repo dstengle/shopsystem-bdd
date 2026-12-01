@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/tracking-and-execution-are-one-work-management-context-with-two-modules
+kind: design-decision
 summary: "Work tracking and work execution share one meaning of item, so they are one bounded context with two modules, tracking owning the item's lifecycle; a split waits on a second tracker or executor."
 date: 2026-11-25
 status: accepted

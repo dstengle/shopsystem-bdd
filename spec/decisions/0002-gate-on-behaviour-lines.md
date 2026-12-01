@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/gate-on-behaviour-lines
+kind: design-decision
 summary: "The person approves the added, changed and removed Behaviour lines of a proposal; nothing is written to spec/ before that yes."
 date: 2026-09-29
 status: superseded

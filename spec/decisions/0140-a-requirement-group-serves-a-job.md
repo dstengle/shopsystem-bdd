@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-requirement-group-serves-a-job
+kind: design-decision
 summary: "The product assigns a job to a bounded context; the requirement groups of that context that are its entry point and coordination serve it, not a whole capability."
 date: 2026-11-25
 status: accepted

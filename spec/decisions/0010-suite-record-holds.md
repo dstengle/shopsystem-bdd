@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/suite-record-holds
+kind: design-decision
 summary: "A whole-suite run is recorded once in the plan's log and stands while nothing outside the plans directory has changed since its commit."
 date: 2026-10-07
 status: superseded

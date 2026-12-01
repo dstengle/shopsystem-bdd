@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/model-pinned-in-agent-definitions
+kind: design-decision
 summary: "Each agent's model is set in its definition: Opus for spec writers and reviewers, Sonnet for the implementer and initiative-round, Haiku for the scout."
 date: 2026-10-10
 status: superseded

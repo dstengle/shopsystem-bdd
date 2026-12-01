@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/migration-tools
+kind: capability
 title: Migration tools
 narrator: a person or session migrating a repository to the final layout or upgrading it between plugin releases
 group: service

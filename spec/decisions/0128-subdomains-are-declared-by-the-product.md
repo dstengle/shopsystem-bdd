@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/subdomains-are-declared-by-the-product
+kind: design-decision
 summary: "A subdomain (problem space, core, supporting or generic) is declared at the product level; a bounded context (solution space) addresses one or more subdomains and a subdomain may be addressed by several bounded contexts."
 date: 2026-11-24
 status: accepted

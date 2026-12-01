@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/mechanisms-live-in-adapter-decisions
+kind: design-decision
 summary: "Transport, retry, stores, timers, webhooks and polling are decided in an adapter's adr/, never in a core or port line."
 date: 2026-11-24
 status: accepted

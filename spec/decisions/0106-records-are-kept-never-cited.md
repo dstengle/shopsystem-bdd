@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/records-are-kept-never-cited
+kind: design-decision
 summary: "Records are a store of reports and research kept beside the specification; no item, request or decision of the current system cites one."
 date: 2026-11-19
 status: accepted

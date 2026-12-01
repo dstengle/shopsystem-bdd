@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-core-orchestrates-and-an-adapter-never-decides-business
+kind: design-decision
 summary: "Every step with a business outcome (refuse, retry for the business, compensate, wait) is a core line; an adapter only translates and carries."
 date: 2026-11-24
 status: accepted

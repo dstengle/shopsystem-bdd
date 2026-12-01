@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/versions-are-0-y-z-until-1-0
+kind: design-decision
 summary: "Until the 1.0 release the plugin is versioned 0.y.z: y for a large or incompatible change, counting past .9 to .10, and z for a non-breaking update."
 date: 2026-11-11
 status: accepted

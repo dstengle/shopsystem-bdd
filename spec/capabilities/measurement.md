@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/measurement
+kind: capability
 title: Measurement
 narrator: the person
 group: service

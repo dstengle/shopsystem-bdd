@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/exits-are-successful-or-errors
+kind: design-decision
 summary: "A Behaviour line says a command exits successfully or exits with an error, never an exit code; codes live in Implementation."
 date: 2026-10-21
 status: superseded

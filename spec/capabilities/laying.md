@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/laying
+kind: capability
 title: Laying
 narrator: the batches service
 group: service

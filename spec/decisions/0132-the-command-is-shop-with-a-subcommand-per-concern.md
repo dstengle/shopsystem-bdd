@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-command-is-shop-with-a-subcommand-per-concern
+kind: design-decision
 summary: "The plugin's one command is shop (shop work, shop spec, shop model, ...), since work no longer names what it covers."
 date: 2026-11-25
 status: accepted

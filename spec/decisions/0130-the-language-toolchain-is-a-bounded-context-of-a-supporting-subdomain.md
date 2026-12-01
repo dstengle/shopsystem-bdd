@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-language-toolchain-is-a-bounded-context-of-a-supporting-subdomain
+kind: design-decision
 summary: "The grammar, logic and language processing form at least one bounded context, addressing a supporting subdomain, not a module of specification."
 date: 2026-11-25
 status: accepted

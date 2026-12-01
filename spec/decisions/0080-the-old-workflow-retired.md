@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-old-workflow-retired
+kind: design-decision
 summary: "The requirement lines of plugin 1.x's workflow (its stages, `work run`, the work-item queue, delegations, `measure initiative` and `model check` on `.shop/work/`) are retired in bulk in 2.0.0; a retired capability keeps its file as the record of its ids, and the guarantees left are checked by script tests, never as fixture sessions."
 date: 2026-11-05
 status: accepted

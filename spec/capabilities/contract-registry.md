@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/contract-registry
+kind: capability
 title: Contract registry
 narrator: the specification service
 group: service

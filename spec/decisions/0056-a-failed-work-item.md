@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-failed-work-item
+kind: design-decision
 summary: "A fault outside a work-item's work moves it to `failed`, checked for before a stage starts; its work stays committed and pushed, and `work retry` returns it."
 date: 2026-10-22
 status: superseded

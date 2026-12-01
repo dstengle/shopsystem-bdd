@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-plugin-depends-on-superpowers-for-brainstorming
+kind: design-decision
 summary: "The plugin declares superpowers@claude-plugins-official as a dependency, its marketplace allows that marketplace, and the install steps add it; until the plugin has brainstorming skills of its own."
 date: 2026-11-30
 status: superseded

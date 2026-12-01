@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-contract-registry-is-wired-to-the-shop-folder-adapter
+kind: design-decision
 summary: "The contract registry port runs on the shop-folder adapter, hard-wired in its port module; another adapter is loaded only by the tests' stand-in."
 date: 2026-11-26
 status: accepted

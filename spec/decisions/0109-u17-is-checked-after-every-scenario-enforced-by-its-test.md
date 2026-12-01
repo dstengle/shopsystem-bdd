@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/u17-is-checked-after-every-scenario-enforced-by-its-test
+kind: design-decision
 summary: "U17 is verified by the check tests/scenarios/vocab.py runs after every generated scenario: a refused request named a reason and changed nothing."
 date: 2026-11-19
 status: accepted

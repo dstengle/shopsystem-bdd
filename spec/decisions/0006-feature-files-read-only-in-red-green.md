@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/feature-files-read-only-in-red-green
+kind: design-decision
 summary: "The implementer never edits a feature file; a wrong scenario is a stop condition and a hand-back, never a fix."
 date: 2026-09-22
 status: superseded

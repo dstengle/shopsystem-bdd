@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/checking
+kind: capability
 title: Checking
 narrator: the person
 group: service

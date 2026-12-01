@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/reviews
+kind: capability
 title: Reviews
 narrator: the person
 group: service

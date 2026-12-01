@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/upgrades
+kind: capability
 title: Upgrades
 narrator: the person
 group: service

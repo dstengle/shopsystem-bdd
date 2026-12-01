@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/one-batch-one-session
+kind: design-decision
 summary: "The controller stops when a batch is archived and measured; the next batch starts in a new session."
 date: 2026-10-11
 status: superseded

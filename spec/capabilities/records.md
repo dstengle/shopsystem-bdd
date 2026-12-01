@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/records
+kind: capability
 title: Records
 narrator: the person
 group: service

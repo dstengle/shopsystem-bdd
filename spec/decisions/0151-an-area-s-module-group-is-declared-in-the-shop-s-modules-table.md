@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-area-s-module-group-is-declared-in-the-shop-s-modules-table
+kind: design-decision
 summary: "Which Python files carry an area's code is declared in .shop/modules.toml, one table an area with the path patterns of its files, read by spec coupling and kept in step with the import contracts."
 date: 2026-11-26
 status: accepted

@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-file-set-is-the-claim
+kind: design-decision
 summary: "A work-item's file set, found by its researcher and finalised by its planner, is its claim: implementers whose sets are disjoint work at once, each in its own worktree; no count of modules is refused, and a dispatch still touches at most 15 files."
 date: 2026-10-19
 status: superseded

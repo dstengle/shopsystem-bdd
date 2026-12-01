@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/analysis-tools
+kind: capability
 title: Analysis tools
 narrator: a session researching or reviewing a project's code
 group: service

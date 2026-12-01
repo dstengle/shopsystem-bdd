@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-scenario-names-one-requirement
+kind: design-decision
 summary: "A scenario names exactly one requirement by its @r<n> tag; a requirement has at least one scenario; scenarios share step definitions in code."
 date: 2026-10-21
 status: accepted

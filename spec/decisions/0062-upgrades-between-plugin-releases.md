@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/upgrades-between-plugin-releases
+kind: design-decision
 summary: "A repository on the final layout records the plugin version it is on, and `migrate upgrade`, offered at a session's start and run on the person's yes, is the general means for every change a later release makes to its files."
 date: 2026-10-22
 status: accepted

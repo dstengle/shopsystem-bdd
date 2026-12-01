@@ -1,5 +1,6 @@
 ---
 id: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+kind: bounded-context
 title: shopsystem-bdd
 language: codified-2
 imports: [request, spec, base]
@@ -41,7 +42,7 @@ runner, not a project manager, and keeps nothing of its own outside the consumin
 ## Composition
 
 Plugin 0.38.0: the domain contract (`.shop/records/2026-11-19-domain-contract/`). The specification is the domain
-model (`spec/model/<area>.md`), the vocabulary naming its elements (`spec/vocabulary/`), the requirements of the
+model (`spec/modules/<area>.md`), the vocabulary naming its elements (`spec/vocabulary/`), the requirements of the
 capabilities below, grouped by area, and the decisions (`spec/decisions/`); the CLI is an adapter, specified by
 `spec/adapters/cli.toml`. The capabilities of 0.37.0 and before are retired and kept as records of their ids, each
 with a `## Moved` table naming each id's new one (`spec/moves.json`).
@@ -68,7 +69,7 @@ with a `## Moved` table naming each id's new one (`spec/moves.json`).
 
 ## Glossary
 
-Moved to `spec/vocabulary/`, each term naming an element of the domain model `spec/model/` (0.38.0).
+Moved to `spec/vocabulary/`, each term naming an element of the domain model `spec/modules/` (0.38.0).
 
 ## Where things live
 

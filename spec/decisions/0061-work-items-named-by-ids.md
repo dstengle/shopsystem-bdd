@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/work-items-named-by-ids
+kind: design-decision
 summary: "A work-item is named by an id `w<n>`, the bounded context's and never repeated, and every command that names a work-item names it by that id."
 date: 2026-10-22
 status: superseded

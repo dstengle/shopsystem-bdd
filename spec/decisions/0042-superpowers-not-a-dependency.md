@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/superpowers-not-a-dependency
+kind: design-decision
 summary: "The plugin declares no dependency on superpowers and invokes none of its skills; a brainstorming note stays one possible source of a proposal."
 date: 2026-10-19
 status: superseded

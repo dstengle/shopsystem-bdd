@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/slice-budget-refused-by-plan
+kind: design-decision
 summary: "A slice lands in at most 8 production and 4 test modules, and `plan` refuses a slice whose Lands: line is over that."
 date: 2026-10-10
 status: superseded

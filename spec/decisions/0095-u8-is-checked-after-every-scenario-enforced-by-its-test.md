@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/u8-is-checked-after-every-scenario-enforced-by-its-test
+kind: design-decision
 summary: "U8 (where --json is given, a tool prints one JSON object) is verified by the check that runs after every generated scenario, enforced by the test of that check."
 date: 2026-11-16
 status: superseded

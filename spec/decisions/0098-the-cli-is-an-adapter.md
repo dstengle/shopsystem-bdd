@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-cli-is-an-adapter
+kind: design-decision
 summary: "The CLI's programs, commands, options, exit codes and streams belong to the CLI adapter, specified by spec/adapters/cli.toml and checked against argparse; no requirement names one."
 date: 2026-11-19
 status: accepted

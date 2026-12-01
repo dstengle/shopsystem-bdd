@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/answers-not-rulings
+kind: design-decision
 summary: "The person's answer to a work-item's question is an answer, not a ruling: the status `awaiting-ruling` is `awaiting-answer`, the command is `work answer <work-item> <answer>` and it writes under the work-item's `## Answers`."
 date: 2026-10-22
 status: superseded

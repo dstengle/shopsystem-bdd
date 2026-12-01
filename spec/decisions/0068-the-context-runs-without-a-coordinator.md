@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-context-runs-without-a-coordinator
+kind: design-decision
 summary: "No session coordinates a bounded context: `work run` takes every open initiative's nodes through their transitions, starting the rounds that integrate, gate, apply and formulate its capability-proposals, drafting the work-items and starting the analysis, and the person works through `work status`, `work answer`, `work note`, `work turn` and `work run`."
 date: 2026-10-23
 status: superseded

@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/telemetry
+kind: capability
 title: Telemetry
 narrator: a session measuring a batch
 group: service

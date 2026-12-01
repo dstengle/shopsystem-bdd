@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-specification-has-four-parts
+kind: design-decision
 summary: "A bounded context's specification is its domain model, vocabulary, requirements and decisions, with its adapter contracts beside them; the grammar is no part of a context."
 date: 2026-11-19
 status: accepted

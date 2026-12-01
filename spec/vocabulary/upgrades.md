@@ -1,5 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/upgrades
+kind: vocabulary
 module: upgrades
 ---
 

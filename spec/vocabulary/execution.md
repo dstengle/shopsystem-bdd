@@ -1,5 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/execution
+kind: vocabulary
 module: execution
 ---
 

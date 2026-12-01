@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/conformance-tests-bind-an-adapter-and-the-trace-never-does
+kind: design-decision
 summary: "An adapter is accepted by passing the port contract's scenarios with its provider; its trace is evidence and impact analysis only."
 date: 2026-11-24
 status: accepted

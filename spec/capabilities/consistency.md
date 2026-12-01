@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/consistency
+kind: capability
 title: Consistency
 narrator: the person
 group: service

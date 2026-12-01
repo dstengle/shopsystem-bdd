@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/batch-measurement
+kind: capability
 title: Measurement of an initiative's deliveries
 narrator: a session measuring an initiative's deliveries
 group: service

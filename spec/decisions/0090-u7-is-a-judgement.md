@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/u7-is-a-judgement
+kind: design-decision
 summary: "U7 (a worker shall change only files in its worktree) is verified by judgement: the implementer and the reviewer."
 date: 2026-11-10
 status: accepted

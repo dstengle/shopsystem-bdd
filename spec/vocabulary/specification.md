@@ -1,5 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/specification
+kind: vocabulary
 module: specification
 ---
 

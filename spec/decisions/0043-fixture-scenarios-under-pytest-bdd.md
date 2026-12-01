@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/fixture-scenarios-under-pytest-bdd
+kind: design-decision
 summary: "A workflow capability's scenarios are pytest-bdd scenarios tagged @fixture, deselected from the unit suite, whose When runs a fixture case headless three times and whose Then passes only when every run passes."
 date: 2026-10-19
 status: superseded

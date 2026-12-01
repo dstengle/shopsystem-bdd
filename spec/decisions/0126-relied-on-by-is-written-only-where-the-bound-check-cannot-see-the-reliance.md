@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/relied-on-by-is-written-only-where-the-bound-check-cannot-see-the-reliance
+kind: design-decision
 summary: "A port line carries Relied on by only when no core line's text shows the reliance; the bound check computes it for the others and names each port line that needs one."
 date: 2026-11-24
 status: accepted

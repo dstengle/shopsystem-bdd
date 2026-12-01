@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/trials
+kind: capability
 title: Trials
 narrator: the session that started a trial
 group: guarantees

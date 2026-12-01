@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/delivery
+kind: capability
 title: Delivery
 narrator: the person delivering an initiative
 group: guarantees

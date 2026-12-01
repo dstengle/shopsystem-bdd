@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-port-line-is-met-when-realisation-and-provider-lines-entail-it
+kind: design-decision
 summary: "A port line is satisfied when the adapter's realisation lines and its provider's lines together entail it, following each request the adapter makes."
 date: 2026-11-24
 status: accepted

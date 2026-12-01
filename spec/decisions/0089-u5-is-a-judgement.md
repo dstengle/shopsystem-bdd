@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/u5-is-a-judgement
+kind: design-decision
 summary: "U5 (a session shall not write a status) is verified by judgement: the implementer and the reviewer."
 date: 2026-11-10
 status: accepted

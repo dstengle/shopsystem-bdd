@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/product
+kind: capability
 title: Product
 narrator: the person
 group: service

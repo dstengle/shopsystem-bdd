@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-job-the-person-coordinates-names-the-jobs-it-needs
+kind: design-decision
 summary: "When the person, not a capability, runs a job's steps in order, the job names the jobs it needs first and their traces join its own."
 date: 2026-11-25
 status: accepted

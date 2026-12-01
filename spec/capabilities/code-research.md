@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/code-research
+kind: capability
 title: Code research
 narrator: the script `work run`, which started the researcher
 group: guarantees

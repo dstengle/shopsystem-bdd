@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/design-model-check
+kind: capability
 title: Design model check
 narrator: a person or session verifying a repository against the design model
 group: service

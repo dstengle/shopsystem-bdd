@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/plugin-scenarios-run-as-unittest
+kind: design-decision
 summary: "In this repository a scenario's step definition is a unittest test whose docstring is the scenario's title, and a test checks every scenario has one."
 date: 2026-10-15
 status: rejected

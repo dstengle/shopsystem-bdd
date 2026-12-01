@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-port-s-outcomes-are-told-apart-by-the-core-s-statuses
+kind: design-decision
 summary: "A reply's meaning for a saga is told by the status of the saga's object, not by the reply."
 date: 2026-11-24
 status: accepted

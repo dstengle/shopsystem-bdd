@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/pr-review
+kind: capability
 title: Pull request review
 narrator: the person who merges a batch's pull request
 group: guarantees

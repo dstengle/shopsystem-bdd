@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-capability-that-contributes-to-no-job-is-reported
+kind: design-decision
 summary: "The product check reports a capability that serves no job, is reached by no job's trace and specifies no port; a guarantees capability is a participant of the jobs whose lines it constrains."
 date: 2026-11-25
 status: accepted

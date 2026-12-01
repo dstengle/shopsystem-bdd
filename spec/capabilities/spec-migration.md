@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/spec-migration
+kind: capability
 title: Spec migration
 narrator: the person migrating a repository onto spec/
 group: guarantees

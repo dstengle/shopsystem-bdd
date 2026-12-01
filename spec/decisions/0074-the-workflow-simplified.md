@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-workflow-simplified
+kind: design-decision
 summary: "The workflow is simplified to one kind of item in a backlog, built in batches closed by one reviewed pull request, with the questions moved to a mechanical readiness bar before building."
 date: 2026-11-04
 status: accepted

@@ -1,5 +1,6 @@
 ---
 id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/registry
+kind: vocabulary
 module: registry
 ---
 

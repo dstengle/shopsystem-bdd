@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/plugin-takes-the-dependencies-it-needs
+kind: design-decision
 summary: "The plugin and its scripts take the dependencies they need (clingo, pytest, pytest-bdd), each named in the plugin's documentation."
 date: 2026-10-19
 status: accepted

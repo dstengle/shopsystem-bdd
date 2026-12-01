@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-four-batch-agents
+kind: design-decision
 summary: "The plugin's agents are four, each with exactly its role's tools and its model in its definition: `batch-implementer` (opus; builds one task of a batch), `pr-reviewer` (opus; no Edit, Write or shell), `architecture-reviewer` (opus; no Edit or Write) and `trial-runner` (sonnet); no agent can start an agent."
 date: 2026-11-21
 status: accepted

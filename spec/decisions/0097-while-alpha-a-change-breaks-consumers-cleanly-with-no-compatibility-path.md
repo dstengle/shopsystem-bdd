@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/while-alpha-a-change-breaks-consumers-cleanly-with-no-compatibility-path
+kind: design-decision
 summary: "While the plugin is alpha, a fix that changes generated features, refuses lines that used to parse or changes a command is made cleanly, with no compatibility shim, deprecation period or warning-first phase; its version bump says what changed, not a promise."
 date: 2026-11-17
 status: accepted

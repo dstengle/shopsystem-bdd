@@ -1,5 +1,6 @@
 ---
 id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/review-of-work-items
+kind: design-decision
 summary: "A done work-item with a named risk (contract, concurrency, data) gets a task review of its commits; every other is reviewed once by the initiative's branch review; findings to fix now become fix work-items, the rest observations, and every review is a review-finding record."
 date: 2026-10-19
 status: superseded

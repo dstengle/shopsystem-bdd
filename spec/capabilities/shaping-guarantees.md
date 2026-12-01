@@ -1,5 +1,6 @@
 ---
 id: capability/missingmass.io/shopsystem/shopsystem-bdd/shaping-guarantees
+kind: capability
 title: Shaping guarantees
 narrator: the brainstorming session
 group: guarantees
