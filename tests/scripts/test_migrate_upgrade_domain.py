@@ -25,13 +25,13 @@ def git(root, *args):
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True).stdout
 
 
-def repository(tmp_path, name, edit=None):
+def repository(tmp_path, name, edit=None, release="0.37.0"):
     root = tmp_path / name
     shutil.copytree(FROZEN / name, root)
     if edit:
         edit(root)
     (root / ".shop").mkdir()
-    (root / ".shop/plugin-version").write_text("0.37.0\n")
+    (root / ".shop/plugin-version").write_text(release + "\n")
     git(root, "init", "-q", "-b", "main")
     git(root, "config", "user.name", "t")
     git(root, "config", "user.email", "t@example.org")
@@ -131,9 +131,15 @@ def test_docs_shop_is_scaffolded_with_its_state_verbs_as_relations(tmp_path):
     assert "pick, spec/index.md: a verb that names no operation" in done.stdout
 
 
-def test_the_reworded_notes_cli_passes_the_checks():
+def test_the_reworded_notes_cli_passes_the_checks_after_the_later_steps(tmp_path):
+    """The notes CLI as the 0.38.0 step leaves it and a session rewords it, its model files in the old modules folder,
+    which the checks refuse (b927), brought to the plugin's release by the steps after it."""
     toolchain.require()
-    reworded = FROZEN / "notes-cli-reworded"
+    reworded = repository(tmp_path, "notes-cli-reworded", release="0.38.0")
+    refused = shop_run.run("spec", "--root", reworded, "parse", "When the person runs `notes add`, `notes` shall exit.")
+    assert refused.gave("refused") and "spec/model/" in refused.stderr, refused.stdout + refused.stderr
+    done = migrate(reworded)
+    assert done.returncode == 0, done.stdout + done.stderr
     check = shop_run.run("spec", "--root", reworded, "check")
     assert check.returncode == 0 and "0 violations, 0 warnings" in check.stdout, check.stdout + check.stderr
     generated = shop_run.run("features", "generate", "--root", reworded, "--check")

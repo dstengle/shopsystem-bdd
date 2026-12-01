@@ -12,9 +12,8 @@ from pathlib import Path
 
 import spec_modules
 from backlog_items import Refused
-from upgrades.module_field import FIELDS
 
-FIELD = re.compile(r"(?m)^(%s|specifies):[^\n]*\n" % "|".join(FIELDS))
+FIELD = re.compile(r"(?m)^(module|specifies):[^\n]*\n")
 
 
 def capabilities(root, module):

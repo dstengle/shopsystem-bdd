@@ -25,7 +25,7 @@ import spec_packs
 import spec_vocabulary
 from backlog_items import RECORDS_POLICY
 from model_parse import as_list, frontmatter
-from upgrades.module_field import module_of
+from plumbing.frontmatter import module_of
 
 FACTS = {"v_t18": "elementless", "v_t19": "unresolved", "v_t20": "named_twice", "v_t22": "misfit"}
 

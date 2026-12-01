@@ -1,5 +1,5 @@
 """The code imports of `spec coupling` (b744, checking r147; decision 0151): each module's Python files declared in
-`.shop/modules.toml` (a table `[<module>]` with `files`, or `modules` before 0.46.0, b920, path patterns relative to the repository's root, `**` across
+`.shop/modules.toml` (a table `[<module>]` with `files`, path patterns relative to the repository's root, `**` across
 folders; a file two tables match the first table's, a file none matches no module's: `module_of_file`), and each tracked Python
 file (a `.py` file or one with a `python` shebang) of one module whose import or from-import statement, read by ast,
 names a tracked Python file of another module (a bare name a file of the importer's folder, else a dotted name resolved
@@ -11,6 +11,8 @@ import re
 import subprocess
 import tomllib
 from pathlib import Path, PurePosixPath
+
+from plumbing.shop_refused import Refused
 
 MODULES = Path(".shop") / "modules.toml"
 
@@ -30,13 +32,18 @@ def _regex(pattern):
 
 
 def groups(root):
-    """[(module, [regex, ...])] of `.shop/modules.toml` in its file order; none without the file."""
+    """[(module, [regex, ...])] of `.shop/modules.toml` in its file order; none without the file. A table of a
+    release before 0.46.0, its files under `modules` and not `files`, is refused naming it (b927)."""
     path = Path(root) / MODULES
     if not path.is_file():
         return []
-    tables = tomllib.loads(path.read_text())
-    return [(module, [_regex(p) for p in table.get("files", table.get("modules", []))])
-            for module, table in tables.items() if isinstance(table, dict)]
+    tables = [(m, t) for m, t in tomllib.loads(path.read_text()).items() if isinstance(t, dict)]
+    for module, table in tables:
+        if "modules" in table and "files" not in table:
+            raise Refused("%s: the table [%s] has modules, which a release before 0.46.0 read, and no files: run shop "
+                          "migrate upgrade" % (MODULES.as_posix(), module),
+                          reason="module table with no files", names=["module:%s" % module])
+    return [(module, [_regex(p) for p in table.get("files", [])]) for module, table in tables]
 
 
 def module_of_file(declared, path):

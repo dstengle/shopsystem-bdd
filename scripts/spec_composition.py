@@ -14,7 +14,6 @@ from pathlib import Path
 
 import spec_modules
 import spec_read
-from upgrades.module_field import FIELDS
 
 HEADER = "| module | kind | capabilities |\n|---|---|---|"
 SECTION = re.compile(r"(?ms)^## Composition[ \t]*\n(.*?)(?=^## |\Z)")
@@ -48,7 +47,7 @@ def _given(body):
         kinds.setdefault(heading.group(1), heading.group(2))
     for row in ROW.finditer(body):
         cells = [c.strip() for c in row.group(1).split("|")]
-        if len(cells) == 3 and cells[0] not in (*FIELDS, "") and not set(cells[0]) <= set("-:"):
+        if len(cells) == 3 and cells[0] not in ("module", "") and not set(cells[0]) <= set("-:"):
             kinds.setdefault(cells[0], cells[1])
             order += [cells[0]] + [n.strip().strip("`") for n in cells[2].split(",")]
         order += NAMED.findall(row.group(1))

@@ -16,7 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from plumbing.domain_envelope import Response
-from upgrades.module_field import module_of
+from plumbing.frontmatter import module_of
 
 KINDS = ("words", "elements", "requirements", "imports")
 HELD = KINDS + ("homonyms",)

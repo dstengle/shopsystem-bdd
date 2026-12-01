@@ -32,8 +32,9 @@ def cmd_facts(args):
 
 
 def cmd_check(args):
-    from model_check import check, needing_clingo
-    return needing_clingo("check", lambda: __import__("spec_preview").rooted(args, lambda a: _held(check, a)))
+    from model_check import check, checked, needing_clingo
+    return needing_clingo("check", lambda: checked(args, lambda: __import__("spec_preview").rooted(
+        args, lambda a: _held(check, a))))
 
 
 def _held(run, args):

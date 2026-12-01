@@ -679,8 +679,8 @@ the upgrade's one commit:
   a script or a test that reads the folder, a page, a term's definition. `.shop/`, `CHANGELOG.md`, `spec/decisions/`,
   `spec/capabilities/` and `features/` are left out: a record and a requirement are never edited in place.
 
-Until it is upgraded, a repository is read and written in the folder it has, so a batch runs before the upgrade as
-after it. A script of yours that imports the plugin's Python files gets the folder from `spec_modules.folder(root)`. The
+In 0.47 a repository not upgraded yet is read and written in the folder it has; from 0.48 it is refused
+([From 0.47 to 0.48](#from-047-to-048)). A script of yours that imports the plugin's Python files gets the folder from `spec_modules.folder(root)`. The
 upgrade is refused, with nothing changed, where a file of the same name is in both folders.
 
 **The code map.** The module map is renamed the code map, so *module* means only a part of the domain model
@@ -709,6 +709,14 @@ named. A file in its form already is kept, and a repository with no adapter spec
 **The file forms.** `shop spec check` names, as a file problem, each file with frontmatter whose `kind:`, id type or
 required fields are not as its file form says (`shop spec forms --json`), a record apart. The upgrade brings each
 file's kind; add a field it names by hand, as a `title:` of a capability, and write the file's id in its type.
+
+**The old layout is refused.** A repository whose `spec/model/` holds a model file, with `spec/modules/` beside it or
+not, is read by no command of the domain model: each refuses it (`spec/model/ is the modules folder of a release before
+0.47.0: run shop migrate upgrade`), and `shop spec check` fails with that as its one file problem. An adapter spec's is
+refused the same way. Run the upgrade before a batch. `shop work list`, `show` and `backlog`, the session hooks and
+`shop migrate` go on. `module:` alone names a file's module, and `shop spec coupling` refuses a table of
+`.shop/modules.toml` that says `modules` and no `files`. An open item keeps its old word, as
+[From 0.45 to 0.46](#from-045-to-046) says.
 
 ## Older than 0.32?
 

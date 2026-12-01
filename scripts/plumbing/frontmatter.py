@@ -1,5 +1,5 @@
 """The frontmatter reader every file of .shop/ and spec/ is read with: the YAML subset those files use, which
-scripts/spec's model_parse re-exports, so the two never disagree on a file. Standard library only."""
+scripts/spec's model_parse re-exports, so the two never disagree on a file, and the module a frontmatter names (`module_of`). Standard library only."""
 
 import re
 
@@ -40,6 +40,11 @@ def frontmatter(text):
     if unread:
         data["__unread__"] = unread
     return data, body
+
+
+def module_of(data):
+    """The module a file's frontmatter `data` names by its `module:`; "" when it names none."""
+    return str(data.get("module") or "")
 
 
 def strip_comment(line):

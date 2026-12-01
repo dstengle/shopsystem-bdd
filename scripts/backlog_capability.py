@@ -25,7 +25,6 @@ from backlog_section import (
     takes,
 )
 from plumbing.shop_files import context_path
-from upgrades.module_field import FIELDS
 
 GROUPS = ("service", "guarantees")
 COMMAND = "work line --capability"
@@ -167,14 +166,13 @@ MODULE = re.compile(r"(?m)\A### (\S+) \(([^()\s]+)\)[ \t]*$")
 def _converted(root, body, block):
     """The old tables' `body` written in the index form (b391, f1 of batch-51): its prose before the first heading
     or table kept, then one table `| module | kind | capabilities |`, a row for each module of the capabilities the
-    old tables name whose file names its module (upgrades.module_field), in the order they name them), its kind from
+    old tables name whose file names its module (its `module:`), in the order they name them), its kind from
     spec/modules/<module>.md's `kind`, else its `### <module> (<kind>)` heading's, else module, the new capability named last in its module's row; then every
     subsection that is no `### <module> (<kind>)` table (the Retired lists), verbatim."""
     modules, kinds = {}, {}
     names = re.findall(r"(?m)^\|[ \t]*`([^`|]+)`[ \t]*\|", body) + [block.capability]
     for name in names:
-        named = (_field(path_of(root, name), f) for f in FIELDS)
-        where = block_module(block) if name == block.capability else next(filter(None, named), None)
+        where = block_module(block) if name == block.capability else _field(path_of(root, name), "module")
         if where and name not in modules.setdefault(where, []):
             modules[where].append(name)
     subsections = [m.group(0) for m in re.finditer(r"(?ms)^###[ \t].*?(?=^###[ \t]|\Z)", body)]

@@ -64,6 +64,7 @@ requirements = [
   "parsing#r29: When the person parses a requirement that uses `reply-failure`, the language service shall complete the request.",
   "parsing#r30: While a term redefines the `request` pack, when the person parses a requirement that uses the term, the language service shall return one logical form of the requirement and complete the request.",
   "parsing#r31: While a term redefines the `request` pack, when the person parses a requirement that uses a term that the pack has, the language service shall return one logical form of the requirement and complete the request.",
+  "parsing#r32: While this specification has an old modules folder that holds a model file, if the person parses a requirement, then the language service shall refuse the request and name the old modules folder.",
 ]
 [operations."language.parse".parameters]
 text = { positional = 1 }
@@ -1539,8 +1540,8 @@ requirements = [
   "product#r2: When the person declares a product actor, the product service shall keep the product actor in the product and complete the request.",
   "product#r9: While this product holds a product detail, when the person declares a product actor, the product service shall keep the product detail in the product and complete the request.",
   "product#r12: While this product does not conform to the product form, if the person declares a product actor, then the product service shall refuse the request and name this product.",
-  "product#r72: If the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.",
   "product#r74: While this product has no id, if the person declares a product actor, then the product service shall refuse the request and name this product.",
+  "product#r103: While this product has an id, if the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.",
 ]
 [operations."product.declare actor".parameters]
 "product actor" = { positional = 1, example = "the developer" }
@@ -1571,11 +1572,11 @@ need = { option = "--needs", repeat = true, example = "j2" }
 command = "spec subdomain"
 requirements = [
   "product#r15: When the person declares a subdomain with an id and a subdomain type and a job, the product service shall keep the subdomain in the product and complete the request.",
-  "product#r16: If the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.",
-  "product#r17: If the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.",
-  "product#r73: If the person declares a subdomain with an id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.",
   "product#r75: While this product holds a product detail, when the person declares a subdomain with an id and a subdomain type, the product service shall keep the product detail in the product and complete the request.",
   "product#r88: While this product has no id, if the person declares a subdomain, then the product service shall refuse the request and name this product.",
+  "product#r98: While this product has an id, if the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.",
+  "product#r99: While this product has an id, if the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.",
+  "product#r104: While this product has an id, if the person declares a subdomain with another id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.",
 ]
 [operations."product.declare subdomain".parameters]
 id = { positional = 1, example = "specification" }
@@ -1586,13 +1587,13 @@ job = { option = "--serves", repeat = true, example = "j1" }
 command = "spec context"
 requirements = [
   "product#r19: When the person declares a bounded context with an id and a subdomain and without a shop, the product service shall keep the bounded context in the product and complete the request.",
-  "product#r21: If the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.",
   "product#r34: While a shop has a product, when the person declares a bounded context with an id and a subdomain and the shop, the product service shall keep the bounded context in the product and complete the request.",
-  "product#r37: If the person declares a bounded context with an id that does not conform to the context id form, then the product service shall refuse the request and name the id.",
   "product#r76: While this product holds a product detail, when the person declares a bounded context with an id and a subdomain, the product service shall keep the product detail in the product and complete the request.",
-  "product#r77: If the person declares a bounded context with an id and without a subdomain, then the product service shall refuse the request and name the bounded context.",
   "product#r78: While this product has an id, if the person declares a bounded context with another id that the id does not cover, then the product service shall refuse the request and name the id.",
   "product#r87: While this product has no id, if the person declares a bounded context, then the product service shall refuse the request and name this product.",
+  "product#r100: While this product has an id, if the person declares a bounded context with another id that does not conform to the context id form, then the product service shall refuse the request and name the id.",
+  "product#r101: While this product has an id, if the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.",
+  "product#r102: While this product has an id, if the person declares a bounded context with another id and without a subdomain, then the product service shall refuse the request and name the bounded context.",
 ]
 [operations."product.declare context".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/shopsystem-bdd" }
@@ -1906,6 +1907,7 @@ requirements = [
   "checking#r180: While this product holds a bounded context that addresses no subdomain, when the person validates this specification, the specification service shall name the bounded context and complete the request.",
   "checking#r181: While this product holds a third-party provider that addresses a core subdomain, when the person validates this specification, the specification service shall name the third-party provider and complete the request.",
   "checking#r182: While an adapter spec holds a contract that does not conform to the contract form, if the person validates the adapter spec, then the specification service shall fail the check and name the contract.",
+  "checking#r183: While this specification has an old modules folder that holds a model file, if the person validates this specification, then the specification service shall fail the check and name the old modules folder.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

@@ -1580,3 +1580,13 @@ Feature: Checking
     When the person validates the adapter spec a1
     Then the specification service fails this check
     And the specification service names the contract c1
+
+  @g183 @r183
+  Scenario: A specification with an old modules folder is refused, not read
+    Given a model file m1
+    And an old modules folder o1
+    And the old modules folder o1 holds the model file m1
+    And this specification has the old modules folder o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the old modules folder o1

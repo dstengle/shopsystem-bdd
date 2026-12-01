@@ -1,6 +1,7 @@
 """spec_coupling's words (checking r148, r149): a word one module's layer defines for another module's element couples
 them as a word, and a word two modules each define for their own elements is a homonym of every two of them."""
 import domain_model
+import pytest
 import spec_coupling
 import spec_vocabulary
 
@@ -68,16 +69,26 @@ def test_imports_between_modules_resolve_bare_dotted_and_from_names(tmp_path):
         "a/pkg/store.py": "", "a/pkg/__init__.py": "", "a/pkg/deep.py": "", "b/a_kept.py": "",
         "b/shelf.py": "import store\nimport a_kept\nimport os\nfrom a.pkg import deep\nimport b.other\n",
         "b/other.py": "", "b/x.py": "from . import other\n",
-    }, '[a]\nmodules = ["a/**", "b/a_*.py"]\n\n[b]\nmodules = ["b/*.py"]\n')
+    }, '[a]\nfiles = ["a/**", "b/a_*.py"]\n\n[b]\nfiles = ["b/*.py"]\n')
     found = sorted(spec_coupling_imports.imports(root))
     assert found == [("a", "b", "b/shelf.py -> a/pkg/__init__.py"), ("a", "b", "b/shelf.py -> a/pkg/deep.py"),
                      ("a", "b", "b/shelf.py -> b/a_kept.py")]
 
 
+def test_a_table_of_a_release_before_0_46_is_refused(tmp_path):
+    """b927: `modules` without `files` names no file, and is not read as none: refused naming the table and `files`."""
+    import spec_coupling_imports
+    from plumbing.shop_refused import Refused
+    root = _repo(tmp_path, {}, '[a]\nfiles = ["a/*.py"]\n\n[b]\nmodules = ["b/*.py"]\n')
+    with pytest.raises(Refused) as why:
+        spec_coupling_imports.groups(root)
+    assert all(word in str(why.value) for word in (".shop/modules.toml", "[b]", "no files", "shop migrate upgrade"))
+
+
 def test_a_file_two_tables_match_is_the_first_tables(tmp_path):
     import spec_coupling_imports
     declared = spec_coupling_imports.groups(_repo(
-        tmp_path, {}, '[one]\nmodules = ["src/**/*.py"]\n\n[two]\nmodules = ["src/x_*.py"]\n'))
+        tmp_path, {}, '[one]\nfiles = ["src/**/*.py"]\n\n[two]\nfiles = ["src/x_*.py"]\n'))
     assert spec_coupling_imports.module_of_file(declared, "src/x_y.py") == "one"
     assert spec_coupling_imports.module_of_file(declared, "src/deep/x_y.py") == "one"
     assert spec_coupling_imports.module_of_file(declared, "other/x_y.py") is None
@@ -92,7 +103,7 @@ def test_an_import_resolves_through_a_module_folder(tmp_path):
         "src/a_one.py": "", "src/plumbing/__init__.py": "", "src/plumbing/store.py": "",
         "src/kit/__init__.py": "", "src/kit/b_deep.py": "import a_one\nfrom plumbing.store import x\n",
         "src/b_two.py": "import kit.b_deep\n", "tests/b_test.py": "import a_one\n",
-    }, '[a]\nmodules = ["src/a_*.py", "src/plumbing/store.py"]\n\n[b]\nmodules = ["src/b_*.py", "src/kit/b_*.py",'
+    }, '[a]\nfiles = ["src/a_*.py", "src/plumbing/store.py"]\n\n[b]\nfiles = ["src/b_*.py", "src/kit/b_*.py",'
        ' "tests/b_*.py"]\n')
     found = sorted(spec_coupling_imports.imports(root))
     assert found == [("a", "b", "src/kit/b_deep.py -> src/a_one.py"),
@@ -109,5 +120,5 @@ def test_a_name_of_one_stem_in_two_module_folders_is_a_same_stem_clash(tmp_path)
     root = _repo(tmp_path, {
         "a/store.py": "", "c/store.py": "", "c/shelf_c.py": "",
         "b/shelf.py": "import store\nimport shelf_c\n",
-    }, '[a]\nmodules = ["a/*.py"]\n\n[b]\nmodules = ["b/*.py"]\n\n[c]\nmodules = ["c/*.py"]\n')
+    }, '[a]\nfiles = ["a/*.py"]\n\n[b]\nfiles = ["b/*.py"]\n\n[c]\nfiles = ["c/*.py"]\n')
     assert sorted(spec_coupling_imports.imports(root)) == [("c", "b", "b/shelf.py -> c/shelf_c.py")]

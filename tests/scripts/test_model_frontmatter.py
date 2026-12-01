@@ -4,6 +4,7 @@ import model_forms
 import model_frontmatter
 import pytest
 from backlog_testing import REPO
+from plumbing.shop_refused import Refused
 
 PATH = "ex.com/prod/ctx"
 # of each form, a file of it and its frontmatter besides id: and kind:
@@ -90,11 +91,11 @@ def test_a_port_is_of_the_model_files_form(tmp_path):
     assert model_frontmatter.problems(tmp_path) == []
 
 
-def test_a_model_file_of_the_old_modules_folder_is_read(tmp_path):
+def test_a_model_file_of_the_old_modules_folder_is_refused(tmp_path):
     (tmp_path / "spec/model").mkdir(parents=True)
     (tmp_path / "spec/model/notes.md").write_text("---\nid: model/%s/notes\nkind: module\nimports: []\n---\n" % PATH)
-    found, = model_frontmatter.problems(tmp_path)
-    assert found.startswith("spec/model/notes.md: id 'model/"), found
+    with pytest.raises(Refused, match="spec/model/ is the modules folder of a release before 0.47.0"):
+        model_frontmatter.problems(tmp_path)
 
 
 def test_a_decision_with_no_tier_is_the_warnings(tmp_path):

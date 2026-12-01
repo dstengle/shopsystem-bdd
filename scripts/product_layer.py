@@ -11,7 +11,7 @@ it needs (`depends`), so that needs never close a cycle. The product is refused,
 the product id form (`IDENT`: a dotted domain, then a path, as `example.org/notes`) or it has an id and is declared
 with another (b827, r70, r71); an actor when the product has no id yet, naming the product file (`identified`, which
 product_map's subdomains and bounded contexts call too; r74), or when it is not of the product actor form (`ACTOR`: `the`
-and a noun, as `the writer`), naming it (r72)."""
+and a noun, as `the writer`), naming it (r103)."""
 import re
 
 from plumbing.shop_refused import Refused
@@ -74,7 +74,7 @@ def identified(product):
 
 def declare_actor(product, actor):
     """The product with the actor among its actors (kept once); refused naming the product file while the product has
-    no id (r74), and naming the actor when it is not of the product actor form (r72)."""
+    no id (r74), and naming the actor when it is not of the product actor form (r103)."""
     identified(product)
     if not ACTOR.fullmatch(actor):
         raise Refused("{names} %r is not of the product actor form: the and a noun, as 'the writer'" % actor,

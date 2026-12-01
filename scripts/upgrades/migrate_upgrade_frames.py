@@ -3,18 +3,17 @@ every change and writes none:
 - each term entry of `spec/index.md`'s `## Glossary` and of each capability's `## Terms` whose category is one of
   plugin 0.31's has it written as its part of speech, by `spec_lexicon.relabel` (`kind` -> `noun`, `event` -> `verb`,
   `condition of stage` -> `adjective of stage`); nothing else in a file changes;
-- `notes`, read off the relabelled spec laid on a copy of `spec/`: each verb that needs a `Frame:` (v_t11) or whose
+- `notes`, read off the relabelled spec laid on a scratch copy (migrate_upgrade_scratch): each verb that needs a `Frame:` (v_t11) or whose
   `Frame:` does not read (v_t13) and each relational condition (v_t12), by file. It rewords no line: a session writes
   the frames. The lines that do not parse are the upgrade step "the controlled language 4"'s to report, in the one
   grammar there is."""
 import re
-import shutil
-import tempfile
 from pathlib import Path
 
 import spec_lexicon
 import spec_rgl_vocab
 
+from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
 
 NAME = "verb frames"
@@ -55,10 +54,6 @@ def plan(root):
             changes.texts[rel] = relabelled(text, heading)
     if not (root / "spec").is_dir():
         return changes
-    with tempfile.TemporaryDirectory() as tmp:
-        copy = Path(tmp)
-        shutil.copytree(root / "spec", copy / "spec")
-        for rel, text in changes.texts.items():
-            (copy / rel).write_text(text)
+    with migrate_upgrade_scratch.laid(root, changes.texts) as copy:
         changes.notes = frames(spec_lexicon.read(copy), spec_rgl_vocab.outer(copy))
     return changes

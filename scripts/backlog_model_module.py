@@ -5,7 +5,7 @@ module's, of kind `port` when the block makes it a driven port, b701); the servi
 import spec_modules
 from backlog_items import Refused
 from plumbing import shop_files
-from upgrades.module_field import module_of
+from plumbing.frontmatter import module_of
 
 
 def _module(block):

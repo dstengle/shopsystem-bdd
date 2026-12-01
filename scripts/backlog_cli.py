@@ -182,16 +182,13 @@ def _enforcing(args):
         print(line)
 
 
-def _modelled(root):
-    import domain_model
-    return domain_model.exists(root)
-
-
 def cmd_line(args):
-    """`work line`: it parses nothing; `work ready` is the check (D5). One piece a run: a line, or one flag's piece."""
+    """`work line`: it parses nothing; `work ready` is the check (D5). One piece a run: a line, or one flag's piece.
+    A context whose model files are in the old modules folder is refused, whatever the piece (b927)."""
     import backlog_chore
     import backlog_forms
     import backlog_lines
+    modelled = __import__("spec_modules").exists(args.root)
     if args.reword is not None or args.remove is not None:
         _change_shape(args)
     backlog_chore.refuse_line(args.root, args.name)
@@ -245,7 +242,7 @@ def cmd_line(args):
         item, ident = backlog_forms.add_universal(args.root, args.name, args.universal)
         print("%s: universal#%s" % (backlog_items.label(item), ident))
         return 0
-    if piece in ("term", "relation", "model") and (piece == "model" or _modelled(args.root)):
+    if piece in ("term", "relation", "model") and (piece == "model" or modelled):
         import backlog_model
         item, said = backlog_model.add(args.root, args.name, args.into, **{piece: getattr(args, piece)})
     elif piece == "term":

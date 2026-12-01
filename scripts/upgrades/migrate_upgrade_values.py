@@ -5,7 +5,8 @@ rewords now that an attribute's values are adjectives or nouns (spec_value_kinds
 - each line of a codified-2 file that says a value of such an attribute in the short form "x is `v`", by file and
   id with the value: once its attribute declares `v` a noun, the line is refused until it says the full form, "the T
   of the K is `v`" or "a K whose T is `v`".
-Until a session declares them, every line parses as it did under 0.33."""
+Until a session declares them, every line parses as it did under 0.33. The spec is
+read through its scratch copy (migrate_upgrade_scratch)."""
 import re
 from pathlib import Path
 
@@ -15,6 +16,7 @@ import spec_meaning
 import spec_read
 import spec_value_kinds
 
+from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
 
 NAME = "value kinds"
@@ -58,9 +60,11 @@ def plan(root):
     changes = Changes()
     if not (root / "spec" / "index.md").is_file() or not spec_grammar4.marked(root):
         return changes
-    found = undeclared(spec_lexicon.read(root))
+    with migrate_upgrade_scratch.laid(root) as copy:
+        found = undeclared(spec_lexicon.read(copy))
+        said = short(copy, {term for _, term, _ in found})
     changes.notes = ["%s: w_value_kind %s (attribute of %s), %s: declares neither Values (adjective): nor Values "
                      "(noun):" % (NAME, term, ", ".join(kinds), where) for where, term, kinds in found]
     changes.notes += ["%s: %s#%s says %s of the %s in the short form: if it is a noun, write the full form" % (
-        NAME, cap, rid, value, term) for cap, rid, term, value in short(root, {term for _, term, _ in found})]
+        NAME, cap, rid, value, term) for cap, rid, term, value in said]
     return changes

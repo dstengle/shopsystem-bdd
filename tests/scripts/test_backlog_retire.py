@@ -3,10 +3,10 @@ blocks kept and read back byte for byte, a second import or retirement of one th
 import into spec/index.md, the element and the entries that mean it, the term)."""
 import backlog_items
 import backlog_lines
+import backlog_retire
 import backlog_section
 from backlog_testing import work
 from test_backlog_terms import modelled  # noqa: F401  (the fixture)
-from upgrades import module_field
 
 
 def _item(repo):
@@ -60,11 +60,11 @@ def test_the_lay_takes_out(modelled):  # noqa: F811
 
 
 def test_a_module_retired_in_the_old_form_is_read_and_written_as_a_module(modelled):  # noqa: F811
-    """f1 of batch-189: the old bullet (`upgrades.module_field.OLD`) is the retirement of a module, the item's next
+    """f1 of batch-189: the old bullet (`backlog_retire.OLD`) is the retirement of a module, the item's next
     command writes it with `module`, and the two forms of one retirement are one thing there twice."""
     path = modelled / ".shop/backlog/b1.md"
     was = path.read_text()
-    old, new = "- %s `laying`" % module_field.OLD, "- module `laying`"
+    old, new = "- %s `laying`" % backlog_retire.OLD, "- module `laying`"
     path.write_text(was.rstrip("\n") + "\n\n## Requirements\n\n### retirements\n\n%s\n" % old)
     assert [tuple(r) for r in backlog_section.read(_item(modelled), "b1").retirements] == [("module", "laying", "laying")]
     done = work(modelled, "line", "b1", "--retire-term", "low")

@@ -5,11 +5,9 @@ computes every change and writes none. It rewrites only what is mechanical:
 - `imports: [cli]` into `spec/index.md` when a line uses a word of the CLI pack;
 - `(verb)` to `(verb, action)` for a verb no line uses in a While clause or a relative clause, and to `(verb, state)`
   for one the lines use only there; a verb used both ways is left for a session and named (v_t14).
-`notes` is what it cannot reword, by file and id, read off the rewritten spec laid on a copy of `spec/`
-(migrate_upgrade_cnl4_report). It rewords no requirement."""
+`notes` is what it cannot reword, by file and id, read off the rewritten spec laid on a scratch copy
+(migrate_upgrade_scratch, migrate_upgrade_cnl4_report). It rewords no requirement."""
 import re
-import shutil
-import tempfile
 from pathlib import Path
 
 import spec_frames
@@ -17,6 +15,7 @@ import spec_lexicon
 import spec_packs
 
 from upgrades import migrate_upgrade_cnl4_report as report
+from upgrades import migrate_upgrade_scratch as scratch
 from upgrades.migrate_upgrade_frames import LABEL, sources
 from upgrades.migrate_upgrade_ids import Changes
 
@@ -139,7 +138,8 @@ def plan(root):
     if not any(re.search(r"^%s[ \t]*$" % re.escape(OLD), (root / r).read_text(), re.MULTILINE) for r in rels):
         return changes
     said = lines(root, rels)
-    chosen, changes.notes = aspects(root, said)
+    with scratch.laid(root) as copy:
+        chosen, changes.notes = aspects(copy, said)
     for rel in rels:
         text = remarked((root / rel).read_text(), rel == "spec/index.md")
         if rel == "spec/index.md" and any(uses(t, cli_words()) for _, _, t in said):
@@ -148,10 +148,6 @@ def plan(root):
             text = aspected(text, heading, chosen) if where == rel else text
         if text != (root / rel).read_text():
             changes.texts[rel] = text
-    with tempfile.TemporaryDirectory() as tmp:
-        copy = Path(tmp)
-        shutil.copytree(root / "spec", copy / "spec")
-        for rel, text in changes.texts.items():
-            (copy / rel).write_text(text)
+    with scratch.laid(root, changes.texts) as copy:
         changes.notes += report.notes(copy, lines(copy, rels))
     return changes

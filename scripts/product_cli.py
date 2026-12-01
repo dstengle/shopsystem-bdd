@@ -1,6 +1,6 @@
 """`spec product <id> --purpose <text>`, `spec actor <product actor>` and `spec job <id> [--actor <a> ...] --statement
 <text> [--needs <j> ...]` (b602, product r1-r7), `spec subdomain <id> --type <t> [--serves <j> ...]` and `spec context
-<id> --addresses <s> ... [--shop <shop>]` (b642, product r15-r21): the product service's operations declare,
+<id> --addresses <s> ... [--shop <shop>]` (b642, product r15, r19, r98-r102): the product service's operations declare,
 declare actor, declare job, declare subdomain and declare context requested on the command line, each product_layer's
 or product_map's over the product product_store keeps, committed, and what is kept printed. A refusal names the parameter, which the CLI adapter spells as its option (`--statement`, `--actor`,
 `--needs`, `--type`, `--serves`, `--addresses`: their dests are the parameters' names)."""
