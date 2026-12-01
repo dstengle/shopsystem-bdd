@@ -1,20 +1,36 @@
 """The modules folder of a bounded context (decision 0155, b931): `spec/modules/`, which holds the domain model's module
-files, a driven port's too, named here for every reader and writer. A repository not upgraded to 0.47.0 yet, with the
-old folder `spec/model/` and no `spec/modules/`, is read and written in the folder it has, so that its batches run
-before its upgrade moves the files (upgrades.migrate_upgrade_modules_folder); one with neither is written in
-`spec/modules/`. It imports no other module of scripts/."""
+files, a driven port's too, named here for every reader and writer. A repository not upgraded to 0.47.0 holds its model
+files in the old modules folder `spec/model/`: every reader of the model refuses it (`OldFolder`, b927, checking r183,
+parsing r32), with `spec/modules/` beside it or not, until `shop migrate upgrade` moves the files
+(upgrades.migrate_upgrade_modules_folder, which alone names the old folder beside this). An old folder that holds no
+model file is none."""
 import os
 from pathlib import Path
 
+from plumbing.shop_refused import Refused
+
 NAME, OLD_NAME = "modules", "model"     # each a folder right under spec/
 FOLDER, OLD = "spec/" + NAME, "spec/" + OLD_NAME
-NAMES = (NAME, OLD_NAME)
+
+
+class OldFolder(Refused):
+    """The refusal of a specification whose model files are in the old modules folder, read by no reader."""
+
+    def __init__(self):
+        super().__init__("{names} is the modules folder of a release before 0.47.0: run shop migrate upgrade",
+                         reason="old modules folder", names=["old modules folder:%s/" % OLD])
 
 
 def found(root):
-    """The modules folder of the context at `root`, relative to it: `spec/modules`, or `spec/model` where only the old
-    folder is there; None where neither is, a context with no domain model."""
-    return next((rel for rel in (FOLDER, OLD) if os.path.isdir(os.path.join(str(root), rel))), None)
+    """The modules folder of the context at `root`, relative to it: `spec/modules`, or None where none is there, a
+    context with no domain model; refused where the old modules folder holds a model file."""
+    try:
+        held = os.listdir(os.path.join(str(root), OLD))
+    except OSError:     # no old modules folder
+        held = []
+    if any(name.endswith(".md") for name in held):
+        raise OldFolder
+    return FOLDER if os.path.isdir(os.path.join(str(root), FOLDER)) else None
 
 
 def rel_folder(root):
