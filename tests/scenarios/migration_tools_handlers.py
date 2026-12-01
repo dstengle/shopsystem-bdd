@@ -107,18 +107,9 @@ def hook(step, name):
     return subprocess.run(command, shell=True, cwd=step.repo, env=env, capture_output=True, text=True)
 
 
-def of_its_form(rel, text):
-    """The tracked file's text as it is written: a given block's `spec/index.md` that says no kind has the kind and the
-    language its file form requires, so that `spec check` reads the relocated repository (b930)."""
-    if rel == "spec/index.md" and "\nkind:" not in text and text.startswith("---\nid:"):
-        return text.replace("\n---\n", "\nkind: bounded-context\nlanguage: codified-1\n---\n", 1)
-    return text
-
-
 def runs_migrate(step):
     old = step.context["old"] = Old(step.repo)
-    relocates = shlex.split(bare(step.command))[1:] == ["run"]
-    for rel, text in ((r, of_its_form(r, t) if relocates else t) for r, t in held(step).items()):
+    for rel, text in held(step).items():
         old.write(rel, text)
     old.git("add", "-A")
     old.git("commit", "-q", "--allow-empty", "-m", "the repository")

@@ -1,5 +1,5 @@
-"""migrate's changes to spec/ and features/ (ids, Behaviour numbers, @holding), and its rewrite of what names a moved
-file or a renamed id (migration-tools r3, r4, r5, r10)."""
+"""migrate's changes to spec/ and features/ (ids, Behaviour numbers, @holding), its rewrite of what names a moved
+file or a renamed id (migration-tools r3, r4, r5, r10), and the kind of each file it leaves (upgrades r63)."""
 import posixpath
 import re
 from pathlib import Path
@@ -7,7 +7,9 @@ from pathlib import Path
 from plumbing.migrate_layout import load_model, reid, tracked
 
 from upgrades.migrate_upgrade_codified import without_tagged
+from upgrades.migrate_upgrade_kinds import with_kind
 
+FORMS = {"spec/decisions": "design-decision", "spec/capabilities": "capability"}     # a folder -> its files' form
 BULLET_ID = re.compile(r"^- \[r(\d+)\]")
 
 
@@ -87,8 +89,19 @@ def rewrite_text(plan, old_path, new_path, text):
     return text
 
 
+def kinded(rel, text):
+    """`text`, the file that will be at `rel`, with the kind of its file form where it is the index file, a
+    design-decision or a capability (upgrades r63), as the upgrade step "kinds" writes it; else as it is."""
+    folder, _, name = rel.rpartition("/")
+    if rel == "spec/index.md":
+        return with_kind(text, "index file")
+    if folder in FORMS and name.endswith(".md") and not (folder == "spec/decisions" and name in ("index.md", "README.md")):
+        return with_kind(text, FORMS[folder])
+    return text
+
+
 def plan_references(plan):
-    """Rewrite what names a moved file or a renamed id, in every tracked text file."""
+    """Rewrite what names a moved file or a renamed id, in every tracked text file, and give each its kind."""
     for old in tracked(plan.root):
         if old in plan.removes or plan.linked(old):     # a symbolic link is not the repository's text: never followed
             continue
@@ -101,7 +114,7 @@ def plan_references(plan):
             if named:
                 plan.failures.append("could not rewrite %s in %s: it is not UTF-8 text" % (", ".join(named), old))
             continue
-        rewritten = rewrite_text(plan, old, final, text)
+        rewritten = kinded(final, rewrite_text(plan, old, final, text))
         if rewritten != text:
             plan.texts[final] = rewritten
     for path in plan.created:       # a file migrate wrote is tracked once the run has added it (r16): its references too

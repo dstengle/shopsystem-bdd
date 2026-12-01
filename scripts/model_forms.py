@@ -46,6 +46,9 @@ RECORD = Frontmatter({"analysis": "record", "design": "record", "measurement": "
                       "observation": "observation", "initiative-archive": "initiative-archive"}, ("about",))
 CAPABILITY = _one("capability", "title", "language")
 
+# the kind of an adapter spec's index file, stated here so that an upgrade step reads it and loads no contract registry
+ADAPTER = "adapter"
+
 # the frontmatter of each form that has any, by the form's name in FORMS
 FRONTMATTER = {
     "item": _one("item", "status", "provenance"),
@@ -59,7 +62,7 @@ FRONTMATTER = {
     "batch measurement": Frontmatter({"measurement": "measurement"}, RECORD.required),
     "design record folder": Frontmatter({"design": "record"}, RECORD.required),
     "plan record folder": Frontmatter({"design": "record"}, RECORD.required),
-    "design-decision": _one("design-decision", "summary", "status", "tier"),
+    "design-decision": _one("design-decision", "summary", "status"),
     "capability": CAPABILITY,
     "universal conditions file": CAPABILITY,
     "domain model module": Frontmatter({"module": "module", "port": "module"}, ("imports",)),
@@ -131,7 +134,8 @@ FORMS = [
 
 
 def cmd_forms(args):
-    """Each form on its line, `<name>  <path>  <writer>` in columns; with --json one object {"forms": [...],
+    """Each form on its line, `<name>  <path>  <writer>` in columns, a form with frontmatter with `kind: <a> | <b>`,
+    the kinds its `kind:` may say, after them; with --json one object {"forms": [...],
     "frontmatter": [...]}, the second each form with frontmatter by its name, its kinds each with the type of its id,
     and the fields it requires besides id: and kind:; with --check each form written by hand named on stderr and exit
     1, else exit 0 and nothing printed."""
@@ -147,6 +151,8 @@ def cmd_forms(args):
         return 0
     name = max(len(f.name) for f in FORMS)
     path = max(len(f.path) for f in FORMS)
+    writer = max(len(f.writer) for f in FORMS)
     for form in FORMS:
-        print("%-*s  %-*s  %s" % (name, form.name, path, form.path, form.writer))
+        kinds = "kind: " + " | ".join(FRONTMATTER[form.name].kinds) if form.name in FRONTMATTER else ""
+        print(("%-*s  %-*s  %-*s  %s" % (name, form.name, path, form.path, writer, form.writer, kinds)).rstrip())
     return 0

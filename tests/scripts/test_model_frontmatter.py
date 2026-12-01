@@ -65,11 +65,22 @@ def test_no_id_and_an_id_of_another_type_are_each_named(tmp_path, form, ident):
     assert "shop migrate upgrade" in found
 
 
+@pytest.mark.parametrize("form", sorted(FILES))
+def test_an_id_of_its_type_with_no_slash_is_named(tmp_path, form):
+    """An id that is its type alone names nothing: a type is the part before an id's first slash (b972)."""
+    ident = model_forms.FRONTMATTER[form].kinds[model_forms.kind_of(form)]
+    rel = write(tmp_path, form, id=ident)
+    found, = model_frontmatter.problems(tmp_path)
+    assert found.startswith("%s: id %r;" % (rel, ident)), found
+    assert "shop migrate upgrade" in found
+
+
 @pytest.mark.parametrize("form, field", [(form, field) for form in sorted(FILES) for field in FILES[form][1]])
 def test_a_field_that_is_not_there_is_named_and_an_empty_one_is_not(tmp_path, form, field):
     rel = write(tmp_path, form, **{field: None})
     found, = model_frontmatter.problems(tmp_path)
     assert found.startswith("%s: no %s:;" % (rel, field)), found
+    assert "shop migrate upgrade" not in found      # no upgrade writes a field (b972)
     write(tmp_path, form, **{field: ""})
     assert model_frontmatter.problems(tmp_path) == []
 

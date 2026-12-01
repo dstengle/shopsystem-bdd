@@ -120,8 +120,9 @@ examples it fails and passes.
 
 ## `spec/vocabulary/<module>.md` and `shared.md`
 
-One file per module, its frontmatter `id: vocabulary/<context path>/<module>` and `module:`, and `shared.md`, the
-words every module reads (its actors, usually). Each entry names one element of the model after the arrow:
+One file per module, its frontmatter `id: vocabulary/<context path>/<module>`, `kind: vocabulary` and `module:`, and
+`shared.md`, the words every module reads (its actors, usually), with no `module:`. Each entry names one element of the
+model after the arrow:
 
 ```markdown
 - **note** (noun) → object note. One short text the person keeps, with a title.
