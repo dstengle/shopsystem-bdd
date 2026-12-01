@@ -1,8 +1,9 @@
-"""The 0.47.0 upgrade step "the modules folder" (b931, upgrades r55; decision 0155), planned after the step "kinds":
+"""The 0.47.0 upgrade step "the modules folder" (b931, b964, upgrades r56 and r57; decision 0155), planned after the step "kinds":
 - every tracked file of the old modules folder (spec_modules' `OLD`), its `.gitkeep` too, is moved with git to the same
   name under `spec/modules/`;
-- the old folder's path is written as the new one in the prose of `spec/index.md` (its frontmatter aside) and in the
-  comments of the contracts under `spec/adapters/`, each such file named in a note;
+- the old folder's path is written as the new one in the prose of `spec/index.md`, with or without its last slash (in
+  its frontmatter only where the prose holds none to write), and in the comments of the contracts under
+  `spec/adapters/`, each such file named in a note;
 - every other tracked file that mentions the old folder is named with its lines in a note, unchanged, for a session to
   reword, but what is never edited: `.shop/` and `spec/decisions/` (records), `CHANGELOG.md`, `spec/capabilities/` and
   `features/` (a requirement and its given block) (`KEPT`).
@@ -19,7 +20,9 @@ NAME = "the modules folder"
 OLD, NEW = spec_modules.OLD + "/", spec_modules.FOLDER + "/"
 KEPT = (".shop/", "spec/decisions/", "CHANGELOG.md", "spec/capabilities/", "features/")
 MENTION = re.compile(r"(?<![\w-])%s(?![\w-]|\.\w)" % re.escape(spec_modules.OLD))
-OWN = re.compile(r"(?<![\w-])(?<![\w-]/)%s" % re.escape(OLD))     # this repository's own: no other path's end
+OTHER = r"(?<![\w-])(?<![\w-]/)"     # no other path's end: this repository's own
+OWN = re.compile(OTHER + re.escape(OLD))
+BARE = re.compile(OTHER + MENTION.pattern)     # the folder's path with or without its last slash
 TOML = re.compile(r'"""(?:\\.|[^\\])*?"""|\'\'\'.*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'[^\'\n]*\'|(?P<comment>#[^\n]*)', re.DOTALL)
 
 
@@ -29,10 +32,13 @@ def _read(path):
 
 
 def index(text):
-    """The index file's `text` with the modules folder's new path in its prose."""
+    """The index file's `text` with the modules folder's new path in its prose, or, where its prose holds no path to
+    write, in its frontmatter (upgrades r56)."""
     head = re.match(r"---\r?\n.*?\n---(?=\r?\n|\Z)", text, re.DOTALL)
     at = head.end() if head else 0
-    return text[:at] + OWN.sub(NEW, text[at:])
+    front, prose = text[:at], text[at:]
+    written = BARE.sub(spec_modules.FOLDER, prose)
+    return front + written if written != prose else BARE.sub(spec_modules.FOLDER, front) + prose
 
 
 def contract(text):

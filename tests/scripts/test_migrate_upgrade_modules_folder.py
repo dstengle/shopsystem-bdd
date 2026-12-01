@@ -1,4 +1,4 @@
-"""migrate_upgrade_modules_folder (b931, upgrades r55): the 0.47.0 step moves every file of the old modules folder, writes
+"""migrate_upgrade_modules_folder (b931, b964, upgrades r56 and r57): the 0.47.0 step moves every file of the old modules folder, writes
 the new path in spec/index.md's prose and the contracts' comments, and names the other files that mention the old one."""
 import subprocess
 
@@ -54,6 +54,30 @@ def test_the_index_files_prose_and_the_contracts_comments_say_the_new_folder(rep
     assert "the modules folder: spec/adapters/cli.toml: spec/model/ is written spec/modules/" in changes.notes
     # what is left of them is for a session
     assert "the modules folder: spec/index.md mentions spec/model/, for a session to reword: lines 3, 6" in changes.notes
+
+
+@pytest.mark.parametrize("old, new", [
+    ("The model is in `spec/model`.", "The model is in `spec/modules`."),
+    ("It is in spec/model.", "It is in spec/modules."),
+    ("See ../spec/model", "See ../spec/modules")])
+def test_the_bare_path_in_the_index_file_is_written_anew(repo, old, new):
+    head = "---\nid: x\n---\n"
+    root = repo({"spec/model/cart.md": CART, "spec/index.md": head + old + "\n"})
+    assert step.plan(root).texts == {"spec/index.md": head + new + "\n"}
+
+
+@pytest.mark.parametrize("said", ["docs/x/spec/model", "https://ex.org/spec/model", "spec/models", "spec/model-x",
+                                  "spec/model.md"])
+def test_what_is_not_the_old_folder_stays_in_the_index_file(repo, said):
+    root = repo({"spec/model/cart.md": CART, "spec/index.md": "---\ntitle: %s\n---\nIn %s\n" % (said, said)})
+    assert step.plan(root).texts == {}
+
+
+@pytest.mark.parametrize("said", ["spec/model/", "spec/model"])
+def test_a_mention_held_only_in_the_index_files_frontmatter_is_written_anew(repo, said):
+    text = "---\nid: bounded-context/ex.org/spec/model\ntitle: %s kept\n---\n\nIts prose.\n"
+    root = repo({"spec/model/cart.md": CART, "spec/index.md": text % said})
+    assert step.plan(root).texts == {"spec/index.md": text % said.replace("model", "modules")}
 
 
 def test_line_endings_are_kept(repo):
