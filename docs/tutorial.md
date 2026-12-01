@@ -32,7 +32,18 @@ fails. Your progress is kept in the folder's `.tutorial/`, so a later session go
 ## Before you start: an empty folder
 
 Install the plugin as [getting started](getting-started.md#2-install-the-plugin) says, in an empty folder, and restart
-the session.
+the session. You need two more things:
+
+- **A git identity**, the name and address the commits are made with: `git config --global user.name "Your Name"` and
+  `git config --global user.email you@example.org`. Founding the context is refused without one.
+- **A GitHub repository of your own**, empty, that you can push to, with `gh` logged in (`gh auth login`). The page's
+  `https://github.com/example/notes-cli` stands for it: say your repository's address in its place. The walk can't go
+  past step 7 without it, since the batch's pull request is opened there and merged in step 8. Before that, a `shop`
+  command that can't push keeps its commit and prints `not pushed: ...`, but the `git push` of steps 3 and 5 fails.
+
+The session runs each `shop ...` command from the plugin's `scripts/shop`, which is not on your `PATH`; to walk the page
+by hand, first make the alias `shop` as [how the commands are run](reference/commands.md#how-the-commands-are-run) says.
+Run the commands from the folder you started in: the paths on this page are relative to it.
 
 **You say:**
 
@@ -130,7 +141,7 @@ assigned the job clear-notes to the bounded context bounded-context/example.org/
 
 Then it gives the context's index its short title, `notes`, and the one pack you asked for: `shop migrate init` imports
 `base` and `request`, and the notes words need only `request` (*request*, *service*, *refuse*, *return* and the rest).
-No command writes these two fields, so the session writes the file and commits it:
+No command writes these two fields, so the session writes the file, `spec/index.md`, and commits it:
 
 <!-- tutorial: file spec/index.md -->
 ```markdown
@@ -235,8 +246,8 @@ b1 "A command-line notes tool": 10 vocabulary entries of notes-cli:
 ...
 ```
 
-The person is a word every module reads, so it goes into the shared layer, `spec/vocabulary/shared.md`. No command writes
-that layer yet, so the session writes it and commits it:
+The person is a word every module reads, so it goes into the shared layer. No command writes that layer yet, so the
+session writes its file, `spec/vocabulary/shared.md`, and commits it:
 
 <!-- tutorial: file spec/vocabulary/shared.md -->
 ```markdown
@@ -375,6 +386,7 @@ t1 b1 "A command-line notes tool": running in .shop/worktrees/batch-1-t1 on batc
 
 A first batch makes what nothing has made yet. The agent writes the program, `notes.py`: one argparse subcommand an
 operation, the notes kept in `notes.json` beside it, a refusal exiting 1 with its reason on stderr.
+Its text, at `.shop/worktrees/batch-1-t1/notes.py`:
 
 <!-- tutorial: file .shop/worktrees/batch-1-t1/notes.py -->
 ```python
@@ -432,7 +444,8 @@ if __name__ == "__main__":
 ```
 
 It writes the adapter contract, `spec/adapters/cli.toml`, which maps each operation of the model to the program's
-command and options; `shop spec check` holds the two to each other both ways:
+command and options; `shop spec check` holds the two to each other both ways. Its text, at
+`.shop/worktrees/batch-1-t1/spec/adapters/cli.toml`:
 
 <!-- tutorial: file .shop/worktrees/batch-1-t1/spec/adapters/cli.toml -->
 ```toml
@@ -477,6 +490,7 @@ annotated spec/adapters/cli.toml
 
 It writes the step bindings, `tests/scenarios/test_notes.py`: one step definition a step text, a When running
 `notes.py` with the command and options the contract names, a Then reading its exit, its output and the notes it kept.
+Its text, at `.shop/worktrees/batch-1-t1/tests/scenarios/test_notes.py`:
 
 <!-- tutorial: file .shop/worktrees/batch-1-t1/tests/scenarios/test_notes.py -->
 ```python
@@ -584,7 +598,7 @@ def sets_status(world, n, value):
 ```
 
 With each scenario red first and then green, it takes the five ids out of the capability's `unbuilt:`. The capability
-it leaves, with its `rests_on:` and its empty `## Dropped`:
+it leaves, with its `rests_on:` and its empty `## Dropped`, at `.shop/worktrees/batch-1-t1/spec/capabilities/notes.md`:
 
 <!-- tutorial: file .shop/worktrees/batch-1-t1/spec/capabilities/notes.md -->
 <!-- docs: context docs/examples/notes-cli -->
@@ -635,7 +649,7 @@ serves: clear-notes
 ````
 
 It gives the module's model file its title and a purpose of its own, in place of the heading `Notes cli` and the
-capability's purpose that the start wrote there:
+capability's purpose that the start wrote there, at `.shop/worktrees/batch-1-t1/spec/modules/notes-cli.md`:
 
 <!-- tutorial: file .shop/worktrees/batch-1-t1/spec/modules/notes-cli.md -->
 ````markdown
@@ -668,7 +682,7 @@ actor the person kind of agent
 ```
 ````
 
-and `spec/moves.json`, the context's capability moves, of which there are none:
+and the context's capability moves, of which there are none, at `.shop/worktrees/batch-1-t1/spec/moves.json`:
 
 <!-- tutorial: file .shop/worktrees/batch-1-t1/spec/moves.json -->
 ```json
@@ -694,7 +708,7 @@ $ shop work batch brief batch-1
 .shop/worktrees/batch-1-review-1/brief.md
 ```
 
-The reviewer's reply is saved as the findings file:
+The reviewer's reply is saved as the findings file, `.shop/worktrees/batch-1-review-1/findings.md`:
 
 <!-- tutorial: file .shop/worktrees/batch-1-review-1/findings.md -->
 ```markdown
@@ -724,10 +738,11 @@ review. The driver stops here: it never merges.
 
 > The pull request is merged.
 
-**The session does:** it records the merge: the item is delivered, the batch's worktrees and branches are cleaned up,
-and the batch's summary is printed.
+**The session does:** it pulls the merged `main`, without which `shop work batch merged` refuses, and records the merge:
+the item is delivered, the batch's worktrees and branches are cleaned up, and the batch's summary is printed.
 
 ```console
+$ git pull -q origin main
 $ shop work batch merged batch-1
 batch-1 merged
 batch summary of batch-1

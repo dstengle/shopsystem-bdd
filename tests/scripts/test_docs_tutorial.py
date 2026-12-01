@@ -55,6 +55,15 @@ def test_the_tutorial_builds_the_notes_example_from_an_empty_folder(tmp_path, en
     assert docs_tutorial.run(folder, "git status --porcelain", env) == (0, [])
 
 
+def test_each_file_s_path_stands_in_the_text_just_before_its_block():
+    """A marker is a comment, which the rendered page does not show (b911)."""
+    rows = [x.strip() for x in (REPO / PAGE).read_text(encoding="utf-8").splitlines() if x.strip()]
+    marked = [(" ".join(rows[max(0, k - 2):k]), m.group(1))
+              for k, x in enumerate(rows) for m in [docs_tutorial.FILE.match(x)] if m]
+    assert marked
+    assert [path for before, path in marked if "`%s`" % path not in before] == []
+
+
 SAMPLE = """\
 <!-- tutorial: file a/b.txt -->
 <!-- docs: context docs/examples/notes-cli -->
