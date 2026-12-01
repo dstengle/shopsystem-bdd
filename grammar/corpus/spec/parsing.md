@@ -470,3 +470,19 @@ shall [x2: pack `request` (constant), x3: agent the person (constant), x6: servi
         return(e2, subject: x6, object: x7)
     complete(e3, subject: x6, object: x8)
 ```
+
+## r32
+From: b927 r32.
+
+```reading
+While this specification has an old modules folder that holds a model file, if the person parses a requirement, then the language service shall refuse the request and name the old modules folder.
+shall [x1: specification "the specification of this bounded context" (indexical), x4: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: old modules folder, x3: model file]
+    in(x3, x2)
+    of(x2, x1)
+  if [x5: requirement]
+    request(e1, language.parse, subject: x4, object: x5)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+```

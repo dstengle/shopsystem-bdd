@@ -314,3 +314,14 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service returns one logical form of the requirement r1
     And the language service completes this request
+
+  @g32 @r32
+  Scenario: A requirement of a specification with an old modules folder is refused, not read
+    Given a model file m1
+    And an old modules folder o1
+    And the old modules folder o1 holds the model file m1
+    And this specification has the old modules folder o1
+    And a requirement r1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the old modules folder o1

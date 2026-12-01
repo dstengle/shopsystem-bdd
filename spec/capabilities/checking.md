@@ -490,6 +490,9 @@ Restates: design-model-check#r13@0.29.
 ### [g182] An adapter spec that holds a contract out of the contract form is refused
 - [r182] While an adapter spec holds a contract that does not conform to the contract form, if the person validates the adapter spec, then the specification service shall fail the check and name the contract.
 
+### [g183] A specification with an old modules folder is refused, not read
+- [r183] While this specification has an old modules folder that holds a model file, if the person validates this specification, then the specification service shall fail the check and name the old modules folder.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

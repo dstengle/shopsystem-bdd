@@ -141,24 +141,6 @@ Feature: Product
     And the product service keeps the subdomain s1
     And the product service completes this request
 
-  @g16 @r16
-  Scenario: A subdomain of a type outside the subdomain type form is refused
-    Given a subdomain type s2
-    And the subdomain type s2 does not conform to the subdomain type form
-    And a subdomain s1
-    When the person declares the subdomain s1 with the subdomain type s2
-    Then the product service refuses this request
-    And the product service names the subdomain type s2
-
-  @g17 @r17
-  Scenario: A subdomain serving a job the product does not hold is refused
-    Given a job j1
-    And this product does not hold the job j1
-    And a subdomain s1
-    When the person declares the subdomain s1 with the job j1
-    Then the product service refuses this request
-    And the product service names the job j1
-
   @g19 @r19
   Scenario: A third-party provider is declared as a bounded context no shop keeps
     Given a bounded context b1
@@ -168,15 +150,6 @@ Feature: Product
     Then this product holds the bounded context b1
     And the product service keeps the bounded context b1
     And the product service completes this request
-
-  @g21 @r21
-  Scenario: A bounded context addressing a subdomain the product does not hold is refused
-    Given a subdomain s1
-    And this product does not hold the subdomain s1
-    And a bounded context b1
-    When the person declares the bounded context b1 with the subdomain s1
-    Then the product service refuses this request
-    And the product service names the subdomain s1
 
   @g22 @r22
   Scenario: A job is assigned to the bounded context that serves it
@@ -403,15 +376,6 @@ Feature: Product
     And the requirement r4 has the requirement id r3
     When the person traces the job j1
     Then the product service returns the requirement r4
-
-  @g37 @r37
-  Scenario: A bounded context whose id is out of the context id form is not declared
-    Given an id i1
-    And the id i1 does not conform to the context id form
-    And a bounded context b1
-    When the person declares the bounded context b1 with the id i1
-    Then the product service refuses this request
-    And the product service names the id i1
 
   @g38 @r38
   Scenario: A job is not assigned to a bounded context whose id is out of the context id form
@@ -699,23 +663,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the id i1
 
-  @g72 @r72
-  Scenario: A product actor out of the product actor form is refused
-    Given a product actor p1
-    And the product actor p1 does not conform to the product actor form
-    When the person declares the product actor p1
-    Then the product service refuses this request
-    And the product service names the product actor p1
-
-  @g73 @r73
-  Scenario: A subdomain whose id is out of the subdomain id form is refused
-    Given an id i1
-    And the id i1 does not conform to the subdomain id form
-    And a subdomain s1
-    When the person declares the subdomain s1 with the id i1
-    Then the product service refuses this request
-    And the product service names the id i1
-
   @g74 @r74
   Scenario: A product actor is not declared before the product has an id
     Given this product has no id
@@ -749,14 +696,6 @@ Feature: Product
     Then this product holds the product detail p1
     And the product service keeps the product detail p1
     And the product service completes this request
-
-  @g77 @r77
-  Scenario: A bounded context that addresses no subdomain is not declared
-    Given a bounded context b1
-    And an id i1
-    When the person declares the bounded context b1 with the id i1 and without a subdomain
-    Then the product service refuses this request
-    And the product service names the bounded context b1
 
   @g78 @r78
   Scenario: A bounded context whose id lies outside the product is refused naming the id
@@ -1002,3 +941,78 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the job j1
     And the product service names `job outside the product`
+
+  @g98 @r98
+  Scenario: While the product has an id, a subdomain of a type outside the subdomain type form is refused
+    Given an id i1
+    And this product has the id i1
+    And a subdomain type s2
+    And the subdomain type s2 does not conform to the subdomain type form
+    And a subdomain s1
+    When the person declares the subdomain s1 with the subdomain type s2
+    Then the product service refuses this request
+    And the product service names the subdomain type s2
+
+  @g99 @r99
+  Scenario: While the product has an id, a subdomain serving a job the product does not hold is refused
+    Given an id i1
+    And this product has the id i1
+    And a job j1
+    And this product does not hold the job j1
+    And a subdomain s1
+    When the person declares the subdomain s1 with the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
+
+  @g100 @r100
+  Scenario: While the product has an id, a bounded context whose id is out of the context id form is not declared
+    Given an id i1
+    And this product has the id i1
+    And an id i2
+    And the id i2 does not conform to the context id form
+    And a bounded context b1
+    When the person declares the bounded context b1 with the id i2
+    Then the product service refuses this request
+    And the product service names the id i2
+
+  @g101 @r101
+  Scenario: While the product has an id, a bounded context addressing a subdomain the product does not hold is refused
+    Given an id i1
+    And this product has the id i1
+    And a subdomain s1
+    And this product does not hold the subdomain s1
+    And a bounded context b1
+    When the person declares the bounded context b1 with the subdomain s1
+    Then the product service refuses this request
+    And the product service names the subdomain s1
+
+  @g102 @r102
+  Scenario: While the product has an id, a bounded context that addresses no subdomain is not declared
+    Given an id i1
+    And this product has the id i1
+    And a bounded context b1
+    And an id i2
+    When the person declares the bounded context b1 with the id i2 and without a subdomain
+    Then the product service refuses this request
+    And the product service names the bounded context b1
+
+  @g103 @r103
+  Scenario: While the product has an id, a product actor out of the product actor form is refused
+    Given an id i1
+    And this product has the id i1
+    And a product actor p1
+    And the product actor p1 does not conform to the product actor form
+    When the person declares the product actor p1
+    Then the product service refuses this request
+    And the product service names the product actor p1
+
+  @g104 @r104
+  Scenario: While the product has an id, a subdomain whose id is out of the subdomain id form is refused
+    Given an id i1
+    And this product has the id i1
+    And an id i2
+    And the id i2 does not conform to the subdomain id form
+    And a subdomain s1
+    When the person declares the subdomain s1 with the id i2
+    Then the product service refuses this request
+    And the product service names the id i2

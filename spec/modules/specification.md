@@ -273,6 +273,7 @@ object no findings kind of text
 
 object specification
   relations: holds → requirement | capability | feature | corpus | index file | adapter contract (many)
+  relations: has → old modules folder (one)
 service language
   operation parse(text, logical form (flag))
     outcomes: returned → the reading | refused: requirement not in the language, requirement of more than one logical form, reading rule broken, construct with no catalogue entry, fragment

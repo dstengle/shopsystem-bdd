@@ -2494,3 +2494,19 @@ shall [x3: artifact the contract form (constant), x4: agent the person (constant
     fail(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x2)
 ```
+
+## r183
+From: b927 r183.
+
+```reading
+While this specification has an old modules folder that holds a model file, if the person validates this specification, then the specification service shall fail the check and name the old modules folder.
+shall [x1: specification "the specification of this bounded context" (indexical), x4: agent the person (constant), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x2: old modules folder, x3: model file]
+    in(x3, x2)
+    of(x2, x1)
+  if
+    request(e1, specification.check, subject: x4, object: x1)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```

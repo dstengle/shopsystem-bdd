@@ -232,38 +232,6 @@ shall [x1: agent the person (constant), x6: service the product service (constan
     complete(e3, subject: x6, object: x8)
 ```
 
-## r16
-From: b642 r16.
-
-```reading
-If the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.
-shall [x1: agent the person (constant), x4: artifact the subdomain type form (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: subdomain, x3: subdomain type]
-    not
-      conforms(x3, x4)
-    request(e1, product.declare subdomain, subject: x1, object: x2)
-    param(e1, subdomain type, x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
-```
-
-## r17
-From: b642 r17.
-
-```reading
-If the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.
-shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: subdomain, x3: job]
-    not
-      in(x3, x4)
-    request(e1, product.declare subdomain, subject: x1, object: x2)
-    param(e1, job, x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
-```
-
 ## r19
 From: b642 r19.
 
@@ -279,22 +247,6 @@ shall [x1: agent the person (constant), x5: service the product service (constan
     in(x2, x6)
     keep(e2, subject: x5, object: x2)
     complete(e3, subject: x5, object: x7)
-```
-
-## r21
-From: b642 r21.
-
-```reading
-If the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
-shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: bounded context, x3: subdomain]
-    not
-      in(x3, x4)
-    request(e1, product.declare context, subject: x1, object: x2)
-    param(e1, subdomain, x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
 ```
 
 ## r22
@@ -577,22 +529,6 @@ shall [x11: agent the person (constant), x12: service the product service (const
     request(e1, product.trace, subject: x11, object: x2)
   response
     return(e2, subject: x12, object: x10)
-```
-
-## r37
-From: b793 r37.
-
-```reading
-If the person declares a bounded context with an id that does not conform to the context id form, then the product service shall refuse the request and name the id.
-shall [x1: agent the person (constant), x4: artifact the context id form (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: bounded context, x3: id]
-    not
-      conforms(x3, x4)
-    request(e1, product.declare context, subject: x1, object: x2)
-    param(e1, id, x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
 ```
 
 ## r38
@@ -1073,37 +1009,6 @@ shall [x1: agent the person (constant), x4: artifact the product id form (consta
     name(e3, subject: x5, object: x3)
 ```
 
-## r72
-From: b827 r72.
-
-```reading
-If the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.
-shall [x1: agent the person (constant), x3: artifact the product actor form (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: product actor]
-    not
-      conforms(x2, x3)
-    request(e1, product.declare actor, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
-## r73
-From: b827 r73.
-
-```reading
-If the person declares a subdomain with an id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.
-shall [x1: agent the person (constant), x4: artifact the subdomain id form (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: subdomain, x3: id]
-    not
-      conforms(x3, x4)
-    request(e1, product.declare subdomain, subject: x1, object: x2)
-    param(e1, id, x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
-```
-
 ## r74
 From: b827 r74.
 
@@ -1154,21 +1059,6 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
     in(x2, x1)
     keep(e2, subject: x7, object: x2)
     complete(e3, subject: x7, object: x8)
-```
-
-## r77
-From: b681 r77.
-
-```reading
-If the person declares a bounded context with an id and without a subdomain, then the product service shall refuse the request and name the bounded context.
-shall [x1: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: bounded context, x3: id]
-    request(e1, product.declare context, subject: x1, object: x2)
-    param(e1, id, x3)
-    noparam(e1, subdomain)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
 ```
 
 ## r78
@@ -1506,4 +1396,131 @@ shall [x1: agent the person (constant), x3: product "the product this bounded co
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x2)
     name(e4, subject: x5, object: x7)
+```
+
+## r98
+Retires: r16. From: b987 r98.
+
+```reading
+While this product has an id, if the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: artifact the subdomain type form (constant), x7: service the product service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x2: id]
+    of(x2, x1)
+  if [x4: subdomain, x5: subdomain type]
+    not
+      conforms(x5, x6)
+    request(e1, product.declare subdomain, subject: x3, object: x4)
+    param(e1, subdomain type, x5)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x5)
+```
+
+## r99
+Retires: r17. From: b987 r99.
+
+```reading
+While this product has an id, if the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: id]
+    of(x2, x1)
+  if [x4: subdomain, x5: job]
+    not
+      in(x5, x1)
+    request(e1, product.declare subdomain, subject: x3, object: x4)
+    param(e1, job, x5)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x5)
+```
+
+## r100
+Retires: r37. From: b987 r100.
+
+```reading
+While this product has an id, if the person declares a bounded context with another id that does not conform to the context id form, then the product service shall refuse the request and name the id.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: artifact the context id form (constant), x7: service the product service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x2: id]
+    of(x2, x1)
+  if [x4: bounded context, x5: id]
+    distinct(x5, x2)
+    not
+      conforms(x5, x6)
+    request(e1, product.declare context, subject: x3, object: x4)
+    param(e1, id, x5)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x5)
+```
+
+## r101
+Retires: r21. From: b987 r101.
+
+```reading
+While this product has an id, if the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: id]
+    of(x2, x1)
+  if [x4: bounded context, x5: subdomain]
+    not
+      in(x5, x1)
+    request(e1, product.declare context, subject: x3, object: x4)
+    param(e1, subdomain, x5)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x5)
+```
+
+## r102
+Retires: r77. From: b987 r102.
+
+```reading
+While this product has an id, if the person declares a bounded context with another id and without a subdomain, then the product service shall refuse the request and name the bounded context.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: id]
+    of(x2, x1)
+  if [x4: bounded context, x5: id]
+    distinct(x5, x2)
+    request(e1, product.declare context, subject: x3, object: x4)
+    param(e1, id, x5)
+    noparam(e1, subdomain)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+```
+
+## r103
+Retires: r72. From: b987 r103.
+
+```reading
+While this product has an id, if the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x5: artifact the product actor form (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: id]
+    of(x2, x1)
+  if [x4: product actor]
+    not
+      conforms(x4, x5)
+    request(e1, product.declare actor, subject: x3, object: x4)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+```
+
+## r104
+Retires: r73. From: b987 r104.
+
+```reading
+While this product has an id, if the person declares a subdomain with another id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: artifact the subdomain id form (constant), x7: service the product service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x2: id]
+    of(x2, x1)
+  if [x4: subdomain, x5: id]
+    distinct(x5, x2)
+    not
+      conforms(x5, x6)
+    request(e1, product.declare subdomain, subject: x3, object: x4)
+    param(e1, id, x5)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x5)
 ```
