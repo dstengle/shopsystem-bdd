@@ -39,6 +39,8 @@ That `notes add` is the command and `--title` the option is the CLI adapter's bu
 ```text
 docs/examples/notes-cli/
 ├── .shop/
+│   ├── contexts.toml         the bounded contexts the shop keeps: this one
+│   ├── plugin-version        the plugin release the repository is on
 │   └── product/
 │       └── product.toml      the product the context belongs to: its writer, jobs and domain map
 ├── spec/
@@ -534,9 +536,16 @@ The aim was the smallest context that passes every check. Three things were adde
   is `v_a4`.
 
 `shop spec check` asked for no decisions, records or backlog. A context can start with only a spec; the rest of the
-`.shop/` folder (the backlog, the batches, your quotes) comes when you start working with Claude. The product file is
-the one part of it kept here, so that the product check runs on the example: with it, `shop spec check` also warns of
-a job nothing serves (`w_unserved_job`) and a capability that serves no job (`w_unserved_cap`), and finds none.
+`.shop/` folder (the backlog, the batches, your quotes) comes when you start working with Claude. Three files of it are
+kept here. The product file is here so that the product check runs on the example: with it, `shop spec check` also warns
+of a job nothing serves (`w_unserved_job`) and a capability that serves no job (`w_unserved_cap`), and finds none. The
+context configuration `.shop/contexts.toml` (`shop work context keep`) and the plugin version file
+`.shop/plugin-version` (`shop migrate init`) are the shop's configuration, which `shop work inspect` inspects:
+
+```console
+$ shop work --root docs/examples/notes-cli inspect
+the shop keeps every part of its configuration
+```
 
 ## Next
 

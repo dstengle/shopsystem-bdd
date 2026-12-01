@@ -1,0 +1,4 @@
+# The bounded contexts this shop keeps, each by its context id; written by `work context keep`.
+contexts = [
+  "bounded-context/example.org/notes/notes-cli",
+]
