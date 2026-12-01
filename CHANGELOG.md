@@ -49,6 +49,9 @@ been renamed or retired since.
   `id:` of another type, or a field the form requires that is not there, of every item, batch file, request, quote,
   directive and spec file with frontmatter. A record is left to its own checks, and a design-decision's `tier:` to
   `w_untiered`. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+- **That check's hint has a way out where no upgrade step is pending** (b998): beside `shop migrate upgrade` it says
+  what `kind:`, or the id in its type, to write by hand. A file is of a numbered form only when its name has the number,
+  so `.shop/quotes/README.md` or `.shop/backlog/b1-notes.md` is none; a file of `spec/` is checked as before.
 - **The reference says the lexicon's codes, the `shop spec` commands that write and one line a group as they are**
   (b985): `shop spec lexicon --check` prints `v_t4` to `v_t17`, `v_t22` has its row, the commands that write files are
   each named with whether they commit, and a group is one line (`v15l`), in the shaping-items skill too.
