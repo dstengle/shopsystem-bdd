@@ -4,7 +4,8 @@ is a dict `{"id", "purpose", "actors": [...], "jobs": {id: {"actors", "statement
 store the caller gives (product_store's). `declare` keeps the product's id and purpose, `declare_actor` an actor,
 `declare_job` a job, a job declared again in place of the one of its id (its other keys kept, b673). A job is refused, naming the business
 reference, when its id is not of the job id form (`WORDS`: lower-case words joined by hyphens, as `keep-notes`; checked
-first, b842, r89; a job kept already under another id is still read), it has no product actor or one the product does not hold (checked next, b813), its statement is not of the job statement form (`conforms`, its form only), the product actor its
+first, b842, r89; a job kept already under another id is still read), it has no product actor or one the product does
+not hold (checked next, b813), its statement is not of the job statement form (`conforms`, its form only), the product actor its
 statement mentions is not the product's or not one of the job's actors (b798), an actor of it is not the product's, a need of it is no job the product holds, or a need depends on the job, directly or through the jobs
 it needs (`depends`), so that needs never close a cycle. The product is refused, naming the id, when its id is not of
 the product id form (`IDENT`: a dotted domain, then a path, as `example.org/notes`) or it has an id and is declared

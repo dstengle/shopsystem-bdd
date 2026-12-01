@@ -18,8 +18,8 @@ def _product(jobs=()):
             "contexts": {CONTEXT: {"addresses": []}}}
 
 
-@pytest.mark.parametrize("ident", ["Take_Repair", "keep_notes", "Keep-notes", "keep--notes", "-keep", "keep-", "", "keep notes",
-                                   "job/example.org/keep-notes"])
+@pytest.mark.parametrize("ident", ["Take_Repair", "keep_notes", "Keep-notes", "keep--notes", "-keep", "keep-", "",
+                                   "keep notes", "job/example.org/keep-notes"])
 @pytest.mark.parametrize("actors", [[WRITER], []])
 def test_an_id_out_of_the_job_id_form_is_refused_first(ident, actors):
     with pytest.raises(Refused) as refused:

@@ -144,7 +144,7 @@ A few things the session takes care of, which you may meet if you run the steps 
   command is refused, saying the model holds no such actor.
 - **Nothing is edited by hand.** A declaration made wrongly is taken back with `shop spec unassign` or
   `shop spec drop job`, `drop actor`, `drop subdomain` or `drop context`, each refused while something still refers to
-  what it drops; then it is declared again. A job that moves to another bounded context is no wrong declaration:
+  what it drops, naming all of it at once; then it is declared again. A job that moves to another bounded context is no wrong declaration:
   `shop spec reassign` moves it and keeps the earlier assignment.
 
 ### What you see: what nothing does yet

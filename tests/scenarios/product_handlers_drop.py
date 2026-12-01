@@ -1,5 +1,5 @@
-"""Handlers of features/product.feature's declarations taken back (product r45-r57, b795; r90, r92-r95, b842), beside product_handlers.py,
-whose world, Givens of instances, refusal and completion they share; each a `work_queue_world.local` tried before its,
+"""Handlers of features/product.feature's declarations taken back (product r45-r57, b795; r90, r92-r95, b842), beside
+product_handlers.py, whose world, Givens of instances, refusal and completion they share; each a `work_queue_world.local` tried before its,
 taking only a step of a scenario whose When unassigns or drops (`ours`). The Givens are kept as relations: a bounded
 context that holds a job (assigned to it) or a product actor (mapped to `the person`), that addresses a subdomain, a
 subdomain that serves a job, a job that needs a need, a job that has a product actor. At the When of `spec unassign`

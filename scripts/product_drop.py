@@ -1,11 +1,12 @@
 """The product's declarations taken back (b795, product r45-r57): a job unassigned from the bounded context that holds
 it (`unassign`), and a job, a product actor, a subdomain or a bounded context dropped from the product (`drop_job`,
 `drop_actor`, `drop_subdomain`, `drop_context`), in the product dict of product_layer, kept by the store the caller
-gives (product_store's). Nothing is dropped while something still refers to it: a job a job needs is refused naming
-that job, one a bounded context holds naming the bounded context, one a subdomain serves naming the subdomain; a
-product actor a job has (among its actors or in its job statement) naming the job, one a bounded context maps naming
-the bounded context; a subdomain a bounded context addresses naming the bounded context; a bounded context that holds
-a job naming the job. A job unassigned from a bounded context that does not hold it is refused naming the job; a drop
+gives (product_store's). Nothing is dropped while something still refers to it, the refusal naming everything that
+does at once, each with what to do of it (`_free`, b842, r92-r95): of a job, each job that needs it, the bounded
+context that holds it and each subdomain that serves it; of a product actor, each job that has it (among its actors or
+in its job statement) and each bounded context that maps it; of a subdomain, each bounded context that addresses it; of
+a bounded context, each job it holds. A job unassigned is refused naming it when it is no job of the product
+(`outside`, b842, r90, which product_trace calls too) or the bounded context does not hold it; a drop
 of what the product does not hold is refused naming it (b812, product r64-r67), the reason `<what> outside the
 product`, and a bounded context whose id is not of the context id form naming the id (r63)."""
 from model_product import name_of

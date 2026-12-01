@@ -1467,9 +1467,9 @@ unassigned the job j1 from the bounded context bounded-context/missingmass.io/sh
 
 ### `shop spec drop job`
 
-Takes a job out of the product file, in one commit. A job still referred to is refused naming what refers to it: a
-job that needs it (the job), a bounded context that holds it (the bounded context; `shop spec unassign` it first) or a
-subdomain that serves it (the subdomain). A job the product does not hold is refused naming it.\
+Takes a job out of the product file, in one commit. A job still referred to is refused naming everything that
+refers to it at once, each with what to do of it: every job that needs it, the bounded context that holds it (`shop spec
+unassign` it first) and every subdomain that serves it. A job the product does not hold is refused naming it.\
 Synopsis: `shop spec drop job <job>`
 
 ```console
@@ -1479,9 +1479,9 @@ dropped the job j1
 
 ### `shop spec drop actor`
 
-Takes a product actor out of the product file, in one commit. One a job has (among its actors or in its job
-statement) is refused naming the job, one a bounded context maps naming the bounded context, and one the product
-does not hold naming it.\
+Takes a product actor out of the product file, in one commit. One still referred to is refused naming every job
+that has it (among its actors or in its job statement) and every bounded context that maps it at once, each with what
+to do of it, and one the product does not hold naming it.\
 Synopsis: `shop spec drop actor <product actor>`
 
 ```console
@@ -1492,7 +1492,7 @@ dropped the product actor the developer
 ### `shop spec drop subdomain`
 
 Takes a subdomain out of the product's domain map, in one commit. One a bounded context addresses is refused naming
-the bounded context, to be declared again without it, or with another subdomain when it addresses no other, or
+every bounded context that does, each to be declared again without it, or with another subdomain when it addresses no other, or
 dropped; one the product does not hold is refused naming it.\
 Synopsis: `shop spec drop subdomain <subdomain>`
 
@@ -1504,7 +1504,7 @@ dropped the subdomain specification
 ### `shop spec drop context`
 
 Takes a bounded context out of the product's domain map, in one commit, with the product actors it maps. One that
-holds a job is refused naming the job, one the product does not hold naming it, and an id not of the context id
+holds a job is refused naming every job it holds, each to be unassigned first, one the product does not hold naming it, and an id not of the context id
 form `bounded-context/<domain>/<path>` naming the id.\
 Synopsis: `shop spec drop context <bounded context>`
 

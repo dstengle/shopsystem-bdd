@@ -1,6 +1,5 @@
-"""Handlers of features/product.feature's declarations checked for their form and order (product r70-r74, b827; r87, b978;
-r88, r89, b842),
-beside product_handlers.py, whose Givens of instances and of what does not conform they share; each a
+"""Handlers of features/product.feature's declarations checked for their form and order (product r70-r74, b827; r87,
+b978; r88, r89, b842), beside product_handlers.py, whose Givens of instances and of what does not conform they share; each a
 `work_queue_world.local` tried before the other product handlers', taking only a step of a scenario of `TAGS`
 (`ours`). The Givens are kept: this product's id (`this product has the id i1`, `example.org/i1`), this product with
 no id, an id this product does not have. At the When of `spec product`, `spec actor`, `spec job`, `spec subdomain` or
