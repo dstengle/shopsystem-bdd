@@ -110,3 +110,10 @@ Feature: Shop
     When the person inspects this shop
     Then the shop service fails this check
     And the shop service names the context configuration
+
+  @g13 @r13
+  Scenario: A context configuration out of its form fails the inspection of the shop
+    Given the context configuration does not conform to the context configuration form
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the context configuration

@@ -141,4 +141,6 @@ object base checkout
   relations: holds → virtual environment (many)
 
 object context configuration kind of file
+
+object context configuration form kind of artifact
 ```
