@@ -70,6 +70,7 @@ example has made none worth keeping yet. [Concepts](../../concepts.md#the-spec) 
 ```markdown
 ---
 id: bounded-context/example.org/notes/notes-cli
+kind: bounded-context
 title: notes
 language: codified-2
 imports: [request]
@@ -138,6 +139,7 @@ in [The domain model](../../reference/domain-model.md).
 ```markdown
 ---
 id: vocabulary/example.org/notes/notes-cli/notes-cli
+kind: vocabulary
 module: notes-cli
 ---
 
@@ -160,6 +162,7 @@ module: notes-cli
 ```markdown
 ---
 id: vocabulary/example.org/notes/notes-cli/shared
+kind: vocabulary
 ---
 
 # Shared words
@@ -183,6 +186,7 @@ Each entry names one element of the model after the arrow. A line can only use w
 ````markdown
 ---
 id: capability/example.org/notes/notes-cli/notes
+kind: capability
 title: Notes
 narrator: the person
 group: service

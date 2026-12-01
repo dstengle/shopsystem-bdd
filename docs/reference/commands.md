@@ -1166,8 +1166,8 @@ v3  a request's resolution names something that is not a requirement of the spec
 
 ### `shop spec forms`
 
-Prints every file form a context keeps: its name, its path and the command that writes it (or the plugin's item
-that will give it one).\
+Prints every file form a context keeps: its name, its path, the command that writes it (or the plugin's item
+that will give it one) and, of a form with frontmatter, the kinds its `kind:` may say (`kind: <a> | <b>`).\
 Synopsis: `shop spec forms [--json] [--check]`
 
 - `--json`: print `{"forms": [{"name", "path", "writer", "kind"}], "frontmatter": [{"form", "kinds", "required"}]}`,
@@ -1179,10 +1179,10 @@ Synopsis: `shop spec forms [--json] [--check]`
 
 ```console
 $ shop spec forms
-item                      .shop/backlog/b<n>.md                                work idea
-item's requirement line   .shop/backlog/b<n>.md ## Requirements                work line
+item                             .shop/backlog/b<n>.md                                                  work idea                          kind: item
+item's requirement line          .shop/backlog/b<n>.md ## Requirements                                  work line
 ...
-capability                spec/capabilities/<name>.md                          work line --capability
+capability                       spec/capabilities/<name>.md                                            work line --capability             kind: capability
 ...
 ```
 
