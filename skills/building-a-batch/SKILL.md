@@ -7,7 +7,7 @@ description: Use when the person asks to build, run or carry on a batch, or to b
 
 ## Overview
 
-A batch builds several ready items together, like a sprint: one branch `batch-<n>`, one task for each item, one pull request at the end. `shop work batch` keeps the state on disk (the batch file `.shop/batches/<n>/plan.md`, the items, the branches and worktrees) and runs the checks; one fresh agent, the batch's driver, orchestrates it from the batch brief `shop work batch start` writes, never the long main session. It dispatches one subagent for each running task, all in parallel, the way superpowers' subagent-driven development does, and nothing waits on the person until the pull request is published. Any later session carries the batch on from where the last one stopped.
+A batch builds several ready items together, like a sprint: one branch `batch-<n>`, one task for each item, one pull request at the end. `shop work batch` keeps the state on disk (the batch file `.shop/batches/<n>/plan.md`, the items, the branches and worktrees) and runs the checks; one fresh agent, the batch's driver, orchestrates it from the batch brief `shop work batch start` writes, never the long main session. It dispatches one subagent for each running task, all in parallel, and nothing waits on the person until the pull request is published. Any later session carries the batch on from where the last one stopped.
 
 Scripts: `<this skill's base directory>/../../scripts/`. Every `shop work batch` command runs from the base checkout (the branch the batch was started on), never from a task's worktree.
 
