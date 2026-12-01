@@ -135,7 +135,8 @@ it), Claude asks before it declares the job.
 
 A few things the session takes care of, which you may meet if you run the steps yourself:
 
-- **The ids have fixed forms.** The product's id is a dotted domain and a path (`example.org/notes`); a bounded
+- **The ids have fixed forms.** The product's id is a dotted domain and a path (`example.org/notes`); a
+  job's and a subdomain's are lower-case words joined by hyphens (`keep-notes`, `note-keeping`); a bounded
   context's is `bounded-context/<domain>/<path>`, exactly as `shop migrate init` was given it. Any other form is
   refused.
 - **`shop spec plays` needs the actor in the domain model.** The notes context's model has "the person" already. In a new

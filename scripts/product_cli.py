@@ -54,7 +54,7 @@ def add_parsers(sub):
     a = sub.add_parser("actor", help="declare an actor of the product, one it serves")
     a.add_argument("product_actor", metavar="actor", help="the actor, as 'the developer'")
     j = sub.add_parser("job", help="declare a job to be done of the product, or declare it again")
-    j.add_argument("id", help="the job's id")
+    j.add_argument("id", help="the job's id, lower-case words joined by hyphens, as keep-notes")
     j.add_argument("--actor", dest="product_actor", action="append", metavar="<actor>",
                    help="an actor of the product the job is for")
     j.add_argument("--statement", dest="job_statement", required=True, metavar="<text>",

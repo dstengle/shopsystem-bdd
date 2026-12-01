@@ -1303,8 +1303,10 @@ declared the product actor the developer
 
 Declares a job to be done of the product with its id, its actors, its job statement and the jobs it needs first,
 kept in the product file in one commit; a job declared again replaces the one of its id and keeps its earlier
-assignments (`shop spec reassign`). The product actor is checked
-first: a job with no `--actor`, or with an actor the product does not hold, is refused naming `--actor`. The job
+assignments (`shop spec reassign`). An id not of the job id form, lower-case words joined by hyphens (as
+`keep-notes`), is refused naming the id, before anything else; a job kept already under another id can still be
+assigned and dropped, and only its declaration again is refused. The product actor is checked
+next: a job with no `--actor`, or with an actor the product does not hold, is refused naming `--actor`. The job
 statement is checked for the job statement form only, `When <situation>, <actor> wants <motivation>, so they can
 <outcome>.`; a statement of another form is refused naming `--statement`, a statement whose actor the product does
 not hold naming the actor and `--actor`, a statement whose actor is not one of the job's `--actor`s naming

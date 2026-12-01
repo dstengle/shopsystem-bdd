@@ -22,9 +22,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 P = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "product_handlers.py").encode()).hexdigest()[:12]]
 W = sys.modules["shop_work_queue_world"]
-TAGS = {"r70", "r71", "r72", "r73", "r74", "r87", "r88"}
+TAGS = {"r70", "r71", "r72", "r73", "r74", "r87", "r88", "r89"}
 COMMANDS = {"`spec product`": "product", "`spec actor`": "actor", "`spec subdomain`": "subdomain",
-            "`spec context`": "context"}
+            "`spec context`": "context", "`spec job`": "job"}
+ACTOR = "the writer"        # the product actor of the product file a job is declared with
+STATEMENT = "When a thought comes up, the writer wants to note it down, so they can find it later."
 HELD = "note-keeping"       # the subdomain of the product file a bounded context addresses
 
 
@@ -41,7 +43,7 @@ def value(step, name, command=None):
     kind, unformed = p["kinds"].get(name), name in p["unformed"]
     if kind == "product actor":
         return ("%s user" if unformed else "the %s user") % name
-    if kind == "id" and command == "subdomain":
+    if kind == "id" and command in ("subdomain", "job"):
         return "Watering_%s" % name if unformed else name
     if kind == "id":
         return "garden-%s" % name if unformed else "example.org/%s" % name
@@ -68,6 +70,8 @@ def runs(step):
     kinds = {P.world(step)["kinds"].get(n): n for n in step.names}
     (repo / P.REL).parent.mkdir(parents=True, exist_ok=True)
     product = {"id": w["id"], "actors": [], "jobs": {}}
+    if command == "job":
+        product["actors"] = [ACTOR]
     if command == "context":
         product["subdomains"] = {HELD: {"type": "core", "serves": []}}
     (repo / P.REL).write_text(P.scripts("product_store").render(product))
@@ -76,6 +80,8 @@ def runs(step):
         args = ["product", value(step, kinds["id"]), "--purpose", "The purpose of the product."]
     elif command == "actor":
         args = ["actor", value(step, kinds["product actor"])]
+    elif command == "job":
+        args = ["job", value(step, kinds["id"], command), "--actor", ACTOR, "--statement", STATEMENT]
     elif command == "context":
         args = ["context", "bounded-context/example.org/%s" % kinds["bounded context"], "--addresses", HELD]
     else:

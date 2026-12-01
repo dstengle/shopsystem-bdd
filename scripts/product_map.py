@@ -4,23 +4,18 @@ it addresses and the shop that keeps it, none for a third-party provider. In the
 `subdomains: {id: {"type", "serves"}}` and `contexts: {id: {"addresses", "shop"?}}`, kept by the store the caller
 gives (product_store's). `declare_subdomain` keeps a subdomain and `declare_context` a bounded context, each declared
 again in place of the one of its id (its other keys kept). Each is refused first while the product has no id, naming
-the product file (product_layer's `identified`; b978, r87; b842, r88). A subdomain is refused, naming the parameter, when its type
-is not of the subdomain type form (`TYPES`) or a job it serves is no job of the product; a bounded context
-when its id is not of the context
-id form, `bounded-context/<domain>/<path>` (migrate init's `FORM`, `conformed`, b793), lies outside the
-product's id (`covers`), it addresses no subdomain (the bounded context named; decision 0128, b681, r77) or a
+the product file (product_layer's `identified`; b978, r87; b842, r88). A subdomain is refused, naming the parameter,
+when its type is not of the subdomain type form (`TYPES`) or a job it serves is no job of the product; a bounded
+context when its id is not of the context id form, `bounded-context/<domain>/<path>` (migrate init's `FORM`,
+`conformed`, b793), lies outside the product's id (`covers`), it addresses no subdomain (the bounded context named; decision 0128, b681, r77) or a
 subdomain it addresses is no subdomain of the product, in that order. A subdomain's id
-is checked before its type, refused naming it when it is not of the subdomain id form (`IDENT`: lower-case words joined by
-hyphens, as `note-keeping`; b827, r73)."""
-import re
-
+is checked before its type, refused naming it when it is not of the subdomain id form (product_layer's `WORDS`, as
+`note-keeping`; b827, r73)."""
 from plumbing.shop_refused import Refused
-from product_layer import identified
+from product_layer import WORDS, identified
 
 # the subdomain type form: the types of subdomain decision 0128 names
 TYPES = ("core", "supporting", "generic")
-# the subdomain id form: lower-case words joined by hyphens, as note-keeping (b827)
-IDENT = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 
 
 def conformed(ident, names):
@@ -45,7 +40,7 @@ def declare_subdomain(product, ident, kind, jobs):
     """The product with the subdomain of `ident`; refused naming the product file while the product has no id, the id,
     the subdomain type or a job, as above."""
     identified(product)
-    if not IDENT.fullmatch(ident):
+    if not WORDS.fullmatch(ident):
         raise Refused("{names} %s is not of the subdomain id form: lower-case words joined by hyphens, as "
                       "note-keeping" % ident, reason="id not in the subdomain id form", names=["parameter:id"])
     if kind not in TYPES:
