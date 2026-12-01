@@ -2,10 +2,9 @@
 them), vocabulary file and index file whose frontmatter says no kind its file form names (model_forms' `FRONTMATTER`)
 is written with the form's kind after its `id:`, nothing else of it changed. One that says such a kind already is kept,
 as is a file with no frontmatter. No model file is written: the 0.46.0 step gave each its kind. An adapter spec's
-index, which says `kind: adapter` (model_adapter), is no index file of a bounded context and is kept."""
+index, which says `kind: adapter` (model_forms' `ADAPTER`), is no index file of a bounded context and is kept."""
 from pathlib import Path
 
-import model_adapter
 import model_forms
 from model_parse import decision_files
 from plumbing.frontmatter import frontmatter
@@ -48,7 +47,7 @@ def plan(root):
     changes.notes = []
     for path, form in _files(root):
         text = path.read_text()
-        if form == "index file" and frontmatter(text)[0].get("kind") == model_adapter.KIND:
+        if form == "index file" and frontmatter(text)[0].get("kind") == model_forms.ADAPTER:
             continue
         written = with_kind(text, form)
         if written != text:

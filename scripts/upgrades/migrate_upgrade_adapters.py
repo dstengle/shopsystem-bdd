@@ -7,7 +7,7 @@ spec is left alone."""
 import re
 from pathlib import Path
 
-import model_adapter
+import model_forms
 from plumbing.frontmatter import frontmatter
 from plumbing.migrate_layout import tracked
 
@@ -26,7 +26,7 @@ def folders(root):
     """The folder `adapters/<name>/` of each tracked adapter spec of `root`."""
     found = [m.group(1) for m in map(INDEX.fullmatch, sorted(tracked(root))) if m]
     return [folder for folder in found
-            if frontmatter((root / folder / "spec/index.md").read_text())[0].get("kind") == model_adapter.KIND]
+            if frontmatter((root / folder / "spec/index.md").read_text())[0].get("kind") == model_forms.ADAPTER]
 
 
 class Step:
