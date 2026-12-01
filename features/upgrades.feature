@@ -1133,16 +1133,6 @@ Feature: Upgrades
     Then the upgrades service changes the old command line o1
     And the upgrades service keeps the instructions file i1
 
-  @g45 @r45
-  Scenario: A bounded context founded imports the base pack
-    Given this bounded context has no index file
-    And this repository has no shop directory
-    And a context id c1
-    When the person founds this bounded context with the context id c1
-    Then the upgrades service keeps the bounded context b1
-    And the bounded context b1 imports `base`
-    And the upgrades service completes this request
-
   @g46 @r46
   Scenario: A bounded context founded on a branch other than the base branch names the branch
     Given this branch differs from this base branch
@@ -1348,3 +1338,102 @@ Feature: Upgrades
     And the instructions file i1 holds no old command line
     When the person upgrades this repository
     Then the upgrades service keeps the instructions file i1
+
+  @g53 @r53
+  Scenario: An upgrade to 0.47.0 writes the kind of each file that has none
+    Given the tracked file `.shop/plugin-version` holds "0.46.1"
+    And the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop
+      title: shop
+      language: codified-2
+      ---
+      # shop
+      """
+    And the tracked file `spec/decisions/0001-one-cart.md` holds:
+      """
+      ---
+      id: design-decision/example.org/acme/shop/one-cart
+      summary: "One cart a customer."
+      date: 2026-01-01
+      status: accepted
+      tier: judgement
+      ---
+      # 0001. One cart
+      """
+    And the tracked file `spec/decisions/0002-one-checkout.md` holds:
+      """
+      ---
+      id: design-decision/example.org/acme/shop/one-checkout
+      kind: design-decision
+      summary: "One checkout a cart."
+      date: 2026-01-01
+      status: accepted
+      tier: judgement
+      ---
+      # 0002. One checkout
+      """
+    And the tracked file `spec/vocabulary/cart.md` holds:
+      """
+      ---
+      id: vocabulary/example.org/acme/shop/cart
+      module: cart
+      ---
+      # The words of cart
+      ## Terms
+      """
+    And the tracked file `spec/capabilities/checkout.md` holds:
+      """
+      ---
+      id: capability/example.org/acme/shop/checkout
+      title: Checkout
+      module: cart
+      language: codified-2
+      retired: []
+      ---
+      # Checkout
+      """
+    And the release of this repository is `0.46.1`
+    And the release of this plugin is `0.99.0`
+    And a design-decision d1
+    And the design-decision d1 does not conform to the kind form
+    And a design-decision d2
+    And the design-decision d2 does not conform to the kind form
+    And a capability c1
+    And the capability c1 does not conform to the kind form
+    And a capability c2
+    And the capability c2 does not conform to the kind form
+    And a vocabulary file v1
+    And the vocabulary file v1 does not conform to the kind form
+    And a vocabulary file v2
+    And the vocabulary file v2 does not conform to the kind form
+    And an index file i1
+    And the index file i1 does not conform to the kind form
+    And an index file i2
+    And the index file i2 does not conform to the kind form
+    When the person upgrades this repository
+    Then the upgrades service changes the design-decision d1
+    And the upgrades service changes the design-decision d2
+    And the upgrades service changes the capability c1
+    And the upgrades service changes the capability c2
+    And the upgrades service changes the vocabulary file v1
+    And the upgrades service changes the vocabulary file v2
+    And the upgrades service changes the index file i1
+    And the upgrades service changes the index file i2
+    And the upgrades service keeps the design-decision d3
+    And the design-decision d3 conforms to the kind form
+
+  @g54 @r54
+  Scenario: A bounded context founded imports the base pack and writes its index file and universal conditions in the kind form
+    Given this bounded context has no index file
+    And this repository has no shop directory
+    And a context id c1
+    When the person founds this bounded context with the context id c1
+    Then the upgrades service keeps the bounded context b1
+    And the bounded context b1 imports `base`
+    And the upgrades service keeps the index file i1
+    And the index file i1 conforms to the kind form
+    And the upgrades service keeps the capability c2
+    And the capability c2 conforms to the kind form
+    And the upgrades service completes this request

@@ -104,19 +104,6 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
     name(e3, subject: x5, object: x7)
 ```
 
-## r7
-From: decision-tiers#r19, reworded in request words (0.38.0).
-
-```reading
-When the person enters a design-decision, the decisions service shall keep the design-decision and the decisions index.
-shall [x1: agent the person (constant), x3: service the decisions service (constant), x4: decisions index "the decisions index of this bounded context" (indexical)]
-  when [x2: design-decision]
-    request(e1, decisions.enter, subject: x1, object: x2)
-  response
-    keep(e2, subject: x3, object: x2)
-    keep(e3, subject: x3, object: x4)
-```
-
 ## r8
 From: decision-tiers#r20, reworded in request words (0.38.0).
 
@@ -420,4 +407,18 @@ shall [x5: agent the person (constant), x6: specification "the specification of 
     request(e1, specification.check, subject: x5, object: x6)
   response
     complete(e2, subject: x7, object: x8)
+```
+
+## r27
+Retires: r7. From: b928 r27.
+
+```reading
+When the person enters a design-decision, the decisions service shall keep a design-decision that conforms to the kind form and keep the decisions index.
+shall [x1: agent the person (constant), x3: service the decisions service (constant), x5: artifact the kind form (constant), x6: decisions index "the decisions index of this bounded context" (indexical)]
+  when [x2: design-decision]
+    request(e1, decisions.enter, subject: x1, object: x2)
+  response [x4: design-decision]
+    conforms(x4, x5)
+    keep(e2, subject: x3, object: x4)
+    keep(e3, subject: x3, object: x6)
 ```
