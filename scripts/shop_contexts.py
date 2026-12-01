@@ -39,6 +39,8 @@ def kept(root):
         return []
     try:
         found = tomllib.loads(path.read_text(encoding="utf-8")).get("contexts", [])
+    except UnicodeDecodeError:
+        raise Refused("%s is not UTF-8" % REL) from None
     except tomllib.TOMLDecodeError as why:
         raise Refused("%s: %s" % (REL, why)) from None
     if not isinstance(found, list) or not all(isinstance(i, str) for i in found):

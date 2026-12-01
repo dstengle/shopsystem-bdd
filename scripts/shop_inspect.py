@@ -1,7 +1,7 @@
-"""`work inspect` (b866, shop r8-r12): whether the shop keeps every part of its configuration. It fails the check
+"""`work inspect` (b866, b990, shop r8-r13): whether the shop keeps every part of its configuration. It fails the check
 naming every part that is missing or wrong at once, each with the command that mends it (`found`), else it passes: the
-context configuration `.shop/contexts.toml` while it keeps no bounded context or cannot be read (shop_contexts, r12), each
-kept id out of the context id form (r8), and the plugin version file `.shop/plugin-version`, this repository named
+context configuration `.shop/contexts.toml` while it keeps no bounded context (r12) or is out of its form (shop_contexts,
+r13), each kept id out of the context id form (r8), and the plugin version file `.shop/plugin-version`, this repository named
 while it has none (r9), the file while it holds no version (r10), read as `migrate upgrade` reads it.
 It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
 the product file is not inspected (b975)."""
@@ -15,6 +15,7 @@ from plumbing.shop_refused import Refused
 from product_map import conformed
 
 KEEP = "`shop work context keep bounded-context/<domain>/<path>`"
+WRITE = "write the release the repository is on in it, one line, commit the file, then run `shop migrate upgrade`"
 
 
 def contexts(root):
@@ -42,15 +43,16 @@ def unformed(ident):
 
 
 def version(root):
-    """The finding of the plugin version file, missing or holding no version."""
-    from upgrades.migrate_upgrade import VERSION_FILE, no_version, refusal
+    """The finding of the plugin version file, missing or holding no version. The upgrade takes a repository with no
+    file for one of UNRECORDED and runs every step, so a later one that lost its file writes the release first."""
+    from upgrades.migrate_upgrade import UNRECORDED, VERSION_FILE, no_version, refusal
     if not (root / VERSION_FILE).is_file():
-        return [("repository:%s" % root.resolve(), "this repository %s has no plugin version file %s: write it with "
-                 "`shop migrate upgrade`" % (root.resolve(), VERSION_FILE))]
+        return [("repository:%s" % root.resolve(), "this repository %s has no plugin version file %s; %s (only a "
+                 "repository of %s or before, which never had the file, runs it without writing one)"
+                 % (root.resolve(), VERSION_FILE, WRITE, UNRECORDED))]
     held = no_version(root)
     if held:
-        return [("plugin version file:%s" % VERSION_FILE, "the plugin version file %s: write the plugin's release the "
-                 "repository is on in it, one line, then run `shop migrate upgrade`" % refusal(held))]
+        return [("plugin version file:%s" % VERSION_FILE, "the plugin version file %s; %s" % (refusal(held), WRITE))]
     return []
 
 
