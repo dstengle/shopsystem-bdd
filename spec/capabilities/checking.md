@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r177, r178, r179]
 ---
 
 # Checking
@@ -471,6 +471,15 @@ Restates: design-model-check#r13@0.29.
 
 ### [g176] A check for an item fails on a core line that uses another module's transition, naming the line and v_m9
 - [r176] While a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and an item holds a core line that uses the operation, if the person validates this specification with the item, then the specification service shall fail the check and name the core line and `v_m9`.
+
+### [g177] A file with no kind, or a kind its file form does not name, fails the check
+- [r177] While a file does not conform to the kind form, if the person validates this specification, then the specification service shall fail the check and name the file.
+
+### [g178] A file whose id is not of the type its file form names fails the check
+- [r178] While a file does not conform to the id type form, if the person validates this specification, then the specification service shall fail the check and name the file.
+
+### [g179] A file that lacks a field its file form requires fails the check
+- [r179] While a file does not conform to the frontmatter form, if the person validates this specification, then the specification service shall fail the check and name the file.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
