@@ -1,6 +1,6 @@
 """product_map: a bounded context that addresses no subdomain is refused naming it, after its id's form and the cover
 of the product's id and before anything of its subdomains, and the refusal of an id outside the product names the
-declared id (b681, product r77, r78); while the product has no id it is refused before all that, naming the product
+declared id (b681, product r102, r78); while the product has no id it is refused before all that, naming the product
 file (b978, r87), and so is a subdomain (b842, r88); product_drop's refusal of a context's only subdomain says what serves it."""
 import product_drop
 import product_map
