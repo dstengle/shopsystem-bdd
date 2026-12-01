@@ -1,11 +1,13 @@
 """The plugin's help texts and the docs' pack list say nothing a new user cannot read (b816): every parser's help of
 shop and of the tools it runs holds no item id nor decision number, and docs/index.md's `grammar/packs/` line names
-every pack the plugin keeps."""
+every pack the plugin keeps; and the contract of `shop spec` names each command that writes the product file."""
 import importlib.machinery
 import importlib.util
 import re
 
+import product_store
 from docs_testing import DOCS, REPO, TOOLS, parser, subcommands
+from model_contract import CONTRACT
 
 INTERNAL = re.compile(r"\bb\d{2,}\b|\bdecisions? \d{4}\b")
 
@@ -44,3 +46,10 @@ def test_docs_pack_list_names_every_pack():
     line = next(line for line in (DOCS / "index.md").read_text().splitlines() if "grammar/packs/" in line)
     packs = sorted(path.stem for path in (REPO / "grammar" / "packs").glob("*.md"))
     assert packs and [pack for pack in packs if "`%s`" % pack not in line] == []
+
+
+def test_the_spec_contract_names_every_writer_of_the_product_file():
+    said = re.search(r"It is written by (.+?), each in one commit", " ".join(CONTRACT.split())).group(1)
+    writers = re.split(r", | and ", said)
+    assert "reassign" in writers
+    assert set(re.findall(r"`(?:spec )?(\w+)`", product_store.HEADER)) <= set(writers)

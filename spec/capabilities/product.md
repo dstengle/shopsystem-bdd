@@ -248,3 +248,27 @@ the product detail `p1` holds "v = [inf, -inf, nan]"
 the product detail `p1` holds "v = '😀'"
 ```
 
+### [g83] A job is reassigned to another bounded context, which holds it from then on
+- [r83] While a bounded context holds a job, when the person reassigns the job to a different bounded context, the product service shall keep the job in the bounded context and complete the request.
+
+### [g84] A job reassigned is no longer held by the bounded context it leaves, an earlier assignment of it
+- [r84] While a job has a holder, when the person reassigns the job to a bounded context that does not hold the job, the product service shall not keep the job in the holder and keep an earlier assignment of the job that holds the holder.
+
+### [g85] A job reassigned keeps its earlier assignments
+- [r85] While a job has an earlier assignment and a bounded context holds the job, when the person reassigns the job to a different bounded context, the product service shall keep the earlier assignment and complete the request.
+
+### [g86] A job that no bounded context holds is not reassigned
+- [r86] If the person reassigns a job that no bounded context holds to a bounded context, then the product service shall refuse the request and name the job.
+
+### [g79] A job is not reassigned to the bounded context that holds it
+- [r79] If the person reassigns a job to a bounded context that holds the job, then the product service shall refuse the request and name the bounded context.
+
+### [g80] A job is not reassigned to a bounded context the product does not hold
+- [r80] If the person reassigns a job to a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.
+
+### [g81] A job is not reassigned to a bounded context whose id is out of the context id form
+- [r81] If the person reassigns a job to a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.
+
+### [g82] A job the product does not hold is not reassigned
+- [r82] If the person reassigns a job that is not in the product to a bounded context, then the product service shall refuse the request and name the job.
+

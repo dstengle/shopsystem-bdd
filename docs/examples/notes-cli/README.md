@@ -423,7 +423,7 @@ is written by the product commands (`shop spec product`, `actor`, `job`, `subdom
 never by hand, one commit a command:
 
 ```toml
-# The product this bounded context belongs to; written by `spec product`, `actor`, `job`, `subdomain`, `context`, `assign`, `plays`, `unassign` and `drop`.
+# The product this bounded context belongs to; written by `spec product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`, `plays`, `unassign` and `drop`.
 id = "example.org/notes"
 purpose = "Keep a writer's passing thoughts at hand."
 actors = ["the writer"]
