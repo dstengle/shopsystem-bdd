@@ -11,9 +11,15 @@ BARE = re.compile(r"[A-Za-z0-9_-]+")
 HEADER = re.compile(r"^\s*\[")
 
 
+def _text(value):
+    """A text as a TOML string: JSON's escapes, but a character outside the Basic Multilingual Plane as the one
+    `\\UXXXXXXXX` TOML reads, where JSON writes a surrogate pair."""
+    return '"%s"' % "".join(json.dumps(c)[1:-1] if ord(c) <= 0xFFFF else "\\U%08X" % ord(c) for c in value)
+
+
 def name(path):
     """A path of keys as TOML writes it: `prices."claude-x.1"`."""
-    return ".".join(k if BARE.fullmatch(k) else json.dumps(k) for k in path)
+    return ".".join(k if BARE.fullmatch(k) else _text(k) for k in path)
 
 
 def literal(value):
@@ -22,7 +28,9 @@ def literal(value):
         return "true" if value else "false"
     if isinstance(value, float) and not math.isfinite(value):
         return str(value)                   # inf, -inf, nan
-    if isinstance(value, (int, float, str)):
+    if isinstance(value, str):
+        return _text(value)
+    if isinstance(value, (int, float)):
         return json.dumps(value)
     if isinstance(value, list):
         return "[%s]" % ", ".join(literal(v) for v in value)

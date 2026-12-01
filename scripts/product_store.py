@@ -106,10 +106,15 @@ def read(root):
 
 
 def kept(root, product, message):
-    """The product written and committed; nothing when the file already holds it."""
+    """The product written and committed; nothing when the file already holds it; a text that does not read back as
+    TOML refused naming the file, before it is written (b678)."""
     path, text = Path(root) / REL, render(product)
     if path.is_file() and path.read_text(encoding="utf-8") == text:
         return False
+    try:
+        tomllib.loads(text)
+    except tomllib.TOMLDecodeError as why:
+        raise Refused("%s would not read back as written: %s" % (REL, why)) from None
     shop_files.committed(root, [REL], message, lambda: (path.parent.mkdir(parents=True, exist_ok=True),
                                                         path.write_text(text, encoding="utf-8")))
     return True
