@@ -33,7 +33,8 @@ def test_the_lay_supersedes_the_decision_it_leaves_unenforced(tmp_path):
     assert frontmatter((root / "spec/decisions/0001-kept-in-order.md").read_text())[0]["status"] == "superseded"
     assert (root / "spec/decisions/0002-other.md").read_text() == OTHER
     data, body = frontmatter((root / new).read_text())
-    assert data == {"id": "design-decision/ex.com/prod/ctx/kept-in-order-b7", "summary": "Kept in order.",
+    assert data == {"id": "design-decision/ex.com/prod/ctx/kept-in-order-b7", "kind": "design-decision",
+                    "summary": "Kept in order.",
                     "date": data["date"], "status": "accepted", "tier": "requirement",
                     "enforced_by": ["work-queue#r5", "work-queue#r2"], "verified_by": ["scenario"],
                     "supersedes": ["design-decision/ex.com/prod/ctx/kept-in-order"],

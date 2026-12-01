@@ -1,5 +1,6 @@
 ---
 id: vocabulary/example.org/notes/notes-cli/notes-cli
+kind: vocabulary
 module: notes-cli
 ---
 

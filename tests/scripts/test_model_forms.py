@@ -7,6 +7,7 @@ import model_forms
 import pytest
 import shop_run
 from backlog_testing import REPO, SCRIPTS
+from plumbing.frontmatter import frontmatter
 
 
 def run(*args):
@@ -84,3 +85,77 @@ def test_check_refuses_each_form_by_hand_and_passes_with_none(monkeypatch, capsy
     monkeypatch.setattr(model_forms, "FORMS", model_forms.FORMS + [model_forms.Form("x", "x.md", "by hand")])
     assert model_forms.cmd_forms(args) == 1
     assert "x (x.md) is written by hand" in capsys.readouterr().err
+
+
+def test_json_gives_the_frontmatter_of_each_form_that_has_any(tmp_path):
+    """Each form with frontmatter by its name, its kinds with the type of its id and the fields it requires (b928)."""
+    done = run(SCRIPTS / "spec", "--root", tmp_path, "forms", "--json")
+    said = {f["form"]: f for f in json.loads(done.stdout)["content"]["frontmatter"]}
+    assert set(said) <= {f.name for f in model_forms.FORMS} and len(said) == len(model_forms.FRONTMATTER)
+    assert said["design-decision"] == {"form": "design-decision", "kinds": {"design-decision": "design-decision"},
+                                       "required": ["summary", "status", "tier"]}
+    assert said["domain model module"]["kinds"] == {"module": "module", "port": "module"}
+    assert said["record"]["kinds"]["analysis"] == "record"
+    for form in ("capability", "universal conditions file"):
+        assert (said[form]["kinds"], said[form]["required"]) == ({"capability": "capability"}, ["title", "language"])
+    assert model_forms.kind_of("index file") == "bounded-context"
+    assert model_forms.kind_of("vocabulary term") == "vocabulary"
+
+
+@pytest.mark.parametrize("form, folder", [("item", ".shop/backlog/b*.md"), ("quote", ".shop/quotes/*.md"),
+                                          ("directive", ".shop/directives/*.md"),
+                                          ("batch plan", ".shop/batches/*/plan.md"),
+                                          ("review record", ".shop/batches/*/review-*.md"),
+                                          ("defect", ".shop/batches/*/defect-*.md"), ("request", ".shop/requests/q*.md"),
+                                          ("batch measurement", ".shop/records/measurements/*.md"),
+                                          ("domain model module", "spec/model/*.md")])
+def test_the_files_of_this_repository_have_their_forms_frontmatter(form, folder):
+    """Each file of a form whose files say their kind already says one of the form's, with an id of its type and the
+    fields the form requires."""
+    head = model_forms.FRONTMATTER[form]
+    found = sorted(REPO.glob(folder))
+    assert found, folder
+    for path in found:
+        data, _ = frontmatter(path.read_text())
+        assert str(data.get("id")).split("/")[0] == head.kinds.get(data.get("kind")), (path, data)
+        assert not [f for f in head.required if f not in data], (path, data)
+
+
+# the forms whose folder the kind form's entry says nothing of: their kinds are the table's alone
+NOT_IN_THE_ENTRY = {"batch plan", "review record", "defect", "request", "quote", "directive"}
+
+
+def entry_kinds():
+    """{each place the entry of the kind form names, a folder or a file: the kinds it names there}."""
+    text = (REPO / "spec/vocabulary/upgrades.md").read_text()
+    entry = re.search(r"^- \*\*the kind form\*\* .* gives them: (.*)\.$", text, re.MULTILINE).group(1)
+    named = {}
+    for part in entry.split(", "):
+        part = part.replace("a record kind", " ".join("`%s`" % k for k in RECORD_KINDS))
+        words = re.findall(r"`([^`]+)`", part.replace("a model file", "`spec/model/`"))
+        kinds = {w for w in words if "/" not in w}
+        named.update({w: kinds for w in words if "/" in w})
+    return named
+
+
+RECORD_KINDS = ("analysis", "design", "measurement", "review-finding", "decision-argument", "observation",
+                "initiative-archive")
+
+
+@pytest.mark.parametrize("form", sorted(model_forms.FRONTMATTER))
+def test_the_table_names_the_kinds_the_kind_forms_entry_names(form):
+    """Each form's kinds are those the entry names for the form's file or folder; a form of one kind of record names
+    some of the record kinds (b928)."""
+    path, kinds = next(f.path for f in model_forms.FORMS if f.name == form), set(model_forms.FRONTMATTER[form].kinds)
+    named = entry_kinds()
+    place = next((p for p in named if path == p or p.endswith("/") and path.startswith(p)), None)
+    assert (place is None) == (form in NOT_IN_THE_ENTRY), (form, path, named)
+    if place == ".shop/records/" and form != "record":
+        assert kinds and kinds < named[place]
+    elif place:
+        assert kinds == named[place]
+
+
+def test_the_entry_names_the_place_of_each_form_once():
+    assert set(entry_kinds()) == {"spec/decisions/", "spec/capabilities/", "spec/universal.md", "spec/vocabulary/",
+                                  "spec/model/", "spec/index.md", ".shop/backlog/", ".shop/records/"}

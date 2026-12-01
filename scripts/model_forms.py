@@ -1,6 +1,8 @@
 """`model forms` (capability design-model-check r55): every file form a bounded context keeps, with its path pattern
 and the command that writes it, so that a session writes a file by its command and never copies one to learn its
-form. A form no command writes yet names the item of the plugin's backlog that will give it one, or says it is
+form. `FRONTMATTER` is the one place that states, of each form with frontmatter, the kinds its `kind:` may say, the
+type of its id under each and the fields it requires besides (b928): a command that writes such a file takes its kind
+from here (`kind_of`). A form no command writes yet names the item of the plugin's backlog that will give it one, or says it is
 written by hand; `model forms --check` refuses a form written by hand (design-model-check r324)."""
 import json
 import sys
@@ -24,6 +26,50 @@ class Form(NamedTuple):
     def kind(self):
         """What writes the form: `command`, `item` (the plugin item that will give it one) or `hand`."""
         return "command" if self.command else "item" if self.writer.startswith("plugin item ") else "hand"
+
+
+class Frontmatter(NamedTuple):
+    kinds: dict         # {each kind its `kind:` may say: the type of its id then, the part before the first `/`}
+    required: tuple     # the fields it holds besides `id:` and `kind:`
+
+
+def _one(kind, *required):
+    """The frontmatter of a form of one kind, its id's type that kind."""
+    return Frontmatter({kind: kind}, tuple(required))
+
+
+# an analysis and a design are history (C21): their ids are record/<path>/<name>
+RECORD = Frontmatter({"analysis": "record", "design": "record", "measurement": "measurement",
+                      "review-finding": "review-finding", "decision-argument": "decision-argument",
+                      "observation": "observation", "initiative-archive": "initiative-archive"}, ("about",))
+CAPABILITY = _one("capability", "title", "language")
+
+# the frontmatter of each form that has any, by the form's name in FORMS
+FRONTMATTER = {
+    "item": _one("item", "status", "provenance"),
+    "batch plan": _one("batch", "status", "base", "forked_from", "branch"),
+    "review record": _one("review", "batch", "pull_request", "head", "range", "result"),
+    "defect": _one("defect", "batch", "item", "date"),
+    "request": _one("request", "asker", "status", "turn"),
+    "quote": _one("quote", "session", "message", "date"),
+    "directive": _one("directive", "status", "date", "quote"),
+    "record": RECORD,
+    "batch measurement": Frontmatter({"measurement": "measurement"}, RECORD.required),
+    "design record folder": Frontmatter({"design": "record"}, RECORD.required),
+    "plan record folder": Frontmatter({"design": "record"}, RECORD.required),
+    "design-decision": _one("design-decision", "summary", "status", "tier"),
+    "capability": CAPABILITY,
+    "universal conditions file": CAPABILITY,
+    "domain model module": Frontmatter({"module": "module", "port": "module"}, ("imports",)),
+    "vocabulary term": _one("vocabulary"),
+    # a bounded context's own; an adapter spec's index, which says `adapter` (model_adapter), is of no file form
+    "index file": _one("bounded-context", "title", "language"),
+}
+
+
+def kind_of(form):
+    """The kind a command writes in a file of the form named `form`: the first the form names."""
+    return next(iter(FRONTMATTER[form].kinds))
 
 
 FORMS = [
@@ -77,8 +123,10 @@ FORMS = [
 
 
 def cmd_forms(args):
-    """Each form on its line, `<name>  <path>  <writer>` in columns; with --json one object {"forms": [...]}; with
-    --check each form written by hand named on stderr and exit 1, else exit 0 and nothing printed."""
+    """Each form on its line, `<name>  <path>  <writer>` in columns; with --json one object {"forms": [...],
+    "frontmatter": [...]}, the second each form with frontmatter by its name, its kinds each with the type of its id,
+    and the fields it requires besides id: and kind:; with --check each form written by hand named on stderr and exit
+    1, else exit 0 and nothing printed."""
     if getattr(args, "check", False):
         hand = [form for form in FORMS if form.kind == "hand"]
         for form in hand:
@@ -86,7 +134,8 @@ def cmd_forms(args):
                   % (form.name, form.path), file=sys.stderr)
         return 1 if hand else 0
     if args.json:
-        print(json.dumps({"forms": [dict(form._asdict(), kind=form.kind) for form in FORMS]}))
+        print(json.dumps({"forms": [dict(form._asdict(), kind=form.kind) for form in FORMS],
+                          "frontmatter": [dict(head._asdict(), form=name) for name, head in FRONTMATTER.items()]}))
         return 0
     name = max(len(f.name) for f in FORMS)
     path = max(len(f.path) for f in FORMS)
