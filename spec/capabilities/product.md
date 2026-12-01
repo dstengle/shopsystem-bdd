@@ -8,7 +8,7 @@ module: specification
 specifies: service product
 language: codified-2
 retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20]
-unbuilt: []
+unbuilt: [r75, r76]
 ---
 
 # Product
@@ -233,4 +233,18 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 
 ### [g78] A bounded context whose id lies outside the product is refused naming the id
 - [r78] While this product has an id, if the person declares a bounded context with another id that the id does not cover, then the product service shall refuse the request and name the id.
+
+### [g75] A subdomain declared keeps a product detail of inf and nan
+- [r75] While this product holds a product detail, when the person declares a subdomain with an id and a subdomain type, the product service shall keep the product detail in the product and complete the request.
+
+```given
+the product detail `p1` holds "v = [inf, -inf, nan]"
+```
+
+### [g76] A bounded context declared keeps a product detail of a character outside the BMP
+- [r76] While this product holds a product detail, when the person declares a bounded context with an id and a subdomain, the product service shall keep the product detail in the product and complete the request.
+
+```given
+the product detail `p1` holds "v = '😀'"
+```
 

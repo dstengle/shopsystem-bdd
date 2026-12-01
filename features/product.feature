@@ -742,6 +742,32 @@ Feature: Product
     Then the product service refuses this request
     And the product service names this product
 
+  @g75 @r75
+  Scenario: A subdomain declared keeps a product detail of inf and nan
+    Given the product detail `p1` holds "v = [inf, -inf, nan]"
+    And a product detail p1
+    And this product holds the product detail p1
+    And a subdomain s1
+    And an id i1
+    And a subdomain type s2
+    When the person declares the subdomain s1 with the id i1 and the subdomain type s2
+    Then this product holds the product detail p1
+    And the product service keeps the product detail p1
+    And the product service completes this request
+
+  @g76 @r76
+  Scenario: A bounded context declared keeps a product detail of a character outside the BMP
+    Given the product detail `p1` holds "v = '😀'"
+    And a product detail p1
+    And this product holds the product detail p1
+    And a bounded context b1
+    And an id i1
+    And a subdomain s1
+    When the person declares the bounded context b1 with the id i1 and the subdomain s1
+    Then this product holds the product detail p1
+    And the product service keeps the product detail p1
+    And the product service completes this request
+
   @g77 @r77
   Scenario: A bounded context that addresses no subdomain is not declared
     Given a bounded context b1

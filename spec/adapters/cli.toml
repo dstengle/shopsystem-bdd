@@ -1571,6 +1571,7 @@ requirements = [
   "product#r16: If the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.",
   "product#r17: If the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.",
   "product#r73: If the person declares a subdomain with an id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.",
+  "product#r75: While this product holds a product detail, when the person declares a subdomain with an id and a subdomain type, the product service shall keep the product detail in the product and complete the request.",
 ]
 [operations."product.declare subdomain".parameters]
 id = { positional = 1, example = "specification" }
@@ -1584,6 +1585,7 @@ requirements = [
   "product#r21: If the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.",
   "product#r34: While a shop has a product, when the person declares a bounded context with an id and a subdomain and the shop, the product service shall keep the bounded context in the product and complete the request.",
   "product#r37: If the person declares a bounded context with an id that does not conform to the context id form, then the product service shall refuse the request and name the id.",
+  "product#r76: While this product holds a product detail, when the person declares a bounded context with an id and a subdomain, the product service shall keep the product detail in the product and complete the request.",
   "product#r77: If the person declares a bounded context with an id and without a subdomain, then the product service shall refuse the request and name the bounded context.",
   "product#r78: While this product has an id, if the person declares a bounded context with another id that the id does not cover, then the product service shall refuse the request and name the id.",
 ]

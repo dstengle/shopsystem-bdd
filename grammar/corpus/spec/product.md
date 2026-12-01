@@ -1150,6 +1150,42 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
     name(e3, subject: x5, object: x1)
 ```
 
+## r75
+From: b678 r75.
+
+```reading
+While this product holds a product detail, when the person declares a subdomain with an id and a subdomain type, the product service shall keep the product detail in the product and complete the request.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x7: service the product service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x2: product detail]
+    in(x2, x1)
+  when [x4: subdomain, x5: id, x6: subdomain type]
+    request(e1, product.declare subdomain, subject: x3, object: x4)
+    param(e1, id, x5)
+    param(e1, subdomain type, x6)
+  response
+    in(x2, x1)
+    keep(e2, subject: x7, object: x2)
+    complete(e3, subject: x7, object: x8)
+```
+
+## r76
+From: b678 r76.
+
+```reading
+While this product holds a product detail, when the person declares a bounded context with an id and a subdomain, the product service shall keep the product detail in the product and complete the request.
+shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x7: service the product service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x2: product detail]
+    in(x2, x1)
+  when [x4: bounded context, x5: id, x6: subdomain]
+    request(e1, product.declare context, subject: x3, object: x4)
+    param(e1, id, x5)
+    param(e1, subdomain, x6)
+  response
+    in(x2, x1)
+    keep(e2, subject: x7, object: x2)
+    complete(e3, subject: x7, object: x8)
+```
+
 ## r77
 From: b681 r77.
 
