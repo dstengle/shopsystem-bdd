@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49]
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90]
 unbuilt: []
 ---
 
@@ -275,9 +275,6 @@ the product detail `p1` holds "v = '😀'"
 ### [g89] A job whose id is out of the job id form is refused
 - [r89] If the person declares a job with an id that does not conform to the job id form, then the product service shall refuse the request and name the id.
 
-### [g90] A job the product does not hold is not unassigned
-- [r90] If the person unassigns a job that is not in the product from a bounded context, then the product service shall refuse the request and name the job and the `job outside the product` reason.
-
 ### [g91] A job outside the product that no requirement group serves is not traced
 - [r91] While a job is not in the product and no requirement group serves the job, if the person traces the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
 
@@ -292,4 +289,10 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g95] A bounded context not dropped names every job it holds
 - [r95] While a bounded context holds a job, if the person drops the bounded context, then the product service shall refuse the request and name every job that the bounded context holds.
+
+### [g96] A job of no product that a bounded context holds is unassigned from it
+- [r96] While a bounded context holds a job that is not in the product, when the person unassigns the job from the bounded context, the product service shall not keep the job in the bounded context and complete the request.
+
+### [g97] A job outside the product that the bounded context does not hold is not unassigned
+- [r97] If the person unassigns a job that is not in the product from a bounded context that does not hold the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
 

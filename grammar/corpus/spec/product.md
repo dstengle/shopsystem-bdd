@@ -1368,22 +1368,6 @@ shall [x1: agent the person (constant), x4: artifact the job id form (constant),
     name(e3, subject: x5, object: x3)
 ```
 
-## r90
-From: b842 r90.
-
-```reading
-If the person unassigns a job that is not in the product from a bounded context, then the product service shall refuse the request and name the job and the `job outside the product` reason.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical), x7: reason `job outside the product` (parameter)]
-  if [x2: job, x4: bounded context]
-    not
-      in(x2, x3)
-    request(e1, product.unassign, subject: x1, object: x2, from: x4)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x2)
-    name(e4, subject: x5, object: x7)
-```
-
 ## r91
 From: b842 r91.
 
@@ -1485,4 +1469,41 @@ shall [x3: agent the person (constant), x4: service the product service (constan
       in(x6, x1)
       scope
         name(e3, subject: x4, object: x6)
+```
+
+## r96
+From: b988 r96.
+
+```reading
+While a bounded context holds a job that is not in the product, when the person unassigns the job from the bounded context, the product service shall not keep the job in the bounded context and complete the request.
+shall [x3: product "the product this bounded context belongs to" (indexical), x4: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: bounded context, x2: job]
+    not
+      in(x2, x3)
+    in(x2, x1)
+  when
+    request(e1, product.unassign, subject: x4, object: x2, from: x1)
+  response
+    not
+      in(x2, x1)
+      keep(e2, subject: x5, object: x2)
+    complete(e3, subject: x5, object: x6)
+```
+
+## r97
+Retires: r90. From: b988 r97.
+
+```reading
+If the person unassigns a job that is not in the product from a bounded context that does not hold the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical), x7: reason `job outside the product` (parameter)]
+  if [x2: job, x4: bounded context]
+    not
+      in(x2, x3)
+    not
+      in(x2, x4)
+    request(e1, product.unassign, subject: x1, object: x2, from: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+    name(e4, subject: x5, object: x7)
 ```
