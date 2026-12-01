@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 import spec_held
 import spec_modules
+from plumbing.frontmatter import module_of
 from plumbing.shop_refused import Refused
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
@@ -68,3 +69,11 @@ def test_no_other_script_names_the_folder():
             if any("spec/modules" not in m.group() for m in SPELLED.finditer(line)):
                 found.append("%s:%d: %s" % (rel, n, line.strip()))
     assert not found, "\n".join(found)
+
+
+def test_no_reader_outside_the_upgrade_steps_reads_the_old_field():
+    """b927: only the upgrade steps read a file's module by its old field; an item's old word is the item readers' own."""
+    found = [p.relative_to(SCRIPTS).as_posix() for p in sorted(SCRIPTS.rglob("*.py"))
+             if p.parent.name != "upgrades" and "module_field" in p.read_text()]
+    assert not found, found
+    assert module_of({"area": "cart"}) == "" and module_of({"module": "cart"}) == "cart"

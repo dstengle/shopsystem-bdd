@@ -22,7 +22,7 @@ import spec_grammar4
 import spec_lexicon
 import spec_lf
 from model_parse import frontmatter
-from upgrades.module_field import module_of
+from plumbing.frontmatter import module_of
 
 SAGA, PROCESS, REQUEST = "saga", "long-running process", "port request"
 REFERS = ("compensated by",)     # the properties of domain_model_props that refer to an operation

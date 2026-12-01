@@ -20,7 +20,7 @@ import domain_model
 import spec_lexicon
 import spec_packs
 from model_parse import frontmatter
-from upgrades.module_field import module_of
+from plumbing.frontmatter import module_of
 
 ENTRY = re.compile(r"^- \*\*(?P<term>.+?)\*\*\s*\((?P<label>[^)]*)\)\s*(?P<arrow>→|->)?\s*(?P<text>.*)$", re.DOTALL)
 REF = re.compile(r"^(?P<ref>.+?)\.(?:\s+(?P<rest>.*))?$", re.DOTALL)
