@@ -105,8 +105,10 @@ class _Lazy:
 
 
 def _words_of(vocab):
-    """The vocabulary's words as GF's tokens, which the literal slot refuses."""
-    return {w.replace(" ", spec_rgl.TOKEN) for w in vocab.words}
+    """The vocabulary's words as GF's tokens, which the literal slot refuses, kept on it once built (b956)."""
+    if "tokens" not in vars(vocab):
+        vocab.tokens = frozenset(w.replace(" ", spec_rgl.TOKEN) for w in vocab.words)
+    return vocab.tokens
 
 
 def _clauses(w, vocab, states):
