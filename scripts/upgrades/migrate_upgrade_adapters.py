@@ -1,4 +1,4 @@
-"""The 0.48.0 upgrade step "adapter specs" (b963, upgrades r58): each tracked adapter spec `adapters/<name>/spec/`,
+"""The 0.48.0 upgrade step "adapter specs" (b963, upgrades r58 and r59): each tracked adapter spec `adapters/<name>/spec/`,
 told by its index file's `kind: adapter`, brought to the file forms the top `spec/` was brought to by an earlier step,
 by that step's own plan over `adapters/<name>/` as the root, its paths under that folder. The steps are rows of their
 own in migrate_upgrade's STEPS (`STEPS`), so that each is planned from the tree the one before left. Nothing of a
@@ -11,7 +11,7 @@ import model_adapter
 from plumbing.frontmatter import frontmatter
 from plumbing.migrate_layout import tracked
 
-from upgrades import migrate_upgrade_kinds
+from upgrades import migrate_upgrade_kinds, migrate_upgrade_modules
 from upgrades.migrate_upgrade_ids import Changes
 
 INDEX = re.compile(r"(adapters/[^/]+/)spec/index\.md")
@@ -52,5 +52,6 @@ class Step:
 
 STEPS = [("0.48.0", "adapter specs: " + step.NAME, what + " of each adapter spec adapters/<name>/spec/", Step(step))
          for step, what in (
+             (migrate_upgrade_modules, "name each part of the domain model a module in its files"),
              (migrate_upgrade_kinds, "write the kind: of each design-decision, capability and vocabulary file that says none"),
          )]

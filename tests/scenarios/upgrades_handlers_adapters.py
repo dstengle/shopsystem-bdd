@@ -1,7 +1,7 @@
-"""upgrades' upgrade to 0.48.0 of an adapter spec (r58, b963), each handler a `local` of work_queue_world's
-table taken before migration-tools' own, of upgrades' g58 alone (`mine`): the given block's
+"""upgrades' upgrade to 0.48.0 of an adapter spec (r58, r59, b963), each handler a `local` of work_queue_world's
+table taken before migration-tools' own, of upgrades' g58 and g59 alone (`mine`): the given block's
 `adapters/depot/spec/`, an adapter spec, is a1 and its capability `stock.md` c1. The Thens read the upgrade's one
-commit: the capability changed and in the kind form (module_forms), the adapter spec's index file still `kind: adapter`."""
+commit: the capability changed and in the kind form or the capability form (module_forms), the adapter spec's index file still `kind: adapter`."""
 import sys
 from pathlib import Path
 
@@ -11,7 +11,7 @@ from scenarios import module_forms, requested
 local = M.local
 ADAPTER = "adapters/depot/"
 INDEX, CAPABILITY = ADAPTER + "spec/index.md", ADAPTER + "spec/capabilities/stock.md"
-GROUPS = {"g58"}
+GROUPS = {"g58", "g59"}
 KINDS = ("adapter spec", "capability")
 
 
@@ -23,7 +23,9 @@ def mine(step):
 
 def misfit(text, form):
     """What keeps the capability file `text` from the form the sentence `form` names."""
-    assert "kind form" in form, form
+    if form.endswith(" the capability form"):
+        return module_forms.capability(text)
+    assert form.endswith(" the kind form"), form
     return module_forms.kind(text, CAPABILITY[len(ADAPTER):])
 
 
