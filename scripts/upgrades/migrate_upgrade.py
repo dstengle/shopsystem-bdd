@@ -13,6 +13,7 @@ from plumbing import shop_files
 from plumbing.migrate_write import check_moves, git, top_level, uncommitted
 
 from upgrades import (
+    migrate_upgrade_adapters,
     migrate_upgrade_answers,
     migrate_upgrade_cnl4,
     migrate_upgrade_codified,
@@ -70,7 +71,8 @@ STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>
          ("0.47.0", migrate_upgrade_modules_folder.NAME,
           ("move each file of %s/ to %s/, write the new path in spec/index.md and in the comments of the "
            "contracts under spec/adapters/, and name each other file that mentions the old folder, for a session to reword")
-          % (spec_modules.OLD, spec_modules.FOLDER), migrate_upgrade_modules_folder)]
+          % (spec_modules.OLD, spec_modules.FOLDER), migrate_upgrade_modules_folder),
+         *migrate_upgrade_adapters.STEPS]
 
 
 def number(version):

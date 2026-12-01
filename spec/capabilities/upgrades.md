@@ -942,6 +942,102 @@ the tracked file `README.md` holds "The cart is kept in spec/model/cart.md."
 the tracked file `CHANGELOG.md` holds "0.46.0 keeps the cart in spec/model/cart.md."
 ```
 
+### [g58] An upgrade to 0.48.0 writes the kind of a capability of an adapter spec
+- [r58] While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds a capability that does not conform to the kind form, when the person upgrades this repository, the upgrades service shall change the capability and keep a capability that conforms to the kind form.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.47.0"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  kind: bounded-context
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `adapters/depot/spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop/adapter/depot
+  kind: adapter
+  title: depot
+  language: codified-2
+  ---
+  # depot
+the tracked file `adapters/depot/spec/capabilities/stock.md` holds:
+  ---
+  id: capability/example.org/acme/shop/adapter/depot/stock
+  title: Stock
+  module: stock
+  language: codified-2
+  retired: []
+  ---
+  # Stock
+```
+
+### [g59] An upgrade to 0.48.0 names the module of a capability of an adapter spec
+- [r59] While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds a capability that does not conform to the capability form, when the person upgrades this repository, the upgrades service shall change the capability and keep a capability that conforms to the capability form.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.47.0"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  kind: bounded-context
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `adapters/depot/spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop/adapter/depot
+  kind: adapter
+  title: depot
+  language: codified-2
+  ---
+  # depot
+the tracked file `adapters/depot/spec/capabilities/stock.md` holds:
+  ---
+  id: capability/example.org/acme/shop/adapter/depot/stock
+  title: Stock
+  narrator: the person
+  group: service
+  area: stock
+  language: codified-2
+  retired: []
+  ---
+  # Stock
+```
+
+### [g60] An upgrade to 0.48.0 moves the old modules folder of an adapter spec to its modules folder
+- [r60] While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds an old modules folder that holds a model file, when the person upgrades this repository, the upgrades service shall keep a modules folder that holds the model file and keep no old modules folder.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.47.0"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  kind: bounded-context
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `adapters/depot/spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop/adapter/depot
+  kind: adapter
+  title: depot
+  language: codified-2
+  ---
+  # depot
+the tracked file `adapters/depot/spec/model/stock.md` holds:
+  ---
+  id: module/example.org/acme/shop/adapter/depot/stock
+  kind: module
+  imports: []
+  ---
+  # The stock
+```
+
 ### [g61] An upgrade of a repository before 0.45.0 rewrites an old command line of an instructions file
 - [r61] While the release of this repository is before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall change the old command line and keep the instructions file.
 

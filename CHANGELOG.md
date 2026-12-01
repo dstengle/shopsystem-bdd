@@ -35,6 +35,10 @@ been renamed or retired since.
 - **An upgrade from 0.45.0 or later rewrites no old command line** (b966): a page that tells history, under `docs/`
   say, stays as it is. `shop migrate upgrade` rewrites them only of a repository before 0.45.0, once, naming each file;
   a page put back by hand stays put back. See [From 0.45 to 0.46](docs/upgrading.md#from-045-to-046).
+- **An upgrade brings each adapter spec to the file forms of 0.46.0 and 0.47.0** (b963): three upgrade steps at 0.48.0,
+  "adapter specs: modules", "adapter specs: kinds" and "adapter specs: the modules folder", do in each tracked
+  `adapters/<name>/spec/` that says `kind: adapter` what the earlier steps did in `spec/`. Its index keeps its kind, and
+  `provider/` and `adr/` are left as they are. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
 
 ## 0.47.0: every artifact file says its kind, the modules folder, and a brainstorming skill
 
