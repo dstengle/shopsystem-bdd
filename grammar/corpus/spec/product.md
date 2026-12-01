@@ -1219,3 +1219,133 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x5)
 ```
+
+## r79
+From: b677 r79.
+
+```reading
+If the person reassigns a job to a bounded context that holds the job, then the product service shall refuse the request and name the bounded context.
+shall [x1: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: job, x3: bounded context]
+    in(x2, x3)
+    request(e1, product.reassign, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r80
+From: b677 r80.
+
+```reading
+If the person reassigns a job to a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.
+shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: job, x3: bounded context]
+    not
+      in(x3, x4)
+    request(e1, product.reassign, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r81
+From: b677 r81.
+
+```reading
+If the person reassigns a job to a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.
+shall [x1: agent the person (constant), x5: artifact the context id form (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
+  if [x2: job, x3: bounded context, x4: id]
+    of(x4, x3)
+    not
+      conforms(x4, x5)
+    request(e1, product.reassign, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+```
+
+## r82
+From: b677 r82.
+
+```reading
+If the person reassigns a job that is not in the product to a bounded context, then the product service shall refuse the request and name the job.
+shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: job, x4: bounded context]
+    not
+      in(x2, x3)
+    request(e1, product.reassign, subject: x1, object: x2, to: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```
+
+## r83
+From: b677 r83.
+
+```reading
+While a bounded context holds a job, when the person reassigns the job to a different bounded context, the product service shall keep the job in the bounded context and complete the request.
+shall [x3: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: bounded context, x2: job]
+    in(x2, x1)
+  when [x4: bounded context]
+    distinct(x4, x1)
+    request(e1, product.reassign, subject: x3, object: x2, to: x4)
+  response
+    in(x2, x4)
+    keep(e2, subject: x5, object: x2)
+    complete(e3, subject: x5, object: x6)
+```
+
+## r84
+From: b677 r84.
+
+```reading
+While a job has a holder, when the person reassigns the job to a bounded context that does not hold the job, the product service shall not keep the job in the holder and keep an earlier assignment of the job that holds the holder.
+shall [x3: agent the person (constant), x5: service the product service (constant)]
+  while [x1: job, x2: holder]
+    of(x2, x1)
+  when [x4: bounded context]
+    not
+      in(x1, x4)
+    request(e1, product.reassign, subject: x3, object: x1, to: x4)
+  response [x6: earlier assignment]
+    not
+      in(x1, x2)
+      keep(e2, subject: x5, object: x1)
+    of(x6, x1)
+    in(x2, x6)
+    keep(e3, subject: x5, object: x6)
+```
+
+## r85
+From: b677 r85.
+
+```reading
+While a job has an earlier assignment and a bounded context holds the job, when the person reassigns the job to a different bounded context, the product service shall keep the earlier assignment and complete the request.
+shall [x4: agent the person (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: job, x2: earlier assignment, x3: bounded context]
+    of(x2, x1)
+    in(x1, x3)
+  when [x5: bounded context]
+    distinct(x5, x3)
+    request(e1, product.reassign, subject: x4, object: x1, to: x5)
+  response
+    keep(e2, subject: x6, object: x2)
+    complete(e3, subject: x6, object: x7)
+```
+
+## r86
+From: b677 r86.
+
+```reading
+If the person reassigns a job that no bounded context holds to a bounded context, then the product service shall refuse the request and name the job.
+shall [x1: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: job, x4: bounded context]
+    not [x3: bounded context]
+      in(x2, x3)
+    request(e1, product.reassign, subject: x1, object: x2, to: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```

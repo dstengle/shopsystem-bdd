@@ -1969,3 +1969,19 @@ requirements = [
 [operations."drafting.retire module".parameters]
 item = { positional = 1 }
 module = { option = "--retire-module" }
+
+[operations."product.reassign"]
+command = "spec reassign"
+requirements = [
+  "product#r79: If the person reassigns a job to a bounded context that holds the job, then the product service shall refuse the request and name the bounded context.",
+  "product#r80: If the person reassigns a job to a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.",
+  "product#r81: If the person reassigns a job to a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.",
+  "product#r82: If the person reassigns a job that is not in the product to a bounded context, then the product service shall refuse the request and name the job.",
+  "product#r83: While a bounded context holds a job, when the person reassigns the job to a different bounded context, the product service shall keep the job in the bounded context and complete the request.",
+  "product#r84: While a job has a holder, when the person reassigns the job to a bounded context that does not hold the job, the product service shall not keep the job in the holder and keep an earlier assignment of the job that holds the holder.",
+  "product#r85: While a job has an earlier assignment and a bounded context holds the job, when the person reassigns the job to a different bounded context, the product service shall keep the earlier assignment and complete the request.",
+  "product#r86: If the person reassigns a job that no bounded context holds to a bounded context, then the product service shall refuse the request and name the job.",
+]
+[operations."product.reassign".parameters]
+job = { option = "--job", example = "job-1" }
+"bounded context" = { option = "--bounded-context", example = "bounded context-1" }
