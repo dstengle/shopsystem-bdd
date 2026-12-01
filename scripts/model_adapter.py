@@ -7,12 +7,14 @@ the id's path after `bounded-context/`, else a file problem naming the id), its 
 (`<bounded context id>[@<version>]`) has its contract held, as the contract registry's adapter keeps one `spec obtain`
 registers for the adapter spec (contract_registry's `held`, b735), any version when none is named, a version that does not conform
 to the version form (contract_publish's `VERSION`) a file problem naming it, never matched as a pattern (b595,
-checking r93) (`uncontracted`); adapter_provider's problems of its providers' words and assumed descriptions
-(b550); adapter_uses' problems of the provider operations each port operation it realises uses (b637). Its `adr/`, the adapter decisions, is accepted as it is; nothing here reads it further."""
+checking r93) (`uncontracted`), and each contract so held conforms to the contract form (contract_form's `problems`),
+else a file problem naming its file (b621, checking r182) (`unformed`); adapter_provider's problems of its
+providers' words and assumed descriptions (b550); adapter_uses' problems of the provider operations each port operation it realises uses (b637). Its `adr/`, the adapter decisions, is accepted as it is; nothing here reads it further."""
 import re
 
 import adapter_provider
 import adapter_uses
+import contract_form
 import contract_publish
 import contract_registry
 import spec_read
@@ -54,8 +56,9 @@ def path(root, data, ident, problems):
         problems.append(f"spec/index.md: id {ident!r} does not match the adapter spec: it names no folder "
                         f"adapters/{ident.rpartition('/')[2]}/, the adapter spec is kept at adapters/{root.name}/")
         return None
-    problems.extend(unrealised(root, as_list(data.get("realises"))) + uncontracted(root, as_list(data.get("providers")))
-                    + adapter_provider.problems(root) + adapter_uses.problems(root))
+    providers = as_list(data.get("providers"))
+    problems.extend(unrealised(root, as_list(data.get("realises"))) + uncontracted(root, providers)
+                    + unformed(root, providers) + adapter_provider.problems(root) + adapter_uses.problems(root))
     return ident.partition("/")[2]
 
 
@@ -91,3 +94,18 @@ def uncontracted(root, providers):
             at = f" at {m.group('version')}" if m.group("version") else ""
             out.append(f"spec/index.md: the provider {m.group('id')} has no contract the adapter spec holds{at}")
     return out
+
+
+def unformed(root, providers):
+    """A problem, naming the contract's file, for each contract held for a provider under `providers:` (at the
+    version it names, or any) and each thing that keeps it from conforming to the contract form."""
+    out = {}        # by file: two entries of one provider may hold the same contract
+    for given in providers:
+        m = PROVIDER.match(str(given).strip())
+        version = m and m.group("version")
+        if not m or version and not contract_publish.VERSION.fullmatch(version):
+            continue
+        for path in contract_registry.held(root, m.group("id"), version):
+            where = path.relative_to(root).as_posix()
+            out[where] = [f"{where}: {problem}" for problem in contract_form.problems(path.read_bytes())]
+    return [problem for found in out.values() for problem in found]
