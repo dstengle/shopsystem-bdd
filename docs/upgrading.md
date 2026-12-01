@@ -502,9 +502,9 @@ brings both things in by a Given before the When ("a file f1", "a worktree w1"),
 thing the line names: a repository whose handlers have no Given of those kinds writes one.
 
 An item already `ready` whose group shares another group's condition and trigger (v15n) is refused at its next
-`shop work ready` or `shop work batch start`: put the two groups' lines in one group. `shop work batch merged` resolves
-only a request whose item `shop work accept` wrote from 0.36.0 on; resolve a request accepted before with `shop work
-resolve`.
+`shop work ready` or `shop work batch start`: join the two groups' lines into one line, `shall A and B`. `shop work
+batch merged` resolves only a request whose item `shop work accept` wrote from 0.36.0 on; resolve a request accepted
+before with `shop work resolve`.
 
 Two commands ask for more. `shop work shape` on an idea with no shaping note under `## Notes` refuses without `--note`;
 `shop work backlog` names `--note` beside such an idea. `shop work offer` with no `--capability` posts no glossary; with
