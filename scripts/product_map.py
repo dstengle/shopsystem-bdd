@@ -10,7 +10,7 @@ context when its id is not of the context id form, `bounded-context/<domain>/<pa
 `conformed`, b793), lies outside the product's id (`covers`), it addresses no subdomain (the bounded context named;
 decision 0128, b681, r77) or a subdomain it addresses is no subdomain of the product, in that order. A subdomain's id
 is checked before its type, refused naming it when it is not of the subdomain id form (product_layer's `WORDS`, as
-`note-keeping`; b827, r73)."""
+`note-keeping`; b827, r104)."""
 from plumbing.shop_refused import Refused
 from product_layer import WORDS, identified
 
