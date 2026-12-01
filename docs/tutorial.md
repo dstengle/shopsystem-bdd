@@ -136,6 +136,7 @@ No command writes these two fields, so the session writes the file and commits i
 ```markdown
 ---
 id: bounded-context/example.org/notes/notes-cli
+kind: bounded-context
 title: notes
 language: codified-2
 imports: [request]
@@ -241,6 +242,7 @@ that layer yet, so the session writes it and commits it:
 ```markdown
 ---
 id: vocabulary/example.org/notes/notes-cli/shared
+kind: vocabulary
 ---
 
 # Shared words
@@ -589,6 +591,7 @@ it leaves, with its `rests_on:` and its empty `## Dropped`:
 ````markdown
 ---
 id: capability/example.org/notes/notes-cli/notes
+kind: capability
 title: Notes
 narrator: the person
 group: service
