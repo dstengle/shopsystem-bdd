@@ -1,12 +1,15 @@
-"""The 0.47.0 upgrade step "the modules folder" (b931, upgrades r55; decision 0155), planned after the step "kinds":
+"""The 0.47.0 upgrade step "the modules folder" (b931, b964, upgrades r56 and r57; decision 0155), planned after
+the step "kinds":
 - every tracked file of the old modules folder (spec_modules' `OLD`), its `.gitkeep` too, is moved with git to the same
   name under `spec/modules/`;
-- the old folder's path is written as the new one in the prose of `spec/index.md` (its frontmatter aside) and in the
-  comments of the contracts under `spec/adapters/`, each such file named in a note;
-- every other tracked file that mentions the old folder is named with its lines in a note, unchanged, for a session to
-  reword, but what is never edited: `.shop/` and `spec/decisions/` (records), `CHANGELOG.md`, `spec/capabilities/` and
-  `features/` (a requirement and its given block) (`KEPT`).
+- the old folder's path is written as the new one in the prose of `spec/index.md`, with or without its last slash or as
+  a relative link (in its frontmatter only where the prose holds none to write), and in the comments of the contracts
+  under `spec/adapters/`, each such file named in a note;
+- every other tracked file that mentions the old folder, by its path or by a relative link, is named with its lines in
+  a note, unchanged, for a session to reword, but what is never edited: `.shop/` and `spec/decisions/` (records),
+  `CHANGELOG.md`, `spec/capabilities/` and `features/` (a requirement and its given block) (`KEPT`).
 A repository with no file in the old modules folder is left alone."""
+import posixpath
 import re
 from pathlib import Path
 
@@ -19,7 +22,10 @@ NAME = "the modules folder"
 OLD, NEW = spec_modules.OLD + "/", spec_modules.FOLDER + "/"
 KEPT = (".shop/", "spec/decisions/", "CHANGELOG.md", "spec/capabilities/", "features/")
 MENTION = re.compile(r"(?<![\w-])%s(?![\w-]|\.\w)" % re.escape(spec_modules.OLD))
-OWN = re.compile(r"(?<![\w-])(?<![\w-]/)%s" % re.escape(OLD))     # this repository's own: no other path's end
+OTHER = r"(?<![\w-])(?<![\w-]/)"     # no other path's end: this repository's own
+OWN = re.compile(OTHER + re.escape(OLD))
+BARE = re.compile(OTHER + MENTION.pattern)     # the folder's path with or without its last slash
+LINK = re.compile(r"""(\]\(\s*<?|^ {0,3}\[[^\]\n]+\]:\s*<?|\b(?:href|src)=["'])([^\s<>()"'?#]+)""", re.MULTILINE)
 TOML = re.compile(r'"""(?:\\.|[^\\])*?"""|\'\'\'.*?\'\'\'|"(?:\\.|[^"\\\n])*"|\'[^\'\n]*\'|(?P<comment>#[^\n]*)', re.DOTALL)
 
 
@@ -28,11 +34,28 @@ def _read(path):
         return handle.read()
 
 
+def relinked(folder, text):
+    """`text`, of a file in `folder`, with each relative link through the old modules folder written through the new."""
+    def target(m):
+        if re.match(r"/|[A-Za-z][\w+.-]*:", m.group(2)):
+            return m.group()
+        parts = m.group(2).split("/")
+        through = [part == spec_modules.OLD_NAME and posixpath.normpath(posixpath.join(folder, *parts[:n])) == spec_modules.OLD
+                   for n, part in enumerate(parts, 1)]
+        return m.group(1) + "/".join(spec_modules.NAME if old else part for old, part in zip(through, parts))
+    return LINK.sub(target, text)
+
+
 def index(text):
-    """The index file's `text` with the modules folder's new path in its prose."""
+    """The index file's `text` with the modules folder's new path or link in its prose, or, where its prose holds
+    none to write, in its frontmatter (upgrades r56)."""
     head = re.match(r"---\r?\n.*?\n---(?=\r?\n|\Z)", text, re.DOTALL)
     at = head.end() if head else 0
-    return text[:at] + OWN.sub(NEW, text[at:])
+    front, prose = text[:at], text[at:]
+
+    def anew(part):
+        return relinked("spec", BARE.sub(spec_modules.FOLDER, part))
+    return front + anew(prose) if anew(prose) != prose else anew(front) + prose
 
 
 def contract(text):
@@ -40,15 +63,17 @@ def contract(text):
     return TOML.sub(lambda m: OWN.sub(NEW, m.group()) if m.group("comment") else m.group(), text)
 
 
-def mentions(path, text=None):
-    """The numbers of the lines of the file at `path` (of its `text` as rewritten) that mention the old modules folder;
-    none of a binary file or a link."""
+def mentions(root, rel, text=None):
+    """The numbers of the lines of the file `rel` of `root` (of its `text` as rewritten) that mention the old modules
+    folder, by its path or by a relative link; none of a binary file or a symbolic link."""
+    path = root / rel
     if text is None:
         if path.is_symlink() or not path.is_file():
             return []
         data = path.read_bytes()
         text = "" if b"\0" in data else data.decode("utf-8", errors="replace")
-    return [n for n, line in enumerate(text.split("\n"), 1) if MENTION.search(line)]
+    folder = posixpath.dirname(rel)
+    return [n for n, line in enumerate(text.split("\n"), 1) if MENTION.search(line) or relinked(folder, line) != line]
 
 
 def plan(root):
@@ -68,7 +93,7 @@ def plan(root):
                 changes.notes.append("%s: %s: %s is written %s" % (NAME, rel, OLD, NEW))
     moved = dict(changes.moves)
     for rel in files:
-        found = [] if rel.startswith(KEPT) else mentions(root / rel, changes.texts.get(rel))
+        found = [] if rel.startswith(KEPT) else mentions(root, rel, changes.texts.get(rel))
         if found:
             changes.notes.append("%s: %s mentions %s, for a session to reword: line%s %s" % (
                 NAME, moved.get(rel, rel), OLD, "s" if len(found) > 1 else "", ", ".join(map(str, found))))
