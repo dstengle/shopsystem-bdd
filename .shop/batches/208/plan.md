@@ -1,7 +1,7 @@
 ---
 id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-208
 kind: batch
-status: in-review
+status: awaiting-merge
 base: main
 forked_from: 1cccbd2094ab301c385722fc459c66194e1ee052
 branch: batch-208
