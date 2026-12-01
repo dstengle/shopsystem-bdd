@@ -8,6 +8,7 @@ import sys
 import types
 from pathlib import Path
 
+import batch_plan
 import spec_modules
 from plumbing import shop_files
 from plumbing.migrate_write import check_moves, git, top_level, uncommitted
@@ -33,6 +34,7 @@ from upgrades import (
 SCRIPTS = Path(__file__).resolve().parents[1]
 VERSION_FILE = ".shop/plugin-version"
 UNRECORDED = "0.23.1"
+BATCH_KEEPS = "0.47.0"  # a batch opened before it, its branches with the old modules folder, does not survive an upgrade
 BATCH = 500  # paths a `git add` stages at once: one process per batch, not one per file
 STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>", migrate_upgrade_ids),
          ("0.25.0", "answers, not rulings",
@@ -182,6 +184,25 @@ def identity(root):
                for var in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"))
 
 
+def open_batch(root):
+    """What a repository before 0.47.0 is told of its open batch, or of a batch file that does not read, else None:
+    the batch, its status and its ways out (r64)."""
+    if number(repository_version(root)) >= number(BATCH_KEEPS):
+        return None
+    try:
+        batch = batch_plan.open_batch(root)
+    except shop_files.Refused as refused:
+        return str(refused)
+    if batch is None:
+        return None
+    if batch.status == "awaiting-merge":
+        way = "merge it and run shop work batch merged %s first" % batch.name
+    else:
+        way = ("finish it with plugin release %s, the one this repository is on, or run shop work batch abandon %s and "
+               "start it again after the upgrade") % (repository_version(root), batch.name)
+    return "%s is %s: %s" % (batch.name, batch.status, way)
+
+
 def upgrade(root):
     try:  # U20: it commits by itself, not through shop_files.committed, so it refuses a task's branch before any step
         shop_files.refuse_task_branch(root)
@@ -201,6 +222,10 @@ def upgrade(root):
     if not steps and number(repository_version(root)) >= number(plugin_version()):
         print("no upgrade step is pending")
         return 0
+    held = open_batch(root)
+    if held:
+        print("migrate changed nothing; " + held, file=sys.stderr)
+        return 1
     if not identity(root):
         print('migrate changed nothing; git has no identity to commit with: set one with git config user.name "…" '
               'and git config user.email "…"', file=sys.stderr)

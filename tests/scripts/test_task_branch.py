@@ -29,10 +29,13 @@ COMMANDS = {
 
 
 def behind(repo):
-    """The repository a release behind the plugin, committed on the branch checked out: `migrate upgrade` would
-    record the new release and commit it (r84); `migrate` with its arguments."""
+    """The repository a release behind the plugin, its batch merged (an open one is refused before 0.47.0, b997),
+    committed on the branch checked out: `migrate upgrade` would record the new release and commit it (r84);
+    `migrate` with its arguments."""
     (repo / ".shop" / "plugin-version").write_text("0.43.0\n")
-    git(repo, "add", "-f", ".shop/plugin-version")
+    plan = repo / ".shop" / "batches" / "1" / "plan.md"
+    plan.write_text(plan.read_text().replace("status: building", "status: merged"))
+    git(repo, "add", "-f", ".shop/plugin-version", ".shop/batches/1/plan.md")
     git(repo, "commit", "-q", "-m", "a release behind")
     return ("migrate", "upgrade")
 
