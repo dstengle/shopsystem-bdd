@@ -8,7 +8,8 @@ each subdomain, held unless a Given says not. The command is run with the values
 subdomain type `core`, `central` when a Given says it does not conform to the subdomain type form; a bounded context's
 id `bounded-context/example.org/<i>`, `bounded-context/other.org/<i>` when a Given says the product's id does not cover
 it, without `bounded-context/` when a Given says it does not conform to the context id form (b793); a subdomain's id `<i>`;
-a shop `example.org/shop-<s>`; a subdomain known by its id when the When gives one. The Thens read the subdomain
+a shop `example.org/shop-<s>`; a bounded context whose When says nothing of a subdomain is given one, so that only what
+the line says is wrong, and none when it says `without a subdomain` (r77, b681); a subdomain known by its id when the When gives one. The Thens read the subdomain
 (with its type and jobs) or the bounded context (with its subdomains and its shop, none for a provider) back from
 the kept product file, the product of a Given's shop (its id covering the shop's, b706), and what a
 refusal names: the value, with its option but for an id, which is the declared one (r78)."""
@@ -20,7 +21,9 @@ HERE = Path(__file__).resolve().parent
 P = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "product_handlers.py").encode()).hexdigest()[:12]]
 W = sys.modules["shop_work_queue_world"]
 COMMANDS = ("`spec subdomain`", "`spec context`")
-OPTIONS = {"subdomain type": "--type", "job": "--serves", "subdomain": "--addresses"}
+OPTIONS = {"subdomain type": "--type", "job": "--serves", "subdomain": "--addresses",
+           "bounded context": "--addresses"}     # one refused for the subdomain it is not given (r77)
+SUPPLIED = "supplied"       # the subdomain of a bounded context whose When says nothing of one
 
 
 def value(w, name):
@@ -29,6 +32,8 @@ def value(w, name):
         return "central" if name in w["unformed"] else "core"
     if kind == "id" and w.get("context"):
         return context_id(w, name, "other.org" if name in w.get("uncovered", ()) else "example.org")
+    if kind == "bounded context" and "key" in w:
+        return w["key"]
     if kind == "shop":
         return "%s/shop-%s" % ("example.org" if name in w.get("products", {}) else "other.org", name)
     return name
@@ -75,6 +80,8 @@ def held(w, context):
             product["jobs"][name] = {"actors": [], "statement": P.FORMED % name, "needs": []}
         if kind == "subdomain" and context:
             product.setdefault("subdomains", {})[name] = {"type": "core", "serves": []}
+    if context:
+        product.setdefault("subdomains", {})[SUPPLIED] = {"type": "core", "serves": []}
     return product
 
 
@@ -90,7 +97,8 @@ def runs(step):
     if w["context"]:
         ident = value(w, kinds["id"]) if "id" in kinds else context_id(w, kinds["bounded context"])
         args = ["context", ident]
-        args += ["--addresses", value(w, kinds["subdomain"])] if "subdomain" in kinds else []
+        if "subdomain" not in step.context.get("absent", ()):
+            args += ["--addresses", value(w, kinds["subdomain"]) if "subdomain" in kinds else SUPPLIED]
         args += ["--shop", value(w, kinds["shop"])] if "shop" in kinds else []
     else:
         ident = value(w, kinds["id"]) if "id" in kinds else kinds["subdomain"]
