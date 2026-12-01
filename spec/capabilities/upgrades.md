@@ -8,7 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44]
-unbuilt: []
+unbuilt: [r64]
 ---
 
 # Upgrades
@@ -1074,4 +1074,7 @@ the tracked file `spec/capabilities/thing.md` holds:
   ## Behaviour
   - [r1] **When** a, `thing` shall a.
 ```
+
+### [g64] A repository before 0.47.0 is not upgraded while a batch is open
+- [r64] While the release of this repository is before `0.47.0` and the status of a batch is one of `building`, `in-review` or `awaiting-merge`, if the person upgrades this repository, then the upgrades service shall refuse the request, name the batch and change no file.
 
