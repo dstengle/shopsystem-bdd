@@ -5,10 +5,10 @@ gives (product_store's). Nothing is dropped while something still refers to it, 
 does at once, each with what to do of it (`_free`, b842, r92-r95): of a job, each job that needs it, the bounded
 context that holds it and each subdomain that serves it; of a product actor, each job that has it (among its actors or
 in its job statement) and each bounded context that maps it; of a subdomain, each bounded context that addresses it; of
-a bounded context, each job it holds. A job unassigned is refused naming it when it is no job of the product
-(`outside`, b842, r90, which product_trace calls too) or the bounded context does not hold it; a drop
-of what the product does not hold is refused naming it (b812, product r64-r67), the reason `<what> outside the
-product`, and a bounded context whose id is not of the context id form naming the id (r63)."""
+a bounded context, each job it holds. A job a bounded context holds is unassigned whether or not it is a job of the
+product, by the text it is held under (b988, r96); one it does not hold is refused naming it, as a job outside the
+product when no job of the product has its name (`outside`, r97, which product_trace calls too); a drop of what the
+product does not hold is refused naming it (b812, product r64-r67), the reason `<what> outside the product`, and a bounded context whose id is not of the context id form naming the id (r63)."""
 from model_product import name_of
 from plumbing.shop_refused import Refused
 from product_layer import FORM
@@ -17,19 +17,20 @@ from product_map import conformed
 
 def outside(product, job):
     """Refused naming `job`, with the reason `job outside the product`, when the product has no job of its name
-    (`name_of`; r90, r91)."""
+    (`name_of`; r91, r97)."""
     if name_of(job) not in {name_of(j) for j in product.get("jobs", {})}:
         raise Refused("{names} %s is a job outside the product: spec job declares one" % job,
                       reason="job outside the product", names=["parameter:job"])
 
 
 def unassign(product, job, context):
-    """The product with `job` out of the jobs of the bounded context `context`; refused naming the job when it is no
-    job of the product, compared by its name (`outside`, b842, r90), or the bounded context does not hold it."""
-    outside(product, job)
+    """The product with `job` out of the jobs of the bounded context `context`: a job it holds is taken out
+    by the text it is held under, whether or not the product declares it (r96). One it does not hold is refused naming
+    it: as outside the product when no job of the product has its name (`outside`, r97), else as not assigned."""
     held = product.get("contexts", {})
     entry = held.get(context, {})
     if job not in entry.get("jobs", []):
+        outside(product, job)
         raise Refused("{names} %s is not assigned to the bounded context %s" % (job, context),
                       reason="job not assigned to the bounded context", names=["parameter:job"])
     jobs = [j for j in entry["jobs"] if j != job]

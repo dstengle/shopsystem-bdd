@@ -1472,8 +1472,9 @@ mapped the product actor the developer to the person in the bounded context boun
 
 Takes a job back from the bounded context it is assigned to, in one commit of the product file, so it can be assigned
 again with `shop spec assign`; it is kept as no earlier assignment, since it takes back a wrong declaration (`shop spec
-reassign` moves a job and keeps one). A job that is no job of the product is refused naming it as a job outside the product, and
-one the bounded context does not hold naming the job.\
+reassign` moves a job and keeps one). A job the bounded context holds is taken back by the id it is held
+under, whether or not the product declares it. One it does not hold is refused naming it, as a job outside the product
+when it is no job of the product.\
 Synopsis: `shop spec unassign <job> --from <bounded context>`
 
 ```console
