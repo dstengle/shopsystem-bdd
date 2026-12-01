@@ -1589,6 +1589,7 @@ requirements = [
   "product#r76: While this product holds a product detail, when the person declares a bounded context with an id and a subdomain, the product service shall keep the product detail in the product and complete the request.",
   "product#r77: If the person declares a bounded context with an id and without a subdomain, then the product service shall refuse the request and name the bounded context.",
   "product#r78: While this product has an id, if the person declares a bounded context with another id that the id does not cover, then the product service shall refuse the request and name the id.",
+  "product#r87: While this product has no id, if the person declares a bounded context, then the product service shall refuse the request and name this product.",
 ]
 [operations."product.declare context".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/shopsystem-bdd" }

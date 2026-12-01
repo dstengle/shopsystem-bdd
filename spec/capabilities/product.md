@@ -8,7 +8,7 @@ module: specification
 specifies: service product
 language: codified-2
 retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20]
-unbuilt: []
+unbuilt: [r87]
 ---
 
 # Product
@@ -271,4 +271,7 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g82] A job the product does not hold is not reassigned
 - [r82] If the person reassigns a job that is not in the product to a bounded context, then the product service shall refuse the request and name the job.
+
+### [g87] A bounded context is not declared before the product has an id
+- [r87] While this product has no id, if the person declares a bounded context, then the product service shall refuse the request and name this product.
 
