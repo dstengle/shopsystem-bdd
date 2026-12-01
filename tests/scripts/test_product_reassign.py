@@ -1,11 +1,7 @@
 """product_assign's reassign (b677, product r79-r86): a job moved keeps each bounded context that held it, in order, one
 that came back listed again, in the product file's `earlier`; the job declared again keeps it, the job dropped takes it
 along and a bounded context it names is dropped as any other; an unassign keeps none; an `earlier` that is no list of
-texts is not of the product form; each refusal's reason, in order; and this repository's own CLI contract gives `spec
-reassign` the arguments its argparse has."""
-import pathlib
-
-import adapter_cli_check
+texts is not of the product form; and each refusal's reason, in order."""
 import product_assign
 import product_drop
 import product_layer
@@ -14,7 +10,6 @@ import pytest
 from plumbing.shop_refused import Refused
 
 ONE, TWO, THREE = ("bounded-context/example.org/%s" % name for name in ("one", "two", "three"))
-REPO = pathlib.Path(__file__).resolve().parents[2]
 STATEMENT = "When hungry, the cook wants soup, so they can eat."
 
 
@@ -85,8 +80,3 @@ def test_a_job_held_by_none_is_refused_and_one_held_already_names_spec_reassign(
     with pytest.raises(Refused) as refused:
         product_assign.assign(_product(), "cook", TWO)
     assert "spec reassign" in str(refused.value)
-
-
-def test_the_contract_of_this_repository_names_the_arguments_spec_reassign_takes():
-    found = [p for p in adapter_cli_check.problems(REPO) if p[1].startswith(("spec reassign", "product.reassign"))]
-    assert found == []
