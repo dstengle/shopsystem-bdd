@@ -4,7 +4,8 @@ of `spec subdomain` or `spec context` the product the Givens describe is written
 `example.org` (the product's id i1 of a Given) and committed: before a subdomain is declared, each job
 the Givens bring in, held unless a Given says this product does not hold it (`the bounded context b1 has the id i1`
 kept as b1's id, which product_handlers_assign reads); before a bounded context is declared,
-each subdomain, held unless a Given says not. The command is run with the values the instances stand for (`value`): a
+each subdomain, held unless a Given says not; each product detail this product holds is written after it (b678, r75,
+r76). The command is run with the values the instances stand for (`value`): a
 subdomain type `core`, `central` when a Given says it does not conform to the subdomain type form; a bounded context's
 id `bounded-context/example.org/<i>`, `bounded-context/other.org/<i>` when a Given says the product's id does not cover
 it, without `bounded-context/` when a Given says it does not conform to the context id form (b793); a subdomain's id `<i>`;
@@ -92,7 +93,7 @@ def runs(step):
     w["context"] = step.term == "`spec context`"
     kinds = {w["kinds"].get(n): n for n in step.names}
     (repo / P.REL).parent.mkdir(parents=True, exist_ok=True)
-    (repo / P.REL).write_text(P.scripts("product_store").render(held(w, w["context"])))
+    (repo / P.REL).write_text(P.scripts("product_store").render(held(w, w["context"])) + P.details(w), encoding="utf-8")
     step.context["head"] = W.init(repo)
     if w["context"]:
         ident = value(w, kinds["id"]) if "id" in kinds else context_id(w, kinds["bounded context"])
