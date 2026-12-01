@@ -1,4 +1,4 @@
-"""Handlers of features/product.feature's trace (product r26-r30, b644), beside product_handlers.py, whose world and
+"""Handlers of features/product.feature's trace (product r26-r30, b644; r91, b842), beside product_handlers.py, whose world and
 Givens of instances they share; each a `work_queue_world.local` that takes only a step of a scenario of its groups
 (`mine`), tried before product_handlers'. The Givens are kept as facts (`said`); at the When of `spec trace` the world
 they pick is written: the domain-model fixture (tests/scripts/fixtures/domain-model/), its notebook's lines, and
@@ -17,7 +17,8 @@ they pick is written: the domain-model fixture (tests/scripts/fixtures/domain-mo
   its provider and its id, `example.org/fixture/ledger:stock-port#r1`, with the ledger's text (r36, b738);
 - a group that serves a need of the job: the product file holding the job and its need `n1`, notebook's g1 serving
   the need and shelf's g1 serving the job (so that the job is served, but not by the line returned: r29);
-- no group serving the job: nothing serves it (r30);
+- no group serving the job: nothing serves it, the product file holding the job (r30) or, where a Given says this
+  product does not hold it, another job alone (r91, b842);
 - a group an item holds that serves the job: the item b1 (i1) holding a group of notebook of its own whose line
   lists the notes, serving the job, which no live group serves, traced with `--item b1` (r58, b797), or traced
   without an item, the refusal naming the item by its file's id `b1` (r68, b814).
@@ -40,7 +41,7 @@ def _module(name):
 P = _module("product_handlers.py")
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g26", "g27", "g28", "g29", "g30", "g35", "g36", "g58", "g68"}
+GROUPS = {"g26", "g27", "g28", "g29", "g30", "g35", "g36", "g58", "g68", "g91"}
 PARENT = "bounded-context/example.org/fixture/domain-model"
 ADAPTER = "%s/adapter/stock-ledger" % PARENT
 TERMS = ("serve", "has", "use", "govern", "realise", "need", "hold")
@@ -223,6 +224,10 @@ def build(step, job):
             step.context["item"] = ["--item", "b1"]
     elif P.world(step).get("unserved"):
         says = {}
+        held = "keep-notes" if job in P.world(step)["outside"] else job
+        (repo / P.REL).parent.mkdir(parents=True, exist_ok=True)
+        (repo / P.REL).write_text(P.scripts("product_store").render(
+            {"id": "example.org", "actors": [], "jobs": {held: {"actors": [], "statement": P.FORMED % held, "needs": []}}}))
     else:
         serve(notebook, "g1", job)
         says = {by_kind["requirement"]: "notebook#r1"}
@@ -259,14 +264,16 @@ def then_returns(step):
 
 
 def then_does(step):
-    """`the product service refuses this request` (an error exit, no usage error, nothing kept) and `... names the job j1`."""
+    """`the product service refuses this request` (an error exit, no usage error, nothing kept) and `... names the job j1`
+    or the reason `<r>` (r91)."""
     if not mine(step) or "says" not in step.context or step.term not in ("refuse", "name"):
         return False
     done = step.context["result"]
     told = done.stdout + done.stderr
     assert done.returncode == 1 and "Traceback" not in told and "usage:" not in told, told
     if step.term == "name":
-        assert step.context["says"].get(step.names[-1], step.names[-1]) in done.stderr, told
+        code = next((n.strip("`") for n in step.nps if n.startswith("`")), None)
+        assert (code or step.context["says"].get(step.names[-1], step.names[-1])) in done.stderr, told
     assert P.git(step.repo, "rev-parse", "HEAD").strip() == step.context["head"]
 
 

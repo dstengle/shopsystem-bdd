@@ -5,7 +5,9 @@ request its key covers (spec_entail_chain's `covers`), followed again up to spec
 (`reached`); its adapter specs each adapter spec nested at `adapters/<name>/` whose `realises:` names a port line in
 the trace (`realising`); and the traces of the jobs it needs (the product file's needs, product_store), joined,
 each requirement and adapter spec once with why it is in the trace. A job no group serves is refused naming it, and
-naming each open item one of whose groups serves it (`holders`, b814), so that the person traces it with that item.
+naming each open item one of whose groups serves it (`holders`, b814), so that the person traces it with that item; one no
+group of an open item serves either that is no job of the product is refused as a job outside the product
+(product_drop's `outside`, b842, r91), while a job a group serves is traced, declared or not (r26).
 An adapter spec in the trace is followed into its providers (b637, product r35; decision 0138): for each port
 operation a port line in the trace governs, each provider operation its `uses:` names, the requirements the held
 contract lists under it (adapter_uses' `governed`), each with the provider, its version and the operation
@@ -21,6 +23,7 @@ import spec_context
 import spec_entail_chain
 from model_parse import as_list, frontmatter
 from plumbing.shop_refused import Refused
+from product_drop import outside
 from spec_entail_rules import Premises, parse
 
 
@@ -158,12 +161,14 @@ def joined(root, ctx, job, jobs):
 
 def trace(root, job):
     """{"job", "requirements": [{"id", "text", "why"}], "adapter specs": [{"id", "why"}]} of `job` with the traces
-    of the jobs it needs joined, each id once; refused naming the job when no requirement group serves it, and each open item whose groups
-    serve it (`holders`)."""
-    ctx = spec_context.load(root)
-    found = joined(root, ctx, job, product_store.read(root)["jobs"])
+    of the jobs it needs joined, each id once; refused naming the job when no requirement group serves it, and each open
+    item whose groups serve it (`holders`), or, with none, as a job outside the product when it is no job of it."""
+    ctx, product = spec_context.load(root), product_store.read(root)
+    found = joined(root, ctx, job, product["jobs"])
     if found is None:
         held = holders(root, job)
+        if not held:
+            outside(product, job)
         said = "{names} %s is served by no requirement group" % job
         if held:    # b814: each open item whose groups serve it, so that the person traces it with the item
             said = "job %s is served by no requirement group; the item %s holds one that serves it: trace it " \
