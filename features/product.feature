@@ -878,16 +878,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the id i1
 
-  @g90 @r90
-  Scenario: A job the product does not hold is not unassigned
-    Given a job j1
-    And this product does not hold the job j1
-    And a bounded context b1
-    When the person unassigns the job j1 from the bounded context b1
-    Then the product service refuses this request
-    And the product service names the job j1
-    And the product service names `job outside the product`
-
   @g91 @r91
   Scenario: A job outside the product that no requirement group serves is not traced
     Given a job j1
@@ -990,3 +980,25 @@ Feature: Product
     And the product service names the job j2
     And the product service names the job j3
     And the product service does not name the job j4
+
+  @g96 @r96
+  Scenario: A job of no product that a bounded context holds is unassigned from it
+    Given a job j1
+    And this product does not hold the job j1
+    And a bounded context b1
+    And the bounded context b1 holds the job j1
+    When the person unassigns the job j1 from the bounded context b1
+    Then the bounded context b1 does not hold the job j1
+    And the product service does not keep the job j1
+    And the product service completes this request
+
+  @g97 @r97
+  Scenario: A job outside the product that the bounded context does not hold is not unassigned
+    Given a job j1
+    And this product does not hold the job j1
+    And a bounded context b1
+    And the bounded context b1 does not hold the job j1
+    When the person unassigns the job j1 from the bounded context b1
+    Then the product service refuses this request
+    And the product service names the job j1
+    And the product service names `job outside the product`

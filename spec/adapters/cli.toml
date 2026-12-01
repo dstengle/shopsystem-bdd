@@ -1759,7 +1759,8 @@ command = "spec unassign"
 requirements = [
   "product#r50: When the person unassigns a job from a bounded context, the product service shall not keep the job in the bounded context and complete the request.",
   "product#r51: If the person unassigns a job from a bounded context that does not hold the job, then the product service shall refuse the request and name the job.",
-  "product#r90: If the person unassigns a job that is not in the product from a bounded context, then the product service shall refuse the request and name the job and the `job outside the product` reason.",
+  "product#r96: While a bounded context holds a job that is not in the product, when the person unassigns the job from the bounded context, the product service shall not keep the job in the bounded context and complete the request.",
+  "product#r97: If the person unassigns a job that is not in the product from a bounded context that does not hold the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.",
 ]
 [operations."product.unassign".parameters]
 job = { positional = 1, example = "j1" }
