@@ -40,6 +40,9 @@ def reassign(product, job, context):
     if not was:
         raise Refused("{names} %s is assigned to no bounded context: assign it with spec assign" % job,
                       reason="job not assigned", names=["parameter:job"])
+    if context in was:
+        raise Refused("{names} %s holds the job %s already" % (context, job), reason="job assigned already",
+                      names=["parameter:bounded context"])
     held = {}
     for ident, entry in product.get("contexts", {}).items():
         jobs = [j for j in entry.get("jobs", []) if j != job] + ([job] if ident == context else [])
