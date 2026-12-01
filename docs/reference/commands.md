@@ -1320,7 +1320,8 @@ declared the job j1
 ### `shop spec subdomain`
 
 Declares a subdomain of the product's domain map with its id, its subdomain type and the jobs it serves, kept in the
-product file in one commit; a subdomain declared again replaces the one of its id. An id not of the subdomain id
+product file in one commit; a subdomain declared again replaces the one of its id. While the product has no id (no
+`shop spec product` yet) it is refused naming the product file, before anything else. An id not of the subdomain id
 form, lower-case words joined by hyphens (as `note-keeping`), is refused naming the id. A type other than `core`,
 `supporting` or `generic` is refused naming `--type`, and a job that is no job of the product naming `--serves`.\
 Synopsis: `shop spec subdomain <id> --type <type> [--serves <job> ...]`
