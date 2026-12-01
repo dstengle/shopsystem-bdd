@@ -99,7 +99,8 @@ contract:
   - check solves the facts with model.lp (beside this script) and prints every
     non-empty v_ relation, then the w_ relations with their counts and rows, then the
     references that name nothing and the file problems (a missing id, a
-    status not in a lifecycle, a block it cannot read). It exits 1 when any
+    status not in a lifecycle, a block it cannot read, a kind, an id type or a
+    missing field its file form does not allow). It exits 1 when any
     v_ relation is non-empty, any reference names nothing or any file has a
     problem, 0 otherwise. It needs the clingo package. When the
     interpreter that runs it lacks clingo, check runs again, once, under the
