@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90]
-unbuilt: []
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77]
+unbuilt: [r103, r104, r98, r99, r100, r101, r102]
 ---
 
 # Product
@@ -59,17 +59,8 @@ The product a bounded context belongs to: its id and purpose, its actors and the
 ### [g15] A subdomain is declared with its id, type and jobs
 - [r15] When the person declares a subdomain with an id and a subdomain type and a job, the product service shall keep the subdomain in the product and complete the request.
 
-### [g16] A subdomain of a type outside the subdomain type form is refused
-- [r16] If the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.
-
-### [g17] A subdomain serving a job the product does not hold is refused
-- [r17] If the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.
-
 ### [g19] A third-party provider is declared as a bounded context no shop keeps
 - [r19] When the person declares a bounded context with an id and a subdomain and without a shop, the product service shall keep the bounded context in the product and complete the request.
-
-### [g21] A bounded context addressing a subdomain the product does not hold is refused
-- [r21] If the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
 
 ### [g22] A job is assigned to the bounded context that serves it
 - [r22] When the person assigns a job to a bounded context, the product service shall keep the job in the bounded context and complete the request.
@@ -115,9 +106,6 @@ The product a bounded context belongs to: its id and purpose, its actors and the
 
 ### [g36] A trace keeps a provider's requirement whose id is a local requirement's
 - [r36] While a requirement group serves a job and a requirement of the requirement group uses an operation and a port line governs the operation and an adapter spec realises the requirement id of the port line and the operation uses another operation and the adapter spec holds a contract that holds a different requirement that governs the operation and the requirement has the requirement id, when the person traces the job, the product service shall return the requirement.
-
-### [g37] A bounded context whose id is out of the context id form is not declared
-- [r37] If the person declares a bounded context with an id that does not conform to the context id form, then the product service shall refuse the request and name the id.
 
 ### [g38] A job is not assigned to a bounded context whose id is out of the context id form
 - [r38] If the person assigns a job to a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.
@@ -216,15 +204,6 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 ### [g71] A product whose id is out of the product id form is refused
 - [r71] If the person declares a product with an id that does not conform to the product id form, then the product service shall refuse the request and name the id.
 
-### [g72] A product actor out of the product actor form is refused
-- [r72] If the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.
-
-### [g73] A subdomain whose id is out of the subdomain id form is refused
-- [r73] If the person declares a subdomain with an id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.
-
-### [g77] A bounded context that addresses no subdomain is not declared
-- [r77] If the person declares a bounded context with an id and without a subdomain, then the product service shall refuse the request and name the bounded context.
-
 ### [g78] A bounded context whose id lies outside the product is refused naming the id
 - [r78] While this product has an id, if the person declares a bounded context with another id that the id does not cover, then the product service shall refuse the request and name the id.
 
@@ -295,4 +274,25 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g97] A job outside the product that the bounded context does not hold is not unassigned
 - [r97] If the person unassigns a job that is not in the product from a bounded context that does not hold the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
+
+### [g103] While the product has an id, a product actor out of the product actor form is refused
+- [r103] While this product has an id, if the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.
+
+### [g104] While the product has an id, a subdomain whose id is out of the subdomain id form is refused
+- [r104] While this product has an id, if the person declares a subdomain with another id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.
+
+### [g98] While the product has an id, a subdomain of a type outside the subdomain type form is refused
+- [r98] While this product has an id, if the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.
+
+### [g99] While the product has an id, a subdomain serving a job the product does not hold is refused
+- [r99] While this product has an id, if the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.
+
+### [g100] While the product has an id, a bounded context whose id is out of the context id form is not declared
+- [r100] While this product has an id, if the person declares a bounded context with another id that does not conform to the context id form, then the product service shall refuse the request and name the id.
+
+### [g101] While the product has an id, a bounded context addressing a subdomain the product does not hold is refused
+- [r101] While this product has an id, if the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
+
+### [g102] While the product has an id, a bounded context that addresses no subdomain is not declared
+- [r102] While this product has an id, if the person declares a bounded context with another id and without a subdomain, then the product service shall refuse the request and name the bounded context.
 
