@@ -74,8 +74,8 @@ contract:
     jobs, its subdomains and the bounded contexts of its domain map, with
     the jobs assigned to each and the actors each maps (product_store; one
     not of the product form is w_unformed_product). It is written by
-    product, actor, job, subdomain, context, assign, plays, unassign and
-    drop, each in one commit;
+    product, actor, job, subdomain, context, assign, reassign, plays,
+    unassign and drop, each in one commit;
     .shop/modules.toml, the Python files of each module, a table `[<module>]`
     with `files`, read by coupling.
     The frontmatter of each file but a record's is held to its file form
