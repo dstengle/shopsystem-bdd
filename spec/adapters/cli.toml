@@ -2004,5 +2004,3 @@ requirements = [
   "shop#r11: While a bounded context whose id conforms to the context id form is in the shop and this repository has a plugin version file that holds a version, when the person inspects the shop, the shop service shall complete the request.",
   "shop#r12: While no bounded context is in the shop, if the person inspects the shop, then the shop service shall fail the check and name the context configuration.",
 ]
-[operations."shop.inspect".parameters]
-shop = { option = "--shop", example = "shop-1" }

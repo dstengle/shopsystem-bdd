@@ -1,0 +1,52 @@
+"""`work inspect` (b866, shop r8-r12): whether the shop keeps every part of its configuration. It fails the check
+naming every part that is missing or wrong at once, each with the command that mends it (`found`), else it passes: the
+context configuration `.shop/contexts.toml` while it keeps no bounded context or cannot be read (shop_contexts, r12).
+It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
+the product file is not inspected (b975)."""
+import sys
+from pathlib import Path
+
+import shop_contexts
+from plumbing import domain_envelope
+from plumbing.domain_envelope import Response
+from plumbing.shop_refused import Refused
+
+KEEP = "`shop work context keep bounded-context/<domain>/<path>`"
+
+
+def contexts(root):
+    """The findings of the context configuration, each a (what it names, message)."""
+    part = "context configuration:%s" % shop_contexts.REL
+    try:
+        kept = shop_contexts.kept(root)
+    except Refused as why:
+        return [(part, "the context configuration %s; correct the file, then keep each bounded context with %s"
+                 % (why, KEEP))]
+    if not kept:
+        return [(part, "the context configuration %s keeps no bounded context: keep each with %s"
+                 % (shop_contexts.REL, KEEP))]
+    return []
+
+
+def found(root):
+    """Every part of the shop's configuration that is missing or wrong, each a (what it names, message)."""
+    return contexts(root)
+
+
+def cmd_inspect(args):
+    findings = found(Path(args.root))
+    for _, message in findings:
+        print("failed: %s" % message, file=sys.stderr)
+    if findings:
+        return Response("failed", None, [domain_envelope.error(message, [name]) for name, message in findings])
+    passed = "the shop keeps every part of its configuration"
+    print(passed)
+    return Response("passed", passed)
+
+
+def add_parser(sub):
+    sub.add_parser("inspect", help="check that the shop keeps every part of its configuration, naming each part "
+                                   "that is missing or wrong")
+
+
+COMMANDS = {"inspect": cmd_inspect}

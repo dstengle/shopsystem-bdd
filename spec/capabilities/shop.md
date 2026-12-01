@@ -8,7 +8,7 @@ module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2]
-unbuilt: [r12, r8, r9, r10, r11]
+unbuilt: [r8, r9, r10]
 ---
 
 # Shop
