@@ -20,6 +20,7 @@ from upgrades import (
     migrate_upgrade_domain,
     migrate_upgrade_frames,
     migrate_upgrade_ids,
+    migrate_upgrade_kinds,
     migrate_upgrade_modules,
     migrate_upgrade_simplified,
     migrate_upgrade_stricter,
@@ -60,7 +61,10 @@ STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>
          ("0.46.0", migrate_upgrade_modules.NAME,
           ("name each part of the domain model a module in its files: each model file's id module/ and kind module or "
            "port, each vocabulary file's and capability's module:, the index file's Composition | module | kind | "
-           "capabilities |, and .shop/modules.toml's files"), migrate_upgrade_modules)]
+           "capabilities |, and .shop/modules.toml's files"), migrate_upgrade_modules),
+         ("0.47.0", migrate_upgrade_kinds.NAME,
+          "write the kind: of each design-decision, capability, vocabulary file and index file that says none",
+          migrate_upgrade_kinds)]
 
 
 def number(version):
