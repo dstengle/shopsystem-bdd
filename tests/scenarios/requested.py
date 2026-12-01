@@ -13,6 +13,7 @@ from functools import cache
 from pathlib import Path
 
 import adapter_cli
+import spec_unbuilt
 
 if __package__:
     from . import requested_words as W
@@ -53,7 +54,7 @@ def _moved():
 
 
 def scenario(node):
-    return getattr(getattr(node, "obj", None) or getattr(node, "function", None), "__scenario__", None)
+    return spec_unbuilt.scenario_of(getattr(node, "obj", None) or getattr(node, "function", None))
 
 
 def capability(node):
@@ -75,8 +76,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          "measurement#g10": "telemetry", "measurement#g11": "batch-measurement",    # b420: compare's frames of two
          "measurement#g13": "telemetry",                     # b73, b876: test runs, opening time and its phases
          "items#g31": "backlog", "items#g32": "backlog",                         # b431: work reopen
-         "parsing#g19": "design-model-check", "parsing#g20": "design-model-check",     # b452: spec parse --item
-         "parsing#g22": "design-model-check",
+         **{"parsing#g%d" % n: "design-model-check" for n in (19, 20, 22)},     # b452: spec parse --item
          **{"items#g%d" % n: "backlog" for n in (33, 34, 38, 39, 42, 43, 44, 45, 46, 47)},   # b281: work merge, work annotate; b465, b484; b480
          "items#g35": "readiness", "items#g36": "readiness",                     # b281: a ready item checked again
          **{"items#g%d" % n: "backlog" for n in range(48, 53)},                 # b459: work retitle, work split

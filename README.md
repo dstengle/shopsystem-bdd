@@ -122,8 +122,8 @@ You need:
 
 - Linux x86_64, where the session can download the grammar tools (elsewhere, point `$SHOPSYSTEM_GF` at your own
   GF 3.12);
-- Python 3; the session puts pytest 9.1.1 and pytest-bdd 8.1.0 in your project's virtualenv (with pytest-bdd 9 an
-  `unbuilt:` id's scenario is no longer marked an expected failure);
+- Python 3; the session puts pytest 9.1.1 and pytest-bdd 8.1.0 in your project's virtualenv (pytest-bdd 9
+  works too; pytest 9.2 needs it, since with pytest-bdd 8.1.0 every scenario fails there);
 - git, and `gh` logged in, for a batch's pull request and a request's issue;
 - Claude Code.
 

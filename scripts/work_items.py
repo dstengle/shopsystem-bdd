@@ -77,12 +77,12 @@ def _unbuilt_ids(item):
 
 def _keep_laid(config, items):
     """Only the unbuilt scenarios of the ids `$SHOPSYSTEM_LAID` names kept, each with its title as a user property."""
+    import spec_unbuilt
     wanted = set(filter(None, os.environ[LAID].split()))
     kept, gone = [], []
     for item in items:
         if _unbuilt_ids(item) & wanted:
-            scenario = item.function.__scenario__
-            item.user_properties.append(("scenario", scenario.name))
+            item.user_properties.append(("scenario", spec_unbuilt.scenario_of(item.function).name))
             kept.append(item)
         else:
             gone.append(item)

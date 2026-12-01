@@ -9,6 +9,8 @@ import re
 import subprocess
 from pathlib import Path
 
+import spec_unbuilt
+
 WORK = ".shop/work"
 LINE_BREAK = "first line\nsecond line"
 
@@ -133,7 +135,7 @@ def matches(repo, context, np, rel):
 
 def scenario_texts(step):
     """The texts of every step of the scenario that is running."""
-    found = getattr(getattr(step.request.node, "function", None), "__scenario__", None)
+    found = spec_unbuilt.scenario_of(getattr(step.request.node, "function", None))
     return [s.name for s in found.steps] if found is not None else []
 
 
