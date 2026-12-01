@@ -174,10 +174,15 @@ def _step_function(root, keyword):
 
 
 def _marker(context):
-    """The fixture pytest-bdd finds a step definition by, as its own `step` decorator makes it."""
+    """The fixture pytest-bdd finds a step definition by, as its own `step` decorator makes it: pytest-bdd 8 by the
+    attribute, pytest-bdd 9 by its registry."""
+    from pytest_bdd import steps
+
     def step_function_marker():
         return context
     step_function_marker._pytest_bdd_step_context = context
+    if hasattr(steps, "step_function_context_registry"):
+        steps.step_function_context_registry[step_function_marker] = context
     return step_function_marker
 
 

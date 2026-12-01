@@ -46,8 +46,7 @@ def _four(root, feature):
 
 def four(root, request):
     """True when the scenario of `request` is of a feature whose capability is codified-2."""
-    node = request.node
-    scenario = getattr(getattr(node, "obj", None) or getattr(node, "function", None), "__scenario__", None)
+    scenario = requested.scenario(request.node)
     return scenario is not None and _four(str(root), scenario.feature.filename)
 
 
