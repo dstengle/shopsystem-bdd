@@ -3,6 +3,7 @@ after the table's last entry, the table added at the end when the file has none 
 table kept as written. A table and a key are paths of keys (`("review",)`, `("constructs", "when")`; `()` the top level, its
 keys before the first table). Standard library only."""
 import json
+import math
 import re
 import tomllib
 
@@ -19,6 +20,8 @@ def literal(value):
     """A value as a TOML literal: a string, a whole number, a number, a boolean, a list or an inline table of them."""
     if isinstance(value, bool):
         return "true" if value else "false"
+    if isinstance(value, float) and not math.isfinite(value):
+        return str(value)                   # inf, -inf, nan
     if isinstance(value, (int, float, str)):
         return json.dumps(value)
     if isinstance(value, list):
