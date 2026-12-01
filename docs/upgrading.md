@@ -662,14 +662,18 @@ each reason.
 
 ## From 0.46 to 0.47
 
+**The kinds.** The step 0.47.0 "kinds" writes the `kind:` of each design-decision, capability, vocabulary file and
+index file that says none. Run `shop migrate run`, where you need it, before the upgrade: a ledger it converts after
+gets no `kind:`.
+
 **The modules folder.** The step 0.47.0 "the modules folder" (design-decision 0155, "The modules folder is
 spec/modules") moves the domain model's module files, a driven port's too, from `spec/model/` to `spec/modules/`, in
 the upgrade's one commit:
 
 - **every file of `spec/model/`**, its `.gitkeep` too, moves with git to the same name under `spec/modules/`, and the
   old folder goes;
-- **`spec/index.md`'s prose** and **the comments of the contracts under `spec/adapters/`** say `spec/modules/`;
-- **every other tracked file that mentions `spec/model/`** is named with its lines, unchanged, for a session to reword:
+- **`spec/index.md`** and **the comments of the contracts under `spec/adapters/`** say `spec/modules/`;
+- **every other tracked file that mentions `spec/model/`**, by a relative link too, is named with its lines, unchanged, for a session to reword:
   a script or a test that reads the folder, a page, a term's definition. `.shop/`, `CHANGELOG.md`, `spec/decisions/`,
   `spec/capabilities/` and `features/` are left out: a record and a requirement are never edited in place.
 

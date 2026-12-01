@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.47 | [0.47.0](#0470-every-artifact-file-says-its-kind-the-modules-folder-and-a-brainstorming-skill) |
 | 0.46 | [0.46.1](#0461-a-worktree-uses-the-main-checkouts-virtualenv), [0.46.0](#0460-a-part-of-the-domain-model-is-a-module) |
 | 0.45 | [0.45.0](#0450-the-product-layer-contracts-between-bounded-contexts-and-one-command-shop) |
 | 0.44 | [0.44.0](#0440-commands-for-what-was-edited-by-hand) |
@@ -29,8 +30,15 @@ been renamed or retired since.
 | 0.30 | [0.30.0](#0300-released-as-100-codified-requirements) |
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
-## Unreleased
+## 0.47.0: every artifact file says its kind, the modules folder, and a brainstorming skill
 
+- **Every artifact file says its kind** (b928): every command that writes a design-decision, a capability, a vocabulary
+  file, a module file or the index file writes its `kind:`, and `shop spec forms --json` gives each form's kinds, id
+  types and required fields. The 0.47.0 upgrade step "kinds" adds `kind:` to each such file that has none. One command
+  does not yet: `shop migrate run` writes a converted ledger's decisions without it (b960), and the upgrade adds it
+  when it runs after.
+- **A brainstorming skill** (b952; decision 0158): the plugin has its own, based on superpowers' and ending in shaped
+  items; superpowers' MIT notice is kept in `THIRD_PARTY_NOTICES.md`. No other plugin is needed for it.
 - **A command says its outcome** (b943; decision 0156): the last line every `shop` command writes on stderr is
   `outcome: <word>` (`done`, `returned`, `refused`, `passed`, `failed` or `broken`), a usage error `refused` with the
   reason `bad usage` and a crash `broken`; `--help` and a `--hook` command say nothing. Exits are unchanged. A shell
@@ -42,8 +50,8 @@ been renamed or retired since.
   refusal reads it: `shop ... 2>&1 | grep -qx "outcome: refused"`.
 - **The modules folder is `spec/modules/`** (b931; decision 0155): a module's file, a driven port's too, is
   `spec/modules/<module>.md`, as a capability's is in `spec/capabilities/`. `shop migrate init` founds a context with
-  it. The 0.47.0 upgrade step "the modules folder" moves every file of `spec/model/` there, writes the new path in the
-  prose of `spec/index.md` and the comments of the contracts under `spec/adapters/`, and names each other tracked file
+  it. The 0.47.0 upgrade step "the modules folder" moves every file of `spec/model/` there, writes the new path in
+  `spec/index.md` and the comments of the contracts under `spec/adapters/`, and names each other tracked file
   that mentions the old folder, for a session to reword. A repository not upgraded yet is read and written in the
   folder it has. See [From 0.46 to 0.47](docs/upgrading.md#from-046-to-047).
 - **The code map** (b929; decision 0153): the module map is renamed the code map, `docs/reference/code-map.md`, so module
