@@ -4,6 +4,7 @@ import tomllib
 from pathlib import Path
 
 import contract_form
+import pytest
 import shop_run
 
 FIXTURE = Path(__file__).parent / "fixtures" / "domain-model"
@@ -35,6 +36,27 @@ def test_a_text_out_of_the_form_is_named():
         "the contract has no context", "the contract: extra is no key of the contract form",
         "operations.a.b: outcomes is not a list of strings"]
     assert contract_form.problems("not toml =")[0].startswith("the contract does not read as TOML")
+
+
+ORDER = 'context = "c"\nversion = "1.0.0"\n[objects.order]\nrelations = ["holds → line (many)", "%s"]\n'
+
+
+@pytest.mark.parametrize("relation", ["carries", "carries tag (many)", "carries →tag (many)", "→ tag (many)",
+                                      "carries → (many)", "carries → tag", "carries → tag (many) more",
+                                      "carries → tag | (many)", "carries → tag → box (many)"])
+def test_a_relation_out_of_its_form_is_named_and_the_relations_left_out(relation):
+    text = ORDER % relation
+    assert contract_form.problems(text) == [
+        "objects.order: relations: '%s' is not <phrase> → <object> (<cardinality>)" % relation]
+    assert contract_form.readable(text)["objects"] == {"order": {}}
+
+
+@pytest.mark.parametrize("relation", ["carries → tag (many)", "is carried by → kept note | tag (one, optional)",
+                                      "carries → tag ()"])
+def test_a_relation_in_its_form_is_read(relation):
+    text = ORDER % relation
+    assert contract_form.problems(text) == []
+    assert contract_form.readable(text)["objects"]["order"]["relations"] == ["holds → line (many)", relation]
 
 
 def test_spec_prepare_prints_it_and_writes_nothing(tmp_path):
