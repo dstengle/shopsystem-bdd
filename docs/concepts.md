@@ -78,7 +78,7 @@ A context's specification has four parts, and each part has one job:
 
 | part | lives in | its job |
 |---|---|---|
-| domain model | `spec/model/` | the structure: what there is, and what can be asked of it |
+| domain model | `spec/modules/` | the structure: what there is, and what can be asked of it |
 | vocabulary | `spec/vocabulary/` | the words: each names one element of the model |
 | requirements | `spec/capabilities/`, `spec/universal.md` | the rules: what a service does when asked, one checked line each |
 | decisions | `spec/decisions/` | the choices: why it is built so, and how each choice is held to |
@@ -118,8 +118,8 @@ relations between them, the services with the operations an actor may request, t
 cut into **modules**, each a cohesive part of the model with its own file and vocabulary layer; a driven port the
 context calls is a **port**. Core, supporting and generic are the product's subdomain types, never a module's.
 
-- **Lives in:** `spec/model/<module>.md`, one file per module of the context, in a ` ```model ` block.
-- **Written by:** `shop work line --model` and `shop work line --relation`, on an item, applied to `spec/model/` by a
+- **Lives in:** `spec/modules/<module>.md`, one file per module of the context, in a ` ```model ` block.
+- **Written by:** `shop work line --model` and `shop work line --relation`, on an item, applied to `spec/modules/` by a
   batch.
 
 From this repository's [`spec/model/tracking.md`](../spec/model/tracking.md):

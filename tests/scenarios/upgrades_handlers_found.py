@@ -11,7 +11,7 @@ import shop_run
 from scenarios import migration_tools_handlers as M
 from scenarios.migration_old import CONTEXT
 
-FILES = ("spec/index.md", "spec/universal.md", "spec/model/.gitkeep", "spec/vocabulary/.gitkeep",
+FILES = ("spec/index.md", "spec/universal.md", "spec/modules/.gitkeep", "spec/vocabulary/.gitkeep",
          "spec/capabilities/.gitkeep", ".shop/backlog/.gitkeep", ".shop/records/README.md", ".shop/plugin-version",
          ".shop/delivery.toml", "features/.gitkeep", "tests/scenarios/conftest.py")
 # what the ignore file names: the interpreter and the caches (b454)

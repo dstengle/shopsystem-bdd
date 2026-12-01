@@ -896,3 +896,27 @@ the tracked file `spec/capabilities/checkout.md` holds:
 ### [g54] A bounded context founded imports the base pack and writes its index file and universal conditions in the kind form
 - [r54] While this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep a bounded context that imports the `base` pack, keep an index file that conforms to the kind form, keep a capability that conforms to the kind form and complete the request.
 
+### [g55] An upgrade to 0.47.0 moves the old modules folder to the modules folder
+- [r55] While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin and an old modules folder holds a model file, when the person upgrades this repository, the upgrades service shall keep a modules folder that holds the model file, keep no old modules folder, change the index file of this bounded context and return every tracked file that mentions an old modules folder.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.46.1"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  kind: bounded-context
+  title: shop
+  language: codified-2
+  ---
+  # shop
+  The model is `spec/model/<module>.md`.
+the tracked file `spec/model/cart.md` holds:
+  ---
+  id: module/example.org/acme/shop/cart
+  kind: module
+  imports: []
+  ---
+  # The cart
+the tracked file `README.md` holds "The cart is kept in spec/model/cart.md."
+```
+

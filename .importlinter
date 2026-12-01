@@ -233,6 +233,7 @@ forbidden_modules =
     spec_lf_values
     spec_logic_vocab
     spec_meaning
+    spec_modules
     spec_moves
     spec_one_thing
     spec_packs
@@ -275,7 +276,7 @@ forbidden_modules =
     work_items
 
 [importlinter:contract:upgrades-apart]
-name = The upgrades module imports no Python module of the modules spec/model/upgrades.md does not import: registry, measurement (b766)
+name = The upgrades module imports no Python module of the modules spec/modules/upgrades.md does not import: registry, measurement (b766)
 type = forbidden
 source_modules =
     upgrades

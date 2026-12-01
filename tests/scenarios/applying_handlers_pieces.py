@@ -158,9 +158,9 @@ def _keeps(step, tag):
     elif tag == "g4":
         _group(step)
     elif tag == "g6":
-        model = kept(step, "spec/model/%s.md" % PORT)
+        model = kept(step, "spec/modules/%s.md" % PORT)
         assert re.search(r"(?m)^kind: port$", model) and _imports(model) == ["notes"], model
-        assert PORT in _imports(kept(step, "spec/model/notes.md")), step.text
+        assert PORT in _imports(kept(step, "spec/modules/notes.md")), step.text
         contract = (world(step)["tree"] / "spec/adapters/cli.toml").read_text()
         assert '[operations."%s.reserve"]' % PORT not in contract, contract
     elif tag in ("g7", "g8"):
@@ -197,9 +197,9 @@ def then(step):
     elif term == "holds" and kinds[0] == "driven port":
         assert re.search(r"(?m)^module: %s$" % PORT, kept(step, "spec/capabilities/%s.md" % PORTED)), step.text
         assert _row(kept(step, INDEX), PORT) == [[PORT, "port", PORTED]], kept(step, INDEX)
-        assert re.search(r"(?m)^kind: port$", kept(step, "spec/model/%s.md" % PORT)), step.text
+        assert re.search(r"(?m)^kind: port$", kept(step, "spec/modules/%s.md" % PORT)), step.text
     elif term == "has" and kinds == ["module", "service"]:
-        assert re.search(r"(?m)^service %s$" % SERVICE, (world(step)["tree"] / "spec/model/notes.md").read_text())
+        assert re.search(r"(?m)^service %s$" % SERVICE, (world(step)["tree"] / "spec/modules/notes.md").read_text())
     elif term in ("specify", "specifies"):
         assert re.search(r"(?m)^specifies: service %s$" % SERVICE, kept(step, SHELF)), kept(step, SHELF)
     elif term == "has" and kinds == ["pack", "term"]:

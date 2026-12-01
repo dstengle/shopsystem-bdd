@@ -11,8 +11,8 @@ writes each term an accepted proposal concerns into the item (`into_item`): into
 capability its outcome named in a context with a domain model, else as a term bullet of that capability's block, in
 the capability term form `- **<word>** (<part of speech>): <definition>` (`term_entry`)."""
 import re
-from pathlib import Path
 
+import spec_modules
 from backlog_items import one_line
 from plumbing.shop_files import Refused
 
@@ -70,14 +70,14 @@ def suggest(root, ident, proposal):
 
 def into_item(root, item, capability, proposal):
     """Each entry of an accepted term proposal written into the item (nothing committed): into its model block of
-    the capability's module where the context has a domain model (`spec/model/`), else a term bullet of the
+    the capability's module where the context has a domain model (`spec/modules/`), else a term bullet of the
     capability's block."""
     import backlog_lines
     import backlog_model
     from backlog_section import SECTION, read, render
     bullets = check(proposal, "work accept")
     blocks = read(item, "the item %s" % item.name)
-    if (Path(root) / "spec" / "model").is_dir():
+    if spec_modules.exists(root):
         module = backlog_model.capability_module(root, capability, blocks)
         at = backlog_model.block_of(blocks, module)
         blocks.models[at] = blocks.models[at]._replace(terms=blocks.models[at].terms + tuple(

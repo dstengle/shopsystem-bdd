@@ -1,7 +1,7 @@
 """Handlers of checking's driven port scenarios (r169, r70, b548, b790), each a `work_queue_world.local` that takes only a step
 of a scenario of one of its groups (`mine`). The world is the domain-model fixture (tests/scripts/fixtures/domain-model/:
 the notes service, its CLI contract and the notebook capability's lines) with a driven port beside it, written at the
-When: the driven port `stock`, its model file of kind `port` (`spec/model/stock.md`), whose service holds the operation `stock.reserve`, which
+When: the driven port `stock`, its model file of kind `port` (`spec/modules/stock.md`), whose service holds the operation `stock.reserve`, which
 the CLI contract has no table of; its words (`spec/vocabulary/stock.md`); and its port contract `stock-port`, whose one
 line requests the operation, so that v_m7 counts it; and the notebook's core lines that bound the port (b549): r10,
 whose response asks the stock service to reserve a note with a quantity, and r11, triggered on its completion of a reservation, which
@@ -123,11 +123,11 @@ def build(step):
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
                                                        repr(str(ROOT / "scripts"))))
     spec = repo / "spec"
-    (spec / "model" / "stock.md").write_text(MODEL % w["kind"])
+    (spec / "modules" / "stock.md").write_text(MODEL % w["kind"])
     (spec / "vocabulary" / "stock.md").write_text(VOCABULARY)
     (spec / "capabilities" / "stock-port.md").write_text(PORT % ("Relied on by: %s.\n" % (
         MISSING if w["supports"] else "notebook#r10")))
-    notes = spec / "model" / "notes.md"
+    notes = spec / "modules" / "notes.md"
     assert "imports: []\n" in notes.read_text(), notes.read_text()
     notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
     notebook = spec / "capabilities" / "notebook.md"

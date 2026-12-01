@@ -10,8 +10,8 @@ among them, into the layer of the module that declares its element (the module a
 own), refused naming the term when no layer holds it. backlog_module_move_lay lays the moves and takes them out again."""
 import re
 from collections import namedtuple
-from pathlib import Path
 
+import spec_modules
 from backlog_items import Refused, commit, find, label, one_line
 
 HEAD = "### moves"
@@ -61,7 +61,7 @@ def declaring(root, header):
     """(module, the header as its model file writes it) of the model file that declares the element `header`, or
     None."""
     from backlog_model import _at, _fence
-    for path in sorted((Path(root) / "spec" / "model").glob("*.md")):
+    for path in spec_modules.files(root):
         lines, start, end = _fence(path.read_text(), path.name)
         at = _at(lines[start:end], header)
         if at is not None:

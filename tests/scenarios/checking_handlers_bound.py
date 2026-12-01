@@ -136,9 +136,9 @@ def build(step):
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
                                                        repr(str(ROOT / "scripts"))))
     spec = repo / "spec"
-    (spec / "model" / "stock.md").write_text(MODEL % (" | refused: no stock" if refusal else ""))
+    (spec / "modules" / "stock.md").write_text(MODEL % (" | refused: no stock" if refusal else ""))
     (spec / "vocabulary" / "stock.md").write_text(VOCABULARY)
-    notes = spec / "model" / "notes.md"
+    notes = spec / "modules" / "notes.md"
     assert "imports: []\n" in notes.read_text(), notes.read_text()
     notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
     notebook = spec / "capabilities" / "notebook.md"

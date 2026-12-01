@@ -196,8 +196,8 @@ def _rules(tree):
     if not (Path(tree) / "CLAUDE.md").is_file():
         return "none: the repository has no CLAUDE.md"
     said = "`CLAUDE.md`: the repository's rules, at %s" % (Path(tree) / "CLAUDE.md")
-    modules = Path(tree) / "docs" / "reference" / "modules.md"
-    return said + ("; its module map at %s" % modules if modules.is_file() else "")
+    code_map = Path(tree) / "docs" / "reference" / "code-map.md"
+    return said + ("; its code map at %s" % code_map if code_map.is_file() else "")
 
 
 def published(root, name, command=COMMAND):

@@ -5,13 +5,14 @@ their `## Behaviour`). A capability with no live requirement (retired, or every 
 index: its file, with `retired:` and `## Moved`, and spec/moves.json stay its record. The section's prose before its
 first table or heading is kept; its subsections (the old tables and the Retired lists) are not. A module is a
 capability's `module:`, else its name when that module has a model file (spec_read's `module_of`, b907); a capability
-in no module is in no row. Its kind is spec/model/<module>.md's `kind`, else the kind the section gave it (a row of
+in no module is in no row. Its kind is spec/modules/<module>.md's `kind`, else the kind the section gave it (a row of
 the table, or an old `### <module> (<kind>)` heading), else module. The modules and capabilities the section named keep
 their order, the others follow in name order; the section is made at the end of the index when it has none and some
 capability holds a requirement."""
 import re
 from pathlib import Path
 
+import spec_modules
 import spec_read
 from upgrades.module_field import FIELDS
 
@@ -64,10 +65,9 @@ def table(root, body=""):
     modules = {}
     for name, module in held(root):
         modules.setdefault(module, []).append(name)
-    model = Path(root) / "spec" / "model"
     rows = []
     for module in sorted(modules, key=lambda a: min([key(a)] + [key(n) for n in modules[a]])):
-        path = model / ("%s.md" % module)
+        path = spec_modules.path(root, module)
         kind = (_field(path.read_text(), "kind") if path.exists() else None) or kinds.get(module, "module")
         rows.append("| %s | %s | %s |" % (module, kind, ", ".join(sorted(modules[module], key=key))))
     return "%s\n%s\n" % (HEADER, "\n".join(rows)) if rows else ""

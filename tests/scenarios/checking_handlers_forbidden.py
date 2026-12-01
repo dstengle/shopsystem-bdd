@@ -60,7 +60,7 @@ def build(step):
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
                                                        repr(str(ROOT / "scripts"))))
     spec = repo / "spec"
-    _replaced(spec / "model" / "notes.md", LIFECYCLE, LIFECYCLE + "; draft → abandoned")
+    _replaced(spec / "modules" / "notes.md", LIFECYCLE, LIFECYCLE + "; draft → abandoned")
     _replaced(spec / "vocabulary" / "notes.md", VALUE,
               VALUE + "- **abandoned** (adjective) → value note.status abandoned.\n")
     notebook = spec / "capabilities" / "notebook.md"

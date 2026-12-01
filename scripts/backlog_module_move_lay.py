@@ -1,8 +1,8 @@
 """An item's moves laid over a spec (b607, batches r117, r118), before its model lines are laid (backlog_model's
 `lay`).
 
-A model line's move takes the element (its header and members) out of the fence of `spec/model/<source>.md` and
-declares it in `spec/model/<target>.md` (made for a capability the item makes, backlog_model_module), with each entry of
+A model line's move takes the element (its header and members) out of the fence of `spec/modules/<source>.md` and
+declares it in `spec/modules/<target>.md` (made for a capability the item makes, backlog_model_module), with each entry of
 the source's layer that means it (backlog_module_move's `means`) out of `spec/vocabulary/<source>.md` into the target's
 layer (made when missing); a term's move takes its entry out of its layer into the target's. Each model file of a module
 whose capabilities' lines use a moved word is given the import of the target module, so that the word stays in a layer
@@ -13,6 +13,7 @@ from pathlib import Path
 import backlog_model
 import backlog_model_module
 import backlog_module_move
+import spec_modules
 from backlog_items import Refused
 from plumbing import shop_files
 from upgrades.module_field import module_of
@@ -20,13 +21,14 @@ from upgrades.module_field import module_of
 IMPORTS = re.compile(r"^imports:\s*\[(.*)\]\s*$", re.MULTILINE)
 
 
-def _rel(kind, module):
-    return "spec/%s/%s.md" % (kind, module)
+def _rel(module):
+    """The path of the vocabulary file of `module`."""
+    return "spec/vocabulary/%s.md" % module
 
 
 def _body(into, module):
     path = backlog_model.model_path(into, module)
-    lines, start, end = backlog_model._fence(path.read_text(), _rel("model", module))
+    lines, start, end = backlog_model._fence(path.read_text(), spec_modules.rel(into, module))
     return path, lines, start, end
 
 
@@ -122,7 +124,7 @@ def lay(into, blocks, files):
             path2, lines2, start2, end2 = _body(into, move.target)
             path2.write_text("\n".join(lines2[:start2] + backlog_model.merged(lines2[start2:end2], chunk) +
                                        lines2[end2:]))
-            files += [_rel("model", move.source), _rel("model", move.target)]
+            files += [spec_modules.rel(into, move.source), spec_modules.rel(into, move.target)]
             bullets = _out_of_layer(into, move.source, lambda w, r, m=move: bool(r) and backlog_module_move.means(m.what, r))
         else:
             word, _, ref = move.what.partition(" → ")
@@ -132,7 +134,7 @@ def lay(into, blocks, files):
         if bullets:
             path = _layer(into, move.target)
             path.write_text(backlog_model.with_terms(path.read_text(), bullets))
-            files += [_rel("vocabulary", move.source), _rel("vocabulary", move.target)]
+            files += [_rel(move.source), _rel(move.target)]
         words.setdefault(move.target, set()).update(_words(bullets))
     for target, said in words.items():
         for module in sorted(_users(into, said, target)) if said else ():
@@ -140,7 +142,7 @@ def lay(into, blocks, files):
             text = path.read_text()
             if target not in _imported(text):
                 path.write_text(_with_imports(text, _imported(text) + [target]))
-                files.append(_rel("model", module))
+                files.append(spec_modules.rel(into, module))
 
 
 def _all(into, layer):

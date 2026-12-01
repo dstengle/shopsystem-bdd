@@ -55,7 +55,7 @@ def test_reached_not_by_a_change_of_an_unrelated_file(tmp_path):
     assert not batch_reached.reached(root)
 
 
-@pytest.mark.parametrize("path", ["spec/index.md", "spec/universal.md", "spec/model/notes.md",
+@pytest.mark.parametrize("path", ["spec/index.md", "spec/universal.md", "spec/modules/notes.md",
                                   "spec/vocabulary/notes.md", "spec/vocabulary/added.md", "spec/packs/household.md",
                                   "provider/stock/contract.toml"])
 def test_reached_by_a_change_of_each_input(tmp_path, path):
@@ -66,7 +66,7 @@ def test_reached_by_a_change_of_each_input(tmp_path, path):
 
 def test_reached_by_a_capability_of_a_context_with_no_domain_model(tmp_path):
     root, _ = _context(tmp_path)
-    shutil.rmtree(root / "spec" / "model")
+    shutil.rmtree(root / "spec" / "modules")
     _git(root, "add", "-A")
     _git(root, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "no model")
     _touch(root / "spec" / "capabilities" / "notebook.md")

@@ -660,6 +660,28 @@ each reason.
   commands; the others are what a command printed, and stay;
 - a name followed by no subcommand of `shop <name>` (`work run`) runs no command, and stays wherever it is.
 
+## From 0.46 to 0.47
+
+**The modules folder.** The step 0.47.0 "the modules folder" (design-decision 0155, "The modules folder is
+spec/modules") moves the domain model's module files, a driven port's too, from `spec/model/` to `spec/modules/`, in
+the upgrade's one commit:
+
+- **every file of `spec/model/`**, its `.gitkeep` too, moves with git to the same name under `spec/modules/`, and the
+  old folder goes;
+- **`spec/index.md`'s prose** and **the comments of the contracts under `spec/adapters/`** say `spec/modules/`;
+- **every other tracked file that mentions `spec/model/`** is named with its lines, unchanged, for a session to reword:
+  a script or a test that reads the folder, a page, a term's definition. `.shop/`, `CHANGELOG.md`, `spec/decisions/`,
+  `spec/capabilities/` and `features/` are left out: a record and a requirement are never edited in place.
+
+Until it is upgraded, a repository is read and written in the folder it has, so a batch runs before the upgrade as
+after it. A script of yours that imports the plugin's Python files gets the folder from `spec_modules.folder(root)`. The
+upgrade is refused, with nothing changed, where a file of the same name is in both folders.
+
+**The code map.** The module map is renamed the code map, so *module* means only a part of the domain model
+(design-decision 0153). The review brief, the agents and the skills now name `docs/reference/code-map.md`: a
+repository that keeps its own `docs/reference/modules.md` moves it there, `git mv docs/reference/modules.md
+docs/reference/code-map.md`, and changes what its `CLAUDE.md` says of it.
+
 ## Older than 0.32?
 
 `shop migrate upgrade` applies every pending step in order, oldest first, in one commit. `shop migrate status` lists

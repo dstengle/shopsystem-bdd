@@ -68,7 +68,7 @@ def then(step):
     if not mine(step) or "tree" not in world(step):
         return False
     term = "keep" if step.term in A.KEEPS else step.term
-    model = "spec/model/%s.md" % USING
+    model = "spec/modules/%s.md" % USING
     if term == "keep" and "`%s`" % USING in step.text:
         A.kept(step, "spec/capabilities/%s.md" % USING)
     elif term == "keep":

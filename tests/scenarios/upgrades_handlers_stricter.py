@@ -145,8 +145,9 @@ def written(step):
     if not mine(step):
         return False
     held = M.held(step)
-    for rel in ("model/notes.md", "vocabulary/notes.md", "vocabulary/shared.md"):
+    for rel in ("vocabulary/notes.md", "vocabulary/shared.md"):
         held["spec/" + rel] = (FIXTURE / rel).read_text()
+    held["spec/model/notes.md"] = (FIXTURE / "modules/notes.md").read_text()     # its folder before 0.47.0
     held["spec/model/desk.md"], held["spec/vocabulary/desk.md"] = MODEL, VOCABULARY
     for name, area, body in (("desk", "desk", DESK), ("notebook", "notes", NOTEBOOK)):
         title = name.capitalize()

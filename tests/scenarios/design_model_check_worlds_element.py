@@ -27,7 +27,7 @@ FORBIDDING = "When the owner adds a note, the notes service shall not file the n
 
 def aliased(step):
     """The domain-model fixture, the owner a second term of the person, and r1, r2 in thing.md."""
-    for part in ("spec/index.md", "spec/model", "spec/vocabulary"):
+    for part in ("spec/index.md", "spec/modules", "spec/vocabulary"):
         source, target = FIXTURE / part, step.repo / part
         if source.is_dir():
             shutil.copytree(source, target, dirs_exist_ok=True)

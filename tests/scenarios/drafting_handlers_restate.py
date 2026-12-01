@@ -86,7 +86,7 @@ def kept(step):
     text = (step.repo / rel).read_text()
     block = _block(text)
     assert block is not None and LINE in block, (step.text, text)
-    model = (step.repo / "spec" / "model" / "notes.md").read_text().split("\n")
+    model = (step.repo / "spec" / "modules" / "notes.md").read_text().split("\n")
     laid = backlog_model.merged(model, block)
     assert [x for x in laid if x.startswith("  operation archive(")] == [LINE], laid
     if step.term not in ("holds", "hold"):

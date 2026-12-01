@@ -16,7 +16,7 @@ A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
 R, W, world, L = A.R, A.W, A.world, A
 OPERATION, CONTRACT = "notes.archive", "spec/adapters/cli.toml"
-MODEL, LABELS, NOTES, SHARED = ("spec/model/notes.md", "spec/model/labels.md", "spec/vocabulary/notes.md",
+MODEL, LABELS, NOTES, SHARED = ("spec/modules/notes.md", "spec/modules/labels.md", "spec/vocabulary/notes.md",
                                 "spec/vocabulary/shared.md")
 NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
             "person archives the note, the notes service shall keep the note.\n\n%s")

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import backlog_model_module
 import model_forms
+import spec_modules
 from backlog_items import Refused, commit, find, label, one_line
 from backlog_section import (
     CAP,
@@ -55,8 +56,8 @@ def check(root, item, capability, group):
 
 def add(root, name, capability, narrator, group, purpose, module=None, port=False):
     """The new capability's block written into the item `name` and committed, with its `module:` line when the person
-    names the module (b645: a module of spec/model/ or a new one), and `kind: port` when that module is a driven port
-    (b701: a new module, or one of spec/model/ of that kind); the item."""
+    names the module (b645: a module of spec/modules/ or a new one), and `kind: port` when that module is a driven port
+    (b701: a new module, or one of spec/modules/ of that kind); the item."""
     item = find(root, name)
     takes(item, COMMAND)
     check(root, item, capability, group)
@@ -74,18 +75,19 @@ def add(root, name, capability, narrator, group, purpose, module=None, port=Fals
 
 
 def _port(root, module):
-    """Refused unless the driven port is named as a module that is new or of kind port in spec/model/."""
+    """Refused unless the driven port is named as a module that is new or of kind port in spec/modules/."""
     if module is None:
         raise Refused("%s: --port takes --module, the driven port the new capability is placed in" % COMMAND)
-    kind = _field(Path(root) / "spec" / "model" / ("%s.md" % module), "kind")
+    kind = _field(spec_modules.path(root, module), "kind")
     if kind not in (None, "port"):
-        raise Refused("%s: the module %s is of kind %s, no driven port: spec/model/%s.md" % (COMMAND, module, kind, module))
+        raise Refused("%s: the module %s is of kind %s, no driven port: %s"
+                      % (COMMAND, module, kind, spec_modules.rel(root, module)))
 
 
 def add_arguments(p):
     """`work line`'s options of a new capability's module (b645) and of that module a driven port (b701)."""
     p.add_argument("--module", dest="module", metavar="MODULE", help="with --capability: the module the new "
-                   "capability is placed in, a module of spec/model/ or a new one (default: the capability's own name)")
+                   "capability is placed in, a module of spec/modules/ or a new one (default: the capability's own name)")
     p.add_argument("--port", action="store_true", help="with --capability and --module: the module named is a "
                    "driven port (of kind port)")
 
@@ -166,7 +168,7 @@ def _converted(root, body, block):
     """The old tables' `body` written in the index form (b391, f1 of batch-51): its prose before the first heading
     or table kept, then one table `| module | kind | capabilities |`, a row for each module of the capabilities the
     old tables name whose file names its module (upgrades.module_field), in the order they name them), its kind from
-    spec/model/<module>.md's `kind`, else its `### <module> (<kind>)` heading's, else module, the new capability named last in its module's row; then every
+    spec/modules/<module>.md's `kind`, else its `### <module> (<kind>)` heading's, else module, the new capability named last in its module's row; then every
     subsection that is no `### <module> (<kind>)` table (the Retired lists), verbatim."""
     modules, kinds = {}, {}
     names = re.findall(r"(?m)^\|[ \t]*`([^`|]+)`[ \t]*\|", body) + [block.capability]
@@ -183,8 +185,7 @@ def _converted(root, body, block):
             kinds[heading.group(1)] = heading.group(2)
         else:
             kept.append(sub.rstrip("\n") + "\n")
-    model = Path(root) / "spec" / "model"
-    rows = ["| %s | %s | %s |" % (a, _field(model / ("%s.md" % a), "kind") or kinds.get(a, "module"), ", ".join(n))
+    rows = ["| %s | %s | %s |" % (a, _field(spec_modules.path(root, a), "kind") or kinds.get(a, "module"), ", ".join(n))
             for a, n in modules.items()]
     lead = re.split(r"(?m)^(?:###|\|)", body, maxsplit=1)[0].rstrip("\n")
     return ((lead + "\n\n" if lead.strip() else "\n") + "\n".join(["%s\n%s\n" % (HEADER, "\n".join(rows))] + kept)

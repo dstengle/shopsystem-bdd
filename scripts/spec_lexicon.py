@@ -12,6 +12,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import spec_modules
 import spec_relations
 import spec_value_kinds
 
@@ -257,7 +258,7 @@ def ident(term, category):
 
 def read(root):
     """The lexicon of the context at `root`: the glossary of `spec/index.md` and every capability's `## Terms`; of a
-    context with a domain model (`spec/model/`), its vocabulary named onto the model (spec_vocabulary_terms); once a
+    context with a domain model (`spec/modules/`), its vocabulary named onto the model (spec_vocabulary_terms); once a
     state of its files while the root is held (spec_held, b430)."""
     import spec_held
     return spec_held.memo(root, ("lexicon",), lambda: _read(Path(root)))
@@ -265,7 +266,7 @@ def read(root):
 
 def _read(root):
     import spec_packs  # here: spec_packs imports this module
-    if (root / "spec" / "model").is_dir():     # the domain contract: the terms name the model's elements
+    if spec_modules.exists(root):     # the domain contract: the terms name the model's elements
         import spec_vocabulary_terms
         found = spec_vocabulary_terms.lexicon(root)
         found.imports = tuple(spec_packs.imports(root))

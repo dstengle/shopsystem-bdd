@@ -1,5 +1,5 @@
 """A driven port an item makes (b701): laid over a spec, the port's model file importing the modules whose words its
-lines say, a port module spec/model/ held already among them (f1)."""
+lines say, a port module spec/modules/ held already among them (f1)."""
 from types import SimpleNamespace
 
 import backlog_port
@@ -16,7 +16,7 @@ REQUIREMENTS = ("### stock-port\n\nnarrator: the notes service\ngroup: service\n
 
 def _repo(tmp_path, stock=STOCK):
     spec = tmp_path / "spec"
-    for rel, text in (("index.md", INDEX), ("model/notes.md", NOTES), ("model/stock.md", stock),
+    for rel, text in (("index.md", INDEX), ("modules/notes.md", NOTES), ("modules/stock.md", stock),
                       ("vocabulary/notes.md", WORDS)):
         (spec / rel).parent.mkdir(parents=True, exist_ok=True)
         (spec / rel).write_text(text)
@@ -27,9 +27,9 @@ def test_an_existing_port_module_imports_the_module_its_lines_say(tmp_path):
     blocks = _repo(tmp_path)
     files = []
     backlog_port.lay(tmp_path, blocks, files)
-    stock = tmp_path / "spec" / "model" / "stock.md"
+    stock = tmp_path / "spec" / "modules" / "stock.md"
     assert "imports: [notes]\n" in stock.read_text(), stock.read_text()
-    assert "spec/model/stock.md" in files
+    assert "spec/modules/stock.md" in files
 
 
 PLOTS = "---\nid: model/ex.com/prod/ctx/plots\nmodule: plots\nkind: core\nimports: []\n---\n\n# Plots\n\n```model\nobject plot\n```\n"
@@ -49,12 +49,12 @@ def test_two_modules_an_item_makes_import_the_one_whose_word_the_other_says(tmp_
     (tmp_path / "spec" / "capabilities").mkdir()
     (tmp_path / "spec" / "capabilities" / "notebook.md").write_text(NOTEBOOK)
     blocks = read(SimpleNamespace(sections={"Requirements": TWO}, name="b1"), "the item b1")
-    plots, words = tmp_path / "spec" / "model" / "plots.md", tmp_path / "spec" / "vocabulary" / "plots.md"
+    plots, words = tmp_path / "spec" / "modules" / "plots.md", tmp_path / "spec" / "vocabulary" / "plots.md"
     plots.write_text(PLOTS)                         # as backlog_model lays the item's model lines before
     words.write_text(PLOT_WORDS)
     files = []
     backlog_port.lay(tmp_path, blocks, files)
-    watering = tmp_path / "spec" / "model" / "watering.md"
+    watering = tmp_path / "spec" / "modules" / "watering.md"
     assert "plots" in watering.read_text().split("imports: [", 1)[1].split("]")[0], watering.read_text()
-    assert "spec/model/watering.md" in files
-    assert "imports: [plots]\n" in (tmp_path / "spec" / "model" / "notes.md").read_text()
+    assert "spec/modules/watering.md" in files
+    assert "imports: [plots]\n" in (tmp_path / "spec" / "modules" / "notes.md").read_text()

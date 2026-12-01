@@ -32,8 +32,8 @@ class Composition(unittest.TestCase):
         self.capability("beta", LIVE % "module: spec\n")
         self.capability("gone", DEAD)
         self.capability("solo", LIVE % "")
-        (self.root / "spec" / "model").mkdir()
-        (self.root / "spec" / "model" / "solo.md").write_text("---\nkind: module\n---\n")
+        (self.root / "spec" / "modules").mkdir()
+        (self.root / "spec" / "modules" / "solo.md").write_text("---\nkind: module\n---\n")
         self.index(OLD)
         self.assertEqual(spec_composition.write(self.root), ["spec/index.md"])
         self.assertEqual(self.read(), "---\nid: c\n---\n\n# C\n\n## Composition\n\nThe capabilities, by module.\n\n"
@@ -65,8 +65,8 @@ class Composition(unittest.TestCase):
 
     def test_kind_of_the_model_file(self):
         self.capability("alpha", LIVE % "module: stock\n")
-        (self.root / "spec" / "model").mkdir()
-        (self.root / "spec" / "model" / "stock.md").write_text("---\nkind: port\n---\n")
+        (self.root / "spec" / "modules").mkdir()
+        (self.root / "spec" / "modules" / "stock.md").write_text("---\nkind: port\n---\n")
         self.index("# C\n\n## Composition\n\n| module | kind | capabilities |\n|---|---|---|\n| stock | core | alpha |\n")
         spec_composition.write(self.root)
         self.assertIn("| stock | port | alpha |", self.read())

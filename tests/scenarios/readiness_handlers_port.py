@@ -79,10 +79,10 @@ def _spec(step):
     row = "| notes | core | notebook |\n"
     assert row in text, text
     index.write_text(text.replace(row, row + "| stock | port | stock-port |\n"))
-    (spec / "model" / "stock.md").write_text(P.MODEL % "port")
+    (spec / "modules" / "stock.md").write_text(P.MODEL % "port")
     (spec / "vocabulary" / "stock.md").write_text(P.VOCABULARY)
     (spec / "capabilities" / "stock-port.md").write_text(CAPABILITY)
-    notes = spec / "model" / "notes.md"
+    notes = spec / "modules" / "notes.md"
     notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
     step.context["model_spec"] = True
 

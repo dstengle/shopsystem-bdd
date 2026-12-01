@@ -11,7 +11,7 @@ import re
 from upgrades.module_field import OLD
 
 KINDS = {"spec/index.md": ("bounded-context",), "spec/universal.md": ("capability",),
-         "spec/capabilities": ("capability",), "spec/vocabulary": ("vocabulary",), "spec/model": ("module", "port"),
+         "spec/capabilities": ("capability",), "spec/vocabulary": ("vocabulary",), "spec/modules": ("module", "port"),
          "spec/decisions": ("design-decision",)}
 
 

@@ -55,14 +55,14 @@ wrote .shop/records/README.md
 wrote features/.gitkeep
 wrote spec/capabilities/.gitkeep
 wrote spec/index.md
-wrote spec/model/.gitkeep
+wrote spec/modules/.gitkeep
 wrote spec/universal.md
 wrote spec/vocabulary/.gitkeep
 wrote tests/scenarios/conftest.py
 ```
 
 **The files:** `spec/index.md` (the context's id, language and purpose), `spec/universal.md` (no universal condition
-yet), the empty `spec/model/`, `spec/vocabulary/` and `spec/capabilities/`, `features/`, `.shop/` for the backlog and
+yet), the empty `spec/modules/`, `spec/vocabulary/` and `spec/capabilities/`, `features/`, `.shop/` for the backlog and
 records, and `tests/scenarios/conftest.py`, in one commit.
 
 ## 1. The product
@@ -320,7 +320,7 @@ batch brief: .../.shop/worktrees/batch-1-driver/brief.md
 ```
 
 The start's commit on the task's branch wrote `spec/capabilities/notes.md` with the five lines in its `unbuilt:` list,
-`spec/model/notes-cli.md` and `spec/vocabulary/notes-cli.md`, the module's row under `spec/index.md`'s `## Composition`,
+`spec/modules/notes-cli.md` and `spec/vocabulary/notes-cli.md`, the module's row under `spec/index.md`'s `## Composition`,
 and the scenarios, `features/notes.feature`, which nobody writes by hand:
 
 <!-- docs: context docs/examples/notes-cli -->
@@ -637,7 +637,7 @@ serves: clear-notes
 It gives the module's model file its title and a purpose of its own, in place of the heading `Notes cli` and the
 capability's purpose that the start wrote there:
 
-<!-- tutorial: file .shop/worktrees/batch-1-t1/spec/model/notes-cli.md -->
+<!-- tutorial: file .shop/worktrees/batch-1-t1/spec/modules/notes-cli.md -->
 ````markdown
 ---
 id: module/example.org/notes/notes-cli/notes-cli

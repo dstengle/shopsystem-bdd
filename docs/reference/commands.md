@@ -189,7 +189,7 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   it is in. `--into <name>` of a capability no file and no block of the item holds names the item that holds it
   and its batch, in place of suggesting `--capability`. Lines and terms go into it with `--into <name>`; `shop work
   batch start` writes its file (with `module:` and `specifies:`) and names it in its module's row under `## Composition` of `spec/index.md`.
-- `--module <module>` with `--capability`: the module the new capability is placed in, a module of `spec/model/` or
+- `--module <module>` with `--capability`: the module the new capability is placed in, a module of `spec/modules/` or
   a new one (default: the capability's own name); `--port` with it makes the module named a driven port, of kind
   `port`. `--retire-module <module>` takes a module that holds nothing out once the item is applied.
 - `--move-model "<header>"` and `--move-term <term>`: an element another module declares, with its members and
@@ -579,7 +579,7 @@ Synopsis: `shop work batch done batch task`
 The tests are `[batch] tests` of `.shop/delivery.toml` (default `python3 -m pytest -q -p work_items`), run in the
 task's worktree, only the ones the task's change reaches: a capability's `tests/scenarios/test_<capability>.py` when
 the item holds one of its ids or a commit of the task touches its feature, and a `tests/scripts/` test that names a
-Python module the task touches; the pytest plugin `work_items` leaves the others out. `shop work batch review` runs them all.
+Python file the task touches; the pytest plugin `work_items` leaves the others out. `shop work batch review` runs them all.
 The worktree holds no virtual environment, so `python3` is the `.venv/bin/python`, else `venv/bin/python`, of the
 worktree, else of the base checkout; a path under `.venv/` or `venv/` is the base checkout's, and a leading
 `NAME=value` goes into the tests' environment. A chore's check and a check of `[review] checks` are read the same way
@@ -1378,7 +1378,7 @@ handles. It is printed as the line `coordination: <kind>` under the trace's head
 
 ### `shop spec coupling`
 
-Prints the coupling between the modules of the domain model (`spec/model/`), writing nothing, each module a bounded
+Prints the coupling between the modules of the domain model (`spec/modules/`), writing nothing, each module a bounded
 context the disentangling of a shop will make. A coupling is of the module depended on, by another module, and holds
 each word the other module's vocabulary borrows (an entry of it meaning an element of the module's model), each element of the module the
 other's model refers to, and each requirement of a capability of the other module that uses a word only the module
@@ -1587,7 +1587,7 @@ every step has one handler
 
 ### `shop features bindings`
 
-Reports each test that binds a scenario title no feature has (it would stop its Python module collecting), and with
+Reports each test that binds a scenario title no feature has (it would stop its Python file collecting), and with
 `--unbound` each scenario no test binds.\
 Synopsis: `shop features bindings [--tests TESTS] [--unbound [FEATURE ...]] [--json]`
 
@@ -1801,7 +1801,7 @@ $ shop measure defect b250 --says "work show prints the status under the notes w
 
 Founds a new bounded context in the repository it is run in: writes its scaffold and commits it in one commit.
 `spec/index.md` (the id given, its last part the title, `language: codified-2`, `imports: [base, request]`, and the
-`--purpose` given, if any, under its `## Purpose`), `spec/universal.md` (no condition), `spec/model/`, `spec/vocabulary/`, `spec/capabilities/`, `.shop/backlog/`,
+`--purpose` given, if any, under its `## Purpose`), `spec/universal.md` (no condition), `spec/modules/`, `spec/vocabulary/`, `spec/capabilities/`, `.shop/backlog/`,
 `.shop/records/README.md` (an empty records index), `.shop/plugin-version` (the plugin's release),
 `.shop/delivery.toml` (every key commented out at its default), `features/` and `tests/scenarios/conftest.py`, each
 empty folder with a `.gitkeep`, and `.gitignore` naming `.venv/`, `__pycache__/`, `.pytest_cache/` and
@@ -1868,7 +1868,7 @@ fails a session: any error exits 0 silently.
 | you send a prompt | `conversation_hook quote` | keeps the session and its transcript in the git dir for `shop work quote`; prints nothing, commits nothing |
 
 `conversation_hook` and `request_hook` are small scripts beside `work` that import only the standard library and their
-own Python modules, so a session starts fast. The names hook's start looks like this:
+own Python files, so a session starts fast. The names hook's start looks like this:
 
 ```console
 $ shop work names --hook

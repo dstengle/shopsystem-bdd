@@ -688,23 +688,6 @@ shall [x5: service the batches service (constant), x7: service the specification
       keep(e3, subject: x7, object: x8)
 ```
 
-## r65
-From: b920 r65.
-
-```reading
-While an item holds a model line, when the batches service applies the item to a specification, the specification service shall keep a model file that conforms to the model form and keep a vocabulary file that conforms to the vocabulary form.
-shall [x3: service the batches service (constant), x5: service the specification service (constant), x7: artifact the model form (constant), x9: artifact the vocabulary form (constant)]
-  while [x1: item, x2: model line]
-    in(x2, x1)
-  when [x4: specification]
-    request(e1, specification.apply, subject: x3, object: x1, to: x4)
-  response [x6: model file, x8: vocabulary file]
-    conforms(x6, x7)
-    keep(e2, subject: x5, object: x6)
-    conforms(x8, x9)
-    keep(e3, subject: x5, object: x8)
-```
-
 ## r66
 From: b928 r66.
 
@@ -723,4 +706,23 @@ shall [x4: service the batches service (constant), x6: service the specification
     keep(e3, subject: x6, object: x9)
     conforms(x10, x8)
     keep(e4, subject: x6, object: x10)
+```
+
+## r68
+Retires: r65. From: b931 r68.
+
+```reading
+While an item holds a model line, when the batches service applies the item to a specification, the specification service shall keep a modules folder that holds a model file, keep a model file that conforms to the model form and keep a vocabulary file that conforms to the vocabulary form.
+shall [x3: service the batches service (constant), x5: service the specification service (constant), x9: artifact the model form (constant), x11: artifact the vocabulary form (constant)]
+  while [x1: item, x2: model line]
+    in(x2, x1)
+  when [x4: specification]
+    request(e1, specification.apply, subject: x3, object: x1, to: x4)
+  response [x6: modules folder, x7: model file, x8: model file, x10: vocabulary file]
+    in(x7, x6)
+    keep(e2, subject: x5, object: x6)
+    conforms(x8, x9)
+    keep(e3, subject: x5, object: x8)
+    conforms(x10, x11)
+    keep(e4, subject: x5, object: x10)
 ```

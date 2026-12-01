@@ -16,7 +16,7 @@ refused since plugin 0.33, and a context with no domain model since 0.38; [upgra
 ```text
 spec/
   index.md                     the bounded context: id, language, packs, purpose, composition, upstreams
-  model/<module>.md            the domain model of one module: objects, lifecycles, relations, services, operations
+  modules/<module>.md          the domain model of one module: objects, lifecycles, relations, services, operations
   vocabulary/<module>.md       the words of one module, each naming one element of the model
   vocabulary/shared.md         the words every module reads
   capabilities/<name>.md       one capability: its groups of requirement lines
@@ -125,7 +125,7 @@ shall [x2: agent the person (constant), x3: service the backlog service (constan
     initiates(e2, subject: x3, status(x1) = `shaped`)
 ```
 
-"The person shapes the item" is a request of the operation `backlog.shape`, which `spec/model/tracking.md` declares
+"The person shapes the item" is a request of the operation `backlog.shape`, which `spec/modules/tracking.md` declares
 with its outcomes (`done | refused: item not an idea, no note`). g15's line states the refusal `item not an idea`; a
 refusal reason no line states is a violation (`v_m4`). `shop spec explain` prints what else a line means, here from the
 universal condition U17:
@@ -405,7 +405,7 @@ plugin version            .shop/plugin-version                                  
 restated ids              spec/restated.json                                      migrate upgrade
 capability                spec/capabilities/<name>.md                             work line --capability
 item's model lines        .shop/backlog/b<n>.md ## Requirements ### <module> model work line --model
-domain model module       spec/model/<module>.md                                  plugin item b354 (no command yet)
+domain model module       spec/modules/<module>.md                                plugin item b354 (no command yet)
 vocabulary term           spec/vocabulary/<module>.md                             plugin item b13 (no command yet)
 adapter contract          spec/adapters/<port>.toml                               plugin item b355 (no command yet)
 capability moves          spec/moves.json                                         migrate upgrade

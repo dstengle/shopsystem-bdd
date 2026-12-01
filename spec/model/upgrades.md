@@ -113,4 +113,10 @@ object kind form kind of artifact
 object id type form kind of artifact
 
 object frontmatter form kind of artifact
+
+object modules folder kind of file
+  relations: holds → model file (many)
+
+object old modules folder kind of file
+  relations: holds → model file (many)
 ```
