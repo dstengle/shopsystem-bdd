@@ -64,6 +64,10 @@ been renamed or retired since.
   "adapter specs: modules", "adapter specs: kinds" and "adapter specs: the modules folder", do in each tracked
   `adapters/<name>/spec/` that says `kind: adapter` what the earlier steps did in `spec/`. Its index keeps its kind, and
   `provider/` and `adr/` are left as they are. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+- **An upgrade from before 0.47.0 is refused while a batch is open** (b997): `shop migrate upgrade` changes nothing and
+  names the batch, its status and what to do: finish it with the plugin release the repository is on, or `shop work
+  batch abandon` it and start it again after the upgrade; one `awaiting-merge` is merged and recorded with `shop work
+  batch merged` first. Its branches hold `spec/model/`, so it could not be finished after the upgrade.
 - **`shop migrate run` writes the `kind:` of the index file, each design-decision and each capability** (b971). The
   missing `language:` is named by `shop spec check` until a session codifies the files. See
   [On the old system?](docs/upgrading.md#on-the-old-system).
