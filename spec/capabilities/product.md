@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40]
-unbuilt: []
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20]
+unbuilt: [r77, r78]
 ---
 
 # Product
@@ -67,9 +67,6 @@ The product a bounded context belongs to: its id and purpose, its actors and the
 
 ### [g19] A third-party provider is declared as a bounded context no shop keeps
 - [r19] When the person declares a bounded context with an id and a subdomain and without a shop, the product service shall keep the bounded context in the product and complete the request.
-
-### [g20] A bounded context whose id lies outside the product is refused
-- [r20] If the person declares a bounded context with an id that the id of this product does not cover, then the product service shall refuse the request and name the id.
 
 ### [g21] A bounded context addressing a subdomain the product does not hold is refused
 - [r21] If the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
@@ -230,4 +227,10 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 
 ### [g73] A subdomain whose id is out of the subdomain id form is refused
 - [r73] If the person declares a subdomain with an id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.
+
+### [g77] A bounded context that addresses no subdomain is not declared
+- [r77] If the person declares a bounded context with an id and without a subdomain, then the product service shall refuse the request and name the bounded context.
+
+### [g78] A bounded context whose id lies outside the product is refused naming the id
+- [r78] While this product has an id, if the person declares a bounded context with another id that the id does not cover, then the product service shall refuse the request and name the id.
 

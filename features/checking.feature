@@ -1551,3 +1551,12 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the file f1
+
+  @g180 @r180
+  Scenario: A bounded context of the domain map that addresses no subdomain is named
+    Given a bounded context b1
+    And the bounded context b1 addresses no subdomain
+    And this product holds the bounded context b1
+    When the person validates this specification
+    Then the specification service names the bounded context b1
+    And the specification service completes this request
