@@ -666,7 +666,7 @@ name in the one commit; what you put back stays. From 0.46 it rewrites only what
 
 **The kinds.** The step 0.47.0 "kinds" writes the `kind:` of each design-decision, capability, vocabulary file and
 index file that says none. A decision that `shop migrate run` of 0.47 made of a ledger after the upgrade has no
-`kind:`; from 0.48 it writes one.
+`kind:`; from 0.48 it writes one, and that of the index file and of each design-decision and capability it leaves.
 
 **The modules folder.** The step 0.47.0 "the modules folder" (design-decision 0155, "The modules folder is
 spec/modules") moves the domain model's module files, a driven port's too, from `spec/model/` to `spec/modules/`, in
@@ -740,6 +740,10 @@ mechanical change of the move in one run, or none, and commits nothing:
 ```console
 $ shop migrate run --context <owner/product/context>
 ```
+
+From 0.48 it writes the `kind:` of the index file and of each design-decision and capability. It writes no `language:`:
+of a relocated repository `shop spec check` names the missing `language:` of `spec/index.md` and of each capability
+until a session codifies those files.
 
 Review and commit what it did. Then `shop migrate upgrade` takes the repository from there through every step to 0.33.
 

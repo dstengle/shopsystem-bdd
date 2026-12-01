@@ -2,7 +2,7 @@
 False outside migration-tools. A noun phrase names a thing by its kind ("the work-item file w1"); the files of that
 kind are read off the given block (`FILES`), and a design-decision off the ledger entry the scenario gave it
 (`the ledger entry l2 has the design-decision d1`, kept under `decisions`). A `migrate run` that exits successfully
-also leaves a repository in which `spec check` finds no unresolved reference and no file problem."""
+leaves one in which `spec check` finds no unresolved reference and one file problem, its index's `language:`."""
 import json
 import re
 
@@ -284,7 +284,8 @@ def exits_ok(step):
     if isinstance(done.args, list) and done.args[2:3] == ["run"]:
         checked = shop_run.run("spec", "--root", step.repo, "check", "--json")
         report = json.loads(checked.stdout)["content"]
-        assert (report["unresolved"], report["problems"]) == ([], []), checked.stdout
+        found = report["unresolved"] + [p.split(";")[0] for p in report["problems"]]
+        assert found == ["spec/index.md: no language:"], checked.stdout
     return None
 
 
