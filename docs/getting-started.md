@@ -4,7 +4,7 @@ Python test module, so the step bindings of step 6 are a sketch of the one a fir
 from real runs on 2026-11-19: plugin 0.38.0, Python 3.11, pytest 9.1.1, pytest-bdd 8.1.0, in a scratch repository
 built from docs/examples/notes-cli/ with that Python module. The outputs of steps 3, 4, 5 and 7 are from runs on 2026-11-26,
 plugin 0.44.0; the declarations of step 4 and the plays and trace of step 7 on a copy of docs/examples/notes-cli/
-replayed as talking-with-claude.md says, and step 4's check in a context `shop migrate init` had just founded. The home
+replayed as internals-tour.md says, and step 4's check in a context `shop migrate init` had just founded. The home
 directory is written as ~, and long paths are cut with "...".
 -->
 
@@ -585,8 +585,10 @@ the trace of the job keep-notes:
   notes#r2 (served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 ```
 
-[Talking with Claude](talking-with-claude.md#your-product-and-its-jobs) walks the whole conversation, with what the
-session runs and what you see at each step. [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps the
+[Talking with Claude](talking-with-claude.md#your-product-and-its-jobs) walks the whole conversation: what you
+say, what Claude answers and what changes. [The product
+walk](internals-tour.md#the-product-walk-from-what-you-say-to-each-jobs-trace) has what the session runs at each step.
+[`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps the
 result: its product file and its capability with each group's job.
 
 ## 8. From here, keep saying what you want

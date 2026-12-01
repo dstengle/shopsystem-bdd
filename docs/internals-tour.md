@@ -1,6 +1,6 @@
 <!--
-Every output on this page is pasted from one real run, on 2026-11-10, of plugin 0.33.0 at commit 7f60e57de (main),
-in a throwaway clone with a local bare remote as origin and tests/scripts/stub_gh.py as $SHOPSYSTEM_WORK_GH.
+Every output on this page but those named last is pasted from one real run, on 2026-11-10, of plugin 0.33.0 at commit
+7f60e57de (main), in a throwaway clone with a local bare remote as origin and tests/scripts/stub_gh.py as $SHOPSYSTEM_WORK_GH.
 Paths into the scratch directory are cut to `...`. In that run `shop work quote` was given `--transcript` with a
 two-message transcript of the conversation below, because no live session's hook had kept one; in a session the
 hook does that for you. The merge in stop 8 was made by hand on the bare remote, and $STUB_GH_STATE told the
@@ -8,6 +8,8 @@ stand-in gh that pull request #1 was merged at that commit. Stop 2's outputs and
 plugin 0.38.0 (2026-11-19, branch domain-contract), where the line is a request to the backlog service; in the later
 stops' outputs the ids and names are written as 0.38.0 gives them (`items#r31` for 0.33's `items#r31`,
 `test_items.py` for `test_backlog.py`).
+Not from that run: "A quote read back" and "When an item is parked", which are this repository's own; stop 8's table of
+batch-32; and "The product walk", pasted from a run on a copy of docs/examples/notes-cli/ (plugin 0.44.0, 2026-11-26).
 -->
 
 # A tour of the internals: what the session runs underneath, from an idea to a merged batch
@@ -15,7 +17,8 @@ stops' outputs the ids and names are written as 0.38.0 gives them (`items#r31` f
 This page shows the machinery, not how to use it: you never type these commands, the session runs them for you. It
 follows one small feature all the way round the loop: from a sentence you say to Claude, to a requirement line, to a
 scenario, to a reviewed pull request, to a delivered item. You'll see what you say, what Claude does underneath,
-every command it runs and what each one printed.
+every command it runs and what each one printed. After the last stop,
+[the product walk](#the-product-walk-from-what-you-say-to-each-jobs-trace) does the same for a product and its jobs.
 
 The feature is real, and it lives in this repository's own `backlog` capability:
 
@@ -57,6 +60,23 @@ and pushed by each command. `shop work quote` copied your message, with the mess
 `.shop/quotes/24.md`, so the reason for this item is kept in your own words. `shop work shape` moved the item from
 `idea` to `shaped`: it's understood well enough to write its lines. Nothing has been built, and nothing will be
 until the item is `ready`.
+
+### A quote read back
+
+`shop work show` prints a quote with the turns around it. Here is one this repository keeps, the quote
+[Talking with Claude](talking-with-claude.md#why-your-words-are-kept) tells of:
+
+```console
+$ shop work show quote-20
+quote-20 "Once 4.0 is done, take a new backlog item to make some nice …"
+  session: 72e23fa5-6dee-49f3-a1d1-7e79096a0501
+  date: 2026-11-10
+...
+the person, 2026-11-10T04:19:13.250000+00:00, cited:
+I'm going offline. Please take care of pull requests and getting to 4.0.
+
+Once 4.0 is done, take a new backlog item to make some nice user documentation for the plugin and then get to work on the backlog item. I trust you to make some delightful docs.
+```
 
 ## Stop 2: the line
 
@@ -181,8 +201,9 @@ don'ts this stop ran into.
 This tour's clone keeps no product file, so the line serves no declared job. In a shop that has declared its product,
 Claude would also dedicate the new group to the job it does, on the same item, with `--serves`; the batch writes it as
 the group's `serves:` line, and `shop spec trace <job>` then lists every requirement that does the job.
-[Talking with Claude](talking-with-claude.md#your-product-and-its-jobs) walks that conversation on
-[the notes example](examples/notes-cli/README.md), which keeps its product and its jobs.
+[The product walk](#the-product-walk-from-what-you-say-to-each-jobs-trace) runs those commands on
+[the notes example](examples/notes-cli/README.md), which keeps its product and its jobs;
+[Talking with Claude](talking-with-claude.md#your-product-and-its-jobs) has the conversation above them.
 
 ## Stop 3: rate and ready
 
@@ -324,6 +345,30 @@ clean, that every commit cites `Item: b250`, that nothing under `.shop/` changed
 `unbuilt:`, and that the whole suite passes in the worktree. A refusal names which one failed and why. A question
 the subagent can't settle doesn't come to you mid-build: the driver parks the item with `shop work batch park`, the rest
 of the batch carries on, and you answer it later with `shop work answer`.
+
+### When an item is parked
+
+Nothing was parked on this tour. Here is an item of this repository's that was; `shop work backlog` lists it under its
+own heading:
+
+```console
+$ shop work backlog
+...
+## needs-input (1)
+
+| rank | item | title | provenance | value | urgency | size | score | waiting on |
+|---|---|---|---|---|---|---|---|---|
+| 1 | b7 | Close the generator gaps in spec_steps | own | high-value | medium-urgency | large | 1.67 | question: The item's lines fail the suite as applied, before any code: ... How are the gloss and r20 reworded? ... |
+```
+
+Claude records the answer you give it
+([the conversation](talking-with-claude.md#redirecting-or-saying-stop)), or you record it yourself. The item goes back
+to `shaped`, the question and its answer kept on it, and it's shaped and readied again:
+
+```console
+$ shop work answer b7 "Reword the gloss as one sentence and give g20 its own trigger; retire readiness#r12; yes, change the three asserts."
+b7 "Close the generator gaps in spec_steps" shaped
+```
 
 ## Stop 7: the pull request and its review
 
@@ -477,6 +522,176 @@ before it's built. An abandoned batch puts its items back to `ready`.
 
 Look at what you did on the whole tour: you said one sentence, and you merged one pull request. Everything between
 was Claude, checked at each step by a tool that could refuse it.
+
+## The product walk: from what you say to each job's trace
+
+The tour above served no declared job. This walk is the machinery under
+[the conversation about your product and its jobs](talking-with-claude.md#your-product-and-its-jobs), on the notes
+tool, as [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps it. That folder is where these steps
+**end**: its product file and the `serves:` lines of its capability are what they write. To replay them from their
+start, copy the folder into a git repository of its own, take out `.shop/product/`, every `serves:` line and the group
+g5 of `spec/capabilities/notes.md`, run `shop spec annotate` and `shop features generate`, and commit.
+
+### The product, its actor and its jobs
+
+From what you say, Claude names the product and its one actor, then writes each thing the writer wants done as a job.
+Finding notes and clearing them out make no sense before notes are kept, so those two jobs **need** `keep-notes`:
+
+```console
+$ shop spec product example.org/notes --purpose "Keep a writer's passing thoughts at hand."
+declared the product example.org/notes
+$ shop spec actor "the writer"
+declared the product actor the writer
+$ shop spec job keep-notes --actor "the writer" --statement "When a thought comes up, the writer wants to note it down, so they can find it later."
+declared the job keep-notes
+$ shop spec job find-notes --actor "the writer" --statement "When the writer sits down to write, the writer wants to see every note they kept, so they can pick one up." --needs keep-notes
+declared the job find-notes
+$ shop spec job clear-notes --actor "the writer" --statement "When a note is done with, the writer wants to remove it, so they can keep the list short." --needs keep-notes
+declared the job clear-notes
+```
+
+Then the product's domain map: one core subdomain for the three jobs (each job given with its own `--serves`), this
+bounded context addressing it under the id `shop migrate init` gave it, each job assigned to it, and the writer
+mapped to the actor this context's model already calls "the person":
+
+```console
+$ shop spec subdomain note-keeping --type core --serves keep-notes --serves find-notes --serves clear-notes
+declared the subdomain note-keeping
+$ shop spec context bounded-context/example.org/notes/notes-cli --addresses note-keeping --shop example.org/notes/shop
+declared the bounded context bounded-context/example.org/notes/notes-cli kept by example.org/notes/shop
+$ shop spec assign keep-notes --to bounded-context/example.org/notes/notes-cli
+assigned the job keep-notes to the bounded context bounded-context/example.org/notes/notes-cli
+$ shop spec assign find-notes --to bounded-context/example.org/notes/notes-cli
+assigned the job find-notes to the bounded context bounded-context/example.org/notes/notes-cli
+$ shop spec assign clear-notes --to bounded-context/example.org/notes/notes-cli
+assigned the job clear-notes to the bounded context bounded-context/example.org/notes/notes-cli
+$ shop spec plays "the writer" --in bounded-context/example.org/notes/notes-cli --as "the person"
+mapped the product actor the writer to the person in the bounded context bounded-context/example.org/notes/notes-cli
+```
+
+**What happened.** Each command was one commit of `.shop/product/product.toml`. An id out of its form would have been
+refused, and so would `shop spec plays` if the model held no such actor: in a new context it waits until the first
+batch is merged. A declaration made wrongly is taken back with `shop spec unassign` or `shop spec drop job`,
+`drop actor`, `drop subdomain` or `drop context`, each refused while something still refers to what it drops, naming
+all of it at once; then it is declared again. `shop spec reassign` moves a job to another bounded context and keeps
+the earlier assignment.
+
+### The check, with nothing serving a job
+
+With the product declared and no group dedicated to a job, every job is unserved:
+
+```console
+$ shop spec check
+warning w_unreached_sub  a subdomain of a job held here whose trace reaches no bounded context that addresses it  (3)
+    clear-notes, note-keeping
+    find-notes, note-keeping
+    keep-notes, note-keeping
+warning w_unserved_cap  a capability serves no job  (1)
+    capability/example.org/notes/notes-cli/notes
+warning w_unserved_job  a job nothing serves  (3)
+    job/example.org/notes/notes-cli/clear-notes
+    job/example.org/notes/notes-cli/find-notes
+    job/example.org/notes/notes-cli/keep-notes
+warning w_untriggered_actor  a product actor of a job held here whose actor here triggers no line of the job's trace  (3)
+    clear-notes, the writer
+    find-notes, the writer
+    keep-notes, the writer
+0 violations, 10 warnings, 0 unresolved references, 0 file problems
+```
+
+These are warnings, not errors: they say what is still to do.
+
+### Each group dedicated to its job
+
+Claude dedicates each existing group to its job on an item, by the group's id. The behaviour you added gets a new
+line, and its group a job too:
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop work idea "The notes serve the writer's jobs"
+b1 "The notes serve the writer's jobs" idea
+$ shop work shape b1 --note "Dedicate each group of notes to the job it does, and refuse removing a removed note."
+b1 "The notes serve the writer's jobs" shaped
+$ shop work line b1 --serves notes#g1 keep-notes
+b1 "The notes serve the writer's jobs": notes#g1 serves keep-notes
+$ shop work line b1 --serves notes#g2 keep-notes
+b1 "The notes serve the writer's jobs": notes#g2 serves keep-notes
+$ shop work line b1 --serves notes#g3 find-notes
+b1 "The notes serve the writer's jobs": notes#g3 serves find-notes
+$ shop work line b1 --serves notes#g4 clear-notes
+b1 "The notes serve the writer's jobs": notes#g4 serves clear-notes
+$ shop work line b1 --into notes --group "A removed note is not removed again" 'If the person removes a note whose status is `removed`, then the notes service shall refuse the request.' --serves clear-notes
+b1 "The notes serve the writer's jobs": notes#r5 If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+b1 "The notes serve the writer's jobs": notes#g5 serves clear-notes
+```
+
+`shop work ready` takes a shaped item, never an idea, so the idea is shaped first: `shop work shape` gives it its
+shaping note, the sentence that says what the item is to do. Without `--note` it is refused, naming the option
+(`has no shaping note; give it one with the --note option`).
+
+`--serves <job>` goes with the line it dedicates: after the line's text, as here, or before it. A job the product does
+not hold is refused, so a typo in a job's id can't slip through:
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop work line b1 --serves notes#g1 write-notes
+work line: --serves: the product holds no job write-notes
+```
+
+An item whose only lines are `--serves` pairs is ready too: the pairs alone would pass the readiness bar. Here the
+item also holds r5, the behaviour you added.
+
+### The trace before the batch
+
+The pairs are on the item, not yet in `spec/`, so a plain `shop spec trace` says nothing serves the job and points at
+the item. With `--item`, the session reads the trace with the item applied to a copy, and checks it the same way;
+nothing in `spec/` changes:
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop spec trace keep-notes
+spec: job keep-notes is served by no requirement group; the item b1 holds one that serves it: trace it with --item b1
+$ shop spec check --item b1
+0 violations, 0 warnings, 0 unresolved references, 0 file problems
+$ shop spec trace clear-notes --item b1
+the trace of the job clear-notes:
+  notes#r4 (served by notes#g4): When the person removes a note, the notes service shall set the status of the note to `removed`.
+  notes#r5 (served by notes#g5): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+  notes#r1 (needed job keep-notes: served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+```
+
+Ten warnings down to none. Each line of the trace says why it's there: served by a group of the job, or brought by a
+job it needs.
+
+### The batch, and the trace after it
+
+```console
+$ shop work ready b1
+b1 "The notes serve the writer's jobs" ready
+$ shop work batch start
+batch-1 building: t1 b1 "The notes serve the writer's jobs"
+batch brief: .../.shop/worktrees/batch-1-driver/brief.md
+```
+
+The batch writes each pair as its group's `serves:` line in `spec/capabilities/notes.md`, and r5 with its scenario.
+Once its pull request is merged, the trace needs no `--item`. On the example as it's kept:
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop spec --root docs/examples/notes-cli trace keep-notes
+the trace of the job keep-notes:
+  notes#r1 (served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  notes#r2 (served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+$ shop spec --root docs/examples/notes-cli trace find-notes
+the trace of the job find-notes:
+  notes#r3 (served by notes#g3): When the person lists the notes, the notes service shall return every note.
+  notes#r1 (needed job keep-notes: served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+```
+
+**What happened.** Nothing was written: the trace is derived from the `serves:` lines and the jobs' needs each time.
+[The product commands](reference/commands.md#shop-spec-product) have every option.
 
 **Next:**
 
