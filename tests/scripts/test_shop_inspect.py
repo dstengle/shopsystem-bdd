@@ -1,11 +1,16 @@
 """shop_inspect: every part of the shop's configuration that is missing or wrong named at once, each with the command
-that mends it (b866, shop r8-r10, r12); a context configuration that cannot be read named too, beside the rest; the
-notes example's shop passing (r11)."""
+that mends it (b866, shop r8-r10, r12); a file out of its form named too, beside the rest (b990, r13); the remedy of the plugin
+version file followed to a passing inspection, the spec unchanged; the notes example's shop passing (r11)."""
+import shutil
+import subprocess
+
+import pytest
 import shop_contexts
 import shop_inspect
 import shop_run
 from docs_testing import EXAMPLE
 
+VERSION_FILE = ".shop/plugin-version"
 UNFORMED = "example.org/home/notes"
 
 
@@ -39,6 +44,76 @@ def test_an_empty_context_configuration_and_an_empty_version_file_are_named(tmp_
     _keep(tmp_path, shop_contexts.render([]))
     (tmp_path / ".shop" / "plugin-version").write_text("\n")
     assert _names(tmp_path) == ["context configuration:.shop/contexts.toml", "plugin version file:.shop/plugin-version"]
+
+
+def test_a_file_that_is_not_utf_8_is_named_beside_the_rest(tmp_path):
+    (tmp_path / ".shop").mkdir()
+    (tmp_path / shop_contexts.REL).write_bytes(b"\xff")
+    (tmp_path / VERSION_FILE).write_bytes(b"0.47.0 \xff\n")
+    assert _names(tmp_path) == ["context configuration:.shop/contexts.toml", "plugin version file:.shop/plugin-version"]
+    assert ".shop/contexts.toml is not UTF-8" in dict(shop_inspect.found(tmp_path))[_names(tmp_path)[0]]
+    done = shop_run.run("work", "--root", tmp_path, "inspect")
+    assert done.gave("failed") and len(done.stderr.splitlines()) == 2, done.stdout + done.stderr
+
+
+def test_the_context_commands_refuse_a_context_configuration_that_is_not_utf_8(tmp_path):
+    root = _example(tmp_path)
+    (root / shop_contexts.REL).write_bytes(b"\xff")
+    for command in (["keep", "bounded-context/example.org/notes/other"], ["list"]):
+        done = shop_run.run("work", "--root", root, "context", *command)
+        assert done.gave("refused") and "is not UTF-8" in done.stderr, done.stdout + done.stderr
+
+
+def _git(root, *args):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *args], cwd=root, check=True,
+                          capture_output=True, text=True).stdout
+
+
+def _example(tmp_path):
+    root = tmp_path / "notes"
+    shutil.copytree(EXAMPLE, root)
+    _git(root, "init", "-q", "-b", "main")
+    for key, value in (("user.name", "t"), ("user.email", "t@example.org")):
+        _git(root, "config", key, value)
+    _git(root, "add", "-A", "-f")
+    _git(root, "commit", "-q", "-m", "example")
+    return root
+
+
+@pytest.mark.parametrize("held", [None, b"", b"banana\n", b"\xff"])
+def test_the_remedy_of_the_plugin_version_file_passes_the_inspection_the_spec_unchanged(tmp_path, held):
+    root = _example(tmp_path)
+    release = (root / VERSION_FILE).read_text()
+    if held is None:
+        _git(root, "rm", "-q", VERSION_FILE)
+    else:
+        (root / VERSION_FILE).write_bytes(held)
+        _git(root, "add", "-f", VERSION_FILE)
+    _git(root, "commit", "-q", "-m", "fault")
+    [(_, message)] = shop_inspect.found(root)
+    assert all(x in message for x in ("write the release the repository is on in it, one line", "commit the file",
+                                      "then run `shop migrate upgrade`"))
+    assert ("0.23.1" in message) == (held is None) and "and that" not in message
+    (root / VERSION_FILE).write_text(release)
+    done = shop_run.run("migrate", "upgrade", cwd=root)
+    assert "uncommitted" in done.stderr, done.stdout + done.stderr
+    _git(root, "add", "-f", VERSION_FILE)
+    _git(root, "commit", "-q", "-m", "the release")
+    done = shop_run.run("migrate", "upgrade", cwd=root)
+    assert done.gave("done"), done.stdout + done.stderr
+    assert shop_inspect.found(root) == []
+    assert _git(root, "diff", "--stat", "HEAD~2", "--", "spec") == "" and _git(root, "status", "--porcelain") == ""
+
+
+def test_migrate_says_a_plugin_version_file_that_is_not_utf_8_holds_no_version(tmp_path):
+    root = _example(tmp_path)
+    (root / VERSION_FILE).write_bytes(b"\xff")
+    said = ".shop/plugin-version holds no version: it is not UTF-8"
+    for command in (["status"], ["upgrade"]):
+        done = shop_run.run("migrate", *command, cwd=root)
+        assert done.gave("refused") and said in done.stderr, done.stdout + done.stderr
+    hook = shop_run.run("migrate", "status", "--hook", cwd=root)
+    assert hook.returncode == 0 and hook.stdout == "Tell the person that %s.\n" % said, hook.stdout + hook.stderr
 
 
 def test_the_notes_example_s_shop_passes():

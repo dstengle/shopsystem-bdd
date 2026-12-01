@@ -1710,3 +1710,33 @@ Feature: Upgrades
     And the design-decision d1 conforms to the kind form
     And the upgrades service keeps the capability c1
     And the capability c1 conforms to the kind form
+
+  @g64 @r64
+  Scenario: A repository before 0.47.0 is not upgraded while a batch is open (case 1)
+    Given the release of this repository is `0.23.1`
+    And a batch b1
+    And the status of the batch b1 is `building`
+    When the person upgrades this repository
+    Then the upgrades service refuses this request
+    And the upgrades service names the batch b1
+    And the upgrades service does not change a file
+
+  @g64 @r64
+  Scenario: A repository before 0.47.0 is not upgraded while a batch is open (case 2)
+    Given the release of this repository is `0.23.1`
+    And a batch b1
+    And the status of the batch b1 is `in-review`
+    When the person upgrades this repository
+    Then the upgrades service refuses this request
+    And the upgrades service names the batch b1
+    And the upgrades service does not change a file
+
+  @g64 @r64
+  Scenario: A repository before 0.47.0 is not upgraded while a batch is open (case 3)
+    Given the release of this repository is `0.23.1`
+    And a batch b1
+    And the status of the batch b1 is `awaiting-merge`
+    When the person upgrades this repository
+    Then the upgrades service refuses this request
+    And the upgrades service names the batch b1
+    And the upgrades service does not change a file

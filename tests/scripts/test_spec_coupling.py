@@ -85,6 +85,21 @@ def test_a_table_of_a_release_before_0_46_is_refused(tmp_path):
     assert all(word in str(why.value) for word in (".shop/modules.toml", "[b]", "no files", "shop migrate upgrade"))
 
 
+def test_a_table_with_modules_is_renamed_by_hand(tmp_path):
+    """b994: the refusal says what mends it where no upgrade step is pending, and is read once it is done."""
+    import spec_coupling_imports
+    from plumbing.shop_refused import Refused
+    root = _repo(tmp_path, {}, '[b]\nmodules = ["b/*.py"]\n')
+    with pytest.raises(Refused) as why:
+        spec_coupling_imports.groups(root)
+    assert str(why.value) == (
+        ".shop/modules.toml: the table [b] has modules, which a release before 0.46.0 read, and no files: rename its "
+        "modules to files, which shop migrate upgrade does in a repository before 0.46.0")
+    (root / ".shop/modules.toml").write_text('[b]\nfiles = ["b/*.py"]\n')
+    declared = spec_coupling_imports.groups(root)
+    assert spec_coupling_imports.module_of_file(declared, "b/x.py") == "b"
+
+
 def test_a_file_two_tables_match_is_the_first_tables(tmp_path):
     import spec_coupling_imports
     declared = spec_coupling_imports.groups(_repo(

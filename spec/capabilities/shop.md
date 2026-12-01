@@ -50,3 +50,6 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 ### [g11] A shop that keeps its configuration passes its inspection
 - [r11] While a bounded context whose id conforms to the context id form is in the shop and this repository has a plugin version file that holds a version, when the person inspects the shop, the shop service shall complete the request.
 
+### [g13] A context configuration out of its form fails the inspection of the shop
+- [r13] While the context configuration does not conform to the context configuration form, if the person inspects the shop, then the shop service shall fail the check and name the context configuration.
+

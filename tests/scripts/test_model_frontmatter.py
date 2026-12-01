@@ -3,7 +3,8 @@ the form's kinds, id type and required fields, and the files out of it."""
 import model_forms
 import model_frontmatter
 import pytest
-from backlog_testing import REPO
+import shop_run
+from backlog_testing import REPO, git
 from plumbing.shop_refused import Refused
 
 PATH = "ex.com/prod/ctx"
@@ -117,3 +118,69 @@ def test_a_file_with_no_frontmatter_a_record_and_an_adapter_specs_index_are_out(
 
 def test_no_file_of_this_repository_is_a_problem():
     assert model_frontmatter.problems(REPO) == []
+
+
+def checked(repo):
+    """The file problems `spec check` names in the repository at `repo`, and whether it passed."""
+    done = shop_run.run("spec", "--root", repo, "check")
+    return [line for line in done.stdout.splitlines() if line.startswith("file: ")], done.gave("passed")
+
+
+def merged_in(repo, form, **changed):
+    """The file of the form as a branch merges it in, whole but for `changed`; its path."""
+    rel = write(repo, form, **changed)
+    path = repo / rel
+    path.write_text(path.read_text().replace("\n# X\n", "\n# 0001. X\n\n## Decision\n\nX.\n"))
+    return rel
+
+
+@pytest.mark.parametrize("form", ["design-decision", "quote"])
+@pytest.mark.parametrize("field", ["kind", "id"])
+def test_the_hint_says_what_to_write_by_hand_where_no_step_is_pending(backlog_repo, form, field):
+    """A file merged in at 0.47.0, which no upgrade step brings to its form: what the hint says of it, done by hand,
+    makes the check pass (b998)."""
+    index = backlog_repo / write(backlog_repo, "index file")
+    index.write_text(index.read_text().replace("%s/x" % PATH, PATH))
+    (backlog_repo / ".shop").mkdir()
+    (backlog_repo / ".shop/plugin-version").write_text("0.47.0\n")
+    assert checked(backlog_repo) == ([], True)
+    tier = {"tier": "judgement", "date": "2026-12-01"} if form == "design-decision" else {}
+    rel = merged_in(backlog_repo, form, **tier, **{field: None if field == "kind" else "gadget/%s/x" % PATH})
+    git(backlog_repo, "add", "-A")
+    git(backlog_repo, "commit", "-q", "-m", "a file of an older release merged in")
+    shop_run.run("migrate", "upgrade", cwd=backlog_repo)
+    found = [said for said in checked(backlog_repo)[0] if rel in said and "shop migrate upgrade" in said]
+    said = "; where no upgrade step is pending, or it is still so after it, write %s by hand"
+    by_hand = said % ("kind: %s" % model_forms.kind_of(form) if field == "kind" else "the id in its type")
+    assert len(found) == 1 and found[0].endswith(by_hand), found
+    merged_in(backlog_repo, form, **tier)       # what the hint says, written
+    assert checked(backlog_repo) == ([], True)
+
+
+def test_by_hand_names_each_kind_a_form_may_say():
+    found, = model_frontmatter.wrong("domain model module", {"id": "module/x", "imports": []})
+    assert found.endswith("write kind: module or kind: port by hand")
+
+
+@pytest.mark.parametrize("rel, form", [
+    (".shop/quotes/README.md", "quote"), (".shop/directives/x.md", "directive"), (".shop/backlog/b1-notes.md", "item"),
+    (".shop/backlog/b.md", "item"), (".shop/requests/q1-notes.md", "request"),
+    (".shop/batches/1/review-notes.md", "review record"), (".shop/batches/1/defect-1-notes.md", "defect"),
+    (".shop/batches/x/plan.md", "batch plan")])
+def test_a_side_file_is_of_no_numbered_form_and_its_numbered_neighbour_is(tmp_path, rel, form):
+    (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / rel).write_text("---\ntitle: Notes\n---\n\n# Notes\n")
+    neighbour = write(tmp_path, form, kind=None)
+    found, = model_frontmatter.problems(tmp_path)
+    assert found.startswith("%s: no kind:;" % neighbour), found
+
+
+@pytest.mark.parametrize("folder", ["modules", "vocabulary", "capabilities"])
+def test_a_side_file_of_the_specification_is_checked_unless_it_has_no_frontmatter(tmp_path, folder):
+    page = tmp_path / "spec" / folder / "README.md"
+    page.parent.mkdir(parents=True)
+    page.write_text("# The pages here\n")
+    assert model_frontmatter.problems(tmp_path) == []
+    page.write_text("---\ntitle: The pages here\n---\n")
+    found = model_frontmatter.problems(tmp_path)
+    assert found and all(said.startswith("spec/%s/README.md: " % folder) for said in found), found

@@ -1,6 +1,7 @@
 """A repository that holds its model files in the old modules folder `spec/model/` (b927, checking r183, parsing r32):
 every command that reads the domain model refuses it naming the folder and `shop migrate upgrade`, `spec check` fails
-with that one file problem, with `spec/modules/` beside it or not, and what reads no model goes on."""
+with that one file problem, with `spec/modules/` beside it or not, and what reads no model goes on. The refusal says
+whose folder it is, and the move by hand that mends it where the upgrade does not (b994)."""
 import json
 import os
 
@@ -9,7 +10,10 @@ import shop_run
 from backlog_testing import git, state, work, write_item
 from test_backlog_terms import modelled  # noqa: F401  (the fixture)
 
-SAID = "spec/model/ is the modules folder of a release before 0.47.0: run shop migrate upgrade"
+MENDS = ("%(top)sspec/model/ is the modules folder of a release before 0.47.0: run shop migrate "
+         "upgrade; where no upgrade step is pending, or a model file is still there after it, move the file to "
+         "%(top)sspec/modules/ by hand, merging it into a file of its name there (paths from the top folder)")
+SAID = MENDS % {"top": ""}
 LINE = "When the person adds a note, the notes service shall file the note."
 HELD = "\n## Requirements\n\n### notebook\n\n#### [g90] Kept\n- [r90] %s\n" % LINE
 CHECKED = "0 violations, 0 warnings, 0 unresolved references, 1 file problems"
@@ -93,3 +97,56 @@ def test_migrate_upgrade_moves_the_files_and_the_model_is_read(modelled, release
     assert done.returncode == 0, done.stdout + done.stderr
     assert (modelled / "spec/modules/notes.md").is_file() and not (modelled / "spec/model").exists()
     assert shop_run.run("spec", "--root", modelled, "parse", LINE).returncode == 0
+
+
+def refused(root, said):
+    done = shop_run.run("spec", "--root", root, "check")
+    assert done.gave("failed") and done.stdout.splitlines() == ["file: " + said, CHECKED], done.stdout + done.stderr
+
+
+def committed(repo, message):
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", message)
+
+
+def test_a_committed_file_of_a_later_release_is_moved_by_hand(modelled):  # noqa: F811
+    """An older branch merged in: no step is pending, so the upgrade changes no file, and the move mends it."""
+    git(modelled, "mv", "spec/modules", "spec/model")
+    (modelled / ".shop/plugin-version").write_text("0.47.0\n")
+    committed(modelled, "an older branch merged")
+    done = shop_run.run("migrate", "upgrade", cwd=modelled)
+    assert done.returncode == 0 and (modelled / "spec/model/notes.md").is_file(), done.stdout + done.stderr
+    refused(modelled, SAID)
+    git(modelled, "mv", "spec/model", "spec/modules")
+    assert shop_run.run("spec", "--root", modelled, "parse", LINE).gave("done")
+
+
+def test_an_ignored_file_the_upgrade_leaves_is_moved_by_hand(modelled):  # noqa: F811
+    git(modelled, "mv", "spec/modules", "spec/model")
+    (modelled / ".gitignore").write_text("spec/model/kept.md\n")
+    (modelled / ".shop/plugin-version").write_text("0.46.0\n")
+    committed(modelled, "the old modules folder")
+    (modelled / "spec/model/kept.md").write_text(
+        "---\nid: module/ex.com/prod/ctx/kept\nkind: module\nimports: []\n---\n# Kept\n")
+    done = shop_run.run("migrate", "upgrade", cwd=modelled)
+    assert done.returncode == 0 and (modelled / "spec/modules/notes.md").is_file(), done.stdout + done.stderr
+    refused(modelled, SAID)
+    (modelled / "spec/model/kept.md").rename(modelled / "spec/modules/kept.md")
+    assert shop_run.run("spec", "--root", modelled, "parse", LINE).gave("done")
+
+
+@pytest.mark.parametrize("whose", ["", "adapters/shelf/"])
+def test_a_check_of_an_adapter_spec_says_whose_file_to_move_by_hand(modelled, whose):  # noqa: F811
+    """Its parent's folder is not named as if it were the adapter spec's own, nor its own as if its parent's."""
+    shelf = modelled / "adapters/shelf"
+    (shelf / "spec").mkdir(parents=True)
+    ident = next(line for line in (modelled / "spec/index.md").read_text().splitlines() if line.startswith("id: "))
+    (shelf / "spec/index.md").write_text("---\n%s/adapter/shelf\nkind: adapter\ntitle: Shelf\n---\n\n# Shelf\n" % ident)
+    old_folder = modelled / whose / "spec/model"
+    old_folder.mkdir()
+    (old_folder / "kept.md").write_text((modelled / "spec/modules/notes.md").read_text())
+    refused(shelf, MENDS % {"top": whose})
+    (modelled / whose / "spec/modules").mkdir(exist_ok=True)
+    (old_folder / "kept.md").rename(modelled / whose / "spec/modules/kept.md")
+    after = shop_run.run("spec", "--root", shelf, "check").stdout
+    assert "of a release before" not in after, after

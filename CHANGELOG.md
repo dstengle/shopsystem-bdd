@@ -37,6 +37,12 @@ been renamed or retired since.
   (`.shop/contexts.toml`) that keeps no bounded context, a kept id out of the context id form, and the plugin version
   file missing or holding no version. It reads only, and nothing else runs it. Setting a repository up now keeps its
   context (`shop work context keep`) and inspects the shop; the notes example keeps both files.
+- **A shop configuration file that is not UTF-8 is named, and the remedies of the plugin version file work** (b990):
+  `shop work inspect`, `shop work context keep` and `shop work context list` name a context configuration that is not
+  UTF-8, and `shop work inspect`, `shop migrate status`, its SessionStart hook and `shop migrate upgrade` say a
+  `.shop/plugin-version` that is not UTF-8 holds no version, in place of a crash. The inspection says to write the release
+  the repository is on in a missing or wrong plugin version file, commit it and then upgrade; a missing file was said to
+  be mended by `shop migrate upgrade` alone, which ran every step on a repository of a later release.
 - **The product's refusals name every blocker, and an unknown job as unknown** (b842): `shop spec drop` refuses naming
   everything that still refers to what it drops at once, each with what to do of it; `shop spec unassign` and `shop
   spec trace` say of a job that is no job of the product that it is a job outside the product (a job the bounded context
@@ -49,14 +55,18 @@ been renamed or retired since.
   `id:` of another type, or a field the form requires that is not there, of every item, batch file, request, quote,
   directive and spec file with frontmatter. A record is left to its own checks, and a design-decision's `tier:` to
   `w_untiered`. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+- **That check's hint has a way out where no upgrade step is pending** (b998): beside `shop migrate upgrade` it says
+  what `kind:`, or the id in its type, to write by hand. A file is of a numbered form only when its name has the number,
+  so `.shop/quotes/README.md` or `.shop/backlog/b1-notes.md` is none; a file of `spec/` is checked as before.
 - **The reference says the lexicon's codes, the `shop spec` commands that write and one line a group as they are**
   (b985): `shop spec lexicon --check` prints `v_t4` to `v_t17`, `v_t22` has its row, the commands that write files are
   each named with whether they commit, and a group is one line (`v15l`), in the shaping-items skill too.
 - **A repository with the old modules folder is refused, not read** (b927): every command that reads the domain model
   refuses a `spec/model/` that holds a model file naming `shop migrate upgrade`, and `shop spec check` fails with it as
-  its one file problem. Every reader outside the upgrade steps reads `module:`, `files` and `spec/modules/` alone; the
-  steps read an earlier release's files through one scratch copy. See
-  [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+  its one file problem. The refusal names the folder by its path from the top folder, and says the move by hand where no
+  upgrade step mends it, as that of a `.shop/modules.toml` table with `modules` says the rename (b994). Every reader
+  outside the upgrade steps reads `module:`, `files` and `spec/modules/` alone; the steps read an earlier release's
+  files through one scratch copy. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
 - **An upgrade from 0.45.0 or later rewrites no old command line** (b966): a page that tells history, under `docs/`
   say, stays as it is. `shop migrate upgrade` rewrites them only of a repository before 0.45.0, once, naming each file;
   a page put back by hand stays put back. See [From 0.45 to 0.46](docs/upgrading.md#from-045-to-046).
@@ -64,6 +74,10 @@ been renamed or retired since.
   "adapter specs: modules", "adapter specs: kinds" and "adapter specs: the modules folder", do in each tracked
   `adapters/<name>/spec/` that says `kind: adapter` what the earlier steps did in `spec/`. Its index keeps its kind, and
   `provider/` and `adr/` are left as they are. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+- **An upgrade from before 0.47.0 is refused while a batch is open** (b997): `shop migrate upgrade` changes nothing and
+  names the batch, its status and what to do: finish it with the plugin release the repository is on, or `shop work
+  batch abandon` it and start it again after the upgrade; one `awaiting-merge` is merged and recorded with `shop work
+  batch merged` first. Its branches hold `spec/model/`, so it could not be finished after the upgrade.
 - **`shop migrate run` writes the `kind:` of the index file, each design-decision and each capability** (b971). The
   missing `language:` is named by `shop spec check` until a session codifies the files. See
   [On the old system?](docs/upgrading.md#on-the-old-system).

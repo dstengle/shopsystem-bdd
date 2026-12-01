@@ -1114,3 +1114,27 @@ shall [x3: artifact the kind form (constant), x4: agent the person (constant), x
     conforms(x8, x3)
     keep(e4, subject: x5, object: x8)
 ```
+
+## r64
+From: b997 r64.
+
+```reading
+While the release of this repository is before `0.47.0` and the status of a batch is one of `building`, `in-review` or `awaiting-merge`, if the person upgrades this repository, then the upgrades service shall refuse the request, name the batch and change no file.
+shall [x1: repository "the repository the request is made in" (indexical), x3: agent the person (constant), x4: service the upgrades service (constant), x5: request "the request the trigger makes" (indexical)]
+  while [x2: batch]
+    cmp(release(x1)) before `0.47.0`
+    or
+      case
+        status(x2) = `building`
+      case
+        status(x2) = `in-review`
+      case
+        status(x2) = `awaiting-merge`
+  if
+    request(e1, upgrades.upgrade, subject: x3, object: x1)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+    not [x6: file]
+      change(e4, subject: x4, object: x6)
+```

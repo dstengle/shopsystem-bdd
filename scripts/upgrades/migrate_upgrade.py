@@ -8,6 +8,7 @@ import sys
 import types
 from pathlib import Path
 
+import batch_plan
 import spec_modules
 from plumbing import shop_files
 from plumbing.migrate_write import check_moves, git, top_level, uncommitted
@@ -33,6 +34,7 @@ from upgrades import (
 SCRIPTS = Path(__file__).resolve().parents[1]
 VERSION_FILE = ".shop/plugin-version"
 UNRECORDED = "0.23.1"
+BATCH_KEEPS = "0.47.0"  # a batch opened before it, its branches with the old modules folder, does not survive an upgrade
 BATCH = 500  # paths a `git add` stages at once: one process per batch, not one per file
 STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>", migrate_upgrade_ids),
          ("0.25.0", "answers, not rulings",
@@ -85,20 +87,24 @@ def plugin_version():
 
 def repository_version(root):
     path = root / VERSION_FILE
-    return path.read_text().strip() if path.is_file() else UNRECORDED
+    return path.read_text(encoding="utf-8").strip() if path.is_file() else UNRECORDED
 
 
 def no_version(root):
-    """What `.shop/plugin-version` holds when that is no version (dotted numbers), else None."""
+    """What `.shop/plugin-version` holds when that is no version (dotted numbers), else None; no text is read
+    of a file that is not UTF-8."""
     path = root / VERSION_FILE
     if not path.is_file():
         return None
-    held = path.read_text().strip()
+    try:
+        held = path.read_text(encoding="utf-8").strip()
+    except UnicodeDecodeError:
+        return "it is not UTF-8"
     return None if re.fullmatch(r"\d+(\.\d+)*", held) else ('it holds "%s"' % held if held else "it is empty")
 
 
 def refusal(held):
-    return "%s holds no version, and that %s" % (VERSION_FILE, held)
+    return "%s holds no version: %s" % (VERSION_FILE, held)
 
 
 def pending(root):
@@ -182,6 +188,23 @@ def identity(root):
                for var in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"))
 
 
+def open_batch(root):
+    """What a repository before 0.47.0 is told of its open batch, else None: the batch, its status and its ways out
+    (r64). The status alone is read, so a plan that does not read whole neither hides an open batch nor is a bar."""
+    if number(repository_version(root)) >= number(BATCH_KEEPS):
+        return None
+    plans = {"batch-" + plan.parent.name: plan for plan in (root / batch_plan.BATCHES).glob("*/plan.md")
+             if plan.is_file()}
+    for name in sorted(filter(batch_plan.is_batch, plans), key=batch_plan.number):
+        status = shop_files.frontmatter(plans[name].read_text(encoding="utf-8", errors="replace"))[0].get("status")
+        if status == "awaiting-merge":
+            return "%s is %s: merge it and run shop work batch merged %s first" % (name, status, name)
+        if status in batch_plan.OPEN:
+            return ("%s is %s: finish it with plugin release %s, the one this repository is on, or run shop work batch "
+                    "abandon %s and start it again after the upgrade") % (name, status, repository_version(root), name)
+    return None
+
+
 def upgrade(root):
     try:  # U20: it commits by itself, not through shop_files.committed, so it refuses a task's branch before any step
         shop_files.refuse_task_branch(root)
@@ -201,6 +224,10 @@ def upgrade(root):
     if not steps and number(repository_version(root)) >= number(plugin_version()):
         print("no upgrade step is pending")
         return 0
+    held = open_batch(root)
+    if held:
+        print("migrate changed nothing; " + held, file=sys.stderr)
+        return 1
     if not identity(root):
         print('migrate changed nothing; git has no identity to commit with: set one with git config user.name "…" '
               'and git config user.email "…"', file=sys.stderr)

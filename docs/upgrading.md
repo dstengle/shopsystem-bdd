@@ -690,6 +690,16 @@ docs/reference/code-map.md`, and changes what its `CLAUDE.md` says of it.
 
 ## From 0.47 to 0.48
 
+**Close open batches first.** In a repository before 0.47.0, `shop migrate upgrade` is refused while a batch is open,
+naming the batch and its status, and changes nothing: after the upgrade its branches would still hold `spec/model/`, and
+it could not be finished. Before the upgrade, by the batch's status:
+
+- **`building` or `in-review`**: finish it with the plugin release the repository is on (`.shop/plugin-version`), or
+  `shop work batch abandon` it and start it again after the upgrade;
+- **`awaiting-merge`**: merge its pull request and run `shop work batch merged`.
+
+A batch opened at 0.47.0 goes on across the upgrade.
+
 **The adapter specs.** An adapter spec, `adapters/<name>/spec/` with `kind: adapter` in its `spec/index.md`, is a
 context of its own (design-decision 0135), which the steps 0.46.0 "modules", 0.47.0 "kinds" and 0.47.0 "the modules
 folder" left as it was. Three steps at 0.48.0 bring each tracked one to the same forms, each from the tree the one
@@ -704,19 +714,26 @@ before left, in the upgrade's one commit:
 
 Nothing under an adapter spec's `provider/` (the providers' contracts) or `adr/` (the adapter decisions) is written or
 named. A file in its form already is kept, and a repository with no adapter spec is left alone. Then
-`shop spec check --root adapters/<name>` for each.
+`shop spec --root adapters/<name> check` for each.
 
 **The file forms.** `shop spec check` names, as a file problem, each file with frontmatter whose `kind:`, id type or
-required fields are not as its file form says (`shop spec forms --json`), a record apart. The upgrade brings each
-file's kind; add a field it names by hand, as a `title:` of a capability, and write the file's id in its type.
+required fields are not as its file form says (`shop spec forms --json`), a record apart. The upgrade brings the
+kind of each file of `spec/`. Where no upgrade step is pending, or a file is named still after it, write its
+`kind:`, or its id in its type, by hand, as the problem says; add a field it names by hand too, as a `title:` of a
+capability. A file under `.shop/` is of a numbered form only when its name has the number (`b1.md`, `review-1.md`), so
+a `.shop/quotes/README.md` is of none; a file of `spec/modules/`, `spec/vocabulary/` or `spec/capabilities/` is checked
+whatever its name, a page with no frontmatter apart.
 
 **The old layout is refused.** A repository whose `spec/model/` holds a model file, with `spec/modules/` beside it or
 not, is read by no command of the domain model: each refuses it (`spec/model/ is the modules folder of a release before
-0.47.0: run shop migrate upgrade`), and `shop spec check` fails with that as its one file problem. An adapter spec's is
-refused the same way. Run the upgrade before a batch. `shop work list`, `show` and `backlog`, the session hooks and
-`shop migrate` go on. `module:` alone names a file's module, and `shop spec coupling` refuses a table of
-`.shop/modules.toml` that says `modules` and no `files`. An open item keeps its old word, as
-[From 0.45 to 0.46](#from-045-to-046) says.
+0.47.0: run shop migrate upgrade`, and what to do when that does not mend it), and `shop spec check` fails with that as
+its one file problem. An adapter spec's is refused the same way, named by its path from the top folder
+(`adapters/<name>/spec/model/`). Run the upgrade before a batch. Where no upgrade step is pending (an older branch
+merged in), or a model file is still there after the upgrade (an untracked or ignored one), move the file to the
+`spec/modules/` beside it by hand, merging it into a file of its name there. `shop work list`, `show` and `backlog`, the
+session hooks and `shop migrate` go on. `module:` alone names a file's module, and `shop spec coupling` refuses a table
+of `.shop/modules.toml` that says `modules` and no `files`: rename its `modules` to `files`, which the upgrade does in a
+repository before 0.46.0. An open item keeps its old word, as [From 0.45 to 0.46](#from-045-to-046) says.
 
 ## Older than 0.32?
 

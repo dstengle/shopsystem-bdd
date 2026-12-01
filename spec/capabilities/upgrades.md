@@ -1075,3 +1075,6 @@ the tracked file `spec/capabilities/thing.md` holds:
   - [r1] **When** a, `thing` shall a.
 ```
 
+### [g64] A repository before 0.47.0 is not upgraded while a batch is open
+- [r64] While the release of this repository is before `0.47.0` and the status of a batch is one of `building`, `in-review` or `awaiting-merge`, if the person upgrades this repository, then the upgrades service shall refuse the request, name the batch and change no file.
+

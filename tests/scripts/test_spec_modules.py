@@ -1,6 +1,7 @@
 """spec_modules (b931): the modules folder is spec/modules/, a spec/model/ that holds a model file is refused (b927), and no
 other Python file of scripts/ names either folder, but the upgrade steps for a release before 0.47.0."""
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,9 @@ from plumbing.shop_refused import Refused
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 # the upgrade steps that write or read the folder as it was before 0.47.0
+SAID = ("%(top)sspec/model/ is the modules folder of a release before 0.47.0: run shop migrate "
+        "upgrade; where no upgrade step is pending, or a model file is still there after it, move the file to "
+        "%(top)sspec/modules/ by hand, merging it into a file of its name there (paths from the top folder)")
 BEFORE = {"upgrades/migrate_upgrade_domain.py", "upgrades/migrate_upgrade_domain_scaffold.py",
           "upgrades/migrate_upgrade_modules.py"}
 SPELLED = re.compile(r"""spec/mod(?:el|ules)\b|join\([^)]*\bspec["']?,\s*["']mod(?:el|ules)["']"""
@@ -39,8 +43,24 @@ def test_an_old_folder_that_holds_a_model_file_is_refused(tmp_path, read, beside
         (tmp_path / "spec/modules").mkdir()
     with pytest.raises(Refused) as why:
         read(tmp_path)
-    assert str(why.value) == "spec/model/ is the modules folder of a release before 0.47.0: run shop migrate upgrade"
+    assert str(why.value) == SAID % {"top": ""}
     assert why.value.names == ["old modules folder:spec/model/"]
+
+
+@pytest.mark.parametrize("root", ["", "adapters/shelf", "contexts/a/adapters/shelf"])
+def test_the_folder_to_move_by_hand_is_named_from_the_top_folder(tmp_path, monkeypatch, root):
+    """b994: whose folder it is, whatever folder the reader runs in and however it names the root."""
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    (tmp_path / root / "spec/model").mkdir(parents=True)
+    (tmp_path / root / "spec/model/cart.md").write_text("x\n")
+    (tmp_path / "link").symlink_to(tmp_path / root)
+    monkeypatch.chdir(tmp_path / root)
+    top = root + "/" if root else ""
+    for given in (tmp_path / root, ".", "", tmp_path / "link"):
+        with pytest.raises(Refused) as why:
+            spec_modules.found(given)
+        assert str(why.value) == SAID % {"top": top}
+        assert why.value.names == ["old modules folder:%sspec/model/" % top]
 
 
 def test_the_files_are_the_folders_model_files(tmp_path):
