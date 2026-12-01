@@ -660,6 +660,13 @@ each reason.
   commands; the others are what a command printed, and stay;
 - a name followed by no subcommand of `shop <name>` (`work run`) runs no command, and stays wherever it is.
 
+## From 0.46 to 0.47
+
+**The code map.** The module map is renamed the code map, so *module* means only a part of the domain model
+(design-decision 0153). The review brief, the agents and the skills now name `docs/reference/code-map.md`: a
+repository that keeps its own `docs/reference/modules.md` moves it there, `git mv docs/reference/modules.md
+docs/reference/code-map.md`, and changes what its `CLAUDE.md` says of it.
+
 ## Older than 0.32?
 
 `shop migrate upgrade` applies every pending step in order, oldest first, in one commit. `shop migrate status` lists

@@ -40,6 +40,10 @@ been renamed or retired since.
   feature generator's caller and the tutorial's steps do not hold while a `refused`, `failed` or `broken` outcome is
   left unread on stderr. A check that is `shop A && grep b` no longer passes when A is refused; one that expects a
   refusal reads it: `shop ... 2>&1 | grep -qx "outcome: refused"`.
+- **The code map** (b929; decision 0153): the module map is renamed the code map, `docs/reference/code-map.md`, so module
+  means only a part of the domain model, and a Python file is a Python file. The brief, the agents and the skills name
+  it; a repository that keeps its own `docs/reference/modules.md` moves it there. See
+  [From 0.46 to 0.47](docs/upgrading.md#from-046-to-047).
 
 ## 0.46.1: a worktree uses the main checkout's virtualenv
 

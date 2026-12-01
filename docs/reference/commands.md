@@ -579,7 +579,7 @@ Synopsis: `shop work batch done batch task`
 The tests are `[batch] tests` of `.shop/delivery.toml` (default `python3 -m pytest -q -p work_items`), run in the
 task's worktree, only the ones the task's change reaches: a capability's `tests/scenarios/test_<capability>.py` when
 the item holds one of its ids or a commit of the task touches its feature, and a `tests/scripts/` test that names a
-Python module the task touches; the pytest plugin `work_items` leaves the others out. `shop work batch review` runs them all.
+Python file the task touches; the pytest plugin `work_items` leaves the others out. `shop work batch review` runs them all.
 The worktree holds no virtual environment, so `python3` is the `.venv/bin/python`, else `venv/bin/python`, of the
 worktree, else of the base checkout; a path under `.venv/` or `venv/` is the base checkout's, and a leading
 `NAME=value` goes into the tests' environment. A chore's check and a check of `[review] checks` are read the same way
@@ -1587,7 +1587,7 @@ every step has one handler
 
 ### `shop features bindings`
 
-Reports each test that binds a scenario title no feature has (it would stop its Python module collecting), and with
+Reports each test that binds a scenario title no feature has (it would stop its Python file collecting), and with
 `--unbound` each scenario no test binds.\
 Synopsis: `shop features bindings [--tests TESTS] [--unbound [FEATURE ...]] [--json]`
 
@@ -1868,7 +1868,7 @@ fails a session: any error exits 0 silently.
 | you send a prompt | `conversation_hook quote` | keeps the session and its transcript in the git dir for `shop work quote`; prints nothing, commits nothing |
 
 `conversation_hook` and `request_hook` are small scripts beside `work` that import only the standard library and their
-own Python modules, so a session starts fast. The names hook's start looks like this:
+own Python files, so a session starts fast. The names hook's start looks like this:
 
 ```console
 $ shop work names --hook
