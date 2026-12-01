@@ -690,6 +690,16 @@ docs/reference/code-map.md`, and changes what its `CLAUDE.md` says of it.
 
 ## From 0.47 to 0.48
 
+**Close open batches first.** In a repository before 0.47.0, `shop migrate upgrade` is refused while a batch is open,
+naming the batch and its status, and changes nothing: after the upgrade its branches would still hold `spec/model/`, and
+it could not be finished. Before the upgrade, by the batch's status:
+
+- **`building` or `in-review`**: finish it with the plugin release the repository is on (`.shop/plugin-version`), or
+  `shop work batch abandon` it and start it again after the upgrade;
+- **`awaiting-merge`**: merge its pull request and run `shop work batch merged`.
+
+A batch opened at 0.47.0 goes on across the upgrade.
+
 **The adapter specs.** An adapter spec, `adapters/<name>/spec/` with `kind: adapter` in its `spec/index.md`, is a
 context of its own (design-decision 0135), which the steps 0.46.0 "modules", 0.47.0 "kinds" and 0.47.0 "the modules
 folder" left as it was. Three steps at 0.48.0 bring each tracked one to the same forms, each from the tree the one
@@ -704,7 +714,7 @@ before left, in the upgrade's one commit:
 
 Nothing under an adapter spec's `provider/` (the providers' contracts) or `adr/` (the adapter decisions) is written or
 named. A file in its form already is kept, and a repository with no adapter spec is left alone. Then
-`shop spec check --root adapters/<name>` for each.
+`shop spec --root adapters/<name> check` for each.
 
 **The file forms.** `shop spec check` names, as a file problem, each file with frontmatter whose `kind:`, id type or
 required fields are not as its file form says (`shop spec forms --json`), a record apart. The upgrade brings the
