@@ -101,8 +101,7 @@ def drop_context(product, context):
     context id form (product_map's `conformed`, b812, product r63)."""
     conformed(context, "parameter:bounded context")
     _held(product.get("contexts", {}), context, "bounded context")
-    jobs = product.get("contexts", {}).get(context, {}).get("jobs", [])
-    if jobs:
-        raise Refused("the bounded context %s holds the job {names}: unassign it first" % context,
-                      reason="bounded context that holds a job", names=["job:%s" % jobs[0]])
+    _free([("bounded context that holds a job", "job:%s" % job,
+            "the bounded context %s holds the job %s: unassign it first" % (context, job))
+           for job in product["contexts"][context].get("jobs", [])])
     return {**product, "contexts": {k: v for k, v in product.get("contexts", {}).items() if k != context}}
