@@ -49,6 +49,9 @@ been renamed or retired since.
   `id:` of another type, or a field the form requires that is not there, of every item, batch file, request, quote,
   directive and spec file with frontmatter. A record is left to its own checks, and a design-decision's `tier:` to
   `w_untiered`. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+- **The reference says the lexicon's codes, the `shop spec` commands that write and one line a group as they are**
+  (b985): `shop spec lexicon --check` prints `v_t4` to `v_t17`, `v_t22` has its row, the commands that write files are
+  each named with whether they commit, and a group is one line (`v15l`), in the shaping-items skill too.
 - **An upgrade from 0.45.0 or later rewrites no old command line** (b966): a page that tells history, under `docs/`
   say, stays as it is. `shop migrate upgrade` rewrites them only of a repository before 0.45.0, once, naming each file;
   a page put back by hand stays put back. See [From 0.45 to 0.46](docs/upgrading.md#from-045-to-046).
