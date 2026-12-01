@@ -4,6 +4,7 @@ plugin reads there, each under its table and of its type (`FORM`): `base`, `batc
 `batch.worktrees`, `batch.rules`, `review.size`, `review.checks` and `prices.<model>`; a setting named otherwise is
 refused naming the setting, and a value not of its type naming the value (`setting`, `value`). `problems`, the keys of
 a settings file's text outside the form."""
+import math
 import tomllib
 from pathlib import Path
 
@@ -27,8 +28,10 @@ def _texts(v):
 
 
 def _price(v):
+    # isfinite is asked of a float alone: it raises OverflowError on an int past a float's range
     return (isinstance(v, dict) and set(v) == set(FIELDS)
-            and all(isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0 for x in v.values()))
+            and all(isinstance(x, (int, float)) and not isinstance(x, bool) and x >= 0
+                    and (isinstance(x, int) or math.isfinite(x)) for x in v.values()))
 
 
 # each setting: (its table, its key) -> (what its value is, the check of it)
