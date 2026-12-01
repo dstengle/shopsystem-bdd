@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import backlog_model_module
+import model_forms
 from backlog_items import Refused, commit, find, label, one_line
 from backlog_section import (
     CAP,
@@ -124,14 +125,15 @@ def specifies(block, root=None):
 
 def text(root, block):
     """The capability file the block makes, in the capability form: its id under spec/index.md's
-    `bounded-context/<path>`, its `module:` and `specifies:`, and no empty section (`## Terms` is made when a term is laid)."""
+    `bounded-context/<path>`, its kind (model_forms), its `module:` and `specifies:`, and no empty section
+    (`## Terms` is made when a term is laid)."""
     path = context_path(root)
     fields = dict(zip(NEW_FIELDS, block.new))
     title = block.capability.replace("-", " ").capitalize()
-    return ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: %s\ngroup: %s\nmodule: %s\nspecifies: %s\n"
+    return ("---\nid: capability/%s/%s\nkind: %s\ntitle: %s\nnarrator: %s\ngroup: %s\nmodule: %s\nspecifies: %s\n"
             "language: codified-2\nretired: []\n---\n\n# %s\n\n## Purpose\n%s\n\n## Behaviour\n"
-            % (path, block.capability, title, fields["narrator"], fields["group"], block_module(block), specifies(block, root),
-               title, fields["purpose"]))
+            % (path, block.capability, model_forms.kind_of("capability"), title, fields["narrator"], fields["group"],
+               block_module(block), specifies(block, root), title, fields["purpose"]))
 
 
 def _cells(row):

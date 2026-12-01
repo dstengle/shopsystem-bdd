@@ -16,6 +16,7 @@ from pathlib import Path
 import backlog_model_elements
 import backlog_model_module
 import backlog_model_ops
+import model_forms
 from backlog_items import Refused, commit, find, label, one_line
 from plumbing import shop_files
 
@@ -207,8 +208,8 @@ def with_terms(text, bullets):
 
 
 def _skeleton(into, module):
-    return ("---\nid: vocabulary/%s/%s\nmodule: %s\n---\n\n# The words of %s\n\n## Terms\n"
-            % (shop_files.context_path(into), module, module, module))
+    return ("---\nid: vocabulary/%s/%s\nkind: %s\nmodule: %s\n---\n\n# The words of %s\n\n## Terms\n"
+            % (shop_files.context_path(into), module, model_forms.kind_of("vocabulary term"), module, module))
 
 
 def lay(into, blocks, files):

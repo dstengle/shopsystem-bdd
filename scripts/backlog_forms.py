@@ -10,6 +10,7 @@ import re
 from pathlib import Path
 
 import backlog_universal
+import model_forms
 import spec_lexicon
 import spec_read
 import spec_read_given
@@ -238,8 +239,9 @@ def with_lines(text, heading, lines, made=(), before=None):
 
 def _scaffold(into):
     """The text of the `spec/universal.md` a lay makes when the spec has none."""
-    return ("---\nid: capability/%s/universal\ntitle: Universal conditions\ngroup: guarantees\nlanguage: "
-            "codified-2\nretired: []\n---\n\n# Universal conditions\n\n## Behaviour\n" % shop_files.context_path(into))
+    return ("---\nid: capability/%s/universal\nkind: %s\ntitle: Universal conditions\ngroup: guarantees\nlanguage: "
+            "codified-2\nretired: []\n---\n\n# Universal conditions\n\n## Behaviour\n"
+            % (shop_files.context_path(into), model_forms.kind_of("universal conditions file")))
 
 
 def _universal_file(into):
