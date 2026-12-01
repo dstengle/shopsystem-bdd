@@ -1438,7 +1438,41 @@ Feature: Upgrades
     And the capability c2 conforms to the kind form
     And the upgrades service completes this request
 
-  @g55 @r55
+  @g56 @r56
+  Scenario: An upgrade to 0.47.0 changes an index file that mentions the old modules folder
+    Given the tracked file `.shop/plugin-version` holds "0.46.1"
+    And the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop
+      kind: bounded-context
+      title: shop
+      language: codified-2
+      ---
+      # shop
+      The model is `spec/model/<module>.md`.
+      """
+    And the tracked file `spec/model/cart.md` holds:
+      """
+      ---
+      id: module/example.org/acme/shop/cart
+      kind: module
+      imports: []
+      ---
+      # The cart
+      """
+    And the release of this repository is `0.46.1`
+    And the release of this plugin is `0.99.0`
+    And a model file m1
+    And an old modules folder o1
+    And the old modules folder o1 holds the model file m1
+    And an index file i1
+    And this bounded context has the index file i1
+    And the index file i1 mentions the old modules folder o1
+    When the person upgrades this repository
+    Then the upgrades service changes the index file i1
+
+  @g57 @r57
   Scenario: An upgrade to 0.47.0 moves the old modules folder to the modules folder
     Given the tracked file `.shop/plugin-version` holds "0.46.1"
     And the tracked file `spec/index.md` holds:
@@ -1462,6 +1496,7 @@ Feature: Upgrades
       # The cart
       """
     And the tracked file `README.md` holds "The cart is kept in spec/model/cart.md."
+    And the tracked file `CHANGELOG.md` holds "0.46.0 keeps the cart in spec/model/cart.md."
     And the release of this repository is `0.46.1`
     And the release of this plugin is `0.99.0`
     And a model file m1
@@ -1469,19 +1504,17 @@ Feature: Upgrades
     And the old modules folder o1 holds the model file m1
     And a tracked file t1
     And an old modules folder o2
-    And the tracked file t1 mentions the old modules folder o2
+    And the tracked file t1 relies on the old modules folder o2
     And a tracked file t2
     And an old modules folder o3
-    And the tracked file t2 mentions the old modules folder o3
+    And the tracked file t2 relies on the old modules folder o3
     And a tracked file t3
     And an old modules folder o4
-    And the tracked file t3 does not mention the old modules folder o4
+    And the tracked file t3 does not rely on the old modules folder o4
     When the person upgrades this repository
     Then the upgrades service keeps the modules folder m2
     And the modules folder m2 holds the model file m1
     And the upgrades service does not keep an old modules folder
-    And the upgrades service changes the index file i1
-    And this bounded context has the index file i1
     And the upgrades service returns the tracked file t1
     And the upgrades service returns the tracked file t2
     And the upgrades service does not return the tracked file t3
