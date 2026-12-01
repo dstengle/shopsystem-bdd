@@ -1,5 +1,6 @@
 ---
 id: vocabulary/example.org/acme/checklists/checklists
+kind: vocabulary
 module: checklists
 ---
 

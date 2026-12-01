@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 PATH = "ex.com/prod/ctx"
 CONTEXT = f"bounded-context/{PATH}"
-HEAD = f"---\nid: {CONTEXT}\nlanguage: codified-2\nimports: [cli]\n---\n# ctx\n"
+HEAD = f"---\nid: {CONTEXT}\nkind: bounded-context\ntitle: ctx\nlanguage: codified-2\nimports: [cli]\n---\n# ctx\n"
 GLOSSARY = (ROOT / "tests" / "scripts" / "fixtures" / "glossary" / "spec" / "index.md").read_text()
 # the words the CLI pack defines too are marked as redefining it (v_t16)
 INDEX = HEAD + "\n" + re.sub(r"^(- \*\*(?:change|command|name|reason|refuse)\*\* .*)$", r"\1 Redefines: cli.",
@@ -48,6 +48,7 @@ def cap(name, reqs, group="service", retired="[]", rests_on="[]"):
     return textwrap.dedent(f"""\
         ---
         id: capability/{PATH}/{name}
+        kind: capability
         title: {name}
         narrator: a client
         group: {group}

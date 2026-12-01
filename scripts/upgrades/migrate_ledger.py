@@ -1,6 +1,7 @@
 """migrate's reading of the old ledger, spec/decisions.md: a decision file for each entry (migration-tools r2, r11, r13, r17)."""
 import re
 
+import model_forms
 from plumbing.migrate_layout import load_model, tracked
 
 LEDGER = "spec/decisions.md"
@@ -100,8 +101,9 @@ def decision_text(plan, slug, paragraphs, fields, superseded=False):
                 by += "; supersedes %s %s" % (target, qualifier)
     if fields.get("revisit_when"):
         extra += "revisit_when: %s\n" % quoted(plan, "revisit_when", fields["revisit_when"])
-    return ("---\nid: design-decision/%s/%s\nsummary: %s\ndate: %s\nstatus: %s\nby: %s\n%s---\n\n# %s\n\n"
-            "## Decision\n%s\n" % (plan.context, slug, quoted(plan, "summary", summary), fields.get("date", ""),
+    return ("---\nid: design-decision/%s/%s\nkind: %s\nsummary: %s\ndate: %s\nstatus: %s\nby: %s\n%s---\n\n# %s\n\n"
+            "## Decision\n%s\n" % (plan.context, slug, model_forms.kind_of("design-decision"),
+                                  quoted(plan, "summary", summary), fields.get("date", ""),
                                   "superseded" if superseded else "accepted", quoted(plan, "by", by), extra, slug, decision))
 
 

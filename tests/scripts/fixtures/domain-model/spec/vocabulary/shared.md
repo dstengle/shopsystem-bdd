@@ -1,5 +1,6 @@
 ---
 id: vocabulary/example.org/fixture/shared
+kind: vocabulary
 ---
 
 # Shared words

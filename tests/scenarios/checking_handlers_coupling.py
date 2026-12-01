@@ -35,7 +35,7 @@ files = ["src/binder_*.py"]
 """
 
 MODEL = """---
-id: model/example.org/fixture/binder
+id: module/example.org/fixture/binder
 module: binder
 kind: supporting
 imports: [notes]
@@ -59,6 +59,7 @@ service binder
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/binder
+kind: vocabulary
 module: binder
 ---
 
@@ -75,6 +76,7 @@ module: binder
 
 SHELVING = """---
 id: capability/example.org/fixture/domain-model/shelving
+kind: capability
 title: Shelving
 narrator: a person keeping notes
 group: service
