@@ -1,7 +1,8 @@
-"""`spec assign <job> --to <bounded context>` and `spec plays <product actor> --in <bounded context> --as <actor>`
-(b675, product r22-r25): the product service's operations assign and map requested on the command line, product_assign's
-over the product product_store keeps, committed, and what is kept printed. A refusal names the parameter, which the CLI
-adapter spells as its option or positional (the dests are the parameters' names)."""
+"""`spec assign <job> --to <bounded context>`, `spec reassign <job> --to <bounded context>` (b677, product r79-r86) and
+`spec plays <product actor> --in <bounded context> --as <actor>` (b675, product r22-r25): the product service's
+operations assign, reassign and map requested on the command line, product_assign's over the product product_store
+keeps, committed, and what is kept printed. A refusal names the parameter, which the CLI adapter spells as its option
+or positional (the dests are the parameters' names)."""
 from pathlib import Path
 
 import product_assign
