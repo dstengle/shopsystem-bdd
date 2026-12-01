@@ -42,7 +42,7 @@ def decision(step, name, tier=None, status="accepted"):
     rel = "spec/decisions/%s.md" % name
     path = step.repo / rel
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("---\nid: design-decision/%s/%s\nsummary: s\nstatus: %s\n%s---\n# %s\n\n## Decision\nSo.\n"
+    path.write_text("---\nid: design-decision/%s/%s\nkind: design-decision\nsummary: s\nstatus: %s\n%s---\n# %s\n\n## Decision\nSo.\n"
                     % (PATH, name, status, "tier: %s\n" % tier if tier else "", name))
     says(step, name, rel)
     return path
@@ -84,7 +84,7 @@ def given_decision_is(step):
         field(step, name, key, value)
 
 
-UNIVERSAL = ("---\nid: capability/%s/universal\ntitle: Universal conditions\nnarrator: every trace\ngroup: guarantees\n"
+UNIVERSAL = ("---\nid: capability/%s/universal\nkind: capability\ntitle: Universal conditions\nnarrator: every trace\ngroup: guarantees\n"
              "language: codified-2\nretired: []\n---\n\n# Universal conditions\n\n## Behaviour\n\n%s")
 
 

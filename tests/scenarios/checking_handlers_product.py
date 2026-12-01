@@ -30,6 +30,7 @@ RULES = {"g114": "w_unheld_job", "g115": "w_unserved_job", "g116": "w_untriggere
 SAYS = {"job": JOB, "need": NEED, "product actor": ACTOR, "subdomain": SUBDOMAIN, "bounded context": OTHER}
 CAPABILITY = """---
 id: capability/example.org/fixture/domain-model/%(name)s
+kind: capability
 title: %(title)s
 narrator: a person keeping notes
 group: %(group)s

@@ -26,7 +26,7 @@ RECORD = "record/ex/prod/ctx/2026-11-19-plan"
 
 def _repo(tmp_path, items):
     (tmp_path / "spec").mkdir()
-    (tmp_path / "spec" / "index.md").write_text("---\nid: bounded-context/ex/prod/ctx\nlanguage: codified-2\n"
+    (tmp_path / "spec" / "index.md").write_text("---\nid: bounded-context/ex/prod/ctx\nkind: bounded-context\ntitle: ctx\nlanguage: codified-2\n"
                                                 "imports: []\n---\n\n# ctx\n")
     backlog = tmp_path / ".shop" / "backlog"
     backlog.mkdir(parents=True)
@@ -83,7 +83,7 @@ def _records(tmp_path, records, items=()):
     """The v10c violations and the file problems of a repository holding `records` (path, kind, about) under
     .shop/records/ and the items numbered `items`."""
     (tmp_path / "spec").mkdir()
-    (tmp_path / "spec" / "index.md").write_text("---\nid: bounded-context/ex/prod/ctx\nlanguage: codified-2\n"
+    (tmp_path / "spec" / "index.md").write_text("---\nid: bounded-context/ex/prod/ctx\nkind: bounded-context\ntitle: ctx\nlanguage: codified-2\n"
                                                 "imports: []\n---\n\n# ctx\n")
     backlog = tmp_path / ".shop" / "backlog"
     backlog.mkdir(parents=True)

@@ -110,7 +110,7 @@ TIMED = {"timed", "clocked", "historical", "unitless"}
 def capability(name, lines, path):
     """A codified-2 capability file: each line in a group [g<k>] of its own, under the id r<k>."""
     body = "\n".join("### [g%d] line %d\n- [r%d] %s" % (k, k, k, line) for k, line in enumerate(lines, 1))
-    return ("---\nid: capability/%s/%s\ntitle: %s\nnarrator: a client\ngroup: service\nlanguage: codified-2\n"
+    return ("---\nid: capability/%s/%s\nkind: capability\ntitle: %s\nnarrator: a client\ngroup: service\nlanguage: codified-2\n"
             "rests_on: []\nretired: []\n---\n\n# %s\n\n## Purpose\nSomething.\n\n## Behaviour\n\n%s\n\n"
             "## Not yet\n- None.\n" % (path, name, name, name, body))
 
@@ -193,7 +193,7 @@ def context(repo, path, lines, name="thing", universal=(), fixture=FIXTURE):
         files.append(("spec/capabilities/thing.md", capability("thing", [], path)))
     if universal:
         body = "\n".join("- [U%d] %s" % (k, line) for k, line in enumerate(universal, 1))
-        files.append(("spec/universal.md", "---\nid: capability/%s/universal\ntitle: Universal conditions\nnarrator: "
+        files.append(("spec/universal.md", "---\nid: capability/%s/universal\nkind: capability\ntitle: Universal conditions\nnarrator: "
                       "every trace\ngroup: guarantees\nlanguage: codified-2\nretired: []\n---\n\n# Universal "
                       "conditions\n\n## Behaviour\n\n%s\n" % (path, body)))
     for rel, text in files:

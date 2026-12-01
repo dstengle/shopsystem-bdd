@@ -131,8 +131,10 @@ def entry_kinds():
     text = (REPO / "spec/vocabulary/upgrades.md").read_text()
     entry = re.search(r"^- \*\*the kind form\*\* .* gives them: (.*)\.$", text, re.MULTILINE).group(1)
     named = {}
-    for part in entry.split(", "):
-        part = part.replace("a record kind", " ".join("`%s`" % k for k in RECORD_KINDS))
+    entry = re.sub(r" \([^)]*\)", "", entry)       # an adapter spec's index is of no file form
+    for part in re.split(r", | and (?=`[a-z-]+` in)", entry):
+        # "a record ... being in it": a record is of the form with any of the record kinds
+        part = part.replace("a record ", "%s in `.shop/records/` " % " ".join("`%s`" % k for k in RECORD_KINDS))
         words = re.findall(r"`([^`]+)`", part.replace("a model file", "`spec/modules/`"))
         kinds = {w for w in words if "/" not in w}
         named.update({w: kinds for w in words if "/" in w})

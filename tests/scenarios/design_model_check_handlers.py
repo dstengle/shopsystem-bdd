@@ -20,7 +20,7 @@ TERMS = re.sub(r"^(- \*\*(?:change|command|name|reason|refuse)\*\* .*)$", r"\1 R
                FIXTURE[FIXTURE.index("## Glossary") + len("## Glossary\n"):].strip(), flags=re.MULTILINE) + \
     "\n\n### This repository's\n\n"
 MARKER = "language: codified-2\nimports: [cli]\n"
-INDEX = "---\nid: bounded-context/%s\n%s---\n# ctx\n\n## Glossary\n\n%s" % (PATH, MARKER, TERMS)
+INDEX = "---\nid: bounded-context/%s\nkind: bounded-context\ntitle: ctx\n%s---\n# ctx\n\n## Glossary\n\n%s" % (PATH, MARKER, TERMS)
 # A statement that parses in grammar 4 in the fixture glossary: `cap()` writes it for each requirement a Given gives
 # in 0.29 words.
 STATEMENT = ("When the person runs `work start` on an initiative whose status is `proposed`, `work` shall set the status "
@@ -57,7 +57,7 @@ def cap(name, reqs, retired="[]", ident=None):
     for k, line in enumerate(reqs, 1):
         m = re.match(r"- (\[r\d+\] )?\*\*When\*\*", line)
         body += ["### [g%d] line %d" % (k, k), "- %s%s" % (m.group(1) or "", STATEMENT) if m else line]
-    return ("---\nid: %s\ntitle: %s\nnarrator: a client\ngroup: service\nlanguage: codified-2\nrests_on: []\n"
+    return ("---\nid: %s\nkind: capability\ntitle: %s\nnarrator: a client\ngroup: service\nlanguage: codified-2\nrests_on: []\n"
             "retired: %s\n---\n\n# %s\n\n## Purpose\nSomething.\n\n## Behaviour\n\n%s\n\n## Not yet\n- None.\n"
             % (ident or full("capability", name), name, retired, name, "\n".join(body)))
 
@@ -256,7 +256,7 @@ def given_requirement(step):
 
 @handler("GivenK", "decisions index")
 def given_index(step):
-    write(step.repo, "spec/decisions/d.md", "---\nid: design-decision/%s/d\nstatus: accepted\nsummary: s\n---\n"
+    write(step.repo, "spec/decisions/d.md", "---\nid: design-decision/%s/d\nkind: design-decision\nstatus: accepted\nsummary: s\n---\n"
           "# d\n\n## Decision\nSo.\n" % PATH)
     base(step.repo, step.context)
     step.run("spec", "decisions")

@@ -30,7 +30,7 @@ def index(repo):
     """spec/index.md, written once: the context's id and a Glossary a term step adds to."""
     path = repo / "spec" / "index.md"
     if not path.is_file():
-        write(repo, "spec/index.md", "---\nid: bounded-context/%s\n---\n# ctx\n\n## Glossary\n\n" % PATH)
+        write(repo, "spec/index.md", "---\nid: bounded-context/%s\nkind: bounded-context\ntitle: ctx\n---\n# ctx\n\n## Glossary\n\n" % PATH)
     return path
 
 
@@ -116,6 +116,7 @@ def given_capability(step):
     write(step.repo, "spec/capabilities/%s.md" % name, textwrap.dedent("""\
         ---
         id: capability/%s/%s
+        kind: capability
         title: %s
         narrator: a client
         group: service
@@ -145,5 +146,5 @@ def given_term(step):
 @handler("GivenK", "design-decision")
 def given_decision(step):
     name = bare(step.names[0])
-    write(step.repo, "spec/decisions/%s.md" % name, "---\nid: design-decision/%s/%s\nstatus: accepted\n---\n# %s\n"
+    write(step.repo, "spec/decisions/%s.md" % name, "---\nid: design-decision/%s/%s\nkind: design-decision\nstatus: accepted\n---\n# %s\n"
           % (PATH, name, name))

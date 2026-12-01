@@ -1,5 +1,6 @@
 ---
 id: bounded-context/example.org/acme/checklists
+kind: bounded-context
 title: checklists
 language: codified-2
 imports: [request]

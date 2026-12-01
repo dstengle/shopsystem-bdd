@@ -1,7 +1,7 @@
 ---
-id: model/example.org/acme/checklists/checklists
+id: module/example.org/acme/checklists/checklists
 module: checklists
-kind: core
+kind: module
 imports: []
 ---
 

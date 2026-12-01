@@ -22,7 +22,7 @@ PATH = "ex.com/prod/ctx"
 @pytest.fixture
 def repo(tmp_path_factory):
     root = tmp_path_factory.mktemp("repo")
-    write(root, "spec/index.md", "---\nid: bounded-context/%s\n---\n# ctx\n" % PATH)
+    write(root, "spec/index.md", "---\nid: bounded-context/%s\nkind: bounded-context\ntitle: ctx\n---\n# ctx\n" % PATH)
     return root
 
 
@@ -41,7 +41,7 @@ def write(root, rel, text):
 
 def decision(root, name, tier="check", enforced_by=None):
     entries = "enforced_by: [%s]\n" % ", ".join(enforced_by) if enforced_by else ""
-    write(root, "spec/decisions/%s.md" % name, "---\nid: design-decision/%s/%s\nsummary: s\nstatus: accepted\n"
+    write(root, "spec/decisions/%s.md" % name, "---\nid: design-decision/%s/%s\nkind: design-decision\nsummary: s\nstatus: accepted\n"
           "tier: %s\n%s---\n# %s\n\n## Decision\nSo.\n" % (PATH, name, tier, entries, name))
 
 

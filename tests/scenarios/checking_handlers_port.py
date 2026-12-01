@@ -22,7 +22,7 @@ MISSING = "notebook#r99"
 SAYS = {"driven port": "stock", "operation": "stock.reserve", "requirement": "stock-port#r1", "requirement id": MISSING}
 
 MODEL = """---
-id: model/example.org/fixture/stock
+id: module/example.org/fixture/stock
 module: stock
 kind: %s
 imports: [notes]
@@ -45,6 +45,7 @@ service stock
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/stock
+kind: vocabulary
 module: stock
 ---
 
@@ -59,6 +60,7 @@ module: stock
 
 PORT = """---
 id: capability/example.org/fixture/domain-model/stock-port
+kind: capability
 title: Stock port
 narrator: the notes service
 group: service

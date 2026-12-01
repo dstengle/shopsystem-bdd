@@ -32,7 +32,7 @@ SAYS = {"operation": "stock.reserve", "driven port": "stock", "port line": "stoc
 OUTCOMES = {"g96": "stock.reserve done", "g99": "stock.reserve refused: no stock"}
 
 MODEL = """---
-id: model/example.org/fixture/stock
+id: module/example.org/fixture/stock
 module: stock
 kind: port
 imports: [notes]
@@ -55,6 +55,7 @@ service stock
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/stock
+kind: vocabulary
 module: stock
 ---
 
@@ -79,6 +80,7 @@ HANDLING = """
 
 PORT = """---
 id: capability/example.org/fixture/domain-model/stock-port
+kind: capability
 title: Stock port
 narrator: the notes service
 group: service

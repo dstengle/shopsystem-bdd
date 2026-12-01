@@ -1,5 +1,6 @@
 ---
 id: capability/example.org/fixture/domain-model/notebook
+kind: capability
 title: Notebook
 narrator: a person keeping notes
 group: service

@@ -1,5 +1,6 @@
 ---
 id: bounded-context/example.org/notes/notes-cli
+kind: bounded-context
 title: notes
 language: codified-2
 imports: [request]

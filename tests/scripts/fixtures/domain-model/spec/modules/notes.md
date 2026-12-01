@@ -1,7 +1,7 @@
 ---
-id: model/example.org/fixture/notes
+id: module/example.org/fixture/notes
 module: notes
-kind: core
+kind: module
 imports: []
 ---
 

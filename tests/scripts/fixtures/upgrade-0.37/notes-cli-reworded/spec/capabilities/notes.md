@@ -1,5 +1,6 @@
 ---
 id: capability/example.org/notes/notes-cli/notes
+kind: capability
 title: Notes
 narrator: the person
 group: service
