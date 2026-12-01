@@ -1,5 +1,6 @@
 <!-- Outputs on this page come from plugin 0.38.0, branch domain-contract, run 2026-11-19 in this repository and in a
-scratch clone of it (no remote). Every requirement line quoted here is a live line of this repository's spec. -->
+scratch clone of it (no remote); `shop spec forms` prints as after 0.47.0, run 2026-12-01. Every
+requirement line quoted here is a live line of this repository's spec. -->
 
 # The files of a spec
 
@@ -379,50 +380,68 @@ On the new branch `batch-34`, one commit did four things:
 
 `shop spec forms` prints every file form a context keeps, its path, and the command that writes it. Where it says "no
 command yet", it names the plugin's item that will give the form one; `shop spec forms --check` fails on any form left
-to be written by hand. This is its output at 0.38.0, verbatim:
+to be written by hand. This is its output after 0.47.0, verbatim:
 
 ```console
 $ shop spec forms
-item                      .shop/backlog/b<n>.md                                   work idea
-item's requirement line   .shop/backlog/b<n>.md ## Requirements                   work line
-item's chore              .shop/backlog/b<n>.md ## Chore                          work chore
-item's term bullet        .shop/backlog/b<n>.md ## Requirements                   work line --term
-requirement line in spec  spec/capabilities/<name>.md ## Behaviour                work batch start
-batch plan                .shop/batches/<n>/plan.md                               work batch start
-review record             .shop/batches/<n>/review-<k>.md                         work batch reviewed
-defect                    .shop/batches/<n>/defect-<k>.md                         measure defect
-batch measurement         .shop/records/measurements/<date>-<batch>.md            measure batch
-request                   .shop/requests/q<n>.md                                  work request
-quote                     .shop/quotes/<n>.md                                     work quote
-directive                 .shop/directives/<n>.md                                 work directive
-design-decision           spec/decisions/<nnnn>-<slug>.md                         work decision
-decisions index           spec/decisions/index.md                                 spec decisions
-rule catalogue            grammar/rules.md                                        spec rules --write
-record                    .shop/records/<date>-<slug>.md                          work record
-records index row         .shop/records/README.md                                 work record
-feature                   features/<capability>.feature                           features generate
-plugin version            .shop/plugin-version                                    migrate upgrade
-restated ids              spec/restated.json                                      migrate upgrade
-capability                spec/capabilities/<name>.md                             work line --capability
-item's model lines        .shop/backlog/b<n>.md ## Requirements ### <module> model work line --model
-domain model module       spec/modules/<module>.md                                plugin item b354 (no command yet)
-vocabulary term           spec/vocabulary/<module>.md                             plugin item b13 (no command yet)
-adapter contract          spec/adapters/<port>.toml                               plugin item b355 (no command yet)
-capability moves          spec/moves.json                                         migrate upgrade
-universal condition       spec/universal.md                                       work line --universal
-upstream entry            spec/index.md ## Upstreams                              work line --upstream
-given block               spec/capabilities/<name>.md, a group's fenced given     work line --given
-observation               .shop/records/observations.md ## <id>                   plugin item b44 (no command yet)
-delivery settings         .shop/delivery.toml                                     plugin item b44 (no command yet)
-design record folder      .shop/records/<date>-<topic>/design.md                  plugin item b44 (no command yet)
-plan record folder        .shop/records/<date>-<topic>/plan-<k>.md                plugin item b44 (no command yet)
+item                             .shop/backlog/b<n>.md                                                  work idea
+item's requirement line          .shop/backlog/b<n>.md ## Requirements                                  work line
+item's chore                     .shop/backlog/b<n>.md ## Chore                                         work chore
+item's term bullet               .shop/backlog/b<n>.md ## Requirements                                  work line --term
+requirement line in spec         spec/capabilities/<name>.md ## Behaviour                               work batch start
+batch plan                       .shop/batches/<n>/plan.md                                              work batch start
+review record                    .shop/batches/<n>/review-<k>.md                                        work batch reviewed
+defect                           .shop/batches/<n>/defect-<k>.md                                        measure defect
+batch measurement                .shop/records/measurements/<date>-<batch>.md                           measure batch
+request                          .shop/requests/q<n>.md                                                 work request
+quote                            .shop/quotes/<n>.md                                                    work quote
+directive                        .shop/directives/<n>.md                                                work directive
+design-decision                  spec/decisions/<nnnn>-<slug>.md                                        work decision
+decisions index                  spec/decisions/index.md                                                spec decisions
+rule catalogue                   grammar/rules.md                                                       spec rules --write
+construct catalogue              grammar/constructs.md                                                  spec constructs --write
+catalogue entries                grammar/catalogue-entries.toml                                         spec catalogue entry
+spec corpus block                grammar/corpus/spec/<capability>.md                                    work batch start
+term pack                        spec/packs/<name>.md                                                   work line --pack
+record                           .shop/records/<date>-<slug>.md                                         work record
+records index row                .shop/records/README.md                                                work record
+feature                          features/<capability>.feature                                          features generate
+index file                       spec/index.md                                                          migrate init
+universal conditions file        spec/universal.md                                                      migrate init
+records index                    .shop/records/README.md                                                migrate init
+plugin version                   .shop/plugin-version                                                   migrate upgrade
+restated ids                     spec/restated.json                                                     migrate upgrade
+capability                       spec/capabilities/<name>.md                                            work line --capability
+item's model lines               .shop/backlog/b<n>.md ## Requirements ### <module> model               work line --model
+domain model module              spec/modules/<module>.md                                               plugin item b398 (no command yet)
+vocabulary term                  spec/vocabulary/<module>.md                                            plugin item b398 (no command yet)
+adapter contract                 spec/adapters/<port>.toml                                              work line --expose
+adapter contract's requirements  spec/adapters/<port>.toml, each operation's requirements               spec annotate
+capability moves                 spec/moves.json                                                        migrate upgrade
+universal condition              spec/universal.md                                                      work line --universal
+upstream entry                   spec/index.md ## Upstreams                                             work line --upstream
+given block                      spec/capabilities/<name>.md, a group's fenced given                    work line --given
+observation                      .shop/records/observations.md ## <id>                                  work observe
+delivery settings                .shop/delivery.toml                                                    work settings set
+kept bounded contexts            .shop/contexts.toml                                                    work context keep
+product file                     .shop/product/product.toml                                             spec product
+design record folder             .shop/records/<date>-<topic>/design.md                                 work record --design
+plan record folder               .shop/records/<date>-<topic>/plan-<k>.md                               work record --plan
+published contract               .shop/contracts/<version>/contract.toml                                spec publish
+obtained contract                adapters/<name>/provider/<upstream's id path>/<version>/contract.toml  spec obtain
+adapter spec                     adapters/<name>/spec/index.md                                          plugin item b976 (no command yet)
+adapter decision                 adapters/<name>/adr/<nnnn>-<slug>.md                                   plugin item b976 (no command yet)
+capability of an adapter spec    adapters/<name>/spec/capabilities/<name>.md                            plugin item b976 (no command yet)
+driven port                      spec/modules/<port>.md                                                 work line --port
 ```
 
 In short: a new capability is written on an item by `shop work line --capability` and reaches `spec/` through
 `shop work batch start`, as do lines, model lines and vocabulary entries (`shop work line --model`, `--relation`,
-`--term`), given blocks, universal conditions and upstreams, each by its `shop work line` option. A whole model module, a
-vocabulary entry outside an item and an adapter contract wait on plugin items b354, b13 and b355, and the prose sections
-(Implementation, Not yet) are edited by hand. After a hand edit, run `shop spec check` and `shop spec lexicon --check`
+`--term`), given blocks, universal conditions and upstreams, each by its `shop work line` option. A driven port is a
+model module of kind `port`, opened by `shop work line --port` with `--capability` and `--module`. A whole model module
+and a vocabulary entry outside an item wait on plugin item b398; an adapter spec, its capabilities and its adapter
+decisions wait on b976 (listed in a context with no adapter too). The prose sections (Implementation, Not yet) are
+edited by hand. After a hand edit, run `shop spec check` and `shop spec lexicon --check`
 to catch a malformed entry.
 
 Next: [writing requirements](../writing-requirements.md) for the language of a line,

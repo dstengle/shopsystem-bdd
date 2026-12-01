@@ -64,7 +64,8 @@ FRONTMATTER = {
     "universal conditions file": CAPABILITY,
     "domain model module": Frontmatter({"module": "module", "port": "module"}, ("imports",)),
     "vocabulary term": _one("vocabulary"),
-    # a bounded context's own; an adapter spec's index, which says `adapter` (model_adapter), is of no file form
+    # a bounded context's own; an adapter spec's index says `adapter` and has no entry here: model_adapter checks it
+    # under the adapter spec's own root
     "index file": _one("bounded-context", "title", "language"),
 }
 
@@ -121,6 +122,11 @@ FORMS = [
     Form("plan record folder", ".shop/records/<date>-<topic>/plan-<k>.md", "work record --plan"),
     Form("published contract", ".shop/contracts/<version>/contract.toml", "spec publish"),
     Form("obtained contract", "adapters/<name>/provider/<upstream's id path>/<version>/contract.toml", "spec obtain"),
+    Form("adapter spec", "adapters/<name>/spec/index.md", "plugin item b976 (no command yet)"),
+    Form("adapter decision", "adapters/<name>/adr/<nnnn>-<slug>.md", "plugin item b976 (no command yet)"),
+    Form("capability of an adapter spec", "adapters/<name>/spec/capabilities/<name>.md",
+         "plugin item b976 (no command yet)"),
+    Form("driven port", spec_modules.FOLDER + "/<port>.md", "work line --port"),
 ]
 
 
