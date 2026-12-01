@@ -60,11 +60,11 @@ def test_a_bounded_context_is_dropped_once_the_undeclared_jobs_it_holds_are_unas
 def traced(tmp_path, monkeypatch):
     """(reason, names) of the refused trace of a job no capability's group serves, in a folder holding `product`, the
     open items `items` each serving it."""
-    monkeypatch.setattr(product_trace.spec_context, "load", lambda root: None)
-    monkeypatch.setattr(product_trace, "serving", lambda ctx, job: [])
+    monkeypatch.setattr(product_trace.spec_context, "load", lambda _root: None)
+    monkeypatch.setattr(product_trace, "serving", lambda _ctx, job: [])
 
     def run(product, job, items=()):
-        monkeypatch.setattr(product_trace, "holders", lambda root, j: list(items))
+        monkeypatch.setattr(product_trace, "holders", lambda _root, j: list(items))
         if product:
             path = Path(tmp_path) / product_store.REL
             path.parent.mkdir(parents=True, exist_ok=True)

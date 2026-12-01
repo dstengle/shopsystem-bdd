@@ -7,13 +7,17 @@ the step "kinds":
   under `spec/adapters/`, each such file named in a note;
 - every other tracked file that mentions the old folder, by its path or by a relative link, is named with its lines in
   a note, unchanged, for a session to reword, but what is never edited: `.shop/` and `spec/decisions/` (records),
-  `CHANGELOG.md`, `spec/capabilities/` and `features/` (a requirement and its given block) (`KEPT`).
+  `CHANGELOG.md`, `spec/capabilities/` and `features/` (a requirement and its given block) (`KEPT`), an adapter's
+  `adr/` and `provider/` (`ADAPTER_KEPT`), and an adapter spec with an old modules folder of its own (`left`), which
+  the 0.48.0 step migrate_upgrade_adapters writes and names.
 A repository with no file in the old modules folder is left alone."""
 import posixpath
 import re
 from pathlib import Path
 
+import model_forms
 import spec_modules
+from plumbing.frontmatter import frontmatter
 from plumbing.migrate_layout import tracked
 
 from upgrades.migrate_upgrade_ids import Changes
@@ -21,6 +25,8 @@ from upgrades.migrate_upgrade_ids import Changes
 NAME = "the modules folder"
 OLD, NEW = spec_modules.OLD + "/", spec_modules.FOLDER + "/"
 KEPT = (".shop/", "spec/decisions/", "CHANGELOG.md", "spec/capabilities/", "features/")
+ADAPTER_KEPT = re.compile(r"adapters/[^/]+/(?:adr|provider)/")
+ADAPTER_OLD = re.compile(r"(adapters/[^/]+/)%s" % re.escape(OLD))
 MENTION = re.compile(r"(?<![\w-])%s(?![\w-]|\.\w)" % re.escape(spec_modules.OLD))
 OTHER = r"(?<![\w-])(?<![\w-]/)"     # no other path's end: this repository's own
 OWN = re.compile(OTHER + re.escape(OLD))
@@ -76,6 +82,16 @@ def mentions(root, rel, text=None):
     return [n for n, line in enumerate(text.split("\n"), 1) if MENTION.search(line) or relinked(folder, line) != line]
 
 
+def left(root, files):
+    """The folder `adapters/<name>/` of each adapter spec that holds one of `files` in its old modules folder: the
+    0.48.0 step over it names its files."""
+    def adapter_spec(folder):
+        path = root / folder / "spec/index.md"
+        return folder + "spec/index.md" in files and path.is_file() and frontmatter(
+            path.read_text(errors="replace"))[0].get("kind") == model_forms.ADAPTER
+    return tuple(sorted(filter(adapter_spec, {m.group(1) for m in map(ADAPTER_OLD.match, files) if m})))
+
+
 def plan(root):
     root = Path(root)
     changes = Changes()
@@ -91,9 +107,9 @@ def plan(root):
             if edit(text) != text:
                 changes.texts[rel] = edit(text)
                 changes.notes.append("%s: %s: %s is written %s" % (NAME, rel, OLD, NEW))
-    moved = dict(changes.moves)
+    moved, kept = dict(changes.moves), KEPT + left(root, files)
     for rel in files:
-        found = [] if rel.startswith(KEPT) else mentions(root, rel, changes.texts.get(rel))
+        found = [] if rel.startswith(kept) or ADAPTER_KEPT.match(rel) else mentions(root, rel, changes.texts.get(rel))
         if found:
             changes.notes.append("%s: %s mentions %s, for a session to reword: line%s %s" % (
                 NAME, moved.get(rel, rel), OLD, "s" if len(found) > 1 else "", ", ".join(map(str, found))))

@@ -3,7 +3,7 @@ old modules folder, writes the new path in spec/index.md's prose and the contrac
 import subprocess
 
 import pytest
-from upgrades import migrate_upgrade
+from upgrades import migrate_upgrade, migrate_upgrade_adapters
 from upgrades import migrate_upgrade_modules_folder as step
 
 CART = "---\nid: module/ex.org/shop/cart\nkind: module\nimports: []\n---\n"
@@ -140,6 +140,61 @@ def test_what_is_never_edited_is_not_named(repo, rel):
     root = repo({"spec/model/cart.md": CART, rel: "in spec/model/\n"})
     changes = step.plan(root)
     assert (changes.texts, changes.notes) == ({}, [])
+
+
+ADAPTER = "---\nid: x\nkind: adapter\n---\n"
+NAMED = "the modules folder: %s mentions spec/model/, for a session to reword: line 1"
+
+
+@pytest.fixture
+def depot(repo):
+    """A repository with the old modules folder and a file of `adapters/depot/` for each of its paths given."""
+    def write(files, index=ADAPTER):
+        return repo({"spec/model/cart.md": CART, "adapters/depot/spec/index.md": index, "README.md": "in spec/model/\n",
+                     **{"adapters/depot/" + rel: text for rel, text in files.items()}})
+    return write
+
+
+def test_an_adapter_spec_with_an_old_modules_folder_is_left_to_its_own_step(depot):
+    said = {rel: "in spec/model/\n" for rel in ("README.md", "adr/0001-a.md", "provider/b/1/contract.toml",
+                                                "spec/vocabulary/stock.md", "spec/adapters/cli.toml")}
+    root = depot({**said, "spec/model/stock.md": "in spec/model/\n"}, ADAPTER + "Its spec/model/.\n")
+    changes = step.plan(root)
+    assert changes.notes == [NAMED % "README.md"]
+    assert (changes.moves, changes.texts) == ([("spec/model/cart.md", "spec/modules/cart.md")], {})
+
+
+def test_an_adapter_spec_is_named_once_over_the_whole_upgrade(depot):
+    root = depot({"spec/model/stock.md": CART, "README.md": "in spec/model/\n", "adr/0001-a.md": "in spec/model/\n",
+                  "provider/b/1/contract.toml": "# spec/model/\n"}, ADAPTER + "Its spec/model/.\n")
+    notes = []
+    for planned in [step, *(row[3] for row in migrate_upgrade_adapters.STEPS)]:
+        changes = planned.plan(root)
+        migrate_upgrade.apply(root, changes)
+        notes += changes.notes
+    assert notes == [NAMED % "README.md",
+                     "the modules folder: adapters/depot/spec/index.md: spec/model/ is written spec/modules/",
+                     NAMED % "adapters/depot/README.md"]
+
+
+def test_an_adapter_spec_already_in_the_modules_folder_is_named_but_its_adr_and_provider(depot):
+    root = depot({"spec/modules/stock.md": CART, "README.md": "in spec/model/\n", "adr/0001-a.md": "in spec/model/\n",
+                  "provider/b/1/contract.toml": "# spec/model/\n"})
+    assert step.plan(root).notes == [NAMED % "README.md", NAMED % "adapters/depot/README.md"]
+
+
+def test_a_context_that_is_no_adapter_spec_is_named_but_its_adr_and_provider(depot):
+    root = depot({"spec/model/stock.md": CART, "README.md": "in spec/model/\n", "adr/0001-a.md": "in spec/model/\n",
+                  "provider/b/1/contract.toml": "# spec/model/\n"}, "---\nid: x\nkind: bounded-context\n---\n")
+    assert step.plan(root).notes == [NAMED % "README.md", NAMED % "adapters/depot/README.md"]
+
+
+def test_the_files_beside_an_adapter_spec_left_are_still_named(depot, repo):
+    depot({"spec/model/stock.md": CART})
+    root = repo({"adapters/till/README.md": "in spec/model/\n", "adapters/README.md": "in spec/model/\n",
+                 "docs/adr/0001-a.md": "in spec/model/\n", "provider/a.md": "in spec/model/\n"})
+    assert step.plan(root).notes == [NAMED % rel for rel in (
+        "README.md", "adapters/README.md", "adapters/till/README.md", "docs/adr/0001-a.md", "provider/a.md")]
 
 
 def test_a_module_file_already_in_both_folders_refuses_the_move(repo):
