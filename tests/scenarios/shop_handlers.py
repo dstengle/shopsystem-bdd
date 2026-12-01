@@ -1,9 +1,10 @@
-"""Handlers of features/shop.feature (shop r1, r3-r6, b576, b666), each a `work_queue_world.local` that takes only a step of a
+"""Handlers of features/shop.feature (shop r1, r3-r7, b576, b666, b650), each a `work_queue_world.local` that takes only a step of a
 scenario of the shop's feature (`mine`). The scenario's repository is a bounded context whose spec/index.md id is
 `bounded-context/example.org/home/home`, so the shop's product id is `example.org/home` (`PRODUCT`), unless the product of the shop has an id, written
 into the product file as `example.org/notes` (`OTHER`), which does not cover an id under `PRODUCT`. An id i1 is
 `bounded-context/example.org/home/i1`, or, once a Given says the product id does not cover it,
-`bounded-context/elsewhere.org/away/i1`; a bounded context is known by the id a Given or the When gives it, else
+`bounded-context/elsewhere.org/away/i1`, or, once a Given says it does not conform to the context id form, `example.org/home/i1`,
+without `bounded-context/`; a bounded context is known by the id a Given or the When gives it, else
 `bounded-context/example.org/home/<name>`. The bounded contexts the shop holds by the Givens are written into
 `.shop/contexts.toml` (shop_contexts' `render`) and committed at the When, which runs `work context keep <id>` or
 `work context list`. The Thens read what the run printed and the file and commit it kept."""
@@ -27,7 +28,7 @@ def mine(step):
 
 
 def world(step):
-    return step.context.setdefault("shop", {"ids": {}, "contexts": {}, "held": [], "outside": set()})
+    return step.context.setdefault("shop", {"ids": {}, "contexts": {}, "held": [], "outside": set(), "unformed": set()})
 
 
 def id_of(w, name):
@@ -36,7 +37,7 @@ def id_of(w, name):
         return id_of(w, w["contexts"][name])
     if name in w["outside"]:
         return "bounded-context/elsewhere.org/away/%s" % name
-    return "bounded-context/%s/%s" % (PRODUCT, name)
+    return ("%s/%s" if name in w["unformed"] else "bounded-context/%s/%s") % (PRODUCT, name)
 
 
 def given_instance(step):
@@ -66,12 +67,15 @@ def given_does(step):
 
 
 def given_not(step):
-    """`the id i1 does not cover the id i2` (outside every product id, unless i1 is the product's); `this shop does not hold the bounded context b3`."""
-    if not mine(step) or step.term not in ("cover", "holds", "hold"):
+    """`the id i1 does not cover the id i2` (outside every product id, unless i1 is the product's); `this shop does not hold the bounded context b3`;
+    `the id i1 does not conform to the context id form` (r7)."""
+    if not mine(step) or step.term not in ("cover", "conform", "holds", "hold"):
         return False
     w = world(step)
     if step.term == "cover" and step.names[0] != w.get("product"):
         w["outside"].add(step.names[-1])
+    elif step.term == "conform":
+        w["unformed"].add(step.names[-1])
 
 
 def git(repo, *args):

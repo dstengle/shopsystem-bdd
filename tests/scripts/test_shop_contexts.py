@@ -1,5 +1,5 @@
-"""shop_contexts: an id the shop's product id covers kept whatever its last part (b576, shop r1; review f1), the
-context id form refused by no line of shop's yet; with no product file kept, an id under another product kept (shop r1,
+"""shop_contexts: an id the shop's product id covers kept whatever its last part (b576, shop r1; review f1), an
+id out of the context id form refused before one the product does not cover (shop r7, b650); with no product file kept, an id under another product kept (shop r1,
 r6 applying only while the product of the shop has an id: b666, review f1)."""
 import subprocess
 import tomllib
@@ -36,7 +36,7 @@ def test_with_no_product_file_an_id_under_another_product_is_kept(tmp_path, caps
     assert tomllib.loads((repo / shop_contexts.REL).read_text())["contexts"] == [ident]
 
 
-def test_an_id_the_product_id_covers_out_of_the_context_id_form_is_kept(tmp_path, capsys):
+def test_an_id_the_product_id_covers_is_kept_whatever_its_last_part(tmp_path, capsys):
     repo = tmp_path / "repo"
     (repo / "spec").mkdir(parents=True)
     (repo / "spec" / "index.md").write_text(INDEX)
@@ -45,7 +45,7 @@ def test_an_id_the_product_id_covers_out_of_the_context_id_form_is_kept(tmp_path
     _git(repo, "config", "user.email", "t@example.org")
     _git(repo, "add", "-A")
     _git(repo, "commit", "-q", "-m", "fixture")
-    ident = "bounded-context/example.org/home/A B"
+    ident = "bounded-context/example.org/home/A.b_C"
     assert shop_contexts.keep(repo, ident) == 0
     assert capsys.readouterr().out == "kept %s\n" % ident
     kept = tomllib.loads((repo / shop_contexts.REL).read_text())["contexts"]
@@ -63,3 +63,17 @@ def test_an_id_the_product_does_not_cover_is_refused_with_the_declared_reason(tm
         shop_contexts.keep(repo, ident)
     assert refused.value.reason == "id outside the product"
     assert "example.org/notes" in str(refused.value) and "product id" not in str(refused.value)
+
+
+@pytest.mark.parametrize("declared", [False, True])
+def test_an_id_out_of_the_context_id_form_is_refused_naming_it_and_nothing_is_kept(tmp_path, declared):
+    repo = _repo(tmp_path)
+    if declared:
+        (repo / ".shop" / "product").mkdir(parents=True)
+        product = {"id": "example.org/notes", "purpose": "notes", "actors": [], "jobs": {}}
+        (repo / product_store.REL).write_text(product_store.render(product))
+    with pytest.raises(Refused) as refused:
+        shop_contexts.keep(repo, "nonsense id")
+    assert refused.value.reason == "id not in the context id form"
+    assert "nonsense id" in str(refused.value)
+    assert not (repo / shop_contexts.REL).exists()
