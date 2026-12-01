@@ -7,9 +7,9 @@ The paths the specification service's apply writes (`OWNED`: `spec/`, `features/
 catalogues, and any other path the batch's rebuild changed) are the batch branch's own: `work batch review` rebuilt
 them from the base with every in-batch item applied (batch_rebuild), so a merge keeps the batch branch's side of each
 (`merge`'s `owned`) with what the task changed there after its last apply (`since`: a corrected corpus block, a
-decision, a catalogue row, features of a generator it changed) merged onto it (`_kept`, review f1 of batch-178), a
-change that does not merge refused naming the path; only the ids a task built leave `unbuilt:` (`built`, reviews r15,
-b600). Any other conflict
+decision, a catalogue row, features of a generator it changed) merged onto it (`_kept`, review f1 of batch-178), at each
+submit, its branch merged before too (b983), a change that does not merge refused naming the path; only the ids a task
+built leave `unbuilt:` (`built`, reviews r15, b600). Any other conflict
 aborts the merge and is refused, naming each file left unsettled, the item merged and every other item whose branch
 conflicts with its branch in that file (`clashing`, of code paths only)."""
 import re
@@ -129,23 +129,29 @@ def _kept(tree, branch, since, owned):
 def merge(tree, branch, message, item=None, others=(), owned=(), since=None):
     """`branch` (of `item`, a label) merged into the worktree's branch, the paths the apply writes kept as the
     worktree's branch holds them with what `branch` changed there after `since` (its last apply's commit) merged onto
-    them; refused, when such a change does not merge, naming each path and the item, and when another conflict is
-    left, naming each file, the item and each of `others` ((label, branch) of the batch's other items) whose branch
-    conflicts with `branch` there."""
+    them, a branch merged before giving those changes again (b983: the batch was rebuilt since), in a commit of
+    `message` when it adds any; refused, when such a change does not merge, naming each path and the item, and when
+    another conflict is left, naming each file, the item and each of `others` ((label, branch) of the batch's other
+    items) whose branch conflicts with `branch` there."""
     done = subprocess.run(["git", *RERERE, "merge", "-q", "--no-ff", "--no-commit", branch], cwd=tree,
                           capture_output=True, text=True)
-    if not _merging(tree):
-        if done.returncode == 0:
-            return              # merged before: nothing to merge
+    merging = _merging(tree)
+    if not merging and done.returncode != 0:
         said = [line for line in (done.stdout + done.stderr).splitlines() if line.strip()]
         raise Refused("%s does not merge: %s" % (branch, said[0] if said else "exit %d" % done.returncode))
-    _ours(tree, owned)
+    if merging:
+        _ours(tree, owned)
     lost = _kept(tree, branch, since, owned) if since else []
     if lost:
-        subprocess.run(["git", "merge", "--abort"], cwd=tree, capture_output=True)
+        undo = ["merge", "--abort"] if merging else ["reset", "-q", "--hard"]
+        subprocess.run(["git", *undo], cwd=tree, capture_output=True)
         raise Refused("%s does not merge: %s" % (branch, "; ".join(
             "%s, as %s changed it after its lines, conflicts with the batch's rebuilt specification" % (
                 path, item or branch) for path in lost)))
+    if not merging:         # merged before: only what it changed on the rebuilt paths is left to keep
+        if git(tree, "diff", "--cached", "--name-only").stdout.strip():
+            git(tree, "commit", "-q", "-m", message)
+        return
     left = git(tree, "diff", "--name-only", "--diff-filter=U").stdout.split()
     if not left:
         git(tree, *RERERE, "commit", "-q", "-m", message)
