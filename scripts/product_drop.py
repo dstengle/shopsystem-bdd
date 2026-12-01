@@ -43,21 +43,26 @@ def _held(held, ident, what):
                       names=["parameter:%s" % what])
 
 
+def _free(found):
+    """Refused naming everything that still refers to what is dropped: `found`, each its reason, its name and what to
+    do of it, the refusal's reason the first's (b842, r92-r95)."""
+    if found:
+        raise Refused("; ".join(said for _, _, said in found), reason=found[0][0], names=[name for _, name, _ in found])
+
+
 def drop_job(product, job):
     """The product without the job `job`; refused as above."""
     _held(product.get("jobs", {}), job, "job")
-    for other, entry in product.get("jobs", {}).items():
-        if job in entry.get("needs", []):
-            raise Refused("the job {names} needs %s: drop it first, or declare it again without the need" % job,
-                          reason="job a job needs", names=["job:%s" % other])
-    for context, entry in product.get("contexts", {}).items():
-        if job in entry.get("jobs", []):
-            raise Refused("the bounded context {names} holds the job %s: unassign it first" % job,
-                          reason="job a bounded context holds", names=["bounded context:%s" % context])
-    for subdomain, entry in product.get("subdomains", {}).items():
-        if job in entry.get("serves", []):
-            raise Refused("the subdomain {names} serves the job %s: declare it again without the job first" % job,
-                          reason="job a subdomain serves", names=["subdomain:%s" % subdomain])
+    found = [("job a job needs", "job:%s" % other,
+              "the job %s needs %s: drop it first, or declare it again without the need" % (other, job))
+             for other, entry in product.get("jobs", {}).items() if job in entry.get("needs", [])]
+    found += [("job a bounded context holds", "bounded context:%s" % context,
+               "the bounded context %s holds the job %s: unassign it first" % (context, job))
+              for context, entry in product.get("contexts", {}).items() if job in entry.get("jobs", [])]
+    found += [("job a subdomain serves", "subdomain:%s" % subdomain,
+               "the subdomain %s serves the job %s: declare it again without the job first" % (subdomain, job))
+              for subdomain, entry in product.get("subdomains", {}).items() if job in entry.get("serves", [])]
+    _free(found)
     return {**product, "jobs": {k: v for k, v in product.get("jobs", {}).items() if k != job}}
 
 

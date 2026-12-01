@@ -62,7 +62,10 @@ def given_rel(step):
 
 def given_not(step):
     """`the bounded context b1 does not hold the job j1`: the job not assigned to it; `this product does not hold the
-    job j1`: the job left out of the product (r64-r67, b812)."""
+    job j1`: the job left out of the product (r64-r67, b812); a relation that does not hold, written nowhere
+    (`the job j4 does not need the need n1`; r92-r95, b842)."""
+    if ours(step) and step.term in ("need", "serve", "address", "have", "has") and len(step.names) == 2:
+        return None
     if not ours(step) or step.term not in ("hold", "holds"):
         return False
     if len(step.names) == 1:
@@ -166,8 +169,17 @@ def then_names(step):
     assert done.returncode != 0 and (code or value(world(step), step.names[-1])) in said, said
 
 
+def then_names_not(step):
+    """The product service does not name x: x's value not in what it said (r92-r95, b842)."""
+    if not ours(step) or "when" not in world(step) or step.term != "name" or not step.names:
+        return False
+    done = step.context["result"]
+    assert value(world(step), step.names[-1]) not in done.stdout + done.stderr, done.stdout + done.stderr
+
+
 W.local("GivenDoes")(given_rel)
 W.local("GivenDoesNot")(given_not)
 W.local("WhenRuns")(runs)
 W.local("ThenDoesNot")(then_not)
+W.local("ThenDoesNot")(then_names_not)
 W.local("ThenDoes")(then_names)
