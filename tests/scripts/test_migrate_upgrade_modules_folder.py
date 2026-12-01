@@ -1,5 +1,5 @@
-"""migrate_upgrade_modules_folder (b931, b964, upgrades r56 and r57): the 0.47.0 step moves every file of the old modules folder, writes
-the new path in spec/index.md's prose and the contracts' comments, and names the other files that mention the old one."""
+"""migrate_upgrade_modules_folder (b931, b964, upgrades r56 and r57): the 0.47.0 step moves every file of the
+old modules folder, writes the new path in spec/index.md's prose and the contracts' comments, and names the other files that mention the old one."""
 import subprocess
 
 import pytest
@@ -78,6 +78,43 @@ def test_a_mention_held_only_in_the_index_files_frontmatter_is_written_anew(repo
     text = "---\nid: bounded-context/ex.org/spec/model\ntitle: %s kept\n---\n\nIts prose.\n"
     root = repo({"spec/model/cart.md": CART, "spec/index.md": text % said})
     assert step.plan(root).texts == {"spec/index.md": text % said.replace("model", "modules")}
+
+
+@pytest.mark.parametrize("rel, line", [
+    ("spec/vocabulary/cart.md", "See [the cart](../model/cart.md#top)."), ("spec/universal.md", "See [it](./model)."),
+    ("spec/a/b/c.md", "[it]: ../../model/ 'the model'"), ("docs/a.md", "[it](<../spec/x/../model/>)"),
+    ("docs/b.md", '<a href="../spec/x/../model/cart.md">'), ("docs/c.md", "[it](../spec/x/../model/../index.md)")])
+def test_a_file_with_a_relative_link_to_the_old_folder_is_named_unchanged(repo, rel, line):
+    root = repo({"spec/model/cart.md": CART, rel: "x\n%s\n" % line})
+    changes = step.plan(root)
+    assert changes.texts == {}
+    assert changes.notes == ["the modules folder: %s mentions spec/model/, for a session to reword: line 2" % rel]
+
+
+@pytest.mark.parametrize("rel, line", [
+    ("docs/a.md", "[it](model/cart.md)"), ("spec/vocabulary/cart.md", "[it](model/) and the plain ../model/"),
+    ("spec/a.md", "[it](https://ex.org/model/) [it](/model/) [it](#model) [it](../../spec/models/)"),
+    ("spec/universal.md", "[it](../model/cart.md)"), ("spec/model/stock.md", "[the cart](cart.md) [up](../index.md)")])
+def test_a_link_to_another_folder_is_no_mention(repo, rel, line):
+    root = repo({"spec/model/cart.md": CART, rel: line + "\n"})
+    changes = step.plan(root)
+    assert (changes.texts, changes.notes) == ({}, [])
+
+
+def test_a_moved_file_that_links_through_the_old_folder_is_named_where_it_is_after_the_move(repo):
+    root = repo({"spec/model/cart.md": CART + "[it](../model/stock.md)\n"})
+    assert step.plan(root).notes == [
+        "the modules folder: spec/modules/cart.md mentions spec/model/, for a session to reword: line 6"]
+
+
+def test_the_relative_links_of_the_index_file_are_written_anew(repo):
+    text = ("---\nid: x\n---\n[a](model/) [b](./model/cart.md#model 'model/') [c](../spec/x/../model)\n\n[d]: model/cart.md\n"
+            "[e](vocabulary/model/) [f](https://ex.org/model/)\n")
+    root = repo({"spec/model/cart.md": CART, "spec/index.md": text})
+    changes = step.plan(root)
+    assert changes.texts == {"spec/index.md": text.replace("](model/)", "](modules/)").replace("./model/", "./modules/")
+                             .replace("../model)", "../modules)").replace(": model/", ": modules/")}
+    assert changes.notes == ["the modules folder: spec/index.md: spec/model/ is written spec/modules/"]
 
 
 def test_line_endings_are_kept(repo):
