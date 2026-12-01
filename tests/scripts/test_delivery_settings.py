@@ -11,7 +11,7 @@ NOT_FINITE = ("inf", "+inf", "-inf", "nan")
 
 @pytest.mark.parametrize("number", NOT_FINITE)
 def test_set_refuses_a_price_that_is_not_finite_and_writes_nothing(tmp_path, monkeypatch, number):
-    monkeypatch.setattr(delivery_settings.shop_files, "committed", lambda root, rels, message, write: write())
+    monkeypatch.setattr(delivery_settings.shop_files, "committed", lambda *given: given[-1]())
     text = PRICES % number
     with pytest.raises(Refused) as refused:
         delivery_settings.set_setting(tmp_path, "prices.x", text)
