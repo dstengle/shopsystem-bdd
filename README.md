@@ -171,4 +171,4 @@ Claude picks these up from what you say. You never have to name one.
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): what is adapted from superpowers, and its MIT licence.
 - [docs/index.md](docs/index.md): every page of the documentation, by reader.
 - [spec/index.md](spec/index.md): this plugin's own bounded context, its modules and capabilities; its model is in
-  [spec/model/](spec/model/), its words in [spec/vocabulary/](spec/vocabulary/).
+  [spec/modules/](spec/modules/), its words in [spec/vocabulary/](spec/vocabulary/).

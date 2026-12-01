@@ -122,7 +122,7 @@ context calls is a **port**. Core, supporting and generic are the product's subd
 - **Written by:** `shop work line --model` and `shop work line --relation`, on an item, applied to `spec/modules/` by a
   batch.
 
-From this repository's [`spec/model/tracking.md`](../spec/model/tracking.md):
+From this repository's [`spec/modules/tracking.md`](../spec/modules/tracking.md):
 
 ```model
 service backlog

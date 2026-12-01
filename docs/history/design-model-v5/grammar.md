@@ -82,7 +82,7 @@ pre(Q, Key)               % the normalised features, condition and trigger trees
 | `member_of(Q, G)` | requirement → requirement-group | exactly 1 *(new in v5)* | standing | hand |
 | `in(G, C)` | requirement-group → capability | exactly 1 *(new in v5)* | standing | hand |
 | `has_req(C, Q)` | capability → requirement | **derived** from `member_of`, `in` | standing | derived |
-| `generates(G, S)` | requirement-group → scenario | exactly 1 unless `logic_only(G)` *(replaces has_sc)* | standing | `shop features generate` |
+| `generates(G, S)` | requirement-group → scenario | exactly 1 unless `logic_only(G)` *(replaces has_sc)* | standing | `features generate` |
 | `restates(G, Old)` | requirement-group → 0.29 id | 0..n; a source only, `Old` is no node *(new in v5)* | standing | the conversion |
 | `seam(R, Up, Down)` | context-seam → bounded-context, bounded-context | exactly 1 pair | standing | hand |
 | `pins(Down, Up, V)` | bounded-context → bounded-context, version | 0..1 per seam | standing | hand |
@@ -236,8 +236,8 @@ v_t5(V)       :- value_of(V, K1, A1), value_of(V, K2, A2), (K1, A1) != (K2, A2).
 v_t6(T1, T2)  :- lin(T1, X), lin(T2, X), T1 < T2, category(T1, C), category(T2, C).
 ```
 
-The lexicon's own problems, reported by `shop spec lexicon --check` and by
-`shop spec check` *(revision 2)*: **v_t7** a term entry whose gloss is more
+The lexicon's own problems, reported by `model lexicon --check` and by
+`model check` *(revision 2)*: **v_t7** a term entry whose gloss is more
 than one sentence (§6.2's count), **v_t8** a relation entry (a relation
 is a row of `## Relations`), **v_t9** a `Means` field, **v_t10** two rows of
 `## Relations` with one (from, word, to).
@@ -260,20 +260,20 @@ v_e2 (the regex check, replaced by v_p1 and v_p2), and the inputs `needs`,
 
 Transitions not listed are violations. The glossary's attribute entries
 (`spec/index.md`) give each as a row `from → to: event`, and
-`shop spec logic` reports a status set along no row (L3).
+`model logic` reports a status set along no row (L3).
 
 **request**: `open` → `awaiting-asker` (the upstream wrote an outcome for
 every line and some line is not settled) ⇄ `awaiting-upstream` →
 `accepted` (every line settled, one accepted) | `refused` (every line
 settled, none accepted). `withdrawn` from any status before `accepted`.
-`accepted → delivered` (no `v_d3`). The turn passes by `shop work turn`.
+`accepted → delivered` (no `v_d3`). The turn passes by `work turn`.
 
 **initiative** (C15): `proposed → started` by `work start`;
 `started → done` when it is complete (no `v_d1`); `started → abandoned`
 by `work abandon` (no `v_d5`).
 
 **capability-proposal** (C11): `drafted → awaiting-answer` (a question) →
-`drafted` (`shop work answer`); `drafted → approved` (the person) →
+`drafted` (`work answer`); `drafted → approved` (the person) →
 `formulated` (its groups' scenarios generated and committed; no `v15f`);
 `withdrawn` from any open status. `merged` is gone.
 
@@ -283,7 +283,7 @@ by `work abandon` (no `v_d5`).
 done → green`, each by its stage's result (`planned → ready` and
 `ready → claimed` by `work`, when no `v_w2` or `v_w3` would result); any
 stage → `awaiting-answer` on a question, back to the stage's starting
-status by `shop work answer`; any stage → `failed` when the stage is
+status by `work answer`; any stage → `failed` when the stage is
 discarded (U6), back by `work retry`; any open status → `withdrawn`.
 
 **design-decision** (C14): `proposed → accepted | rejected`;
@@ -333,7 +333,7 @@ discarded (U6), back by `work retry`; any open status → `withdrawn`.
   what make "an initiative that is `drafted`" fail to parse.
 - `Def` and `DefEng`, generated beside them: `abstract Def = Req ** {
   flags startcat = Def ; ... }`, one fun for each (condition, kind) of
-  the lexicon. `shop spec parse --grammar Req|Steps|Def` parses in any of the
+  the lexicon. `model parse --grammar Req|Steps|Def` parses in any of the
   three. A definition that says "it" is refused: it names its subject as
   "the <kind>" (`Cond` is not indexed by kind, so `it` would fill any
   typed atom whose kind has the word).
@@ -406,10 +406,10 @@ A line is a sentence of §6.1.
 
 ## 7. The logic check and the tooling
 
-- **`shop spec check`** reads the facts of §1–§3 and holds §4 with clingo
+- **`model check`** reads the facts of §1–§3 and holds §4 with clingo
   (`scripts/model.lp`). It reads the parse facts, and never solves over
   time.
-- **`shop spec logic`** translates each requirement's tree, one translation
+- **`model logic`** translates each requirement's tree, one translation
   for each abstract fun, into ground facts about the requirement, its
   noun phrases one generic instance each (`v1`, `v2`, … in order of
   mention): `role` for each noun phrase, `cond`, `ccond` and `crel` for
@@ -447,11 +447,11 @@ A line is a sentence of §6.1.
     its event;
   - **L0** (error): the solve did not finish within its 20 s limit; the
     findings so far are listed.
-- **`shop spec parse`**, **`shop spec lexicon`** and **`shop spec restates`** report a
+- **`model parse`**, **`model lexicon`** and **`model restates`** report a
   line's tree or refusal (with the longest parsed prefix and the nearest
   lexicon words), the lexicon by category, and the coverage of the 0.29
   ids.
-- **`shop features generate`** writes one scenario for each group, read off
+- **`features generate`** writes one scenario for each group, read off
   its requirements' facts with no solver: the `feat` facts, then the
   pre-state facts in clause order, then each instance first mentioned
   there give the Givens, the `trig` fact the When, each `resp` fact with
@@ -465,7 +465,7 @@ A line is a sentence of §6.1.
   data, first; a given line that is not example data is left out with a
   line on stderr (v15m is its error). The same spec gives the same
   bytes. A group with a fact no step words gets no scenario and a line
-  on stderr. `shop features vocab` reads the step grammar's typed funs as
+  on stderr. `features vocab` reads the step grammar's typed funs as
   step patterns.
 - The grammar tools are GF 3.12 with the pgf runtime and clingo,
-  installed by `shop tools install`.
+  installed by `tools install`.
