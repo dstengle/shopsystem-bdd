@@ -2,7 +2,7 @@
 naming every part that is missing or wrong at once, each with the command that mends it (`found`), else it passes: the
 context configuration `.shop/contexts.toml` while it keeps no bounded context or cannot be read (shop_contexts, r12), each
 kept id out of the context id form (r8), and the plugin version file `.shop/plugin-version`, this repository named
-while it has none (r9).
+while it has none (r9), the file while it holds no version (r10), read as `migrate upgrade` reads it.
 It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
 the product file is not inspected (b975)."""
 import sys
@@ -43,10 +43,14 @@ def unformed(ident):
 
 def version(root):
     """The finding of the plugin version file, missing or holding no version."""
-    from upgrades.migrate_upgrade import VERSION_FILE
+    from upgrades.migrate_upgrade import VERSION_FILE, no_version, refusal
     if not (root / VERSION_FILE).is_file():
         return [("repository:%s" % root.resolve(), "this repository %s has no plugin version file %s: write it with "
                  "`shop migrate upgrade`" % (root.resolve(), VERSION_FILE))]
+    held = no_version(root)
+    if held:
+        return [("plugin version file:%s" % VERSION_FILE, "the plugin version file %s: write the plugin's release the "
+                 "repository is on in it, one line, then run `shop migrate upgrade`" % refusal(held))]
     return []
 
 
