@@ -28,9 +28,9 @@ BLOCK = """### notebook
 #### [g10] A note stamped is active
 - [r10] When the person stamps a note, the desk service shall set the status of the note to `active`."""
 DESK = {"modules/desk.md": """---
-id: model/example.org/fixture/desk
+id: module/example.org/fixture/desk
 module: desk
-kind: core
+kind: module
 imports: [notes]
 ---
 
@@ -46,6 +46,7 @@ service desk
 ```
 """, "vocabulary/desk.md": """---
 id: vocabulary/example.org/fixture/desk
+kind: vocabulary
 module: desk
 ---
 

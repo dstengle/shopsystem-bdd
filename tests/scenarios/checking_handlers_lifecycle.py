@@ -23,9 +23,9 @@ SAYS = {"lifecycle": "note, status", "module": None, "transition": "note, status
         "operation": "desk.publish"}
 
 MODEL = """---
-id: model/example.org/fixture/desk
+id: module/example.org/fixture/desk
 module: desk
-kind: core
+kind: module
 imports: [notes]
 ---
 
@@ -43,6 +43,7 @@ service desk
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/desk
+kind: vocabulary
 module: desk
 ---
 
@@ -56,6 +57,7 @@ module: desk
 
 CAPABILITY = """---
 id: capability/example.org/fixture/domain-model/desk
+kind: capability
 title: Desk
 narrator: a person keeping notes
 group: service

@@ -1,5 +1,6 @@
 ---
 id: vocabulary/example.org/fixture/notes
+kind: vocabulary
 module: notes
 ---
 

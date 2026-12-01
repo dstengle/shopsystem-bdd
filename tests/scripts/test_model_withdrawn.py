@@ -32,7 +32,7 @@ class V5ReadingTest(ModelTest):
     def test_a_decision_has_a_status_of_its_lifecycle(self):
         for status, problems in (("proposed", 0), ("accepted", 0), ("rejected", 0), ("superseded", 0), ("ruled", 1)):
             with self.subTest(status=status):
-                self.write("spec/decisions/0001-x.md", f"---\nid: {full('design-decision', 'x')}\nsummary: s\n"
+                self.write("spec/decisions/0001-x.md", f"---\nid: {full('design-decision', 'x')}\nkind: design-decision\nsummary: s\n"
                                                        f"status: {status}\n---\n## Decision\nX.\n")
                 self.assertEqual(len([p for p in self.problems() if "status 'ruled'" in p]), problems)
 

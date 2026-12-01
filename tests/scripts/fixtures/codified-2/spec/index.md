@@ -1,5 +1,6 @@
 ---
 id: bounded-context/example.org/fixture/codified-2
+kind: bounded-context
 title: The smallest codified-2 context
 language: codified-2
 imports: [cli]

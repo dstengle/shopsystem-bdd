@@ -66,6 +66,7 @@ module = "stock"
 
 STOCK = """---
 id: capability/example.org/fixture/domain-model/adapter/stock-inventory/stock
+kind: capability
 title: Stock
 narrator: the stock service
 group: service
@@ -99,6 +100,7 @@ Feature: Stock
 
 LEDGER = """---
 id: capability/example.org/fixture/domain-model/adapter/stock-inventory/ledger
+kind: capability
 title: The stock ledger (assumed)
 narrator: the ledger service
 group: service

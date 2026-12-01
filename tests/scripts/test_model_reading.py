@@ -21,7 +21,7 @@ class ReadingTest(ModelTest):
 
     def test_a_folded_block_is_a_file_problem(self):
         self.good()
-        self.write("spec/decisions/0001-x.md", f"---\nid: {full('design-decision', 'x')}\nsummary: >-\n  folded\ndate: 2026-01-01\nstatus: accepted\n---\n")
+        self.write("spec/decisions/0001-x.md", f"---\nid: {full('design-decision', 'x')}\nkind: design-decision\nsummary: >-\n  folded\ndate: 2026-01-01\nstatus: accepted\n---\n")
         r = self.run_model("check")
         self.assertIn("summary uses a folded or literal block", r.stdout)
         self.assertEqual(r.returncode, 1)
@@ -29,7 +29,7 @@ class ReadingTest(ModelTest):
     def test_feature_tags_column_zero_lists_and_comments_are_read(self):
         self.write("spec/capabilities/thing.md", cap("thing", ["- [r1] `thing` shall answer."]).replace(
             "rests_on: []", "rests_on:\n- x").replace("group: service", "group: service   # a comment"))
-        self.write("spec/decisions/0001-x.md", f'---\nid: {full("design-decision", "x")}\nsummary: "X."\ndate: 2026-01-01\nstatus: accepted\n---\n\n## Decision\nWe do it.\n')
+        self.write("spec/decisions/0001-x.md", f'---\nid: {full("design-decision", "x")}\nkind: design-decision\nsummary: "X."\ndate: 2026-01-01\nstatus: accepted\n---\n\n## Decision\nWe do it.\n')
         self.write("features/thing.feature", "@g1 @r1\nFeature: thing\n\n  Example: one\n    Given a\n")
         r = self.run_model("check")
         self.assertEqual(r.returncode, 0, r.stdout)
@@ -43,7 +43,7 @@ class ReadingTest(ModelTest):
         self.write("spec/universal.md", f"---\nid: {full('capability', 'universal')}\nlanguage: codified-2\n"
                    "retired: [U1]\n---\n\n## Behaviour\n\n- [U2] `thing` shall answer.\n")
         for n, u in ((1, "U1"), (2, "U3")):
-            self.write(f"spec/decisions/{n:04d}-d{n}.md", f"---\nid: {full('design-decision', f'd{n}')}\nsummary: S\n"
+            self.write(f"spec/decisions/{n:04d}-d{n}.md", f"---\nid: {full('design-decision', f'd{n}')}\nkind: design-decision\nsummary: S\n"
                        f"date: 2026-01-01\nstatus: accepted\ntier: judgement\nrests_on: [{u}]\n---\n\n# D\n\n"
                        "## Decision\n\nD.\n")
         found, _ = self.check_json()
@@ -55,7 +55,7 @@ class ReadingTest(ModelTest):
         """A decision's `source: [quote-<n>]` resolves when .shop/quotes/<n>.md is kept; a quote not kept does not."""
         self.write(".shop/quotes/7.md", "---\nid: quote-7\n---\n\nThe words.\n")
         for n, quote in ((1, "quote-7"), (2, "quote-8")):
-            self.write(f"spec/decisions/{n:04d}-d{n}.md", f"---\nid: {full('design-decision', f'd{n}')}\nsummary: S\n"
+            self.write(f"spec/decisions/{n:04d}-d{n}.md", f"---\nid: {full('design-decision', f'd{n}')}\nkind: design-decision\nsummary: S\n"
                        f"date: 2026-01-01\nstatus: accepted\ntier: judgement\nsource: [{quote}]\n---\n\n# D\n\n"
                        "## Decision\n\nD.\n")
         found, _ = self.check_json()
@@ -88,7 +88,7 @@ class TypeFirstTest(ModelTest):
         """A requirement decision whose `enforced_by` names `enforced_by` (a requirement reference, read as one since
         plan 9 froze the proposals that also named them), or a judgement one whose `source` names `source`."""
         tier = f"tier: requirement\nenforced_by: [{enforced_by}]\n" if enforced_by else "tier: judgement\n"
-        self.write(f"spec/decisions/{n:04d}-d{n}.md", f"---\nid: {full('design-decision', f'd{n}')}\nsummary: S\n"
+        self.write(f"spec/decisions/{n:04d}-d{n}.md", f"---\nid: {full('design-decision', f'd{n}')}\nkind: design-decision\nsummary: S\n"
                    f"date: 2026-01-01\nstatus: accepted\n{tier}" + (f"source: [{source}]\n" if source else "")
                    + "---\n\n# D\n\n## Decision\n\nD.\n")
 
@@ -140,7 +140,7 @@ class TypeFirstTest(ModelTest):
                 self.assertEqual(len([d for d in found["unresolved"] if f"{ref!r}" in d or f" {ref} " in d]), 1, found)
 
     def test_a_revisit_signal_is_a_reference(self):
-        decision = "---\nid: {}\nsummary: S\ndate: 2026-01-01\nstatus: accepted\nrevisit_signal: {}\n---\n"
+        decision = "---\nid: {}\nkind: design-decision\nsummary: S\ndate: 2026-01-01\nstatus: accepted\nrevisit_signal: {}\n---\n"
         self.write("spec/decisions/0001-x.md", decision.format(full("design-decision", "x"), "measurement/m1"))
         self.write("spec/decisions/0002-y.md", decision.format(full("design-decision", "y"), "requests"))
         self.write(".shop/records/m1.md", f"---\nid: {full('measurement', 'm1')}\nkind: measurement\nabout: {CONTEXT}\n---\n")

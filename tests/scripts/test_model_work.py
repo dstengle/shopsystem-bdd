@@ -15,6 +15,8 @@ PATH = "example.org/fixture/decided"
 INDEX = textwrap.dedent(f"""\
     ---
     id: bounded-context/{PATH}
+    kind: bounded-context
+    title: decided
     language: codified-2
     ---
 
@@ -26,6 +28,8 @@ INDEX = textwrap.dedent(f"""\
 CAPABILITY = textwrap.dedent(f"""\
     ---
     id: capability/{PATH}/thing
+    kind: capability
+    title: thing
     narrator: the person
     group: service
     language: codified-2
@@ -42,6 +46,7 @@ CAPABILITY = textwrap.dedent(f"""\
 DECISION = textwrap.dedent(f"""\
     ---
     id: design-decision/{PATH}/kept
+    kind: design-decision
     summary: "Kept."
     date: 2026-11-26
     status: %s

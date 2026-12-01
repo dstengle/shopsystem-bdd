@@ -37,7 +37,9 @@ A few things to know about the output:
 - **Unresolved references** are ids that name nothing, such as a `rests_on:` naming a decision that does not exist.
   Each one also exits 1.
 - **File problems** are files `shop spec` cannot read: a missing id, a status outside its lifecycle, a block it cannot
-  parse. Each one exits 1 too.
+  parse. A file is one too when its `kind:`, its id's type or a required field of its frontmatter is not as its form
+  says (`shop spec forms --json`): an item, a batch's files, a request, a quote, a directive and every spec file but a
+  record. A design-decision's `tier:` is `w_untiered`'s. Each one exits 1 too.
 - `--limit` sets how many rows each rule shows; `--json` gives the same report as one object.
 
 ## What a context keeps

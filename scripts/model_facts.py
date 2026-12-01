@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 import model_adapter
+import model_frontmatter
 import shop_ids
 import spec_read
 from model_catalogue import CatalogueReading
@@ -131,6 +132,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
 
     def read(self):
         self.read_layout()
+        self.problems += model_frontmatter.problems(self.root)      # each file of its file form (b930)
         self.read_index()
         self.read_domain()
         self.read_restated()

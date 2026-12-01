@@ -58,7 +58,7 @@ def notes(text):
         vocabulary.write_text(vocabulary.read_text() + TERMS)
         body = "### [g1] line 1\n- [r1] %s" % text
         H.write(step.repo, "spec/capabilities/thing.md", (
-            "---\nid: capability/example.org/fixture/domain-model/thing\ntitle: thing\nnarrator: the person\n"
+            "---\nid: capability/example.org/fixture/domain-model/thing\nkind: capability\ntitle: thing\nnarrator: the person\n"
             "group: service\nmodule: notes\nspecifies: service notes\nlanguage: codified-2\nretired: []\n---\n\n"
             "# thing\n\n## Purpose\nSomething.\n\n## Behaviour\n\n%s\n" % body))
     return build

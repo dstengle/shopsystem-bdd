@@ -18,7 +18,7 @@ class TiersTest(ModelTest):
         """spec/decisions/<name>.md, accepted unless given, with each `key: value` of `fields` in its frontmatter."""
         head = "".join(f"{f}\n" for f in fields)
         status = f"status: {status}\n" if status else ""
-        return self.write(f"spec/decisions/{name}.md", f"---\nid: {full('design-decision', name)}\nsummary: s\n"
+        return self.write(f"spec/decisions/{name}.md", f"---\nid: {full('design-decision', name)}\nkind: design-decision\nsummary: s\n"
                                                        f"{status}{head}---\n# {name}\n\n## Decision\nSo.\n")
 
     def rows(self, code):

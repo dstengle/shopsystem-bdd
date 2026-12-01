@@ -19,7 +19,7 @@ FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
 GROUPS = {"g125"}
 
 MODEL = """---
-id: model/example.org/fixture/stock
+id: module/example.org/fixture/stock
 module: stock
 kind: port
 imports: [notes]
@@ -42,6 +42,7 @@ service stock
 
 VOCABULARY = """---
 id: vocabulary/example.org/fixture/stock
+kind: vocabulary
 module: stock
 ---
 

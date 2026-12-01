@@ -1,5 +1,6 @@
 ---
 id: capability/example.org/acme/checklists/checklists
+kind: capability
 title: Checklists
 narrator: a person keeping checklists
 group: service

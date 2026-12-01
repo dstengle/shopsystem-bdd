@@ -665,8 +665,8 @@ name in the one commit; what you put back stays. From 0.46 it rewrites only what
 ## From 0.46 to 0.47
 
 **The kinds.** The step 0.47.0 "kinds" writes the `kind:` of each design-decision, capability, vocabulary file and
-index file that says none. Run `shop migrate run`, where you need it, before the upgrade: a ledger it converts after
-gets no `kind:`.
+index file that says none. A decision that `shop migrate run` of 0.47 made of a ledger after the upgrade has no
+`kind:`; from 0.48 it writes one.
 
 **The modules folder.** The step 0.47.0 "the modules folder" (design-decision 0155, "The modules folder is
 spec/modules") moves the domain model's module files, a driven port's too, from `spec/model/` to `spec/modules/`, in
@@ -705,6 +705,10 @@ before left, in the upgrade's one commit:
 Nothing under an adapter spec's `provider/` (the providers' contracts) or `adr/` (the adapter decisions) is written or
 named. A file in its form already is kept, and a repository with no adapter spec is left alone. Then
 `shop spec check --root adapters/<name>` for each.
+
+**The file forms.** `shop spec check` names, as a file problem, each file with frontmatter whose `kind:`, id type or
+required fields are not as its file form says (`shop spec forms --json`), a record apart. The upgrade brings each
+file's kind; add a field it names by hand, as a `title:` of a capability, and write the file's id in its type.
 
 ## Older than 0.32?
 

@@ -1,5 +1,6 @@
 ---
 id: bounded-context/example.org/fixture/domain-model
+kind: bounded-context
 title: The smallest context with a domain model
 language: codified-2
 imports: [request]
