@@ -43,7 +43,7 @@ every requirement that does the job.
 - **Lives in:** `.shop/product/product.toml`, the product file of the shop; a group's `serves:` line in its capability
   file.
 - **Written by:** `shop spec product`, `shop spec actor`, `shop spec job`, `shop spec subdomain`, `shop spec context`,
-  `shop spec assign` and `shop spec plays` the product file, one commit each, and `shop spec unassign` and
+  `shop spec assign`, `shop spec reassign` and `shop spec plays` the product file, one commit each, and `shop spec unassign` and
   `shop spec drop` take a declaration back; `shop work line <b> --serves <cap>#g<n> <job>` a group's job, on an item,
   which a batch applies as the group's `serves:` line. The trace is never written: `shop spec trace <job>` derives it.
 

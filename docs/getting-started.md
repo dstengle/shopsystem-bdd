@@ -141,6 +141,9 @@ assigned the job clear-notes to the bounded context bounded-context/example.org/
   this one alone. Its id is a name you choose, and the plugin checks no form of it; the notes example writes the
   product's id followed by `/shop`. A bounded context with no `--shop` is a third-party provider, one no shop of the
   product keeps.
+- **A job moves with `shop spec reassign`.** A job is assigned to one bounded context. When the product splits a
+  bounded context, `shop spec reassign <job> --to <bounded context>` moves the job and keeps the one it leaves as an
+  earlier assignment of the job.
 - **The writer is played after the first merge.** `shop spec plays` maps the product's actor, "the writer", to the
   actor this context's domain model calls the person, and a new context's model holds no actor until its first batch
   is merged. The session runs it then (step 7).
