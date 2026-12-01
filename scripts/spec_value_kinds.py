@@ -79,11 +79,13 @@ def short_forms(tree):
 def refusal(vocab, text):
     """The refusal of a tree's text that says a noun value in the short form, or None."""
     import spec_meaning
-    tree = spec_meaning.read(text)
+    found = short_forms(spec_meaning.read(text))
+    if not found:     # as most trees: no dict of the vocabulary's terms is built (b956)
+        return None
     attributes = {"t_%s_%d" % (re.sub(r"[^a-z0-9]+", "_", t.term.lower()).strip("_") or "x", n): t
                   for n, (t, _) in enumerate(vocab.attributes, 1)}
     kinds = {"k_" + (re.sub(r"[^a-z0-9]+", "_", k.lower()).strip("_") or "x"): k for k in vocab.kinds}
-    for fun, neg, values in short_forms(tree):
+    for fun, neg, values in found:
         T, K, form = SHORT.match(fun).groups()
         t = attributes.get(T)
         named = values_of(values, t, T) if t else []

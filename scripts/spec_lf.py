@@ -21,7 +21,7 @@ import spec_lf_time
 import spec_meaning
 from spec_lf_core import Box, Ref
 
-_names = {}
+_names = {}     # the last vocabulary's id: (it, its Names, {a tree: its Form and State})
 
 
 def form(vocab, tree):
@@ -30,13 +30,17 @@ def form(vocab, tree):
 
 
 def translate(vocab, tree):
-    """(the Form of `tree`, the State of its translation, whose `notes` are the reading rules' refusals met)."""
+    """(the Form of `tree`, the State of its translation, whose `notes` are the reading rules' refusals met), kept as
+    long as its vocabulary's names (b956): the Form is frozen, and the State only read once its tree is translated."""
     if id(vocab) not in _names:
         _names.clear()
-        _names[id(vocab)] = (vocab, spec_lf_np.Names(vocab))
-    st = spec_lf_core.State(vocab, _names[id(vocab)][1])
-    st.clauses = spec_lf_clause
-    return spec_lf_clause.rule(st, spec_meaning.read(tree)), st
+        _names[id(vocab)] = (vocab, spec_lf_np.Names(vocab), {})
+    _, names, kept = _names[id(vocab)]
+    if tree not in kept:
+        st = spec_lf_core.State(vocab, names)
+        st.clauses = spec_lf_clause
+        kept[tree] = spec_lf_clause.rule(st, spec_meaning.read(tree)), st
+    return kept[tree]
 
 
 # a state atom said by its own name (design 7.2): "X conforms to A" is conforms(x, a)

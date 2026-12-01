@@ -131,7 +131,7 @@ def trees(root, line):
     it has none."""
     vocab, gram, sha = _load(root)
     tokens = spec_gf.tokenise(line)
-    words = {w.replace(" ", spec_rgl.TOKEN) for w in vocab.words}
+    words = spec_grammar4._words_of(vocab)
     gf_text = spec_gf.gf_text(tokens)
     digest = spec_parse_cache.key(sha, GRAMMAR, gf_text, words, spec_grammar4.LIMIT)
     hit = spec_parse_cache.get(sha, GRAMMAR, digest)

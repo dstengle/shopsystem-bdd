@@ -391,6 +391,8 @@ object version form kind of artifact
 object adapter spec kind of specification
   relations: has → id (one); realises → requirement id (many); has → provider (many); holds → adapter decision | contract (many)
   relations: has → requirement (many); renames → term (many); holds → assumed description (many)
+  relations: holds → old modules folder (many)
+  relations: holds → modules folder (many)
 
 object provider kind of bounded context
   relations: has → version (one)

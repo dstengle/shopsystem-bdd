@@ -13,6 +13,7 @@ from plumbing import shop_files
 from plumbing.migrate_write import check_moves, git, top_level, uncommitted
 
 from upgrades import (
+    migrate_upgrade_adapters,
     migrate_upgrade_answers,
     migrate_upgrade_cnl4,
     migrate_upgrade_codified,
@@ -70,7 +71,8 @@ STEPS = [("0.24.0", "work-items named by ids", "give every work-item the id w<n>
          ("0.47.0", migrate_upgrade_modules_folder.NAME,
           ("move each file of %s/ to %s/, write the new path in spec/index.md and in the comments of the "
            "contracts under spec/adapters/, and name each other file that mentions the old folder, for a session to reword")
-          % (spec_modules.OLD, spec_modules.FOLDER), migrate_upgrade_modules_folder)]
+          % (spec_modules.OLD, spec_modules.FOLDER), migrate_upgrade_modules_folder),
+         *migrate_upgrade_adapters.STEPS]
 
 
 def number(version):
@@ -218,8 +220,11 @@ def upgrade(root):
             subprocess.run(["git", "clean", "-fdq"], cwd=root, capture_output=True)
             print("migrate changed nothing; it could not make every change:\n" + "\n".join(refused), file=sys.stderr)
             return 1
-        for every in (migrate_upgrade_conftest, migrate_upgrade_commands):   # on every upgrade, of no release (b423, b632)
-            changes = every.plan(root)
+        planned = [migrate_upgrade_conftest]   # on every upgrade, of no release (b423)
+        if number(before) < number(migrate_upgrade_commands.RENAMED):   # a later page's old command tells history (b966)
+            planned.append(migrate_upgrade_commands)
+        for each in planned:
+            changes = each.plan(root)
             apply(root, changes)
             notes += changes.notes
         if any(step[3] is migrate_upgrade_simplified for step in steps):
