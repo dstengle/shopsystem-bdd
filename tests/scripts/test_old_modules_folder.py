@@ -79,9 +79,14 @@ def test_an_old_folder_with_no_model_file_is_none(modelled):  # noqa: F811
     assert done.returncode == 0, done.stderr
 
 
-def test_migrate_upgrade_moves_the_files_and_the_model_is_read(modelled):  # noqa: F811
+@pytest.mark.parametrize("release", ["0.23.1", "0.31.0", "0.37.0", "0.44.0", "0.46.0"])
+def test_migrate_upgrade_moves_the_files_and_the_model_is_read(modelled, release):  # noqa: F811
+    """The upgrade the refusal names runs whatever release is recorded: no earlier step reads the folder as it is."""
     git(modelled, "mv", "spec/modules", "spec/model")
-    (modelled / ".shop/plugin-version").write_text("0.46.0\n")
+    (modelled / "spec/decisions").mkdir(exist_ok=True)
+    (modelled / "spec/decisions/0001-kept.md").write_text(
+        "---\nid: design-decision/ex.com/prod/ctx/kept\nkind: design-decision\nsummary: Kept.\nstatus: accepted\n---\n")
+    (modelled / ".shop/plugin-version").write_text(release + "\n")
     git(modelled, "add", "-A")
     git(modelled, "commit", "-q", "-m", "the old modules folder")
     done = shop_run.run("migrate", "upgrade", cwd=modelled)
