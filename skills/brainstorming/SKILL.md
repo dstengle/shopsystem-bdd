@@ -24,7 +24,7 @@ When they did not ask to brainstorm, its last line is a light offer: "Or if you'
 
 ## The conversation
 
-- **Ask only when the answer changes what is built** and nothing read answers it. Otherwise state your call and its reason, for them to correct. Process is always your call.
+- **Ask only when the answer changes what is built** and nothing read answers it. Otherwise state your call and its reason, for them to correct. Process is your call.
 - **One question a message**, built on their last answer or what you found; none tucked into a playback or a call.
 - **No options before the why.** Until you know it, ask open questions with no example answers. Then sketch the choices concretely, with their trade-offs and your pick.
 - **Their vocabulary**, no process jargon, never this skill's words.
@@ -48,7 +48,7 @@ When nothing open would change what is built, play back what is about to be shap
 
 A question found while shaping is a call, its reason in the item's note, told afterwards; on their word it is corrected with `shop work reopen`.
 
-When nothing is settled, or they only wanted to think ("do not build"), shape nothing, since a readied item is built: run `python3 <scripts>/shop work idea "<title, with the open question>"`, and say so. With no spec there is no backlog yet: say what stays open.
+When nothing is settled, or they only wanted to think ("do not build"), shape nothing, since a readied item is built. Once the why is known, ask what should be treated differently; when they stop, run `python3 <scripts>/shop work idea "<the open question>" --note "<why, details>"`. With no spec there is no backlog yet: say what stays open.
 
 ## Red Flags
 
@@ -57,6 +57,5 @@ When nothing is settled, or they only wanted to think ("do not build"), shape no
 | A menu of what they might want | Open question; options only after the why |
 | "Does that look right?" before shaping | Play it back and shape; a word from them reopens it |
 | A default they never heard | Say it, with its reason |
-| A process explained | Ask the question |
 
 Adapted from superpowers' brainstorming, Copyright (c) 2025 Jesse Vincent, MIT, see [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).
