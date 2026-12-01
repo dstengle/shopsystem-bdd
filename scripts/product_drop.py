@@ -74,14 +74,15 @@ def _speaker(statement):
 def drop_actor(product, actor):
     """The product without the product actor `actor`; refused as above."""
     _held(product.get("actors", []), actor, "product actor")
-    for job, entry in product.get("jobs", {}).items():
-        if actor in entry.get("actors", []) or _speaker(entry.get("statement")) == actor:
-            raise Refused("the job {names} has the product actor %r: declare it again without it, or drop it first"
-                          % actor, reason="product actor of a job", names=["job:%s" % job])
-    for context, entry in product.get("contexts", {}).items():
-        if actor in entry.get("actors", {}):
-            raise Refused("the bounded context {names} maps the product actor %r" % actor,
-                          reason="product actor a bounded context holds", names=["bounded context:%s" % context])
+    found = [("product actor of a job", "job:%s" % job,
+              "the job %s has the product actor %r: declare it again without it, or drop it first" % (job, actor))
+             for job, entry in product.get("jobs", {}).items()
+             if actor in entry.get("actors", []) or _speaker(entry.get("statement")) == actor]
+    found += [("product actor a bounded context holds", "bounded context:%s" % context,
+               "the bounded context %s maps the product actor %r: drop it first, its jobs unassigned, and declare it "
+               "again" % (context, actor))
+              for context, entry in product.get("contexts", {}).items() if actor in entry.get("actors", {})]
+    _free(found)
     return {**product, "actors": [a for a in product.get("actors", []) if a != actor]}
 
 
