@@ -653,8 +653,10 @@ key reads `module` from a contract of 0.46.
 option; the plugin's `main` between the two releases had it as `--retire-area`, with `area` in place of `module` in
 each reason.
 
-**The old command lines.** Each upgrade rewrites a line that runs `work`, `spec` and the rest by its old name
-([From 0.44 to 0.45](#from-044-to-045)). From 0.46 it rewrites only what runs a command of `shop`:
+**The old command lines.** An upgrade rewrites a line that runs `work`, `spec` and the rest by its old name
+([From 0.44 to 0.45](#from-044-to-045)), only of a repository before 0.45.0: an upgrade from 0.45.0 or later leaves
+every page as it is, one that tells history too. A repository before 0.45.0 has its history pages rewritten once, by
+name in the one commit; what you put back stays. From 0.46 it rewrites only what runs a command of `shop`:
 
 - in a console block that has a `$ ` prompt, only the prompt lines and the lines their backslash continues are
   commands; the others are what a command printed, and stay;
