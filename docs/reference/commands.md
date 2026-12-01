@@ -92,8 +92,8 @@ the item up. The rest of this page goes command by command.
   `shop tools` takes `--python` for the project's interpreter.
 - **Commits.** A `shop work` command that changes a file commits it, alone, with a message that starts with the command
   (`work shape: b250 ... idea -> shaped`), then pushes the branch to its remote. The product commands of `shop spec`
-  (`product`, `actor`, `job`, `subdomain`, `context`, `assign`, `plays`, `unassign` and `drop`) do the same with the
-  product file (`spec job: keep-notes`). A refused push prints
+  (`product`, `actor`, `job`, `subdomain`, `context`, `assign`, `reassign`, `plays`, `unassign` and `drop`) do the same
+  with the product file (`spec job: keep-notes`). A refused push prints
   `not pushed: <remote>: <reason>` and keeps the commit.
 - **`--json`.** Every command takes it and prints the response envelope, one JSON object: `outcome` (`done`,
   `returned`, `refused`, `passed`, `failed` or `broken`), `content` (what the operation returns), `errors` (each a
@@ -1302,7 +1302,8 @@ declared the product actor the developer
 ### `shop spec job`
 
 Declares a job to be done of the product with its id, its actors, its job statement and the jobs it needs first,
-kept in the product file in one commit; a job declared again replaces the one of its id. The product actor is checked
+kept in the product file in one commit; a job declared again replaces the one of its id and keeps its earlier
+assignments (`shop spec reassign`). The product actor is checked
 first: a job with no `--actor`, or with an actor the product does not hold, is refused naming `--actor`. The job
 statement is checked for the job statement form only, `When <situation>, <actor> wants <motivation>, so they can
 <outcome>.`; a statement of another form is refused naming `--statement`, a statement whose actor the product does
@@ -1407,12 +1408,29 @@ Assigns a job of the product to the one bounded context whose capabilities serve
 context's jobs in the product file, in one commit. The bounded context is named by its id in the context id form,
 `bounded-context/<domain>/<path>`, and is one the product holds (`shop spec context` declares it): an id of another
 form is refused naming the id, and a bounded context the product does not hold naming it. A job is assigned once: a job a bounded context holds already is
-refused naming the job.\
+refused naming the job, and `shop spec reassign` moves it.\
 Synopsis: `shop spec assign <job> --to <bounded context>`
 
 ```console
 $ shop spec assign j1 --to bounded-context/missingmass.io/shopsystem/shopsystem-bdd
 assigned the job j1 to the bounded context bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+```
+
+### `shop spec reassign`
+
+Moves a job from the bounded context that holds it to another, which holds it from then on, in one commit of the
+product file. The bounded context it leaves is kept as an earlier assignment of the job, after those before it, in the
+`earlier` list of the job's table; it is history only, which no check reads, and a bounded context it names is dropped
+as any other. A job no bounded context holds is refused naming the job (`shop spec assign` assigns it), and the bounded
+context that holds the job already naming it. An id not in the context id form is refused naming the id, a bounded
+context the product does not hold naming it, and a job the product does not hold naming it. The requirement groups that
+serve the job are not moved: `shop spec check` reports a group here that serves a job assigned elsewhere
+(`v_job_elsewhere`).\
+Synopsis: `shop spec reassign <job> --to <bounded context>`
+
+```console
+$ shop spec reassign j1 --to bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+reassigned the job j1 to the bounded context bounded-context/missingmass.io/shopsystem/shopsystem-bdd
 ```
 
 ### `shop spec plays`
@@ -1432,7 +1450,8 @@ mapped the product actor the developer to the person in the bounded context boun
 ### `shop spec unassign`
 
 Takes a job back from the bounded context it is assigned to, in one commit of the product file, so it can be assigned
-again with `shop spec assign`. A job the bounded context does not hold is refused naming the job.\
+again with `shop spec assign`; it is kept as no earlier assignment, since it takes back a wrong declaration (`shop spec
+reassign` moves a job and keeps one). A job the bounded context does not hold is refused naming the job.\
 Synopsis: `shop spec unassign <job> --from <bounded context>`
 
 ```console

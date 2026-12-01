@@ -3,8 +3,9 @@ written and committed only by `spec product`, `actor`, `job`, `subdomain`, `cont
 `plays`, `unassign` and `drop` (`kept`).
 Its form: `id` and `purpose`, `actors = [...]`, a table `[jobs."<id>"]` of each job with its `actors`, `statement`
 and `needs` and, once it is reassigned, `earlier`, the bounded contexts that held it before, in order (b677), and the
-domain map (b642): a table `[subdomains."<id>"]` of each subdomain with its `type` and `serves`, and `[contexts."<id>"]` of each bounded context with its `addresses`, `shop`, none for a provider, the `jobs`
-assigned to it and, as `[contexts."<id>".actors]`, each product actor with the actor it plays (b675) (`render`,
+domain map (b642): a table `[subdomains."<id>"]` of each subdomain with its `type` and `serves`, and
+`[contexts."<id>"]` of each bounded context with its `addresses`, `shop`, none for a provider, the `jobs` assigned to
+it and, as `[contexts."<id>".actors]`, each product actor with the actor it plays (b675) (`render`,
 `read`); a product detail, any other key or table of the file, kept whole by `read` and written back by `render` after
 the parts of the form (b673, product r8-r10); a file that does not read refused naming it, and one whose parts are not
 of their types (its jobs no table of jobs, its actors no list of texts) refused as product not in the product form,

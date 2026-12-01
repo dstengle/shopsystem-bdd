@@ -1,16 +1,16 @@
 """The product's domain map, its jobs and actors placed (b675, product r22-r25; decisions 0140, 0141): a job assigned
 to the one bounded context whose capabilities serve it (`assign`), kept under the context's `jobs`, a job moved from
 its holder to another bounded context (`reassign`, b677, r79-r86), the holder kept last in the job's `earlier`, which
-no check reads, and a product actor mapped to the actor a bounded context's model calls it by (`map_actor`), kept under the context's `actors` as
-`{product actor: actor}`, in the product dict of product_layer (its `contexts`, product_map's), kept by the store the
-caller gives (product_store's). A job is assigned once: one a bounded context holds already is refused naming the
-job; one no bounded context holds is not reassigned, the job named, and one is not reassigned to the bounded context
-that holds it, which is named; a bounded context whose id is not of the context id form (product_map's `conformed`, b793) is refused naming the
-id, and one the product does not hold naming the bounded context; a job the product does not declare is refused
-naming the job (b809); a product actor the product does not hold is refused naming it,
-and so is a mapping in a bounded context whose id is not of the context id form, naming the id, in one the product
-does not hold, naming the bounded context (b824), or in this bounded
-context to an actor its domain model does not hold, naming the actor (b798)."""
+no check reads, and a product actor mapped to the actor a bounded context's model calls it by (`map_actor`), kept
+under the context's `actors` as `{product actor: actor}`, in the product dict of product_layer (its `contexts`,
+product_map's), kept by the store the caller gives (product_store's). A job is assigned once: one a bounded context
+holds already is refused naming the job; one no bounded context holds is not reassigned, the job named, and one is not
+reassigned to the bounded context that holds it, which is named; a bounded context whose id is not of the context id
+form (product_map's `conformed`, b793) is refused naming the id, and one the product does not hold naming the bounded
+context; a job the product does not declare is refused naming the job (b809); a product actor the product does not
+hold is refused naming it, and so is a mapping in a bounded context whose id is not of the context id form, naming the
+id, in one the product does not hold, naming the bounded context (b824), or in this bounded context to an actor its
+domain model does not hold, naming the actor (b798)."""
 from plumbing.shop_refused import Refused
 from product_map import conformed
 
