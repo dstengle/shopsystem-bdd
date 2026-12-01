@@ -1053,7 +1053,8 @@ Parses a line in the context's grammar and prints its tree, or its refusal with 
 Synopsis: `shop spec parse [--file FILE] [--form] [--item b<n>] [line]`
 
 - `--form`: print the line's meaning (its logical form) instead of its tree. Read this one.
-- `--file`: parse every line of a file, numbered.
+- `--file`: parse every line of a file, numbered. A relative path is read under `--root` (default: the current
+  directory), an absolute one as given. A file that does not exist, a folder and a file that is no text are refused.
 - `--item b<n>`: read the line as it reads once the terms, relation rows, lines and model lines the item holds are
   applied to the specification, on a copy, as `shop work ready` applies them; nothing in `spec/` changes. Use it to see why
   a line of an item is refused without running `shop work ready`.

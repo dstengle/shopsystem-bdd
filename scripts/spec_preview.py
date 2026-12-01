@@ -13,6 +13,7 @@ specification service's lay (spec_apply, b871), and `spec check --item` is its c
 (spec_apply_check's `brought`, checking r164-r167): a finding the context has without the item is not returned, and
 the bound check's and v_m9's violations the item brings are named by its operation, outcome or line."""
 
+import os
 import shutil
 import tempfile
 from contextlib import contextmanager
@@ -97,6 +98,8 @@ def lay_only(item):
 
 
 def on_copy(root, copy, file):
-    """`file` (as given, relative to the working directory or absolute) as the copy's file when it is under `root`."""
-    path, base = Path(file).resolve(), Path(root).resolve()
-    return str(copy / path.relative_to(base)) if path.is_relative_to(base) else file
+    """`file` (relative to `root`, or absolute) as the copy's file when the copy holds it, else its own path, absolute:
+    a file outside `spec/` is read as it is."""
+    path, base = (Path(root) / file).resolve(), Path(root).resolve()
+    held = copy / path.relative_to(base) if path.is_relative_to(base) else path
+    return str(held if os.path.exists(held) else path)
