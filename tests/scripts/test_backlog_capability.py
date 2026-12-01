@@ -109,15 +109,15 @@ OLD = ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe c
 
 def test_lay_writes_an_index_of_old_tables_in_the_index_form(tmp_path):
     """f1 of batch-51: an index whose Composition holds the old `| capability | narrator | group |` tables is written
-    in the index form, each module's row from the capability files' `module:` and its kind from spec/model/<module>.md, the
+    in the index form, each module's row from the capability files' `module:` and its kind from spec/modules/<module>.md, the
     new capability in its module's row."""
     from backlog_capability import lay
     caps = tmp_path / "spec" / "capabilities"
     caps.mkdir(parents=True)
     for name, where in (("notes", "shelf"), ("x", "other"), ("y", "other"), ("gone", None)):
         (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "module: %s\n" % where if where else ""))
-    (tmp_path / "spec" / "model").mkdir()
-    (tmp_path / "spec" / "model" / "other.md").write_text("---\nmodule: other\nkind: supporting\n---\n")
+    (tmp_path / "spec" / "modules").mkdir()
+    (tmp_path / "spec" / "modules" / "other.md").write_text("---\nmodule: other\nkind: supporting\n---\n")
     (tmp_path / "spec" / "index.md").write_text(OLD)
     block = Block("shelf", [], [], new=NEW)
     files = []

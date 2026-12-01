@@ -3,7 +3,6 @@ item declares that the domain model did not hold before the lay, of which the it
 not withhold it, and the CLI adapter contract holds no table nor lists under `[unexposed]`, given its table as `work
 line --expose <service>.<operation>` writes it (adapter_tables' `of`, b482), so the lay raises no v_a1 (`lay`)."""
 import re
-from pathlib import Path
 
 import adapter_tables
 import backlog_adapter
@@ -33,7 +32,8 @@ def _held(into, unported=False):
     port."""
     import adapter_cli_check
     import domain_model
-    if not (Path(into) / "spec" / "model").is_dir():
+    import spec_modules
+    if not spec_modules.exists(into):
         return {}
     model = domain_model.read(into)
     ported = adapter_cli_check.ported(model) if unported else set()

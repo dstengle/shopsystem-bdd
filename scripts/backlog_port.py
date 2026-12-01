@@ -6,11 +6,11 @@ block of the item is in whose lines say a word of the port's layer, so the apply
 module the item makes is applied alike (b830: `modules`), its model file made only when it imports a module. A word is said when
 it, one of its forms or its plural stands whole in the text, as backlog_module_move_lay reads a moved word's users."""
 import re
-from pathlib import Path
 
 import backlog_model
 import backlog_model_module
 import backlog_module_move_lay as laid
+import spec_modules
 from backlog_items import Refused
 from backlog_section import laid_group
 
@@ -48,7 +48,7 @@ def _says(text, module, into):
 
 
 def _modules(into):
-    return sorted(p.stem for p in (Path(into) / "spec" / "model").glob("*.md"))
+    return [p.stem for p in spec_modules.files(into)]
 
 
 def _imports(into, module, names, files):
@@ -58,7 +58,7 @@ def _imports(into, module, names, files):
     new = [n for n in names if n not in have and n != module]
     if new:
         path.write_text(laid._with_imports(text, have + new))
-        files.append(laid._rel("model", module))
+        files.append(spec_modules.rel(into, module))
 
 
 def modules(blocks):
@@ -81,11 +81,11 @@ def lay(into, blocks, files):
     made = ports(blocks)
     for port in made:
         if backlog_model_module.made(into, port, blocks):
-            files.append(laid._rel("model", port))
+            files.append(spec_modules.rel(into, port))
     for module in modules(blocks):
         needed = _needed(into, module, blocks)
         if needed and backlog_model_module.made(into, module, blocks):
-            files.append(laid._rel("model", module))
+            files.append(spec_modules.rel(into, module))
         if backlog_model.model_path(into, module).is_file():
             _imports(into, module, needed, files)
         users = {_module(into, b, blocks) for b in blocks} - {None, module}

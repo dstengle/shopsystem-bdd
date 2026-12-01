@@ -1,5 +1,5 @@
 """drafting's model line declared in an item that holds a capability new to the context (drafting#r26, b387), in a
-fresh context: spec/index.md in the new language, an empty `spec/model/` (as `migrate init` founds it) and no
+fresh context: spec/index.md in the new language, an empty `spec/modules/` (as `migrate init` founds it) and no
 capability file. Each a `local` handler that takes a step of r26's scenario (`mine`) and returns False on any other:
 the item holds the new capability's block, `work line --into <capability> --model` declares the model line, and the
 Thens read the item's model block of the capability's module (its own name) and the commit that kept it."""
@@ -35,9 +35,9 @@ def mine(step):
 
 
 def _fresh(step):
-    """A context founded as `migrate init` founds it: its index, an empty spec/model/ and spec/vocabulary/."""
+    """A context founded as `migrate init` founds it: its index, an empty spec/modules/ and spec/vocabulary/."""
     spec = step.repo / "spec"
-    for folder in ("model", "vocabulary", "capabilities"):
+    for folder in ("modules", "vocabulary", "capabilities"):
         (spec / folder).mkdir(parents=True, exist_ok=True)
         (spec / folder / ".gitkeep").write_text("")
     (spec / "index.md").write_text(INDEX)

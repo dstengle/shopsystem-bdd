@@ -8,8 +8,8 @@ FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 
 
 def _model(tmp_path, block):
-    (tmp_path / "spec" / "model").mkdir(parents=True)
-    (tmp_path / "spec" / "model" / "a.md").write_text("---\nmodule: a\nkind: core\n---\n\n```model\n" + block + "```\n")
+    (tmp_path / "spec" / "modules").mkdir(parents=True)
+    (tmp_path / "spec" / "modules" / "a.md").write_text("---\nmodule: a\nkind: core\n---\n\n```model\n" + block + "```\n")
     return domain_model.read(tmp_path)
 
 
@@ -67,7 +67,7 @@ def _codes(tmp_path, model=None, line=None, facts=(), port=None, setup=None):
     root = tmp_path / "ctx"
     shutil.copytree(FIXTURE, root)
     if model:
-        path = root / "spec" / "model" / "notes.md"
+        path = root / "spec" / "modules" / "notes.md"
         assert model[0] in path.read_text()
         path.write_text(path.read_text().replace(*model))
     if line:
@@ -87,7 +87,7 @@ def _port(root, reason, lines):
     """The driven port `stock` beside the fixture (b543): its operation `reserve`, declaring the refusal `reason` when
     one is given, and the notebook's `lines`, each a group of its own from g11."""
     spec = root / "spec"
-    (spec / "model" / "stock.md").write_text(
+    (spec / "modules" / "stock.md").write_text(
         "---\nid: model/example.org/fixture/stock\nmodule: stock\nkind: port\nimports: [notes]\n---\n\n# Stock\n\n"
         "```model\nobject reservation kind of request\n  relations: for → note (one)\n\nservice stock\n"
         "  operation reserve(note, quantity)  outcomes: done → the reservation%s\n```\n"
@@ -97,7 +97,7 @@ def _port(root, reason, lines):
         "- **reservation** (noun) → object reservation. Stock set aside for a note.\n"
         "- **reserve** (verb, action) → operation stock.reserve. Forms: reserves, reserved. Frame: <actor> reserves "
         "<note>.\n- **the stock service** (proper noun) → service stock.\n")
-    notes = spec / "model" / "notes.md"
+    notes = spec / "modules" / "notes.md"
     notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
     cap = spec / "capabilities" / "notebook.md"
     cap.write_text(cap.read_text() + "".join("\n### [g%d] Added\n- [r%d] %s\n" % (11 + k, 11 + k, text)
@@ -163,7 +163,7 @@ def test_v_m7_an_operation_a_response_requests(tmp_path):
 def _refuse(root):
     """The context's refuse naming `notes.refuse` (`Redefines: request`), kept beside the request pack's refuse."""
     spec = root / "spec"
-    model = spec / "model" / "notes.md"
+    model = spec / "modules" / "notes.md"
     model.write_text(model.read_text().replace("  operation list()", "  operation refuse(note)  outcomes: done\n"
                                                "  operation list()", 1))
     words = spec / "vocabulary" / "notes.md"

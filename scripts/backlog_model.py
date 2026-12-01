@@ -1,12 +1,12 @@
 """An item's model lines and vocabulary entries (the domain contract design, §10 "work line and the readiness bar lay
-lines into spec/model/ and spec/vocabulary/"), in a context with a domain model (`spec/model/`).
+lines into spec/modules/ and spec/vocabulary/"), in a context with a domain model (`spec/modules/`).
 
 The item keeps them in a `### <module> model` block of its `## Requirements` (backlog_section reads and writes it): a
 ` ```model ` fence of model lines in the module's own syntax (domain_model_parse), then vocabulary entries `- **w**
 (...) → <element>. ...`. `work line --into <capability>` with `--model <lines>`, `--relation "<object>: <phrase> →
 <object> (<cardinality>)"` or a `--term` bullet writes into the block of the capability's `module:`, or of the
 own name of a capability the item makes (backlog_model_module, b387) (`add`), merged:
-an element the block names already gets the new member lines. `lay` puts them into `spec/model/<module>.md` (an element
+an element the block names already gets the new member lines. `lay` puts them into `spec/modules/<module>.md` (an element
 the module declares gets the member lines at its end, a new one is appended to the fence) and the entries at the end of
 `## Terms` of `spec/vocabulary/<module>.md` (made when missing)."""
 import re
@@ -17,6 +17,7 @@ import backlog_model_elements
 import backlog_model_module
 import backlog_model_ops
 import model_forms
+import spec_modules
 from backlog_items import Refused, commit, find, label, one_line
 from plumbing import shop_files
 
@@ -114,7 +115,8 @@ def _checked(root, module, lines, blocks=()):
     is refused unless it is a capability's the item makes (b387), whose file the lay makes."""
     import domain_model_parse
     if not model_path(root, module).is_file() and backlog_model_module.module_block(blocks, module) is None:
-        raise Refused("work line: there is no spec/model/%s.md: the module %s has no model to add to" % (module, module))
+        raise Refused("work line: there is no %s: the module %s has no model to add to"
+                      % (spec_modules.rel(root, module), module))
     domain_model_parse.Reader("the item's model lines", module).read(lines, 1)
     return tuple(lines)
 
@@ -180,7 +182,7 @@ def _left_out(root, module, held, lines):
     path = model_path(root, module)
     if not path.is_file():
         return ""
-    text, start, end = _fence(path.read_text(), "spec/model/%s.md" % module)
+    text, start, end = _fence(path.read_text(), spec_modules.rel(root, module))
     cut = backlog_model_elements.left_out(merged(text[start:end], held), chunks(lines))
     return "".join("; the restatement leaves out the member line `%s`" % line for line in cut)
 
@@ -219,7 +221,7 @@ def lay(into, blocks, files):
         __import__(module).lay(into, blocks, files)
     for block in getattr(blocks, "models", ()):
         if block.lines:
-            path, rel = model_path(into, block.module), "spec/model/%s.md" % block.module
+            path, rel = model_path(into, block.module), spec_modules.rel(into, block.module)
             backlog_model_module.made(into, block.module, blocks)
             lines, start, end = _fence(path.read_text(), rel)
             path.write_text("\n".join(lines[:start] + merged(lines[start:end], block.lines) + lines[end:]))

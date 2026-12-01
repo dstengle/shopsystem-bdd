@@ -49,7 +49,7 @@ def test_a_move_from_another_status_is_refused_naming_it(backlog_repo, command, 
 
 
 def test_the_moves_are_transitions_of_the_items_lifecycle():
-    # the domain model's lifecycle of an item (spec/model/tracking.md) allows every move `work` makes
+    # the domain model's lifecycle of an item (spec/modules/tracking.md) allows every move `work` makes
     status = next(t for t in spec_lexicon.read(REPO).of("attribute") if t.term == "status" and t.kinds == ("item",))
     lifecycle = {(before.strip("`"), after.strip("`")) for before, after, _ in status.transitions}
     assert {(before, after) for _, before, after in MOVES} <= lifecycle

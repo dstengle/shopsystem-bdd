@@ -36,7 +36,7 @@ def mine(step):
 def _fresh(step):
     """A context founded as `migrate init` founds it: its index and empty spec folders."""
     spec = step.repo / "spec"
-    for folder in ("model", "vocabulary", "capabilities"):
+    for folder in ("modules", "vocabulary", "capabilities"):
         (spec / folder).mkdir(parents=True, exist_ok=True)
         (spec / folder / ".gitkeep").write_text("")
     (spec / "index.md").write_text(INDEX)

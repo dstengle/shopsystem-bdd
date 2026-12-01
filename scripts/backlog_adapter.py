@@ -86,8 +86,9 @@ def model(root, blocks):
     """The domain model, with the item's model lines laid on a copy."""
     import backlog_model
     import domain_model
+    import spec_modules
     if not getattr(blocks, "models", ()):
-        model = domain_model.read(root) if (Path(root) / "spec" / "model").is_dir() else domain_model.Model()
+        model = domain_model.read(root) if spec_modules.exists(root) else domain_model.Model()
     else:
         copy = Path(tempfile.mkdtemp(prefix="expose-"))
         try:

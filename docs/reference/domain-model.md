@@ -1,6 +1,6 @@
 # The domain model and its vocabulary
 
-A bounded context's specification has four parts: the **domain model** (`spec/model/`), the **vocabulary**
+A bounded context's specification has four parts: the **domain model** (`spec/modules/`), the **vocabulary**
 (`spec/vocabulary/`), the **requirements** (`spec/capabilities/` and `spec/universal.md`) and the **design-decisions**
 (`spec/decisions/`). Beside them sit the **adapter contracts** (`spec/adapters/`, [adapter contracts](adapters.md)).
 This page is the reference of the first two. The example context
@@ -11,7 +11,7 @@ with their operations, events and actors. It holds **no rules**. Every rule (wha
 refuses, what follows) is a requirement line, and `shop spec check` holds each line to what the model declares. The
 vocabulary gives each element of the model its word, so a line can say it.
 
-## `spec/model/<module>.md`
+## `spec/modules/<module>.md`
 
 One file per module of the context, a cohesive part of its domain model, or per driven port it calls
 (core, supporting and generic are the product's subdomain types, never a module's):

@@ -1,4 +1,4 @@
-"""The domain model's block read (the domain contract design, §4.1): the ` ```model ` block of a `spec/model/<module>.md`
+"""The domain model's block read (the domain contract design, §4.1): the ` ```model ` block of a `spec/modules/<module>.md`
 file parsed line by line into its elements (objects with attributes, lifecycles and relations; services with
 operations, parameters and outcomes; events; actors), each a frozen record; a line that does not read refused through
 `shop_refused.Refused` naming the file and the line. A logical line is an element's header (no indentation), a member

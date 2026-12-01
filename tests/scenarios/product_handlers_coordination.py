@@ -89,10 +89,10 @@ def build(step, job):
         core = SAGA
     elif "transition" in kinds:
         core += HANDLED
-    (spec / "model" / "stock.md").write_text(model)
+    (spec / "modules" / "stock.md").write_text(model)
     (spec / "vocabulary" / "stock.md").write_text(words)
     (spec / "capabilities" / "stock-port.md").write_text(PORT.PORT % "Relied on by: notebook#r10.\n")
-    notes = spec / "model" / "notes.md"
+    notes = spec / "modules" / "notes.md"
     notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
     notebook = spec / "capabilities" / "notebook.md"
     notebook.write_text(notebook.read_text() + core)

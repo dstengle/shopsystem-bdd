@@ -3,7 +3,7 @@ each a `work_queue_world.local` that takes only a step of a scenario of its grou
 domain-model fixture (tests/scripts/fixtures/domain-model/: the notes module, whose note has the lifecycle of its
 status, its CLI contract and the notebook capability's lines) with a second module beside it, written at the When: the
 module `desk`
-(`spec/model/desk.md`, importing notes), whose service holds the operation `desk.publish`, unexposed in the CLI
+(`spec/modules/desk.md`, importing notes), whose service holds the operation `desk.publish`, unexposed in the CLI
 contract; its words (`spec/vocabulary/desk.md`); and its capability `desk`, whose one line requests the operation and
 sets the status of the note from `draft` to `active`, so that the operation performs the transition `draft → active`
 of the notes module's lifecycle. The features are written by `features generate`.
@@ -112,7 +112,7 @@ def build(step):
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
                                                        repr(str(ROOT / "scripts"))))
     spec = repo / "spec"
-    (spec / "model" / "desk.md").write_text(MODEL)
+    (spec / "modules" / "desk.md").write_text(MODEL)
     (spec / "vocabulary" / "desk.md").write_text(VOCABULARY)
     (spec / "capabilities" / "desk.md").write_text(CAPABILITY)
     contract = spec / "adapters" / "cli.toml"

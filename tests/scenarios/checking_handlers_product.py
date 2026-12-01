@@ -130,10 +130,10 @@ def build(step, group):
         said = "shelf"
     elif group == "g121":
         port = _module("checking_handlers_port.py")
-        (spec / "model" / "stock.md").write_text(port.MODEL % "port")
+        (spec / "modules" / "stock.md").write_text(port.MODEL % "port")
         (spec / "vocabulary" / "stock.md").write_text(port.VOCABULARY)
         (spec / "capabilities" / "stock-port.md").write_text(port.PORT % "Relied on by: notebook#r10.\n")
-        notes = spec / "model" / "notes.md"
+        notes = spec / "modules" / "notes.md"
         notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
         notebook.write_text(notebook.read_text() + port.CORE)
         index = spec / "index.md"

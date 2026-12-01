@@ -27,7 +27,7 @@ BLOCK = """### notebook
 
 #### [g10] A note stamped is active
 - [r10] When the person stamps a note, the desk service shall set the status of the note to `active`."""
-DESK = {"model/desk.md": """---
+DESK = {"modules/desk.md": """---
 id: model/example.org/fixture/desk
 module: desk
 kind: core
@@ -75,7 +75,7 @@ def _spec(step):
         return
     spec = step.repo / "spec"
     shutil.copytree(FIXTURE, spec, dirs_exist_ok=True)
-    notes = spec / "model" / "notes.md"
+    notes = spec / "modules" / "notes.md"
     notes.write_text(notes.read_text().replace("imports: []", "imports: [desk]", 1))
     for rel, text in DESK.items():
         (spec / rel).write_text(text)

@@ -35,7 +35,7 @@ def test_the_fixture_has_none(tmp_path):
 
 def test_v_m8_and_the_vocabularys_problems_are_violations(tmp_path):
     root = _copy(tmp_path)
-    model = root / "spec" / "model" / "notes.md"
+    model = root / "spec" / "modules" / "notes.md"
     model.write_text(model.read_text().replace("event a note is added: raised by notes.add",
                                                "event a note is added: raised by notes.remove"))
     vocab = root / "spec" / "vocabulary" / "notes.md"
@@ -46,7 +46,7 @@ def test_v_m8_and_the_vocabularys_problems_are_violations(tmp_path):
 
 def test_v_m1_a_line_using_a_word_of_a_module_its_capability_does_not_read(tmp_path):
     root = _copy(tmp_path)
-    (root / "spec" / "model" / "archive.md").write_text(ARCHIVE)
+    (root / "spec" / "modules" / "archive.md").write_text(ARCHIVE)
     (root / "spec" / "vocabulary" / "archive.md").write_text(
         "---\nmodule: archive\n---\n\n- **shelve** (verb, action) → operation archive.shelve. Forms: shelves, shelved. "
         "Frame: <actor> shelves <note>.\n")
@@ -54,6 +54,6 @@ def test_v_m1_a_line_using_a_word_of_a_module_its_capability_does_not_read(tmp_p
     cap.write_text(cap.read_text() + "\n### [g10] A note shelved is filed\n"
                    "- [r10] When the person shelves a note, the notes service shall file the note.\n")
     assert ("v_m1", "capability/example.org/fixture/domain-model/notebook#r10") in _codes(root)
-    model = root / "spec" / "model" / "notes.md"
+    model = root / "spec" / "modules" / "notes.md"
     model.write_text(model.read_text().replace("imports: []", "imports: [archive]"))
     assert [c for c in _codes(root) if c[0] == "v_m1"] == []

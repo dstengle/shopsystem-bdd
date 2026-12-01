@@ -53,7 +53,7 @@ def test_the_lay_takes_out(modelled):  # noqa: F811
     files = []
     backlog_lines.lay_onto(modelled, _item(modelled), files)
     assert "imports: [request, time]" in (modelled / "spec/index.md").read_text()
-    model = (modelled / "spec/model/notes.md").read_text().split("\n")
+    model = (modelled / "spec/modules/notes.md").read_text().split("\n")
     assert "object tag" not in model and "  relations: of → note (one)" not in model
     words = (modelled / "spec/vocabulary/notes.md").read_text()
     assert "- **tag** (noun)" not in words and "- **low**" not in words and "- **high**" in words

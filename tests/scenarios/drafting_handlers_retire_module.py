@@ -78,7 +78,7 @@ def given_absent(step):
 
 def _module(step, held):
     spec = step.repo / "spec"
-    (spec / "model" / ("%s.md" % MODULE)).write_text(MODEL % ("object shelf\n" if "model line" in held else ""))
+    (spec / "modules" / ("%s.md" % MODULE)).write_text(MODEL % ("object shelf\n" if "model line" in held else ""))
     (spec / "vocabulary" / ("%s.md" % MODULE)).write_text(
         LAYER % ("\n- **shelf** (noun) → object shelf. A board notes stand on. Plural: shelves.\n" if "term" in held else ""))
     (spec / "capabilities" / "shelves.md").write_text(

@@ -61,7 +61,7 @@ def two_modules(tmp_path):
     """The fixture with a second module, shelves, whose own `note` names another object (a shelf note)."""
     root = tmp_path / "ctx"
     shutil.copytree(FIXTURE, root)
-    (root / "spec" / "model" / "shelves.md").write_text(
+    (root / "spec" / "modules" / "shelves.md").write_text(
         "---\nid: model/x/shelves\nmodule: shelves\nkind: core\nimports: []\n---\n\n# Shelves\n\n```model\n"
         "object shelf note\n  attributes: text (text)\n\nservice shelves\n  operation pin(shelf note)  outcomes: done\n"
         "```\n")

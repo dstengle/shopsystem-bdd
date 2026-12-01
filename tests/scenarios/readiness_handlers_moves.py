@@ -43,7 +43,7 @@ def _spec(step):
     shutil.copytree(FIXTURE, step.repo / "spec", dirs_exist_ok=True)
     index = step.repo / "spec" / "index.md"
     index.write_text(re.sub(r"(?m)^id: .*$", "id: bounded-context/ex.com/prod/ctx", index.read_text(), count=1))
-    (step.repo / "spec" / "model" / "labels.md").write_text(LABELS)
+    (step.repo / "spec" / "modules" / "labels.md").write_text(LABELS)
     step.context["model_spec"] = True
 
 

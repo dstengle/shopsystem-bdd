@@ -51,10 +51,10 @@ def given(step):
 def _world(step):
     A.fixture(step)
     spec = step.repo / "spec"
-    (spec / "model" / ("%s.md" % MODULE)).write_text(MODEL)
+    (spec / "modules" / ("%s.md" % MODULE)).write_text(MODEL)
     (spec / "vocabulary" / ("%s.md" % MODULE)).write_text(LAYER)
-    (spec / "model" / "labels.md").write_text(LABELS)
-    notes = spec / "model" / "notes.md"
+    (spec / "modules" / "labels.md").write_text(LABELS)
+    notes = spec / "modules" / "notes.md"
     notes.write_text(notes.read_text().replace("imports: []", "imports: [%s]" % MODULE))
     for name in _caps(step).values():
         (spec / "capabilities" / ("%s.md" % name)).write_text(CAPABILITY % (name, name.title(), name.title()))
@@ -86,13 +86,13 @@ def then(step):
     assert w["response"].outcome == "done", w["response"]
     name = next((n for n in CAPS if "capability %s" % n in step.text), None)
     if "domain model d1" in step.text and step.template == "ThenDoes":
-        assert "spec/model/%s.md" % MODULE in w["response"].content["changed"], w["response"]
+        assert "spec/modules/%s.md" % MODULE in w["response"].content["changed"], w["response"]
     elif "the module m3" in step.text:
-        importing = [p.stem for p in sorted((tree / "spec" / "model").glob("*.md"))
+        importing = [p.stem for p in sorted((tree / "spec" / "modules").glob("*.md"))
                      if re.search(r"(?m)^imports: \[[^\]]*\b%s\b" % MODULE, p.read_text())]
         assert importing == [], importing
     elif "domain model d1" in step.text:
-        model = tree / "spec" / "model"
+        model = tree / "spec" / "modules"
         assert not (model / ("%s.md" % MODULE)).exists(), "the model file of the module is kept"
         assert not (tree / "spec" / "vocabulary" / ("%s.md" % MODULE)).exists(), "the layer of the module is kept"
         assert MODULE not in (model / "notes.md").read_text(), (model / "notes.md").read_text()

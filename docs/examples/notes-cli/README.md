@@ -43,7 +43,7 @@ docs/examples/notes-cli/
 │       └── product.toml      the product the context belongs to: its writer, jobs and domain map
 ├── spec/
 │   ├── index.md              the context: its id, language and the pack it imports
-│   ├── model/
+│   ├── modules/
 │   │   └── notes-cli.md      the domain model: objects, their attributes and lifecycle, the service and its operations
 │   ├── vocabulary/
 │   │   ├── notes-cli.md      the words a line may use, each naming one element of the model
@@ -96,7 +96,7 @@ and not a sync service.
   doesn't define them. The pack is [`grammar/packs/request.md`](../../../grammar/packs/request.md).
 - **Composition** lists the modules of the context, here one, with the kind of each and its capabilities.
 
-## `spec/model/notes-cli.md`: the domain model
+## `spec/modules/notes-cli.md`: the domain model
 
 ````markdown
 ---

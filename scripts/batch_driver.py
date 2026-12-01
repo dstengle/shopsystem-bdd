@@ -20,6 +20,7 @@ import backlog_items
 import backlog_lines
 import batch_plan
 import batch_summary
+import spec_modules
 from batch_command import interpreter
 from batch_git import SCRIPTS, delivery, trees_dir
 from plumbing.shop_files import Refused
@@ -142,7 +143,7 @@ def _fresh(root, picked):
     caps = {i.split("#")[0] for item in picked
             for i in backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(item.name)))}
     unbound = any(not (root / _module(c)).exists() for c in caps)
-    return unbound or ((root / "spec" / "model").is_dir() and not (root / "spec" / "adapters" / "cli.toml").exists())
+    return unbound or (spec_modules.exists(root) and not (root / "spec" / "adapters" / "cli.toml").exists())
 
 
 def text(root, batch, picked, unwritten=(), superseded=()):

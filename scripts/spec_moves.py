@@ -191,7 +191,7 @@ def _retire(cap, o, moves, dropped):
         if name == "## Behaviour":
             ls = [""]
         elif name in ("## Terms", "## Relations"):
-            ls = ["", "Moved to `spec/vocabulary/` and `spec/model/` (the domain contract, 0.38.0).", ""]
+            ls = ["", "Moved to `spec/vocabulary/` and `spec/modules/` (the domain contract, 0.38.0).", ""]
         elif name == "## Dropped" and dropped:
             ls = [x for x in ls if x.strip()] + ["- %s@0.29: %s" % (t.replace("@0.29", ""), why) for t, why in dropped]
             ls = [""] + ls + [""]

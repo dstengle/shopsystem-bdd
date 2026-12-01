@@ -181,10 +181,10 @@ def build(step, job):
     shelf = None
     if "adapter spec" in kinds:
         port = _module("checking_handlers_port.py")
-        (spec / "model" / "stock.md").write_text(port.MODEL % "port")
+        (spec / "modules" / "stock.md").write_text(port.MODEL % "port")
         (spec / "vocabulary" / "stock.md").write_text(port.VOCABULARY)
         (spec / "capabilities" / "stock-port.md").write_text(port.PORT % "Relied on by: notebook#r10.\n")
-        notes = spec / "model" / "notes.md"
+        notes = spec / "modules" / "notes.md"
         notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
         notebook.write_text(notebook.read_text() + port.CORE)
         index.write_text(index.read_text().replace("| notes | core | notebook |\n",
