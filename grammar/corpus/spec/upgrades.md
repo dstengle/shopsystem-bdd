@@ -1007,3 +1007,69 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
       scope
         return(e4, subject: x6, object: x9)
 ```
+
+## r58
+From: b963 r58.
+
+```reading
+While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds a capability that does not conform to the kind form, when the person upgrades this repository, the upgrades service shall change the capability and keep a capability that conforms to the kind form.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: artifact the kind form (constant), x6: agent the person (constant), x7: service the upgrades service (constant)]
+  while [x3: adapter spec, x4: capability]
+    not
+      cmp(release(x1)) before `0.47.0`
+    cmp(release(x1)) before `0.48.0`
+    cmp(release(x1), before, release(x2))
+    not
+      conforms(x4, x5)
+    in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x6, object: x1)
+  response [x8: capability]
+    change(e2, subject: x7, object: x4)
+    conforms(x8, x5)
+    keep(e3, subject: x7, object: x8)
+```
+
+## r59
+From: b963 r59.
+
+```reading
+While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds a capability that does not conform to the capability form, when the person upgrades this repository, the upgrades service shall change the capability and keep a capability that conforms to the capability form.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: artifact the capability form (constant), x6: agent the person (constant), x7: service the upgrades service (constant)]
+  while [x3: adapter spec, x4: capability]
+    not
+      cmp(release(x1)) before `0.47.0`
+    cmp(release(x1)) before `0.48.0`
+    cmp(release(x1), before, release(x2))
+    not
+      conforms(x4, x5)
+    in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x6, object: x1)
+  response [x8: capability]
+    change(e2, subject: x7, object: x4)
+    conforms(x8, x5)
+    keep(e3, subject: x7, object: x8)
+```
+
+## r60
+From: b963 r60.
+
+```reading
+While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds an old modules folder that holds a model file, when the person upgrades this repository, the upgrades service shall keep a modules folder that holds the model file and keep no old modules folder.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x6: agent the person (constant), x7: service the upgrades service (constant)]
+  while [x3: adapter spec, x4: old modules folder, x5: model file]
+    not
+      cmp(release(x1)) before `0.47.0`
+    cmp(release(x1)) before `0.48.0`
+    cmp(release(x1), before, release(x2))
+    in(x5, x4)
+    in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x6, object: x1)
+  response [x8: modules folder]
+    in(x5, x8)
+    keep(e2, subject: x7, object: x8)
+    not [x9: old modules folder]
+      keep(e3, subject: x7, object: x9)
+```

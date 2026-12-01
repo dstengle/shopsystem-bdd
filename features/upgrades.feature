@@ -1518,3 +1518,139 @@ Feature: Upgrades
     And the upgrades service returns the tracked file t1
     And the upgrades service returns the tracked file t2
     And the upgrades service does not return the tracked file t3
+
+  @g58 @r58
+  Scenario: An upgrade to 0.48.0 writes the kind of a capability of an adapter spec
+    Given the tracked file `.shop/plugin-version` holds "0.47.0"
+    And the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop
+      kind: bounded-context
+      title: shop
+      language: codified-2
+      ---
+      # shop
+      """
+    And the tracked file `adapters/depot/spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop/adapter/depot
+      kind: adapter
+      title: depot
+      language: codified-2
+      ---
+      # depot
+      """
+    And the tracked file `adapters/depot/spec/capabilities/stock.md` holds:
+      """
+      ---
+      id: capability/example.org/acme/shop/adapter/depot/stock
+      title: Stock
+      module: stock
+      language: codified-2
+      retired: []
+      ---
+      # Stock
+      """
+    And the release of this repository is `0.47.0`
+    And the release of this plugin is `0.99.0`
+    And a capability c1
+    And the capability c1 does not conform to the kind form
+    And an adapter spec a1
+    And the adapter spec a1 holds the capability c1
+    When the person upgrades this repository
+    Then the upgrades service changes the capability c1
+    And the upgrades service keeps the capability c2
+    And the capability c2 conforms to the kind form
+
+  @g59 @r59
+  Scenario: An upgrade to 0.48.0 names the module of a capability of an adapter spec
+    Given the tracked file `.shop/plugin-version` holds "0.47.0"
+    And the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop
+      kind: bounded-context
+      title: shop
+      language: codified-2
+      ---
+      # shop
+      """
+    And the tracked file `adapters/depot/spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop/adapter/depot
+      kind: adapter
+      title: depot
+      language: codified-2
+      ---
+      # depot
+      """
+    And the tracked file `adapters/depot/spec/capabilities/stock.md` holds:
+      """
+      ---
+      id: capability/example.org/acme/shop/adapter/depot/stock
+      title: Stock
+      narrator: the person
+      group: service
+      area: stock
+      language: codified-2
+      retired: []
+      ---
+      # Stock
+      """
+    And the release of this repository is `0.47.0`
+    And the release of this plugin is `0.99.0`
+    And a capability c1
+    And the capability c1 does not conform to the capability form
+    And an adapter spec a1
+    And the adapter spec a1 holds the capability c1
+    When the person upgrades this repository
+    Then the upgrades service changes the capability c1
+    And the upgrades service keeps the capability c2
+    And the capability c2 conforms to the capability form
+
+  @g60 @r60
+  Scenario: An upgrade to 0.48.0 moves the old modules folder of an adapter spec to its modules folder
+    Given the tracked file `.shop/plugin-version` holds "0.47.0"
+    And the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop
+      kind: bounded-context
+      title: shop
+      language: codified-2
+      ---
+      # shop
+      """
+    And the tracked file `adapters/depot/spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop/adapter/depot
+      kind: adapter
+      title: depot
+      language: codified-2
+      ---
+      # depot
+      """
+    And the tracked file `adapters/depot/spec/model/stock.md` holds:
+      """
+      ---
+      id: module/example.org/acme/shop/adapter/depot/stock
+      kind: module
+      imports: []
+      ---
+      # The stock
+      """
+    And the release of this repository is `0.47.0`
+    And the release of this plugin is `0.99.0`
+    And a model file m1
+    And an old modules folder o1
+    And the old modules folder o1 holds the model file m1
+    And an adapter spec a1
+    And the adapter spec a1 holds the old modules folder o1
+    When the person upgrades this repository
+    Then the upgrades service keeps the modules folder m2
+    And the modules folder m2 holds the model file m1
+    And the upgrades service does not keep an old modules folder

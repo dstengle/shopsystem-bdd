@@ -8,7 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55]
-unbuilt: []
+unbuilt: [r58, r59, r60]
 ---
 
 # Upgrades
@@ -943,5 +943,101 @@ the tracked file `spec/model/cart.md` holds:
   # The cart
 the tracked file `README.md` holds "The cart is kept in spec/model/cart.md."
 the tracked file `CHANGELOG.md` holds "0.46.0 keeps the cart in spec/model/cart.md."
+```
+
+### [g58] An upgrade to 0.48.0 writes the kind of a capability of an adapter spec
+- [r58] While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds a capability that does not conform to the kind form, when the person upgrades this repository, the upgrades service shall change the capability and keep a capability that conforms to the kind form.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.47.0"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  kind: bounded-context
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `adapters/depot/spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop/adapter/depot
+  kind: adapter
+  title: depot
+  language: codified-2
+  ---
+  # depot
+the tracked file `adapters/depot/spec/capabilities/stock.md` holds:
+  ---
+  id: capability/example.org/acme/shop/adapter/depot/stock
+  title: Stock
+  module: stock
+  language: codified-2
+  retired: []
+  ---
+  # Stock
+```
+
+### [g59] An upgrade to 0.48.0 names the module of a capability of an adapter spec
+- [r59] While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds a capability that does not conform to the capability form, when the person upgrades this repository, the upgrades service shall change the capability and keep a capability that conforms to the capability form.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.47.0"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  kind: bounded-context
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `adapters/depot/spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop/adapter/depot
+  kind: adapter
+  title: depot
+  language: codified-2
+  ---
+  # depot
+the tracked file `adapters/depot/spec/capabilities/stock.md` holds:
+  ---
+  id: capability/example.org/acme/shop/adapter/depot/stock
+  title: Stock
+  narrator: the person
+  group: service
+  area: stock
+  language: codified-2
+  retired: []
+  ---
+  # Stock
+```
+
+### [g60] An upgrade to 0.48.0 moves the old modules folder of an adapter spec to its modules folder
+- [r60] While the release of this repository is not before `0.47.0` and the release of this repository is before `0.48.0` and the release of this repository is before the release of the plugin and an adapter spec holds an old modules folder that holds a model file, when the person upgrades this repository, the upgrades service shall keep a modules folder that holds the model file and keep no old modules folder.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.47.0"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  kind: bounded-context
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `adapters/depot/spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop/adapter/depot
+  kind: adapter
+  title: depot
+  language: codified-2
+  ---
+  # depot
+the tracked file `adapters/depot/spec/model/stock.md` holds:
+  ---
+  id: module/example.org/acme/shop/adapter/depot/stock
+  kind: module
+  imports: []
+  ---
+  # The stock
 ```
 
