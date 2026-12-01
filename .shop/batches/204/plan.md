@@ -16,7 +16,7 @@ pull_request:
 |---|---|---|---|
 | t1 | b983 | running | batch-204-b983 |
 | t2 | b984 | done | batch-204-b984 |
-| t3 | b978 | running | batch-204-b978 |
+| t3 | b978 | done | batch-204-b978 |
 | t4 | b981 | done | batch-204-b981 |
 
 ## Plan
