@@ -59,9 +59,9 @@ been renamed or retired since.
   "adapter specs: modules", "adapter specs: kinds" and "adapter specs: the modules folder", do in each tracked
   `adapters/<name>/spec/` that says `kind: adapter` what the earlier steps did in `spec/`. Its index keeps its kind, and
   `provider/` and `adr/` are left as they are. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
-- **`shop migrate run` writes the `kind:` of each file it leaves in `spec/`** (b971): the index file, each
-  design-decision and each capability. The missing `language:` is named by `shop spec check` until a session codifies
-  the files. See [On the old system?](docs/upgrading.md#on-the-old-system).
+- **`shop migrate run` writes the `kind:` of the index file, each design-decision and each capability** (b971). The
+  missing `language:` is named by `shop spec check` until a session codifies the files. See
+  [On the old system?](docs/upgrading.md#on-the-old-system).
 - **pytest-bdd 9 works too** (b256): an unbuilt id's scenario is a strict expected failure under pytest-bdd 9 as under
   8. pytest 9.2 needs pytest-bdd 9: with 8.1.0 every scenario fails there. A new project is still given pytest 9.1.1 and
   pytest-bdd 8.1.0.
