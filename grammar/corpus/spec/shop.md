@@ -182,3 +182,19 @@ shall [x2: shop "the shop the request is made in" (indexical), x3: agent the per
     fail(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x6)
 ```
+
+## r13
+From: b990 r13.
+
+```reading
+While the context configuration does not conform to the context configuration form, if the person inspects the shop, then the shop service shall fail the check and name the context configuration.
+shall [x1: file the context configuration (constant), x2: artifact the context configuration form (constant), x3: agent the person (constant), x4: shop "the shop the request is made in" (indexical), x5: service the shop service (constant), x6: check "the check the trigger makes" (indexical)]
+  while
+    not
+      conforms(x1, x2)
+  if
+    request(e1, shop.inspect, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
