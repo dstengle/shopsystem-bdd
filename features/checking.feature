@@ -1527,3 +1527,27 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the core line c1
     And the specification service names `v_m9`
+
+  @g177 @r177
+  Scenario: A file with no kind, or a kind its file form does not name, fails the check
+    Given a file f1
+    And the file f1 does not conform to the kind form
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the file f1
+
+  @g178 @r178
+  Scenario: A file whose id is not of the type its file form names fails the check
+    Given a file f1
+    And the file f1 does not conform to the id type form
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the file f1
+
+  @g179 @r179
+  Scenario: A file that lacks a field its file form requires fails the check
+    Given a file f1
+    And the file f1 does not conform to the frontmatter form
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the file f1

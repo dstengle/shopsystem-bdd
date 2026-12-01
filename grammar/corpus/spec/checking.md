@@ -2396,3 +2396,51 @@ shall [x8: agent the person (constant), x9: specification "the specification of 
     name(e3, subject: x10, object: x7)
     name(e4, subject: x10, object: x12)
 ```
+
+## r177
+From: b930 r177.
+
+```reading
+While a file does not conform to the kind form, if the person validates this specification, then the specification service shall fail the check and name the file.
+shall [x2: artifact the kind form (constant), x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: file]
+    not
+      conforms(x1, x2)
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
+
+## r178
+From: b930 r178.
+
+```reading
+While a file does not conform to the id type form, if the person validates this specification, then the specification service shall fail the check and name the file.
+shall [x2: artifact the id type form (constant), x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: file]
+    not
+      conforms(x1, x2)
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
+
+## r179
+From: b930 r179.
+
+```reading
+While a file does not conform to the frontmatter form, if the person validates this specification, then the specification service shall fail the check and name the file.
+shall [x2: artifact the frontmatter form (constant), x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: file]
+    not
+      conforms(x1, x2)
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```

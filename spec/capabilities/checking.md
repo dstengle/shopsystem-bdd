@@ -472,6 +472,15 @@ Restates: design-model-check#r13@0.29.
 ### [g176] A check for an item fails on a core line that uses another module's transition, naming the line and v_m9
 - [r176] While a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and an item holds a core line that uses the operation, if the person validates this specification with the item, then the specification service shall fail the check and name the core line and `v_m9`.
 
+### [g177] A file with no kind, or a kind its file form does not name, fails the check
+- [r177] While a file does not conform to the kind form, if the person validates this specification, then the specification service shall fail the check and name the file.
+
+### [g178] A file whose id is not of the type its file form names fails the check
+- [r178] While a file does not conform to the id type form, if the person validates this specification, then the specification service shall fail the check and name the file.
+
+### [g179] A file that lacks a field its file form requires fails the check
+- [r179] While a file does not conform to the frontmatter form, if the person validates this specification, then the specification service shall fail the check and name the file.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.
