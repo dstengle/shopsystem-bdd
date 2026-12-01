@@ -1121,18 +1121,6 @@ Feature: Upgrades
     And the upgrades service does not change the ignore file i1
     And the upgrades service completes this request
 
-  @g44 @r44
-  Scenario: An upgrade rewrites an old command line of an instructions file
-    Given the release of this repository is `0.23.1`
-    And the release of this plugin is `0.34.1`
-    And an instructions file i1
-    And this repository has the instructions file i1
-    And an old command line o1
-    And the instructions file i1 holds the old command line o1
-    When the person upgrades this repository
-    Then the upgrades service changes the old command line o1
-    And the upgrades service keeps the instructions file i1
-
   @g46 @r46
   Scenario: A bounded context founded on a branch other than the base branch names the branch
     Given this branch differs from this base branch
@@ -1518,3 +1506,26 @@ Feature: Upgrades
     And the upgrades service returns the tracked file t1
     And the upgrades service returns the tracked file t2
     And the upgrades service does not return the tracked file t3
+
+  @g61 @r61
+  Scenario: An upgrade of a repository before 0.45.0 rewrites an old command line of an instructions file
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an instructions file i1
+    And this repository has the instructions file i1
+    And an old command line o1
+    And the instructions file i1 holds the old command line o1
+    When the person upgrades this repository
+    Then the upgrades service changes the old command line o1
+    And the upgrades service keeps the instructions file i1
+
+  @g62 @r62
+  Scenario: An upgrade from 0.45.0 or later keeps an old command line of an instructions file
+    Given the release of this repository is `0.45.0`
+    And the release of this plugin is `0.99.0`
+    And an instructions file i1
+    And this repository has the instructions file i1
+    And an old command line o1
+    And the instructions file i1 holds the old command line o1
+    When the person upgrades this repository
+    Then the upgrades service does not change the old command line o1

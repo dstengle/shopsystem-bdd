@@ -7,8 +7,8 @@ group: service
 module: upgrades
 specifies: service upgrades
 language: codified-2
-retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55]
-unbuilt: []
+retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44]
+unbuilt: [r61, r62]
 ---
 
 # Upgrades
@@ -729,9 +729,6 @@ the tracked file `.gitignore` holds:
   .ruff_cache/
 ```
 
-### [g44] An upgrade rewrites an old command line of an instructions file
-- [r44] While the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall change the old command line and keep the instructions file.
-
 ### [g46] A bounded context founded on a branch other than the base branch names the branch
 - [r46] While the branch differs from the base branch and this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep the context scaffold of this repository, name the branch and complete the request.
 
@@ -944,4 +941,10 @@ the tracked file `spec/model/cart.md` holds:
 the tracked file `README.md` holds "The cart is kept in spec/model/cart.md."
 the tracked file `CHANGELOG.md` holds "0.46.0 keeps the cart in spec/model/cart.md."
 ```
+
+### [g61] An upgrade of a repository before 0.45.0 rewrites an old command line of an instructions file
+- [r61] While the release of this repository is before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall change the old command line and keep the instructions file.
+
+### [g62] An upgrade from 0.45.0 or later keeps an old command line of an instructions file
+- [r62] While the release of this repository is not before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall not change the old command line.
 
