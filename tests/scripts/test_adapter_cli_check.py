@@ -11,7 +11,8 @@ import shop_run
 from plumbing.shop_refused import Refused
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
-SCRIPTS = str(FIXTURE.parents[3] / "scripts")
+REPO = FIXTURE.parents[3]
+SCRIPTS = str(REPO / "scripts")
 
 
 @pytest.fixture
@@ -41,6 +42,11 @@ def _codes(root):
 
 def test_the_fixture_is_clean():
     assert adapter_cli_check.problems(FIXTURE) == []
+
+
+def test_the_contract_of_this_repository_is_held():
+    """spec/adapters/cli.toml, against this repository's domain model and the argparse of its own programs."""
+    assert adapter_cli_check.problems(REPO) == []
 
 
 def test_no_contract_no_problems(context):
