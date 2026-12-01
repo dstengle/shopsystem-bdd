@@ -53,3 +53,12 @@ Feature: Shop
     When the person entrusts the bounded context b1 with the id i2
     Then the shop service refuses this request
     And the shop service names the id i2
+
+  @g7 @r7
+  Scenario: A bounded context with an id out of the context id form is not entrusted to the shop
+    Given an id i1
+    And the id i1 does not conform to the context id form
+    And a bounded context b1
+    When the person entrusts the bounded context b1 with the id i1
+    Then the shop service refuses this request
+    And the shop service names the id i1
