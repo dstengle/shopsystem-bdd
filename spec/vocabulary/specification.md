@@ -353,3 +353,6 @@ module: specification
 - **driven port** (noun) → object driven port. The operations and words by which the core reaches one upstream bounded context, in this bounded context's own words, a file `spec/modules/<port>.md` of kind `port` and no module (decisions 0122, 0153). Plural: driven ports.
 - **third-party provider** (noun) → object third-party provider. A bounded context of the domain map that no shop hosts (decision 0143). Plural: third-party providers.
 - **core subdomain** (noun) → object core subdomain. A subdomain whose subdomain type is `core` (decision 0128). Plural: core subdomains.
+- **reassign** (verb, action) → operation product.reassign. The person gives a job of the product that a bounded context holds to another bounded context, whose capabilities serve it from then on. Forms: reassigns, reassigned. Frame: <actor> reassigns <job> to <bounded context>.
+- **holder** (noun) → object holder. The bounded context that holds a job of the product. Plural: holders.
+- **earlier assignment** (noun) → object earlier assignment. A bounded context that held a job before the job was reassigned, kept with the job as its history. Plural: earlier assignments.

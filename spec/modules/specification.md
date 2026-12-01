@@ -129,6 +129,8 @@ object job
   relations: has → id (one); has → job statement (one); has → product actor (many); needs → job (many); depends on → job (many)
   attributes: coordination: port request | long-running process | saga
   relations: reaches → requirement | capability | bounded context (many)
+  relations: has → earlier assignment (many)
+  relations: has → holder (one)
 
 object index entry kind of text
 
@@ -461,6 +463,7 @@ service product
   operation drop actor(product actor)  outcomes: done → the product actor | refused: product actor of a job, product actor a bounded context holds, product actor outside the product
   operation drop subdomain(subdomain)  outcomes: done → the subdomain | refused: subdomain a bounded context addresses, subdomain outside the product
   operation drop context(bounded context)  outcomes: done → the bounded context | refused: bounded context that holds a job, bounded context outside the product, id not in the context id form
+  operation reassign(job, bounded context)  outcomes: done → the job | refused: job not assigned, job assigned already, id not in the context id form, bounded context outside the product, job outside the product
 
 object product
   relations: has → id (one); has → purpose (one); holds → product actor (many); holds → job (many)
@@ -529,4 +532,9 @@ object driven port
 object third-party provider kind of bounded context
 
 object core subdomain kind of subdomain
+
+object holder kind of bounded context
+
+object earlier assignment
+  relations: holds → bounded context (one)
 ```

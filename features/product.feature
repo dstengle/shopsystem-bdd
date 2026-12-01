@@ -786,3 +786,87 @@ Feature: Product
     When the person declares the bounded context b1 with the id i2
     Then the product service refuses this request
     And the product service names the id i2
+
+  @g79 @r79
+  Scenario: A job is not reassigned to the bounded context that holds it
+    Given a job j1
+    And a bounded context b1
+    And the bounded context b1 holds the job j1
+    When the person reassigns the job j1 to the bounded context b1
+    Then the product service refuses this request
+    And the product service names the bounded context b1
+
+  @g80 @r80
+  Scenario: A job is not reassigned to a bounded context the product does not hold
+    Given a bounded context b1
+    And this product does not hold the bounded context b1
+    And a job j1
+    When the person reassigns the job j1 to the bounded context b1
+    Then the product service refuses this request
+    And the product service names the bounded context b1
+
+  @g81 @r81
+  Scenario: A job is not reassigned to a bounded context whose id is out of the context id form
+    Given an id i1
+    And a bounded context b1
+    And the bounded context b1 has the id i1
+    And the id i1 does not conform to the context id form
+    And a job j1
+    When the person reassigns the job j1 to the bounded context b1
+    Then the product service refuses this request
+    And the product service names the id i1
+
+  @g82 @r82
+  Scenario: A job the product does not hold is not reassigned
+    Given a job j1
+    And this product does not hold the job j1
+    And a bounded context b1
+    When the person reassigns the job j1 to the bounded context b1
+    Then the product service refuses this request
+    And the product service names the job j1
+
+  @g83 @r83
+  Scenario: A job is reassigned to another bounded context, which holds it from then on
+    Given a job j1
+    And a bounded context b1
+    And the bounded context b1 holds the job j1
+    And a bounded context b2
+    When the person reassigns the job j1 to the bounded context b2
+    Then the bounded context b2 holds the job j1
+    And the product service keeps the job j1
+    And the product service completes this request
+
+  @g84 @r84
+  Scenario: A job reassigned is no longer held by the bounded context it leaves, an earlier assignment of it
+    Given a holder h1
+    And a job j1
+    And the job j1 has the holder h1
+    And a bounded context b1
+    And the bounded context b1 does not hold the job j1
+    When the person reassigns the job j1 to the bounded context b1
+    Then the holder h1 does not hold the job j1
+    And the product service does not keep the job j1
+    And the product service keeps the earlier assignment e1
+    And the job j1 has the earlier assignment e1
+    And the earlier assignment e1 holds the holder h1
+
+  @g85 @r85
+  Scenario: A job reassigned keeps its earlier assignments
+    Given an earlier assignment e1
+    And a job j1
+    And the job j1 has the earlier assignment e1
+    And a bounded context b1
+    And the bounded context b1 holds the job j1
+    And a bounded context b2
+    When the person reassigns the job j1 to the bounded context b2
+    Then the product service keeps the earlier assignment e1
+    And the product service completes this request
+
+  @g86 @r86
+  Scenario: A job that no bounded context holds is not reassigned
+    Given a job j1
+    And no bounded context holds the job j1
+    And a bounded context b1
+    When the person reassigns the job j1 to the bounded context b1
+    Then the product service refuses this request
+    And the product service names the job j1
