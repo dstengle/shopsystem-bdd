@@ -1,7 +1,7 @@
-"""`work inspect` (b866, shop r8-r12): whether the shop keeps every part of its configuration. It fails the check
+"""`work inspect` (b866, b990, shop r8-r13): whether the shop keeps every part of its configuration. It fails the check
 naming every part that is missing or wrong at once, each with the command that mends it (`found`), else it passes: the
-context configuration `.shop/contexts.toml` while it keeps no bounded context or cannot be read (shop_contexts, r12), each
-kept id out of the context id form (r8), and the plugin version file `.shop/plugin-version`, this repository named
+context configuration `.shop/contexts.toml` while it keeps no bounded context (r12) or is out of its form (shop_contexts,
+r13), each kept id out of the context id form (r8), and the plugin version file `.shop/plugin-version`, this repository named
 while it has none (r9), the file while it holds no version (r10), read as `migrate upgrade` reads it.
 It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
 the product file is not inspected (b975)."""

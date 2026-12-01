@@ -748,7 +748,7 @@ bounded-context/missingmass.io/shopsystem/shopsystem-bdd
 
 Inspects the shop: whether it keeps every part of its configuration. The check fails naming every part that is missing
 or wrong at once, each with what mends it: the context configuration `.shop/contexts.toml` while it keeps no bounded
-context or cannot be read, each id it keeps that is not of the context id form, this repository while it has no plugin
+context or is out of its form (TOML in UTF-8 whose `contexts` is a list of ids), each id it keeps that is not of the context id form, this repository while it has no plugin
 version file `.shop/plugin-version`, and that file while it holds no version. The product file is not inspected. It
 changes nothing, and no other command, batch or hook runs it.\
 Synopsis: `shop work inspect`

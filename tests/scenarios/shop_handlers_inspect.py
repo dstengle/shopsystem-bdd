@@ -1,8 +1,8 @@
-"""Handlers of features/shop.feature's inspection of the shop (shop r8-r12, b866), beside shop_handlers.py, whose world,
-ids and Givens of what the shop holds they share; each a `work_queue_world.local` tried before its, taking only a step of
+"""Handlers of features/shop.feature's inspection of the shop (shop r8-r13, b866, b990), beside shop_handlers.py, whose
+world, ids and Givens of what the shop holds they share; each a `work_queue_world.local` tried before its, taking only a step of
 a scenario whose When inspects the shop (`ours`). The Givens are kept: the bounded contexts the shop holds (none, when
-a Given says so) and their ids, the plugin version file this repository has (none, when a Given says so) and whether
-it holds a version. At the When the repository is written so and committed, every part no Given speaks of as a healthy
+a Given says so) and their ids, whether the context configuration is out of its form (the byte 0xff,
+not UTF-8), the plugin version file this repository has (none, when a Given says so) and whether it holds a version. At the When the repository is written so and committed, every part no Given speaks of as a healthy
 shop has it (one bounded context of the context id form kept, `.shop/plugin-version` holding `0.47.0`), so the part a
 scenario's Givens fault is the only one, and `work inspect --json` is run. The Thens read its envelope: the outcome, and
 what its one error names; and the repository, which the inspection leaves as it was."""
@@ -27,7 +27,7 @@ def ours(step):
 
 
 def world(step):
-    return step.context.setdefault("inspect", {"file": True, "version": True, "none": False})
+    return step.context.setdefault("inspect", {"file": True, "version": True, "none": False, "form": True})
 
 
 def given_instance(step):
@@ -52,6 +52,13 @@ def given_does(step):
         return False
 
 
+def given_not(step):
+    """`the context configuration does not conform to the context configuration form`; an id's is shop_handlers'."""
+    if not ours(step) or step.term != "conform" or step.subject != "the context configuration":
+        return False
+    world(step)["form"] = False
+
+
 def runs(step):
     if not ours(step) or step.term != "`work inspect`":
         return False
@@ -62,6 +69,8 @@ def runs(step):
     held = [S.id_of(S.world(step), name) for name in S.world(step)["held"]]
     if not w["none"]:
         (repo / S.REL).write_text(S.scripts("shop_contexts").render(held or [HEALTHY]))
+    if not w["form"]:
+        (repo / S.REL).write_bytes(b"\xff")
     if w["file"]:
         (repo / VERSION_FILE).write_text("%s\n" % (VERSION if w["version"] else "banana"))
     step.context["head"] = W.init(repo)
@@ -112,6 +121,7 @@ def names(step):
 
 W.local("GivenK")(given_instance)
 W.local("GivenDoes")(given_does)
+W.local("GivenDoesNot")(given_not)
 W.local("WhenRuns")(runs)
 W.local("ThenExitsErr")(fails)
 W.local("ThenExitsOk")(completes)
