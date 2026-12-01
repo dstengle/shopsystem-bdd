@@ -31,7 +31,7 @@ Commands are written short, `shop work backlog` for `python3 "$SHOP/scripts/shop
 Every console block on this page is what the session runs for you; you never need to. `shop` and its commands are
 scripts in the installed plugin's `scripts/` folder, not commands on your `PATH`, so a shell finds no `shop` of its own.
 To run it yourself, keep the plugin's folder in `$SHOP`, from `claude plugin list --json`'s `installPath` (a path
-that ends in the version, such as `~/.claude/plugins/cache/shopsystem-bdd/shopsystem-bdd/0.47.0`; with
+that ends in the version, such as `~/.claude/plugins/cache/shopsystem-bdd/shopsystem-bdd/0.48.0`; with
 `claude --plugin-dir`, the checkout):
 
 ```console
@@ -1892,7 +1892,8 @@ the plugin's version: 0.33.0
 
 Applies each pending upgrade step in order (for 0.33.0, the `codified-2` marker, the CLI pack import, verbs'
 aspects), commits it all, and reports what is left for you to reword, by file and id. With no step pending and
-the repository behind the plugin, it records the plugin's release in `.shop/plugin-version` and commits it.\
+the repository behind the plugin, it records the plugin's release in `.shop/plugin-version` and commits it. While a
+batch is open in a repository before 0.47.0 it is refused, naming the batch and its ways out, and changes nothing.\
 Synopsis: `shop migrate upgrade`
 
 ```console

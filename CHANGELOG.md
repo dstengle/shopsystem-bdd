@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.48 | [0.48.0](#0480-files-checked-against-their-forms-the-products-commands-and-the-old-layout-refused) |
 | 0.47 | [0.47.0](#0470-every-artifact-file-says-its-kind-the-modules-folder-and-a-brainstorming-skill) |
 | 0.46 | [0.46.1](#0461-a-worktree-uses-the-main-checkouts-virtualenv), [0.46.0](#0460-a-part-of-the-domain-model-is-a-module) |
 | 0.45 | [0.45.0](#0450-the-product-layer-contracts-between-bounded-contexts-and-one-command-shop) |
@@ -30,8 +31,24 @@ been renamed or retired since.
 | 0.30 | [0.30.0](#0300-released-as-100-codified-requirements) |
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
-## Unreleased
+## 0.48.0: files checked against their forms, the product's commands, and the old layout refused
 
+- **A job is reassigned** (b677): `shop spec reassign <job> --to <bounded context>` moves a job in one request and keeps
+  the earlier assignment on it. A job a bounded context holds is unassigned whether or not the product declares it, one
+  with an id out of form too (b988).
+- **An id out of form is not kept** (b650): `shop work context keep` refuses an id out of the context id form, naming
+  it, also while no product is declared. A bounded context declared while the product has no id is refused naming the
+  product (b978).
+- **A third-party provider of a core subdomain is warned of** (b682; decision 0159): `shop spec check` names it,
+  `w_core_provider`.
+- **A product detail of `inf`, `nan` or an emoji is kept** (b678): it no longer leaves a product file every later command
+  refuses. `shop work settings set` refuses a price that is no finite number (b980).
+- **Adapter specs and held contracts** (b619, b620, b621, b624, b981): `shop spec check` works in an adapter spec's own
+  folder, `shop spec parse --file` reads under `--root` and refuses a missing file, a held contract out of its form is
+  named, and `shop spec forms` lists the adapter spec's files and the driven port.
+- **A resubmitted batch keeps each task's edits** (b983) to the files its rebuild writes.
+- **Checks are faster** (b956): on this repository `shop features generate --check` takes 3.9 s in place of 5.0 and
+  `shop spec check` 1.7 s in place of 4.5.
 - **A shop's configuration is inspected** (b866): `shop work inspect` fails the check naming every part of the shop's
   configuration that is missing or wrong at once, each with what mends it: a context configuration
   (`.shop/contexts.toml`) that keeps no bounded context, a kept id out of the context id form, and the plugin version
