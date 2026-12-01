@@ -81,7 +81,7 @@ def given(step):
 def build(step):
     """The fixture copied into the repository, the port and the notebook's lines beside it, its features generated."""
     repo = step.repo
-    if (repo / "spec" / "model" / "stock.md").is_file():     # the second When's: built by the first
+    if (repo / "spec" / "modules" / "stock.md").is_file():     # the second When's: built by the first
         return
     for part in ("spec", "features"):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
@@ -89,9 +89,9 @@ def build(step):
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
                                                        repr(str(ROOT / "scripts"))))
     spec = repo / "spec"
-    (spec / "model" / "stock.md").write_text(MODEL)
+    (spec / "modules" / "stock.md").write_text(MODEL)
     (spec / "vocabulary" / "stock.md").write_text(VOCABULARY)
-    notes = spec / "model" / "notes.md"
+    notes = spec / "modules" / "notes.md"
     assert "imports: []\n" in notes.read_text(), notes.read_text()
     notes.write_text(notes.read_text().replace("imports: []\n", "imports: [stock]\n"))
     notebook = spec / "capabilities" / "notebook.md"

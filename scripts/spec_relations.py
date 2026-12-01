@@ -13,6 +13,8 @@ import re
 from collections import defaultdict, namedtuple
 from pathlib import Path
 
+import spec_modules
+
 Row = namedtuple("Row", "k1 word k2 cardinality where field_of", defaults=("",))
 MARK = "Field of:"
 
@@ -48,7 +50,7 @@ def read(root):
     """The rows of `spec/index.md` and of every capability file, in that order; of a context with a domain model, the
     rows its relations give (spec_vocabulary_terms)."""
     root = Path(root)
-    if (root / "spec" / "model").is_dir():
+    if spec_modules.exists(root):
         import spec_lexicon  # here: spec_lexicon imports this module
         return spec_lexicon.read(root).rows
     paths = [root / "spec" / "index.md"] + sorted((root / "spec" / "capabilities").glob("*.md"))

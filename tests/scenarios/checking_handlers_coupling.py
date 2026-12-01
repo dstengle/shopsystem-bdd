@@ -1,7 +1,7 @@
 """Handlers of checking's coupling report scenarios (r171-r175, b612, b744, b762, b790), each a `work_queue_world.local` that takes only a
 step of a scenario of one of its groups (`mine`). The world is the domain-model fixture (tests/scripts/fixtures/
 domain-model/: the module notes, its vocabulary and the notebook capability's lines) with a second module beside it,
-`binder`, written at the When: its model (`spec/model/binder.md`), whose object binder holds notes (an element that
+`binder`, written at the When: its model (`spec/modules/binder.md`), whose object binder holds notes (an element that
 refers to the notes word "note", r171) and whose attribute size has the value high, its words (`spec/vocabulary/
 binder.md`: "high", a word notes defines too for an element of its own, a homonym, r175; read before notes', so that
 notes holds the word's second entry; and in r174's group "jotting", binder's word for notes' object note),
@@ -150,7 +150,7 @@ def build(step):
     for part in ("spec", "features"):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
     spec = repo / "spec"
-    (spec / "model" / "binder.md").write_text(MODEL)
+    (spec / "modules" / "binder.md").write_text(MODEL)
     (spec / "vocabulary" / "binder.md").write_text(VOCABULARY + (BORROWED if borrowing(step) else ""))
     (spec / "capabilities" / "shelving.md").write_text(SHELVING)
     index = spec / "index.md"

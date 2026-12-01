@@ -1,7 +1,7 @@
 """Grammar 4's inputs and their state (b430): the files the vocabulary and the packs read (`inputs`: `spec/index.md`,
-`spec/packs/`, of a context with a domain model `spec/model/` and `spec/vocabulary/`, else the capability files, an
+`spec/packs/`, of a context with a domain model `spec/modules/` and `spec/vocabulary/`, else the capability files, an
 adapter spec's providers' contracts (`provider/`), the plugin's packs and the base grammar's files), their
-(path, mtime_ns, size) and whether `spec/model/` is a folder (`state`). Outside a held scope every call stats them
+(path, mtime_ns, size) and whether `spec/modules/` is a folder (`state`). Outside a held scope every call stats them
 again; while a root is held (`held`, as the readiness bar holds its copy) they are statted once, until a writer of the
 root says it changed (`invalidate`, as a lay does), and what is kept for that
 state (`memo`: a line's parse) lives exactly as long."""
@@ -9,6 +9,8 @@ import contextlib
 import functools
 import os
 from pathlib import Path
+
+import spec_modules
 
 GRAMMARS = Path(__file__).resolve().parent.parent / "grammar"
 PACKS = GRAMMARS / "packs"
@@ -27,8 +29,8 @@ def _md(top):
 def inputs(root):
     """The paths of the files grammar 4's vocabulary is read from, in a fixed order."""
     spec = os.path.join(str(root), "spec")
-    modelled = os.path.isdir(os.path.join(spec, "model"))
-    own = (_md(os.path.join(spec, "model")) + _md(os.path.join(spec, "vocabulary")) if modelled
+    modules = spec_modules.found(root)
+    own = (_md(os.path.join(str(root), modules)) + _md(os.path.join(spec, "vocabulary")) if modules
            else _md(os.path.join(spec, "capabilities")))
     provided = sorted(str(p) for p in Path(root).glob("provider/**/contract.toml"))     # an adapter spec's (b550)
     return ([os.path.join(spec, "index.md")] + _md(os.path.join(spec, "packs")) + own + provided + _md(str(PACKS))
@@ -36,7 +38,7 @@ def inputs(root):
 
 
 def _stat(root):
-    out = [os.path.isdir(os.path.join(str(root), "spec", "model"))]
+    out = [spec_modules.exists(root)]
     for path in inputs(root):
         try:
             st = os.stat(path)

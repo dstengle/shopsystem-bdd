@@ -145,7 +145,7 @@ def apply(root, changes):
         (root / new).parent.mkdir(parents=True, exist_ok=True)     # a request moved to .shop/requests/ (0.31.0)
         git(root, "mv", temporary, new)
     for rel, text in changes.texts.items():
-        (root / rel).parent.mkdir(parents=True, exist_ok=True)     # spec/model/, spec/vocabulary/ (0.38.0)
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)     # the domain model's and the vocabulary's folders (0.38.0)
         with open(root / rel, "w", newline="") as handle:
             handle.write(text)
     paths = list(changes.texts)

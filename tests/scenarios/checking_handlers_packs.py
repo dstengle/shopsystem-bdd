@@ -90,7 +90,7 @@ def build(step):
     assert "imports: [request]\n" in text, text
     index.write_text(text.replace("imports: [request]\n", "imports: [%s]\n" % ", ".join(
         ["request"] + w["imports"]), 1))
-    model = repo / "spec" / "model" / "notes.md"
+    model = repo / "spec" / "modules" / "notes.md"
     text = model.read_text()
     assert RELATION in text, text
     refers = "".join("; refers to → %s (many)" % words[t] for t in w["refers"])

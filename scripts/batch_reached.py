@@ -15,6 +15,7 @@ from pathlib import Path
 
 import spec_corpus_write
 import spec_held
+import spec_modules
 import spec_read
 
 PROVIDED = "provider/*/contract.toml"                       # a git pathspec of every provider contract
@@ -66,8 +67,7 @@ def inputs(tree):
     contracts' pathspec, so that a file a lay takes out, the last of its folder among them, is told too (b770); the
     plugin's packs and grammar outside `tree` no lay changes."""
     top = os.path.realpath(str(tree))
-    modelled = os.path.isdir(os.path.join(top, "spec", "model"))
-    read = ["packs", "model"] + (["vocabulary"] if modelled else ["capabilities"])
+    read = ["packs", *spec_modules.NAMES] + (["vocabulary"] if spec_modules.exists(top) else ["capabilities"])
     out = []
     for path in spec_held.inputs(tree) + [os.path.join(str(tree), "spec", "universal.md")]:
         rel = os.path.relpath(os.path.realpath(path), top)

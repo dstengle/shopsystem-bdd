@@ -44,14 +44,14 @@ FRAMES = {"f3": '"agent lists stage"', "f4": '"agent lists the stages"', "f5": '
 def notes(text):
     """A builder: the domain-model fixture with the checklist and list's frames, and r1 `text` in thing.md."""
     def build(step):
-        for part in ("spec/index.md", "spec/model", "spec/vocabulary", "spec/adapters"):
+        for part in ("spec/index.md", "spec/modules", "spec/vocabulary", "spec/adapters"):
             source, target = FIXTURE / part, step.repo / part
             if source.is_dir():
                 shutil.copytree(source, target, dirs_exist_ok=True)
             else:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(source, target)
-        model = step.repo / "spec" / "model" / "notes.md"
+        model = step.repo / "spec" / "modules" / "notes.md"
         text_ = model.read_text().replace("object tag\n", CHECKLIST + "object tag\n", 1)
         model.write_text(text_.replace("  operation list()", OPERATIONS + "  operation list()", 1))
         vocabulary = step.repo / "spec" / "vocabulary" / "notes.md"

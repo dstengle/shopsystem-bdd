@@ -64,7 +64,7 @@ It is built in layers, lowest first:
 ```mermaid
 flowchart BT
   B["base grammar: grammar/Base.gf over GF's RGL"] --> P["packs, in the order imports: lists them (request, spec, time)"]
-  P --> GL["the vocabulary: spec/vocabulary/*.md, each entry naming an element of spec/model/"]
+  P --> GL["the vocabulary: spec/vocabulary/*.md, each entry naming an element of spec/modules/"]
 ```
 
 The **base grammar** (`grammar/Base.gf`, under 40 lines) knows only the shape of a line: While and Where
@@ -75,7 +75,7 @@ conditions, a When or If trigger, and `shall` responses. It knows no nouns and n
 
 The **packs** and the **vocabulary** supply the words, and the **domain model** decides what each may combine with.
 This is the vocabulary's `shape`, from `spec/vocabulary/tracking.md`, and the operation it names, from
-`spec/model/tracking.md`:
+`spec/modules/tracking.md`:
 
 ```text
 - **shape** (verb, action) → operation backlog.shape. Forms: shapes, shaped. Frame: <actor> shapes <item>.

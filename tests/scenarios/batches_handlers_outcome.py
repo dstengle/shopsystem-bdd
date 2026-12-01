@@ -45,7 +45,7 @@ def _spec(step):
         return
     sys.modules["shop_readiness_world"].codify(step)
     spec = step.repo / "spec"
-    for folder in ("model", "vocabulary", "adapters"):
+    for folder in ("modules", "vocabulary", "adapters"):
         shutil.copytree(FIXTURE / folder, spec / folder, dirs_exist_ok=True)
     shutil.copy(FIXTURE / "capabilities" / "notebook.md", spec / "capabilities" / "notebook.md")
     index = spec / "index.md"

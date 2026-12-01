@@ -12,7 +12,7 @@ SPEC = Path(__file__).resolve().parents[2] / "scripts" / "spec"
 
 def _context(tmp_path):
     shutil.copytree(FIXTURE / "spec", tmp_path / "spec")
-    path = tmp_path / "spec" / "model" / "notes.md"
+    path = tmp_path / "spec" / "modules" / "notes.md"
     path.write_text(path.read_text().replace("  operation file(note)\n", "  operation file(note)  idempotent by note\n")
                     .replace("raised by notes.add\n", "raised by notes.add; delivery: at least once\n"))
     return tmp_path

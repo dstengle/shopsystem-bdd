@@ -125,11 +125,11 @@ ENTRY = "- **shelf** (noun) → object shelf. A board things are kept on, each f
 
 def _term(step, item, line):
     """b354's `--term` into an item holding a capability new to the context (a Given said it does not exist): the
-    fixture's spec given a domain model (`spec/model/`, as `migrate init` founds a context), the item given the new
+    fixture's spec given a domain model (`spec/modules/`, as `migrate init` founds a context), the item given the new
     capability (`NEW`) by `work line --capability`, and the vocabulary entry `ENTRY` kept as the piece written."""
     R.codify(step)
     _shaped(step, item)
-    (step.repo / "spec" / "model").mkdir(exist_ok=True)
+    (step.repo / "spec" / "modules").mkdir(exist_ok=True)
     name, narrator, purpose = NEW
     assert step.context.get("new"), "no Given said the capability does not exist: %s" % step.text
     _work(step, item, "--capability", name, "--narrator", narrator, purpose)

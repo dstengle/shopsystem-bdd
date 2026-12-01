@@ -1,6 +1,6 @@
 """The domain contract's part of scripts/spec (its design, §5.5 and §8): a part of Model (model_facts).
 
-In a context with a domain model (`spec/model/`): `model_problem(S, Why)` of each of domain_model_check's v_m8, the
+In a context with a domain model (`spec/modules/`): `model_problem(S, Why)` of each of domain_model_check's v_m8, the
 vocabulary's problems (spec_vocabulary) as `elementless(T, Why)` (v_t18), `unresolved(T, Why)` (v_t19),
 `named_twice(T, Why)` (v_t20), `misfit(T, Why)` (v_t22) and `retired_import(C, P)` (v_t21), and
 `foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with a `module:` uses (a kind, a verb, an attribute or an actor of its logical form)

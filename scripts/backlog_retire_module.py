@@ -1,7 +1,7 @@
 """A module an item retires (b898, drafting r114-r118, applying r48-r50): a module that holds nothing.
 
 `work line <item> --retire-module <module>` keeps `- module `<module>`` in the item's `### retirements` block (backlog_retire),
-refused naming the module when the domain model holds no `spec/model/<module>.md`, naming the model line when its model
+refused naming the module when the domain model holds no `spec/modules/<module>.md`, naming the model line when its model
 fence declares one, naming the term when its layer holds an entry, and naming the requirement `<cap>#r<n>` when a
 capability of the module (its `module:`, else its own name when that has a model file) holds a live one (`retire_module`). The lay (`lay`) takes out
 the module's model file and its layer, the module out of every other model file's `imports:`, and `module:` and
@@ -10,6 +10,7 @@ the apply (spec_composition)."""
 import re
 from pathlib import Path
 
+import spec_modules
 from backlog_items import Refused
 from upgrades.module_field import FIELDS
 
@@ -71,16 +72,16 @@ def lay(into, module, files):
     if not model.is_file():
         raise Refused("the domain model holds no module %s to retire" % module)
     model.unlink()
-    files.append(laid._rel("model", module))
+    files.append(spec_modules.rel(into, module))
     layer = backlog_model.vocabulary_path(into, module)
     if layer.is_file():
         layer.unlink()
-        files.append(laid._rel("vocabulary", module))
+        files.append(laid._rel(module))
     for path in sorted(model.parent.glob("*.md")):
         text = path.read_text()
         if module in laid._imported(text):
             path.write_text(laid._with_imports(text, [n for n in laid._imported(text) if n != module]))
-            files.append(laid._rel("model", path.stem))
+            files.append(spec_modules.rel(into, path.stem))
     for path in capabilities(into, module):
         text = path.read_text()
         end = text.find("\n---\n", 4)

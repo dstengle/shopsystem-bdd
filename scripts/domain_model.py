@@ -1,4 +1,4 @@
-"""The domain model of a bounded context (the domain contract design, §4.1): every `spec/model/<module>.md` read once per
+"""The domain model of a bounded context (the domain contract design, §4.1): every `spec/modules/<module>.md` read once per
 state of its files (`load`) into a `Model`: its modules (frontmatter `id`, `module`, `kind`, `imports`), objects,
 services with their operations, events and actors, each block read by domain_model_parse. An operation acts on an
 object (the one its first done or returned outcome names, else its first parameter naming an object), and each
@@ -7,7 +7,7 @@ names one (or a kind of an imported pack that an object's relation, attribute or
 of the operation's object, else by the attribute of that object it names, else text. `resolve` finds an element by its
 qualified id (`object design-decision`, `attribute design-decision.tier`, `value design-decision.status accepted`,
 `relation design-decision.supersedes`, `service decisions`, `operation decisions.enter`, `actor the person`,
-`event <phrase>`), which spec_vocabulary's entries name. A context with no `spec/model/` has an empty Model.
+`event <phrase>`), which spec_vocabulary's entries name. A context with no `spec/modules/` has an empty Model.
 """
 import re
 from collections import namedtuple
@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import domain_model_parse
+import spec_modules
 from domain_model_parse import Parameter
 from model_parse import frontmatter
 from plumbing.shop_refused import Refused
@@ -86,7 +87,7 @@ class Model:
 def exists(root):
     """True when `root` has a domain model folder; looked once a held state (spec_held, b430)."""
     import spec_held
-    return spec_held.memo(root, ("domain_model.exists",), lambda: (Path(root) / "spec" / "model").is_dir())
+    return spec_held.memo(root, ("domain_model.exists",), lambda: spec_modules.exists(root))
 
 
 def _block(text):
@@ -158,7 +159,7 @@ def read(root):
     """The Model of the context at `root`, unread (no cache)."""
     root = Path(root)
     model = Model()
-    for path in sorted((root / "spec" / "model").glob("*.md")):
+    for path in spec_modules.files(root):
         module, reader = _module(path, path.relative_to(root).as_posix())
         if module.name in model.modules:
             raise Refused("%s: the module %s is declared again" % (module.path, module.name))
@@ -183,7 +184,7 @@ def read(root):
 def _stamp(root, index=False):
     """The state of the model's files, and with `index` of `spec/index.md`, whose imports a model that asked reads."""
     out = []
-    for p in ([Path(root) / "spec" / "index.md"] if index else []) + sorted((Path(root) / "spec" / "model").glob("*.md")):
+    for p in ([Path(root) / "spec" / "index.md"] if index else []) + spec_modules.files(root):
         if not p.is_file():
             continue
         st = p.stat()
@@ -192,7 +193,7 @@ def _stamp(root, index=False):
 
 
 def load(root):
-    """The Model of the context at `root`, read once per state of its `spec/model/` files (statted once a held state,
+    """The Model of the context at `root`, read once per state of its `spec/modules/` files (statted once a held state,
     spec_held, b430)."""
     import spec_held
     return spec_held.memo(root, ("domain_model",), lambda: _load(root))

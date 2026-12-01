@@ -1,7 +1,7 @@
 # request
 
 The domain-request pack (the domain contract design, §4.3): the words of a request an actor makes of a service by one
-of its operations, and of the response the service gives. A bounded context with a domain model (`spec/model/`)
+of its operations, and of the response the service gives. A bounded context with a domain model (`spec/modules/`)
 imports it with `imports: [request]` in the frontmatter of `spec/index.md`, in place of the retired CLI pack; a word of
 its own spelled the same is marked `Redefines: request.` An operation and its parameters are the context's own (its
 model's services, named by its vocabulary): "When the person enters a design-decision with the tier `check`, ...",

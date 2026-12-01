@@ -23,7 +23,7 @@ def tools():
 @pytest.fixture(scope="module")
 def root(tmp_path_factory):
     out = tmp_path_factory.mktemp("element")
-    for part in ("model", "vocabulary"):
+    for part in ("modules", "vocabulary"):
         shutil.copytree(FIXTURE / "spec" / part, out / "spec" / part)
     shutil.copyfile(FIXTURE / "spec" / "index.md", out / "spec" / "index.md")
     vocabulary = out / "spec" / "vocabulary" / "notes.md"

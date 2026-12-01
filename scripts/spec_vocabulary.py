@@ -129,7 +129,7 @@ def _misfits(found):
 
 
 def problems(root):
-    """v_t18-v_t22 of the context at `root`, as (code, term, message) sorted; none with no `spec/model/`."""
+    """v_t18-v_t22 of the context at `root`, as (code, term, message) sorted; none with no `spec/modules/`."""
     if not domain_model.exists(root):
         return []
     found = entries(root)

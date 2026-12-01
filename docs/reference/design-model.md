@@ -177,7 +177,7 @@ which `shop spec rules` does not list (they are in [`grammar/rules.md`](../../gr
 | `v_t16` | a term an imported pack defines too has no `Redefines:` naming the pack | Add `Redefines: <pack>` to the entry, or drop the entry and use the pack's. |
 | `v_t17` | `spec/index.md` imports a pack that neither the plugin nor the bounded context has | Fix the name under `imports:`; the plugin's packs are in [`grammar/packs/`](../../grammar/packs/). |
 | `v_t18` | a vocabulary entry names no element of the domain model | Write `→ <element>` after the part of speech. |
-| `v_t19` | a vocabulary entry names an element the domain model does not declare | Declare the element in `spec/model/<module>.md`, or name one that is declared. |
+| `v_t19` | a vocabulary entry names an element the domain model does not declare | Declare the element in `spec/modules/<module>.md`, or name one that is declared. |
 | `v_t20` | two entries of one vocabulary layer name one element, and neither is a form of the other | Keep one entry and list the other spelling under `Forms:`. |
 | `v_t21` | a context with a domain model imports the retired pack cli: run `shop migrate upgrade` | Import `request` in place of `cli`; see [upgrading](../upgrading.md#0380-the-domain-contract). |
 

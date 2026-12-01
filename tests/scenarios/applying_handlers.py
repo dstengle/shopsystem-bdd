@@ -48,7 +48,7 @@ def fixture(step):
     """The domain-model fixture's model, vocabulary, CLI contract and notebook beside the codified spec, the index
     importing the request pack."""
     spec = step.repo / "spec"
-    for folder in ("model", "vocabulary", "adapters"):
+    for folder in ("modules", "vocabulary", "adapters"):
         shutil.copytree(FIXTURE / folder, spec / folder, dirs_exist_ok=True)
     shutil.copy(FIXTURE / "capabilities" / "notebook.md", spec / "capabilities" / "notebook.md")
     index = spec / "index.md"

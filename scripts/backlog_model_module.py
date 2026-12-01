@@ -1,9 +1,8 @@
 """The module an item's model lines go to (b387): a capability's `module:` in its file, or, for a capability new to the
 context that a block of the item makes (`work line --capability`, b317), its block's `module:`, else its own name; and the model
-file of a module that `spec/model/` does not hold yet, made by the lay (`made`, with the new capability's purpose as the
+file of a module that `spec/modules/` does not hold yet, made by the lay (`made`, with the new capability's purpose as the
 module's, of kind `port` when the block makes it a driven port, b701); the service the model declares in a module (`service`, b850)."""
-from pathlib import Path
-
+import spec_modules
 from backlog_items import Refused
 from plumbing import shop_files
 from upgrades.module_field import module_of
@@ -38,7 +37,7 @@ def capability_module(root, capability, blocks=()):
 
 
 def model_path(root, module):
-    return Path(root) / "spec" / "model" / ("%s.md" % module)
+    return spec_modules.path(root, module)
 
 
 def skeleton(root, module, purpose, kind="module"):
