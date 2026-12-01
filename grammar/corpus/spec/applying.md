@@ -704,3 +704,23 @@ shall [x3: service the batches service (constant), x5: service the specification
     conforms(x8, x9)
     keep(e3, subject: x5, object: x8)
 ```
+
+## r66
+From: b928 r66.
+
+```reading
+While an item holds a capability and the item holds a model line, when the batches service applies the item to a specification, the specification service shall keep a capability that conforms to the kind form, keep a model file that conforms to the kind form and keep a vocabulary file that conforms to the kind form.
+shall [x4: service the batches service (constant), x6: service the specification service (constant), x8: artifact the kind form (constant)]
+  while [x1: item, x2: capability, x3: model line]
+    in(x2, x1)
+    in(x3, x1)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response [x7: capability, x9: model file, x10: vocabulary file]
+    conforms(x7, x8)
+    keep(e2, subject: x6, object: x7)
+    conforms(x9, x8)
+    keep(e3, subject: x6, object: x9)
+    conforms(x10, x8)
+    keep(e4, subject: x6, object: x10)
+```
