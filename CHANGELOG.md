@@ -60,9 +60,10 @@ been renamed or retired since.
   each named with whether they commit, and a group is one line (`v15l`), in the shaping-items skill too.
 - **A repository with the old modules folder is refused, not read** (b927): every command that reads the domain model
   refuses a `spec/model/` that holds a model file naming `shop migrate upgrade`, and `shop spec check` fails with it as
-  its one file problem. Every reader outside the upgrade steps reads `module:`, `files` and `spec/modules/` alone; the
-  steps read an earlier release's files through one scratch copy. See
-  [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
+  its one file problem. The refusal names the folder by its path from the top folder, and says the move by hand where no
+  upgrade step mends it, as that of a `.shop/modules.toml` table with `modules` says the rename (b994). Every reader
+  outside the upgrade steps reads `module:`, `files` and `spec/modules/` alone; the steps read an earlier release's
+  files through one scratch copy. See [From 0.47 to 0.48](docs/upgrading.md#from-047-to-048).
 - **An upgrade from 0.45.0 or later rewrites no old command line** (b966): a page that tells history, under `docs/`
   say, stays as it is. `shop migrate upgrade` rewrites them only of a repository before 0.45.0, once, naming each file;
   a page put back by hand stays put back. See [From 0.45 to 0.46](docs/upgrading.md#from-045-to-046).

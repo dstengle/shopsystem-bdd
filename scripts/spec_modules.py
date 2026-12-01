@@ -2,8 +2,9 @@
 files, a driven port's too, named here for every reader and writer. A repository not upgraded to 0.47.0 holds its model
 files in the old modules folder `spec/model/`: every reader of the model refuses it (`OldFolder`, b927, checking r183,
 parsing r32), with `spec/modules/` beside it or not, until `shop migrate upgrade` moves the files
-(upgrades.migrate_upgrade_modules_folder, which alone names the old folder beside this). An old folder that holds no
-model file is none."""
+(upgrades.migrate_upgrade_modules_folder, which alone names the old folder beside this). The refusal names the folder
+by its path from the top folder of the repository, so an adapter spec's and its parent's are told apart, and says the
+move by hand where no upgrade step mends it (b994). An old folder that holds no model file is none."""
 import os
 from pathlib import Path
 
@@ -16,9 +17,23 @@ FOLDER, OLD = "spec/" + NAME, "spec/" + OLD_NAME
 class OldFolder(Refused):
     """The refusal of a specification whose model files are in the old modules folder, read by no reader."""
 
-    def __init__(self):
-        super().__init__("{names} is the modules folder of a release before 0.47.0: run shop migrate upgrade",
-                         reason="old modules folder", names=["old modules folder:%s/" % OLD])
+    def __init__(self, root):
+        at = _from_top(root)
+        super().__init__("{names} is the modules folder of a release before 0.47.0: run shop "
+                         "migrate upgrade; where no upgrade step is pending, or a model file is still there after it, "
+                         "move the file to %s%s/ by hand, merging it into a file of its name there (paths from the top "
+                         "folder)" % (at, FOLDER),
+                         reason="old modules folder", names=["old modules folder:%s%s/" % (at, OLD)])
+
+
+def _from_top(root):
+    """The path of `root` from the top folder of its repository, its last slash with it; "" for the top folder, and
+    where `root` is in no repository (a scratch copy)."""
+    from plumbing.migrate_write import top_level
+    root = Path(root).resolve()
+    top = top_level(root)
+    here = "." if top is None else Path(os.path.relpath(root, top)).as_posix()
+    return "" if here == "." else here + "/"
 
 
 def found(root):
@@ -29,7 +44,7 @@ def found(root):
     except OSError:     # no old modules folder
         held = []
     if any(name.endswith(".md") for name in held):
-        raise OldFolder
+        raise OldFolder(root)
     return FOLDER if os.path.isdir(os.path.join(str(root), FOLDER)) else None
 
 

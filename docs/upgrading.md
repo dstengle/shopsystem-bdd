@@ -712,11 +712,14 @@ file's kind; add a field it names by hand, as a `title:` of a capability, and wr
 
 **The old layout is refused.** A repository whose `spec/model/` holds a model file, with `spec/modules/` beside it or
 not, is read by no command of the domain model: each refuses it (`spec/model/ is the modules folder of a release before
-0.47.0: run shop migrate upgrade`), and `shop spec check` fails with that as its one file problem. An adapter spec's is
-refused the same way. Run the upgrade before a batch. `shop work list`, `show` and `backlog`, the session hooks and
-`shop migrate` go on. `module:` alone names a file's module, and `shop spec coupling` refuses a table of
-`.shop/modules.toml` that says `modules` and no `files`. An open item keeps its old word, as
-[From 0.45 to 0.46](#from-045-to-046) says.
+0.47.0: run shop migrate upgrade`, and what to do when that does not mend it), and `shop spec check` fails with that as
+its one file problem. An adapter spec's is refused the same way, named by its path from the top folder
+(`adapters/<name>/spec/model/`). Run the upgrade before a batch. Where no upgrade step is pending (an older branch
+merged in), or a model file is still there after the upgrade (an untracked or ignored one), move the file to the
+`spec/modules/` beside it by hand, merging it into a file of its name there. `shop work list`, `show` and `backlog`, the
+session hooks and `shop migrate` go on. `module:` alone names a file's module, and `shop spec coupling` refuses a table
+of `.shop/modules.toml` that says `modules` and no `files`: rename its `modules` to `files`, which the upgrade does in a
+repository before 0.46.0. An open item keeps its old word, as [From 0.45 to 0.46](#from-045-to-046) says.
 
 ## Older than 0.32?
 
