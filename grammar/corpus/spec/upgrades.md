@@ -965,12 +965,31 @@ shall [x1: bounded context "the bounded context the request is made in" (indexic
     complete(e5, subject: x7, object: x13)
 ```
 
-## r55
-From: b931 r55.
+## r56
+Retires: r55. From: b964 r56.
 
 ```reading
-While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin and an old modules folder holds a model file, when the person upgrades this repository, the upgrades service shall keep a modules folder that holds the model file, keep no old modules folder, change the index file of this bounded context and return every tracked file that mentions an old modules folder.
-shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant), x9: bounded context "the bounded context the request is made in" (indexical)]
+While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin and an old modules folder holds a model file and the index file of this bounded context mentions the old modules folder, when the person upgrades this repository, the upgrades service shall change the index file.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: bounded context "the bounded context the request is made in" (indexical), x7: agent the person (constant), x8: service the upgrades service (constant)]
+  while [x3: old modules folder, x4: model file, x6: index file]
+    cmp(release(x1)) after `0.46.0`
+    cmp(release(x1)) before `0.47.0`
+    cmp(release(x1), before, release(x2))
+    in(x4, x3)
+    of(x6, x5)
+    mention(subject: x6, object: x3)
+  when
+    request(e1, upgrades.upgrade, subject: x7, object: x1)
+  response
+    change(e2, subject: x8, object: x6)
+```
+
+## r57
+From: b964 r57.
+
+```reading
+While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin and an old modules folder holds a model file, when the person upgrades this repository, the upgrades service shall keep a modules folder that holds the model file, keep no old modules folder and return every tracked file that relies on an old modules folder.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
   while [x3: old modules folder, x4: model file]
     cmp(release(x1)) after `0.46.0`
     cmp(release(x1)) before `0.47.0`
@@ -978,15 +997,13 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     in(x4, x3)
   when
     request(e1, upgrades.upgrade, subject: x5, object: x1)
-  response [x7: modules folder, x10: index file]
+  response [x7: modules folder]
     in(x4, x7)
     keep(e2, subject: x6, object: x7)
     not [x8: old modules folder]
       keep(e3, subject: x6, object: x8)
-    of(x10, x9)
-    change(e4, subject: x6, object: x10)
-    every [x11: tracked file, x12: old modules folder]
-      mention(subject: x11, object: x12)
+    every [x9: tracked file, x10: old modules folder]
+      rely on#2(subject: x9, object: x10)
       scope
-        return(e5, subject: x6, object: x11)
+        return(e4, subject: x6, object: x9)
 ```
