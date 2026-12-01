@@ -34,12 +34,16 @@ def assign(product, job, context):
 
 
 def reassign(product, job, context):
-    """The product with `job` among the jobs of the bounded context `context`, out of those of the one that held it."""
+    """The product with `job` among the jobs of the bounded context `context`, out of those of its holder, which is
+    kept as the job's last earlier assignment."""
+    was = [ident for ident, entry in product.get("contexts", {}).items() if job in entry.get("jobs", [])]
     held = {}
     for ident, entry in product.get("contexts", {}).items():
         jobs = [j for j in entry.get("jobs", []) if j != job] + ([job] if ident == context else [])
         held[ident] = {k: v for k, v in entry.items() if k != "jobs"} | ({"jobs": jobs} if jobs else {})
-    return {**product, "contexts": held}
+    entry = product["jobs"][job]
+    entry = {**entry, "earlier": entry.get("earlier", []) + was}
+    return {**product, "contexts": held, "jobs": {**product["jobs"], job: entry}}
 
 
 def map_actor(product, actor, context, called, here=None):
