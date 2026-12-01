@@ -11,7 +11,11 @@ import model_adapter
 from plumbing.frontmatter import frontmatter
 from plumbing.migrate_layout import tracked
 
-from upgrades import migrate_upgrade_kinds, migrate_upgrade_modules, migrate_upgrade_modules_folder
+from upgrades import (
+    migrate_upgrade_kinds,
+    migrate_upgrade_modules,
+    migrate_upgrade_modules_folder,
+)
 from upgrades.migrate_upgrade_ids import Changes
 
 INDEX = re.compile(r"(adapters/[^/]+/)spec/index\.md")
