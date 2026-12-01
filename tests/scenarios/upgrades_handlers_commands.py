@@ -1,9 +1,10 @@
-"""upgrades' old command lines of an instructions file (b632, r61; b933, r51), each handler a `local` of work_queue_world's table,
+"""upgrades' old command lines of an instructions file (b632, r61; b933, r51; b966, r62), each handler a `local` of work_queue_world's table,
 imported by the glob after migration_tools_handlers_thens so taken before its handlers: "the instructions file i1
 holds the old command line o1" writes `CLAUDE.md` into the given block, its old command lines (a backticked one, a
 fenced one of two commands) beside a line that only mentions a name; the Thens read it as `migrate upgrade` left it,
-each old command line run as `shop <name>`, the mention left alone, and kept in the upgrade's one commit. In "the instructions file i1 holds no old command line" it is
-the page under `docs/` the given block holds, which the Then reads byte for byte as given and out of the commit."""
+each old command line run as `shop <name>`, the mention left alone, and kept in the upgrade's one commit. An upgrade from
+0.45.0 or later "does not change the old command line o1": the file as given, out of that commit. In "the instructions
+file i1 holds no old command line" it is the page under `docs/` the given block holds, which the Then reads byte for byte as given and out of the commit."""
 import re
 
 from scenarios import migration_tools_handlers as M
@@ -65,6 +66,22 @@ def changed(step):
         return False
     assert step.context["done"].returncode == 0, M.said(step)
     assert M.read(step, INSTRUCTIONS) == NEW, M.read(step, INSTRUCTIONS)
+    return None
+
+
+@local("ThenDoesNot")
+def not_changed(step):
+    """"does not change the old command line o1": the upgrade made its one commit, and the instructions file is byte for
+    byte as given and no file of that commit."""
+    if not mine(step, "old command line"):
+        return False
+    assert step.context["done"].returncode == 0, M.said(step)
+    old = step.context["old"]
+    assert len(old.git("log", "--oneline").stdout.splitlines()) == step.context["commits"] + 1, M.said(step)
+    assert M.read(step, INSTRUCTIONS) == OLD, M.read(step, INSTRUCTIONS)
+    assert (step.repo / INSTRUCTIONS).read_bytes() == old.before[INSTRUCTIONS]
+    assert INSTRUCTIONS not in old.git("show", "--name-only", "--format=", "HEAD").stdout.split()
+    assert old.git("status", "--porcelain").stdout == "", old.git("status", "--porcelain").stdout
     return None
 
 

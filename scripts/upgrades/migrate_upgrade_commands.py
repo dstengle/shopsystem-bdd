@@ -1,5 +1,6 @@
-"""The old command lines of an upgrade (b632, upgrades#r61; decision 0132), planned on every upgrade from a release
-before the plugin's, tied to no release as the scenario conftest's is (migrate_upgrade_conftest): in a consumer's
+"""The old command lines of an upgrade (b632, upgrades#r61; decision 0132), planned on an upgrade from a release
+before 0.45.0 (`RENAMED`), the first whose commands run as `shop <name>`; an upgrade from it or later plans none, so a
+page that tells history stays as it is (b966, upgrades#r62): in a consumer's
 instructions files, and no other file (the hooks of `.claude/settings.json`, `CLAUDE.md`, `.shop/delivery.toml`'s
 `[batch] tests` and `[review] checks`, the pages under `docs/`), each command that runs `work`, `spec`, `model`,
 `measure`, `migrate`, `tools` or `features` by its old name rewritten to `shop <name>` (`model`, spec's alias, to
@@ -19,6 +20,7 @@ from adapter_cli_check import read_program
 
 from upgrades.migrate_upgrade_ids import Changes
 
+RENAMED = "0.45.0"     # the release that renamed the commands
 NAMES = ("work", "spec", "model", "measure", "migrate", "tools", "features")
 SETTINGS, CLAUDE, DELIVERY = ".claude/settings.json", "CLAUDE.md", ".shop/delivery.toml"
 _NAME = "(%s)" % "|".join(NAMES)
