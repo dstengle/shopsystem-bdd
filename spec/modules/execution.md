@@ -110,6 +110,7 @@ object amendment kind of kept change
 service shop
   operation keep(bounded context, id)  outcomes: done → the bounded context | refused: id outside the product, id kept already, id not in the context id form
   operation list(shop)  outcomes: returned → every bounded context
+  operation inspect(shop)  outcomes: passed | failed
 
 actor the driver kind of agent
 
@@ -121,6 +122,7 @@ object batch step
 
 object shop
   relations: holds → bounded context (many); has → product (one)
+  relations: has → context configuration (one)
 
 object fix kind of kept change
 
@@ -137,4 +139,6 @@ object variable kind of text
 
 object base checkout
   relations: holds → virtual environment (many)
+
+object context configuration kind of file
 ```
