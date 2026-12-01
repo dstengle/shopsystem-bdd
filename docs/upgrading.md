@@ -707,8 +707,12 @@ named. A file in its form already is kept, and a repository with no adapter spec
 `shop spec check --root adapters/<name>` for each.
 
 **The file forms.** `shop spec check` names, as a file problem, each file with frontmatter whose `kind:`, id type or
-required fields are not as its file form says (`shop spec forms --json`), a record apart. The upgrade brings each
-file's kind; add a field it names by hand, as a `title:` of a capability, and write the file's id in its type.
+required fields are not as its file form says (`shop spec forms --json`), a record apart. The upgrade brings the
+kind of each file of `spec/`. Where no upgrade step is pending, or a file is named still after it, write its
+`kind:`, or its id in its type, by hand, as the problem says; add a field it names by hand too, as a `title:` of a
+capability. A file under `.shop/` is of a numbered form only when its name has the number (`b1.md`, `review-1.md`), so
+a `.shop/quotes/README.md` is of none; a file of `spec/modules/`, `spec/vocabulary/` or `spec/capabilities/` is checked
+whatever its name, a page with no frontmatter apart.
 
 **The old layout is refused.** A repository whose `spec/model/` holds a model file, with `spec/modules/` beside it or
 not, is read by no command of the domain model: each refuses it (`spec/model/ is the modules folder of a release before
