@@ -1890,6 +1890,7 @@ requirements = [
   "checking#r177: While a file does not conform to the kind form, if the person validates this specification, then the specification service shall fail the check and name the file.",
   "checking#r178: While a file does not conform to the id type form, if the person validates this specification, then the specification service shall fail the check and name the file.",
   "checking#r179: While a file does not conform to the frontmatter form, if the person validates this specification, then the specification service shall fail the check and name the file.",
+  "checking#r181: While this product holds a third-party provider that addresses a core subdomain, when the person validates this specification, the specification service shall name the third-party provider and complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

@@ -351,3 +351,5 @@ module: specification
 - **homonym** (noun) → object homonym. A word that two modules each define for an element of their own, so that neither relies on the other for it. Plural: homonyms.
 - **module** (noun) → object module. One part of this bounded context's domain model, a file `spec/modules/<module>.md` of kind `module` whose operations and words are this bounded context's own, its Python files those `.shop/modules.toml` maps to it (decision 0153). Plural: modules.
 - **driven port** (noun) → object driven port. The operations and words by which the core reaches one upstream bounded context, in this bounded context's own words, a file `spec/modules/<port>.md` of kind `port` and no module (decisions 0122, 0153). Plural: driven ports.
+- **third-party provider** (noun) → object third-party provider. A bounded context of the domain map that no shop hosts (decision 0143). Plural: third-party providers.
+- **core subdomain** (noun) → object core subdomain. A subdomain whose subdomain type is `core` (decision 0128). Plural: core subdomains.

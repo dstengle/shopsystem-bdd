@@ -1551,3 +1551,13 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the file f1
+
+  @g181 @r181
+  Scenario: A third-party provider that addresses a core subdomain is named
+    Given a third-party provider t1
+    And a core subdomain c1
+    And the third-party provider t1 addresses the core subdomain c1
+    And this product holds the third-party provider t1
+    When the person validates this specification
+    Then the specification service names the third-party provider t1
+    And the specification service completes this request

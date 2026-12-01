@@ -2444,3 +2444,19 @@ shall [x2: artifact the frontmatter form (constant), x3: agent the person (const
     fail(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x1)
 ```
+
+## r181
+From: b682 r181.
+
+```reading
+While this product holds a third-party provider that addresses a core subdomain, when the person validates this specification, the specification service shall name the third-party provider and complete the request.
+shall [x1: product "the product this bounded context belongs to" (indexical), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: third-party provider, x3: core subdomain]
+    address(subject: x2, object: x3)
+    in(x2, x1)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    name(e2, subject: x6, object: x2)
+    complete(e3, subject: x6, object: x7)
+```

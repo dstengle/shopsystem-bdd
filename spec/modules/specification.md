@@ -525,4 +525,8 @@ object driven port
   relations: imports → module (many)
   relations: has → service (many)
   relations: has → stem (one)
+
+object third-party provider kind of bounded context
+
+object core subdomain kind of subdomain
 ```
