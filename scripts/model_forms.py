@@ -62,9 +62,8 @@ FRONTMATTER = {
     "universal conditions file": CAPABILITY,
     "domain model module": Frontmatter({"module": "module", "port": "module"}, ("imports",)),
     "vocabulary term": _one("vocabulary"),
-    # an adapter spec, a nested context of its own, says `adapter` in its own index file (model_adapter)
-    "index file": Frontmatter({"bounded-context": "bounded-context", "adapter": "bounded-context"},
-                              ("title", "language")),
+    # a bounded context's own; an adapter spec's index, which says `adapter` (model_adapter), is of no file form
+    "index file": _one("bounded-context", "title", "language"),
 }
 
 

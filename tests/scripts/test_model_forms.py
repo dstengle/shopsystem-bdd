@@ -119,3 +119,43 @@ def test_the_files_of_this_repository_have_their_forms_frontmatter(form, folder)
         data, _ = frontmatter(path.read_text())
         assert str(data.get("id")).split("/")[0] == head.kinds.get(data.get("kind")), (path, data)
         assert not [f for f in head.required if f not in data], (path, data)
+
+
+# the forms whose folder the kind form's entry says nothing of: their kinds are the table's alone
+NOT_IN_THE_ENTRY = {"batch plan", "review record", "defect", "request", "quote", "directive"}
+
+
+def entry_kinds():
+    """{each place the entry of the kind form names, a folder or a file: the kinds it names there}."""
+    text = (REPO / "spec/vocabulary/upgrades.md").read_text()
+    entry = re.search(r"^- \*\*the kind form\*\* .* gives them: (.*)\.$", text, re.MULTILINE).group(1)
+    named = {}
+    for part in entry.split(", "):
+        part = part.replace("a record kind", " ".join("`%s`" % k for k in RECORD_KINDS))
+        words = re.findall(r"`([^`]+)`", part.replace("a model file", "`spec/model/`"))
+        kinds = {w for w in words if "/" not in w}
+        named.update({w: kinds for w in words if "/" in w})
+    return named
+
+
+RECORD_KINDS = ("analysis", "design", "measurement", "review-finding", "decision-argument", "observation",
+                "initiative-archive")
+
+
+@pytest.mark.parametrize("form", sorted(model_forms.FRONTMATTER))
+def test_the_table_names_the_kinds_the_kind_forms_entry_names(form):
+    """Each form's kinds are those the entry names for the form's file or folder; a form of one kind of record names
+    some of the record kinds (b928)."""
+    path, kinds = next(f.path for f in model_forms.FORMS if f.name == form), set(model_forms.FRONTMATTER[form].kinds)
+    named = entry_kinds()
+    place = next((p for p in named if path == p or p.endswith("/") and path.startswith(p)), None)
+    assert (place is None) == (form in NOT_IN_THE_ENTRY), (form, path, named)
+    if place == ".shop/records/" and form != "record":
+        assert kinds and kinds < named[place]
+    elif place:
+        assert kinds == named[place]
+
+
+def test_the_entry_names_the_place_of_each_form_once():
+    assert set(entry_kinds()) == {"spec/decisions/", "spec/capabilities/", "spec/universal.md", "spec/vocabulary/",
+                                  "spec/model/", "spec/index.md", ".shop/backlog/", ".shop/records/"}

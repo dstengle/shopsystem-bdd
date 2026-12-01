@@ -39,6 +39,7 @@ def test_an_adapter_spec_s_index_file_keeps_its_kind(tmp_path):
 
 
 @pytest.mark.parametrize("rel, text", [
+    ("adapters/stock-depot/spec/index.md", "---\nid: x\ntitle: X\n---\n"),
     ("spec/model/cart.md", "---\nid: module/ex.org/shop/cart\n---\n"),
     ("spec/decisions/index.md", "---\nid: x\n---\n"),
     ("spec/decisions/README.md", "---\nid: x\n---\n"),
