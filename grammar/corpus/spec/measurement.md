@@ -194,3 +194,29 @@ shall [x2: agent the person (constant), x3: service the measurement service (con
         of(x14, x13)
         return(e9, subject: x3, object: x14)
 ```
+
+## r14
+From: b1003 r14.
+
+```reading
+When the person measures a batch, the measurement service shall keep a measurement of the batch and return the cost of the start-up of the batch, the cost of every digression of the batch and the duration of every review wait of the measurement.
+shall [x1: agent the person (constant), x3: service the measurement service (constant)]
+  when [x2: batch]
+    request(e1, measurement.measure, subject: x1, object: x2)
+  response [x4: measurement, x5: start-up, x6: cost]
+    of(x4, x2)
+    keep(e2, subject: x3, object: x4)
+    of(x5, x2)
+    of(x6, x5)
+    return(e3, subject: x3, object: x6)
+    every [x7: digression]
+      of(x7, x2)
+      scope [x8: cost]
+        of(x8, x7)
+        return(e4, subject: x3, object: x8)
+    every [x9: review wait]
+      of(x9, x4)
+      scope [x10: duration]
+        of(x10, x9)
+        return(e5, subject: x3, object: x10)
+```

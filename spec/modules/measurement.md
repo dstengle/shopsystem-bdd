@@ -20,6 +20,7 @@ object measurement kind of record
   relations: has → stage row | total row | session row (many); holds → tool use | compaction (many); includes → measurement (many)
   relations: has → test run | opening time (many)
   relations: has → opening phase (many)
+  relations: has → review wait (many)
 
 object trial
   relations: has → target | measurement (many)
@@ -75,5 +76,16 @@ object opening time
 object duration
 
 object opening phase
+  relations: has → duration (one)
+
+object start-up
+  relations: has → round trip (many)
+  relations: has → cost (one)
+
+object digression
+  relations: has → round trip (many)
+  relations: has → cost (one)
+
+object review wait
   relations: has → duration (one)
 ```

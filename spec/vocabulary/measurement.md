@@ -40,3 +40,6 @@ module: measurement
 - **`trial-runner`** (proper noun) → object trial-runner. The agent that conducts a trial.
 - **opening time** (noun) → object opening time. The time `work` takes to open a batch: its readiness check of the items again, its application of each item to its task's workspace and its run of their scenarios.
 - **opening phase** (noun) → object opening phase. One part of the time `work` takes to open a batch: the pick of its items with their readiness checks, the compile of grammar 4, the parse of the lines, the apply, the features and corpus written again, the catalogues and the Composition, the check of each item, the run of the applied scenarios, or the worktree and the commit.
+- **start-up** (noun) → object start-up. The work of the session that started a batch, from the batch's start to its dispatch of the batch's driver, or to the batch's build when it dispatched no driver.
+- **review wait** (noun) → object review wait. The time from the last round trip of the `pr-reviewer` of a review of a batch to the record of the review in the batch.
+- **digression** (noun) → object digression. The work of a session the person started, inside a batch's window, that is not the start-up of the batch: work on something other than the batch while it runs, counted in no role of the batch.

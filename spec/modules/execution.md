@@ -36,6 +36,8 @@ object batch kind of file
   lifecycle status: awaiting-merge → building
   relations: has → batch summary (many)
   relations: has → batch brief (one)
+  relations: has → start-up (one)
+  relations: has → digression (many)
 
 object batch plan kind of file
 
