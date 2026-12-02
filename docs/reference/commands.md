@@ -560,6 +560,31 @@ task: t1 b250 (running), branch batch-34-b250
 report: shop work batch done batch-34 t1
 ```
 
+#### `shop work batch advance`
+
+Takes every step of a batch that needs no subagent and no judgement, one after another, and prints the first step that
+does, as `shop work batch next` prints it. The steps it takes: `prepare task` (`shop work batch resume`), `finish task`
+(`shop work batch done` of its task), `submit batch` (`shop work batch review`), and `review change`: `shop work batch
+brief` when the next review has no brief at the batch branch's head, or `shop work batch reviewed` once its findings
+file, or the transcript of a pr-reviewer whose prompt names the brief, holds the reply. It stops at `build task`,
+`review change` with the brief written and no reply yet, `fix finding`, `fix task`, `look at failure`, `park item`,
+`abandon batch` and `stop`. A command it runs that is refused is not run again: the step polled after it is printed
+with a `refused:` line, and of `finish task` the tests the refused `shop work batch done` failed, the scenario that
+breaks. Each step taken is a `taken:` line before the step. With `--json` the step is the envelope's `content`, the
+steps taken under `steps taken` and the refusal under `refused`.\
+Synopsis: `shop work batch advance [--json] batch`
+
+```console
+$ shop work batch advance batch-34
+taken: finish task: shop work batch done batch-34 t1
+taken: submit batch: shop work batch review batch-34
+taken: review change: shop work batch brief batch-34
+batch-34 in-review: review change
+review folder: .shop/worktrees/batch-34-review-1
+findings file: .shop/worktrees/batch-34-review-1/findings.md
+report: shop work batch brief batch-34, a fresh pr-reviewer on it, then shop work batch reviewed batch-34 --reply <its transcript> (the findings file read only when no transcript is found)
+```
+
 #### `shop work batch resume`
 
 Gives each pending task its worktree, `batch-<n>-t<k>` on the branch `batch-<n>-b<j>`, and prints what each running

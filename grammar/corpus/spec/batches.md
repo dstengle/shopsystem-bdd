@@ -1421,3 +1421,233 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     in(x10, x9)
     keep(e2, subject: x8, object: x9)
 ```
+
+## r211
+From: b1002 r211.
+
+```reading
+While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running`, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running` and the batch brief of the batch.
+shall [x7: agent the driver (constant), x8: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x4: task]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `pending`
+    distinct(x4, x2)
+    of(x4, x3)
+    status(x4) = `pending`
+    not [x5: task]
+      of(x5, x1)
+      status(x5) = `failed`
+    not [x6: task]
+      of(x6, x1)
+      status(x6) = `running`
+  when
+    request(e1, batches.advance, subject: x7, object: x1)
+  response [x9: batch step, x11: batch brief]
+    resume(e2, subject: x8, object: x1)
+    instruction(x9) = `build task`
+    return(e3, subject: x8, object: x9)
+    every [x10: task]
+      of(x10, x1)
+      status(x10) = `running`
+      scope
+        return(e4, subject: x8, object: x10)
+    of(x11, x1)
+    return(e5, subject: x8, object: x11)
+```
+
+## r212
+From: b1002 r212.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and no scenario of the item breaks in the workspace of the task and one task of the batch is `running` and no task of the batch is `pending` and no task of the batch is `failed` and no scenario breaks in the workspace of the batch, when the driver advances the batch, the batches service shall set the status of the task to `done`, submit the batch and return a batch step whose instruction is `review change`.
+shall [x12: agent the driver (constant), x13: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x4: workspace, x5: kept change]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    of(x4, x2)
+    cite(subject: x5, object: x3)
+    in(x5, x4)
+    not [x6: scenario]
+      of(x6, x3)
+      break(subject: x6, in: x4)
+    count exactly 1 [x7: task]
+      of(x7, x1)
+      scope
+        status(x7) = `running`
+    not [x8: task]
+      of(x8, x1)
+      status(x8) = `pending`
+    not [x9: task]
+      of(x9, x1)
+      status(x9) = `failed`
+    not [x10: scenario, x11: workspace]
+      of(x11, x1)
+      break(subject: x10, in: x11)
+  when
+    request(e1, batches.advance, subject: x12, object: x1)
+  response [x14: batch step]
+    initiates(e2, subject: x13, status(x2) = `done`)
+    submit(e3, subject: x13, object: x1)
+    instruction(x14) = `review change`
+    return(e4, subject: x13, object: x14)
+```
+
+## r213
+From: b1002 r213.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and a scenario of the item breaks in the workspace of the task, when the driver advances the batch, the batches service shall return a batch step whose instruction is `finish task`, the task and the scenario.
+shall [x7: agent the driver (constant), x8: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x4: workspace, x5: kept change, x6: scenario]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    of(x4, x2)
+    cite(subject: x5, object: x3)
+    in(x5, x4)
+    of(x6, x3)
+    break(subject: x6, in: x4)
+  when
+    request(e1, batches.advance, subject: x7, object: x1)
+  response [x9: batch step]
+    instruction(x9) = `finish task`
+    return(e2, subject: x8, object: x9)
+    return(e3, subject: x8, object: x2)
+    return(e4, subject: x8, object: x6)
+```
+
+## r214
+From: b1002 r214.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and no scenario breaks in the workspace of the batch, when the driver advances the batch, the batches service shall submit the batch, keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
+shall [x5: agent the driver (constant), x6: service the batches service (constant)]
+  while [x1: batch]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    not [x3: scenario, x4: workspace]
+      of(x4, x1)
+      break(subject: x3, in: x4)
+  when
+    request(e1, batches.advance, subject: x5, object: x1)
+  response [x7: review folder, x8: review brief, x9: batch step, x10: findings file]
+    submit(e2, subject: x6, object: x1)
+    of(x7, x1)
+    in(x8, x7)
+    keep(e3, subject: x6, object: x7)
+    instruction(x9) = `review change`
+    return(e4, subject: x6, object: x9)
+    return(e5, subject: x6, object: x7)
+    in(x10, x7)
+    return(e6, subject: x6, object: x10)
+```
+
+## r215
+From: b1002 r215.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `done` and every task of the batch is `done` and a scenario of the item breaks in the workspace of the batch and no fix exists, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task` and the task.
+shall [x8: agent the driver (constant), x9: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x5: scenario, x6: workspace]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `done`
+    every [x4: task]
+      of(x4, x1)
+      scope
+        status(x4) = `done`
+    of(x5, x3)
+    of(x6, x1)
+    break(subject: x5, in: x6)
+    not [x7: fix]
+      exists(x7)
+  when
+    request(e1, batches.advance, subject: x8, object: x1)
+  response [x10: batch step]
+    instruction(x10) = `fix task`
+    return(e2, subject: x9, object: x10)
+    return(e3, subject: x9, object: x2)
+```
+
+## r216
+From: b1002 r216.
+
+```reading
+While a batch is `in-review` and a review folder of the batch holds a findings file and the findings file holds a reply and the triage of a review finding on the proposed change of the batch is `fix now`, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `fix finding` and the review finding.
+shall [x7: agent the driver (constant), x8: service the batches service (constant)]
+  while [x1: batch, x2: review folder, x3: findings file, x4: reply, x5: review finding, x6: proposed change]
+    status(x1) = `in-review`
+    of(x2, x1)
+    in(x3, x2)
+    in(x4, x3)
+    of(x6, x1)
+    on(x5, x6)
+    triage(x5) = `fix now`
+  when
+    request(e1, batches.advance, subject: x7, object: x1)
+  response [x9: review, x10: batch step]
+    of(x9, x1)
+    conclude(e2, subject: x8, object: x9)
+    instruction(x10) = `fix finding`
+    return(e3, subject: x8, object: x10)
+    return(e4, subject: x8, object: x5)
+```
+
+## r217
+From: b1002 r217.
+
+```reading
+While a batch is `in-review` and a review folder of the batch holds a findings file and the findings file holds a reply and the batch has a proposed change and no review finding on the proposed change whose triage is `fix now` exists, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `stop`.
+shall [x7: agent the driver (constant), x8: service the batches service (constant)]
+  while [x1: batch, x2: review folder, x3: findings file, x4: reply, x5: proposed change]
+    status(x1) = `in-review`
+    of(x2, x1)
+    in(x3, x2)
+    in(x4, x3)
+    of(x5, x1)
+    not [x6: review finding]
+      on(x6, x5)
+      triage(x6) = `fix now`
+      exists(x6)
+  when
+    request(e1, batches.advance, subject: x7, object: x1)
+  response [x9: review, x10: batch step]
+    of(x9, x1)
+    conclude(e2, subject: x8, object: x9)
+    instruction(x10) = `stop`
+    return(e3, subject: x8, object: x10)
+```
+
+## r218
+From: b1002 r218.
+
+```reading
+While a batch is `in-review` and no review folder of the batch holds a findings file that holds a reply, when the driver advances the batch, the batches service shall keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
+shall [x5: agent the driver (constant), x6: service the batches service (constant)]
+  while [x1: batch]
+    status(x1) = `in-review`
+    not [x2: review folder, x3: findings file, x4: reply]
+      of(x2, x1)
+      in(x4, x3)
+      in(x3, x2)
+  when
+    request(e1, batches.advance, subject: x5, object: x1)
+  response [x7: review folder, x8: review brief, x9: batch step, x10: findings file]
+    of(x7, x1)
+    in(x8, x7)
+    keep(e2, subject: x6, object: x7)
+    instruction(x9) = `review change`
+    return(e3, subject: x6, object: x9)
+    return(e4, subject: x6, object: x7)
+    in(x10, x7)
+    return(e5, subject: x6, object: x10)
+```

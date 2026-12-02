@@ -1141,3 +1141,189 @@ Feature: Batches
     Then the test command t1 holds the virtual environment v1
     And the batches service keeps the batch brief b2
     And the batch brief b2 holds the test command t1
+
+  @g211 @r211
+  Scenario: A batch advanced with pending tasks only prepares them and asks the driver to build them
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `pending`
+    And a task t2
+    And the item i1 has the task t2
+    And the status of the task t2 is `pending`
+    And no task of the batch b1 whose status is `failed` exists
+    And no task of the batch b1 whose status is `running` exists
+    And a batch brief b2
+    And the batch b1 has the batch brief b2
+    And a task t3
+    And the batch b1 has the task t3
+    And the status of the task t3 is `running`
+    And a task t4
+    And the batch b1 has the task t4
+    And the status of the task t4 is `running`
+    And a task t5
+    And the batch b1 has the task t5
+    And the status of the task t5 is `pending`
+    When the driver advances the batch b1
+    Then the batches service resumes the batch b1
+    And the batches service returns the batch step b3
+    And the instruction of the batch step b3 is `build task`
+    And the batches service returns the task t3
+    And the batches service returns the task t4
+    And the batches service does not return the task t5
+    And the batches service returns the batch brief b2
+
+  @g212 @r212
+  Scenario: A batch advanced with its last task built finishes it, submits the batch and asks for its review
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And the workspace w1 holds the kept change k1
+    And no scenario of the item i1 breaks in the workspace w1
+    And a task t2
+    And the batch b1 has the task t2
+    And the status of the task t2 is `running`
+    And no task of the batch b1 whose status is `pending` exists
+    And no task of the batch b1 whose status is `failed` exists
+    And no scenario breaks in a workspace of the batch b1
+    When the driver advances the batch b1
+    Then the batches service sets the status of the task t1 to `done`
+    And the batches service submits the batch b1
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `review change`
+
+  @g213 @r213
+  Scenario: A batch advanced whose built task's scenario breaks asks the driver to finish the task, naming the scenario
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And the workspace w1 holds the kept change k1
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And the scenario s1 breaks in the workspace w1
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `finish task`
+    And the batches service returns the task t1
+    And the batches service returns the scenario s1
+
+  @g214 @r214
+  Scenario: A batch advanced whose every task is done submits it, writes the review brief and asks for the review
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And no scenario breaks in a workspace of the batch b1
+    And a review brief r1
+    And a review folder r2
+    When the driver advances the batch b1
+    Then the batches service submits the batch b1
+    And the batches service keeps the review folder r2
+    And the batch b1 has the review folder r2
+    And the review folder r2 holds the review brief r1
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `review change`
+    And the batches service returns the review folder r2
+    And the batches service returns the findings file f1
+    And the review folder r2 holds the findings file f1
+
+  @g215 @r215
+  Scenario: A batch advanced whose item's scenario breaks in the batch asks the driver to fix the item's task
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `done`
+    And a task t2
+    And the batch b1 has the task t2
+    And the status of the task t2 is `done`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And the scenario s1 breaks in the workspace w1
+    And no fix exists
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `fix task`
+    And the batches service returns the task t1
+
+  @g216 @r216
+  Scenario: A batch advanced in review with a reply that holds a finding to fix now concludes the review and asks to fix the finding
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a review folder r1
+    And the batch b1 has the review folder r1
+    And a findings file f1
+    And the review folder r1 holds the findings file f1
+    And a reply r2
+    And the findings file f1 holds the reply r2
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r3
+    And the review finding r3 is on the proposed change p1
+    And the triage of the review finding r3 is `fix now`
+    When the driver advances the batch b1
+    Then the batches service concludes the review r4
+    And the batch b1 has the review r4
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `fix finding`
+    And the batches service returns the review finding r3
+
+  @g217 @r217
+  Scenario: A batch advanced in review with a clean reply concludes the review and tells the driver to stop
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a review folder r1
+    And the batch b1 has the review folder r1
+    And a findings file f1
+    And the review folder r1 holds the findings file f1
+    And a reply r2
+    And the findings file f1 holds the reply r2
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And no review finding is on the proposed change p1
+    When the driver advances the batch b1
+    Then the batches service concludes the review r3
+    And the batch b1 has the review r3
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `stop`
+
+  @g218 @r218
+  Scenario: A batch advanced in review with no reply yet writes the review brief and asks for the review
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And no review folder of the batch b1 holds a findings file
+    And a review brief r1
+    And a review folder r2
+    When the driver advances the batch b1
+    Then the batches service keeps the review folder r2
+    And the batch b1 has the review folder r2
+    And the review folder r2 holds the review brief r1
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `review change`
+    And the batches service returns the review folder r2
+    And the batches service returns the findings file f1
+    And the review folder r2 holds the findings file f1

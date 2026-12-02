@@ -1,0 +1,129 @@
+"""`work batch advance <batch>` (b1002, batches r211-r218): the batches service's advance. Every step of a batch that
+needs no subagent and no judgement is taken, one after another, through the batch's own commands, and the first step
+that does is returned as `work batch next` returns it (batch_next's `poll`), so that a driver asks once where it asked
+the poll and ran its command step by step.
+
+The steps taken (`ACTIONS`): `prepare task` (`work batch resume`), `finish task` (`work batch done` of its task),
+`submit batch` (`work batch review`), and `review change` with no reply yet and no brief at the batch branch's head
+(`work batch brief`) or with a reply (`work batch reviewed`): the reply is a transcript of pr-reviewer whose prompt
+names the brief (review_reply's `found`) or a findings file that holds text. A step that needs a subagent (`build
+task`, `review change` with its brief written and no reply, `fix finding`) or a judgement (`fix task`, `look at
+failure`, `park item`, `abandon batch`) or `stop` is returned. A command the service runs that is refused is not run
+again: the step polled after it is returned with the refusal (`refused`), and of `finish task` with the tests its
+refused run failed, kept by batch_rerun (`failed tests`), the scenario that breaks in the task's workspace. Each step
+taken is returned under `steps taken`, as `<instruction>: <command>`."""
+
+import batch_brief
+import batch_findings
+import batch_next
+import batch_plan
+import batch_rerun
+import review_reply
+from batch_git import git
+from plumbing.domain_envelope import Response
+from plumbing.shop_files import Refused
+
+LIMIT = 100        # steps taken at most in one advance: a batch of many tasks takes a few of each
+
+
+def _folder(root, name):
+    batch = batch_plan.find(root, name)
+    return batch, batch_findings.scratch(root, batch.name, len(batch_findings.reviews(root, batch.name)) + 1)
+
+
+def replied(root, name):
+    """Whether the next review of the batch has a reply: pr-reviewer's transcript naming its brief, or a findings
+    file that holds text."""
+    _, where = _folder(root, name)
+    brief, findings = where / "brief.md", where / "findings.md"
+    if findings.is_file() and findings.read_text(encoding="utf-8", errors="replace").strip():
+        return True
+    return brief.is_file() and review_reply.found(root, brief) is not None
+
+
+def briefed(root, name):
+    """Whether the next review's brief is written at the batch branch's head."""
+    batch, where = _folder(root, name)
+    brief = where / "brief.md"
+    if not brief.is_file():
+        return False
+    try:
+        return batch_brief.head_of(brief) == git(root, "rev-parse", batch.branch).stdout.strip()
+    except Refused:
+        return False
+
+
+def _resume(root, name, step):
+    import batch_tasks
+    batch_tasks.resume(root, name)
+    return "shop work batch resume %s" % name
+
+
+def _done(root, name, step):
+    import batch_tasks
+    task = step["task"]["task"]
+    batch_tasks.done(root, name, task)
+    return "shop work batch done %s %s" % (name, task)
+
+
+def _review(root, name, step):
+    import batch_review
+    batch_review.review(root, name)
+    return "shop work batch review %s" % name
+
+
+def _reviewed(root, name, step):
+    import batch_reviewed
+    batch_reviewed.reviewed(root, name)
+    return "shop work batch reviewed %s" % name
+
+
+def _brief(root, name, step):
+    batch_brief.brief(root, name)
+    return "shop work batch brief %s" % name
+
+
+def action(root, name, step):
+    """The command the service runs for the step, or None when the step needs a subagent or a judgement."""
+    instruction = step["instruction"]
+    if instruction == "review change":
+        if replied(root, name):
+            return _reviewed
+        return None if briefed(root, name) else _brief
+    return {"prepare task": _resume, "finish task": _done, "submit batch": _review}.get(instruction)
+
+
+def advance(root, name):
+    """The batch step of the batch `name` that needs a subagent or a judgement, as `poll` returns it, after every
+    step before it taken; with the steps taken and the refusal of the last command run, if it was refused."""
+    taken, refused = [], None
+    for _ in range(LIMIT):
+        step = batch_next.poll(root, name)
+        act = None if refused else action(root, name, step)
+        if act is None:
+            break
+        try:
+            taken.append("%s: %s" % (step["instruction"], act(root, name, step)))
+        except Refused as why:
+            refused = str(why)
+    else:                       # the limit reached: the step as it now stands
+        step = batch_next.poll(root, name)
+    step["steps taken"] = taken
+    step["refused"] = refused
+    if refused and step["instruction"] == "finish task" and step["task"]:
+        step["failed tests"] = batch_rerun.kept(root, "%s-%s" % (step["batch"], step["task"]["task"])) or None
+    return step
+
+
+def text(step):
+    lines = ["taken: %s" % t for t in step["steps taken"]]
+    if step["refused"]:
+        lines.append("refused: %s" % step["refused"])
+    return "".join(line + "\n" for line in lines) + batch_next.text(step)
+
+
+def cmd_advance(args):
+    found = advance(args.root, args.batch)
+    if not args.json:
+        print(text(found), end="")
+    return Response("returned", found)
