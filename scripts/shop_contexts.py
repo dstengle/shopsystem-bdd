@@ -7,12 +7,16 @@ first, naming the id by its value (product_map's `conformed`, shop r7, b650). Wh
 id, an id it does not cover is refused naming the id (shop r6); with none, any id of the form is kept (shop r1); one
 kept already is refused
 naming the id (`keep`). The listing prints each id kept, or, while the shop keeps none, this bounded context's id alone
-(`listed`)."""
+(`listed`).
+`work context paths` (b1021, shop r14-r16) returns the folders of the bounded context its context folder keeps
+(plumbing/layout's `located`): the one `--context-folder` names, else the context folder of `--root`, a layout file out of
+its form refused naming it (`paths`)."""
 import tomllib
 from pathlib import Path
 
 import product_store
-from plumbing import shop_files
+from plumbing import layout, shop_files
+from plumbing.domain_envelope import Response
 from plumbing.shop_files import Refused
 from product_map import conformed, covers
 
@@ -77,9 +81,22 @@ def listed(root):
     return kept(root) or [this_id(root)]
 
 
+def paths(root, folder=None):
+    """The folders of the bounded context kept in `folder`, relative to `root` (default: the context folder of `root`), each printed
+    `<entry>: <path>`."""
+    found = layout.located((Path(root) / folder).resolve() if folder else layout.context_folder(Path(root).resolve()))
+    shown = found.shown()
+    for key, value in shown.items():
+        for path in value if isinstance(value, list) else [value]:
+            print("%s: %s" % (key, path))
+    return Response("returned", shown)
+
+
 def cmd_context(args):
     if args.context_cmd == "keep":
         return keep(args.root, args.id)
+    if args.context_cmd == "paths":
+        return paths(args.root, args.context_folder)
     for ident in listed(args.root):
         print(ident)
     return 0
@@ -91,6 +108,10 @@ def add_parser(sub):
     k = cmds.add_parser("keep", help="keep a bounded context in this shop under its context id, and commit it")
     k.add_argument("id", help="the context id, bounded-context/<product id>/<name>")
     cmds.add_parser("list", help="print the id of each bounded context this shop keeps (this one's, while it keeps none)")
+    p = cmds.add_parser("paths", help="print where the bounded context keeps its spec, features, tests, code and shop "
+                                      "folder, from the layout file context.toml of its context folder")
+    p.add_argument("--context-folder", dest="context_folder",
+                   help="the context folder (default: the nearest at or above --root holding context.toml or spec/index.md)")
 
 
 COMMANDS = {"context": cmd_context}
