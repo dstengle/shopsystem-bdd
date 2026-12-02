@@ -58,19 +58,19 @@ def write(step, T, W, name):
     driver = "driver-1"
     testing.write_agent(project, STARTER, driver, testing.store_rows(STARTER, [_iso(30), _iso(40)], agent=driver),
                         "general-purpose", "%s driver" % batch)
-    for k, name in enumerate(sorted(given.get("digression", {})), 1):
+    for k, part in enumerate(sorted(given.get("digression", {})), 1):
         count = 2 + k
         if k == 1:
             starter += [50 + 10 * n for n in range(count)]
-            kept["digression"][name] = (STARTER, count)
+            kept["digression"][part] = (STARTER, count)
             continue
-        session = "session-%s" % name
+        session = "session-%s" % part
         testing.write_session(project, session, testing.store_rows(session, [_iso(15 + 10 * n) for n in range(count)]))
-        kept["digression"][name] = (session, count)
+        kept["digression"][part] = (session, count)
     testing.write_session(project, STARTER, testing.store_rows(STARTER, [_iso(s) for s in starter]))
     head = T.git(step, "rev-parse", batch).strip()
     rng = "%s..%s" % (batch_plan.find(step.repo, batch).forked_from, head)
-    for k, name in enumerate(sorted(given.get("review wait", {})), 1):
+    for k, part in enumerate(sorted(given.get("review wait", {})), 1):
         recorded, wait = 600 * k, 30 + 7 * k
         agent = "reviewer-%d" % k
         rows = testing.store_rows(STARTER, [_iso(recorded - wait - 60), _iso(recorded - wait)], agent=agent)
@@ -80,7 +80,7 @@ def write(step, T, W, name):
         (step.repo / batch_findings.rel_of(batch, k)).write_text(batch_findings.render(review), encoding="utf-8")
         with committed_at(step, recorded):
             W.init(step.repo)
-        kept["review wait"][name] = (k, wait)
+        kept["review wait"][part] = (k, wait)
 
 
 def request_cost(step, count):

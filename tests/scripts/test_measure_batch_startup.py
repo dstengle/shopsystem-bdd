@@ -43,8 +43,8 @@ def test_with_no_driver_the_starting_session_counts_to_the_end_of_the_window():
 
 def test_another_batchs_driver_does_not_make_its_session_the_starting_one():
     types = {"x": ("general-purpose", "batch-2 driver")}
-    ours, digressions, session = S.split([at(-5), at(5, session="else", agent="x"), at(6, session="else")], types,
-                                         "batch-1", WINDOW)
+    _ours, digressions, session = S.split([at(-5), at(5, session="else", agent="x"), at(6, session="else")], types,
+                                          "batch-1", WINDOW)
     assert session == "start" and [r.session for r in digressions] == ["else"]
 
 
