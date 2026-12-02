@@ -164,12 +164,12 @@ def text(root, batch, picked, unwritten=(), superseded=()):
            "first step that does, with `refused` (and `failed tests`) when a command it ran was refused. Do only "
            "the step its `instruction` names, then run advance again, until it says `stop`." % (SKILL, batch.name), "",
            *["- `%s`: %s" % step for step in LOOP], "",
-           "Once a step's subagents are dispatched, end your turn, and go on when a subagent's completion notice "
-           "wakes you; run advance again after each notice. A notice may reach the session that started you "
-           "instead, and a subagent may stick: before ending your turn, arm the Monitor tool on a watch of each "
-           "running task's branch or its subagent's transcript (it ends when the transcript's last message ended its "
-           "turn, or after 5 minutes with no write); when it fires, check its branch and run `shop work batch "
-           "advance` again. A foreground wait (sleep, an until loop, a wait script) is forbidden.", "",
+           ("Once a step's subagents are dispatched, end your turn, and go on when a subagent's completion notice "
+            "wakes you; run advance again after each notice. A notice may reach the session that started you "
+            "instead, and a subagent may stick: before ending your turn, arm the Monitor tool on a watch of each "
+            "running task's branch or its subagent's transcript (it ends when the transcript's last message ended its "
+            "turn, or after 5 minutes with no write); when it fires, check its branch and run `shop work batch "
+            "advance` again. A foreground wait (sleep, an until loop, a wait script) is forbidden."), "",
            "## Tasks", ""]
     out += _tasks(root, batch, picked)
     if _fresh(root, picked):
