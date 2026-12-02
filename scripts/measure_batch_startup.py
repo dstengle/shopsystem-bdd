@@ -1,0 +1,86 @@
+"""A batch's start-up, digressions and review waits (capability measurement, b1003): of the main sessions' requests in
+the batch's window, only the start-up of the session that started the batch is the batch's (from the batch's start
+to its dispatch of the driver described `<batch> driver`, or to the window's end with no driver); every other one is
+a digression, counted in no role of the batch. A review's wait runs from the last request of its reviewer (the
+subagent described `<batch> review <k>`) to the commit that recorded the review. Standard library only."""
+import datetime
+import subprocess
+
+import batch_findings
+import measure_cost
+from plumbing.transcripts import moment
+
+
+def _second(at):
+    return at.replace(microsecond=0)
+
+
+def described(types, *words):
+    """The agents whose description starts with `words`."""
+    return {agent for agent, (_, text) in types.items() if (text or "").split()[:len(words)] == list(words)}
+
+
+def starting_session(requests, types, batch, started):
+    """The session that started the batch: the one its driver ran in; else the main session with the last request at
+    or before the start (the one that ran `work batch start`); else the first main session after it."""
+    drivers = described(types, batch, "driver")
+    driven = [r.session for r in requests if r.agent in drivers]
+    if driven:
+        return driven[0]
+    main = [r for r in requests if r.agent is None]
+    before = [r for r in main if _second(r.at) <= started]
+    if before:
+        return max(before, key=lambda r: r.at).session
+    return min(main, key=lambda r: r.at).session if main else None
+
+
+def split(requests, types, batch, window):
+    """(the requests counted for the batch, the digressions' requests, the starting session): a main session's
+    request inside the window is a digression unless it is the starting session's at or before the driver's first
+    request."""
+    session = starting_session(requests, types, batch, window[0])
+    drivers = described(types, batch, "driver")
+    dispatched = min((_second(r.at) for r in requests if r.agent in drivers), default=window[1])
+    ours, digressions = [], []
+    for r in requests:
+        inside = window[0] <= _second(r.at) <= window[1]
+        start_up = r.session == session and _second(r.at) <= dispatched
+        (digressions if r.agent is None and inside and not start_up else ours).append(r)
+    return ours, digressions, session
+
+
+def start_up(sessions, session):
+    """The starting session's entry among the batch's sessions, as the start-up: its requests, session time, tokens
+    and cost (0 requests when it has none in the window)."""
+    found = next((s for s in sessions if s["agent"] is None and s["session"] == session), None)
+    seconds = found["session_time_seconds"] if found else 0
+    return {"session": session, "requests": found["requests"] if found else 0, "session_time_seconds": seconds,
+            "session_time": measure_cost.duration(seconds),
+            **{k: found[k] if found else 0 for k in measure_cost.KINDS}, "cost": found["cost"] if found else 0}
+
+
+def digressions_of(entries):
+    """The digressions' entries, one for each main session, as sessions_of counts them, with the role `digression`."""
+    return [dict(e, role="digression", driver=False) for e in entries]
+
+
+def recorded_at(root, batch, k):
+    """The time of the commit that added review k's record, or None."""
+    done = subprocess.run(["git", "log", "--diff-filter=A", "--format=%cI", "--", batch_findings.rel_of(batch, k)],
+                          cwd=root, capture_output=True, text=True)
+    times = done.stdout.split() if done.returncode == 0 else []
+    return moment(times[-1], batch_findings.rel_of(batch, k)) if times else None
+
+
+def review_waits(root, batch, reviews, requests, types):
+    """Each review's wait: from its reviewer's last request to its record, in seconds (None when either is not
+    found)."""
+    out = []
+    for review in reviews:
+        agents = described(types, batch, "review", str(review.number))
+        last = max((r.at for r in requests if r.agent in agents), default=None)
+        at = recorded_at(root, batch, review.number)
+        seconds = round((at - _second(last)) / datetime.timedelta(seconds=1)) if last and at else None
+        out.append({"review": review.number, "seconds": seconds,
+                    "duration": None if seconds is None else measure_cost.duration(seconds)})
+    return out

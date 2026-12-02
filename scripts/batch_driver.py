@@ -164,10 +164,13 @@ def text(root, batch, picked, unwritten=(), superseded=()):
            "checkout, do the step its `instruction` names, report it through the command its content gives, and ask "
            "again, until it says `stop`." % (SKILL, batch.name), "",
            *["- `%s`: %s" % step for step in LOOP], "",
-           "Conclude every review with `shop work batch reviewed %s --reply <the reviewer's transcript>`. A task "
-           "subagent's completion may reach the session that started you instead of you: if one seems quiet, check its "
-           "branch and ask `shop work batch next` again. Never end your turn while a subagent is still running." % (
-               batch.name), "",
+           "Conclude every review with `shop work batch reviewed %s --reply <the reviewer's transcript>`. Once a "
+           "step's subagents are dispatched, end your turn, and go on when a subagent's completion notice wakes you. "
+           "A notice may reach the session that started you instead, and a subagent may stick: before ending your "
+           "turn, arm the Monitor tool on a watch of each running task's branch or its subagent's transcript (it ends "
+           "when the transcript's last message ended its turn, or after 5 minutes with no write); when it fires, "
+           "check its branch and ask `shop work batch next` again. A foreground wait (sleep, an until loop, a wait "
+           "script) is forbidden." % batch.name, "",
            "## Tasks", ""]
     out += _tasks(root, batch, picked)
     if _fresh(root, picked):

@@ -82,5 +82,8 @@ the measurement `m3` holds:
 ### [g13] A batch's opening time is kept by phase
 - [r13] While a batch is `merged`, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the wall time of the batch, the session time of the batch, the tokens of the batch, the cost of every role of the batch, the duration of every test run of the measurement, the opening time of the measurement and the duration of every opening phase of the measurement.
 
+### [g14] A batch measured gives the cost of its start-up and of each digression, and the wait from each review's end to its record
+- [r14] When the person measures a batch, the measurement service shall keep a measurement of the batch and return the cost of the start-up of the batch, the cost of every digression of the batch and the duration of every review wait of the measurement.
+
 ## Dropped
 - batch-measurement#r45@0.29: retired with measurement#r8 by b420.

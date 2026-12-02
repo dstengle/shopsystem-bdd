@@ -221,3 +221,29 @@ Feature: Measurement
     And the opening phase o2 has the duration d3
     And the measurement service returns the duration d4
     And the opening phase o3 has the duration d4
+
+  @g14 @r14
+  Scenario: A batch measured gives the cost of its start-up and of each digression, and the wait from each review's end to its record
+    Given a batch b1
+    And a digression d1
+    And the batch b1 has the digression d1
+    And a digression d2
+    And the batch b1 has the digression d2
+    And a review wait r1
+    And the measurement m1 has the review wait r1
+    And a review wait r2
+    And the measurement m1 has the review wait r2
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the batch b1 has the start-up s1
+    And the measurement service returns the cost c1
+    And the start-up s1 has the cost c1
+    And the measurement service returns the cost c2
+    And the digression d1 has the cost c2
+    And the measurement service returns the cost c3
+    And the digression d2 has the cost c3
+    And the measurement service returns the duration d3
+    And the review wait r1 has the duration d3
+    And the measurement service returns the duration d4
+    And the review wait r2 has the duration d4

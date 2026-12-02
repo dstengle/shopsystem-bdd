@@ -33,7 +33,7 @@ def _totals(figures):
 
 
 def summary(figures):
-    """The totals, the opening's phases (b876), the cost by role, the review findings by grade, the defects and the knobs, as tables; then what
+    """The totals, the opening's phases (b876), the cost by role, the start-up, digressions and review waits (b1003), the review findings by grade, the defects and the knobs, as tables; then what
     the totals leave out (unpriced requests) or that no transcript was found."""
     roles = figures.get("cost_by_role", {})
     defects = figures.get("defects", {})
@@ -45,6 +45,13 @@ def summary(figures):
            "cost by role\n%s\n" % table(list(ROLE_HEAD), [
                (role, r["sessions"], r["session_time"], r["output_tokens"], r["new_input_tokens"],
                 r["cache_read_tokens"], r["cost"]) for role, r in roles.items()]),
+           "start-up and digressions\n%s\n" % table(["work", "session", "requests", "session time", "cost"], [
+               (w, d.get("session"), d.get("requests"), d.get("session_time") or _duration(d.get("session_time_seconds")),
+                "-" if d.get("cost") is None else d["cost"])
+               for w, d in [("start-up", figures[k]) for k in ("start_up",) if k in figures]
+               + [("digression", d) for d in figures.get("digressions", [])]]),
+           "review waits\n%s\n" % table(["review", "wait"], [
+               (w["review"], w.get("duration") or "-") for w in figures.get("review_waits", [])]),
            "review findings by grade\n%s\n" % table(["grade", "findings"], list(figures.get("findings_by_grade",
                                                                                         {}).items())),
            "defects\n%s\n" % table(["item", "review", "after merge"], [
@@ -103,6 +110,11 @@ def _rows(figures):
     out += [("cost", figures.get("cost"), figures.get("cost")),
             ("defects per item", defects.get("per_item"), defects.get("per_item"))]
     out += [("%s cost" % role, r.get("cost"), r.get("cost")) for role, r in figures.get("cost_by_role", {}).items()]
+    start, digressions = figures.get("start_up", {}), figures.get("digressions")     # b1003
+    waited = [w["seconds"] for w in figures.get("review_waits", []) if w.get("seconds") is not None]
+    out += [("start-up cost", start.get("cost"), start.get("cost")),
+            ("digressions cost", *[None if digressions is None else round(sum(d["cost"] or 0 for d in digressions), 6)] * 2),
+            ("review wait", _duration(sum(waited)) if waited else None, sum(waited) if waited else None)]
     out += [("%s findings" % grade, n, n) for grade, n in figures.get("findings_by_grade", {}).items()]
     knobs = figures.get("knobs", {})
     sizes = (("items", "items"), ("changed lines", "changed_lines"), ("reviews", "reviews"))
