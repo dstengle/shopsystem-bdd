@@ -117,3 +117,32 @@ Feature: Shop
     When the person inspects this shop
     Then the shop service fails this check
     And the shop service names the context configuration
+
+  @g14 @r14
+  Scenario: A layout file that has a spec folder moves the bounded context's spec
+    Given a spec folder s1
+    And a layout file l1
+    And the layout file l1 has the spec folder s1
+    And a context folder c1
+    And the context folder c1 holds the layout file l1
+    And a spec folder s2
+    And the layout file l1 has the spec folder s2
+    When the person locates the context folder c1
+    Then the shop service returns the spec folder s2
+
+  @g15 @r15
+  Scenario: A context folder with no layout file keeps the default layout
+    Given a context folder c1
+    And the context folder c1 holds no layout file
+    When the person locates the context folder c1
+    Then the shop service returns the default layout
+
+  @g16 @r16
+  Scenario: A layout file out of its form is not read
+    Given a layout file l1
+    And the layout file l1 does not conform to the layout file form
+    And a context folder c1
+    And the context folder c1 holds the layout file l1
+    When the person locates the context folder c1
+    Then the shop service refuses this request
+    And the shop service names the layout file l1

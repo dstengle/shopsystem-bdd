@@ -198,3 +198,51 @@ shall [x1: file the context configuration (constant), x2: artifact the context c
     fail(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x1)
 ```
+
+## r14
+From: b1021 r14.
+
+```reading
+While a context folder holds a layout file that has a spec folder, when the person locates the context folder, the shop service shall return the spec folder of the layout file.
+shall [x4: agent the person (constant), x5: service the shop service (constant)]
+  while [x1: context folder, x2: layout file, x3: spec folder]
+    of(x3, x2)
+    in(x2, x1)
+  when
+    request(e1, shop.locate, subject: x4, object: x1)
+  response [x6: spec folder]
+    of(x6, x2)
+    return(e2, subject: x5, object: x6)
+```
+
+## r15
+From: b1021 r15.
+
+```reading
+While a context folder holds no layout file, when the person locates the context folder, the shop service shall return the default layout.
+shall [x3: agent the person (constant), x4: service the shop service (constant), x5: text the default layout (constant)]
+  while [x1: context folder]
+    not [x2: layout file]
+      in(x2, x1)
+  when
+    request(e1, shop.locate, subject: x3, object: x1)
+  response
+    return(e2, subject: x4, object: x5)
+```
+
+## r16
+From: b1021 r16.
+
+```reading
+While a context folder holds a layout file that does not conform to the layout file form, if the person locates the context folder, then the shop service shall refuse the request and name the layout file.
+shall [x3: artifact the layout file form (constant), x4: agent the person (constant), x5: service the shop service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: context folder, x2: layout file]
+    not
+      conforms(x2, x3)
+    in(x2, x1)
+  if
+    request(e1, shop.locate, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```

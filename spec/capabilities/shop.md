@@ -8,7 +8,7 @@ module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2]
-unbuilt: []
+unbuilt: [r14, r15, r16]
 ---
 
 # Shop
@@ -52,4 +52,13 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 
 ### [g13] A context configuration out of its form fails the inspection of the shop
 - [r13] While the context configuration does not conform to the context configuration form, if the person inspects the shop, then the shop service shall fail the check and name the context configuration.
+
+### [g14] A layout file that has a spec folder moves the bounded context's spec
+- [r14] While a context folder holds a layout file that has a spec folder, when the person locates the context folder, the shop service shall return the spec folder of the layout file.
+
+### [g15] A context folder with no layout file keeps the default layout
+- [r15] While a context folder holds no layout file, when the person locates the context folder, the shop service shall return the default layout.
+
+### [g16] A layout file out of its form is not read
+- [r16] While a context folder holds a layout file that does not conform to the layout file form, if the person locates the context folder, then the shop service shall refuse the request and name the layout file.
 
