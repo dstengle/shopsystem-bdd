@@ -56,6 +56,7 @@ object batch brief kind of file
 
 object review folder kind of file
   relations: holds → findings file (one)
+  relations: holds → review brief (one)
 
 object pr-reviewer kind of dispatch
 
@@ -75,6 +76,7 @@ service batches
     outcomes: done → the settings file | refused: setting outside the delivery settings form, setting value outside the delivery settings form
   operation reopen(batch, review finding)  outcomes: done → the review | refused: batch not awaiting merge
   operation poll(batch)  outcomes: returned → the batch step
+  operation advance(batch)  outcomes: returned → the batch step
 
 service reviews
   operation review(change)  outcomes: done → the review
@@ -117,6 +119,7 @@ service shop
 actor the driver kind of agent
 
 object findings file kind of file
+  relations: holds → reply (one)
 
 object batch step
   attributes: instruction: prepare task | build task | finish task | submit batch | review change | fix finding | fix task | look at failure | park item | abandon batch | stop
@@ -145,4 +148,6 @@ object base checkout
 object context configuration kind of file
 
 object context configuration form kind of artifact
+
+object review brief kind of file
 ```
