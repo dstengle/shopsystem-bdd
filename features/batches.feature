@@ -1270,47 +1270,6 @@ Feature: Batches
     And the instruction of the batch step b2 is `fix task`
     And the batches service returns the task t1
 
-  @g216 @r216
-  Scenario: A batch advanced in review with a reply that holds a finding to fix now concludes the review and asks to fix the finding
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a review folder r1
-    And the batch b1 has the review folder r1
-    And a findings file f1
-    And the review folder r1 holds the findings file f1
-    And a reply r2
-    And the findings file f1 holds the reply r2
-    And a proposed change p1
-    And the batch b1 has the proposed change p1
-    And a review finding r3
-    And the review finding r3 is on the proposed change p1
-    And the triage of the review finding r3 is `fix now`
-    When the driver advances the batch b1
-    Then the batches service concludes the review r4
-    And the batch b1 has the review r4
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `fix finding`
-    And the batches service returns the review finding r3
-
-  @g217 @r217
-  Scenario: A batch advanced in review with a clean reply concludes the review and tells the driver to stop
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a review folder r1
-    And the batch b1 has the review folder r1
-    And a findings file f1
-    And the review folder r1 holds the findings file f1
-    And a reply r2
-    And the findings file f1 holds the reply r2
-    And a proposed change p1
-    And the batch b1 has the proposed change p1
-    And no review finding is on the proposed change p1
-    When the driver advances the batch b1
-    Then the batches service concludes the review r3
-    And the batch b1 has the review r3
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `stop`
-
   @g218 @r218
   Scenario: A batch advanced in review with no reply yet writes the review brief and asks for the review
     Given a batch b1
@@ -1327,3 +1286,95 @@ Feature: Batches
     And the batches service returns the review folder r2
     And the batches service returns the findings file f1
     And the review folder r2 holds the findings file f1
+
+  @g219 @r219
+  Scenario: A batch advanced in review with a reply to the brief for its head that holds a finding to fix now concludes the review and asks to fix the finding
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the triage of the review finding r1 is `fix now`
+    And a review folder r2
+    And the batch b1 has the review folder r2
+    And a head h1
+    And the batch b1 has the head h1
+    And a review brief r3
+    And the review brief r3 is for the head h1
+    And the review folder r2 holds the review brief r3
+    And a reply r4
+    And the reply r4 follows the review brief r3
+    And a findings file f1
+    And the findings file f1 holds the reply r4
+    And the review folder r2 holds the findings file f1
+    When the driver advances the batch b1
+    Then the batches service concludes the review r5
+    And the batch b1 has the review r5
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `fix finding`
+    And the batches service returns the review finding r1
+
+  @g220 @r220
+  Scenario: A batch advanced in review with a clean reply to the brief for its head concludes the review and tells the driver to stop
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And no review finding is on the proposed change p1
+    And a review folder r1
+    And the batch b1 has the review folder r1
+    And a head h1
+    And the batch b1 has the head h1
+    And a review brief r2
+    And the review brief r2 is for the head h1
+    And the review folder r1 holds the review brief r2
+    And a reply r3
+    And the reply r3 follows the review brief r2
+    And a findings file f1
+    And the findings file f1 holds the reply r3
+    And the review folder r1 holds the findings file f1
+    When the driver advances the batch b1
+    Then the batches service concludes the review r4
+    And the batch b1 has the review r4
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `stop`
+
+  @g221 @r221
+  Scenario: A batch advanced in review whose branch moved since its review brief writes a brief for its head and asks for the review
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a head h1
+    And the batch b1 has the head h1
+    And no review brief is for the head h1
+    And a review brief r1
+    And a review folder r2
+    When the driver advances the batch b1
+    Then the review brief r1 is for the head h1
+    And the batches service keeps the review folder r2
+    And the batch b1 has the review folder r2
+    And the review folder r2 holds the review brief r1
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `review change`
+    And the batches service returns the review folder r2
+    And the batches service returns the findings file f1
+    And the review folder r2 holds the findings file f1
+
+  @g222 @r222
+  Scenario: A batch advanced in review whose brief for its head has no reply written after it asks for the review
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a review folder r1
+    And the batch b1 has the review folder r1
+    And a head h1
+    And the batch b1 has the head h1
+    And a review brief r2
+    And the review brief r2 is for the head h1
+    And the review folder r1 holds the review brief r2
+    And no findings file in the review folder r1 holds a reply that follows the review brief r2
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `review change`
+    And the batches service returns the review folder r1
+    And the batches service returns the findings file f1
+    And the review folder r1 holds the findings file f1

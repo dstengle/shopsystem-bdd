@@ -38,6 +38,7 @@ object batch kind of file
   relations: has → batch brief (one)
   relations: has → start-up (one)
   relations: has → digression (many)
+  relations: has → head (one)
 
 object batch plan kind of file
 
@@ -150,4 +151,7 @@ object context configuration kind of file
 object context configuration form kind of artifact
 
 object review brief kind of file
+  relations: for → head (one)
+
+object head
 ```
