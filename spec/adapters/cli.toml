@@ -2012,7 +2012,7 @@ requirements = [
 ]
 
 [operations."batches.advance"]
-command = "work advance"
+command = "work batch advance"
 requirements = [
   "batches#r211: While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running`, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running` and the batch brief of the batch.",
   "batches#r212: While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and no scenario of the item breaks in the workspace of the task and one task of the batch is `running` and no task of the batch is `pending` and no task of the batch is `failed` and no scenario breaks in the workspace of the batch, when the driver advances the batch, the batches service shall set the status of the task to `done`, submit the batch and return a batch step whose instruction is `review change`.",
@@ -2024,4 +2024,4 @@ requirements = [
   "batches#r218: While a batch is `in-review` and no review folder of the batch holds a findings file that holds a reply, when the driver advances the batch, the batches service shall keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.",
 ]
 [operations."batches.advance".parameters]
-batch = { option = "--batch", example = "batch-1" }
+batch = { positional = 1, example = "batch-1" }
