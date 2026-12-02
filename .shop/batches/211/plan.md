@@ -15,7 +15,7 @@ pull_request:
 | task | item | status | branch |
 |---|---|---|---|
 | t1 | b635 | done | batch-211-b635 |
-| t2 | b1003 | running | batch-211-b1003 |
+| t2 | b1003 | done | batch-211-b1003 |
 
 ## Plan
 
