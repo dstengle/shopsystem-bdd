@@ -85,5 +85,14 @@ def test_the_driver_loops_on_the_batch_step(tmp_path, monkeypatch):
     assert "every task in its `tasks` list at once" in text and "the findings file it names" in text
     assert "`shop work batch reviewed batch-1 --reply <the reviewer's transcript>`" in text
     assert "check its branch and ask `shop work batch next` again" in text
-    assert "Never end your turn while a subagent is still running" in text
     assert "any new gap of `shop work batch next`" in text
+
+
+def test_the_driver_ends_its_turn_until_a_completion_notice(tmp_path, monkeypatch):
+    """b635: the driver ends its turn after dispatching and goes on when a completion notice wakes it, with Monitor
+    armed as the backup; a foreground wait is forbidden."""
+    _built(tmp_path)
+    text = _brief(tmp_path, monkeypatch)
+    assert "end your turn" in text and "completion notice wakes you" in text
+    assert "Monitor tool" in text and "foreground wait" in text and "forbidden" in text
+    assert "Never end your turn while a subagent is still running" not in text
