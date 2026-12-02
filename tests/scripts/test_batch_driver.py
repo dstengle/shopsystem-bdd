@@ -9,7 +9,7 @@ from batch_plan import Batch, Task
 
 def _brief(root, monkeypatch, ids=("notes#r1", "notes#r2")):
     monkeypatch.setattr(batch_driver, "push_prefix", lambda root: None)
-    monkeypatch.setattr(batch_driver.backlog_lines, "read", lambda item, rel: None)
+    monkeypatch.setattr(batch_driver.backlog_lines, "read", lambda item, _rel: None)
     monkeypatch.setattr(batch_driver.backlog_lines, "ids", lambda _blocks: list(ids))
     monkeypatch.setattr(batch_driver.backlog_chore, "said", lambda item: [])
     batch = Batch(name="batch-1", ident="batch/x/batch-1", status="building", base="main", forked_from="0",
@@ -74,18 +74,21 @@ def test_batch_rules_that_are_not_a_list_of_texts_are_refused(tmp_path):
         raise AssertionError("a text in place of a list was taken")
 
 
-def test_the_driver_loops_on_the_batch_step(tmp_path, monkeypatch):
-    """b787: the brief is the driver's whole prompt again; it polls `work batch next` and does each step it names."""
+def test_the_driver_runs_the_batch_advance(tmp_path, monkeypatch):
+    """b1004: the brief is the driver's whole prompt; it runs `work batch advance`, which takes every step that needs
+    no subagent and no judgement, acts only on the step it returns and runs it again, never polling step by step."""
     import batch_next
     _built(tmp_path)
     text = _brief(tmp_path, monkeypatch)
-    assert "`shop work batch next batch-1 --json`" in text
+    assert "`shop work batch advance batch-1 --json`" in text
+    assert "shop work batch next" not in text and "by its poll" not in text
     for instruction in batch_next.INSTRUCTIONS:
         assert "`%s`" % instruction in text, instruction
     assert "every task in its `tasks` list at once" in text and "the findings file it names" in text
-    assert "`shop work batch reviewed batch-1 --reply <the reviewer's transcript>`" in text
-    assert "check its branch and ask `shop work batch next` again" in text
-    assert "any new gap of `shop work batch next`" in text
+    assert "`steps taken`" in text and "`refused`" in text and "`failed tests`" in text
+    assert "shop work batch reviewed" not in text and "shop work batch resume`, which" not in text
+    assert "check its branch and run `shop work batch advance` again" in text
+    assert "any new gap of `shop work batch advance`" in text
 
 
 def test_the_driver_ends_its_turn_until_a_completion_notice(tmp_path, monkeypatch):

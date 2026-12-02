@@ -117,7 +117,7 @@ shall [x5: agent the person (constant), x7: service the scenarios service (const
     request(e1, scenarios.generate, subject: x5, object: x6)
   response [x8: description]
     of(x8, x4)
-    follow(subject: x8, object: x1)
+    follow#2(subject: x8, object: x1)
     keep(e2, subject: x7, object: x8)
     not [x9: description]
       of(x9, x4)

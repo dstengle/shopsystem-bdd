@@ -1,17 +1,18 @@
-"""`work batch advance <batch>` (b1002, batches r211-r218): the batches service's advance. Every step of a batch that
-needs no subagent and no judgement is taken, one after another, through the batch's own commands, and the first step
-that does is returned as `work batch next` returns it (batch_next's `poll`), so that a driver asks once where it asked
-the poll and ran its command step by step.
+"""`work batch advance <batch>` (b1002, b1005, batches r211-r222): the batches service's advance. Every step of a batch
+that needs no subagent and no judgement is taken, one after another, through the batch's own commands, and the first
+step that does is returned as `work batch next` returns it (batch_next's `poll`), so that a driver asks once where it
+asked the poll and ran its command step by step.
 
 The steps taken (`ACTIONS`): `prepare task` (`work batch resume`), `finish task` (`work batch done` of its task),
-`submit batch` (`work batch review`), and `review change` with no reply yet and no brief at the batch branch's head
-(`work batch brief`) or with a reply (`work batch reviewed`): the reply is a transcript of pr-reviewer whose prompt
-names the brief (review_reply's `found`) or a findings file that holds text. A step that needs a subagent (`build
-task`, `review change` with its brief written and no reply, `fix finding`) or a judgement (`fix task`, `look at
-failure`, `park item`, `abandon batch`) or `stop` is returned. A command the service runs that is refused is not run
-again: the step polled after it is returned with the refusal (`refused`), and of `finish task` with the tests its
-refused run failed, kept by batch_rerun (`failed tests`), the scenario that breaks in the task's workspace. Each step
-taken is returned under `steps taken`, as `<instruction>: <command>`."""
+`submit batch` (`work batch review`), and `review change` with no brief at the batch branch's head, a branch moved since
+its brief included (`work batch brief`, b1005), or with a reply that follows the brief at the head (`work batch
+reviewed`): the reply is a transcript of pr-reviewer whose prompt names the brief, started after it and finished
+(review_reply's `found`), or a findings file written after the brief that holds text. A step that needs a subagent
+(`build task`, `review change` with its brief at the head written and no reply that follows it, `fix finding`) or a
+judgement (`fix task`, `look at failure`, `park item`, `abandon batch`) or `stop` is returned. A command the service
+runs that is refused is not run again: the step polled after it is returned with the refusal (`refused`), and of `finish
+task` with the tests its refused run failed, kept by batch_rerun (`failed tests`), the scenario that breaks in the
+task's workspace. Each step taken is returned under `steps taken`, as `<instruction>: <command>`."""
 
 import batch_brief
 import batch_findings
@@ -32,13 +33,16 @@ def _folder(root, name):
 
 
 def replied(root, name):
-    """Whether the next review of the batch has a reply: pr-reviewer's transcript naming its brief, or a findings
-    file that holds text."""
+    """Whether the next review's brief has a reply that follows it: a findings file that holds text, written after the
+    brief, or pr-reviewer's transcript naming the brief, started after it and finished (review_reply's `found`)."""
     _, where = _folder(root, name)
     brief, findings = where / "brief.md", where / "findings.md"
-    if findings.is_file() and findings.read_text(encoding="utf-8", errors="replace").strip():
+    if not brief.is_file():
+        return False
+    if findings.is_file() and findings.stat().st_mtime_ns >= brief.stat().st_mtime_ns and findings.read_text(
+            encoding="utf-8", errors="replace").strip():
         return True
-    return brief.is_file() and review_reply.found(root, brief) is not None
+    return review_reply.found(root, brief) is not None
 
 
 def briefed(root, name):
@@ -87,9 +91,9 @@ def action(root, name, step):
     """The command the service runs for the step, or None when the step needs a subagent or a judgement."""
     instruction = step["instruction"]
     if instruction == "review change":
-        if replied(root, name):
-            return _reviewed
-        return None if briefed(root, name) else _brief
+        if not briefed(root, name):
+            return _brief
+        return _reviewed if replied(root, name) else None
     return {"prepare task": _resume, "finish task": _done, "submit batch": _review}.get(instruction)
 
 

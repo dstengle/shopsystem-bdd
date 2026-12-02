@@ -105,3 +105,5 @@ module: execution
 - **the context configuration form** (proper noun) → object context configuration form. The form of the context configuration: TOML in UTF-8 whose `contexts` is a list of the ids of bounded contexts.
 - **advance** (verb, action) → operation batches.advance. The driver asks the batches service to take every step of a batch that needs no subagent and no judgement, one after another, and to return the first step that does. Forms: advances, advanced. Frame: <actor> advances <batch>.
 - **review brief** (noun) → object review brief. The brief `work batch brief` writes into a review folder for the pr-reviewer that reads the proposed change of a batch. Plural: review briefs.
+- **head** (noun) → object head. The newest kept change of a batch's branch, which a review brief is written for. Plural: heads.
+- **follow** (verb, state) → relation reply.follows. A reply was given back by a pr-reviewer dispatch that has finished and was started after the review brief it names was written. Forms: follows, followed. Frame: <reply> follows <review brief>.

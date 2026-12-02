@@ -57,6 +57,7 @@ object target
   relations: holds → file (many)
 
 object reply kind of text
+  relations: follows → review brief (one)
 
 object trial-runner kind of session
 

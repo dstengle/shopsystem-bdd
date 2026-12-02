@@ -2,6 +2,7 @@
 under `.shop/batches/<n>/`, posted on the pull request, and the batch set `building` by a fix-now finding or
 `awaiting-merge` by a clean review, whose pull request is marked ready for the person's merge; the reply read from the
 pr-reviewer dispatch's transcript, so the review keeps it as given though the relayed findings file is escaped (b697)."""
+import datetime
 import json
 
 import backlog_items
@@ -173,17 +174,19 @@ def relayed(briefed, tmp_path, monkeypatch):
 
 
 def dispatch(repo, agent, prompt, reply, kind="shopsystem-bdd:pr-reviewer", session="s-1"):
-    """A subagent's transcript and meta file in the store's project directory of `repo`: its prompt and its reply."""
+    """A subagent's transcript and meta file in the store's project directory of `repo`: its prompt and its reply,
+    started now, after the brief, and finished (b1005)."""
     where = measure_batch_read.project_dir(repo) / session / "subagents"
     where.mkdir(parents=True, exist_ok=True)
-    rows = [{"type": "user", "agentId": agent, "sessionId": session, "timestamp": "2026-11-05T10:00:00Z",
+    now = datetime.datetime.now(datetime.UTC).isoformat()
+    rows = [{"type": "user", "agentId": agent, "sessionId": session, "timestamp": now,
              "message": {"role": "user", "content": prompt}},
-            {"type": "assistant", "agentId": agent, "sessionId": session, "timestamp": "2026-11-05T10:05:00Z",
+            {"type": "assistant", "agentId": agent, "sessionId": session, "timestamp": now,
              "message": {"role": "assistant", "id": "m-%s" % agent, "content": [{"type": "text", "text": reply}],
                          "usage": {"output_tokens": 9}}}]
     path = where / ("agent-%s.jsonl" % agent)
     path.write_text("".join(json.dumps(row) + "\n" for row in rows))
-    (where / ("agent-%s.meta.json" % agent)).write_text(json.dumps({"agentType": kind}))
+    (where / ("agent-%s.meta.json" % agent)).write_text(json.dumps({"agentType": kind, "finished": True}))
     return path
 
 
