@@ -1578,55 +1578,6 @@ shall [x8: agent the driver (constant), x9: service the batches service (constan
     return(e3, subject: x9, object: x2)
 ```
 
-## r216
-From: b1002 r216.
-
-```reading
-While a batch is `in-review` and a review folder of the batch holds a findings file and the findings file holds a reply and the triage of a review finding on the proposed change of the batch is `fix now`, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `fix finding` and the review finding.
-shall [x7: agent the driver (constant), x8: service the batches service (constant)]
-  while [x1: batch, x2: review folder, x3: findings file, x4: reply, x5: review finding, x6: proposed change]
-    status(x1) = `in-review`
-    of(x2, x1)
-    in(x3, x2)
-    in(x4, x3)
-    of(x6, x1)
-    on(x5, x6)
-    triage(x5) = `fix now`
-  when
-    request(e1, batches.advance, subject: x7, object: x1)
-  response [x9: review, x10: batch step]
-    of(x9, x1)
-    conclude(e2, subject: x8, object: x9)
-    instruction(x10) = `fix finding`
-    return(e3, subject: x8, object: x10)
-    return(e4, subject: x8, object: x5)
-```
-
-## r217
-From: b1002 r217.
-
-```reading
-While a batch is `in-review` and a review folder of the batch holds a findings file and the findings file holds a reply and the batch has a proposed change and no review finding on the proposed change whose triage is `fix now` exists, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `stop`.
-shall [x7: agent the driver (constant), x8: service the batches service (constant)]
-  while [x1: batch, x2: review folder, x3: findings file, x4: reply, x5: proposed change]
-    status(x1) = `in-review`
-    of(x2, x1)
-    in(x3, x2)
-    in(x4, x3)
-    of(x5, x1)
-    not [x6: review finding]
-      on(x6, x5)
-      triage(x6) = `fix now`
-      exists(x6)
-  when
-    request(e1, batches.advance, subject: x7, object: x1)
-  response [x9: review, x10: batch step]
-    of(x9, x1)
-    conclude(e2, subject: x8, object: x9)
-    instruction(x10) = `stop`
-    return(e3, subject: x8, object: x10)
-```
-
 ## r218
 From: b1002 r218.
 
@@ -1650,4 +1601,113 @@ shall [x5: agent the driver (constant), x6: service the batches service (constan
     return(e4, subject: x6, object: x7)
     in(x10, x7)
     return(e5, subject: x6, object: x10)
+```
+
+## r219
+Retires: r216. From: b1005 r219.
+
+```reading
+While a batch is `in-review` and the triage of a review finding on the proposed change of the batch is `fix now` and a review folder of the batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply that follows the review brief, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `fix finding` and the review finding.
+shall [x9: agent the driver (constant), x10: service the batches service (constant)]
+  while [x1: batch, x2: review finding, x3: proposed change, x4: review folder, x5: review brief, x6: head, x7: findings file, x8: reply]
+    status(x1) = `in-review`
+    of(x3, x1)
+    on(x2, x3)
+    triage(x2) = `fix now`
+    of(x4, x1)
+    of(x6, x1)
+    for(x5, x6)
+    in(x5, x4)
+    follow(subject: x8, object: x5)
+    in(x8, x7)
+    in(x7, x4)
+  when
+    request(e1, batches.advance, subject: x9, object: x1)
+  response [x11: review, x12: batch step]
+    of(x11, x1)
+    conclude(e2, subject: x10, object: x11)
+    instruction(x12) = `fix finding`
+    return(e3, subject: x10, object: x12)
+    return(e4, subject: x10, object: x2)
+```
+
+## r220
+Retires: r217. From: b1005 r220.
+
+```reading
+While a batch is `in-review` and the batch has a proposed change and no review finding on the proposed change whose triage is `fix now` exists and a review folder of the batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply that follows the review brief, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `stop`.
+shall [x9: agent the driver (constant), x10: service the batches service (constant)]
+  while [x1: batch, x2: proposed change, x4: review folder, x5: review brief, x6: head, x7: findings file, x8: reply]
+    status(x1) = `in-review`
+    of(x2, x1)
+    not [x3: review finding]
+      on(x3, x2)
+      triage(x3) = `fix now`
+      exists(x3)
+    of(x4, x1)
+    of(x6, x1)
+    for(x5, x6)
+    in(x5, x4)
+    follow(subject: x8, object: x5)
+    in(x8, x7)
+    in(x7, x4)
+  when
+    request(e1, batches.advance, subject: x9, object: x1)
+  response [x11: review, x12: batch step]
+    of(x11, x1)
+    conclude(e2, subject: x10, object: x11)
+    instruction(x12) = `stop`
+    return(e3, subject: x10, object: x12)
+```
+
+## r221
+From: b1005 r221.
+
+```reading
+While a batch is `in-review` and the batch has a head and no review brief for the head exists, when the driver advances the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
+shall [x4: agent the driver (constant), x5: service the batches service (constant)]
+  while [x1: batch, x2: head]
+    status(x1) = `in-review`
+    of(x2, x1)
+    not [x3: review brief]
+      for(x3, x2)
+      exists(x3)
+  when
+    request(e1, batches.advance, subject: x4, object: x1)
+  response [x6: review folder, x7: review brief, x8: batch step, x9: findings file]
+    of(x6, x1)
+    for(x7, x2)
+    in(x7, x6)
+    keep(e2, subject: x5, object: x6)
+    instruction(x8) = `review change`
+    return(e3, subject: x5, object: x8)
+    return(e4, subject: x5, object: x6)
+    in(x9, x6)
+    return(e5, subject: x5, object: x9)
+```
+
+## r222
+From: b1005 r222.
+
+```reading
+While a batch is `in-review` and a review folder of the batch holds a review brief for the head of the batch and no findings file in the review folder holds a reply that follows the review brief, when the driver advances the batch, the batches service shall return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
+shall [x7: agent the driver (constant), x8: service the batches service (constant)]
+  while [x1: batch, x2: review folder, x3: review brief, x4: head]
+    status(x1) = `in-review`
+    of(x2, x1)
+    of(x4, x1)
+    for(x3, x4)
+    in(x3, x2)
+    not [x5: findings file, x6: reply]
+      in(x5, x2)
+      follow(subject: x6, object: x3)
+      in(x6, x5)
+  when
+    request(e1, batches.advance, subject: x7, object: x1)
+  response [x9: batch step, x10: findings file]
+    instruction(x9) = `review change`
+    return(e2, subject: x8, object: x9)
+    return(e3, subject: x8, object: x2)
+    in(x10, x2)
+    return(e4, subject: x8, object: x10)
 ```
