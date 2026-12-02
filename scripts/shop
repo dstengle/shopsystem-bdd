@@ -7,8 +7,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import adapter_cli_respond
+from plumbing import plugin_home
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = str(plugin_home.SCRIPTS)
 COMMANDS = {
     "work": "the backlog, batches, requests, the person's words, decisions and records",
     "spec": "the codified spec: parsing, checks, the logic, the lexicon and the catalogues",

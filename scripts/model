@@ -5,8 +5,9 @@ import os
 import sys
 
 import adapter_cli_respond
+from plumbing import plugin_home
 
 sys.stderr.write("model: renamed `spec`; `model` goes in the next release\n")
 sys.stderr.flush()
-os.execve(sys.executable, [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "spec"), *sys.argv[1:]],
+os.execve(sys.executable, [sys.executable, str(plugin_home.script("spec")), *sys.argv[1:]],
           adapter_cli_respond.marked())

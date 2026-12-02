@@ -16,10 +16,9 @@ def main(argv):
         return 2
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from pathlib import Path
-
         import request_watch_hook
-        return request_watch_hook.hook(Path.cwd())
+        from plumbing import layout
+        return request_watch_hook.hook(layout.context_folder())      # the context folder of the session's folder
     except BaseException:  # noqa: BLE001  (a hook never fails a session's start)
         return 0
 

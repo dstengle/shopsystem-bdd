@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import measure_show
 import measure_write
 from adapter_cli_respond import prepare, respond
+from plumbing import layout
 
 CONTRACT = """\
 contract:
@@ -42,7 +43,7 @@ exit status: 0 success, 1 refused, 2 bad usage.
 def batch(args):
     import measure_batch
     import measure_batch_show
-    root = os.getcwd()
+    root = str(layout.context_folder())
     date = measure_write.today()
     path = measure_write.check_unwritten(root, args.batch, date, args.replace)
     figures = measure_batch.figures_of(root, args.batch, args.sessions)
@@ -54,7 +55,7 @@ def batch(args):
 
 def defect(args):
     import measure_defect
-    print(measure_defect.record(os.getcwd(), args.item, args.says))
+    print(measure_defect.record(str(layout.context_folder()), args.item, args.says))
 
 
 def show(args):
@@ -63,7 +64,7 @@ def show(args):
 
 def compare(args):
     import measure_batch_show
-    first, second = (measure_batch_show.resolve(os.getcwd(), word) for word in (args.a, args.b))
+    first, second = (measure_batch_show.resolve(str(layout.context_folder()), word) for word in (args.a, args.b))
     print(measure_show.compare(first, second), end="")
 
 

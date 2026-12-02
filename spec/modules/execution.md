@@ -116,6 +116,7 @@ service shop
   operation keep(bounded context, id)  outcomes: done → the bounded context | refused: id outside the product, id kept already, id not in the context id form
   operation list(shop)  outcomes: returned → every bounded context
   operation inspect(shop)  outcomes: passed | failed
+  operation locate(context folder)  outcomes: returned → the spec folder | refused: layout file not in the layout file form
 
 actor the driver kind of agent
 
@@ -154,4 +155,16 @@ object review brief kind of file
   relations: for → head (one)
 
 object head
+
+object context folder kind of file
+  relations: holds → layout file (one)
+
+object layout file kind of file
+  relations: has → spec folder (one)
+
+object layout file form kind of artifact
+
+object spec folder kind of file
+
+object default layout kind of text
 ```

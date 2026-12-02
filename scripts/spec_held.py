@@ -11,9 +11,10 @@ import os
 from pathlib import Path
 
 import spec_modules
+from plumbing import plugin_home
 
-GRAMMARS = Path(__file__).resolve().parent.parent / "grammar"
-PACKS = GRAMMARS / "packs"
+GRAMMARS = plugin_home.GRAMMAR
+PACKS = plugin_home.PACKS
 BASE = ("Base.gf", "BaseEng.gf", "Time.gf", "TimeEng.gf")
 _held = {}      # resolved root: [its state or None, {memo key: value}, depth]
 

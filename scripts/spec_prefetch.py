@@ -15,7 +15,7 @@ import spec_gf
 import spec_grammar4
 import spec_parse_cache
 import spec_read
-from plumbing import phases
+from plumbing import phases, plugin_home
 
 
 def workers(cpus=None):
@@ -101,7 +101,7 @@ def _pool(jobs, processes, pgf_path, words):
     """The jobs dealt round to `processes` workers, each this file run by a fresh interpreter (nothing of the caller's
     loaded, its `__main__` never run again), its order on stdin; a worker that fails a RuntimeError."""
     name = jobs[0][0]
-    workers = [subprocess.Popen([sys.executable, __file__], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+    workers = [subprocess.Popen([sys.executable, str(plugin_home.script("spec_prefetch.py"))], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL, text=True) for _ in range(processes)]
     for k, worker in enumerate(workers):
         order = {"pgf": pgf_path, "sha": name, "words": sorted(words),

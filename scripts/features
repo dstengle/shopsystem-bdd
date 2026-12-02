@@ -10,6 +10,7 @@ from features_bindings import cmd_bindings
 from features_gherkin import load
 from features_report import cmd_count, cmd_deprecated, cmd_list
 from model_parse import frontmatter
+from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 from adapter_cli_respond import prepare, respond
 
@@ -136,7 +137,7 @@ def cmd_generate(args):
 def registry():
     """The handler registry: the plugin's tests/scenarios/vocab.py, loaded once as `vocab`."""
     if "vocab" not in sys.modules:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests", "scenarios", "vocab.py")
+        path = str(plugin_home.TESTS / "scenarios" / "vocab.py")
         spec = importlib.util.spec_from_file_location("vocab", path)
         sys.modules["vocab"] = module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -228,13 +229,13 @@ def main():
     gen.add_argument("names", nargs="*", metavar="CAPABILITY")
     gen.add_argument("--check", action="store_true")
     gen.add_argument("--preview", metavar="FILE")
-    gen.add_argument("--root", default=".")
+    gen.add_argument("--root", default=layout.root_option(), help="the context folder (default: the nearest at or above the current directory that holds context.toml or spec/index.md)")
     gen.set_defaults(run=cmd_generate, raw=True)
     voc = sub.add_parser("vocab")
     voc.add_argument("features", nargs="*", metavar="FEATURE")
     voc.add_argument("--check", action="store_true")
     voc.add_argument("--tests", default="tests/scenarios")
-    voc.add_argument("--root", default=".")
+    voc.add_argument("--root", default=layout.root_option(), help="the context folder (default: the nearest at or above the current directory that holds context.toml or spec/index.md)")
     voc.set_defaults(run=cmd_vocab, raw=True)
     args = prepare(parser).parse_args()
     if getattr(args, "raw", False):

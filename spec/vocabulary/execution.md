@@ -107,3 +107,9 @@ module: execution
 - **review brief** (noun) → object review brief. The brief `work batch brief` writes into a review folder for the pr-reviewer that reads the proposed change of a batch. Plural: review briefs.
 - **head** (noun) → object head. The newest kept change of a batch's branch, which a review brief is written for. Plural: heads.
 - **follow** (verb, state) → relation reply.follows. A reply was given back by a pr-reviewer dispatch that has finished and was started after the review brief it names was written. Forms: follows, followed. Frame: <reply> follows <review brief>.
+- **locate** (verb, action) → operation shop.locate. The person asks where a bounded context keeps its spec, features, tests, code and shop directory, from the layout file of its context folder. Forms: locates, located. Frame: <actor> locates <context folder>.
+- **layout file** (noun) → object layout file. The file `context.toml` of a context folder, which says where the bounded context keeps its spec, features, tests, code and shop directory, each entry optional. Plural: layout files.
+- **the layout file form** (proper noun) → object layout file form. The form of a layout file: TOML in UTF-8 whose optional `spec`, `features`, `tests` and `shop` are each a folder and `code` a list of folders, relative to the context folder.
+- **spec folder** (noun) → object spec folder. The folder a bounded context keeps its spec in, `spec` of its context folder unless its layout file names another. Plural: spec folders.
+- **the default layout** (proper noun) → object default layout. The folders of a bounded context whose context folder holds no layout file: `spec`, `features`, `tests`, `scripts` as its code and `.shop`, each in the context folder.
+- **context folder** (noun) → object context folder. The folder a bounded context is kept in, the nearest one at or above where a request starts that holds a layout file or an index file. Plural: context folders.

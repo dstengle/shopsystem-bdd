@@ -12,8 +12,9 @@ from pathlib import Path
 
 import model_catalogue_entries
 from model_check import LP, solve
+from plumbing import plugin_home
 
-PLUGIN = Path(__file__).resolve().parents[1]
+PLUGIN = plugin_home.HOME
 CATALOGUE = "grammar/rules.md"
 LABEL = re.compile(r'^label\("([^"]+)",\s*"((?:[^"\\]|\\.)+)"\)\.', re.MULTILINE)
 EXAMPLE = re.compile(r"^% (fail|pass) (\S+): (.+)$", re.MULTILINE)
@@ -102,8 +103,8 @@ def skipped(text):
 def implemented(code, kind):
     """Where a rule is implemented: model.lp for its rules, and each module of the plugin that gives the code."""
     found = ["scripts/model.lp"] if kind == "facts" else []
-    here = Path(__file__).resolve()
-    for path in sorted((PLUGIN / "scripts").rglob("*.py")):
+    here = plugin_home.script("model_rules.py")
+    for path in sorted(plugin_home.SCRIPTS.rglob("*.py")):
         if path != here and gives(path.read_text(), code):
             found.append(path.relative_to(PLUGIN).as_posix())
     return found
