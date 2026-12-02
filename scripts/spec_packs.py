@@ -17,8 +17,9 @@ from pathlib import Path
 import spec_frames
 import spec_lexicon
 import spec_modules
+from plumbing import plugin_home
 
-PLUGIN = Path(__file__).resolve().parents[1] / "grammar" / "packs"
+PLUGIN = plugin_home.PACKS
 IMPORTS = re.compile(r"^imports:\s*\[(?P<names>[^\]]*)\]\s*$", re.MULTILINE)
 
 

@@ -14,8 +14,9 @@ from pathlib import Path
 
 import model_catalogue_entries
 from model_constructs_table import CONSTRUCTS, GLUE, WORDS
+from plumbing import plugin_home
 
-PLUGIN = Path(__file__).resolve().parents[1]
+PLUGIN = plugin_home.HOME
 CONTEXT = PLUGIN / "grammar" / "corpus" / "constructs"
 CONTEXTS = {"request": CONTEXT / "request"}     # an entry's other context (model_constructs_table's `context`)
 CATALOGUE = "grammar/constructs.md"

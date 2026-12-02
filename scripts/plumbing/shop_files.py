@@ -1,13 +1,16 @@
 """The plumbing of .shop/ that every command shares: the one refusal, frontmatter read with scripts/spec's own reader
 (so the two never disagree on a file), the context's path, a file's text, git, a commit of named files only and its
 push (U4, backlog r18; to the branch's upstream, r21; refused on a task's branch, r20), bounded in time (r19), and an
-append to a log whole or not at all. Standard library and the plumbing's shop_refused and frontmatter."""
+append to a log whole or not at all. Standard library and the plumbing's shop_refused, frontmatter and layout."""
 import os
 import re
 import signal
 import subprocess
 import sys
 from pathlib import Path
+
+# where the context keeps its parts: its index file among them (context_path)
+from plumbing import layout
 
 # scripts/spec's own reader (the plumbing's, which model_parse re-exports), not the whole of scripts/spec, which
 # imports every check: so the two never disagree on a file, and a command starts without the checks
@@ -24,14 +27,16 @@ LINE_BREAKS = "\n\x0b\x0c\r\x85  "
 
 
 def context_path(root):
-    """The <owner>/<product>/<context name> of spec/index.md's bounded-context id."""
-    index = Path(root) / "spec" / "index.md"
+    """The <owner>/<product>/<context name> of the bounded-context id of the index file, spec/index.md of the spec
+    folder the layout of the context folder `root` gives (plumbing/layout)."""
+    index = layout.located(root).index
+    shown = os.path.relpath(index, root)
     if not index.is_file():
-        raise Refused("spec/index.md, which names the context, is missing")
+        raise Refused("%s, which names the context, is missing" % shown)
     data, _ = frontmatter(read(index, root))
     ident = data.get("id")
     if not isinstance(ident, str) or "/" not in ident:
-        raise Refused("spec/index.md gives no bounded-context id (bounded-context/<owner>/<product>/<context>)")
+        raise Refused("%s gives no bounded-context id (bounded-context/<owner>/<product>/<context>)" % shown)
     return ident.split("/", 1)[1]
 
 

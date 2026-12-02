@@ -25,10 +25,11 @@ import clingo
 import spec_entail_chain
 import spec_lf_core
 import spec_packs
+from plumbing import plugin_home
 from spec_entail_rules import Premises, parse, q
 from spec_solve_pairs import Finding, order
 
-ENTAIL = Path(__file__).resolve().parent.parent / "grammar" / "entail.lp"
+ENTAIL = plugin_home.GRAMMAR / "entail.lp"
 CHUNK = 200
 REFUSALS = (["does", "e_refuse"], ["does", "refused"])     # a trigger on a refusal: the CLI pack's, the request pack's
 REFUSE = re.compile(r"^- A tool refuses a command when it exits with an error on it\.$", re.MULTILINE)

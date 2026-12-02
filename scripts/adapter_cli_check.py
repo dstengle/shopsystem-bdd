@@ -19,8 +19,9 @@ from pathlib import Path
 
 import adapter_cli
 import domain_model
+from plumbing import plugin_home
 
-PROBE = Path(__file__).with_name("adapter_cli_probe.py")
+PROBE = plugin_home.script("adapter_cli_probe.py")
 TIMEOUT = 60
 
 

@@ -13,9 +13,10 @@ from importlib import metadata
 from pathlib import Path
 
 import tools_grammar
+from plumbing import plugin_home
 
 VERSION = 1
-PLUGIN = Path(__file__).resolve().parent.parent
+PLUGIN = plugin_home.HOME
 HERE = "\0copy\0"
 
 

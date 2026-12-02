@@ -4,6 +4,7 @@ way, the repository put back as it was."""
 import subprocess
 from pathlib import Path, PurePosixPath
 
+from plumbing import layout
 from plumbing.migrate_layout import load_model, tracked
 
 INDEX = "spec/decisions/index.md"
@@ -21,6 +22,16 @@ def top_level(cwd):
     """The top level of the git repository `cwd` is in, or None outside one (r1)."""
     done = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=cwd, capture_output=True, text=True)
     return Path(done.stdout.strip()) if done.returncode == 0 else None
+
+
+def context_root(cwd):
+    """The context folder at or above `cwd` within its git repository (plumbing/layout), else the repository's top
+    level; None outside a git repository."""
+    top = top_level(cwd)
+    if top is None:
+        return None
+    found = layout.found(cwd)
+    return found if found is not None and found.is_relative_to(top.resolve()) else top
 
 
 def uncommitted(root):

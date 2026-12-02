@@ -7,9 +7,10 @@ with none of these lines, which `spec check` fails (model_catalogue: v_c2, v_c3)
 import re
 import tomllib
 from functools import cache
-from pathlib import Path
 
-PLUGIN = Path(__file__).resolve().parents[1]
+from plumbing import plugin_home
+
+PLUGIN = plugin_home.HOME
 DATA = PLUGIN / "grammar" / "catalogue-entries.toml"
 
 

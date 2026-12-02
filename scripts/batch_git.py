@@ -9,9 +9,10 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+from plumbing import plugin_home
 from plumbing.shop_files import Refused, push_failure, remote  # noqa: F401 -- `remote` is batch_git's to its importers
 
-SCRIPTS = Path(__file__).resolve().parent
+SCRIPTS = plugin_home.SCRIPTS
 TREES = Path(".shop") / "worktrees"
 
 

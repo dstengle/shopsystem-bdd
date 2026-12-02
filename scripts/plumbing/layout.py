@@ -6,7 +6,6 @@ entry it leaves out and for a context folder that holds no layout file. A layout
 (TOML in UTF-8 whose optional `spec`, `features`, `tests` and `shop` are each a relative folder and `code` a list of
 relative folders, and nothing else) is refused naming it. Standard library and the plumbing's shop_refused."""
 import os
-import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -93,6 +92,7 @@ def refused(path, why):
 
 
 def _entries(path):
+    import tomllib  # read only of a layout file: a hook that finds a context folder runs under any python3
     try:
         data = tomllib.loads(path.read_bytes().decode("utf-8"))
     except UnicodeDecodeError:

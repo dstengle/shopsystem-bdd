@@ -11,6 +11,7 @@ import tools_map
 import tools_refs
 import tools_size
 from adapter_cli_respond import marked, prepare, respond
+from plumbing import plugin_home
 
 CONTRACT = """\
 contract:
@@ -97,7 +98,7 @@ def under(python, argv):
     reads its own packages. The marker stops a second re-run when the interpreter reports another path; the run
     again is marked as `shop`'s (adapter_cli_respond's `marked`), so its old name's notice is said once, here."""
     if os.path.abspath(python) != os.path.abspath(sys.executable) and os.environ.get("TOOLS_UNDER") != python:
-        os.execve(python, [python, os.path.abspath(__file__)] + argv, {**marked(), "TOOLS_UNDER": python})
+        os.execve(python, [python, str(plugin_home.script("tools"))] + argv, {**marked(), "TOOLS_UNDER": python})
 
 
 def main():

@@ -769,6 +769,26 @@ $ shop work context list
 bounded-context/missingmass.io/shopsystem/shopsystem-bdd
 ```
 
+#### `shop work context paths`
+
+Prints where the bounded context of a context folder keeps its spec, features, tests, code and shop folder, one a
+line, each a path in the context folder: the folders its layout file `context.toml` names, and for each entry it
+leaves out, or when the folder holds no layout file, the default layout's: `spec`, `features`, `tests`, `scripts` as
+its code and `.shop`. A layout file is TOML in UTF-8 whose optional `spec`, `features`, `tests` and `shop` are each a
+relative folder and `code` a list of relative folders; one out of that form is refused, naming it. The context folder
+is the one `--context-folder` names, else the nearest folder at or above `--root` that holds a layout file or
+`spec/index.md`; every command's `--root` defaults to that folder of the current directory.\
+Synopsis: `shop work context paths [--context-folder FOLDER]`
+
+```console
+$ shop work context paths
+spec: /home/me/notes/spec
+features: /home/me/notes/features
+tests: /home/me/notes/tests
+code: /home/me/notes/scripts
+shop: /home/me/notes/.shop
+```
+
 #### `shop work inspect`
 
 Inspects the shop: whether it keeps every part of its configuration. The check fails naming every part that is missing

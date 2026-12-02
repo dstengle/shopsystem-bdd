@@ -22,17 +22,18 @@ def main(argv):
         return 2
     try:
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        from pathlib import Path
+        from plumbing import layout
+        folder = layout.context_folder()      # the context folder of the session's folder (b1021)
         if argv == ["quote"]:
             import conversation_prompt
-            conversation_prompt.keep(Path.cwd(), sys.stdin.read())
+            conversation_prompt.keep(folder, sys.stdin.read())
             return 0
         if argv == ["directives"]:
             import directive
-            text = directive.hook_text(Path.cwd())
+            text = directive.hook_text(folder)
         else:
             import conversation_names
-            text = conversation_names.hook_text(Path.cwd())
+            text = conversation_names.hook_text(folder)
         if text:
             print(text)
     except BaseException:  # noqa: BLE001  (a hook never fails: D5, D8)

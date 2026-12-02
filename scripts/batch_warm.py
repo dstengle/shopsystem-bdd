@@ -14,6 +14,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+from plumbing import plugin_home
+
 
 @contextlib.contextmanager
 def copied(root):
@@ -50,7 +52,7 @@ def start(root):
     if os.environ.get("SHOPSYSTEM_NO_WARM"):
         return None
     try:
-        return subprocess.Popen([sys.executable, str(Path(__file__).resolve()), str(root)], cwd=tempfile.gettempdir(),
+        return subprocess.Popen([sys.executable, str(plugin_home.script("batch_warm.py")), str(root)], cwd=tempfile.gettempdir(),
                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                 start_new_session=True)
     except OSError:
