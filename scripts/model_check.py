@@ -10,9 +10,10 @@ from pathlib import Path
 import adapter_cli_respond
 import spec_modules
 from model_facts import Model
+from plumbing import plugin_home
 
-LP = Path(__file__).resolve().with_name("model.lp")
-SCRIPT = Path(__file__).resolve().with_name("spec")     # the command check runs again (r55)
+LP = plugin_home.script("model.lp")
+SCRIPT = plugin_home.script("spec")     # the command check runs again (r55)
 REEXEC = "SHOPSYSTEM_MODEL_REEXEC"      # set when check runs again under another interpreter (r56)
 
 

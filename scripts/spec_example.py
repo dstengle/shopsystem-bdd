@@ -9,10 +9,11 @@ importing the request pack (the domain contract design, §5.2), a value after "w
 unless it is one of the parameter's declared values, and no code names a command or an option. The reading is of
 the line's text and the lexicon, so it reads a line of either grammar."""
 import re
-from pathlib import Path
+
+from plumbing import plugin_home
 
 LITERAL = re.compile(r"`([^`]+)`|\"([^\"]+)\"")
-LP = Path(__file__).resolve().with_name("model.lp")
+LP = plugin_home.script("model.lp")
 FINDING = re.compile(r"L\d+")
 
 

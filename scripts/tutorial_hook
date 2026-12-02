@@ -18,8 +18,9 @@ STATE = ".tutorial/state.json"
 
 def manifest():
     import json
-    from pathlib import Path
-    return json.loads((Path(__file__).resolve().parents[1] / "docs" / "tutorial-steps.json").read_text("utf-8"))
+
+    from plumbing import plugin_home
+    return json.loads((plugin_home.DOCS / "tutorial-steps.json").read_text("utf-8"))
 
 
 def read_state(folder):
@@ -48,15 +49,15 @@ def where(steps, k, page):
 
 def run(check, folder):
     """(passed, the lines the check's command printed)."""
-    import os
     import re
     import shlex
     import subprocess
 
     import outcome_read
+    from plumbing import plugin_home
     words = shlex.split(check["run"])
     if words[0] == "shop":
-        words = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "shop"), *words[1:]]
+        words = [sys.executable, str(plugin_home.script("shop")), *words[1:]]
     elif words[0] != "git":
         return False, ["the tutorial runs only shop and git, not: " + check["run"]]
     done = subprocess.run(words, cwd=folder, capture_output=True, text=True, timeout=600)

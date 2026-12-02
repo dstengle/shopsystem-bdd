@@ -24,8 +24,9 @@ import spec_lf_read
 import spec_logic_vocab
 import spec_read
 import spec_rgl_vocab
+from plumbing import plugin_home
 
-GRAMMAR = Path(__file__).resolve().parent.parent / "grammar"
+GRAMMAR = plugin_home.GRAMMAR
 Statement = namedtuple("Statement", "id capability group tree")
 Context = namedtuple("Context", "vocab caps statements facts refused domain")
 _CACHE = {}

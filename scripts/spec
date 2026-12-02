@@ -23,6 +23,7 @@ from model_report import (  # noqa: F401
     render_decisions,
 )
 from model_restates import cmd_restates
+from plumbing import layout
 
 
 def cmd_facts(args):
@@ -64,7 +65,7 @@ def cmd_constructs(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="shop spec", description=__doc__, epilog=CONTRACT,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--root", default=".")
+    ap.add_argument("--root", default=layout.root_option(), help="the context folder (default: the nearest at or above the current directory that holds context.toml or spec/index.md)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("rules", help="print every rule's code and plain label, the violations first")
     r.add_argument("--json", action="store_true")

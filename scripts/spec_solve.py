@@ -28,20 +28,20 @@ the exit stays the findings'.
 """
 import json
 from collections import Counter, defaultdict
-from pathlib import Path
 
 import clingo
 import spec_context
 import spec_entail
 import spec_findings
 import spec_solve_pairs
+from plumbing import plugin_home
 from spec_lf_core import split
 from spec_solve_pairs import Finding
 from spec_solve_pairs import order as _order
 
 ERRORS = ("L0", "L1", "L3")
 LIMIT = 20.0
-CHECK = Path(__file__).resolve().parent.parent / "grammar" / "check.lp"
+CHECK = plugin_home.GRAMMAR / "check.lp"
 
 
 def _ground(program):

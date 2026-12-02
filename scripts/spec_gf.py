@@ -17,10 +17,10 @@ import tempfile
 from pathlib import Path
 
 import tools_grammar
-from plumbing import phases
+from plumbing import phases, plugin_home
 from plumbing.shop_refused import Refused
 
-GRAMMARS = Path(__file__).resolve().parent.parent / "grammar"
+GRAMMARS = plugin_home.GRAMMAR
 PLACEHOLDER = "\ue000"   # a space inside one token (a backticked or quoted span) as GF is given it
 TOKEN = re.compile(r'`[^`]*`|"[^"]*"|[^\s`"]+')
 

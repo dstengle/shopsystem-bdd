@@ -2029,11 +2029,11 @@ requirements = [
 batch = { positional = 1, example = "batch-1" }
 
 [operations."shop.locate"]
-command = "work locate"
+command = "work context paths"
 requirements = [
   "shop#r14: While a context folder holds a layout file that has a spec folder, when the person locates the context folder, the shop service shall return the spec folder of the layout file.",
   "shop#r15: While a context folder holds no layout file, when the person locates the context folder, the shop service shall return the default layout.",
   "shop#r16: While a context folder holds a layout file that does not conform to the layout file form, if the person locates the context folder, then the shop service shall refuse the request and name the layout file.",
 ]
 [operations."shop.locate".parameters]
-"context folder" = { option = "--context-folder", example = "context folder-1" }
+"context folder" = { option = "--context-folder", example = "." }

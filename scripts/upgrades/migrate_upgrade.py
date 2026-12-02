@@ -10,8 +10,8 @@ from pathlib import Path
 
 import batch_plan
 import spec_modules
-from plumbing import shop_files
-from plumbing.migrate_write import check_moves, git, top_level, uncommitted
+from plumbing import plugin_home, shop_files
+from plumbing.migrate_write import check_moves, context_root, git, uncommitted
 
 from upgrades import (
     migrate_upgrade_adapters,
@@ -31,7 +31,7 @@ from upgrades import (
     migrate_upgrade_values,
 )
 
-SCRIPTS = Path(__file__).resolve().parents[1]
+SCRIPTS = plugin_home.SCRIPTS
 VERSION_FILE = ".shop/plugin-version"
 UNRECORDED = "0.23.1"
 BATCH_KEEPS = "0.47.0"  # a batch opened before it, its branches with the old modules folder, does not survive an upgrade
@@ -283,7 +283,7 @@ def upgrade(root):
 
 def run(command, hook=False):
     """`migrate status` (with `hook`, the session's text, always exit 0) or `migrate upgrade`."""
-    root = top_level(Path.cwd())
+    root = context_root(Path.cwd())
     if root is None:
         if hook:
             return 0

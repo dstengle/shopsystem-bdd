@@ -14,9 +14,9 @@ a name that is only mentioned (in prose, alone in a code span, a path such as `s
 import functools
 import re
 import subprocess
-from pathlib import Path
 
 from adapter_cli_check import read_program
+from plumbing import plugin_home
 
 from upgrades.migrate_upgrade_ids import Changes
 
@@ -43,7 +43,7 @@ def _command(name):
 @functools.cache
 def subcommands(command):
     """The subcommands of `shop <command>`, read off its program."""
-    return {words.split()[0] for words in read_program(Path(__file__).parents[1] / command)}
+    return {words.split()[0] for words in read_program(plugin_home.script(command))}
 
 
 def shell(text):
