@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-shop-keeps-one-sh
 kind: design-decision
 summary: "A shop of several contexts keeps one .shop/ (backlog, batches, records) and hosts each context in a top-level folder with its own spec, features, tests and src/<name>, mapped in .shop/contexts.toml; the shop's root is the root project, so a single-context shop is unchanged; a command's project is the nearest spec/index.md at or above its root, its shop the nearest .shop/."
 date: 2026-12-02
-status: accepted
+status: superseded
 tier: judgement
 ---
 
