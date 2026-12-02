@@ -1,9 +1,10 @@
-"""Handlers of a batch advanced in review (batches r214, r216-r218, b1002): over batches_world's batch, a batch the
-scenario gives `in-review` built `building` with its tasks done and submitted by `work batch review` before the
+"""Handlers of a batch advanced in review (batches r214, r218-r222, b1002, b1005): over batches_world's batch, a batch
+the scenario gives `in-review` built `building` with its tasks done and submitted by `work batch review` before the
 advance (`submitted`), so that its pull request is the proposed change and its branch is pushed; a findings file that
 holds a reply is the brief of its next review written by `work batch brief` and the reply saved at its findings file
-(each review finding on the proposed change a `fix now` finding on the batch's in-batch item, or `None.`). The Thens
-read the review folder and the review the advance kept off the batch step and the base branch."""
+(batches_handlers_advance_head's Givens of the brief and its head after it; each review finding on the proposed change a
+`fix now` finding on the batch's in-batch item, or `None.`). The Thens read the review folder and the review the advance
+kept off the batch step and the base branch."""
 import re
 import sys
 from pathlib import Path
@@ -48,17 +49,19 @@ def submitted(step, batch):
     n = T.batch_name(step, batch)
     done = T.run_batch(step, "review", n)
     assert done.returncode == 0, (done.stdout, done.stderr)
-    if not step.context.get("replied"):
+    if not (step.context.get("replied") or step.context.get("briefed")):
         return
     done = T.run_batch(step, "brief", n)
     assert done.returncode == 0, (done.stdout, done.stderr)
     brief = step.repo / done.stdout.strip().splitlines()[-1]
     path = next(line[len("Findings file: "):] for line in brief.read_text(encoding="utf-8").splitlines()
                 if line.startswith("Findings file: "))
-    (step.repo / path).write_text(reply(step, batch), encoding="utf-8")
+    if step.context.get("replied") or step.context.get("moved"):
+        (step.repo / path).write_text(reply(step, batch), encoding="utf-8")
+    _advance()._module("batches_handlers_advance_head").after_brief(step, batch, brief)
 
 
-for kind in ("review brief", "findings file", "reply", "proposed change"):
+for kind in ("review brief", "findings file", "reply", "proposed change", "head"):
     @first("GivenK", kind)
     def given_outcome(step):
         """`a review brief r1`, `a findings file f1`, `a reply r2`, `a proposed change p1`: what the advance, or the
