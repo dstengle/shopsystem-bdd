@@ -86,6 +86,8 @@ def has(step):
     elif (one, other) == ("measurement", "opening time"):
         figures = ran(step).figures()
         assert figures["opening_time_seconds"] == step.context["opening seconds"], (step.text, figures)
+    elif (one, other) in SESSIONS_WORLD:
+        sessions_world(step, one, other)
     elif one == "batch" and other == "measurement":
         assert ran(step).figures()["batch"] == T.batch_name(step, step.names[0]), step.text
     elif other in FIGURE:
@@ -94,9 +96,35 @@ def has(step):
         raise AssertionError("no reading of %r" % step.text)
 
 
+SESSIONS_WORLD = (("batch", "start-up"), ("start-up", "cost"), ("digression", "cost"), ("review wait", "duration"))
+
+
+def sessions_world(step, one, other):
+    """b1003: the start-up of the session that started the batch, each digression and each review wait, as
+    telemetry_sessions_world wrote them: the start-up's and each digression's requests and their cost, and each
+    review's wait from its reviewer's last request to its record."""
+    figures, kept = ran(step).figures(), step.context["sessions world"]
+    world = sys.modules["shop_telemetry_sessions_world"]
+    if one == "batch":
+        assert figures["start_up"]["requests"] == kept["start-up"], (step.text, figures["start_up"])
+    elif one == "start-up":
+        assert figures["start_up"]["cost"] == world.request_cost(step, kept["start-up"]), (step.text, figures["start_up"])
+    elif one == "digression":
+        session, count = kept["digression"][step.names[0]]
+        found = [d for d in figures["digressions"] if d["session"] == session]
+        assert [(d["requests"], d["cost"]) for d in found] == [(count, world.request_cost(step, count))], (
+            step.text, figures["digressions"])
+    else:
+        k, wait = kept["review wait"][step.names[0]]
+        found = [w["seconds"] for w in figures["review_waits"] if w["review"] == k]
+        assert found == [wait], (step.text, figures["review_waits"])
+
+
 def includes(step):
     figures, np = ran(step).figures(), step.nps[0]
-    if np.startswith("the number of review findings"):
+    if kind_of(np) == "duration" and step.context.get("given", {}).get("review wait"):
+        assert figures["review_waits"], step.text          # b1003: the review waits' durations
+    elif np.startswith("the number of review findings"):
         grade = np.rsplit("`", 2)[1]
         assert figures["findings_by_grade"][grade] == grades(step).get(grade, 0), (step.text, figures["findings_by_grade"])
     else:

@@ -1,7 +1,7 @@
 """`measure batch <batch>` (capability telemetry; workflow simplification plan 7, D2-D10): a batch's window from the
 git history of its plan, its sessions' requests inside the window from the transcripts on disk, each with its role
 and session time, the cost by role, the pull request's review findings by grade, the defects traced to their items
-and the knobs it ran with, as one dict of figures (D9). It reads no network and writes no prompt, reply, tool content
+and the knobs it ran with, the start-up, digressions and review waits (b1003), as one dict of figures (D9). It reads no network and writes no prompt, reply, tool content
 or description text. Standard library only."""
 import datetime
 import subprocess
@@ -16,6 +16,7 @@ import batch_plan
 import batch_timings
 import measure_batch_read
 import measure_batch_sessions
+import measure_batch_startup
 import measure_cost
 import measure_defect
 from plumbing import shop_files
@@ -105,16 +106,19 @@ def _figures(root, name, sessions_dir):
     directory = Path(sessions_dir) if sessions_dir else measure_batch_read.project_dir(root)
     table = measure_cost.prices(root)
     span = (at["started"] or stop, at["built"] or at["closed"] or stop)
-    sessions = measure_batch_sessions.sessions_of(measure_batch_read.requests_of(directory),
-                                                  measure_batch_read.agent_types(directory), span,
-                                                  at["first_review"], table, batch=name,
+    requests, types = measure_batch_read.requests_of(directory), measure_batch_read.agent_types(directory)
+    ours, digressing, starter = measure_batch_startup.split(requests, types, name, span)     # b1003
+    sessions = measure_batch_sessions.sessions_of(ours, types, span, at["first_review"], table, batch=name,
                                                   parents=measure_batch_read.parents(directory))
+    digressions = measure_batch_startup.digressions_of(
+        measure_batch_sessions.sessions_of(digressing, types, span, None, table, batch=name))
     unpriced = {}
-    for one in sessions:
+    for one in sessions + digressions:
         for model, count in one.pop("unpriced").items():
             unpriced[model] = unpriced.get(model, 0) + count
     review = findings_of(root, batch)
     reviews = batch_findings.reviews(root, name)
+    waits = measure_batch_startup.review_waits(root, name, reviews, requests, types)
     defects = {"review": {}, "after_merge": _after_merge(root, name)}
     for f in review["findings"]:
         if f["triage"] == "fix now" and f["item"]:
@@ -139,6 +143,8 @@ def _figures(root, name, sessions_dir):
             **timed, "test_time": measure_cost.duration(timed["test_time_seconds"]),
             "opening_time": None if timed["opening_time_seconds"] is None
             else measure_cost.duration(timed["opening_time_seconds"]),
+            "start_up": measure_batch_startup.start_up(sessions, starter), "digressions": digressions,
+            "review_waits": waits,
             "sessions": sessions, "sessions_from": str(directory),
             "sessions_found": len(list(directory.rglob("*.jsonl"))) if directory.is_dir() else 0,
             **review, "defects": defects, "knobs": knobs_of(root, batch, reviews),
