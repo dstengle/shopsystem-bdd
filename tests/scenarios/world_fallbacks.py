@@ -73,9 +73,9 @@ def given_recorded(step):
 # The kinds a bare `a K k1` brings in with nothing more: the When, or a Given of what is said of it, makes the thing.
 INTRODUCED = frozenset({
     "adapter contract", "adapter spec", "ambiguous text", "module", "batch plan", "batch summary form", "batch summary",
-    "channel", "chore", "construct", "contract", "defect", "element", "enforcer", "foundation", "fragment",
+    "channel", "chore", "construct", "contract", "defect", "digression", "element", "enforcer", "foundation", "fragment",
     "heading", "idea", "opening phase", "operation", "pip command", "plural object", "question", "quote", "ratio", "reading rule",
-    "replied request", "requester", "review", "role", "session time", "session", "test run", "thread", "token",
+    "replied request", "requester", "review", "review wait", "role", "session time", "session", "test run", "thread", "token",
     "translation", "turn", "value in use", "wall time"})
 # The verbs of a negative fact ("no commit is for ...", "... does not contain ...") the world holds by lacking it.
 NEGATIVE = {"GivenDoes": frozenset({"touch", "retire", "for"}),

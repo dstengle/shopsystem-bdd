@@ -35,6 +35,7 @@ def shared(name, file):
 W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
 T = shared("shop_batches_world", "batches_world.py")
+S = shared("shop_telemetry_sessions_world", "telemetry_sessions_world.py")
 local = W.local
 MEASUREMENTS = ".shop/records/measurements/"
 
@@ -94,6 +95,8 @@ def given_link(step):
         T.given(step, "test run", other)
     elif step.nps[0].startswith("the opening phase "):     # the measurement m1 has the opening phase o2 (b876)
         T.given(step, "opening phase", other)
+    elif step.nps[0].startswith(("the digression ", "the review wait ")):    # b1003
+        T.given(step, step.nps[0].removeprefix("the ").rsplit(" ", 1)[0], other)
     elif step.term == "on":
         T.given(step, "review finding", one)["pull request"] = other
     elif step.nps[0].startswith("the pull request"):
@@ -135,9 +138,11 @@ def measure_batch(step):
         if batch and not any(f.get("batch") == batch for f in step.context["given"].get("item", {}).values()):
             T.given(step, "item", "i1")["batch"] = batch
             B.write_item(step, "i1")
-    T.prepare(step)
-    T.ensure_batch(step)
-    write_reviews(step)
+    with S.committed_at(step):                    # b1003: the window at a time the transcripts are written around
+        T.prepare(step)
+        T.ensure_batch(step)
+        write_reviews(step)
+    S.write(step, T, W, step.names[-1])
     keep_timings(step, T.batch_name(step, step.names[-1]))
     run_measure(step, "batch", T.batch_name(step, step.names[-1]))
 
