@@ -8,7 +8,7 @@ module: execution
 specifies: object batch, object task, service batches
 language: codified-2
 retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192]
-unbuilt: []
+unbuilt: [r211, r212, r213, r214, r215, r216, r217, r218]
 ---
 
 # Batches
@@ -232,4 +232,28 @@ when the change is merged.
 
 ### [g210] A batch opened keeps a brief whose test command names the base checkout's virtual environment
 - [r210] While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds the virtual environment.
+
+### [g211] A batch advanced with pending tasks only prepares them and asks the driver to build them
+- [r211] While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running`, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running` and the batch brief of the batch.
+
+### [g212] A batch advanced with its last task built finishes it, submits the batch and asks for its review
+- [r212] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and no scenario of the item breaks in the workspace of the task and one task of the batch is `running` and no task of the batch is `pending` and no task of the batch is `failed` and no scenario breaks in the workspace of the batch, when the driver advances the batch, the batches service shall set the status of the task to `done`, submit the batch and return a batch step whose instruction is `review change`.
+
+### [g213] A batch advanced whose built task's scenario breaks asks the driver to finish the task, naming the scenario
+- [r213] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and a scenario of the item breaks in the workspace of the task, when the driver advances the batch, the batches service shall return a batch step whose instruction is `finish task`, the task and the scenario.
+
+### [g214] A batch advanced whose every task is done submits it, writes the review brief and asks for the review
+- [r214] While a batch is `building` and every task of the batch is `done` and no scenario breaks in the workspace of the batch, when the driver advances the batch, the batches service shall submit the batch, keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
+
+### [g215] A batch advanced whose item's scenario breaks in the batch asks the driver to fix the item's task
+- [r215] While a batch is `building` and a task of an item in the batch is `done` and every task of the batch is `done` and a scenario of the item breaks in the workspace of the batch and no fix exists, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task` and the task.
+
+### [g216] A batch advanced in review with a reply that holds a finding to fix now concludes the review and asks to fix the finding
+- [r216] While a batch is `in-review` and a review folder of the batch holds a findings file and the findings file holds a reply and the triage of a review finding on the proposed change of the batch is `fix now`, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `fix finding` and the review finding.
+
+### [g217] A batch advanced in review with a clean reply concludes the review and tells the driver to stop
+- [r217] While a batch is `in-review` and a review folder of the batch holds a findings file and the findings file holds a reply and the batch has a proposed change and no review finding on the proposed change whose triage is `fix now` exists, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `stop`.
+
+### [g218] A batch advanced in review with no reply yet writes the review brief and asks for the review
+- [r218] While a batch is `in-review` and no review folder of the batch holds a findings file that holds a reply, when the driver advances the batch, the batches service shall keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
 

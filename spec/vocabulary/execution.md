@@ -103,3 +103,5 @@ module: execution
 - **inspect** (verb, action) → operation shop.inspect. The person asks whether a shop keeps every part of its configuration. Forms: inspects, inspected. Frame: <actor> inspects <shop>.
 - **the context configuration** (proper noun) → object context configuration. The file `.shop/contexts.toml` of the shop, which keeps its bounded contexts, each by its id.
 - **the context configuration form** (proper noun) → object context configuration form. The form of the context configuration: TOML in UTF-8 whose `contexts` is a list of the ids of bounded contexts.
+- **advance** (verb, action) → operation batches.advance. The driver asks the batches service to take every step of a batch that needs no subagent and no judgement, one after another, and to return the first step that does. Forms: advances, advanced. Frame: <actor> advances <batch>.
+- **review brief** (noun) → object review brief. The brief `work batch brief` writes into a review folder for the pr-reviewer that reads the proposed change of a batch. Plural: review briefs.
