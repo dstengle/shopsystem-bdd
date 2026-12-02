@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-first-disentang
 kind: design-decision
 summary: "For now the plugin's packs are a published language every context may import, measurement stays in execution, a batch stays one commit, and a shop keeps a flat spec/."
 date: 2026-11-25
-status: accepted
+status: superseded
 tier: judgement
 source: [quote-85]
 ---
