@@ -10,10 +10,10 @@ the table, or an old `### <module> (<kind>)` heading), else module. The modules 
 their order, the others follow in name order; the section is made at the end of the index when it has none and some
 capability holds a requirement."""
 import re
-from pathlib import Path
 
 import spec_modules
 import spec_read
+from plumbing import layout
 
 HEADER = "| module | kind | capabilities |\n|---|---|---|"
 SECTION = re.compile(r"(?ms)^## Composition[ \t]*\n(.*?)(?=^## |\Z)")
@@ -32,7 +32,7 @@ def held(root):
     """(capability, module) of each capability file of `root` that holds a requirement and is in a module, in name
     order."""
     found = []
-    for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         text = path.read_text()
         module = spec_read.module_of(root, path)
         if module and any(spec_read.REQ.match(line) for _, line in spec_read.numbered(text, "Behaviour")):
@@ -89,7 +89,8 @@ def composed(root, text):
 
 def write(root):
     """spec/index.md of `root` written with its Composition in the index form; ["spec/index.md"] when it changed."""
-    index = Path(root) / "spec" / "index.md"
+    lay = layout.located(root)
+    index = lay.index
     if not index.exists():
         return []
     was = index.read_text()
@@ -97,4 +98,4 @@ def write(root):
     if now == was:
         return []
     index.write_text(now)
-    return ["spec/index.md"]
+    return [lay.relative(index)]

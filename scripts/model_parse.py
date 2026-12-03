@@ -2,12 +2,13 @@
 groups and term entries are spec_read's and spec_lexicon's. Standard library and the plumbing's frontmatter reader."""
 
 import re
-from pathlib import Path
+
+from plumbing import layout
 
 # the frontmatter reader, the plumbing's (b614): model_parse.frontmatter is plumbing.frontmatter's
 from plumbing.frontmatter import frontmatter, scalar  # noqa: F401
 
-DECISIONS = Path("spec") / "decisions"
+DECISIONS = layout.default().decisions   # as the context folder holds it
 
 
 def as_list(v):
@@ -77,4 +78,4 @@ def mention(word):
 
 def decision_files(root):
     """The decision files: every spec/decisions/*.md but the generated index.md and a README.md (r19)."""
-    return [p for p in sorted((Path(root) / DECISIONS).glob("*.md")) if p.name not in ("index.md", "README.md")]
+    return [p for p in sorted(layout.located(root).decisions.glob("*.md")) if p.name not in ("index.md", "README.md")]

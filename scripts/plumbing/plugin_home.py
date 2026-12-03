@@ -18,8 +18,18 @@ HOME = _home()
 SCRIPTS = Path(__file__).resolve().parents[1]
 GRAMMAR = HOME / "grammar"
 PACKS = GRAMMAR / "packs"
+RULES = GRAMMAR / "rules.md"
+CONSTRUCTS = GRAMMAR / "constructs.md"
+CATALOGUE_ENTRIES = GRAMMAR / "catalogue-entries.toml"
+CORPUS = GRAMMAR / "corpus"
+SPEC_CORPUS = CORPUS / "spec"
 DOCS = HOME / "docs"
 TESTS = HOME / "tests"
+
+
+def relative(path):
+    """The plugin's path `path` as text relative to its home, with `/` (`grammar/rules.md`)."""
+    return Path(path).relative_to(HOME).as_posix()
 
 
 def script(name):

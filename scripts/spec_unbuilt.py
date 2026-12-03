@@ -12,6 +12,7 @@ import re
 import sys
 
 from model_parse import frontmatter
+from plumbing import layout
 from spec_read import MARKERS, capability
 
 NONSTRICT = "SHOPSYSTEM_UNBUILT_NONSTRICT"
@@ -20,7 +21,7 @@ NONSTRICT = "SHOPSYSTEM_UNBUILT_NONSTRICT"
 def _listed(root):
     """(capability name, its listed ids, its requirement ids or None when it is not codified) of each capability under
     `root`."""
-    for path in sorted((pathlib.Path(root) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         data, _ = frontmatter(path.read_text())
         listed = data.get("unbuilt") or []
         listed = [str(one).strip() for one in listed] if isinstance(listed, list) else [str(listed)]

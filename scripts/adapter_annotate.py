@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 import adapter_cli
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
 KEY = "requirements"
@@ -26,14 +27,14 @@ HEADER = re.compile(r'^\[operations\."(?P<op>[^"]+)"\]\s*$')
 
 def contracts(root):
     """The adapter contracts of the context at `root` that it holds (their paths from the root)."""
-    return [adapter_cli.PATH] if adapter_cli.exists(root) else []
+    return [Path(layout.located(root).relative(adapter_cli.path(root)))] if adapter_cli.exists(root) else []
 
 
 def requirement_lines(root):
     """(id, line) of every requirement of a codified capability, by capability name and number (as `spec check` reads them)."""
     import spec_read
     out = []
-    for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         doc = spec_read.capability(path)
         for g in doc.groups:
             out += [("%s#%s" % (doc.name, q.id), q.text) for q in g.requirements]

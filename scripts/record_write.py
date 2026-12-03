@@ -8,9 +8,9 @@ import datetime
 import re
 from pathlib import Path
 
-from plumbing import shop_files
+from plumbing import layout, shop_files
 
-RECORDS = Path(".shop") / "records"
+RECORDS = layout.default().records     # as the context folder holds them
 # The record kinds `model` reads under .shop/records/ (model_work.RECORD_KINDS) that a record file holds: an
 # observation is a heading of observations.md, and initiative-archive is plugin 0.30's.
 KINDS = ("analysis", "design", "measurement", "review-finding", "decision-argument")
@@ -135,7 +135,8 @@ def write(root, title, summary, kind, body, *, about=None, slug=None, date=None)
     text_of_body = shop_files.read(body_path, body_path.parent).strip()
     path = shop_files.context_path(root)
     name = "%s-%s" % (date, slug)
-    rel, readme = (RECORDS / ("%s.md" % name)).as_posix(), (RECORDS / "README.md").as_posix()
+    lay = layout.located(root)
+    rel, readme = lay.relative(lay.records / ("%s.md" % name)), lay.relative(lay.records / "README.md")
     if (root / rel).exists():
         raise shop_files.Refused("%s exists, and a committed record is never edited: give another {names}" % rel,
                                  reason="record exists", names=["parameter:slug"])

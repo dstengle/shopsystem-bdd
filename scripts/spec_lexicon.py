@@ -15,6 +15,7 @@ from pathlib import Path
 import spec_modules
 import spec_relations
 import spec_value_kinds
+from plumbing import layout
 
 CATEGORIES = ("actor", "kind", "attribute", "value", "relation", "event", "resource", "condition")
 LETTER = {"actor": "a", "kind": "k", "attribute": "t", "value": "v", "relation": "r", "event": "e",
@@ -278,10 +279,9 @@ def _read(root):
 
 def own(root):
     """The entries of the glossary of `spec/index.md` and of every capability's `## Terms`."""
-    sources = [(root / "spec" / "index.md", "Glossary")]
-    sources += [(p, "Terms") for p in sorted((root / "spec" / "capabilities").glob("*.md"))]
+    lay = layout.located(root)
     terms = []
-    for path, heading in sources:
+    for path, heading in [(lay.index, "Glossary")] + [(p, "Terms") for p in sorted(lay.capabilities.glob("*.md"))]:
         if path.is_file():
             where = path.relative_to(root).as_posix()
             terms += [t for t in (entry(b, where) for b in _bullets(path.read_text(), heading)) if t]

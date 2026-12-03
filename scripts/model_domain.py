@@ -25,6 +25,7 @@ import spec_packs
 import spec_vocabulary
 from backlog_items import RECORDS_POLICY
 from model_parse import as_list, frontmatter
+from plumbing import layout
 from plumbing.frontmatter import module_of
 
 FACTS = {"v_t18": "elementless", "v_t19": "unresolved", "v_t20": "named_twice", "v_t22": "misfit"}
@@ -89,7 +90,7 @@ class DomainReading:
         name, _, n = short.partition("#")
         ids = self.__dict__.setdefault("_capability_ids", {})
         if name not in ids:
-            path = self.root / "spec" / "capabilities" / ("%s.md" % name)
+            path = layout.located(self.root).capability(name)
             ids[name] = frontmatter(path.read_text())[0].get("id") if path.is_file() else None
         return "%s#%s" % (ids[name] or name, n)
 
@@ -139,7 +140,7 @@ class DomainReading:
 
     def read_sources(self):
         """cites_record(I, R) and new_item(I) of the items of `.shop/backlog/` (the records policy)."""
-        for path in sorted((self.root / ".shop" / "backlog").glob("b*.md")):
+        for path in sorted(layout.located(self.root).backlog.glob("b*.md")):
             found = re.fullmatch(r"b([1-9]\d*)", path.stem)
             if not found:
                 continue

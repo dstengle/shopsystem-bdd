@@ -13,7 +13,6 @@ operation a port line in the trace governs, each provider operation its `uses:` 
 contract lists under it (adapter_uses' `governed`), each with the provider, its version and the operation
 (`governed`), keyed by its provider and its id (`key`, b738), so that it is never taken for a line of this context
 (`local`)."""
-from pathlib import Path
 
 import adapter_annotate
 import adapter_uses
@@ -22,6 +21,7 @@ import product_store
 import spec_context
 import spec_entail_chain
 from model_parse import as_list, frontmatter
+from plumbing import layout
 from plumbing.shop_refused import Refused
 from product_drop import outside
 from spec_entail_rules import Premises, parse
@@ -77,10 +77,10 @@ def adapter_specs(root):
     """[(adapter spec id, [requirement id], its folder)] of each adapter spec nested at `adapters/<name>/` and what it
     realises."""
     out = []
-    for index in sorted(Path(root).glob("adapters/*/spec/index.md")):
-        data, _ = frontmatter(index.read_text(encoding="utf-8"))
+    for spec in layout.located(root).adapter_specs():
+        data, _ = frontmatter(spec.index.read_text(encoding="utf-8"))
         if str(data.get("kind", "")).strip() == "adapter" and data.get("id"):
-            out.append((str(data["id"]), [str(i).strip() for i in as_list(data.get("realises"))], index.parent.parent))
+            out.append((str(data["id"]), [str(i).strip() for i in as_list(data.get("realises"))], spec.folder))
     return out
 
 
@@ -194,7 +194,7 @@ def holders(root, job):
     from backlog_retract import GONE
     from backlog_section import read
     out = []
-    for item in items(root) if (Path(root) / ".shop" / "backlog").is_dir() else ():
+    for item in items(root) if layout.located(root).backlog.is_dir() else ():
         try:
             blocks = read(item, "the item %s" % item.name)
         except Refused:

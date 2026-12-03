@@ -54,6 +54,83 @@ class Layout:
     def records(self):
         return self.shop / "records"
 
+    @property
+    def universal(self):
+        return self.spec / "universal.md"
+
+    @property
+    def restated(self):
+        return self.spec / "restated.json"
+
+    @property
+    def moves(self):
+        return self.spec / "moves.json"
+
+    @property
+    def vocabulary(self):
+        return self.spec / "vocabulary"
+
+    @property
+    def packs(self):
+        return self.spec / "packs"
+
+    @property
+    def adapter_contracts(self):
+        """The folder of the adapter contracts, a port's `<port>.toml` each."""
+        return self.spec / "adapters"
+
+    @property
+    def adapters(self):
+        """The folder of the adapter specs, each a nested context folder `<name>`."""
+        return self.folder / "adapters"
+
+    @property
+    def quotes(self):
+        return self.shop / "quotes"
+
+    @property
+    def requests(self):
+        return self.shop / "requests"
+
+    @property
+    def directives(self):
+        return self.shop / "directives"
+
+    @property
+    def work(self):
+        return self.shop / "work"
+
+    @property
+    def contracts(self):
+        """The folder of the published contracts, `<version>/contract.toml` each."""
+        return self.shop / "contracts"
+
+    @property
+    def product(self):
+        return self.shop / "product" / "product.toml"
+
+    @property
+    def modules_table(self):
+        return self.shop / "modules.toml"
+
+    def adapter_specs(self):
+        """The layout of each adapter spec the context holds (an index file in a folder of its adapters' folder), in
+        the order of their folders' names."""
+        held = sorted(self.adapters.glob("*")) if self.adapters.is_dir() else []
+        return [spec for spec in (located(folder) for folder in held if folder.is_dir()) if spec.index.is_file()]
+
+    def capability(self, name):
+        """The capability file of the capability `name`."""
+        return self.capabilities / ("%s.md" % name)
+
+    def feature(self, name):
+        """The feature file of the capability `name`."""
+        return self.features / ("%s.feature" % name)
+
+    def relative(self, path):
+        """The path `path` in the context folder as text relative to it, with `/` (`spec/index.md`)."""
+        return Path(path).relative_to(self.folder).as_posix()
+
     def shown(self):
         """{entry: its path as text}, `code` a list, in the order of the layout file form."""
         return {"spec": str(self.spec), "features": str(self.features), "tests": str(self.tests),
@@ -123,7 +200,16 @@ def located(folder):
     for every entry the file leaves out or when the folder holds none; refused naming a layout file out of its form."""
     folder = Path(folder)
     path = folder / FILE
-    data = dict(DEFAULT, **(_entries(path) if path.is_file() else {}))
+    return _laid(folder, dict(DEFAULT, **(_entries(path) if path.is_file() else {})))
+
+
+def default(folder=""):
+    """The default layout in the context folder `folder`; with none, its paths relative to any context folder
+    (`spec/index.md`), as a form names them."""
+    return _laid(Path(folder), DEFAULT)
+
+
+def _laid(folder, data):
     return Layout(folder, *(folder / data[key] for key in ("spec", "features", "tests")),
                   tuple(folder / p for p in data["code"]), folder / data["shop"])
 

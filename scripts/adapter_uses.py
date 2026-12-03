@@ -11,16 +11,16 @@ contract the adapter spec holds declares as `[operations."S.O"]` (of the provide
 r135); a port operation it realises that no entry names (r136). What a provider operation's held contract says governs
 it (`governed`) is what product_trace follows a trace into (r35)."""
 import re
-from pathlib import Path
 
 from model_parse import as_list, frontmatter
+from plumbing import layout
 
 OP = r"[a-z0-9][\w-]*\.[a-z0-9][\w-]*"
 ENTRY = re.compile(rf"^(?P<port>{OP})\s*(?:→|->)\s*(?P<used>{OP})(?:\s+of\s+(?P<provider>\S+))?$")
 
 
 def _index(root):
-    path = Path(root) / "spec" / "index.md"
+    path = layout.located(root).index
     return frontmatter(path.read_text())[0] if path.is_file() else {}
 
 
@@ -44,7 +44,7 @@ def _ported(parent):
         return set()
     ports = {name for name, module in domain_model.load(parent).modules.items() if module.kind == "port"}
     import spec_read
-    return {path.stem for path in sorted((Path(parent) / "spec" / "capabilities").glob("*.md"))
+    return {path.stem for path in sorted(layout.located(parent).capabilities.glob("*.md"))
             if spec_read.module_of(parent, path) in ports}
 
 
