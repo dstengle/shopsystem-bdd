@@ -23,8 +23,8 @@ BOUND = "test_bound.py"     # in the script tests' folder
 
 
 def touched(git, tree, since, branch):
-    """The paths the commits on `branch` after `since` change."""
-    return set(filter(None, git(tree, "diff", "--name-only", since, branch).stdout.splitlines()))
+    """The paths the commits on `branch` after `since` change in the context folder `tree`, relative to it (b1063)."""
+    return set(filter(None, git(tree, "diff", "--name-only", "--relative", since, branch).stdout.splitlines()))
 
 
 def _scenario_tests(tree, capabilities, changed):

@@ -93,7 +93,7 @@ def _scenario_tests(root, batch, ids):
     for rid in ids:
         cap, _, number = rid.partition("#")
         try:
-            feature = git(root, "show", "%s:%s" % (batch.branch, lay.relative(lay.feature(cap)))).stdout
+            feature = git(root, "show", "%s:./%s" % (batch.branch, lay.relative(lay.feature(cap)))).stdout
         except Refused:
             continue
         test = lay.relative(lay.scenario_test(cap))

@@ -59,16 +59,18 @@ def project_python(root):
 
 
 def main_checkout(root):
-    """The main checkout of the linked git worktree `root` is in; None in a main checkout, a submodule, a worktree of a
-    bare repository and outside git, and when git is missing or fails."""
+    """The main checkout of the linked git worktree `root` is in, at the place `root` has below its worktree's top level
+    (a project folder's, b1063); None in a main checkout, a submodule, a worktree of a bare repository and outside git,
+    and when git is missing or fails."""
     try:
         own = Path(root, batch_git.git(root, "rev-parse", "--git-dir").stdout.strip())
         if own.resolve() == batch_git.common_dir(root).resolve():
             return None
         first = batch_git.git(root, "worktree", "list", "--porcelain").stdout.split("\n\n")[0].splitlines()
+        prefix = batch_git.git(root, "rev-parse", "--show-prefix").stdout.strip()
     except (batch_git.GitFailed, OSError):
         return None
-    return None if "bare" in first else first[0].removeprefix("worktree ")
+    return None if "bare" in first else os.path.normpath(os.path.join(first[0].removeprefix("worktree "), prefix))
 
 
 NONE_OF_ITS_OWN = "no Python file: the analysis tools are not probed or installed; agents search by text, and say so"

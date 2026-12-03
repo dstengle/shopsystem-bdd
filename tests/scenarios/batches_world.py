@@ -212,9 +212,10 @@ def make_batch(step, name):
         git(step, "branch", branch, n)
         tree = outside(step) / ("tree-%s" % branch)
         git(step, "worktree", "add", "-q", str(tree), branch)
+        tree = tree / W().prefix(step.repo)     # the context folder in it, a project folder's below its top (b1063)
         lay(step, tree, n, item)
         if step.context["given"]["item"][item].get("unbuilt"):     # no kept change cites it: nothing built (b692)
-            git(step, "worktree", "remove", "--force", str(tree))
+            git(step, "worktree", "remove", "--force", str(outside(step) / ("tree-%s" % branch)))
             continue
         (tree / "src").mkdir(exist_ok=True)
         (tree / "src" / ("%s.txt" % b)).write_text("built %s\n" % b)
@@ -224,7 +225,7 @@ def make_batch(step, name):
         cited = not any(step.context["given"]["commit"][c].get("uncited") for c in mine)
         git(step, "commit", "-q", "-m", "build %s%s" % (b, "\n\nItem: %s" % b if cited else ""), cwd=tree)
         sha = git(step, "rev-parse", "HEAD", cwd=tree).strip()
-        git(step, "worktree", "remove", "--force", str(tree))
+        git(step, "worktree", "remove", "--force", str(outside(step) / ("tree-%s" % branch)))
         for c in mine or ["_%s" % item]:
             commits[c] = sha
     prs = [p for p, f in step.context["given"].get("pull request", {}).items() if f.get("batch") == name]

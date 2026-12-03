@@ -118,11 +118,12 @@ def _put_back(tree, before):
     tree that is no git worktree left as it is (a copy, thrown away by its caller)."""
     if before is None:
         return
+    top = Path(_git(tree, "rev-parse", "--show-toplevel").stdout.strip())     # git's paths are its top's (b1063)
     for rel in sorted(_dirty(tree) - before):
-        if _git(tree, "cat-file", "-e", "HEAD:%s" % rel).returncode == 0:
-            _git(tree, "checkout", "HEAD", "--", rel)
+        if _git(top, "cat-file", "-e", "HEAD:%s" % rel).returncode == 0:
+            _git(top, "checkout", "HEAD", "--", rel)
         else:
-            (Path(tree) / rel).unlink(missing_ok=True)
+            (top / rel).unlink(missing_ok=True)
 
 
 def _annotated(tree):

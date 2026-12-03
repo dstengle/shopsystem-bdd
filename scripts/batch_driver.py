@@ -22,7 +22,7 @@ import batch_plan
 import batch_summary
 import spec_modules
 from batch_command import interpreter
-from batch_git import SCRIPTS, delivery, trees_dir
+from batch_git import SCRIPTS, delivery, tree_path, trees_dir
 from plumbing import layout
 from plumbing.shop_files import Refused
 
@@ -81,7 +81,7 @@ def _tasks(root, batch, picked):
         unbound = [_module(root, c) for c in caps if not (root / _module(root, c)).exists()]
         chore = ["- %s" % said for said in backlog_chore.said(item)]       # in place of ids (b316)
         out += ["### %s %s" % (task.task, backlog_items.label(item)), "",
-                "- Worktree: %s (made by `shop work batch start`)" % (trees_dir(root) / ("%s-%s" % (batch.name, task.task))),
+                "- Worktree: %s (made by `shop work batch start`)" % tree_path(root, "%s-%s" % (batch.name, task.task)),
                 "- Branch: %s" % task.branch,
                 "- Item file: %s" % (Path(root) / backlog_items.rel_of(root, item.name)),
                 *(chore or ["- Requirement ids: %s" % (", ".join(ids) or "none"),
@@ -157,7 +157,7 @@ def text(root, batch, picked, unwritten=(), superseded=()):
            "- Batch: %s (`%s`)" % (batch.name, batch_plan.rel_of(root, batch.name)),
            "- Base checkout: %s, on %s: run every `shop work batch` command there, never in a task's worktree" % (
                root, batch.base),
-           "- Batch branch: %s, its worktree %s" % (batch.branch, trees_dir(root) / batch.name),
+           "- Batch branch: %s, its worktree %s" % (batch.branch, tree_path(root, batch.name)),
            "- Scripts: %s" % SCRIPTS, "",
            "## The loop", "",
            "Follow the skill `%s`, steps 3 to 7, by the batches service's advance: run `shop work batch advance "

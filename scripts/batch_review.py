@@ -33,7 +33,7 @@ from batch_git import (
     remote_head,
     remove_tree,
     tree_for,
-    trees_dir,
+    tree_path,
     trees_path,
 )
 from batch_tasks import (
@@ -121,7 +121,7 @@ def review(root, name):
         mine = checked(root, batch)
         batch_fix.check(root, batch, mine, COMMAND)     # a batch with a recorded review: its fixes (plan 5, D11)
         fresh = not trees_path(root).is_dir()
-        tree = trees_dir(root) / batch.name
+        tree = tree_path(root, batch.name)
         try:
             made = tree_for(root, tree, batch.branch, COMMAND)
         except BaseException:

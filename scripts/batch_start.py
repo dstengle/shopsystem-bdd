@@ -24,7 +24,7 @@ import batch_timings
 import decision_successor
 from batch_git import current_branch, git, locked, remove_tree, trees_dir
 from batch_plan import Batch, Task, commit, next_name, open_batch
-from plumbing import phases, shop_files
+from plumbing import layout, phases, shop_files
 from plumbing.shop_files import Refused
 
 
@@ -111,7 +111,9 @@ def _start(root, began):
         if base is None:
             raise Refused("work batch start: the checkout is on a detached HEAD; run it on the branch the batch is to be "
                           "built from")
-        loose = git(root, "status", "--porcelain", "--untracked-files=all", "--", "spec", "features").stdout
+        lay = layout.located(root)
+        loose = git(root, "status", "--porcelain", "--untracked-files=all", "--", lay.relative(lay.spec),
+                    lay.relative(lay.features)).stdout
         if loose.strip():
             raise Refused("work batch start: spec/ or features/ has uncommitted changes, and the lines are laid on the "
                           "commit: %s; commit them or put them away first" % ", ".join(

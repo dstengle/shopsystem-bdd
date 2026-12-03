@@ -31,8 +31,9 @@ from batch_git import (
     remote,
     remote_head,
     remove_tree,
+    top_of,
     tree_for,
-    trees_dir,
+    tree_path,
 )
 from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
@@ -128,11 +129,11 @@ def base_runs(root, batch, commands):
     found = json.loads(cache.read_text(encoding="utf-8")) if cache.is_file() else {}
     missing = [c for c in commands if c not in found]
     if missing:
-        tree = trees_dir(root) / ("%s-base" % batch.name)
-        remove_tree(root, tree)
-        git(root, "worktree", "add", "-q", "--detach", str(tree), batch.forked_from)
+        tree = tree_path(root, "%s-base" % batch.name)
+        remove_tree(root, top_of(root, tree))
+        git(root, "worktree", "add", "-q", "--detach", str(top_of(root, tree)), batch.forked_from)
         try:
-            runs = _all(missing, tree, trees_dir(root) / batch.name, root)
+            runs = _all(missing, tree, tree_path(root, batch.name), root)
             found.update({c: _result(done) for c, done in runs.items()})
         finally:
             remove_tree(root, tree)
@@ -249,7 +250,7 @@ def brief(root, name):
     done = batch_findings.reviews(root, batch.name)
     k, first = len(done) + 1, not done
     rng = "%s..%s" % (batch.forked_from if first else done[-1].head, head)
-    tree = trees_dir(root) / batch.name
+    tree = tree_path(root, batch.name)
     tree_for(root, tree, batch.branch, COMMAND)
     where = batch_findings.scratch(root, batch.name, k)
     where.mkdir(parents=True, exist_ok=True)
