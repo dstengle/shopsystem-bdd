@@ -65,3 +65,15 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 ### [g17] A repository with no spec keeps its default layout, not an outer context's
 - [r17] While a context folder holds this repository and this repository holds no index file and this repository holds no layout file, when the person locates the context folder of this repository, the shop service shall return the default layout.
 
+### [g18] A shop file lists the context folders of its shop
+- [r18] While a shop folder holds a shop file that holds a context folder, when the person locates the contexts of the shop folder, the shop service shall return every context folder that the shop file holds.
+
+### [g19] A shop folder whose shop file lists no context folder is its one context folder
+- [r19] While a shop folder holds no shop file that holds a context folder, when the person locates the contexts of the shop folder, the shop service shall return the shop folder.
+
+### [g20] A shop folder that lists context folders and holds no bounded context is not located
+- [r20] While a shop folder holds a shop file that holds a context folder and the shop folder holds no index file and the shop folder holds no layout file, if the person locates the shop folder, then the shop service shall refuse the request and name the shop file.
+
+### [g21] A bounded context kept with a project folder is founded there and listed in the shop file
+- [r21] When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.
+
