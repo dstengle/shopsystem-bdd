@@ -118,4 +118,4 @@ def test_a_folder_outside_the_context_folder_is_given_relative_to_it(tmp_path):
     found = layout.located(tmp_path / "ctx")
     assert found.relative(found.plugin_version) == "../x/plugin-version"
     assert found.relative(found.plugin_version.resolve()) == "../x/plugin-version"
-    assert found.relative(found.index) == "spec/index.md"
+    assert found.relative(found.index) == layout.default().index.as_posix()

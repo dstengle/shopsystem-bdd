@@ -16,6 +16,7 @@ import shop_run
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
 if str(SCRIPTS) not in sys.path:
     sys.path.append(str(SCRIPTS))
+from plumbing import layout
 from upgrades import migrate_upgrade
 
 INDEX = "---\nid: bounded-context/example.org/acme/shop\n---\n# shop\n"
@@ -133,14 +134,14 @@ class NoIdentity(unittest.TestCase):
 def test_an_upgrade_under_a_moved_shop_folder_commits_the_plugin_version_file_there():
     """A context whose layout file moves its shop folder has its plugin version file written and committed there
     (b1025 review f1, b1045)."""
-    root = repository({"spec/index.md": INDEX, "context.toml": 'shop = "work"\n', "work/plugin-version": "0.47.0\n"})
+    root = repository({layout.default().index.as_posix(): INDEX, "context.toml": 'shop = "work"\n', "work/plugin-version": "0.47.0\n"})
     done = migrate(root, "upgrade")
     assert done.returncode == 0, done.stdout + done.stderr
     assert status_of(root) == ""
     show = lambda *a: subprocess.run(["git", *a], cwd=root, capture_output=True, text=True).stdout
     assert "work/plugin-version" in show("show", "--name-only", "--format=", "HEAD").split()
     assert show("show", "HEAD:work/plugin-version").strip() == migrate_upgrade.plugin_version()
-    assert not (root / ".shop" / "plugin-version").exists()
+    assert not layout.default(root).plugin_version.exists()
 
 if __name__ == "__main__":
     unittest.main()

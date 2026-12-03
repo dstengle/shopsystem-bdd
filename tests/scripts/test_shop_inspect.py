@@ -9,6 +9,7 @@ import shop_contexts
 import shop_inspect
 import shop_run
 from docs_testing import EXAMPLE
+from plumbing import layout
 
 VERSION_FILE = ".shop/plugin-version"
 UNFORMED = "example.org/home/notes"
@@ -58,7 +59,7 @@ def test_a_file_that_is_not_utf_8_is_named_beside_the_rest(tmp_path):
 
 def test_a_shop_folder_the_layout_moves_is_inspected_there(tmp_path):
     (tmp_path / "context.toml").write_text('shop = "work"\n')
-    (tmp_path / ".shop").mkdir()
+    layout.default(tmp_path).shop.mkdir()
     (tmp_path / VERSION_FILE).write_text("0.47.0\n")
     [(name, message)] = shop_inspect.version(tmp_path)
     assert name == "repository:%s" % tmp_path.resolve() and "plugin version file work/plugin-version;" in message
