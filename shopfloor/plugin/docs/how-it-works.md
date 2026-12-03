@@ -10,8 +10,8 @@ what the workflow does with git and GitHub along the way. You don't need any of 
 a refusal surprises you, or when you want to know why a batch is shaped the way it is.
 
 Each part ends with a link to the design record that tells the full story:
-[the controlled language 4](../.shop/records/2026-11-09-cnl-4/design.md) for the language and its checks, and
-[the workflow simplified](../.shop/records/2026-11-04-workflow-simplification/design.md) for items, batches and
+[the controlled language 4](../../.shop/records/2026-11-09-cnl-4/design.md) for the language and its checks, and
+[the workflow simplified](../../.shop/records/2026-11-04-workflow-simplification/design.md) for items, batches and
 reviews.
 
 ## One line, all the way through
@@ -287,7 +287,7 @@ gitGraph
   commit id: "work batch merged"
 ```
 
-The full story is goal 5 of [the workflow simplified](../.shop/records/2026-11-04-workflow-simplification/design.md).
+The full story is goal 5 of [the workflow simplified](../../.shop/records/2026-11-04-workflow-simplification/design.md).
 
 ### The driver and its subagents
 
@@ -319,7 +319,7 @@ writes graded findings.
 review marks the pull request ready and the batch `awaiting-merge`. A review with a finding to fix sends the batch
 back to `building`: the fix is a commit on the item's branch with a `Finding: f<m>` trailer, and the re-review reads
 only the commits since the last one. Goal 6 of
-[the workflow simplified](../.shop/records/2026-11-04-workflow-simplification/design.md) says why one review at the
+[the workflow simplified](../../.shop/records/2026-11-04-workflow-simplification/design.md) says why one review at the
 end catches more, for less, than a review after every task.
 
 ### Requests: a GitHub issue with a fenced block

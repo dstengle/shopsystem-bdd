@@ -332,7 +332,7 @@ wrote features/items.feature
 
 Ids are short and local to their file: `g14` and `r14` in `items.md`, written `items#r14` from elsewhere. An id is
 never reused and a line is never edited in place: a changed line gets a new id and the old one goes to `retired:`
-([decision 0085](../../spec/decisions/0085-requirements-retired-never-edited.md)).
+([decision 0085](../../../spec/decisions/0085-requirements-retired-never-edited.md)).
 
 Here is the whole path in a scratch clone of this repository. Say you want showing an item to give its status as
 well as its title. That changes `items#r12`, so the new line retires it:

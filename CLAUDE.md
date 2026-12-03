@@ -1,5 +1,11 @@
 # CLAUDE.md
 
+## Layout
+
+This repository is a shop (decision 0170): `shop.toml` lists its one bounded context, shopfloor, in `shopfloor/`, with
+its spec, features, tests and `.shop/`; the plugin installed is `shopfloor/plugin/`, only what it runs. Run `shop`
+in `shopfloor/` as `python3 plugin/scripts/shop ...`.
+
 ## Working rules
 
 - A request's lines only propose. Write accepted lines in this context's own terms, and keep how a request is kept
@@ -11,15 +17,15 @@
 - A stated intention goes into the backlog in the same turn: `shop work idea` for this context's own, `shop work request` for
   an upstream's. It is never kept only in a session's memory or in a record's findings.
 - Every report a session or an agent writes (an analysis, an investigation, research with recommendations) is kept
-  as `.shop/records/<date>-<topic>.md`, supporting files in a folder of the same name, indexed in
-  `.shop/records/README.md` and committed. `work record "<title>" --kind analysis --summary "<the index row>" --body
+  as `shopfloor/.shop/records/<date>-<topic>.md`, supporting files in a folder of the same name, indexed in
+  `shopfloor/.shop/records/README.md` and committed. `work record "<title>" --kind analysis --summary "<the index row>" --body
   <file>` writes the record file and its index row and commits them; `work record "<title>" --design --summary "<row>"
   --body <file>` a design's folder (below) and `work record "<title>" --plan --design <design> --body <file>` a plan in
   it; other supporting files are still written by hand. A committed record is never edited.
 - A design-decision is written by `work decision "<title>" --summary "<one sentence>" --tier <tier> --decision
   "<text>"`, never by hand. `spec forms` names the command that writes each other file form; copy no existing file
   to learn a form.
-- A design is reported as a record, under `.shop/records/<date>-<topic>/design.md`, in place of a skill's default
+- A design is reported as a record, under `shopfloor/.shop/records/<date>-<topic>/design.md`, in place of a skill's default
   `docs/superpowers/` path: nothing writes under `docs/superpowers/` (design-decision/final-layout). Its decisions are
   written as design-decisions, model changes and item lines. A plan is a batch's tasks; a plan file
   (`plan-*.md` beside the design) is a report.
@@ -38,9 +44,9 @@
 
 ## Size limit
 
-Code and test files, every tracked Python file, stay at 300 lines or fewer. `python3 scripts/tools size --limit 300` prints each one over it with its line count and exits 1 when there is any. A change does not push a file over the limit; a file that is over it already is split by the work that names it.
+Code and test files, every tracked Python file, stay at 300 lines or fewer. `python3 plugin/scripts/tools size --limit 300`, run in `shopfloor/`, prints each one over it with its line count and exits 1 when there is any. A change does not push a file over the limit; a file that is over it already is split by the work that names it.
 
 ## Code map
 
-The code map, each Python file of `scripts/` and `tests/` with its concern, is [docs/reference/code-map.md](docs/reference/code-map.md).
+The code map, each Python file of `shopfloor/plugin/scripts/` and `shopfloor/tests/` with its concern, is [shopfloor/docs/reference/code-map.md](shopfloor/docs/reference/code-map.md).
 Read it when placing or reviewing a Python file. A new concern gets a new Python file and a row there.
