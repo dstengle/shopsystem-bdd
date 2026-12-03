@@ -9,6 +9,7 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import adapter_cli
 import driver_cli
+from plumbing import plugin_home
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 
@@ -41,8 +42,9 @@ def test_a_parameter_the_operation_lacks_is_refused(contract):
 
 
 @pytest.fixture
-def repo(tmp_path):
+def repo(tmp_path, monkeypatch):
     subprocess.run(["git", "init", "-q", "-b", "main", str(tmp_path)], check=True)
+    monkeypatch.setenv("PYTHONPATH", str(plugin_home.SCRIPTS))     # the fixture's program run where it is
     return tmp_path
 
 

@@ -5,6 +5,7 @@ path segment (joined with `/`, `os.path.join`, `Path(...)`, `joinpath`, `open`) 
 `__file__`, `Path.cwd()`, `os.getcwd()` and `--show-toplevel`, which only an entry point (a script with no `.py`, which
 the rule never reads) may use; a subcommand's name in an argument list is no path segment."""
 import ast
+import functools
 import re
 import subprocess
 from pathlib import Path
@@ -34,13 +35,27 @@ def ruled(path):
 
 
 def added(since, path, folder):
-    """The numbers of the lines of `path` (relative to the context folder `folder`) the diff against `since` adds."""
-    done = subprocess.run(["git", "diff", "-U0", since, "--", path], capture_output=True, text=True, cwd=folder)
-    lines = set()
-    for found in HUNK.finditer(done.stdout):
-        start = int(found.group(1))
-        lines.update(range(start, start + int(found.group(2) or 1)))
-    return lines
+    """The numbers of the lines of `path` (relative to the context folder `folder`) the diff against `since` adds; a
+    file moved is diffed against where it was, so a move adds only the lines it changes (b1020)."""
+    return _added(since, str(folder)).get(Path(path).as_posix(), set())
+
+
+@functools.cache
+def _added(since, folder):
+    """{Python file relative to `folder`: the numbers of the lines the diff against `since` adds}, renames followed
+    over the whole repository, so a file moved into the folder from above it is a rename."""
+    prefix = subprocess.run(["git", "rev-parse", "--show-prefix"], capture_output=True, text=True,
+                            cwd=folder).stdout.strip()
+    done = subprocess.run(["git", "-c", "diff.renameLimit=0", "diff", "-U0", "-M", since, "--", ":(top)*.py"],
+                          capture_output=True, text=True, errors="replace", cwd=folder)
+    out, path = {}, None
+    for line in done.stdout.splitlines():
+        if line.startswith("+++ "):
+            path = line[len("+++ b/") + len(prefix):] if line.startswith("+++ b/" + prefix) else None
+        elif path is not None and (found := HUNK.match(line)):
+            start = int(found.group(1))
+            out.setdefault(path, set()).update(range(start, start + int(found.group(2) or 1)))
+    return out
 
 
 def source(since, path, folder):

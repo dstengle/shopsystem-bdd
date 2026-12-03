@@ -7,7 +7,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "plugin" / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
 from adapter_cli_respond import prepare, respond
 from plumbing.domain_envelope import Response
 from plumbing.shop_refused import Refused

@@ -10,6 +10,7 @@ import spec_packs
 import spec_relations
 import spec_rgl_vocab
 import spec_vocabulary
+from plumbing import plugin_home
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 CODIFIED = pathlib.Path(__file__).parent / "fixtures" / "codified-2"
@@ -163,7 +164,8 @@ def test_the_fixtures_lines_read_in_its_vocabulary():
         assert parsed.tree and not parsed.refusal, (line, parsed.refusal)
 
 
-def test_the_fixture_passes_model_check_and_its_features_are_current():
+def test_the_fixture_passes_model_check_and_its_features_are_current(monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", str(plugin_home.SCRIPTS))     # the fixture's program run where it is
     check = shop_run.run("spec", "check", cwd=FIXTURE)
     assert check.stdout.strip().endswith("0 violations, 0 warnings, 0 unresolved references, 0 file problems"), \
         check.stdout

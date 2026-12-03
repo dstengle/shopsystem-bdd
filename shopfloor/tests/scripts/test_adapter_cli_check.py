@@ -21,7 +21,7 @@ def context(tmp_path):
     root = tmp_path / "ctx"
     shutil.copytree(FIXTURE, root)
     program = root / "notes_cli.py"
-    program.write_text(program.read_text().replace('Path(__file__).resolve().parents[4] / "plugin" / "scripts"', repr(SCRIPTS)))
+    program.write_text(program.read_text().replace('Path(__file__).resolve().parents[4] / "scripts"', repr(SCRIPTS)))
     _contract(root).write_text(adapter_annotate.annotated(_contract(root).read_text(), {}))    # no requirements held
     return root
 
@@ -41,7 +41,8 @@ def _codes(root):
     return [(code, subject) for code, subject, _ in adapter_cli_check.problems(root)]
 
 
-def test_the_fixture_is_clean():
+def test_the_fixture_is_clean(monkeypatch):
+    monkeypatch.setenv("PYTHONPATH", SCRIPTS)      # the fixture's program run where it is, the plugin's scripts named
     assert adapter_cli_check.problems(FIXTURE) == []
 
 

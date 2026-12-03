@@ -50,13 +50,17 @@ def linter_env(folder):
 
 
 def kept(since):
-    """The Python files changed against `since`, relative to the context folder: of it alone, which git names
-    relative to it (`--relative`) when it is below the top level of its repository (b1064)."""
-    done = subprocess.run(["git", "diff", "--name-only", "--relative", "--diff-filter=d", since, "--", "*.py"],
-                          capture_output=True, text=True, cwd=layout.context_folder())
+    """The Python files changed against `since`, relative to the context folder: of it alone, when it is below the top
+    level of its repository (b1064); a file moved and left as it was is no change (b1020)."""
+    folder = layout.context_folder()
+    prefix = subprocess.run(["git", "rev-parse", "--show-prefix"], capture_output=True, text=True,
+                            cwd=folder).stdout.strip()
+    done = subprocess.run(["git", "-c", "diff.renameLimit=0", "diff", "--name-status", "-M", "--diff-filter=d", since,
+                           "--", ":(top)*.py"], capture_output=True, text=True, cwd=folder)
     if done.returncode:
         raise Refused(done.stderr.strip())
-    return done.stdout.split()
+    rows = [line.split("\t") for line in done.stdout.splitlines()]
+    return [row[-1][len(prefix):] for row in rows if row[0] != "R100" and row[-1].startswith(prefix)]
 
 
 def cmd_check(args):
