@@ -30,9 +30,9 @@ def ruled(path):
     return bool(parts) and parts[0] in UNDER and Path(path).as_posix() not in PATH_MODULES
 
 
-def added(since, path):
-    """The numbers of the lines of `path` the diff against `since` adds."""
-    done = subprocess.run(["git", "diff", "-U0", since, "--", path], capture_output=True, text=True)
+def added(since, path, cwd=None):
+    """The numbers of the lines of `path` the diff against `since` adds (in the repository at `cwd`)."""
+    done = subprocess.run(["git", "diff", "-U0", since, "--", path], capture_output=True, text=True, cwd=cwd)
     lines = set()
     for found in HUNK.finditer(done.stdout):
         start = int(found.group(1))
@@ -40,11 +40,11 @@ def added(since, path):
     return lines
 
 
-def source(since, path):
+def source(since, path, cwd=None):
     """The text of `path` the diff's added lines are numbered in: the commit's for a range of commits, else the file."""
     if "..." not in since:
-        return Path(path).read_text(encoding="utf-8")
-    done = subprocess.run(["git", "show", "HEAD:%s" % path], capture_output=True, text=True)
+        return Path(cwd or ".", path).read_text(encoding="utf-8")
+    done = subprocess.run(["git", "show", "HEAD:%s" % path], capture_output=True, text=True, cwd=cwd)
     return done.stdout
 
 
@@ -101,3 +101,15 @@ def check(since, paths):
                   if n in lines]
     print("\n".join(found) or "clean")
     return bool(found)
+
+
+def adding(tree, since):
+    """[(Python file, line, layout path)] of each layout path the change of the clean worktree `tree` since the commit
+    `since` adds (batches r228, b1055: `work batch done`), its paths from the worktree's top."""
+    done = subprocess.run(["git", "diff", "--name-only", "--diff-filter=d", since, "HEAD"], capture_output=True,
+                          text=True, cwd=tree)
+    found = []
+    for path in (p for p in done.stdout.splitlines() if p.endswith(".py") and ruled(p)):
+        lines = added(since, path, cwd=tree)
+        found += [(path, n, text) for n, text in layout_paths(source(since, path, cwd=tree)) if n in lines]
+    return found
