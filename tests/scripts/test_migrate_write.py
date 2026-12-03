@@ -3,12 +3,10 @@ is not UTF-8 but names a moved path is a change it cannot make."""
 import atexit
 import shutil
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from plumbing import migrate_write as writing
 from plumbing.migrate_layout import Plan, plan_ids, plan_moves
 from upgrades.migrate_ledger import plan_ledger

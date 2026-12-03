@@ -17,8 +17,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tests"))
 import shop_run
 import toolchain
+from plumbing import plugin_home
 
-SCRIPT = ROOT / "scripts" / "spec"
+SCRIPT = plugin_home.script("spec")
 GLOSSARY = ROOT / "tests" / "scripts" / "fixtures" / "glossary" / "spec" / "index.md"
 PATH = "example.org/fixture/glossary"
 CTX = f"bounded-context/{PATH}"
@@ -289,7 +290,7 @@ class CheckTest(CodifiedTest):
 
 class LiveTest(unittest.TestCase):
     def test_every_file_of_the_live_spec_is_codified(self):
-        sys.path.insert(0, str(ROOT / "scripts"))
+        sys.path.insert(0, str(plugin_home.SCRIPTS))
         import spec_read
         files = [ROOT / "spec" / "index.md", ROOT / "spec" / "universal.md",
                  *sorted((ROOT / "spec" / "capabilities").glob("*.md"))]

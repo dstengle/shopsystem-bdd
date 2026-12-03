@@ -13,12 +13,13 @@ and `exit` the process's own.
 `usage_error` is whether a run was refused for a command no parser reads. test_shop_run holds that no test runs a shop
 program another way."""
 import json
-import pathlib
 import re
 import subprocess
 import sys
 
-SCRIPTS = pathlib.Path(__file__).resolve().parents[1] / "scripts"
+from plumbing import plugin_home
+
+SCRIPTS = plugin_home.SCRIPTS
 HELD = ("done", "returned", "passed")
 ERRING = ("refused", "failed", "broken")
 SAID = re.compile(r"^outcome: (%s)[ \t]*(?:\n|\Z)" % "|".join(HELD + ERRING), re.MULTILINE)

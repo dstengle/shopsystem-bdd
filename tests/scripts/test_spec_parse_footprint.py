@@ -13,6 +13,7 @@ import spec_parse_cache
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "tests" / "scripts" / "fixtures"
@@ -66,7 +67,7 @@ def test_a_term_the_line_uses_parses_it_again(tmp_path, cache, monkeypatch):
 def corpus():
     lines = []
     for name in ("core-4.txt", "refused.txt"):
-        for line in (REPO / "grammar" / "corpus" / name).read_text().splitlines():
+        for line in (plugin_home.GRAMMAR / "corpus" / name).read_text().splitlines():
             if line.strip() and not line.startswith(("#", "=")):
                 lines.append(line)
     return list(dict.fromkeys(lines))

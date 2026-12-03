@@ -275,3 +275,6 @@ when the change is merged.
 ### [g227] A task in a project folder whose kept change touches a file of its chore finishes
 - [r227] While a session works in a project folder and a task of an item is `running` and the item holds a chore and the chore holds a file and a kept change in the workspace of the task touches the file and the chore does not break in the workspace of the task, when the session finishes the task, the batches service shall set the status of the task to `done`.
 
+### [g228] A task whose kept change adds a layout path to a Python file is not finished
+- [r228] While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path, if a session finishes the task, then the batches service shall refuse the request and name the layout path and the Python file.
+

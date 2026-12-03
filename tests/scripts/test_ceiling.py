@@ -6,6 +6,8 @@ import shutil
 import subprocess
 import sys
 
+from plumbing import plugin_home
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
 
 
@@ -14,10 +16,13 @@ def run(tmp_path, ceiling):
     if not project.exists():
         project.mkdir()
         shutil.copy(REPO / "conftest.py", project / "conftest.py")
+        # the root conftest finds the plugin: here, a plugin/ folder linking the scripts
+        (project / "plugin").mkdir()
+        (project / "plugin" / plugin_home.SCRIPTS.name).symlink_to(plugin_home.SCRIPTS)
         (project / "pytest.ini").write_text("[pytest]\n")
         (project / "test_it.py").write_text("import time\n\n\ndef test_slow():\n    time.sleep(0.3)\n\n\n"
                                              "def test_quick():\n    pass\n")
-    env = dict(os.environ, SHOPSYSTEM_TEST_CEILING=ceiling, PYTHONPATH=str(REPO / "scripts"))
+    env = dict(os.environ, SHOPSYSTEM_TEST_CEILING=ceiling, PYTHONPATH=str(plugin_home.SCRIPTS))
     done = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:xdist", "-p", "no:cacheprovider", "-q"],
                           cwd=project, env=env, capture_output=True, text=True, timeout=120)
     return done

@@ -15,8 +15,9 @@ import codified2_constructs as K
 import codified2_world as C
 import shop_run
 import toolchain
+from plumbing import plugin_home
 
-FEATURES = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 LINES = ["When the person runs `work backlog` with the `--json` option, `work` shall exit successfully.",
          ("While a session follows a stage, if the person runs `work start`, then `work` shall exit with an error "
           "naming the stage."),

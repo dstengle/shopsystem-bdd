@@ -18,9 +18,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"
 import codified2_world as C
 import shop_run
 import toolchain
+from plumbing import layout, plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-FEATURES = REPO / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 LINES = ["When a session ends a stage, `work` shall print the stage.",
          "When the person runs `work start`, `work` shall exit with an error naming `work start` and change nothing."]
 
@@ -124,7 +125,7 @@ def test_pytest_bdd_runs_a_codified2_feature_through_its_handlers(tmp_path, bind
     repo = world(tmp_path / "ctx")
     tests, seen = tmp_path / "t", tmp_path / "seen.txt"
     tests.mkdir()
-    names = {"scenarios": str(REPO / "tests" / "scenarios"), "scripts": str(REPO / "scripts"), "root": str(repo),
+    names = {"scenarios": str(layout.located(REPO).scenarios), "scripts": str(plugin_home.SCRIPTS), "root": str(repo),
              "here": str(tests), "seen": str(seen), "feature": str(repo / "features" / "c1.feature")}
     (tests / "conftest.py").write_text(CONFTEST % names)
     (tests / "c1_handlers.py").write_text(HANDLERS % names)

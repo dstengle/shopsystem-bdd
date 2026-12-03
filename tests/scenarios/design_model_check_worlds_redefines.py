@@ -15,6 +15,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from plumbing import plugin_home
+
 
 def _sibling(name, module):
     if module not in sys.modules:
@@ -44,7 +46,7 @@ def fixture(repo, overlapping=False):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
     program = (FIXTURE / "notes_cli.py").read_text()
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
-                                                       repr(str(ROOT / "scripts"))))
+                                                       repr(str(plugin_home.SCRIPTS))))
     model = repo / "spec" / "modules" / "notes.md"
     text = model.read_text()
     assert "  operation list()" in text, text
@@ -70,7 +72,7 @@ def requirement(line):
 def read_by(step, stdout):
     """The operation the entry of the verb return names that the one tree `spec parse` printed uses ("" of the
     pack's entry), read off the tree's fun `e_return_action_<n>_<m>` and grammar 4's vocabulary of the world."""
-    sys.path.insert(0, str(ROOT / "scripts"))
+    sys.path.insert(0, str(plugin_home.SCRIPTS))
     import spec_rgl_vocab
     funs = re.findall(r"\be_return_action_(\d+)_\d+\b", stdout)
     assert len(set(funs)) == 1, stdout

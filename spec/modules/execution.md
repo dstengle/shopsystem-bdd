@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/execution
 kind: module
-imports: [tracking, specification, upgrades, measurement]
+imports: [tracking, specification, upgrades, measurement, analysis]
 ---
 
 # Work execution
@@ -66,7 +66,7 @@ object shared workspace kind of workspace
 service batches
   operation open(batch)  outcomes: done → the batch
   operation resume(batch)  outcomes: done
-  operation finish(task)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature
+  operation finish(task)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path
   operation park(item)  outcomes: done
   operation submit(batch)  outcomes: done → the proposed change | refused: task not done, kept change citing no item, batch with no base merge
   operation merge(proposed change)  outcomes: done

@@ -7,9 +7,9 @@ from types import ModuleType, SimpleNamespace
 from weakref import WeakKeyDictionary
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
 
 import spec_unbuilt
+from plumbing import plugin_home
 
 HEAD = """---
 id: capability/ex.com/prod/ctx/demo
@@ -152,7 +152,7 @@ test_built.__scenario__ = SimpleNamespace(feature=SimpleNamespace(filename="/x/f
 
 def test_an_unbuilt_scenario_that_passes_fails_the_run(tmp_path):
     root = root_with(tmp_path, "unbuilt: [r2]\n")
-    (root / "conftest.py").write_text(CONFTEST % str(REPO / "scripts"))
+    (root / "conftest.py").write_text(CONFTEST % str(plugin_home.SCRIPTS))
     (root / "test_demo.py").write_text(PASSING)
     done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "test_demo.py"], cwd=root,
                           capture_output=True, text=True)

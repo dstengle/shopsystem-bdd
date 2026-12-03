@@ -12,7 +12,9 @@ import tempfile
 import unittest
 from contextlib import redirect_stdout
 
-SCRIPTS = pathlib.Path(__file__).resolve().parents[2] / "scripts"
+from plumbing import plugin_home
+
+SCRIPTS = plugin_home.SCRIPTS
 sys.path.insert(0, str(SCRIPTS))
 import shop_run
 import tools_grammar
@@ -250,12 +252,11 @@ class GrammarTest(unittest.TestCase):
         self.assertFalse((self.tmp / "gf-rgl-20250812").exists())
 
     def test_nothing_imports_telingo_or_the_old_solver(self):
-        root = pathlib.Path(__file__).resolve().parents[2]
-        files = list((root / "scripts").glob("*.py")) + [root / "scripts" / n for n in ("tools", "spec", "features")]
+        files = list(plugin_home.SCRIPTS.glob("*.py")) + [plugin_home.script(n) for n in ("tools", "spec", "features")]
         pattern = r"^\s*(import|from)\s+(telingo|spec_engine|spec_logic\b|spec_logic_np|spec_trace\b)"
         bad = sorted(p.name for p in files if re.search(pattern, p.read_text(), re.MULTILINE))
         self.assertEqual(bad, [])
-        self.assertFalse((root / "grammar" / "background.lp").exists() or (root / "grammar" / "cone.lp").exists())
+        self.assertFalse((plugin_home.GRAMMAR / "background.lp").exists() or (plugin_home.GRAMMAR / "cone.lp").exists())
 
 
 if __name__ == "__main__":

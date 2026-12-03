@@ -11,11 +11,12 @@ import sys
 
 import docs_tutorial
 import toolchain
-from docs_testing import REPO
+from docs_testing import HOME
+from plumbing import plugin_home
 
 PAGE = "docs/tutorial.md"
-MANIFEST = json.loads((REPO / "docs" / "tutorial-steps.json").read_text(encoding="utf-8"))
-HOOK = REPO / "scripts" / "tutorial_hook"
+MANIFEST = json.loads((plugin_home.DOCS / "tutorial-steps.json").read_text(encoding="utf-8"))
+HOOK = plugin_home.script("tutorial_hook")
 NUMBERED = re.compile(r"^\d+\. ")
 
 
@@ -30,7 +31,7 @@ def state(folder):
 
 
 def test_the_manifest_names_each_section_of_the_page_with_a_step_in_order_with_its_you_say():
-    page = docs_tutorial.sections((REPO / PAGE).read_text(encoding="utf-8"))
+    page = docs_tutorial.sections((HOME / PAGE).read_text(encoding="utf-8"))
     walked = [(heading, say) for heading, say, steps in page if steps]
     assert MANIFEST["page"] == PAGE
     assert [(s["heading"], s["say"]) for s in MANIFEST["steps"]] == walked
@@ -46,7 +47,7 @@ def test_each_step_s_check_fails_before_its_section_is_walked_and_passes_after(t
     folder = tmp_path / "notes"
     folder.mkdir()
     assert hook(folder, "start", env=env)[0] == 0 and state(folder) == 0
-    walked = {heading: steps for heading, _, steps in docs_tutorial.sections((REPO / PAGE).read_text("utf-8"))}
+    walked = {heading: steps for heading, _, steps in docs_tutorial.sections((HOME / PAGE).read_text("utf-8"))}
     pull = None
     for k, step in enumerate(MANIFEST["steps"]):
         code, out, _ = hook(folder, "check", env=env)

@@ -3,10 +3,11 @@ it, in-process, on the scenario's date. What it built for `measure initiative` w
 import importlib.machinery
 import importlib.util
 import json
-import pathlib
 import sys
 
-SCRIPTS = pathlib.Path(__file__).resolve().parents[2] / "scripts"
+from plumbing import plugin_home
+
+SCRIPTS = plugin_home.SCRIPTS
 
 DAY = "2026-10-22"
 INITIATIVE = "i7-cart"

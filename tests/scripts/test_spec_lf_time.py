@@ -18,10 +18,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "request-4-time"
-CORPUS = REPO / "grammar" / "corpus" / "time-4.txt"
+CORPUS = plugin_home.GRAMMAR / "corpus" / "time-4.txt"
 ON = "when the person runs `work start` on the deadline, `work` shall "
 
 
@@ -61,7 +62,7 @@ BLOCK = re.compile(r"^```reading-time\n(.*?)\n```$", re.MULTILINE | re.DOTALL)
 
 def blocks():
     """The blocks of grammar/language.md's section on time: a line and what grammar 4 reads it as."""
-    return [b.split("\n", 1) for b in BLOCK.findall((REPO / "grammar" / "language.md").read_text())]
+    return [b.split("\n", 1) for b in BLOCK.findall((plugin_home.GRAMMAR / "language.md").read_text())]
 
 
 def test_the_language_reference_shows_each_time_construct():

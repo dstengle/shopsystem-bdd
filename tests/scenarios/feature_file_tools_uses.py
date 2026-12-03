@@ -18,7 +18,8 @@ import re
 import sys
 from pathlib import Path
 
-PLUGIN = Path(__file__).resolve().parents[2]
+from plumbing import layout, plugin_home
+
 CODES = ("holds-exactly", "nothing", "order-by", "order-by-every")
 # on a response's object (b297): the files a relative clause's, the act one with a recipient, as a feed's "return"
 RETURNING = ("- **keep** (verb, state): an agent holds on to a file. Frame: agent keeps file.\n"
@@ -127,7 +128,7 @@ def preconditioned(w, code):
 
 
 def example(code):
-    text = (PLUGIN / "grammar" / "constructs.md").read_text()
+    text = (plugin_home.GRAMMAR / "constructs.md").read_text()
     return re.search(r"^## %s\n.*?```construct\n(.*?)\n" % re.escape(code), text, re.DOTALL | re.MULTILINE).group(1)
 
 
@@ -138,7 +139,7 @@ def prepare(step, w, write, name, path):
     if code is None:
         assert fact is None, "no b298 world reads the fact %r" % (fact,)
         return False
-    index = (PLUGIN / "grammar" / "corpus" / "constructs" / "spec" / "index.md").read_text()
+    index = layout.located(plugin_home.CORPUS / "constructs").index.read_text()
     line, index = line or preconditioned(w, code) or example(code), index + (RETURNING if line else "")
     if code == "order-by" and unthinged(w):
         line, index = ORDERED_RETURN, index.replace("\n- **give** (verb", "\n%s- **give** (verb" % RETURN_WORKTREE, 1)
@@ -157,8 +158,8 @@ def prepare(step, w, write, name, path):
 
 def uses(step, name):
     """Assert that a step of the feature of `name` uses the construct the Then names."""
-    if str(PLUGIN / "scripts") not in sys.path:
-        sys.path.insert(0, str(PLUGIN / "scripts"))
+    if str(plugin_home.SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(plugin_home.SCRIPTS))
     import model_constructs
     import spec_gf
     import spec_rgl_steps
@@ -175,8 +176,8 @@ def uses(step, name):
 
 def counter(step, name):
     """Assert that the feature of `name` has an order counter-example (b275)."""
-    if str(PLUGIN / "scripts") not in sys.path:
-        sys.path.insert(0, str(PLUGIN / "scripts"))
+    if str(plugin_home.SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(plugin_home.SCRIPTS))
     import features_vocab4
     import spec_lf_order
     import spec_rgl_vocab

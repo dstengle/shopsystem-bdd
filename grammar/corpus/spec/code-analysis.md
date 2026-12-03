@@ -349,3 +349,21 @@ shall [x4: agent the person (constant), x5: repository "the repository the reque
   response
     complete(e2, subject: x6, object: x7)
 ```
+
+## r22
+From: b1064 r22.
+
+```reading
+While this session works in a project folder and a Python file differs from the base branch and the Python file holds a finding of an analysis tool, when the person lints this repository, the code analysis service shall return the finding and fail the check.
+shall [x1: session "the session that runs the command" (indexical), x4: base branch "the base branch of the repository the request is made in" (indexical), x7: agent the person (constant), x8: repository "the repository the request is made in" (indexical), x9: service the code analysis service (constant), x10: check "the check the trigger makes" (indexical)]
+  while [x2: project folder, x3: Python file, x5: finding, x6: analysis tool]
+    work(subject: x1, in: x2)
+    differ(subject: x3, from: x4)
+    of(x5, x6)
+    in(x5, x3)
+  when
+    request(e1, code analysis.lint, subject: x7, object: x8)
+  response
+    return(e2, subject: x9, object: x5)
+    fail(e3, subject: x9, object: x10)
+```

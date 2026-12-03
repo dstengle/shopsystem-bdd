@@ -11,6 +11,7 @@ import shop_run
 import transcript_testing as T
 from backlog_testing import git, work
 from measure_batch_read import project_dir
+from plumbing import plugin_home
 
 
 @pytest.fixture
@@ -173,7 +174,7 @@ def test_hook_takes_no_words(backlog_repo):
 
 
 def test_the_hook_is_wired():
-    hooks = json.loads((T.Path(__file__).resolve().parents[2] / "hooks/hooks.json").read_text())["hooks"]
+    hooks = json.loads((plugin_home.HOOKS / "hooks.json").read_text())["hooks"]
     commands = [h["command"] for group in hooks["UserPromptSubmit"] for h in group["hooks"]]
     assert len(commands) == 1
     assert commands[0].endswith('conversation_hook" quote'), commands

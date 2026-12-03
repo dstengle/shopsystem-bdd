@@ -2,10 +2,11 @@
 request, a line with no line outcome yet as unsettled; the requests and the uncited observations, and no initiative or
 work-item of the frozen queue; an observation a frozen initiative cites is not uncited."""
 import json
-import pathlib
 import sys
 
-SCRIPTS = pathlib.Path(__file__).resolve().parents[2] / "scripts"
+from plumbing import plugin_home
+
+SCRIPTS = plugin_home.SCRIPTS
 sys.path.insert(0, str(SCRIPTS))
 import request_view
 

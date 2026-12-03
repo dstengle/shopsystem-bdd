@@ -9,12 +9,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import domain_model
 import shop_run
 import toolchain
+from plumbing import plugin_home
 from upgrades import migrate_upgrade
 from upgrades import migrate_upgrade_domain as step
 
@@ -71,7 +71,7 @@ def test_notes_cli_is_scaffolded_and_its_lines_named(tmp_path):
     index = (root / "spec/index.md").read_text()
     assert "imports: [request]" in index and "## Glossary" not in index and "## Relations" not in index
     capability = (root / "spec/capabilities/notes.md").read_text()
-    plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text())["version"]
+    plugin = json.loads(plugin_home.MANIFEST.read_text())["version"]
     assert "\n%s: notes-cli\n" % module_field(plugin) in capability
     assert "- [r1] When the person runs `notes add`" in capability       # no line reworded
     assert (root / "spec/moves.json").read_text() == "{}\n"

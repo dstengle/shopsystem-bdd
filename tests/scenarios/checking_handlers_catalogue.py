@@ -11,6 +11,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from plumbing import plugin_home
+
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 GROUPS = {"g59", "g60", "g61", "g62"}
@@ -55,7 +57,7 @@ def runs(step):
     w, repo = world(step), step.repo
     (repo / "grammar").mkdir(exist_ok=True)
     for name in FILES:
-        shutil.copy(ROOT / "grammar" / name, repo / "grammar" / name)
+        shutil.copy(plugin_home.GRAMMAR / name, repo / plugin_home.relative(plugin_home.GRAMMAR / name))
     if w["unhad"]:
         _, code, name = UNHAD[w["unhad"]]
         path = repo / "grammar" / name

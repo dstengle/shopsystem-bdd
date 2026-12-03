@@ -10,7 +10,8 @@ a worktree with uncommitted changes is refused unless `--discard` (plan 4 review
 only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each change is one commit of the batch file
 (and the item) on the base branch, made under the lock. The checks shared with
 `work batch review` are here: the lines commit and the tests, and from batch_commits uncited commits and commits that
-change `.shop/`; `done` refuses a kept change that touches a feature (batches r205, b889), naming it."""
+change `.shop/`; `done` refuses a kept change that touches a feature (batches r205, b889), naming it, and one that
+adds a layout path to a Python file (tools_layout's rule alone, batches r228, b1055), naming both."""
 import shlex
 from pathlib import Path
 
@@ -27,6 +28,7 @@ import batch_rerun
 import batch_timings
 import outcome_read
 import spec_unbuilt
+import tools_layout
 from batch_commits import touching_feature, uncited, under_shop
 from batch_git import (
     delivery,
@@ -187,6 +189,13 @@ def checked(root, batch, task):
                       "writes (the batch's are rebuilt from the base at submit): %s" % (
                           command, label, task.branch, "; ".join(touching)),
                       reason="kept change touching a feature", names=["kept change:%s" % touching[0].split()[0]])
+    laid = tools_layout.adding(tree, since)        # the layout rule of `tools check` alone (r228, b1055)
+    if laid:
+        raise Refused("%s: %s: a kept change on %s adds a layout path to a Python file, which takes its paths from "
+                      "plumbing/layout: %s" % (command, label, task.branch, "; ".join(
+                          "%s:%d: layout path %s" % found for found in laid)),
+                      reason="Python file adding a layout path",
+                      names=["layout path:%s" % laid[0][2], "Python file:%s" % laid[0][0]])
     item = backlog_items.find(root, task.item)
     backlog_chore.in_scope(root, since, task.branch, item, "%s: %s" % (command, label))      # b316
     left = spec_unbuilt.unbuilt(tree)

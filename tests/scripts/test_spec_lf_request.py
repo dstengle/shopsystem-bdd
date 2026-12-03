@@ -13,6 +13,7 @@ import spec_lf
 import spec_rgl_steps
 import spec_steps4
 import toolchain
+from plumbing import plugin_home
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 
@@ -84,7 +85,7 @@ BLOCK = re.compile(r"^```reading\n(.*?)\n```$", re.MULTILINE | re.DOTALL)
 
 
 def twins():
-    text = (pathlib.Path(__file__).resolve().parents[2] / "grammar" / "language.md").read_text()
+    text = (plugin_home.GRAMMAR / "language.md").read_text()
     return [b.split("\n", 1)[0] for m in SECTIONS.finditer(text) for b in BLOCK.findall(m.group(0))
             if "\nrefused: " not in b]
 

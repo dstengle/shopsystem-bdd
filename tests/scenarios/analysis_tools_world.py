@@ -7,6 +7,8 @@ import pathlib
 import subprocess
 import sys
 
+from plumbing import plugin_home
+
 MAP = ".shop/scratch/tools/coverage"
 NAMES = ("coverage", "pytest-cov", "jedi", "ast-grep", "ruff", "vulture", "import-linter", "hypothesis")
 
@@ -61,7 +63,12 @@ if args[:3] == ["-m", "pip", "install"]:
     sys.exit(0)
 if args[:1] == ["-m"] and args[1] in ("ruff", "vulture"):
     note(*args[1:])
-    reply(config.get(args[1], ""))
+    given = [a for a in args[2:] if a.endswith(".py")]
+    gone = [a + ":1:1: E902 No such file or directory" for a in given if not os.path.isfile(a)]
+    found = config.get(args[1], "")
+    if found and given and found.split(":")[0] not in given:     # a finding is of a file it is given (b1064)
+        found = ""
+    reply("\n".join(gone + [found] if found else gone))
 if args[:2] == ["-m", "pytest"]:
     note(*args[1:])
     if config["pytest"] == "noop":
@@ -100,9 +107,13 @@ def put(root, files):
 
 def started(root, files=None, project=True):
     """The project as a git repository with a pytest.ini and src/cart.py (none with `project` false), once; these files
-    added."""
-    if not (root / ".git").exists():
+    added. A project folder's top level is a repository already (b1064): the project is first committed in it."""
+    fresh = not (root / ".git").exists()
+    if fresh and (root.parent / ".git").exists():
+        fresh = subprocess.run(["git", "rev-parse", "-q", "--verify", "HEAD"], cwd=root, capture_output=True).returncode
+    elif fresh:
         git(root, "init", "-q")
+    if fresh:
         project = {"pytest.ini": "[pytest]\ntestpaths = tests\npythonpath = src\n", "src/cart.py": CART} if project else {}
         files = {**project, **(files or {})}
     return put(root, files or {})
@@ -156,7 +167,7 @@ def pip_calls(python):
 def rgl_source(gf, where, env):
     """A gf-rgl source tree at <where>, one empty module of each the RGL's build compiles, named to `tools install` by
     $SHOPSYSTEM_GF_RGL_SRC; the stand-in GF at <gf> made the real one, which builds it in a moment."""
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "scripts"))
+    sys.path.insert(0, str(plugin_home.SCRIPTS))
     import tools_grammar
     real = tools_grammar.gf_binary({k: v for k, v in os.environ.items() if k != "XDG_DATA_HOME"})
     assert real, "no gf to build the RGL with: run `python3 scripts/tools install`"

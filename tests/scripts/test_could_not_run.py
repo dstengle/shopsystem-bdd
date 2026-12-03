@@ -7,9 +7,10 @@ import pathlib
 import sys
 
 import pytest
+from plumbing import layout, plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO / "scripts"), str(REPO / "tests")]
+sys.path[:0] = [str(plugin_home.SCRIPTS), str(layout.located(REPO).tests)]
 import adapter_cli_respond
 import shop_run
 import toolchain

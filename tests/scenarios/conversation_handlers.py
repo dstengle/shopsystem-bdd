@@ -20,6 +20,7 @@ import batch_plan
 import conversation_prompt
 import conversation_quote
 import measure_batch_read
+from plumbing import plugin_home
 from vocab import handler
 
 
@@ -137,7 +138,7 @@ def hook(step, event, sub, stdin):
     first, with the hook's stdin JSON."""
     argv = T.hook_command(event, sub)
     script = Path(argv[1])
-    assert argv[0] == "python3" and script.parent == HERE.parents[1] / "scripts", argv
+    assert argv[0] == "python3" and script.parent == plugin_home.SCRIPTS, argv
     B.index(step)
     if not (step.repo / ".shop").is_dir():
         (step.repo / ".shop").mkdir(parents=True)

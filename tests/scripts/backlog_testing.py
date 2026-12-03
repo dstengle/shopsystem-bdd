@@ -5,9 +5,10 @@ import sys
 from pathlib import Path
 
 import shop_run
+from plumbing import plugin_home
 
 REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = REPO / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 if str(SCRIPTS) not in sys.path:
     sys.path.insert(0, str(SCRIPTS))
 

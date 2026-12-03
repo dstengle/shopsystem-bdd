@@ -1810,3 +1810,24 @@ shall [x9: service the batches service (constant)]
   response
     initiates(e2, subject: x9, status(x3) = `done`)
 ```
+
+## r228
+From: b1055 r228.
+
+```reading
+While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path, if a session finishes the task, then the batches service shall refuse the request and name the layout path and the Python file.
+shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: task, x2: item, x3: kept change, x4: workspace, x5: Python file, x6: layout path]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x4, x1)
+    in(x3, x4)
+    touch(subject: x3, object: x5)
+    add(subject: x5, object: x6)
+  if [x7: session]
+    request(e1, batches.finish, subject: x7, object: x1)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x6)
+    name(e4, subject: x8, object: x5)
+```

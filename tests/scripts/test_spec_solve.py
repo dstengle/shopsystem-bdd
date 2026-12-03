@@ -16,6 +16,7 @@ import spec_solve
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 CLUSTER = REPO / "tests" / "scripts" / "fixtures" / "logic" / "cluster"
@@ -246,6 +247,6 @@ def test_the_findings_are_sorted_by_code_then_requirement(findings):
 
 
 def test_no_telingo_cone_pool_or_horizon():
-    text = (REPO / "scripts" / "spec_solve.py").read_text()
+    text = (plugin_home.script("spec_solve.py")).read_text()
     assert not re.search(r"telingo|spec_engine|spec_logic|spec_trace|cone|pool|horizon|HORIZON", text)
     assert len(text.splitlines()) <= 200

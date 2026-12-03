@@ -2,15 +2,15 @@
 other Python file of scripts/ names either folder, but the upgrade steps for a release before 0.47.0."""
 import re
 import subprocess
-from pathlib import Path
 
 import pytest
 import spec_held
 import spec_modules
+from plumbing import plugin_home
 from plumbing.frontmatter import module_of
 from plumbing.shop_refused import Refused
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 # the upgrade steps that write or read the folder as it was before 0.47.0
 SAID = ("%(top)sspec/model/ is the modules folder of a release before 0.47.0: run shop migrate "
         "upgrade; where no upgrade step is pending, or a model file is still there after it, move the file to "

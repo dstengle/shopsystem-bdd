@@ -13,10 +13,11 @@ import spec_rgl_vocab
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "codified-2"
-CORPUS = REPO / "grammar" / "corpus" / "core-4.txt"
+CORPUS = plugin_home.GRAMMAR / "corpus" / "core-4.txt"
 REQUEST = REPO / "tests" / "scripts" / "fixtures" / "request-4"     # the corpus's context, in request words
 
 

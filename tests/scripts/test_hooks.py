@@ -11,9 +11,10 @@ import pytest
 import shop_run
 import transcript_testing as T
 from conversation_prompt import kept
+from plumbing import plugin_home
 
 ROOT = Path(__file__).resolve().parents[2]
-HOOKS = json.loads((ROOT / "hooks" / "hooks.json").read_text())["hooks"]
+HOOKS = json.loads((plugin_home.HOOKS / "hooks.json").read_text())["hooks"]
 COMMANDS = [(event, h["command"]) for event, groups in sorted(HOOKS.items()) for g in groups for h in g["hooks"]]
 
 
@@ -60,7 +61,7 @@ def test_the_conversation_hook_exits_0_when_its_modules_are_missing(tmp_path, su
     """Whatever goes wrong, an import included, the hook is silent and exits 0."""
     alone = tmp_path / "alone"
     alone.mkdir()
-    (alone / "conversation_hook").write_text((ROOT / "scripts" / "conversation_hook").read_text())
+    (alone / "conversation_hook").write_text((plugin_home.script("conversation_hook")).read_text())
     done = subprocess.run([sys.executable, "-S", str(alone / "conversation_hook"), sub], cwd=tmp_path, input="{}",
                           capture_output=True, text=True, timeout=60)
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
@@ -101,7 +102,7 @@ def test_the_requests_hook_names_a_waiting_request_with_no_site_packages(tmp_pat
 def test_the_requests_hook_exits_0_when_its_modules_are_missing(tmp_path):
     alone = tmp_path / "alone"
     alone.mkdir()
-    (alone / "request_hook").write_text((ROOT / "scripts" / "request_hook").read_text())
+    (alone / "request_hook").write_text((plugin_home.script("request_hook")).read_text())
     done = subprocess.run([sys.executable, "-S", str(alone / "request_hook"), "watch"], cwd=tmp_path, input="{}",
                           capture_output=True, text=True, timeout=60)
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")

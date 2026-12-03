@@ -25,8 +25,9 @@ import re
 import sys
 from pathlib import Path
 
-PLUGIN = Path(__file__).resolve().parents[2]
-CONTEXT = PLUGIN / "grammar" / "corpus" / "constructs" / "spec" / "index.md"
+from plumbing import layout, plugin_home
+
+CONTEXT = layout.located(plugin_home.CORPUS / "constructs").index
 NAME, PATH = "c1", "ex.com/prod/ctx"
 GIVEN = [["the file `a.txt` holds:", "  one line", "  another line"],
          ["the file `b.txt` holds:", "  | step | count |", "  | Given | 2 |"],
@@ -58,14 +59,14 @@ def _codified2():
 
 def excluded():
     """The construct codes language.md's section #16 names: the lines `spec logic` does not read yet."""
-    text = (PLUGIN / "grammar" / "language.md").read_text()
+    text = (plugin_home.GRAMMAR / "language.md").read_text()
     part = text.split("\n### #16: history, moments", 1)[1].split("\n#", 1)[0]
     return set(re.findall(r"`([a-z][a-z-]+)`", part)) - {"model", "spec", "features"}
 
 
 def examples():
     """(code, line) of each "shall" example of the catalogue whose construct `spec logic` reads."""
-    text = (PLUGIN / "grammar" / "constructs.md").read_text()
+    text = (plugin_home.GRAMMAR / "constructs.md").read_text()
     found = re.findall(r"^## (\S+)\n(.*?)```construct\n(.*?)\n(.*?)\n", text, re.DOTALL | re.MULTILINE)
     out = excluded()     # and an example read in another context than the catalogue's (a request's)
     return [(code, line) for code, head, line, form in found if form.startswith("shall") and code not in out

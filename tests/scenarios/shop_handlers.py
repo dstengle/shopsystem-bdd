@@ -13,6 +13,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from plumbing import plugin_home
+
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 PRODUCT = "example.org/home"
@@ -106,8 +108,8 @@ def runs(step):
 
 def scripts(name):
     import importlib
-    if str(ROOT / "scripts") not in sys.path:
-        sys.path.insert(0, str(ROOT / "scripts"))
+    if str(plugin_home.SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(plugin_home.SCRIPTS))
     return importlib.import_module(name)
 
 
