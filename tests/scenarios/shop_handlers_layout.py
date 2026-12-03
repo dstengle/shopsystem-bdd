@@ -15,6 +15,8 @@ the context folder is what the Thens read."""
 import json
 import sys
 
+from plumbing import layout
+
 W = sys.modules["shop_work_queue_world"]
 DEFAULT = {"spec": "spec", "features": "features", "tests": "tests", "code": ["scripts"], "shop": ".shop"}
 
@@ -71,7 +73,7 @@ def folder(step, name):
 
 def nested(step, w):
     """This repository made in the context folder that holds it, which holds an index file; the search run there."""
-    index = step.repo / w["outer"] / "spec" / "index.md"
+    index = layout.located(step.repo / w["outer"]).index
     index.parent.mkdir(parents=True)
     index.write_text("---\nid: bounded-context/ex.com/prod/outer\n---\n# outer\n")
     here = folder(step, w["repository"])
