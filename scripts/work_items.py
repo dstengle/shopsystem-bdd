@@ -34,22 +34,37 @@ _WORKER = False
 TAG = re.compile(r"(?<![\w@])@([rg][1-9]\d*)(?![\w-])")
 
 
-def spec_root(config):
-    """The nearest directory at or above where pytest was started that has spec/capabilities/, else pytest's root."""
+def _laid(folder):
+    """The layout of `folder`, or None for a shop folder whose shop file lists contexts and that holds none (shop r20's
+    refusal, b1047): such a folder is passed over, never a stop at configuration."""
     # at use, not at load: the tree's conftest puts its own scripts first (b198)
-    from plumbing import layout
+    from plumbing import layout, shop_layout
+    from plumbing.shop_refused import Refused
+    try:
+        return layout.located(folder)
+    except Refused as why:
+        if why.reason == shop_layout.BARE:
+            return None
+        raise
+
+
+def spec_root(config):
+    """The nearest directory at or above where pytest was started that has spec/capabilities/, else pytest's root;
+    None when that root is a shop folder that lists contexts and holds none (b1047)."""
     start = pathlib.Path(config.invocation_params.dir).resolve()
     for here in (start, *start.parents):
-        if layout.located(here).capabilities.is_dir():
+        laid = _laid(here)
+        if laid is not None and laid.capabilities.is_dir():
             return here
-    return pathlib.Path(config.rootpath)
+    root = pathlib.Path(config.rootpath)
+    return root if _laid(root) is not None else None
 
 
 def tags(root):
-    """Every g<n> and r<n> a tag of a feature under `root`/features/ names, in order."""
-    from plumbing import layout
+    """Every g<n> and r<n> a tag of a feature under `root`/features/ names, in order; none for no root."""
     found = set()
-    for path in sorted(layout.located(root).features.glob("*.feature")):
+    laid = _laid(root) if root is not None else None
+    for path in sorted(laid.features.glob("*.feature") if laid else ()):
         for line in path.read_text().splitlines():
             if line.strip().startswith("@"):
                 found |= set(TAG.findall(line))
@@ -67,7 +82,9 @@ def pytest_collection_modifyitems(config, items):
     # imported here, after a tree's conftest has put its own scripts first (b198)
     import spec_unbuilt
 
-    spec_unbuilt.mark(items, spec_root(config))     # an unbuilt requirement's scenario is a strict xfail
+    root = spec_root(config)
+    if root is not None:
+        spec_unbuilt.mark(items, root)     # an unbuilt requirement's scenario is a strict xfail
     if os.environ.get(LAID):
         _keep_laid(config, items)
 
