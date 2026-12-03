@@ -750,12 +750,20 @@ $ shop work settings set review.size 1500
 Keeps a bounded context in this shop under its context id, in `.shop/contexts.toml`, and commits it. An id
 that is not of the context id form, `bounded-context/<domain>/<path>`, is refused, naming it. The shop's product id is
 its product's id, read off `.shop/product/product.toml`; while the product has an id, an id outside it is refused,
-naming it, and with none any id of the form is kept. An id the shop keeps already is refused, naming it.\
-Synopsis: `shop work context keep id`
+naming it, and with none any id of the form is kept. An id the shop keeps already is refused, naming it. With
+`--project`, the bounded context is founded in a project folder of its own too, in the same commit: the shop file
+`shop.toml` of the shop folder (the top level of the repository) lists the folder under the context's name, the last
+part of its id, and the folder gets each of these it does not hold already: `spec/index.md` naming the id, a layout
+file `context.toml` of the default layout, `.shop/contexts.toml` keeping its own id, and `pytest.ini`.\
+Synopsis: `shop work context keep id [--project PROJECT]`
+
+- `--project`: the project folder, relative to the shop folder.
 
 ```console
 $ shop work context keep bounded-context/missingmass.io/shopsystem/language
 kept bounded-context/missingmass.io/shopsystem/language
+$ shop work context keep bounded-context/missingmass.io/shopsystem/messaging --project messaging
+kept bounded-context/missingmass.io/shopsystem/messaging in messaging
 ```
 
 #### `shop work context list`
@@ -777,7 +785,9 @@ leaves out, or when the folder holds no layout file, the default layout's: `spec
 its code and `.shop`. A layout file is TOML in UTF-8 whose optional `spec`, `features`, `tests` and `shop` are each a
 relative folder and `code` a list of relative folders; one out of that form is refused, naming it. The context folder
 is the one `--context-folder` names, else the nearest folder at or above `--root` that holds a layout file or
-`spec/index.md`; every command's `--root` defaults to that folder of the current directory.\
+`spec/index.md`; every command's `--root` defaults to that folder of the current directory. A shop folder whose shop
+file `shop.toml` lists context folders while it holds no layout file and no `spec/index.md` is refused, naming the shop
+file: its bounded contexts are in the folders `shop work locate contexts` prints.\
 Synopsis: `shop work context paths [--context-folder FOLDER]`
 
 ```console
@@ -787,6 +797,21 @@ features: /home/me/notes/features
 tests: /home/me/notes/tests
 code: /home/me/notes/scripts
 shop: /home/me/notes/.shop
+```
+
+#### `shop work locate contexts`
+
+Prints the context folder of each bounded context of the shop, one a line: every folder the shop file `shop.toml` of
+the shop folder lists, else, while it lists none or there is no shop file, the shop folder itself, its one context
+folder. A shop file is TOML in UTF-8 whose optional `contexts` table holds each context's folder, relative to the shop
+folder, by the context's name; one out of that form is refused, naming it. The shop folder is the one `--shop-folder`
+names, else the top level of the git repository of `--root`.\
+Synopsis: `shop work locate contexts [--shop-folder SHOP_FOLDER]`
+
+```console
+$ shop work locate contexts
+/home/me/shop/shopfloor
+/home/me/shop/messaging
 ```
 
 #### `shop work inspect`

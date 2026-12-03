@@ -1515,9 +1515,11 @@ requirements = [
   "shop#r3: While a bounded context that has an id is in the shop, if the person entrusts a bounded context with the id, then the shop service shall refuse the request and name the id.",
   "shop#r6: While the product of the shop has an id, if the person entrusts a bounded context with another id that the id does not cover, then the shop service shall refuse the request and name the id.",
   "shop#r7: If the person entrusts a bounded context with an id that does not conform to the context id form, then the shop service shall refuse the request and name the id.",
+  "shop#r21: When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.",
 ]
 [operations."shop.keep".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/language" }
+"project folder" = { option = "--project", example = "language" }
 
 [operations."shop.list"]
 command = "work context list"
@@ -2038,6 +2040,16 @@ requirements = [
   "shop#r15: While a context folder holds no layout file, when the person locates the context folder, the shop service shall return the default layout.",
   "shop#r16: While a context folder holds a layout file that does not conform to the layout file form, if the person locates the context folder, then the shop service shall refuse the request and name the layout file.",
   "shop#r17: While a context folder holds this repository and this repository holds no index file and this repository holds no layout file, when the person locates the context folder of this repository, the shop service shall return the default layout.",
+  "shop#r20: While a shop folder holds a shop file that holds a context folder and the shop folder holds no index file and the shop folder holds no layout file, if the person locates the shop folder, then the shop service shall refuse the request and name the shop file.",
 ]
 [operations."shop.locate".parameters]
 "context folder" = { option = "--context-folder", example = "." }
+
+[operations."shop.locate contexts"]
+command = "work locate contexts"
+requirements = [
+  "shop#r18: While a shop folder holds a shop file that holds a context folder, when the person locates the contexts of the shop folder, the shop service shall return every context folder that the shop file holds.",
+  "shop#r19: While a shop folder holds no shop file that holds a context folder, when the person locates the contexts of the shop folder, the shop service shall return the shop folder.",
+]
+[operations."shop.locate contexts".parameters]
+"shop folder" = { option = "--shop-folder", example = "shop folder-1" }

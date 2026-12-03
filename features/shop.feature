@@ -157,3 +157,61 @@ Feature: Shop
     And this repository has the context folder c2
     When the person locates the context folder c2
     Then the shop service returns the default layout
+
+  @g18 @r18
+  Scenario: A shop file lists the context folders of its shop
+    Given a context folder c1
+    And a shop file s2
+    And the shop file s2 holds the context folder c1
+    And a shop folder s1
+    And the shop folder s1 holds the shop file s2
+    And a context folder c2
+    And the shop file s2 holds the context folder c2
+    And a context folder c3
+    And the shop file s2 holds the context folder c3
+    And a context folder c4
+    And the shop file s2 does not hold the context folder c4
+    When the person locates the contexts of the shop folder s1
+    Then the shop service returns the context folder c2
+    And the shop service returns the context folder c3
+    And the shop service does not return the context folder c4
+
+  @g19 @r19
+  Scenario: A shop folder whose shop file lists no context folder is its one context folder
+    Given a shop folder s1
+    And no shop file in the shop folder s1 holds a context folder
+    When the person locates the contexts of the shop folder s1
+    Then the shop service returns the shop folder s1
+
+  @g20 @r20
+  Scenario: A shop folder that lists context folders and holds no bounded context is not located
+    Given a context folder c1
+    And a shop file s2
+    And the shop file s2 holds the context folder c1
+    And a shop folder s1
+    And the shop folder s1 holds the shop file s2
+    And the shop folder s1 holds no index file
+    And the shop folder s1 holds no layout file
+    When the person locates the shop folder s1
+    Then the shop service refuses this request
+    And the shop service names the shop file s2
+
+  @g21 @r21
+  Scenario: A bounded context kept with a project folder is founded there and listed in the shop file
+    Given a bounded context b1
+    And an id i1
+    And a project folder p1
+    When the person entrusts the bounded context b1 with the id i1 and the project folder p1
+    Then this shop holds the bounded context b1
+    And the shop service keeps the bounded context b1
+    And the shop service keeps the shop file s1
+    And the shop file s1 holds the project folder p1
+    And the shop service keeps the index file i2
+    And the project folder p1 holds the index file i2
+    And the shop service keeps the layout file l1
+    And the project folder p1 holds the layout file l1
+    And the shop service keeps the shop directory s2
+    And the project folder p1 holds the shop directory s2
+    And the shop service keeps the pytest configuration p2
+    And the project folder p1 holds the pytest configuration p2
+    And the shop service completes this request

@@ -265,3 +265,83 @@ shall [x2: repository "the repository the request is made in" (indexical), x5: a
   response
     return(e2, subject: x7, object: x8)
 ```
+
+## r18
+From: b1011 r18.
+
+```reading
+While a shop folder holds a shop file that holds a context folder, when the person locates the contexts of the shop folder, the shop service shall return every context folder that the shop file holds.
+shall [x4: agent the person (constant), x5: service the shop service (constant)]
+  while [x1: shop folder, x2: shop file, x3: context folder]
+    in(x3, x2)
+    in(x2, x1)
+  when
+    request(e1, shop.locate contexts, subject: x4, the contexts of: x1)
+  response
+    every [x6: context folder]
+      in(x6, x2)
+      scope
+        return(e2, subject: x5, object: x6)
+```
+
+## r19
+From: b1011 r19.
+
+```reading
+While a shop folder holds no shop file that holds a context folder, when the person locates the contexts of the shop folder, the shop service shall return the shop folder.
+shall [x4: agent the person (constant), x5: service the shop service (constant)]
+  while [x1: shop folder]
+    not [x2: shop file, x3: context folder]
+      in(x3, x2)
+      in(x2, x1)
+  when
+    request(e1, shop.locate contexts, subject: x4, the contexts of: x1)
+  response
+    return(e2, subject: x5, object: x1)
+```
+
+## r20
+From: b1011 r20.
+
+```reading
+While a shop folder holds a shop file that holds a context folder and the shop folder holds no index file and the shop folder holds no layout file, if the person locates the shop folder, then the shop service shall refuse the request and name the shop file.
+shall [x6: agent the person (constant), x7: service the shop service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: shop folder, x2: shop file, x3: context folder]
+    in(x3, x2)
+    in(x2, x1)
+    not [x4: index file]
+      in(x4, x1)
+    not [x5: layout file]
+      in(x5, x1)
+  if
+    request(e1, shop.locate, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```
+
+## r21
+From: b1011 r21.
+
+```reading
+When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.
+shall [x1: agent the person (constant), x5: service the shop service (constant), x6: shop "the shop the request is made in" (indexical), x12: request "the request the trigger makes" (indexical)]
+  when [x2: bounded context, x3: id, x4: project folder]
+    request(e1, shop.keep, subject: x1, object: x2)
+    param(e1, id, x3)
+    param(e1, project folder, x4)
+  response [x7: shop file, x8: index file, x9: layout file, x10: shop directory, x11: pytest configuration]
+    in(x2, x6)
+    keep(e2, subject: x5, object: x2)
+    in(x4, x7)
+    keep(e3, subject: x5, object: x7)
+    in(x8, x4)
+    keep(e4, subject: x5, object: x8)
+    in(x9, x4)
+    keep(e5, subject: x5, object: x9)
+    in(x10, x4)
+    keep(e6, subject: x5, object: x10)
+    in(x11, x4)
+    keep(e7, subject: x5, object: x11)
+    complete(e8, subject: x5, object: x12)
+```

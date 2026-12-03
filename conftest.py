@@ -20,6 +20,11 @@ SCRIPTS = str(pathlib.Path(__file__).parent / "scripts")
 if SCRIPTS in sys.path:
     sys.path.remove(SCRIPTS)
 sys.path.insert(0, SCRIPTS)
+# A plugin's `work_items` of an earlier version imports plumbing at load, before this file runs: its cached package
+# is dropped, so the tests import the tree's plumbing.
+for _name in [n for n in sys.modules if n == "plumbing" or n.startswith("plumbing.")]:
+    if not (getattr(sys.modules[_name], "__file__", None) or "").startswith(SCRIPTS):
+        del sys.modules[_name]
 
 pytest_plugins = ["work_items"]
 _durations = {}
