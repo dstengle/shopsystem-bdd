@@ -95,6 +95,8 @@ def check(since, paths):
         return False
     found = []
     for path in ruled_paths:
-        found += ["%s:%d: layout path %s" % (path, n, text) for n, text in layout_paths(source(since, path))]
+        lines = added(since, path)
+        found += ["%s:%d: layout path %s" % (path, n, text) for n, text in layout_paths(source(since, path))
+                  if n in lines]
     print("\n".join(found) or "clean")
     return bool(found)
