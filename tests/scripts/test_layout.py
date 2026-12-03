@@ -110,3 +110,12 @@ def test_a_spec_is_copied_at_its_place_with_its_layout_file(tmp_path):
     into.mkdir()
     layout.located(source).copy_spec(into)
     assert layout.located(into).index.read_text() == "---\nid: x\n---\n"
+
+
+def test_a_folder_outside_the_context_folder_is_given_relative_to_it(tmp_path):
+    (tmp_path / "ctx").mkdir()
+    (tmp_path / "ctx" / "context.toml").write_text('shop = "../x"\n')
+    found = layout.located(tmp_path / "ctx")
+    assert found.relative(found.plugin_version) == "../x/plugin-version"
+    assert found.relative(found.plugin_version.resolve()) == "../x/plugin-version"
+    assert found.relative(found.index) == "spec/index.md"
