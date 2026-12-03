@@ -25,14 +25,14 @@ HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 
 
 def ruled(path):
-    """Whether the rule reads the Python file `path` (relative to the repository's top)."""
+    """Whether the rule reads the Python file `path` (relative to the context folder)."""
     parts = Path(path).parts
     return bool(parts) and parts[0] in UNDER and Path(path).as_posix() not in PATH_MODULES
 
 
-def added(since, path, cwd=None):
-    """The numbers of the lines of `path` the diff against `since` adds (in the repository at `cwd`)."""
-    done = subprocess.run(["git", "diff", "-U0", since, "--", path], capture_output=True, text=True, cwd=cwd)
+def added(since, path, folder):
+    """The numbers of the lines of `path` (relative to the context folder `folder`) the diff against `since` adds."""
+    done = subprocess.run(["git", "diff", "-U0", since, "--", path], capture_output=True, text=True, cwd=folder)
     lines = set()
     for found in HUNK.finditer(done.stdout):
         start = int(found.group(1))
@@ -40,11 +40,12 @@ def added(since, path, cwd=None):
     return lines
 
 
-def source(since, path, cwd=None):
-    """The text of `path` the diff's added lines are numbered in: the commit's for a range of commits, else the file."""
+def source(since, path, folder):
+    """The text of `path` the diff's added lines are numbered in: the commit's for a range of commits, else the file;
+    `path` relative to the context folder `folder`, which git reads it below (`HEAD:./<path>`, b1064)."""
     if "..." not in since:
-        return Path(cwd or ".", path).read_text(encoding="utf-8")
-    done = subprocess.run(["git", "show", "HEAD:%s" % path], capture_output=True, text=True, cwd=cwd)
+        return (Path(folder) / path).read_text(encoding="utf-8")
+    done = subprocess.run(["git", "show", "HEAD:./%s" % path], capture_output=True, text=True, cwd=folder)
     return done.stdout
 
 
@@ -87,8 +88,9 @@ def layout_paths(text):
     return sorted(found)
 
 
-def check(since, paths):
-    """Print each layout path the change adds as `<path>:<line>: layout path <text>`; whether there was any."""
+def check(since, paths, folder="."):
+    """Print each layout path the change adds as `<path>:<line>: layout path <text>`, `paths` relative to the context
+    folder `folder`; whether there was any."""
     print("== layout ==")
     ruled_paths = [p for p in paths if ruled(p)]
     if not ruled_paths:
@@ -96,8 +98,8 @@ def check(since, paths):
         return False
     found = []
     for path in ruled_paths:
-        lines = added(since, path)
-        found += ["%s:%d: layout path %s" % (path, n, text) for n, text in layout_paths(source(since, path))
+        lines = added(since, path, folder)
+        found += ["%s:%d: layout path %s" % (path, n, text) for n, text in layout_paths(source(since, path, folder))
                   if n in lines]
     print("\n".join(found) or "clean")
     return bool(found)
@@ -105,11 +107,11 @@ def check(since, paths):
 
 def adding(tree, since):
     """[(Python file, line, layout path)] of each layout path the change of the clean worktree `tree` since the commit
-    `since` adds (batches r228, b1055: `work batch done`), its paths from the worktree's top."""
-    done = subprocess.run(["git", "diff", "--name-only", "--diff-filter=d", since, "HEAD"], capture_output=True,
-                          text=True, cwd=tree)
+    `since` adds (batches r228, b1055: `work batch done`), its paths relative to `tree` (`--relative`, b1064)."""
+    done = subprocess.run(["git", "diff", "--name-only", "--relative", "--diff-filter=d", since, "HEAD"],
+                          capture_output=True, text=True, cwd=tree)
     found = []
     for path in (p for p in done.stdout.splitlines() if p.endswith(".py") and ruled(p)):
-        lines = added(since, path, cwd=tree)
-        found += [(path, n, text) for n, text in layout_paths(source(since, path, cwd=tree)) if n in lines]
+        lines = added(since, path, tree)
+        found += [(path, n, text) for n, text in layout_paths(source(since, path, tree)) if n in lines]
     return found
