@@ -20,7 +20,7 @@ import backlog_items
 import batch_laid
 import spec_apply
 import spec_apply_check
-from batch_git import add_tree, git, has_branch, remove_tree, trees_dir
+from batch_git import add_tree, git, has_branch, remove_tree, top_of, tree_path
 from plumbing import phases
 from plumbing.shop_files import Refused
 
@@ -124,7 +124,7 @@ def applied(root, name, forked, picked, made):
                 continue
             start = kept[mine[-1]].branch if mine else forked
             before = [kept[n].item for n in mine if n not in held[mine[-1]]] if mine else []
-            tree, branch = trees_dir(root) / ("%s-t%d" % (name, names.index(item.name) + 1)), branch_of(name, item)
+            tree, branch = tree_path(root, "%s-t%d" % (name, names.index(item.name) + 1)), branch_of(name, item)
             made.append((tree, branch))
             with phases.phase(phases.COMMIT):
                 add_tree(root, tree, branch, start)
@@ -158,8 +158,8 @@ def numbered(root, name, kept):
     """Each kept task's worktree moved to `batch-<n>-t<k>`, k its place among the kept; [Applied] with their trees."""
     out = []
     for k, done in enumerate(kept, 1):
-        tree = trees_dir(root) / ("%s-t%d" % (name, k))
+        tree = tree_path(root, "%s-t%d" % (name, k))
         if tree != done.tree:
-            git(root, "worktree", "move", str(done.tree), str(tree))
+            git(root, "worktree", "move", str(top_of(root, done.tree)), str(top_of(root, tree)))
         out.append(done._replace(tree=tree))
     return out

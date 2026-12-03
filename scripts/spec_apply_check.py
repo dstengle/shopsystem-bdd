@@ -17,7 +17,7 @@ from pathlib import Path
 import backlog_items
 import backlog_lines
 import readiness_bound
-from batch_git import GitFailed, git, remove_tree
+from batch_git import GitFailed, git, offset, remove_tree
 
 _BEFORE, _SOLVED = {}, {}
 
@@ -40,7 +40,7 @@ def before(tree):
         other = Path(tempfile.mkdtemp(prefix="apply-")) / "head"
         git(tree, "worktree", "add", "-q", "--detach", str(other), key[1])
         try:
-            _BEFORE[key] = readiness_bound.before(other)
+            _BEFORE[key] = readiness_bound.before(other / offset(tree))     # its context folder (b1063)
         finally:
             remove_tree(tree, other)
     return _BEFORE[key]

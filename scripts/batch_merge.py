@@ -11,7 +11,8 @@ decision, a catalogue row, features of a generator it changed) merged onto it (`
 submit, its branch merged before too (b983), a change that does not merge refused naming the path; only the ids a task
 built leave `unbuilt:` (`built`, reviews r15, b600). Any other conflict
 aborts the merge and is refused, naming each file left unsettled, the item merged and every other item whose branch
-conflicts with its branch in that file (`clashing`, of code paths only)."""
+conflicts with its branch in that file (`clashing`, of code paths only). Every path is git's, relative to the top
+level of the worktree, which holds the context folder at the place the base checkout does (`placed`, b1063)."""
 import re
 import subprocess
 import tempfile
@@ -28,13 +29,24 @@ RERERE = ("-c", "rerere.enabled=true", "-c", "rerere.autoUpdate=true")
 UNBUILT = re.compile(r"(?m)^unbuilt:[ \t]*\[(.*)\][ \t]*$")
 
 
+def top(tree):
+    """The top level of the worktree whose context folder is `tree`."""
+    return Path(git(tree, "rev-parse", "--show-toplevel").stdout.strip())
+
+
+def placed(tree, paths):
+    """Each of `paths`, relative to the context folder `tree`, as git's: relative to the worktree's top level (b1063)."""
+    prefix = git(tree, "rev-parse", "--show-prefix").stdout.strip()
+    return tuple(prefix + p for p in paths)
+
+
 def owned_paths(tree):
-    """The paths the apply writes in the context folder `tree`: its layout's spec and features folders, and the
-    plugin's spec corpus and grammar files (b1043)."""
+    """The paths the apply writes in the context folder `tree`, as git's: its layout's spec and features folders, and
+    the plugin's spec corpus and grammar files (b1043)."""
     lay = layout.of(tree)
-    return (lay.relative(lay.spec) + "/", lay.relative(lay.features) + "/",
-            plugin_home.relative(plugin_home.SPEC_CORPUS) + "/", plugin_home.relative(plugin_home.RULES),
-            plugin_home.relative(plugin_home.CONSTRUCTS))
+    return placed(tree, (lay.relative(lay.spec) + "/", lay.relative(lay.features) + "/")) + (
+        plugin_home.relative(plugin_home.SPEC_CORPUS) + "/", plugin_home.relative(plugin_home.RULES),
+        plugin_home.relative(plugin_home.CONSTRUCTS))
 
 
 def _ids(text):
@@ -77,15 +89,16 @@ def _merging(tree):
 def _ours(tree, owned):
     """Each path the apply writes taken as the worktree's branch holds it, a file only the merged branch added there
     taken out."""
-    held = set(git(tree, "ls-tree", "-r", "--name-only", "HEAD").stdout.splitlines())
-    staged = set(git(tree, "ls-files").stdout.splitlines()) | set(
-        git(tree, "diff", "--name-only", "--diff-filter=U").stdout.splitlines())
+    there = top(tree)
+    held = set(git(there, "ls-tree", "-r", "--name-only", "HEAD").stdout.splitlines())
+    staged = set(git(there, "ls-files").stdout.splitlines()) | set(
+        git(there, "diff", "--name-only", "--diff-filter=U").stdout.splitlines())
     mine = sorted(p for p in held if is_owned(tree, p, owned))
     for k in range(0, len(mine), 200):
-        git(tree, "checkout", "HEAD", "--", *mine[k:k + 200])
+        git(there, "checkout", "HEAD", "--", *mine[k:k + 200])
     added = sorted(p for p in staged - held if is_owned(tree, p, owned))
     if added:
-        git(tree, "rm", "-q", "-f", "--", *added)
+        git(there, "rm", "-q", "-f", "--", *added)
 
 
 def _show(tree, commit, path):
@@ -119,21 +132,22 @@ def _three_way(ours, base, theirs):
 def _kept(tree, branch, since, owned):
     """Each path the apply writes that `branch` changed after `since` (its last apply's commit) merged onto the
     worktree's side and staged; the paths that do not merge."""
+    there = top(tree)
     paths = git(tree, "diff", "--name-only", "--no-renames", since, branch).stdout.splitlines()
     left = []
     for path in [p for p in paths if is_owned(tree, p, owned)]:
-        file = Path(tree) / path
+        file = there / path
         ours = file.read_text() if file.is_file() else None
         made = _three_way(ours, _unbuilt_as(_show(tree, since, path), ours),
                           _unbuilt_as(_show(tree, branch, path), ours))
         if made is CONFLICT:
             left.append(path)
         elif made is None and ours is not None:
-            git(tree, "rm", "-q", "-f", "--", path)
+            git(there, "rm", "-q", "-f", "--", path)
         elif made != ours:
             file.parent.mkdir(parents=True, exist_ok=True)
             file.write_text(made)
-            git(tree, "add", "--", path)
+            git(there, "add", "--", path)
     return left
 
 
@@ -150,6 +164,7 @@ def merge(tree, branch, message, item=None, others=(), owned=(), since=None):
     if not merging and done.returncode != 0:
         said = [line for line in (done.stdout + done.stderr).splitlines() if line.strip()]
         raise Refused("%s does not merge: %s" % (branch, said[0] if said else "exit %d" % done.returncode))
+    owned = placed(tree, owned)
     if merging:
         _ours(tree, owned)
     lost = _kept(tree, branch, since, owned) if since else []
@@ -197,7 +212,7 @@ def built_on(tree, branch, ids):
     for cap, rids in caps.items():
         rel = layout.located(tree).relative(layout.located(tree).capability(cap))
         path = Path(tree) / rel
-        done = subprocess.run(["git", "show", "%s:%s" % (branch, rel)], cwd=tree, capture_output=True, text=True)
+        done = subprocess.run(["git", "show", "%s:./%s" % (branch, rel)], cwd=tree, capture_output=True, text=True)
         if not path.is_file() or done.returncode != 0:
             continue
         text, theirs = path.read_text(), done.stdout

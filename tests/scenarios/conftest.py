@@ -10,7 +10,7 @@ import textwrap
 import pytest
 import shop_run
 
-from . import vocab
+from . import project_folder, vocab
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "scripts"
@@ -22,9 +22,10 @@ os.environ["SHOPSYSTEM_NO_WARM"] = "1"
 
 
 @pytest.fixture
-def repo(tmp_path):
-    """A fresh temporary directory, the root of the repository a scenario builds."""
-    return tmp_path
+def repo(tmp_path, request):
+    """A fresh temporary directory, the root of the repository a scenario builds; of a scenario whose session works
+    in a project folder, that folder in it (project_folder, b1063)."""
+    return project_folder.repository(tmp_path, request.node)
 
 
 @pytest.fixture

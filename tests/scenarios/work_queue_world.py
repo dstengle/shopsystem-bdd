@@ -22,6 +22,8 @@ def git(repo, *args):
 def init(repo):
     """The repository as a git repository on main with an identity, everything in it committed, once a run."""
     repo = Path(repo)
+    if (repo.parent / ".git").is_dir() and not (repo / ".git").exists():     # a project folder (project_folder.py)
+        repo = repo.parent
     if not (repo / ".git").exists():
         git(repo, "init", "-q", "-b", "main")
         for key, value in (("user.name", "someone"), ("user.email", "someone@example.com"),
@@ -31,6 +33,12 @@ def init(repo):
     if git(repo, "status", "--porcelain").strip() or head(repo) is None:
         git(repo, "commit", "-q", "--allow-empty", "-m", "the scenario's repository")
     return git(repo, "rev-parse", "HEAD").strip()
+
+
+def prefix(repo):
+    """The repository relative to the top level of its git repository: `.`, or of a session that works in a project
+    folder that folder (project_folder.py, b1063)."""
+    return Path(git(repo, "rev-parse", "--show-prefix").strip() or ".")
 
 
 def head(repo):
