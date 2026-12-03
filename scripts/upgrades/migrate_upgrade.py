@@ -6,11 +6,10 @@ import re
 import subprocess
 import sys
 import types
-from pathlib import Path
 
 import batch_plan
 import spec_modules
-from plumbing import plugin_home, shop_files
+from plumbing import layout, plugin_home, shop_files
 from plumbing.migrate_write import check_moves, context_root, git, uncommitted
 
 from upgrades import (
@@ -32,7 +31,7 @@ from upgrades import (
 )
 
 SCRIPTS = plugin_home.SCRIPTS
-VERSION_FILE = ".shop/plugin-version"
+VERSION_FILE = layout.default().plugin_version.as_posix()
 UNRECORDED = "0.23.1"
 BATCH_KEEPS = "0.47.0"  # a batch opened before it, its branches with the old modules folder, does not survive an upgrade
 BATCH = 500  # paths a `git add` stages at once: one process per batch, not one per file
@@ -86,14 +85,14 @@ def plugin_version():
 
 
 def repository_version(root):
-    path = root / VERSION_FILE
+    path = layout.located(root).plugin_version
     return path.read_text(encoding="utf-8").strip() if path.is_file() else UNRECORDED
 
 
 def no_version(root):
     """What `.shop/plugin-version` holds when that is no version (dotted numbers), else None; no text is read
     of a file that is not UTF-8."""
-    path = root / VERSION_FILE
+    path = layout.located(root).plugin_version
     if not path.is_file():
         return None
     try:
@@ -103,8 +102,9 @@ def no_version(root):
     return None if re.fullmatch(r"\d+(\.\d+)*", held) else ('it holds "%s"' % held if held else "it is empty")
 
 
-def refusal(held):
-    return "%s holds no version: %s" % (VERSION_FILE, held)
+def refusal(held, root=None):
+    path = VERSION_FILE if root is None else layout.located(root).relative(layout.located(root).plugin_version)
+    return "%s holds no version: %s" % (path, held)
 
 
 def pending(root):
@@ -120,7 +120,7 @@ def step_line(step):
 def status(root):
     held = no_version(root)
     if held:
-        print(refusal(held), file=sys.stderr)
+        print(refusal(held, root), file=sys.stderr)
         return 1
     print("the repository's plugin version: %s" % repository_version(root))
     print("the plugin's version: %s" % plugin_version())
@@ -131,11 +131,11 @@ def status(root):
 
 def session_text(root):
     """What a session is told at its start (r22-r24, r28): nothing unless the repository has .shop/ and is behind or ahead."""
-    if not (root / ".shop").is_dir():
+    if not layout.located(root).shop.is_dir():
         return ""
     held = no_version(root)
     if held:
-        return "Tell the person that %s.\n" % refusal(held)
+        return "Tell the person that %s.\n" % refusal(held, root)
     here, there = repository_version(root), plugin_version()
     if number(here) > number(there):
         return ("This repository is on plugin version %s, above the plugin's %s: tell the person to update the plugin.\n"
@@ -172,7 +172,8 @@ def apply(root, changes):
 
 def move_failures(root, changes):
     """What migrate run's check of moves names for a step's changes: a rename onto a file, two onto one."""
-    checked = types.SimpleNamespace(root=root, moves=dict(changes.moves), texts=changes.texts, created={}, failures=[])
+    checked = types.SimpleNamespace(root=root, layout=layout.located(root), moves=dict(changes.moves),
+                                    texts=changes.texts, created={}, failures=[])
     # two sources to one destination cannot sit in a dict: count them first
     seen = {}
     for old, new in changes.moves:
@@ -213,7 +214,7 @@ def upgrade(root):
         return 1
     held = no_version(root)
     if held:
-        print("migrate changed nothing; " + refusal(held), file=sys.stderr)
+        print("migrate changed nothing; " + refusal(held, root), file=sys.stderr)
         return 1
     changed = uncommitted(root)
     if changed:
@@ -256,8 +257,9 @@ def upgrade(root):
             notes += changes.notes
         if any(step[3] is migrate_upgrade_simplified for step in steps):
             notes = [note for note in notes if not migrate_upgrade_simplified.superseded(note)]
-        (root / VERSION_FILE).write_text(plugin_version() + "\n")
-        git(root, "add", "-f", "--", VERSION_FILE)
+        lay = layout.located(root)   # staged where it is written: the context's layout's path (b1025)
+        lay.plugin_version.write_text(plugin_version() + "\n")
+        git(root, "add", "-f", "--", lay.relative(lay.plugin_version))
         message = ("migrate upgrade: %s to %s\n\n%s" % (
             before, plugin_version(), "\n".join(["upgrade step " + step_line(s) for s in steps] + notes))).rstrip()
         # on stdin: the notes of a large spec are over Linux's 128 KB limit for one argument
@@ -283,11 +285,12 @@ def upgrade(root):
 
 def run(command, hook=False):
     """`migrate status` (with `hook`, the session's text, always exit 0) or `migrate upgrade`."""
-    root = context_root(Path.cwd())
+    here = layout.start_folder()
+    root = context_root(here)
     if root is None:
         if hook:
             return 0
-        print("migrate could not find a git repository at %s" % Path.cwd(), file=sys.stderr)
+        print("migrate could not find a git repository at %s" % here, file=sys.stderr)
         return 1
     if hook:
         sys.stdout.write(session_text(root))

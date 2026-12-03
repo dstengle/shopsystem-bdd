@@ -10,11 +10,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import conversation_quote
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
-DIRECTIVES = Path(".shop") / "directives"
+DIRECTIVES = layout.default().directives     # as the context folder holds them
 STATUSES = ("live", "promoted", "dropped")
 LABEL = 60
 HOOK_LINE = ("The person's live directives: follow each of them, and pass them on in every brief you give an agent "
@@ -161,12 +161,12 @@ def target_exists(root, target):
     design-decision by its id (`design-decision/<context path>/<slug>`, or `design-decision/<slug>`)."""
     root = Path(root)
     if re.fullmatch(r"b[1-9]\d*", target):
-        return (root / ".shop" / "backlog" / ("%s.md" % target)).is_file()
+        return (layout.located(root).backlog / ("%s.md" % target)).is_file()
     if target == "CLAUDE.md":
         return (root / "CLAUDE.md").is_file()
     if target.startswith("design-decision/"):
         slug = target.rsplit("/", 1)[1]
-        return bool(slug) and any((root / "spec" / "decisions").glob("[0-9][0-9][0-9][0-9]-%s.md" % slug))
+        return bool(slug) and any(layout.located(root).decisions.glob("[0-9][0-9][0-9][0-9]-%s.md" % slug))
     return False
 
 
@@ -210,7 +210,7 @@ def hook_text(cwd):
     with its quote and its words; nothing when none is live or outside a repository with `.shop/`, `work directives:
     <why>` for a refusal."""
     root = top_level(cwd)
-    if root is None or not (Path(root) / ".shop").is_dir():
+    if root is None or not layout.located(root).shop.is_dir():
         return ""
     try:
         live = [d for d in directives(root) if d.status == "live"]

@@ -16,6 +16,7 @@ import spec_composition
 import spec_grammar4
 import spec_language
 import spec_read
+from plumbing import layout
 
 from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
@@ -58,7 +59,7 @@ def refused(root):
     """A note of each live requirement of a codified-2 capability that grammar 4 refuses, `<cap>#r<n>: <refusal>`,
     by file and id; a spec grammar 4 cannot be built of said in one note."""
     said = []
-    for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         capability = spec_read.capability(path, (spec_read.MARKER4,))
         said += [(capability.name, r) for g in capability.groups for r in g.requirements]
     try:
@@ -72,12 +73,12 @@ def plan(root):
     root = Path(root)
     changes = Changes()
     changes.notes = []
-    index = root / "spec" / "index.md"
+    index = layout.located(root).index
     if not index.is_file() or not spec_grammar4.marked(root):
         return changes
     with migrate_upgrade_scratch.laid(root) as copy:
-        composed = spec_composition.composed(copy, (copy / "spec" / "index.md").read_text())
+        composed = spec_composition.composed(copy, layout.located(copy).index.read_text())
         if composed != index.read_text():
-            changes.texts["spec/index.md"] = composed
+            changes.texts[layout.located(root).relative(index)] = composed
         changes.notes = [line(code, args, copy) for code, args in found(copy)] + refused(copy)
     return changes

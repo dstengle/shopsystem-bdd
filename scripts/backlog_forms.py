@@ -16,13 +16,13 @@ import spec_read
 import spec_read_given
 from backlog_items import Refused, commit, find, label, one_line
 from backlog_section import SECTION, Block, capability_file, read, render, takes
-from plumbing import shop_files
+from plumbing import layout, shop_files
 
 HEADER = ("| from | word | to | cardinality |", "|---|---|---|---|")
 UPSTREAM = re.compile(r"^(bounded-context/[\w.-]+(?:/[\w.-]+)+):(?:\s.*)?$")
 GITHUB = re.compile(r"\bgithub:\s*(\S*)")
 REPO = re.compile(r"[\w.-]+/[\w.-]+")
-UNIVERSAL_REL, INDEX_REL = "spec/universal.md", "spec/index.md"
+UNIVERSAL_REL, INDEX_REL = layout.default().universal.as_posix(), layout.default().index.as_posix()
 
 
 def _blocks(item):

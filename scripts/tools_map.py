@@ -6,9 +6,10 @@ import re
 import subprocess
 import sys
 
+from plumbing import layout
 from tools_env import Refused, interpreter
 
-MAP = os.path.join(".shop", "scratch", "tools", "coverage")
+MAP = str(layout.default().scratch / "tools" / "coverage")     # in the context folder, where tools runs
 
 
 def head():

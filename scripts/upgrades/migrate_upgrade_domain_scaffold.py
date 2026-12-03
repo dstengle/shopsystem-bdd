@@ -7,6 +7,7 @@ from collections import defaultdict
 
 import spec_frames
 import spec_lexicon
+from plumbing import layout
 
 RUNS = re.compile(r"\bruns `([^`]+)`")
 OPTION = re.compile(r"`(--[A-Za-z0-9][\w-]*)`")
@@ -120,7 +121,7 @@ class Scaffold:
         return [t for t in self.lexicon.terms if t.category in ("event", "condition") and t.term not in self.verbs]
 
     def model(self, path, root):
-        title = re.search(r"^title:\s*(.+)$", (root / "spec/index.md").read_text(), re.MULTILINE)
+        title = re.search(r"^title:\s*(.+)$", layout.located(root).index.read_text(), re.MULTILINE)
         blocks = [self._object(name, t) for name, t in self.objects.items()]
         for svc, found in self.operations.items():
             ops = ["  operation %s(%s)  outcomes: %s" % (op, ", ".join(params), " | ".join(

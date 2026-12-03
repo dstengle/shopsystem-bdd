@@ -2,12 +2,11 @@
 batch's with its summary before it. Standard library only."""
 import datetime
 import json
-from pathlib import Path
 
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.transcripts import Refused
 
-DIRECTORY = Path(".shop") / "records" / "measurements"
+DIRECTORY = layout.default().records / "measurements"     # as the context folder holds them
 
 
 def today():
@@ -15,7 +14,7 @@ def today():
 
 
 def path_of(root, name, date):
-    return Path(root) / DIRECTORY / ("%s-%s.md" % (date, name))
+    return layout.located(root).records / "measurements" / ("%s-%s.md" % (date, name))
 
 
 def check_unwritten(root, name, date, replace):

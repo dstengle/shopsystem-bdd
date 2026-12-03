@@ -10,12 +10,12 @@ from pathlib import Path
 
 import conversation_prompt
 import conversation_read as C
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
 from plumbing.transcripts import Refused as ReadRefused
 from plumbing.transcripts import json_rows, moment, store_dir
 
-QUOTES = Path(".shop") / "quotes"
+QUOTES = layout.default().quotes     # as the context folder holds them
 LIMIT = 2000
 LABEL = 60
 WHO = {"person": "the person", "session": "the session"}

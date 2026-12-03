@@ -15,6 +15,7 @@ import spec_lexicon
 import spec_meaning
 import spec_read
 import spec_value_kinds
+from plumbing import layout
 
 from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
@@ -30,7 +31,7 @@ def undeclared(lexicon):
 def lines(root):
     """(capability, id, text) of each requirement of a capability file that says `language: codified-2`."""
     out = []
-    for path in sorted((root / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         cap = spec_read.capability(path, (spec_read.MARKER4,))
         out += [(path.stem, r.id, r.text) for g in cap.groups for r in g.requirements]
     return out
@@ -58,7 +59,7 @@ def short(root, terms):
 def plan(root):
     root = Path(root)
     changes = Changes()
-    if not (root / "spec" / "index.md").is_file() or not spec_grammar4.marked(root):
+    if not layout.located(root).index.is_file() or not spec_grammar4.marked(root):
         return changes
     with migrate_upgrade_scratch.laid(root) as copy:
         found = undeclared(spec_lexicon.read(copy))

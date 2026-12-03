@@ -11,7 +11,6 @@ the module declares gets the member lines at its end, a new one is appended to t
 `## Terms` of `spec/vocabulary/<module>.md` (made when missing)."""
 import re
 from collections import namedtuple
-from pathlib import Path
 
 import backlog_model_elements
 import backlog_model_module
@@ -19,7 +18,7 @@ import backlog_model_ops
 import model_forms
 import spec_modules
 from backlog_items import Refused, commit, find, label, one_line
-from plumbing import shop_files
+from plumbing import layout, shop_files
 
 HEAD = re.compile(r"^### ([a-z0-9]+(?:-[a-z0-9]+)*) model$")
 FENCE, CLOSE = "```model", "```"
@@ -95,7 +94,7 @@ model_path = backlog_model_module.model_path
 
 
 def vocabulary_path(root, module):
-    return Path(root) / "spec" / "vocabulary" / ("%s.md" % module)
+    return layout.located(root).vocabulary / ("%s.md" % module)
 
 
 def _fence(text, rel):
@@ -232,4 +231,4 @@ def lay(into, blocks, files):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(_skeleton(into, block.module))
             path.write_text(with_terms(path.read_text(), block.terms))
-            files.append("spec/vocabulary/%s.md" % block.module)
+            files.append(layout.located(into).relative(path))

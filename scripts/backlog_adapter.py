@@ -19,6 +19,7 @@ from pathlib import Path
 
 import adapter_tables
 from backlog_items import Refused, commit, find, label
+from plumbing import layout
 
 HEAD = re.compile(r"^### ([a-z0-9]+) adapter$")
 WITHHELD = re.compile(r"^withheld: \[([^\]]*)\]$")
@@ -92,7 +93,7 @@ def model(root, blocks):
     else:
         copy = Path(tempfile.mkdtemp(prefix="expose-"))
         try:
-            shutil.copytree(Path(root) / "spec", copy / "spec")
+            layout.located(root).copy_spec(copy)
             backlog_model.lay(copy, blocks, [])
             model = domain_model.read(copy)
         finally:
@@ -169,7 +170,7 @@ def cmd(args):
 
 
 def contract_path(into, port):
-    return Path(into) / "spec" / "adapters" / ("%s.toml" % port)
+    return layout.located(into).adapter_contracts / ("%s.toml" % port)
 
 
 def lay(into, blocks, files):

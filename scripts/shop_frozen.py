@@ -7,8 +7,9 @@ from pathlib import Path
 from model_parse import (
     frontmatter,  # the reader scripts/spec uses; model_work imports this module
 )
+from plumbing import layout
 
-WORK = Path(".shop") / "work"
+WORK = layout.default().work     # as the context folder holds it
 IDENT = re.compile(r"[a-z-]+/[\w./-]+")
 
 

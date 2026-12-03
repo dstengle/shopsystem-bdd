@@ -4,9 +4,13 @@ import re
 import model_forms
 from plumbing.migrate_layout import load_model, tracked
 
-LEDGER = "spec/decisions.md"
 ENTRY = re.compile(r"^## decision/(?:(?P<number>\d+)-)?(?P<slug>[\w-]+)\s*$")
 FIELD = re.compile(r"^(date|source|supersedes|revisit_when):\s*(.*)$")     # an entry's fields, as the ledger's form gives them
+
+
+def ledger(plan):
+    """The old ledger of the plan's context, relative to its folder."""
+    return plan.layout.relative(plan.layout.spec / "decisions.md")
 
 
 def ledger_entries(plan, text):
@@ -21,12 +25,12 @@ def ledger_entries(plan, text):
             current = [m.group("number"), m.group("slug"), [], line.strip()] if m else [None, None, [], line.strip()]
             if m and any(e[:2] == current[:2] for e in entries):
                 plan.failures.append("could not replace the ledger entry `%s`, which is there twice in %s"
-                                     % (line.strip(), LEDGER))
+                                     % (line.strip(), ledger(plan)))
             elif m:
                 entries.append(current)
             else:
                 plan.failures.append("could not replace the ledger entry `%s` of %s: its heading is not "
-                                     "`## decision/<nnnn>-<slug>` or `## decision/<slug>`" % (line.strip(), LEDGER))
+                                     "`## decision/<nnnn>-<slug>` or `## decision/<slug>`" % (line.strip(), ledger(plan)))
         elif current is not None:
             current[2].append(line)
         elif line.startswith("# ") and not outside and not title:
@@ -34,7 +38,7 @@ def ledger_entries(plan, text):
         elif line.strip():
             outside.append(line.strip())
     if outside:
-        plan.failures.append('could not replace the ledger text "%s" outside its entries in %s' % (" ".join(outside), LEDGER))
+        plan.failures.append('could not replace the ledger text "%s" outside its entries in %s' % (" ".join(outside), ledger(plan)))
     highest = max((int(e[0]) for e in entries if e[0]), default=0)
     out = []
     for entry in entries:
@@ -108,9 +112,10 @@ def decision_text(plan, slug, paragraphs, fields, superseded=False):
 
 
 def plan_ledger(plan):
-    if LEDGER not in tracked(plan.root):
+    old = ledger(plan)
+    if old not in tracked(plan.root):
         return
-    entries = ledger_entries(plan, plan.read(LEDGER))
+    entries = ledger_entries(plan, plan.read(old))
     for number, slug, _, _, heading in entries:
         new = "design-decision/%s/%s" % (plan.context, slug)
         plan.renamed["decision/%s-%s" % (number, slug)] = new
@@ -118,8 +123,8 @@ def plan_ledger(plan):
             plan.renamed["decision/%s" % slug] = new
     superseding = {target for _, _, _, fields, _ in entries for target, _ in supersedes_of(plan, fields)}
     for number, slug, paragraphs, fields, heading in entries:
-        path = "spec/decisions/%s-%s.md" % (number, slug)
+        path = plan.layout.relative(plan.layout.decisions / ("%s-%s.md" % (number, slug)))
         plan.created[path] = "the ledger entry `%s`" % heading
         plan.texts[path] = decision_text(plan, slug, paragraphs, fields,
                                          plan.renamed["decision/%s-%s" % (number, slug)] in superseding)
-    plan.removes.append(LEDGER)
+    plan.removes.append(old)

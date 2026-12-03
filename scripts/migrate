@@ -49,7 +49,7 @@ def cmd_run(args):
     plan_holding(plan)
     plan_index(plan)
     plan_capabilities(plan)
-    plan_ids(plan)
+    plan_ids(plan, plan.layout)
     plan_references(plan)
     check_moves(plan)
     if plan.failures:

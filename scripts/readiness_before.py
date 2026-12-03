@@ -13,10 +13,9 @@ from importlib import metadata
 from pathlib import Path
 
 import tools_grammar
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 VERSION = 1
-PLUGIN = plugin_home.HOME
 HERE = "\0copy\0"
 
 
@@ -51,8 +50,9 @@ def key(copy):
     stamp = os.stat(gf) if gf and os.path.exists(gf) else None
     add(VERSION, tools_grammar.RGL_RELEASE, tools_grammar.rgl_path(), gf, stamp and (stamp.st_mtime_ns, stamp.st_size),
         os.environ.get("SHOPSYSTEM_GF_RGL_SRC"), _version("pgf"), _version("clingo"))
-    for top, suffixes in ((Path(copy) / "spec", None), (Path(copy) / "grammar", None), (PLUGIN / "scripts", None),
-                          (PLUGIN / "grammar", (".gf", ".lp", ".md", ".toml"))):
+    own = (layout.located(copy).spec, Path(copy) / plugin_home.relative(plugin_home.GRAMMAR))    # the construct catalogue
+    for top, suffixes in ((own[0], None), (own[1], None), (plugin_home.SCRIPTS, None),
+                          (plugin_home.GRAMMAR, (".gf", ".lp", ".md", ".toml"))):
         add(top.relative_to(copy) if top.is_relative_to(copy) else "plugin/%s" % top.name)
         for path in _files(top, suffixes):
             with open(path, "rb") as handle:

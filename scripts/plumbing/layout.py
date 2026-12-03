@@ -113,6 +113,58 @@ class Layout:
     def modules_table(self):
         return self.shop / "modules.toml"
 
+    # the path kinds of the tracking and execution modules (b1024)
+    @property
+    def delivery(self):
+        return self.shop / "delivery.toml"
+
+    @property
+    def contexts_file(self):
+        return self.shop / "contexts.toml"
+
+    @property
+    def scratch(self):
+        return self.shop / "scratch"
+
+    @property
+    def worktrees(self):
+        return self.shop / "worktrees"
+
+    @property
+    def scenarios(self):
+        return self.tests / "scenarios"
+
+    @property
+    def script_tests(self):
+        return self.tests / "scripts"
+
+    def scenario_test(self, name):
+        """The scenario test of the capability `name`."""
+        return self.scenarios / ("test_%s.py" % name.replace("-", "_"))
+
+    def copy_spec(self, into, **options):
+        """The spec folder copied into the folder `into` at its place in the layout, the layout file with it."""
+        import shutil
+        shutil.copytree(self.spec, Path(into) / self.relative(self.spec), **options)
+        if (self.folder / FILE).is_file():
+            shutil.copy2(self.folder / FILE, Path(into) / FILE)
+
+    # the path kinds of migrate and its upgrades (b1025)
+    @property
+    def plugin_version(self):
+        """The file of the plugin release the context was last upgraded to (b1025)."""
+        return self.shop / "plugin-version"
+
+    def old_folders(self):
+        """(folder of the system before the final layout, the folder of this layout it lands in), each a path in the
+        context folder, as `migrate run` moves them (b1025)."""
+        old, archive = self.folder, self.records / "archive"
+        return ((old / "decisions", self.decisions), (old / "work", self.work),
+                (old / "docs/superpowers/plans", archive / "plans"),
+                (old / "docs/superpowers/specs", archive / "design-notes"),
+                (old / "docs/superpowers/requests", archive / "requests"),
+                (old / "adrs", self.records / "decision-arguments"), (old / "records", self.records))
+
     def adapter_specs(self):
         """The layout of each adapter spec the context holds (an index file in a folder of its adapters' folder), in
         the order of their folders' names."""
@@ -154,9 +206,14 @@ def found(start):
     return None
 
 
+def start_folder():
+    """The folder a request starts in: the current directory."""
+    return Path(os.getcwd())
+
+
 def context_folder(start=None):
     """The context folder of a request that starts in `start` (default: the current directory), else `start` itself."""
-    start = Path(start if start is not None else os.getcwd())
+    start = Path(start) if start is not None else start_folder()
     return found(start) or start
 
 
@@ -165,6 +222,13 @@ def root_option():
     it (`.` when the request starts in the context folder)."""
     here = os.getcwd()
     return os.path.relpath(context_folder(here), here)
+
+
+def top_level(start):
+    """The top level of the git repository the folder `start` is in, or None outside one (b1025)."""
+    import subprocess
+    done = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=start, capture_output=True, text=True)
+    return Path(done.stdout.strip()) if done.returncode == 0 else None
 
 
 def refused(path, why):
