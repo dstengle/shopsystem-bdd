@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/every-file-path-of-
 kind: design-decision
 summary: "Any code of a context (scripts, hooks, tests, tools) that reads or writes a file gets the file's path from one piece of configuration code, which gets or derives it the same way for every caller; held by judgement until b1022's check enforces it and a check decision replaces this one."
 date: 2026-12-02
-status: accepted
+status: superseded
 tier: judgement
 rests_on: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/each-bounded-context-of-a-shop-is-a-project-of-its-own-with-its-own-backlog-and-batches-and-no-context-sits-at-the-shop-s-root]
 source: [quote-156]
