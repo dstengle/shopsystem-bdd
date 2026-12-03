@@ -113,3 +113,8 @@ module: execution
 - **spec folder** (noun) → object spec folder. The folder a bounded context keeps its spec in, `spec` of its context folder unless its layout file names another. Plural: spec folders.
 - **the default layout** (proper noun) → object default layout. The folders of a bounded context whose context folder holds no layout file: `spec`, `features`, `tests`, `scripts` as its code and `.shop`, each in the context folder.
 - **context folder** (noun) → object context folder. The folder a bounded context is kept in, the nearest one at or above where a request starts and no higher than the top level of its git repository that holds a layout file or an index file. Plural: context folders.
+- **shop file** (noun) → object shop file. The file `shop.toml` of a shop folder, which lists each bounded context of the shop by its name and its context folder. Plural: shop files.
+- **project folder** (noun) → object project folder. A context folder of its own that a bounded context kept in the shop is founded in, at the top level of the repository and named in the shop file. Plural: project folders.
+- **pytest configuration** (noun) → object pytest configuration. The file `pytest.ini` of a context folder, which tells pytest where the tests of the bounded context are.
+- **locate** (verb, action) → operation shop.locate contexts. The person asks which context folders a shop folder keeps its bounded contexts in, from its shop file. Forms: locates, located. Frame: <actor> locates the contexts of <shop folder>.
+- **shop folder** (noun) → object shop folder. The top-level folder of a repository, which holds its shop file and is the one context folder of the repository when no shop file lists a context folder. Plural: shop folders.

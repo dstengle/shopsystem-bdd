@@ -113,10 +113,11 @@ object review limit
 object amendment kind of kept change
 
 service shop
-  operation keep(bounded context, id)  outcomes: done → the bounded context | refused: id outside the product, id kept already, id not in the context id form
+  operation keep(bounded context, id, project folder)  outcomes: done → the bounded context | refused: id outside the product, id kept already, id not in the context id form
   operation list(shop)  outcomes: returned → every bounded context
   operation inspect(shop)  outcomes: passed | failed
-  operation locate(context folder)  outcomes: returned → the spec folder | refused: layout file not in the layout file form
+  operation locate(context folder)  outcomes: returned → the spec folder | refused: layout file not in the layout file form, shop file of a shop folder with no context
+  operation locate contexts(shop folder)  outcomes: returned → every context folder
 
 actor the driver kind of agent
 
@@ -168,4 +169,15 @@ object layout file form kind of artifact
 object spec folder kind of file
 
 object default layout kind of text
+
+object shop file kind of file
+  relations: holds → context folder (many)
+
+object project folder kind of context folder
+  relations: holds → index file | shop directory | pytest configuration (many)
+
+object pytest configuration kind of file
+
+object shop folder kind of context folder
+  relations: holds → shop file | index file (one)
 ```
