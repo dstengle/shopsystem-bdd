@@ -11,8 +11,9 @@ import backlog_items
 import backlog_lines
 import backlog_retires
 import spec_read
+from plumbing import plugin_home
 
-CORPUS = "grammar/corpus/spec"
+CORPUS = plugin_home.relative(plugin_home.SPEC_CORPUS)     # in a context that keeps one
 BLOCK = re.compile(r"(?ms)^## ([rU][1-9]\d*)[ \t]*\n.*?(?=^## |\Z)")
 
 

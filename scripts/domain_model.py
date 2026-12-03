@@ -18,6 +18,7 @@ import domain_model_parse
 import spec_modules
 from domain_model_parse import Parameter
 from model_parse import frontmatter
+from plumbing import layout
 from plumbing.frontmatter import module_of
 from plumbing.shop_refused import Refused
 
@@ -184,7 +185,7 @@ def read(root):
 def _stamp(root, index=False):
     """The state of the model's files, and with `index` of `spec/index.md`, whose imports a model that asked reads."""
     out = []
-    for p in ([Path(root) / "spec" / "index.md"] if index else []) + spec_modules.files(root):
+    for p in ([layout.located(root).index] if index else []) + spec_modules.files(root):
         if not p.is_file():
             continue
         st = p.stat()

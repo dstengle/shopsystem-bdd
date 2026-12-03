@@ -4,19 +4,19 @@
 `model parse` is given alone) by `spec/index.md`'s; a file in `codified-1` is not read (v_p0 names it, with `migrate
 upgrade`). `parse` gives a refusal of a line that a reading rule refuses (spec_lf_read), as `model logic` refuses it,
 and of a line that uses a construct the context's construct catalogue has no entry of (spec_catalogued, b369)."""
-from pathlib import Path
 
 import spec_grammar4
 import spec_held
 import spec_read
+from plumbing import layout
 
 
 def four(root, capability=None, universal=False):
     """True when the file of a line of `capability` (or of none; a universal condition with `universal`) says
     `language: codified-2`."""
     if universal:
-        return spec_read.codified(Path(root) / "spec" / "universal.md", (spec_read.MARKER4,))
-    path = Path(root) / "spec" / "capabilities" / ("%s.md" % capability) if capability else None
+        return spec_read.codified(layout.located(root).universal, (spec_read.MARKER4,))
+    path = layout.located(root).capability(capability) if capability else None
     if path is not None and spec_read.codified(path):
         return spec_read.codified(path, (spec_read.MARKER4,))
     return spec_grammar4.marked(root)

@@ -14,6 +14,7 @@ import spec_context
 import spec_grammar4
 import spec_lexicon
 import spec_read
+from plumbing import layout
 
 HEADER = "# generated from spec/capabilities/%s.md by features generate; do not edit"
 
@@ -64,7 +65,7 @@ def generate(root, path, skipped=None):
     cap, path = spec_read.capability(path, FOUR), Path(path).resolve()
     if cap.problems:
         raise GenerateError("; ".join("%s: %s" % (path.name, p) for p in cap.problems))
-    drafted = path.parent != (Path(root) / "spec" / "capabilities").resolve()
+    drafted = path.parent != layout.located(root).capabilities.resolve()
     ctx = spec_context.load(root, [path] if drafted else [])
     groups = sorted(cap.groups, key=lambda g: int(g.id[1:]))
     out = [HEADER % path.stem, "Feature: %s" % cap.frontmatter.get("title", cap.name),

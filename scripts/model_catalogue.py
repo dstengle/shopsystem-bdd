@@ -13,8 +13,9 @@ no catalogue has no fact of it."""
 import re
 
 from model_parse import frontmatter
+from plumbing import layout, plugin_home
 
-CATALOGUES = ("grammar/rules.md", "grammar/constructs.md")
+CATALOGUES = tuple(plugin_home.relative(p) for p in (plugin_home.RULES, plugin_home.CONSTRUCTS))
 RULES = CATALOGUES[0]
 CODE = re.compile(r"v\d+[a-z]?|v_[a-z]\w*|w_[a-z]\w*")      # a rule's code, as model.lp's labels give them
 CITED = re.compile(r"`([^`]+)`|\"([^\"]+)\"")
@@ -60,7 +61,7 @@ class CatalogueReading:
         kept = [rel for rel in CATALOGUES if (self.root / rel).is_file()]
         if not kept:
             return
-        for path in sorted((self.root / ".shop" / "backlog").glob("b*.md")):
+        for path in sorted(layout.located(self.root).backlog.glob("b*.md")):
             data, _ = frontmatter(path.read_text())
             if data.get("id") and data.get("status"):
                 self.fact("item_status", str(data["id"]), str(data["status"]))

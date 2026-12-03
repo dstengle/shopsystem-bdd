@@ -18,7 +18,8 @@ never crashes on it).
 import json
 import re
 import tomllib
-from pathlib import Path
+
+from plumbing import layout
 
 TOP = {"context": str, "version": str}
 OPTIONAL = {"status": str, "requirements": list, "terms": list}
@@ -97,7 +98,7 @@ def render(root, version):
     import domain_model
     from model_parse import frontmatter
     model = domain_model.load(root)
-    head, _ = frontmatter((Path(root) / "spec" / "index.md").read_text(encoding="utf-8"))
+    head, _ = frontmatter(layout.located(root).index.read_text(encoding="utf-8"))
     governs = adapter_annotate.governing(root)
     out = ["context = %s" % _string(str(head.get("id", ""))), "version = %s" % _string(version)]
     lines = ["%s: %s" % (i, " ".join(t.split())) for i, t in adapter_annotate.requirement_lines(root)]

@@ -21,6 +21,7 @@ import contract_registry
 import model_forms
 import spec_read
 from model_parse import as_list, frontmatter
+from plumbing import layout
 
 KIND = model_forms.ADAPTER
 NAME = r"[a-z0-9]+(?:-[a-z0-9]+)*"
@@ -37,7 +38,7 @@ def parent(root):
 
 def parent_id(root):
     """The id of the bounded context whose spec holds `root` at `adapters/<name>/`, or None."""
-    index = parent(root) / "spec" / "index.md"
+    index = layout.located(parent(root)).index
     if Path(root).resolve().parent.name != "adapters" or not index.is_file():
         return None
     found = frontmatter(index.read_text())[0].get("id")
@@ -73,7 +74,7 @@ def path(root, data, ident, problems):
 
 def unrealised(root, ids):
     """A problem for each id under `realises:` that names no live requirement of the parent's spec."""
-    spec = parent(root) / "spec" / "capabilities"
+    spec = layout.located(parent(root)).capabilities
     out = []
     for ident in ids:
         m = REQ.match(str(ident).strip())

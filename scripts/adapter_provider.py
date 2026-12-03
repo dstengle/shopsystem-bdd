@@ -17,6 +17,7 @@ import re
 from pathlib import Path
 
 from model_parse import as_list, frontmatter
+from plumbing import layout
 
 TERM = re.compile(r"^(?P<word>.+?) \((?P<pos>[^)]*)\)(?::\s*(?P<text>.*))?$")
 RENAME = re.compile(r"^(?P<old>.+?)\s*(?:→|->)\s*(?P<new>.+)$")
@@ -24,7 +25,7 @@ SLOT = re.compile(r"<([^>]+)>")
 
 
 def _index(root):
-    path = Path(root) / "spec" / "index.md"
+    path = layout.located(root).index
     return frontmatter(path.read_text())[0] if path.is_file() else {}
 
 
@@ -148,13 +149,13 @@ def problems(root):
 def unscenarioed(root):
     """A problem for each requirement id of an assumed description that no scenario of its feature refers to."""
     import spec_read
-    root, out = Path(root), []
-    for path in sorted((root / "spec" / "capabilities").glob("*.md")):
+    lay, out = layout.located(root), []
+    for path in sorted(lay.capabilities.glob("*.md")):
         if str(frontmatter(path.read_text())[0].get("assumed", "")).strip().lower() != "true":
             continue
-        feature = root / "features" / ("%s.feature" % path.stem)
+        feature = lay.feature(path.stem)
         tags = set(re.findall(r"@(r\d+)\b", feature.read_text())) if feature.is_file() else set()
-        out += ["spec/capabilities/%s: the assumed description holds the requirement id %s#%s, which no scenario "
-                "refers to" % (path.name, path.stem, q.id) for g in spec_read.capability(path).groups
+        out += ["%s: the assumed description holds the requirement id %s#%s, which no scenario "
+                "refers to" % (lay.relative(path), path.stem, q.id) for g in spec_read.capability(path).groups
                 for q in g.requirements if q.id not in tags]
     return out

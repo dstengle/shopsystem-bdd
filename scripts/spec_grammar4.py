@@ -18,7 +18,6 @@ import hashlib
 import os
 from dataclasses import dataclass, field
 from itertools import islice
-from pathlib import Path
 
 import model_parse
 import spec_follow4
@@ -35,7 +34,7 @@ import spec_rgl_time
 import spec_rgl_vocab
 import spec_value_kinds
 import tools_grammar
-from plumbing import phases
+from plumbing import layout, phases
 
 MARKER = "codified-2"
 GRAMMAR = "Context"
@@ -55,7 +54,7 @@ class Parse:
 
 def marked(root):
     """True when `spec/index.md` of the context at `root` says `language: codified-2`."""
-    path = Path(root) / "spec" / "index.md"
+    path = layout.located(root).index
     data, _ = model_parse.frontmatter(path.read_text()) if path.is_file() else ({}, "")
     return str(data.get("language", "")).strip() == MARKER
 

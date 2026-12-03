@@ -13,11 +13,11 @@ feeds). A contract that does not read refused naming the file.
 as `b12`); `argv` the words that request an operation with its parameters by business name."""
 import tomllib
 from dataclasses import dataclass, field
-from pathlib import Path
 
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
-PATH = Path("spec") / "adapters" / "cli.toml"
+PATH = layout.default().adapter_contracts / "cli.toml"     # as a form names it
 
 
 @dataclass(frozen=True)
@@ -68,8 +68,13 @@ class Contract:
         return name or ref
 
 
+def path(root):
+    """The CLI adapter's contract of the context at `root`."""
+    return layout.located(root).adapter_contracts / PATH.name
+
+
 def exists(root):
-    return (Path(root) / PATH).is_file()
+    return path(root).is_file()
 
 
 def _strings(value, where):
@@ -118,10 +123,10 @@ def parse(text, path=str(PATH)):
 
 def read(root):
     """The contract of the context at `root`, or None when it has no `spec/adapters/cli.toml`."""
-    path = Path(root) / PATH
-    if not path.is_file():
+    held = path(root)
+    if not held.is_file():
         return None
-    return parse(path.read_text(encoding="utf-8"), str(PATH))
+    return parse(held.read_text(encoding="utf-8"), str(PATH))
 
 
 def argv(contract, operation, params=None, without=()):

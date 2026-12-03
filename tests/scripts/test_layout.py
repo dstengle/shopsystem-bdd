@@ -49,3 +49,33 @@ def test_the_plugin_home_holds_the_plugins_parts():
     assert plugin_home.script("spec") == PLUGIN / "scripts" / "spec"
     assert (plugin_home.GRAMMAR / "check.lp").is_file() and plugin_home.PACKS.is_dir()
     assert (plugin_home.DOCS / "tutorial-steps.json").is_file()
+
+
+
+def test_a_layout_names_each_part_of_its_folders_and_a_path_from_the_context_folder(tmp_path):
+    (tmp_path / layout.FILE).write_text('spec = "specification"\nfeatures = "behaviour"\nshop = "work"\n')
+    found = layout.located(tmp_path)
+    named = [found.capability("notes"), found.feature("notes"), found.universal, found.moves, found.vocabulary,
+             found.adapter_contracts, found.product, found.quotes, found.contracts, found.modules_table]
+    assert [found.relative(p) for p in named] == [
+        "specification/capabilities/notes.md", "behaviour/notes.feature", "specification/universal.md",
+        "specification/moves.json", "specification/vocabulary", "specification/adapters", "work/product/product.toml",
+        "work/quotes", "work/contracts", "work/modules.toml"]
+    assert layout.default().index == layout.default(tmp_path).index.relative_to(tmp_path)
+
+
+def test_the_adapter_specs_are_the_folders_of_the_adapters_folder_that_hold_an_index_file(tmp_path):
+    held = layout.default(tmp_path).adapters
+    for name in ("b", "a", "none"):
+        (held / name).mkdir(parents=True)
+    for name in ("b", "a"):
+        index = layout.default(held / name).index
+        index.parent.mkdir()
+        index.write_text("---\nid: x\n---\n")
+    assert [s.folder.name for s in layout.located(tmp_path).adapter_specs()] == ["a", "b"]
+    assert layout.located(held / "none").adapter_specs() == []
+
+
+def test_a_path_of_the_plugin_is_named_from_its_home():
+    for path in (plugin_home.RULES, plugin_home.CONSTRUCTS, plugin_home.CATALOGUE_ENTRIES, plugin_home.SPEC_CORPUS):
+        assert path.exists() and plugin_home.HOME / plugin_home.relative(path) == path

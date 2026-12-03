@@ -100,7 +100,7 @@ def text_of(value, root, what):
         return value
     path = Path(value[1:])
     if not path.is_absolute():
-        path = Path.cwd() / path
+        path = path.absolute()
     if not path.is_file():
         raise shop_files.Refused("%s: no file %s" % (what, value[1:]))
     return shop_files.read(path, path.parent).strip()

@@ -14,6 +14,7 @@ from collections import defaultdict, namedtuple
 from pathlib import Path
 
 import spec_modules
+from plumbing import layout
 
 Row = namedtuple("Row", "k1 word k2 cardinality where field_of", defaults=("",))
 MARK = "Field of:"
@@ -53,7 +54,8 @@ def read(root):
     if spec_modules.exists(root):
         import spec_lexicon  # here: spec_lexicon imports this module
         return spec_lexicon.read(root).rows
-    paths = [root / "spec" / "index.md"] + sorted((root / "spec" / "capabilities").glob("*.md"))
+    lay = layout.located(root)
+    paths = [lay.index] + sorted(lay.capabilities.glob("*.md"))
     return [r for p in paths if p.is_file() for r in rows(p.read_text(), p.relative_to(root).as_posix())]
 
 

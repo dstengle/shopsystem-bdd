@@ -13,6 +13,7 @@ from pathlib import Path
 
 import spec_read
 from model_parse import frontmatter
+from plumbing import layout
 
 MOVED = re.compile(r"^moved to ([a-z0-9]+(?:-[a-z0-9]+)*)\b")
 
@@ -26,7 +27,7 @@ def coverage(root, capability=None):
     """One row per 0.29 id (of `capability`, or of every capability): {"id", "state", "by", "reason"}, the state
     restated, dropped, pending or missing."""
     root = Path(root)
-    files = {p.stem: p for p in sorted((root / "spec" / "capabilities").glob("*.md"))}
+    files = {p.stem: p for p in sorted(layout.located(root).capabilities.glob("*.md"))}
     docs = {name: spec_read.capability(p) for name, p in files.items() if spec_read.codified(p)}
     by, gone, elsewhere = {}, {}, {}
     for name, doc in docs.items():
@@ -50,9 +51,8 @@ def coverage(root, capability=None):
             target = moved.group(1)
             if target not in docs:
                 row["state"] = "pending"
-            elif any(g.split("/")[-1].startswith(f"{target}#") for g in row["by"]):
-                row["state"] = "restated"
-            elif row["by"] and not docs[target].groups:     # its target moved on in 0.38.0 (spec/moves.json)
+            elif (any(g.split("/")[-1].startswith(f"{target}#") for g in row["by"])
+                  or row["by"] and not docs[target].groups):    # its target moved on in 0.38.0 (spec/moves.json)
                 row["state"] = "restated"
             if row["state"] != "restated" and (cap, n) in elsewhere:
                 row["state"], row["reason"] = "dropped", elsewhere[(cap, n)]

@@ -24,7 +24,7 @@ import spec_lf_read
 import spec_logic_vocab
 import spec_read
 import spec_rgl_vocab
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 GRAMMAR = plugin_home.GRAMMAR
 Statement = namedtuple("Statement", "id capability group tree")
@@ -46,7 +46,7 @@ def _stamp(paths):
 
 def fingerprint(root, extra=()):
     root = Path(root).resolve()
-    spec = sorted((root / "spec").glob("**/*.md"))
+    spec = sorted(layout.located(root).spec.glob("**/*.md"))
     return (str(root), _stamp(spec), _stamp([Path(p).resolve() for p in extra]),
             _stamp(sorted(GRAMMAR.glob("*.gf"))))
 
@@ -54,7 +54,7 @@ def fingerprint(root, extra=()):
 def _caps(root, extra):
     """{name: capability} of the capabilities that say `language: codified-2`, a drafted file replacing its name's."""
     caps = {}
-    for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")) + [Path(p) for p in extra]:
+    for path in sorted(layout.located(root).capabilities.glob("*.md")) + [Path(p) for p in extra]:
         if spec_read.codified(path, (spec_grammar4.MARKER,)):
             cap = spec_read.capability(path, (spec_grammar4.MARKER,))
             caps[cap.name] = cap

@@ -3,11 +3,10 @@
 
 import datetime
 import re
-from pathlib import Path
 
 from model_parse import as_list, frontmatter, section
+from plumbing import layout
 
-REQUESTS = Path(".shop") / "requests"
 SECTIONS = {"Ask", "Offer", "Lines", "Outcomes", "Questions", "Answers", "Resolution", "Reasons", "Counter-proposals",
             "Into", "Comments"}
 
@@ -16,7 +15,7 @@ class RequestReading:
     """Model's reading of .shop/requests/."""
 
     def read_requests(self):
-        for path in sorted((self.root / REQUESTS).glob("*.md")):
+        for path in sorted(layout.located(self.root).requests.glob("*.md")):
             data, body = frontmatter(path.read_text())
             where = self.rel(path)
             wrong = self.request_form(data, body, path)

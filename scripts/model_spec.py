@@ -22,6 +22,7 @@ import spec_read
 import spec_read_given
 import spec_rgl_vocab
 import spec_value_kinds
+from plumbing import layout
 
 GRAMMAR_MISSING = object()
 
@@ -56,10 +57,11 @@ class SpecReading:
         """The typed glossary: a term for each entry (a word given in a second category gets `-<category>`), and a term
         for each value of each kind's attribute, with category, value_of and linearises facts."""
         self.fact("typed", self.context)
-        index = self.root / "spec" / "index.md"
+        lay = layout.located(self.root)
+        index, where = lay.index, lay.relative(lay.index)
         for n, bullet in enumerate(spec_lexicon._bullets(index.read_text(), "Glossary"), 1):
-            if spec_lexicon.entry(bullet, "spec/index.md") is None:
-                self.problems.append(f"spec/index.md: glossary bullet {n} is not '- **<term>** (<part of speech>): <text>'")
+            if spec_lexicon.entry(bullet, where) is None:
+                self.problems.append(f"{where}: glossary bullet {n} is not '- **<term>** (<part of speech>): <text>'")
         lexicon = spec_lexicon.read(self.root)
         cats, n, terms = {}, 0, lexicon.terms
         words, known, kinds = Counter(t.term for t in terms), spec_frames.names(lexicon, spec_rgl_vocab.outer(self.root)), lexicon.kind_names()
@@ -224,9 +226,9 @@ class SpecReading:
         if not doc.path.is_file():
             return
         if not spec_read.codified(doc.path, (spec_read.MARKER4,)):
-            self.fact("uncodified", "spec/universal.md")
+            self.fact("uncodified", layout.located(self.root).relative(doc.path))
             return
-        self.problems += [f"spec/universal.md: {p}" for p in doc.problems]
+        self.problems += [f"{layout.located(self.root).relative(doc.path)}: {p}" for p in doc.problems]
         self.history.update(f"universal-condition/{self.path}/u{str(r)[1:]}"     # a retired U<n> is history
                             for r in doc.frontmatter.get("retired") or [])
         for u in doc.conditions:

@@ -17,6 +17,7 @@ from pathlib import Path
 
 import spec_modules
 from model_parse import frontmatter
+from plumbing import layout
 from spec_read_given import Block, GivenLines  # noqa: F401  (Block: what readers of `given` meet)
 
 MARKER = "codified-1"
@@ -219,7 +220,7 @@ def capability(path, markers=MARKERS):
 def read_universal(root):
     """spec/universal.md: its frontmatter, its `- [U<n>] <statement>` conditions and its problems (a U<n> of its
     `retired:` used again among them)."""
-    path = Path(root) / "spec" / "universal.md"
+    path = layout.located(root).universal
     if not path.is_file():
         return UniversalFile(path, {}, [], [])
     text = path.read_text()
@@ -249,7 +250,7 @@ def universal(root):
 
 def restated(root):
     """spec/restated.json: each 0.29 id `<capability>#r<n>` with its `text` and `line`, frozen from 96818f71."""
-    path = Path(root) / "spec" / "restated.json"
+    path = layout.located(root).restated
     return json.loads(path.read_text()) if path.is_file() else {}
 
 
@@ -266,6 +267,6 @@ def module_of(root, path):
 
 def is_guarantees(root, capability):
     """Whether spec/capabilities/<capability>.md under `root` has `group: guarantees` in its frontmatter."""
-    path = Path(root) / "spec" / "capabilities" / (capability + ".md")
+    path = layout.located(root).capability(capability)
     head = path.read_text().split("---\n")[1:2] if path.is_file() else []
     return bool(head) and re.search(r"(?m)^group: guarantees$", head[0]) is not None

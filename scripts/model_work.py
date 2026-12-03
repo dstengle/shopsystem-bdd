@@ -2,13 +2,13 @@
 initiatives and requests cite (plan 9, D5, D6): a part of Model (model_facts)."""
 
 import re
-from pathlib import Path
 
 import model_decisions
 import model_forms
 import shop_frozen
 import shop_ids
 from model_parse import as_list, decision_files, frontmatter, scalar
+from plumbing import layout
 
 STATUSES = {     # design model v5's lifecycles of what is still read (GF conversion design §7.1: C13, C14)
     "request": {"open", "awaiting-asker", "awaiting-upstream", "accepted", "refused", "delivered", "withdrawn"},
@@ -19,8 +19,6 @@ FROZEN_KINDS = {"initiative", "work-item", "capability-proposal", "glossary-prop
                 "vision-proposal", "map-escalation"}
 RECORD_KINDS = set(model_forms.RECORD.kinds)
 HISTORY = {kind: ident for kind, ident in model_forms.RECORD.kinds.items() if ident != kind}     # record/<path>/<name>
-WORK = Path(".shop") / "work"
-RECORDS = Path(".shop") / "records"
 RECORD_FOLDER = re.compile(r"\d{4}-\d{2}-\d{2}-.+")     # a record's folder, .shop/records/<date>-<topic>/
 
 
@@ -88,7 +86,8 @@ class WorkReading:
             self.want(ref, None, where)
 
     def read_records(self):
-        obs = self.root / RECORDS / "observations.md"
+        records = layout.located(self.root).records
+        obs = records / "observations.md"
         if obs.exists():
             current = None
             for line in obs.read_text().splitlines():
@@ -103,10 +102,10 @@ class WorkReading:
                         self.fact("about", current, a)
                         self.about_held(a)
                         self.want(a, None, self.rel(obs))
-        for path in sorted((self.root / RECORDS).rglob("*.md")):
+        for path in sorted(records.rglob("*.md")):
             if path == obs:
                 continue
-            parts = path.relative_to(self.root / RECORDS).parts
+            parts = path.relative_to(records).parts
             if len(parts) > 2 and RECORD_FOLDER.fullmatch(parts[0]):
                 continue        # a record folder's supporting file below its own level (a worked example's copy)
             data, _ = frontmatter(path.read_text())
