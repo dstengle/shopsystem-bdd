@@ -68,9 +68,9 @@ def contexts(folder):
 
 
 def refuse_bare(folder, holds_context):
-    """Refused, naming the shop file, when the folder `folder` holds no bounded context (`holds_context` false) and its
-    shop file lists a context folder."""
-    if not holds_context and file(folder).is_file() and listed(folder):
+    """Refused, naming the shop file, when the folder `folder` holds no bounded context (`holds_context(folder)`, asked
+    only of a folder that holds a shop file, is false) and its shop file lists a context folder."""
+    if file(folder).is_file() and not holds_context(folder) and listed(folder):
         raise Refused("{names} lists the bounded contexts of this shop, and %s holds none of its own: locate one of "
                       "its context folders (`work locate contexts`)" % folder, reason=BARE,
                       names=["shop file:%s" % file(folder)])

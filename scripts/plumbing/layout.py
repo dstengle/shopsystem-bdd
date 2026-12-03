@@ -5,11 +5,14 @@ layout file (`context.toml`) or an index file (`spec/index.md`), else the folder
 the folders its layout file names, each entry optional, the default layout's for each entry it leaves out and for a
 context folder that holds no layout file. A layout file out of the layout file form (TOML in UTF-8 whose optional
 `spec`, `features`, `tests` and `shop` are each a relative folder and `code` a list of relative folders, and nothing
-else) is refused naming it. Standard library and the plumbing's shop_refused."""
+else) is refused naming it, and a shop folder whose shop file lists context folders while it holds no bounded
+context is refused naming the shop file (plumbing/shop_layout, shop r20). Standard library, the plumbing's shop_refused
+and shop_layout."""
 import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from plumbing import shop_layout
 from plumbing.shop_refused import Refused
 
 FILE = "context.toml"
@@ -261,8 +264,10 @@ def _relative(value):
 
 def located(folder):
     """The layout of the bounded context kept in the context folder `folder`: its layout file's, the default layout's
-    for every entry the file leaves out or when the folder holds none; refused naming a layout file out of its form."""
+    for every entry the file leaves out or when the folder holds none; refused naming a layout file out of its form,
+    and naming the shop file of a shop folder that lists context folders and holds no bounded context (shop r20)."""
     folder = Path(folder)
+    shop_layout.refuse_bare(folder, holds_context)
     path = folder / FILE
     return _laid(folder, dict(DEFAULT, **(_entries(path) if path.is_file() else {})))
 
