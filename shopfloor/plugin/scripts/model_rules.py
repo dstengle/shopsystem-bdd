@@ -8,14 +8,13 @@ import ast
 import re
 import sys
 import tempfile
-from pathlib import Path
 
 import model_catalogue_entries
 from model_check import LP, solve
 from plumbing import layout, plugin_home
 
 PLUGIN = plugin_home.HOME
-CATALOGUE = plugin_home.in_context(plugin_home.RULES)
+CATALOGUE = plugin_home.relative(plugin_home.RULES)
 LABEL = re.compile(r'^label\("([^"]+)",\s*"((?:[^"\\]|\\.)+)"\)\.', re.MULTILINE)
 EXAMPLE = re.compile(r"^% (fail|pass) (\S+): (.+)$", re.MULTILINE)
 INDEX = "---\nid: bounded-context/ex/ctx\nlanguage: codified-1\n---\n# ctx\n\n"
@@ -153,7 +152,7 @@ def catalogue(root, write=False):
         print("the rule catalogue cannot be written: " + "; ".join(problems), file=sys.stderr)
         return 1
     text = render(root, entries)
-    path = Path(root) / CATALOGUE
+    path = plugin_home.in_tree(root, plugin_home.RULES)
     if write:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)

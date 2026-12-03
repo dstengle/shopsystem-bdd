@@ -52,10 +52,10 @@ def laid(root, name, whole=False):
 
 def _beside(lay, copy):
     """The plugin's grammar and its corpus, where the context keeps them (`grammar/`, or shopfloor's
-    `plugin/grammar/` and `grammar/corpus/`, plugin_home.in_context), copied into `copy`, each other entry of the
+    `plugin/grammar/` and `grammar/corpus/`, plugin_home.in_tree), copied into `copy`, each other entry of the
     context's folders but its spec folder linked there: what the lay may write is copied, never linked, so the context
     is never changed."""
-    copied = [plugin_home.in_context(path) for path in (plugin_home.GRAMMAR, plugin_home.CORPUS)]
+    copied = [lay.relative(plugin_home.in_tree(lay.folder, path)) for path in (plugin_home.GRAMMAR, plugin_home.CORPUS)]
     _mirror(lay.folder, copy, copied, skip=Path(lay.relative(lay.spec)).parts[0])
 
 

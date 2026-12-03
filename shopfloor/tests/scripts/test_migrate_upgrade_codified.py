@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 import plugin_found
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 SCRIPTS = plugin_home.SCRIPTS
 sys.path.insert(0, str(SCRIPTS))
@@ -243,7 +243,7 @@ class TheRepositoryAtTheFrozenCommit(unittest.TestCase):
         cls.root = Path(tempfile.mkdtemp())
         atexit.register(shutil.rmtree, cls.root, True)
         here = plugin_found.CONTEXT
-        archive = subprocess.run(["git", "archive", FROZEN], cwd=here, check=True, capture_output=True).stdout
+        archive = subprocess.run(["git", "archive", FROZEN], cwd=layout.top_level(here), check=True, capture_output=True).stdout
         subprocess.run(["tar", "-x"], cwd=cls.root, input=archive, check=True)
         init(cls.root)
         git(cls.root, "add", "-A", "-f")

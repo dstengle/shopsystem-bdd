@@ -15,7 +15,7 @@ from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "codified-2"
-CORPUS = plugin_home.GRAMMAR / "corpus" / "core-4.txt"
+CORPUS = plugin_home.CORPUS / "core-4.txt"
 REQUEST = REPO / "tests" / "scripts" / "fixtures" / "request-4"     # the corpus's context, in request words
 
 

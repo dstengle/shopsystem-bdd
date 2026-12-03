@@ -23,7 +23,7 @@ def _own(name):
     return sys.modules[key]
 
 
-HERE = _own("layout").default(_own("plugin_home").HOME).scenarios
+HERE = _own("layout").located(_own("plugin_home").PLACE).scenarios
 C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_handlers.py").encode()).hexdigest()[:12]]
 B, W, local, talk = C.B, C.W, C.local, C.talk
 

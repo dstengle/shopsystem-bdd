@@ -2,13 +2,13 @@
 every `work` command still answers, and no kept skill, agent or doc names a deleted agent, skill or command."""
 import re
 import subprocess
-from pathlib import Path
 
 import plugin_found
 import shop_run
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = plugin_found.CONTEXT
+SHOP = layout.top_level(REPO)     # the shop's folder: CLAUDE.md and the marketplace file (decision 0170)
 
 # D12's deleted agents and skills, and the deleted commands and names.
 DELETED_AGENTS = ("code-scout", "bdd-planner", "bdd-implementer", "bdd-task-reviewer", "bdd-branch-reviewer",
@@ -69,7 +69,7 @@ def texts():
             yield path.relative_to(plugin_home.HOME).as_posix(), path.read_text(encoding="utf-8")
     yield "README.md", readme_less_history()
     yield "CHANGELOG.md", readme_less_history("CHANGELOG.md")
-    yield "CLAUDE.md", (REPO / "CLAUDE.md").read_text(encoding="utf-8")
+    yield "CLAUDE.md", (SHOP / "CLAUDE.md").read_text(encoding="utf-8")
     yield "docs/capability-format.md", doc_less_old_examples(plugin_home.DOCS / "capability-format.md")
 
 
@@ -85,7 +85,8 @@ def test_the_marketplace_describes_the_plugin_as_plugin_json_does():
     """The marketplace listing shows marketplace.json's description (plan-9 review S1): it is plugin.json's."""
     import json
     plugin = json.loads(plugin_home.MANIFEST.read_text(encoding="utf-8"))
-    market = json.loads((plugin_home.MANIFEST.parent / "marketplace.json").read_text(encoding="utf-8"))
+    market = json.loads((SHOP / plugin_home.relative(plugin_home.MANIFEST.parent) / "marketplace.json").read_text(
+        encoding="utf-8"))
     listed = [p["description"] for p in market["plugins"] if p["name"] == plugin["name"]]
     assert listed == [plugin["description"]]
 
@@ -94,7 +95,9 @@ def test_the_code_map_is_whole():
     """The code map, docs/reference/code-map.md (plan 9, Task 8): each backticked scripts/ or tests/ path or glob of its table names a
     tracked file (a `<placeholder>` read as `*`), and each tracked scripts/*.py and extensionless script in scripts/ is named by some row."""
     import fnmatch
-    tracked = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
+    tracked = [line for folder in (REPO, plugin_home.HOME)     # the tests, and the plugin's scripts from its home
+               for line in subprocess.run(["git", "ls-files"], cwd=folder, capture_output=True, text=True,
+                                          check=True).stdout.split()]
     rows = [line for line in plugin_found.CODE_MAP.read_text(encoding="utf-8").splitlines() if line.startswith("| `")]
     named = [re.sub(r"<[^>]+>", "*", p.rstrip("/")) for row in rows
              for p in re.findall(r"`((?:scripts|tests)/[^`\s]*)`", row.split(" | ")[0])]

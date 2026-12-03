@@ -61,7 +61,7 @@ def build(step):
     for part in ("spec", "features"):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
     program = (FIXTURE / "notes_cli.py").read_text()
-    (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
+    (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "plugin" / "scripts"',
                                                        repr(str(plugin_home.SCRIPTS))))
     spec = repo / "spec"
     notebook = spec / "capabilities" / "notebook.md"

@@ -21,7 +21,7 @@ def context(tmp_path):
     root = tmp_path / "ctx"
     shutil.copytree(FIXTURE, root)
     program = root / "notes_cli.py"
-    program.write_text(program.read_text().replace('Path(__file__).resolve().parents[4] / "scripts"', repr(SCRIPTS)))
+    program.write_text(program.read_text().replace('Path(__file__).resolve().parents[4] / "plugin" / "scripts"', repr(SCRIPTS)))
     _contract(root).write_text(adapter_annotate.annotated(_contract(root).read_text(), {}))    # no requirements held
     return root
 

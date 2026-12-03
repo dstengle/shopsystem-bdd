@@ -5,7 +5,7 @@ construct by its code after "uses", model_constructs.citing; a backticked value 
 their entries list the lines citing each code, so the lines a batch lays change them. A catalogue that cannot be
 written (an example that does not do what it says, an uncovered function a grammar item brings) is left as it is and
 its problems given back, for the batch brief to name and that item's task to mend, never refusing the start."""
-from pathlib import Path
+from plumbing import plugin_home
 
 
 def _cited(citing, laid):
@@ -15,7 +15,7 @@ def _cited(citing, laid):
 
 def _rules(tree, laid):
     import model_rules
-    path = Path(tree) / model_rules.CATALOGUE
+    path = plugin_home.in_tree(tree, plugin_home.RULES)
     if not path.is_file() and not _cited(model_rules.citing(tree), laid):
         return path, None, []
     entries = model_rules.rules()
@@ -25,7 +25,7 @@ def _rules(tree, laid):
 
 def _constructs(tree, laid):
     import model_constructs
-    path = Path(tree) / model_constructs.CATALOGUE
+    path = plugin_home.in_tree(tree, plugin_home.CONSTRUCTS)
     if not path.is_file() and not _cited(model_constructs.citing(tree), laid):
         return path, None, []
     done, problems = model_constructs.entries(model_constructs.Grammar())

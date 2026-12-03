@@ -16,9 +16,9 @@ from model_catalogue_entries import said
 from plumbing import plugin_home, toml_edit
 from plumbing.shop_files import LINE_BREAKS, Refused
 
-DATA = plugin_home.in_context(plugin_home.CATALOGUE_ENTRIES)
-FILES = {"rules": plugin_home.in_context(plugin_home.RULES),
-         "constructs": plugin_home.in_context(plugin_home.CONSTRUCTS)}
+DATA = plugin_home.relative(plugin_home.CATALOGUE_ENTRIES)
+FILES = {"rules": plugin_home.relative(plugin_home.RULES),
+         "constructs": plugin_home.relative(plugin_home.CONSTRUCTS)}
 OWN = re.compile(r"^- (?:Purpose|Since|Changed): ")
 
 
@@ -87,7 +87,7 @@ def describe(root, name, purpose=None, item=None):
     if item is not None and not re.fullmatch(r"b[1-9]\d*", item):
         raise Refused("{names} is no item: write b<n>", reason="no such item", names=["item:%s" % item])
     root = Path(root)
-    data = root / DATA
+    data = plugin_home.in_tree(root, plugin_home.CATALOGUE_ENTRIES)
     try:
         text, table = described(data.read_text() if data.is_file() else "", catalogue, code,
                                 purpose and purpose.strip(), item)
@@ -95,12 +95,12 @@ def describe(root, name, purpose=None, item=None):
         raise Refused("%s: %s" % (DATA, why)) from None
     data.parent.mkdir(parents=True, exist_ok=True)
     data.write_text(text)
-    written = [DATA]
-    path = root / FILES[catalogue]
+    written = [data.relative_to(root).as_posix()]
+    path = plugin_home.in_tree(root, plugin_home.HOME / FILES[catalogue])
     lined = relined(path.read_text(), code, said(table)) if path.is_file() else None
     if lined is not None:
         path.write_text(lined)
-        written.append(FILES[catalogue])
+        written.append(path.relative_to(root).as_posix())
     return written
 
 

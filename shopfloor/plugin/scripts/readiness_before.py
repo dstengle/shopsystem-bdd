@@ -50,7 +50,7 @@ def key(copy):
     stamp = os.stat(gf) if gf and os.path.exists(gf) else None
     add(VERSION, tools_grammar.RGL_RELEASE, tools_grammar.rgl_path(), gf, stamp and (stamp.st_mtime_ns, stamp.st_size),
         os.environ.get("SHOPSYSTEM_GF_RGL_SRC"), _version("pgf"), _version("clingo"))
-    own = (layout.located(copy).spec, Path(copy) / plugin_home.in_context(plugin_home.GRAMMAR))    # the construct catalogue
+    own = (layout.located(copy).spec, plugin_home.in_tree(copy, plugin_home.GRAMMAR))    # the construct catalogue
     for top, suffixes in ((own[0], None), (own[1], None), (plugin_home.SCRIPTS, None),
                           (plugin_home.GRAMMAR, (".gf", ".lp", ".md", ".toml"))):
         add(top.relative_to(copy) if top.is_relative_to(copy) else "plugin/%s" % top.name)

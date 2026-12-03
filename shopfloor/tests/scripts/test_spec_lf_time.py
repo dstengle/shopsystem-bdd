@@ -22,7 +22,7 @@ from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "request-4-time"
-CORPUS = plugin_home.GRAMMAR / "corpus" / "time-4.txt"
+CORPUS = plugin_home.CORPUS / "time-4.txt"
 ON = "when the person runs `work start` on the deadline, `work` shall "
 
 

@@ -10,7 +10,6 @@ not use its construct. An entry whose construct is a request's is read in the ca
 `grammar/corpus/constructs/request/` (a domain model and the request pack; `CONTEXTS`)."""
 import re
 import sys
-from pathlib import Path
 
 import model_catalogue_entries
 from model_constructs_table import CONSTRUCTS, GLUE, WORDS
@@ -19,7 +18,7 @@ from plumbing import layout, plugin_home
 PLUGIN = plugin_home.PLACE
 CONTEXT = plugin_home.CORPUS / "constructs"
 CONTEXTS = {"request": CONTEXT / "request"}     # an entry's other context (model_constructs_table's `context`)
-CATALOGUE = plugin_home.in_context(plugin_home.CONSTRUCTS)
+CATALOGUE = plugin_home.relative(plugin_home.CONSTRUCTS)
 
 
 def roles(vocab):
@@ -170,7 +169,7 @@ def catalogue(root, write=False):
         print("the construct catalogue cannot be written: " + "; ".join(problems), file=sys.stderr)
         return 1
     text = render(root, done)
-    path = Path(root) / CATALOGUE
+    path = plugin_home.in_tree(root, plugin_home.CONSTRUCTS)
     if write:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)

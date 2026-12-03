@@ -34,8 +34,8 @@ def test_measure_shows_a_kept_measurement():
 
 def test_the_coverage_tools_map_and_answer():
     run(SCRIPTS / "tools", "map", "--json", "--", "tests/scripts/test_spec_read.py")
-    run(SCRIPTS / "tools", "tests-of", "scripts/work")
-    run(SCRIPTS / "tools", "untested", "--json", "scripts/spec_read.py")
+    run(SCRIPTS / "tools", "tests-of", (SCRIPTS / "work").relative_to(ROOT))
+    run(SCRIPTS / "tools", "untested", "--json", (SCRIPTS / "spec_read.py").relative_to(ROOT))
 
 
 @pytest.mark.parametrize("argv", [["count", "--by-tag"], ["list", "--tag", "@g1"], ["bindings"]])

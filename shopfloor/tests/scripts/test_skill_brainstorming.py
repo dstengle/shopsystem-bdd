@@ -4,10 +4,13 @@ dependency on superpowers; checked by reading the skill as test_skill_shaping_it
 import json
 import re
 
-from test_skill_shaping_items import REPO, SKILLS
+from plumbing import plugin_home
+from test_skill_shaping_items import SKILLS
+
+PLUGIN = plugin_home.HOME
 
 SKILL = SKILLS / "brainstorming" / "SKILL.md"
-NOTICE = REPO / "THIRD_PARTY_NOTICES.md"
+NOTICE = PLUGIN / "THIRD_PARTY_NOTICES.md"
 COPYRIGHT = "Copyright (c) 2025 Jesse Vincent"
 DROPPED = ("writing-plans", "docs/superpowers", "hard-gate", "visual companion", "human partner")
 MIT = """MIT License
@@ -68,11 +71,11 @@ def test_the_notice_holds_the_licence_whole_and_what_was_adapted():
     assert MIT in text
     for said in ("superpowers", "https://github.com/obra/superpowers", "7.0.2", "skills/brainstorming/SKILL.md"):
         assert said in text.split(MIT)[0], said
-    assert "THIRD_PARTY_NOTICES.md" in (REPO / "README.md").read_text()
-    assert "Apache License" in (REPO / "LICENSE").read_text() and COPYRIGHT not in (REPO / "LICENSE").read_text()
+    assert "THIRD_PARTY_NOTICES.md" in (PLUGIN / "README.md").read_text()
+    assert "Apache License" in (PLUGIN / "LICENSE").read_text() and COPYRIGHT not in (PLUGIN / "LICENSE").read_text()
 
 
 def test_the_plugin_requires_no_superpowers():
-    assert "dependencies" not in json.loads((REPO / ".claude-plugin" / "plugin.json").read_text())
+    assert "dependencies" not in json.loads((PLUGIN / ".claude-plugin" / "plugin.json").read_text())
     assert "superpowers" not in (SKILLS / "building-a-batch" / "SKILL.md").read_text()
     assert "wins over superpowers" not in (SKILLS / "shaping-items" / "SKILL.md").read_text()

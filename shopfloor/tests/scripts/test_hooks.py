@@ -5,7 +5,6 @@ import json
 import shlex
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 import shop_run
@@ -13,7 +12,7 @@ import transcript_testing as T
 from conversation_prompt import kept
 from plumbing import plugin_home
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = plugin_home.HOME     # what ${CLAUDE_PLUGIN_ROOT} names
 HOOKS = json.loads((plugin_home.HOOKS / "hooks.json").read_text())["hooks"]
 COMMANDS = [(event, h["command"]) for event, groups in sorted(HOOKS.items()) for g in groups for h in g["hooks"]]
 

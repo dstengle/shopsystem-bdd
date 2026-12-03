@@ -10,7 +10,8 @@ import pytest
 import request_moves
 import request_text
 import shop_run
-from backlog_testing import REPO, git, work, write_request
+from backlog_testing import git, work, write_request
+from plumbing import plugin_home
 from request_testing import hosted
 from test_backlog_lines import ABANDON
 from test_intake_outcome import ASKED, request
@@ -87,8 +88,8 @@ def test_an_upstream_turn_with_a_line_accepted_keeps_the_turn_and_the_status(rea
 
 
 def test_the_rewritten_path_and_turn_share_one_rule():
-    assert '"awaiting-asker"' not in (REPO / "scripts" / "intake_moves.py").read_text()
-    assert re.search(r"\bturned\(", (REPO / "scripts" / "intake_moves.py").read_text())
+    assert '"awaiting-asker"' not in plugin_home.script("intake_moves.py").read_text()
+    assert re.search(r"\bturned\(", plugin_home.script("intake_moves.py").read_text())
 
 
 def test_model_check_takes_the_section(taken):

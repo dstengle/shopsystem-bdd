@@ -67,7 +67,7 @@ def test_a_term_the_line_uses_parses_it_again(tmp_path, cache, monkeypatch):
 def corpus():
     lines = []
     for name in ("core-4.txt", "refused.txt"):
-        for line in (plugin_home.GRAMMAR / "corpus" / name).read_text().splitlines():
+        for line in (plugin_home.CORPUS / name).read_text().splitlines():
             if line.strip() and not line.startswith(("#", "=")):
                 lines.append(line)
     return list(dict.fromkeys(lines))

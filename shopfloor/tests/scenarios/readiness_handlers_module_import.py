@@ -14,7 +14,7 @@ from plumbing import layout, plugin_home
 def shared(name, file):
     """A world module loaded once by path, the one the other handler modules load under the same name."""
     if name not in sys.modules:
-        spec = importlib.util.spec_from_file_location(name, layout.located(plugin_home.HOME).scenarios / file)
+        spec = importlib.util.spec_from_file_location(name, layout.located(plugin_home.PLACE).scenarios / file)
         sys.modules[name] = module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     return sys.modules[name]
@@ -22,7 +22,7 @@ def shared(name, file):
 
 W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
-FIXTURE = layout.located(layout.located(plugin_home.HOME).script_tests / "fixtures" / "domain-model").spec
+FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model").spec
 MODEL = ("---\nid: module/example.org/fixture/plots\nkind: module\nimports: []\n---\n\n# Plots\n\n## Purpose\n\n"
          "The plots notes are kept for.\n\n```model\nobject plot\n  attributes: name (text)\n```\n")
 LAYER = ("---\nid: vocabulary/example.org/fixture/plots\nkind: vocabulary\nmodule: plots\n---\n\n# The words of plots"

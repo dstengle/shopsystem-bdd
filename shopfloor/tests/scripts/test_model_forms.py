@@ -8,6 +8,7 @@ import pytest
 import shop_run
 import spec_modules
 from backlog_testing import REPO, SCRIPTS
+from plumbing import plugin_home
 from plumbing.frontmatter import frontmatter
 
 
@@ -69,7 +70,7 @@ def test_it_lists_the_files_of_an_adapter_spec_and_the_driven_port(name):
 
 @pytest.mark.parametrize("name", sorted(ADAPTER_FORMS))
 def test_the_reference_page_prints_the_forms_of_an_adapter_spec_as_the_command_does(name):
-    page = (REPO / "docs/reference/capability-file.md").read_text()
+    page = (plugin_home.DOCS / "reference" / "capability-file.md").read_text()
     assert re.search(r"^%s +%s +%s$" % tuple(map(re.escape, (name, *ADAPTER_FORMS[name]))), page, re.MULTILINE), name
 
 
@@ -94,8 +95,8 @@ def test_it_prints_every_form_on_its_line(tmp_path):
 
 def test_each_frontmatter_example_of_the_docs_says_its_kind():
     """A reader copies an example as it is, and the check refuses a file with no `kind:` (b962)."""
-    heads = [(page, head) for page in sorted((REPO / "docs").rglob("*.md"))
-             if "history" not in page.relative_to(REPO).parts
+    heads = [(page, head) for page in sorted(plugin_home.DOCS.rglob("*.md"))
+             if "history" not in page.relative_to(plugin_home.DOCS).parts
              for head in re.findall(r"(?m)^\s*id: [a-z-]+/(?:.+\n)+?(?=\s*(?:---|```|\n))", page.read_text())]
     assert len(heads) >= 20
     bare = [(page.name, head.split()[1]) for page, head in heads if not re.search(r"(?m)^\s*kind: ", head)]

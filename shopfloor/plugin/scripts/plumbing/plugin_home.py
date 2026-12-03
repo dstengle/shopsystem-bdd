@@ -3,7 +3,7 @@ folder above the scripts this module is in when it holds the plugin's grammar, e
 names (`HOME`); its scripts, grammar, packs, docs, skills, agents, hooks, manifest, README and CHANGELOG, and a script
 by its name (`script`). The context folder the plugin is developed in (`PLACE`: shopfloor's, whose plugin is its
 plugin/ folder; the home itself for a plugin installed alone) keeps the grammar's corpus beside the plugin (`CORPUS`),
-never installed, and a context's tree holds each part of the plugin at its place there (`in_context`). A context's own
+never installed; a path as text from there (`in_context`), and as a context's tree keeps it (`in_tree`). A context's own
 folders, its tests among them, are plumbing/layout's. Standard library only."""
 import os
 from pathlib import Path
@@ -57,6 +57,17 @@ def in_context(path):
     with `/`: where a context's tree keeps it (`plugin/grammar/rules.md` and `grammar/corpus/spec` in shopfloor's,
     `grammar/rules.md` beside an installed plugin)."""
     return Path(path).relative_to(PLACE).as_posix()
+
+
+def in_tree(tree, path):
+    """The path `path` of the plugin, or of its corpus, as the context folder `tree` keeps it: a part of the plugin in
+    the tree's folder of the plugin when it holds one (shopfloor's `plugin/`), else at its place from the plugin's home
+    (a context that keeps the catalogues at its top, `grammar/rules.md`); the corpus at its place (`in_context`)."""
+    path, tree = Path(path), Path(tree)
+    if not path.is_relative_to(HOME):
+        return tree / in_context(path)
+    folder = tree / in_context(HOME)
+    return (folder if folder.is_dir() else tree) / relative(path)
 
 
 def script(name):

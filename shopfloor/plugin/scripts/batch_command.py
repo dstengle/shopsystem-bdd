@@ -84,8 +84,10 @@ def read_check(words, *places):
     rest = variables(words)[1]
     if len(rest) > 1 and rest[0] in ("python3", "python"):
         own = {SCRIPTS.resolve()}
-        if plugin_home.PLACE in {Path(p).resolve() for p in filter(None, places)}:
-            own.add(Path(places[0]).resolve() / plugin_home.in_context(SCRIPTS))
+        home = SCRIPTS.resolve().parent
+        place = plugin_home.PLACE if home == plugin_home.HOME else home     # the context the plugin is developed in
+        if place in {Path(p).resolve() for p in filter(None, places)}:
+            own.add(Path(places[0]).resolve() / SCRIPTS.resolve().relative_to(place))
         if (Path(places[0]) / rest[1]).resolve().parent in own:
             ran[0] = rest[0]
     return ran, env

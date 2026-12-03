@@ -15,7 +15,7 @@ import pathlib
 import re
 import shlex
 
-from docs_testing import EXAMPLE, FENCE, REPO
+from docs_testing import EXAMPLE, FENCE, HOME, REPO
 
 MARK = re.compile(r"^<!--\s*docs:\s*context\s+(\S+)\s*-->$")
 SHALL = re.compile(r"\bshall\b")
@@ -41,8 +41,14 @@ def blocks(text):
         if open_ is None and s:
             mark = None
             if (got := MARK.match(s)) and FENCE.match(s) is None:
-                mark = REPO / got.group(1)
+                mark = named(got.group(1))
     return out
+
+
+def named(folder):
+    """The folder a page names: one of the plugin's (`docs/examples/notes-cli`) from its home, else one of this
+    repository's (a fixture of tests/scripts/fixtures/)."""
+    return HOME / folder if (HOME / folder).exists() else REPO / folder
 
 
 def page_root(page):
@@ -72,7 +78,7 @@ def command_lines(body, i):
         output.append(later.strip())
     refused = ("model" in words[:2] or "spec" in words[:2]) and "parse" in words and \
         any("may follow:" in o or o.startswith("refused") for o in output)
-    root = REPO / words[words.index("--root") + 1] if "--root" in words[:-1] else None
+    root = named(words[words.index("--root") + 1]) if "--root" in words[:-1] else None
     return [(w, refused, root) for w in words if SHALL.search(w) and w.endswith(".")]
 
 

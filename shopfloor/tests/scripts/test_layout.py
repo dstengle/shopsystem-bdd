@@ -89,8 +89,19 @@ def test_the_adapter_specs_are_the_folders_of_the_adapters_folder_that_hold_an_i
 
 
 def test_a_path_of_the_plugin_is_named_from_its_home():
-    for path in (plugin_home.RULES, plugin_home.CONSTRUCTS, plugin_home.CATALOGUE_ENTRIES, plugin_home.SPEC_CORPUS):
+    for path in (plugin_home.RULES, plugin_home.CONSTRUCTS, plugin_home.CATALOGUE_ENTRIES):
         assert path.exists() and plugin_home.HOME / plugin_home.relative(path) == path
+
+
+def test_the_corpus_is_kept_beside_the_plugin_and_a_tree_holds_each_part_at_its_place(tmp_path):
+    """The context the plugin is developed in keeps the grammar's corpus beside the plugin, never installed (b1020); a
+    tree with a folder of the plugin holds its parts there, any other tree at its top."""
+    assert plugin_home.SPEC_CORPUS.is_dir() and plugin_home.HOME not in plugin_home.SPEC_CORPUS.parents
+    assert plugin_home.PLACE / plugin_home.in_context(plugin_home.SPEC_CORPUS) == plugin_home.SPEC_CORPUS
+    assert plugin_home.in_tree(plugin_home.PLACE, plugin_home.RULES) == plugin_home.RULES
+    assert plugin_home.in_tree(tmp_path, plugin_home.RULES) == tmp_path / plugin_home.relative(plugin_home.RULES)
+    assert plugin_home.in_tree(tmp_path, plugin_home.SPEC_CORPUS) == tmp_path / plugin_home.in_context(
+        plugin_home.SPEC_CORPUS)
 
 
 def test_a_layout_names_the_tracking_and_execution_paths(tmp_path):

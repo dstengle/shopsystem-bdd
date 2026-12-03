@@ -21,6 +21,7 @@ import spec_read
 import spec_rgl_steps
 import spec_steps4
 import spec_unbuilt
+from plumbing import plugin_home
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
@@ -155,7 +156,7 @@ def limits(root):
     found, lines = corpus(root), live(root)
     traced = {(n, stem, rid) for stem, blocks in found.items() for rid, (trace, _, _) in blocks.items()
               for n in re.findall(r"#(\d+)", trace.partition("Known limit:")[2])}
-    text = (pathlib.Path(root) / "grammar" / "language.md").read_text()
+    text = plugin_home.in_tree(root, plugin_home.GRAMMAR / "language.md").read_text()
     named = set()
     for n, body in LIMIT.findall(text[text.index("## What the language cannot say yet"):]):
         where = None

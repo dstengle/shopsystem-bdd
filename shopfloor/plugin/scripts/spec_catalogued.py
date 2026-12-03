@@ -9,7 +9,7 @@ from pathlib import Path
 
 from plumbing import plugin_home
 
-CATALOGUE = plugin_home.in_context(plugin_home.CONSTRUCTS)     # in a context that keeps one
+CATALOGUE = plugin_home.relative(plugin_home.CONSTRUCTS)     # in a context that keeps one
 
 
 @cache
@@ -22,7 +22,7 @@ def missing(root):
     """The constructs of grammar 4 the context's catalogue has no entry of ([] when it keeps none)."""
     import spec_held
     from model_constructs_table import CONSTRUCTS
-    path = Path(root) / CATALOGUE
+    path = plugin_home.in_tree(root, plugin_home.CONSTRUCTS)
     stamp = spec_held.memo(root, ("catalogue",), lambda: path.stat().st_mtime_ns if path.is_file() else None)
     if stamp is None:
         return []
@@ -34,10 +34,11 @@ def copy(root, to):
     """The context's catalogue at `root` copied to the same path under `to`, a copy of its `spec/` (the readiness bar's,
     `spec parse --item`'s), so a line read there is refused as it is in the context (b444); none kept, nothing."""
     import shutil
-    path = Path(root) / CATALOGUE
+    path = plugin_home.in_tree(root, plugin_home.CONSTRUCTS)
     if path.is_file():
-        (Path(to) / CATALOGUE).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(path, Path(to) / CATALOGUE)
+        into = plugin_home.in_tree(to, plugin_home.CONSTRUCTS)
+        into.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(path, into)
 
 
 def refusal(root, vocab, tree):

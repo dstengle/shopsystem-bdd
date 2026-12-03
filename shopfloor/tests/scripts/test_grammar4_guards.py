@@ -42,7 +42,7 @@ import toolchain
 from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-CONSTRUCTS = plugin_home.GRAMMAR / "corpus" / "constructs"
+CONSTRUCTS = plugin_home.CORPUS / "constructs"
 ROOTS = {"repository": REPO, "constructs": CONSTRUCTS, "constructs/request": CONSTRUCTS / "request"}
 # the lines b437 kept with their logical forms: every tenth of this repository's, in id order, is the line set
 FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.json"
