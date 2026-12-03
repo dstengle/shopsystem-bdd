@@ -4,18 +4,7 @@ import re
 import subprocess
 from pathlib import Path
 
-from plumbing import plugin_home
-
-# directory of the old system -> where it lands
-DIRECTORY_MOVES = (
-    ("decisions/", "spec/decisions/"),
-    ("work/", ".shop/work/"),
-    ("docs/superpowers/plans/", ".shop/records/archive/plans/"),
-    ("docs/superpowers/specs/", ".shop/records/archive/design-notes/"),
-    ("docs/superpowers/requests/", ".shop/records/archive/requests/"),
-    ("adrs/", ".shop/records/decision-arguments/"),
-    ("records/", ".shop/records/"),
-)
+from plumbing import layout, plugin_home
 
 
 class Plan:
@@ -23,6 +12,7 @@ class Plan:
 
     def __init__(self, root, context):
         self.root, self.context = root, context
+        self.layout = layout.located(root)
         self.moves = {}
         self.texts = {}
         self.removes = []
@@ -49,21 +39,33 @@ class Plan:
         return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
+
 def tracked(root):
     out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, text=True, check=True).stdout
     return [p for p in out.split("\0") if p]
 
 
-def destination(path):
-    for old, new in DIRECTORY_MOVES:
+def folder(lay, path):
+    """The folder `path` of the context laid out as `lay`, relative to its folder, ending in `/` (`spec/decisions/`)."""
+    return lay.relative(path) + "/"
+
+
+def directory_moves(lay):
+    """(directory of the old system, where it lands), each relative to the context folder and ending in `/`."""
+    return [(folder(lay, old), folder(lay, new)) for old, new in lay.old_folders()]
+
+
+def destination(path, moves):
+    for old, new in moves:
         if path.startswith(old):
             return new + path[len(old):]
     return None
 
 
 def plan_moves(plan):
+    moves = directory_moves(plan.layout)
     for path in tracked(plan.root):
-        target = destination(path)
+        target = destination(path, moves)
         if target is not None:
             plan.moves[path] = target
 
@@ -95,29 +97,36 @@ def reid(plan, text, ident, **given):
     return with_id(text, ident, **given)
 
 
-def record_kind(final):
-    """The kind of a moved record that gets an id: a Markdown plan, design note or test log; None for any other."""
+def record_kind(final, lay=None):
+    """The kind of a moved record that gets an id: a Markdown plan, design note or test log; None for any other.
+    `lay` is the context's layout, the default one's paths when none is given."""
     if not final.endswith(".md") or Path(final).name == "README.md":      # a README is not a record (r9)
         return None
-    if final.startswith((".shop/records/archive/plans/", ".shop/records/archive/requests/")):
+    lay = lay or layout.default()
+    records = lay.records
+    archive = records / "archive"
+    under = lambda *folders: final.startswith(tuple(folder(lay, f) for f in folders))
+    if under(archive / "plans", archive / "requests"):
         return "initiative-archive"
-    if final.startswith((".shop/records/archive/design-notes/", ".shop/records/decision-arguments/")):
+    if under(archive / "design-notes", records / "decision-arguments"):
         return "decision-argument"
-    if final.endswith("-test-log.md") and final.startswith(".shop/records/"):
+    if final.endswith("-test-log.md") and under(records):
         return "measurement"
     return None
 
 
-def plan_ids(plan):
-    """Give each moved plan, design note, test log and decision file the id of its kind."""
+def plan_ids(plan, lay=None):
+    """Give each moved plan, design note, test log and decision file the id of its kind, where the context laid out
+    as `lay` (the default layout when none is given) keeps them."""
+    lay = lay or layout.default()
     stem = lambda rel: Path(rel).stem
     for old, final in plan.moves.items():
         text = lambda: plan.texts.get(final) or plan.read(old)  # noqa: B023 -- called within this iteration; read only a file that gets an id: a moved image is not
-        kind = record_kind(final)
+        kind = record_kind(final, lay)
         if kind:
             plan.texts[final] = with_id(text(), "%s/%s/%s" % (kind, plan.context, stem(final)), kind,
                                         "bounded-context/" + plan.context)      # r12
-        elif final.startswith("spec/decisions/") and final.endswith(".md") and Path(final).name != "README.md":
+        elif final.startswith(folder(lay, lay.decisions)) and final.endswith(".md") and Path(final).name != "README.md":
             name = re.sub(r"^\d+-", "", stem(final))
             plan.texts[final] = reid(plan, text(), "design-decision/%s/%s" % (plan.context, name))
 

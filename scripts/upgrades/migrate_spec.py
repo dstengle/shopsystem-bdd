@@ -4,12 +4,12 @@ import posixpath
 import re
 from pathlib import Path
 
-from plumbing.migrate_layout import load_model, reid, tracked
+from plumbing import layout
+from plumbing.migrate_layout import folder, load_model, reid, tracked
 
 from upgrades.migrate_upgrade_codified import without_tagged
 from upgrades.migrate_upgrade_kinds import with_kind
 
-FORMS = {"spec/decisions": "design-decision", "spec/capabilities": "capability"}     # a folder -> its files' form
 BULLET_ID = re.compile(r"^- \[r(\d+)\]")
 
 
@@ -33,8 +33,9 @@ def number_behaviour(text, retired):
 
 def plan_capabilities(plan):
     model = load_model()
+    capabilities = folder(plan.layout, plan.layout.capabilities)
     for rel in tracked(plan.root):
-        if rel.startswith("spec/capabilities/") and rel.endswith(".md"):
+        if rel.startswith(capabilities) and rel.endswith(".md"):
             text = plan.read(rel)
             data, _ = model.frontmatter(text)
             retired = [int(str(r).lstrip("r")) for r in model.as_list(data.get("retired"))]
@@ -46,8 +47,9 @@ def plan_capabilities(plan):
 def plan_holding(plan):
     """Delete each @holding scenario: `features deprecate` is removed and the generator owns the feature files
     (migration-tools r3@0.29, dropped)."""
+    features = folder(plan.layout, plan.layout.features)
     for rel in tracked(plan.root):
-        if not (rel.startswith("features/") and rel.endswith(".feature")):
+        if not (rel.startswith(features) and rel.endswith(".feature")):
             continue
         text = plan.read(rel)
         kept = without_tagged(text, "@holding")
@@ -56,8 +58,9 @@ def plan_holding(plan):
 
 
 def plan_index(plan):
-    if "spec/index.md" in tracked(plan.root):
-        plan.texts["spec/index.md"] = reid(plan, plan.read("spec/index.md"), "bounded-context/" + plan.context)
+    index = plan.layout.relative(plan.layout.index)
+    if index in tracked(plan.root):
+        plan.texts[index] = reid(plan, plan.read(index), "bounded-context/" + plan.context)
 
 
 LINK = re.compile(r"(\]\()([^)\s#]+)((?:#[^)\s]*)?\))")
@@ -89,14 +92,18 @@ def rewrite_text(plan, old_path, new_path, text):
     return text
 
 
-def kinded(rel, text):
-    """`text`, the file that will be at `rel`, with the kind of its file form where it is the index file, a
-    design-decision or a capability (upgrades r63), as the upgrade step "kinds" writes it; else as it is."""
-    folder, _, name = rel.rpartition("/")
-    if rel == "spec/index.md":
+def kinded(rel, text, lay=None):
+    """`text`, the file that will be at `rel` in the context laid out as `lay` (the default layout when none is given),
+    with the kind of its file form where it is the index file, a design-decision or a capability (upgrades r63), as the
+    upgrade step "kinds" writes it; else as it is."""
+    lay = lay or layout.default()
+    held, _, name = rel.rpartition("/")
+    decisions = lay.relative(lay.decisions)
+    forms = {decisions: "design-decision", lay.relative(lay.capabilities): "capability"}     # a folder -> its files' form
+    if rel == lay.relative(lay.index):
         return with_kind(text, "index file")
-    if folder in FORMS and name.endswith(".md") and not (folder == "spec/decisions" and name in ("index.md", "README.md")):
-        return with_kind(text, FORMS[folder])
+    if held in forms and name.endswith(".md") and not (held == decisions and name in ("index.md", "README.md")):
+        return with_kind(text, forms[held])
     return text
 
 
@@ -114,7 +121,7 @@ def plan_references(plan):
             if named:
                 plan.failures.append("could not rewrite %s in %s: it is not UTF-8 text" % (", ".join(named), old))
             continue
-        rewritten = kinded(final, rewrite_text(plan, old, final, text))
+        rewritten = kinded(final, rewrite_text(plan, old, final, text), plan.layout)
         if rewritten != text:
             plan.texts[final] = rewritten
     for path in plan.created:       # a file migrate wrote is tracked once the run has added it (r16): its references too
