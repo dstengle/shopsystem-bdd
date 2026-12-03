@@ -93,8 +93,13 @@ part of one (the decision "The specification has four parts", `spec/decisions/01
 A bounded context is one repository's spec: its domain model, the words it uses, the behaviour it promises and the
 decisions behind it.
 
-- **Lives in:** `spec/index.md`, with everything under `spec/`.
-- **Written by:** hand, for now (plugin item b318 gives `spec/index.md` its command).
+- **Lives in:** its context folder: the folder that holds its layout file `context.toml` or its `spec/index.md`,
+  with everything under `spec/`. The layout file names the context's spec, features, tests, code and shop folders,
+  each defaulting to `spec`, `features`, `tests`, `scripts` and `.shop`; a repository with no layout file keeps that
+  default layout. A shop that keeps several bounded contexts lists their context folders in its shop file
+  `shop.toml`. `shop work context paths` prints where a context's folders are.
+- **Written by:** hand, for now (plugin item b318 gives `spec/index.md` its command); `shop work context keep
+  --project` founds a bounded context in a project folder of its own, with its layout file.
 
 Its frontmatter names it, says which language its lines are written in, and which packs of words it imports. This
 repository's own:
@@ -112,6 +117,7 @@ imports: [request, spec]
 Below that sit a Purpose, Constraints, the Composition (its modules and their capabilities) and Upstreams (the
 contexts it asks for things).
 Read more: [the capability file reference](reference/capability-file.md#specindexmd-the-bounded-context).
+Read more on its folders: [the layout file and the shop file](reference/layout.md).
 
 ### Domain model
 
