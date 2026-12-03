@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.49 | [0.49.0](#0490-a-contexts-layout-file-a-shop-of-several-contexts-and-the-batch-carried-on-by-one-command) |
 | 0.48 | [0.48.0](#0480-files-checked-against-their-forms-the-products-commands-and-the-old-layout-refused) |
 | 0.47 | [0.47.0](#0470-every-artifact-file-says-its-kind-the-modules-folder-and-a-brainstorming-skill) |
 | 0.46 | [0.46.1](#0461-a-worktree-uses-the-main-checkouts-virtualenv), [0.46.0](#0460-a-part-of-the-domain-model-is-a-module) |
@@ -37,6 +38,38 @@ been renamed or retired since.
   `building-a-batch` tell the driver to end its turn once a step's subagents are dispatched and go on when a completion
   notice wakes it, with the Monitor tool armed on a task's branch or its subagent's transcript as the backup for a
   misrouted notice or a stuck subagent. A foreground wait (sleep, an until loop, a wait script) is forbidden.
+
+## 0.49.0: a context's layout file, a shop of several contexts, and the batch carried on by one command
+
+- **A context's paths come from its layout file** (b1021; decision 0165): a bounded context may keep `context.toml` in
+  its context folder to move its spec, features, tests, code or shop folder; with none, the default layout is used,
+  unchanged. `shop work context paths` prints each folder. Every script, migrate and its upgrades, the skills and the
+  agents now get a context's paths from one resolver (b1023, b1024, b1025, b1026, b1043, b1044, b1045; decision 0169),
+  the skills writing them as `<spec>/`, `<features>/`, `<tests>/` and `<shop>/`, and the plugin's own scripts as
+  `<scripts>/`. The context folder is the nearest at or above where a command starts, no higher than its git
+  repository's top level (b1030); a relative `--context-folder` is read from the current directory (b1029).
+  `shop migrate init` commits a layout file it finds (b1060), and `shop spec check` no longer names a folder the layout
+  file gives the context, such as `shop = "work"`, as one of the old layout (b1059). See
+  [the layout file and the shop file](docs/reference/layout.md).
+- **`shop tools check` refuses a hard-coded layout path** (b1022; decision 0169): a change that adds, in a Python file
+  under `scripts`, `hooks` or `tests`, a layout folder joined onto a root, or a root from the current directory or
+  `__file__`, fails the check naming the file; the layout module and the plugin's home module are exempt, and paths
+  already in the code are not refused.
+- **A shop hosts several bounded contexts** (b1011, b1048; decision 0165): `shop.toml` at the shop's root lists each
+  context's folder. `shop work locate contexts` returns them, or the shop folder itself when it lists none; a shop folder
+  that lists contexts and holds none is refused, naming the shop file. `shop work context keep <id> --project <folder>`
+  founds the folder (its index, layout file, shop folder and pytest configuration) and lists it; a folder outside the
+  shop folder is refused. The pytest plugin passes over such a shop folder (b1047).
+- **Quotes and directives said at the shop folder go to its record context** (b1042; decision 0167): `record =
+  "<context>"` in `shop.toml` names it, and the SessionStart hook shows that context's directives.
+- **One command carries a batch's mechanical steps on** (b1002, b1004, b1005, b635): `shop work batch advance <batch>`
+  runs every step that needs no subagent or judgement and prints the one that does; the batch brief has the driver run
+  it in place of polling `shop work batch next`. A reviewer's reply counts only when written after the brief for the
+  branch's current head.
+- **`shop measure batch` counts as planning only the starting session's work on the batch** (b1003).
+- **The check scale test holds on a loaded machine** (b1031, b1046): it bounds four copies by one copy timed in the same
+  run.
+- **Upgrading:** no upgrade step; `shop migrate upgrade` records the release. See [Upgrading](docs/upgrading.md).
 
 ## 0.48.0: files checked against their forms, the product's commands, and the old layout refused
 
