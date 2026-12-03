@@ -67,12 +67,15 @@ def given_instance(step):
 
 def given_does(step):
     """`the shop file s2 holds the context folder c1`, `the shop folder s1 holds the shop file s2`, `the shop folder
-    s1 holds no index file` and `... no layout file` (it is made holding none), `no shop file in the shop folder s1
+    s1 holds no index file` and `... no layout file` (it is made holding none), `no shop folder holds the project
+    folder p1` (r22: it is named beside the shop folder, `../<repository>-p1`), `no shop file in the shop folder s1
     holds a context folder` (its shop file holds none)."""
     if not ours(step) or step.term != "holds":
         return False
     w = world(step)
-    if step.subject.startswith("the shop file"):
+    if step.subject.startswith("no shop folder"):
+        w.setdefault("outside", []).append(step.names[-1])
+    elif step.subject.startswith("the shop file"):
         w["holds"].setdefault(step.names[0], []).append(step.names[1])
     elif step.subject.startswith("no shop file"):
         w["files"][step.names[0]] = "empty"
@@ -128,6 +131,8 @@ def keeps(step):
     context, ident, project = step.names
     w["contexts"][context] = ident
     world(step)["project"] = project
+    if project in world(step).get("outside", []):
+        project = world(step)["project"] = "../%s-%s" % (repo.resolve().name, project)
     step.context["result"] = step.run("work", "context", "keep", H.id_of(w, ident), "--project", project)
 
 
@@ -226,8 +231,21 @@ def refuses(step):
         assert [e["names"] for e in found["errors"]] == [[want]], found
 
 
+def kept_refused(step):
+    """r22: `refuses this request` (an error exit, a message on stderr, the shop's head and the project folder
+    untouched), `names the project folder p1` (the folder as given, on stderr)."""
+    if not ours(step) or "project" not in world(step) or step.term not in ("refuse", "name"):
+        return False
+    done, project = step.context["result"], world(step)["project"]
+    assert done.returncode != 0 and done.stderr.strip(), done.stdout + done.stderr
+    assert W.git(step.repo, "rev-parse", "HEAD").strip() == step.context["head"]
+    assert not (step.repo / project).exists(), project
+    if step.term == "name":
+        assert project in done.stderr, done.stderr
+
+
 def then_does(step):
-    if refuses(step) is not False:
+    if refuses(step) is not False or kept_refused(step) is not False:
         return None
     return kept_then(step)
 
