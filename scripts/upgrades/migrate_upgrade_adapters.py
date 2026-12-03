@@ -4,12 +4,8 @@ by that step's own plan over `adapters/<name>/` as the root, its paths under tha
 own in migrate_upgrade's STEPS (`STEPS`), so that each is planned from the tree the one before left. Nothing of a
 provider's contracts (`provider/`) or the adapter decisions (`adr/`) is written or named. A repository with no adapter
 spec is left alone."""
-import re
 from pathlib import Path
 
-import model_forms
-from plumbing import layout
-from plumbing.frontmatter import frontmatter
 from plumbing.migrate_layout import tracked
 
 from upgrades import (
@@ -19,15 +15,15 @@ from upgrades import (
 )
 from upgrades.migrate_upgrade_ids import Changes
 
-INDEX = re.compile(r"(adapters/[^/]+/)spec/index\.md")
 KEPT = ("provider/", "adr/")     # never edited, so never a file for a session to reword
 
 
 def folders(root):
-    """The folder `adapters/<name>/` of each tracked adapter spec of `root`."""
-    found = [m.group(1) for m in map(INDEX.fullmatch, sorted(tracked(root))) if m]
-    return [folder for folder in found
-            if frontmatter(layout.located(root / folder).index.read_text())[0].get("kind") == model_forms.ADAPTER]
+    """The folder `adapters/<name>/` of each tracked adapter spec of `root`: its own layout's index file tracked and
+    saying `kind: adapter`."""
+    files = set(tracked(root))
+    return [folder for folder, lay in migrate_upgrade_modules_folder.held(root, files)
+            if migrate_upgrade_modules_folder.is_adapter_spec(folder, lay, files)]
 
 
 class Step:

@@ -206,3 +206,10 @@ def test_the_step_is_pending_after_the_kinds_step(repo, monkeypatch):
     root = repo({".shop/plugin-version": "0.46.1\n"})
     monkeypatch.setattr(migrate_upgrade, "plugin_version", lambda: "0.47.0")
     assert [s[1] for s in migrate_upgrade.pending(root)] == ["kinds", "the modules folder"]
+
+
+def test_an_adapter_spec_whose_layout_file_moves_its_old_modules_folder_is_left_to_its_own_step(depot):
+    """An adapter spec's old modules folder is read where its own layout file puts its spec folder (b1044)."""
+    root = depot({"context.toml": 'spec = "specs"\n', "specs/index.md": ADAPTER, "specs/model/stock.md": "in spec/model/\n",
+                  "README.md": "in spec/model/\n", "adr/0001-a.md": "in spec/model/\n"}, "---\nid: x\n---\n")
+    assert step.plan(root).notes == [NAMED % "README.md"]
