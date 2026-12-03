@@ -206,7 +206,8 @@ def holds(step, kind, path):
     if kind == "index file":
         assert "id: %s\n" % H.id_of(H.world(step), "i1") in path.read_text(), path.read_text()
     elif kind == "layout file":
-        assert layout.located(path.parent).spec == path.parent / "spec", path.read_text()
+        assert layout.located(path.parent).shown() == layout.default(path.parent).shown(), path.read_text()
+        assert set(tomllib.loads(path.read_text())) == set(layout.DEFAULT), path.read_text()
     elif kind == "shop directory":
         assert path.is_dir() and any(path.iterdir()), path
     else:
