@@ -36,7 +36,8 @@ TAG = re.compile(r"(?<![\w@])@([rg][1-9]\d*)(?![\w-])")
 
 def spec_root(config):
     """The nearest directory at or above where pytest was started that has spec/capabilities/, else pytest's root."""
-    from plumbing import layout     # at use, not at load: the tree's conftest puts its own scripts first (b198)
+    # at use, not at load: the tree's conftest puts its own scripts first (b198)
+    from plumbing import layout
     start = pathlib.Path(config.invocation_params.dir).resolve()
     for here in (start, *start.parents):
         if layout.located(here).capabilities.is_dir():

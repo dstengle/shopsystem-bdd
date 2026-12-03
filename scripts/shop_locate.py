@@ -17,7 +17,8 @@ def shop_folder(root, folder=None):
 
 
 def located(root, folder=None):
-    from plumbing import shop_layout    # read when a shop folder is located, not when `work` builds its parsers
+    # read when a shop folder is located, not when `work` builds its parsers
+    from plumbing import shop_layout
     found = [str(p) for p in shop_layout.contexts(shop_folder(root, folder))]
     for path in found:
         print(path)
