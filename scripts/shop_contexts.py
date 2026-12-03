@@ -9,7 +9,7 @@ kept already is refused
 naming the id (`keep`). The listing prints each id kept, or, while the shop keeps none, this bounded context's id alone
 (`listed`).
 `work context paths` (b1021, shop r14-r16) returns the folders of the bounded context its context folder keeps
-(plumbing/layout's `located`): the one `--context-folder` names, else the context folder of `--root`, a layout file out of
+(plumbing/layout's `located`): the one `--context-folder` names, a relative one read from the current directory, else the context folder of `--root`, a layout file out of
 its form refused naming it (`paths`)."""
 import tomllib
 from pathlib import Path
@@ -82,9 +82,9 @@ def listed(root):
 
 
 def paths(root, folder=None):
-    """The folders of the bounded context kept in `folder`, relative to `root` (default: the context folder of `root`), each printed
-    `<entry>: <path>`."""
-    found = layout.located((Path(root) / folder).resolve() if folder else layout.context_folder(Path(root).resolve()))
+    """The folders of the bounded context kept in `folder`, a relative one read from the current directory (default: the
+    context folder of `root`), each printed `<entry>: <path>`."""
+    found = layout.located(Path(folder).resolve() if folder else layout.context_folder(Path(root).resolve()))
     shown = found.shown()
     for key, value in shown.items():
         for path in value if isinstance(value, list) else [value]:
