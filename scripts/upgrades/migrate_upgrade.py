@@ -31,7 +31,6 @@ from upgrades import (
 )
 
 SCRIPTS = plugin_home.SCRIPTS
-VERSION_FILE = layout.default().plugin_version.as_posix()
 UNRECORDED = "0.23.1"
 BATCH_KEEPS = "0.47.0"  # a batch opened before it, its branches with the old modules folder, does not survive an upgrade
 BATCH = 500  # paths a `git add` stages at once: one process per batch, not one per file
@@ -102,8 +101,8 @@ def no_version(root):
     return None if re.fullmatch(r"\d+(\.\d+)*", held) else ('it holds "%s"' % held if held else "it is empty")
 
 
-def refusal(held, root=None):
-    path = VERSION_FILE if root is None else layout.located(root).relative(layout.located(root).plugin_version)
+def refusal(held, root):
+    path = layout.located(root).relative(layout.located(root).plugin_version)
     return "%s holds no version: %s" % (path, held)
 
 
@@ -194,7 +193,7 @@ def open_batch(root):
     (r64). The status alone is read, so a plan that does not read whole neither hides an open batch nor is a bar."""
     if number(repository_version(root)) >= number(BATCH_KEEPS):
         return None
-    plans = {"batch-" + plan.parent.name: plan for plan in (root / batch_plan.BATCHES).glob("*/plan.md")
+    plans = {"batch-" + plan.parent.name: plan for plan in batch_plan.folder(root).glob("*/plan.md")
              if plan.is_file()}
     for name in sorted(filter(batch_plan.is_batch, plans), key=batch_plan.number):
         status = shop_files.frontmatter(plans[name].read_text(encoding="utf-8", errors="replace"))[0].get("status")

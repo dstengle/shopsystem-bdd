@@ -6,15 +6,18 @@ import json
 from plumbing import layout, shop_files
 from plumbing.transcripts import Refused
 
-DIRECTORY = layout.default().records / "measurements"     # as the context folder holds them
-
 
 def today():
     return datetime.date.today().isoformat()
 
 
+def directory(root):
+    """The measurements' folder of the context at `root` (b1043)."""
+    return layout.located(root).records / "measurements"
+
+
 def path_of(root, name, date):
-    return layout.located(root).records / "measurements" / ("%s-%s.md" % (date, name))
+    return directory(root) / ("%s-%s.md" % (date, name))
 
 
 def check_unwritten(root, name, date, replace):

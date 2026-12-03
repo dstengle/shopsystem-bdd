@@ -72,5 +72,5 @@ def reopen(root, name, path):
         batch.status = "building"
         batch_plan.commit(root, batch, [], "%s: %s review %d -> building; open %s" % (
             COMMAND, batch.name, k, ", ".join(f.fid for f in found if f.triage == "fix now")),
-            files={batch_findings.rel_of(batch.name, k): text})
+            files={batch_findings.rel_of(root, batch.name, k): text})
         return review

@@ -18,7 +18,7 @@ def item(repo, name="b1"):
 
 
 def blocks(repo, name="b1"):
-    return backlog_lines.read(item(repo, name), backlog_items.rel_of(name))
+    return backlog_lines.read(item(repo, name), backlog_items.rel_of(repo, name))
 
 
 def drafted(repo):
@@ -73,7 +73,7 @@ def test_the_renumbering_carries_the_pair(ready_repo):
     one = item(ready_repo)
     pairs = backlog_renumber.renumber(ready_repo, one, {"review": {rid}})
     new = dict(pairs)["review#%s" % rid]
-    read = {b.capability: b for b in backlog_lines.read(one, backlog_items.rel_of("b1"))}
+    read = {b.capability: b for b in backlog_lines.read(one, backlog_items.rel_of(ready_repo, "b1"))}
     assert read["work-queue"].retires == ((new, "r1"),)
 
 
@@ -82,4 +82,4 @@ def test_removing_the_line_reinstates_the_id_it_retires(ready_repo):
     rid = found["review"].groups[0].requirements[0][0]
     done = work(ready_repo, "line", "b1", "--remove", "review#%s" % rid)
     assert done.returncode == 0, done.stderr
-    assert "### work-queue" not in (ready_repo / backlog_items.rel_of("b1")).read_text()
+    assert "### work-queue" not in (ready_repo / backlog_items.rel_of(ready_repo, "b1")).read_text()

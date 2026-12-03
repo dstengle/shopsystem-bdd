@@ -1711,3 +1711,20 @@ shall [x7: agent the driver (constant), x8: service the batches service (constan
     in(x10, x2)
     return(e4, subject: x8, object: x10)
 ```
+
+## r223
+From: b1043 r223.
+
+```reading
+While a context folder holds a layout file that has a shop directory, when the person opens a batch, the batches service shall keep a batch plan in the shop directory of the layout file.
+shall [x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: context folder, x2: layout file, x3: shop directory]
+    of(x3, x2)
+    in(x2, x1)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: batch plan, x8: shop directory]
+    of(x8, x2)
+    in(x7, x8)
+    keep(e2, subject: x6, object: x7)
+```

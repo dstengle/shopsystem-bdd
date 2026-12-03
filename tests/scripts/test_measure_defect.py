@@ -90,9 +90,9 @@ def test_the_next_defect_is_numbered_on(merged):  # noqa: F811
     assert done.stdout.strip() == ".shop/batches/1/defect-3.md", (done.stdout, done.stderr)
 
 
-def test_a_defect_round_trips():
+def test_a_defect_round_trips(tmp_path):
     d = measure_defect.Defect("d3", "defect/ex.com/prod/ctx/batch-2/d3", "batch-2", "b4", "2026-11-05", "it breaks\n\nrun x")
-    rel = measure_defect.rel_of("batch-2", 3)
+    rel = measure_defect.rel_of(tmp_path, "batch-2", 3)
     assert rel == ".shop/batches/2/defect-3.md"
     assert measure_defect.parse(measure_defect.render(d), rel) == d
     with pytest.raises(Refused, match="kind"):
@@ -110,7 +110,7 @@ def test_a_defect_counts_in_its_own_batch_only(merged):  # noqa: F811
     head = git(merged, "rev-parse", "HEAD").strip()
     second = batch_plan.Batch("batch-2", "batch/ex.com/prod/ctx/batch-2", "building", "main", head, "batch-2", None,
                               [batch_plan.Task("t1", "b3", "pending", "batch-2-b3")])
-    path = merged / batch_plan.rel_of("batch-2")
+    path = merged / batch_plan.rel_of(merged, "batch-2")
     path.parent.mkdir(parents=True)
     path.write_text(batch_plan.render(second))
     git(merged, "add", "-A")

@@ -804,8 +804,11 @@ shop: /home/me/notes/.shop
 Prints the context folder of each bounded context of the shop, one a line: every folder the shop file `shop.toml` of
 the shop folder lists, else, while it lists none or there is no shop file, the shop folder itself, its one context
 folder. A shop file is TOML in UTF-8 whose optional `contexts` table holds each context's folder, relative to the shop
-folder, by the context's name; one out of that form is refused, naming it. The shop folder is the one `--shop-folder`
-names, else the top level of the git repository of `--root`.\
+folder, by the context's name, and whose optional `record` names the one of them whose shop folder keeps what is said
+at the shop folder (`shop work quote` and `shop work directive` run there write to it); one out of that form is
+refused, naming it, and so is a `record` that names no bounded context the file lists. The shop folder is the one
+`--shop-folder` names, else the top level of the git repository of `--root`. The layout file and the shop file are
+described in [the layout reference](layout.md).\
 Synopsis: `shop work locate contexts [--shop-folder SHOP_FOLDER]`
 
 ```console
@@ -1802,7 +1805,7 @@ check that found something is `failed`. Over the Python files changed, the layou
 each layout path a line of the change adds to a Python file under `scripts`, `hooks` or `tests` fails the check, printed
 as `<path>:<line>: layout path <text>`; a layout path is a layout folder's name used as a path segment or opening a path
 text, `__file__`, `Path.cwd()`, `os.getcwd()` or `--show-toplevel`, and the two path modules, `plumbing/layout.py` and
-`plumbing/plugin_home.py`, are left out (decision 0168).\
+`plumbing/plugin_home.py`, are left out (decision 0169).\
 Synopsis: `shop tools check [--python PYTHON] [--base BASE] [paths ...]`
 
 ```console

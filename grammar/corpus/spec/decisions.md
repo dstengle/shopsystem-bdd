@@ -422,3 +422,20 @@ shall [x1: agent the person (constant), x3: service the decisions service (const
     keep(e2, subject: x3, object: x4)
     keep(e3, subject: x3, object: x6)
 ```
+
+## r28
+From: b1043 r28.
+
+```reading
+While a context folder holds a layout file that has a spec folder, when the person enters a design-decision, the decisions service shall keep a design-decision in the spec folder of the layout file.
+shall [x4: agent the person (constant), x6: service the decisions service (constant)]
+  while [x1: context folder, x2: layout file, x3: spec folder]
+    of(x3, x2)
+    in(x2, x1)
+  when [x5: design-decision]
+    request(e1, decisions.enter, subject: x4, object: x5)
+  response [x7: design-decision, x8: spec folder]
+    of(x8, x2)
+    in(x7, x8)
+    keep(e2, subject: x6, object: x7)
+```

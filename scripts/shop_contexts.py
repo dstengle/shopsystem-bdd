@@ -21,7 +21,6 @@ from plumbing.domain_envelope import Response
 from plumbing.shop_files import Refused
 from product_map import conformed, covers
 
-REL = layout.default().contexts_file.as_posix()     # as the context folder holds it
 HEADER = "# The bounded contexts this shop keeps, each by its context id; written by `work context keep`.\n"
 
 
@@ -32,24 +31,30 @@ def this_id(root):
 
 def product_id(root):
     """The product id of the shop: its product's id when a product file is kept, else none ("")."""
-    if (Path(root) / product_store.REL).is_file():
+    if (Path(root) / product_store.rel(root)).is_file():
         return product_store.read(root).get("id") or ""
     return ""
 
 
+def rel(root):
+    """The path of the context configuration of `root`, as text from its context folder (b1043)."""
+    lay = layout.of(root)
+    return lay.relative(lay.contexts_file)
+
+
 def kept(root):
     """The ids of the bounded contexts the shop keeps, in the order kept (none with no file)."""
-    path = Path(root) / REL
+    path = Path(root) / rel(root)
     if not path.is_file():
         return []
     try:
         found = tomllib.loads(path.read_text(encoding="utf-8")).get("contexts", [])
     except UnicodeDecodeError:
-        raise Refused("%s is not UTF-8" % REL) from None
+        raise Refused("%s is not UTF-8" % rel(root)) from None
     except tomllib.TOMLDecodeError as why:
-        raise Refused("%s: %s" % (REL, why)) from None
+        raise Refused("%s: %s" % (rel(root), why)) from None
     if not isinstance(found, list) or not all(isinstance(i, str) for i in found):
-        raise Refused("%s: contexts is a list of bounded context ids" % REL)
+        raise Refused("%s: contexts is a list of bounded context ids" % rel(root))
     return found
 
 
@@ -73,8 +78,8 @@ def keep(root, ident, project=None):
     if project is not None:
         import shop_project
         return shop_project.founded(root, ident, ids, project, render)
-    path = Path(root) / REL
-    shop_files.committed(root, [REL], "work context keep: %s" % ident,
+    path = Path(root) / rel(root)
+    shop_files.committed(root, [rel(root)], "work context keep: %s" % ident,
                          lambda: (path.parent.mkdir(parents=True, exist_ok=True),
                                   path.write_text(render(ids + [ident]), encoding="utf-8")))
     print("kept %s" % ident)

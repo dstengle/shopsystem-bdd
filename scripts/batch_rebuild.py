@@ -1,6 +1,6 @@
 """The batch's specification rebuilt from its base at submit (reviews r17-r20, b874): every in-batch item applied, in
 task order, by the specification service (spec_apply's `apply`) to a detached worktree of the commit the batch forks
-from, and the paths the apply writes (batch_merge's `OWNED`, and every other path this apply changed) then taken into
+from, and the paths the apply writes (batch_merge's `owned_paths`, and every other path this apply changed) then taken into
 the batch's worktree as the rebuild holds them, in one commit citing each item (`rebuild`), none when they are so
 already. A parked item is applied nowhere, so its requirements and the design-decisions its retirements would supersede
 are not in the batch's workspace (r17, r18), while a decision an in-batch item's retirement leaves unenforced is
@@ -36,10 +36,10 @@ def taken(tree, commit, owned):
     """The paths the apply writes in the worktree as `commit` holds them, a file `commit` does not hold taken out."""
     held = set(git(tree, "ls-tree", "-r", "--name-only", commit).stdout.splitlines())
     here = set(git(tree, "ls-files").stdout.splitlines())
-    mine = sorted(p for p in held if batch_merge.is_owned(p, owned))
+    mine = sorted(p for p in held if batch_merge.is_owned(tree, p, owned))
     for k in range(0, len(mine), 200):
         git(tree, "checkout", commit, "--", *mine[k:k + 200])
-    gone = sorted(p for p in here - held if batch_merge.is_owned(p, owned))
+    gone = sorted(p for p in here - held if batch_merge.is_owned(tree, p, owned))
     if gone:
         git(tree, "rm", "-q", "-f", "--", *gone)
 

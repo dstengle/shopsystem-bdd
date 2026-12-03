@@ -263,3 +263,6 @@ when the change is merged.
 ### [g222] A batch advanced in review whose brief for its head has no reply written after it asks for the review
 - [r222] While a batch is `in-review` and a review folder of the batch holds a review brief for the head of the batch and no findings file in the review folder holds a reply that follows the review brief, when the driver advances the batch, the batches service shall return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
 
+### [g223] A layout file's shop directory holds the plan of an opened batch
+- [r223] While a context folder holds a layout file that has a shop directory, when the person opens a batch, the batches service shall keep a batch plan in the shop directory of the layout file.
+

@@ -52,7 +52,7 @@ def awaiting(step, name):
         number=1, batch=n, ident="review/%s/%s/review-1" % (shop_files.context_path(step.repo), n),
         pull_request=url, head=head, range="%s..%s" % (W.field(plan, "forked_from"), head), result="clean",
         verdict="Clean.")
-    (step.repo / batch_findings.rel_of(n, 1)).write_text(batch_findings.render(review))
+    (step.repo / batch_findings.rel_of(step.repo, n, 1)).write_text(batch_findings.render(review))
     T.git(step, "add", "-A")
     T.git(step, "commit", "-q", "-m", "%s: review 1 -> awaiting-merge" % n)
     T.git(step, "push", "-q", "origin", n)

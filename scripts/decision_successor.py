@@ -18,7 +18,7 @@ import backlog_items
 import backlog_lines
 import backlog_retires
 import decision_write
-from model_parse import DECISIONS, as_list, decision_files, frontmatter
+from model_parse import as_list, decision_files, decision_rel, frontmatter
 from plumbing import shop_files
 
 LAY = "the lay of "
@@ -33,7 +33,7 @@ def by(idents):
 def retiring(item):
     """{retired `<cap>#r<n>`: [the item's `<cap>#r<m>` that retire it]} of the item's blocks."""
     found = {}
-    for block in backlog_lines.read(item, backlog_items.rel_of(item.name)):
+    for block in backlog_lines.read(item, item.rel):
         for rid in block.retired:
             found.setdefault("%s#%s" % (block.capability, rid), [])
         for line, rid in block.retires:
@@ -83,12 +83,12 @@ def _successor(tree, path, data, body, retired, number=None, slug=None):
     text = decision_write.render(number, title, ident, fields,
                                  [("Context", "\n\n".join(context)), ("Decision", _section(body, "Decision") or "")],
                                  datetime.date.today().isoformat())
-    return (DECISIONS / ("%04d-%s.md" % (number, slug))).as_posix(), text
+    return decision_rel(tree, "%04d-%s.md" % (number, slug)), text
 
 
 def _index(tree):
     from model_report import render_decisions
-    index = Path(tree) / DECISIONS / "index.md"
+    index = Path(tree) / decision_rel(tree, "index.md")
     index.write_text(render_decisions(tree), encoding="utf-8")
     return index.relative_to(tree).as_posix()
 
@@ -103,7 +103,7 @@ def _pending(tree, lays):
     """{old id: (path, data, body)} of the lays' successors none of whose items is `delivered` in the worktree: this
     batch's, which a later lay writes again; a delivered one is a decision like any other, superseded in its turn."""
     def delivered(ident):
-        path = tree / backlog_items.rel_of(ident.rsplit("/", 1)[-1])
+        path = tree / backlog_items.rel_of(tree, ident.rsplit("/", 1)[-1])
         return path.exists() and frontmatter(path.read_text(encoding="utf-8"))[0].get("status") == "delivered"
     return {old: found for old, found in lays.items() if not any(map(delivered, as_list(found[1].get("source"))))}
 

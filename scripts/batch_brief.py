@@ -177,9 +177,9 @@ def _items(root, batch):
         item = backlog_items.find(root, task.item)
         if item.status != "in-batch":
             continue
-        out.append("- %s: %s" % (backlog_items.label(item), backlog_items.rel_of(item.name)))
+        out.append("- %s: %s" % (backlog_items.label(item), backlog_items.rel_of(root, item.name)))
         out += ["  - %s" % said for said in backlog_chore.said(item)]       # a chore in place of lines (b316)
-        for block in backlog_lines.read(item, backlog_items.rel_of(item.name)):
+        for block in backlog_lines.read(item, backlog_items.rel_of(root, item.name)):
             for group in block.groups:
                 out += ["  - %s#%s: %s" % (block.capability, rid, text) for rid, text in group.requirements]
     return "\n".join(out)
@@ -237,7 +237,7 @@ def _earlier(root, batch, own):
         listed = ["  - %s%s" % (c, "; patch: %s" % own[c.split()[0]] if c.split()[0] in own else "")
                   for c in found.get(f.fid, [])]
         out.append("### %s %s %s: %s\n\n- item: %s, %s\n- where: %s\n- commits for it:\n%s%s" % (
-            f.fid, f.grade, f.triage, f.title, backlog_items.label(item), backlog_items.rel_of(item.name),
+            f.fid, f.grade, f.triage, f.title, backlog_items.label(item), backlog_items.rel_of(root, item.name),
             f.where or "-", "\n".join(listed) or "  - none",
             "\n\n%s" % f.body if f.body else ""))
     return "\n\n".join(out) or "none: no finding is open"

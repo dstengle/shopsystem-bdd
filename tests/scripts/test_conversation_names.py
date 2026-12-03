@@ -16,7 +16,7 @@ HEAD = ["| id | name | status |", "|---|---|---|"]
 
 def item(repo, n, title, status):
     found = backlog_items.Item("b%d" % n, "item/ex.com/prod/ctx/b%d" % n, title, status, "own")
-    path = repo / backlog_items.rel_of(found.name)
+    path = repo / backlog_items.rel_of(repo, found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))
 
@@ -25,7 +25,7 @@ def batch(repo, n, *items, status="building"):
     tasks = [batch_plan.Task("t%d" % k, b, "pending", "batch-%d-%s" % (n, b)) for k, b in enumerate(items, 1)]
     found = batch_plan.Batch("batch-%d" % n, "batch/ex.com/prod/ctx/batch-%d" % n, status, "main", "0" * 40,
                              "batch-%d" % n, None, tasks)
-    path = repo / batch_plan.rel_of(found.name)
+    path = repo / batch_plan.rel_of(repo, found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(batch_plan.render(found))
 

@@ -83,3 +83,17 @@ Feature: Directives
     When the session s1 gives the directive d1
     Then the record context r1 holds the directive d1
     And the conversation service keeps the directive d1
+
+  @g9 @r9
+  Scenario: A layout file's shop directory holds a given directive
+    Given a shop directory s1
+    And a layout file l1
+    And the layout file l1 has the shop directory s1
+    And a context folder c1
+    And the context folder c1 holds the layout file l1
+    And a session s2
+    And a directive d1
+    When the session s2 gives the directive d1
+    Then the layout file l1 has the shop directory s3
+    And the conversation service keeps the directive d2
+    And the shop directory s3 holds the directive d2

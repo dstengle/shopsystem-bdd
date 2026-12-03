@@ -121,3 +121,6 @@ Restates: design-model-check#r37@0.29.
 ### [g27] `work decision` writes a decision in the kind form and the decisions index
 - [r27] When the person enters a design-decision, the decisions service shall keep a design-decision that conforms to the kind form and keep the decisions index.
 
+### [g28] A layout file's spec folder holds an entered design-decision
+- [r28] While a context folder holds a layout file that has a spec folder, when the person enters a design-decision, the decisions service shall keep a design-decision in the spec folder of the layout file.
+

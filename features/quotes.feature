@@ -53,3 +53,17 @@ Feature: Quotes
     Then the conversation service keeps the quote q1
     And the quote q1 cites the message m1
     And the record context r1 holds the quote q1
+
+  @g6 @r6
+  Scenario: A layout file's shop directory holds a quote
+    Given a shop directory s1
+    And a layout file l1
+    And the layout file l1 has the shop directory s1
+    And a context folder c1
+    And the context folder c1 holds the layout file l1
+    And a session s2
+    And a message m1
+    When the session s2 quotes the message m1
+    Then the layout file l1 has the shop directory s3
+    And the conversation service keeps the quote q1
+    And the shop directory s3 holds the quote q1

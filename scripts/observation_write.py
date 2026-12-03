@@ -9,7 +9,12 @@ from pathlib import Path
 import record_write
 from plumbing import shop_files
 
-PATH = record_write.RECORDS / "observations.md"
+
+def path_of(root):
+    """The observations file of the context of `root`, as a path from its context folder (b1043)."""
+    return record_write.records(root) / "observations.md"
+
+
 HEAD = "# Observations\n\nDated, never edited. An observation is an origin: an initiative may cite it as its `source`.\n"
 HELP = ("file an observation: an entry of .shop/records/observations.md, its heading the id "
         "observation/<context path>/<date>-<slug>, with about, by and date over its text; commit it")
@@ -34,18 +39,19 @@ def write(root, summary, *, about=None, by="a session", slug=None, date=None):
         raise shop_files.Refused("the date %s is not YYYY-MM-DD" % date, reason="not a date", names=["parameter:date"])
     slug = record_write.slugged(slug, " ".join(text.split()[:6]))
     ident = "observation/%s/%s-%s" % (shop_files.context_path(root), date, slug)
-    current = shop_files.read(root / PATH, root) if (root / PATH).is_file() else HEAD
+    path = path_of(root)
+    current = shop_files.read(root / path, root) if (root / path).is_file() else HEAD
     if re.search(r"^## %s$" % re.escape(ident), current, re.MULTILINE):
         raise shop_files.Refused("%s holds %s, and a committed observation is never edited: give another {names}"
-                                 % (PATH.as_posix(), ident), reason="observation exists", names=["parameter:slug"])
+                                 % (path.as_posix(), ident), reason="observation exists", names=["parameter:slug"])
     about = record_write.attributed(about, root) if about is not None else "bounded-context/%s" % \
         shop_files.context_path(root)
     entry = "\n## %s\nabout: %s\nby: %s\ndate: %s\n\n%s\n" % (ident, about, by, date, text)
 
     def put():
-        (root / PATH).parent.mkdir(parents=True, exist_ok=True)
-        (root / PATH).write_text(current.rstrip("\n") + "\n" + entry, encoding="utf-8")
-    shop_files.committed(root, [PATH.as_posix()], "work observe: %s-%s" % (date, slug), put)
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(current.rstrip("\n") + "\n" + entry, encoding="utf-8")
+    shop_files.committed(root, [path.as_posix()], "work observe: %s-%s" % (date, slug), put)
     return ident
 
 
@@ -54,7 +60,7 @@ def observe(args):
     from plumbing.domain_envelope import Response
     ident = write(args.root, args.summary, about=args.about, by=args.by, slug=args.slug, date=args.date)
     print(ident)
-    return Response("done", {"id": ident, "path": PATH.as_posix()})
+    return Response("done", {"id": ident, "path": path_of(args.root).as_posix()})
 
 
 COMMANDS = {"observe": observe}

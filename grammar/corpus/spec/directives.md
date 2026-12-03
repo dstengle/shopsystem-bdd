@@ -120,3 +120,20 @@ shall [x5: service the conversation service (constant)]
     in(x4, x3)
     keep(e2, subject: x5, object: x4)
 ```
+
+## r9
+From: b1043 r9.
+
+```reading
+While a context folder holds a layout file that has a shop directory, when a session gives a directive, the conversation service shall keep a directive in the shop directory of the layout file.
+shall [x6: service the conversation service (constant)]
+  while [x1: context folder, x2: layout file, x3: shop directory]
+    of(x3, x2)
+    in(x2, x1)
+  when [x4: session, x5: directive]
+    request(e1, conversation.give, subject: x4, object: x5)
+  response [x7: directive, x8: shop directory]
+    of(x8, x2)
+    in(x7, x8)
+    keep(e2, subject: x6, object: x7)
+```

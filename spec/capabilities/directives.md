@@ -48,3 +48,6 @@ The person's short-term directions: given with their quote, told to every sessio
 ### [g8] A directive given at the shop folder is kept in the record context
 - [r8] While a session works in a shop folder and a record context records the shop folder, when the session gives a directive, the conversation service shall keep the directive in the record context.
 
+### [g9] A layout file's shop directory holds a given directive
+- [r9] While a context folder holds a layout file that has a shop directory, when a session gives a directive, the conversation service shall keep a directive in the shop directory of the layout file.
+

@@ -77,7 +77,7 @@ def write(step, T, W, name):
         testing.write_agent(project, STARTER, agent, rows, "shopsystem-bdd:pr-reviewer", "%s review %d" % (batch, k))
         review = batch_findings.Review(k, batch, "review/ex.com/prod/ctx/%s/review-%d" % (batch, k),
                                        T.URL % 1, head, rng, "clean", "No findings.")
-        (step.repo / batch_findings.rel_of(batch, k)).write_text(batch_findings.render(review), encoding="utf-8")
+        (step.repo / batch_findings.rel_of(step.repo, batch, k)).write_text(batch_findings.render(review), encoding="utf-8")
         with committed_at(step, recorded):
             W.init(step.repo)
         kept["review wait"][part] = (k, wait)

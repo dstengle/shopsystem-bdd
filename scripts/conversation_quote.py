@@ -15,7 +15,6 @@ from plumbing.shop_files import Refused
 from plumbing.transcripts import Refused as ReadRefused
 from plumbing.transcripts import json_rows, moment, store_dir
 
-QUOTES = layout.default().quotes     # as the context folder holds them
 LIMIT = 2000
 LABEL = 60
 WHO = {"person": "the person", "session": "the session"}
@@ -41,16 +40,29 @@ def number(name):
     return int(name.split("-", 1)[1])
 
 
-def rel_of(name):
-    return (QUOTES / ("%d.md" % number(name))).as_posix()
+def folder(root):
+    """The quotes folder of the context of `root`, as its layout gives it (b1043)."""
+    return layout.of(root).quotes
+
+
+def shown(root):
+    """The quotes folder of the context of `root`, as text from its context folder."""
+    lay = layout.of(root)
+    return lay.relative(lay.quotes)
+
+
+def rel_of(root, name):
+    """The path of the quote `name`'s file, as text from the context folder of `root`."""
+    lay = layout.of(root)
+    return lay.relative(lay.quotes / ("%d.md" % number(name)))
 
 
 def names(root):
-    """The `quote-<n>` of each file of .shop/quotes/, by number; a `.md` file named otherwise is refused."""
+    """The `quote-<n>` of each file of the quotes folder, by number; a `.md` file named otherwise is refused."""
     found = []
-    for path in (Path(root) / QUOTES).glob("*.md"):
+    for path in folder(root).glob("*.md"):
         if not re.fullmatch(r"[1-9]\d*", path.stem):
-            raise Refused("%s: the file name is not <n>.md" % (QUOTES / path.name).as_posix())
+            raise Refused("%s: the file name is not <n>.md" % layout.of(root).relative(path))
         found.append("quote-%s" % path.stem)
     return sorted(found, key=number)
 
@@ -61,9 +73,9 @@ def next_name(root):
 
 def find(root, name):
     """The quote `name`; refused when it has no file."""
-    if not is_quote(name) or not (Path(root) / rel_of(name)).is_file():
-        raise Refused("there is no quote %s in %s/" % (name, QUOTES.as_posix()))
-    rel = rel_of(name)
+    if not is_quote(name) or not (Path(root) / rel_of(root, name)).is_file():
+        raise Refused("there is no quote %s in %s/" % (name, shown(root)))
+    rel = rel_of(root, name)
     quote = parse(shop_files.read(Path(root) / rel, root), rel)
     if quote.name != name:
         raise Refused("%s: id %s does not end in %s" % (rel, quote.ident, name))
@@ -194,14 +206,14 @@ def _cut(message, cited):
 def write(root, words, session=None, transcript=None):
     """The quote of `words` (D4), written as the next `.shop/quotes/<n>.md` and committed alone (D6)."""
     quote = made(root, words, session, transcript)
-    shop_files.committed(root, [rel_of(quote.name)], "quote: %s from the session %s" % (quote.name, quote.session[:8]),
+    shop_files.committed(root, [rel_of(root, quote.name)], "quote: %s from the session %s" % (quote.name, quote.session[:8]),
                          lambda: put(root, quote))
     return quote
 
 
 def put(root, quote):
     """The quote's file written, its directory made."""
-    target = Path(root) / rel_of(quote.name)
+    target = Path(root) / rel_of(root, quote.name)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(render(quote), encoding="utf-8")
 

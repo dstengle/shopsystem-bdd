@@ -126,7 +126,7 @@ def write_reviews(step):
             "Findings.", [batch_findings.Finding("f%d" % k, grade, "fix now", "a fault", B.ident(item), "src/x.txt:1",
                                                  "The line says one thing; the code does another.")
                           for k, (_, grade) in enumerate(found, 1)])
-        path = step.repo / batch_findings.rel_of(name, 1)
+        path = step.repo / batch_findings.rel_of(step.repo, name, 1)
         path.write_text(batch_findings.render(review), encoding="utf-8")
     W.init(step.repo)
 

@@ -10,7 +10,6 @@ A line that retires an id is not checked: a reworded line's scenario may pass al
 import tempfile
 from pathlib import Path
 
-import backlog_items
 import backlog_lines
 import backlog_retires
 import batch_reach
@@ -23,7 +22,7 @@ def fresh(item):
     """The item's requirement ids `<capability>#r<n>` that retire no id: those no `retires:` pair of any block names
     (a line of another capability's block paired as `<cap>#r<n>`, b882), none of a block with a `retired:` line and
     no pairs to tell them by."""
-    blocks = backlog_lines.read(item, backlog_items.rel_of(item.name))
+    blocks = backlog_lines.read(item, item.rel)
     retiring = backlog_retires.retiring(blocks)
     found = []
     for block in blocks:

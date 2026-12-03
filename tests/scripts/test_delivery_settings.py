@@ -17,7 +17,7 @@ def test_set_refuses_a_price_that_is_not_finite_and_writes_nothing(tmp_path, mon
         delivery_settings.set_setting(tmp_path, "prices.x", text)
     assert refused.value.names == ["setting value:%s" % text]
     assert "finite numbers of 0 or more" in str(refused.value)
-    assert not (tmp_path / delivery_settings.REL).exists()
+    assert not (tmp_path / delivery_settings.rel(tmp_path)).exists()
 
 
 @pytest.mark.parametrize("number", NOT_FINITE)

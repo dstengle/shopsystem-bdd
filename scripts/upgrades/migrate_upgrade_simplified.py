@@ -14,10 +14,10 @@ import re
 from pathlib import Path
 
 import model_report
+import request_text
 from model_parse import frontmatter
 from plumbing import layout
 from plumbing.shop_files import Refused, context_path
-from request_text import FROZEN, REQUESTS
 
 from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
@@ -76,7 +76,8 @@ def initiatives(root, notes):
 
 def requests(root, changes):
     own = own_asker(root)
-    for path in sorted((root / FROZEN).glob("q*.md"), key=lambda p: number_of(p.stem)):
+    live = layout.of(root).relative(request_text.folder(root))
+    for path in sorted(request_text.frozen(root).glob("q*.md"), key=lambda p: number_of(p.stem)):
         rel = path.relative_to(root).as_posix()
         data, body = frontmatter(path.read_text())
         if not data.get("status") or not data.get("asker"):
@@ -88,8 +89,8 @@ def requests(root, changes):
             changes.notes.append('internal request %s "%s" is frozen: enter it as an item if still wanted'
                                  % (path.stem, title(data, body)))
         else:
-            changes.moves.append((rel, (REQUESTS / path.name).as_posix()))
-            changes.notes.append("moved request %s to %s/" % (path.stem, REQUESTS.as_posix()))
+            changes.moves.append((rel, "%s/%s" % (live, path.name)))
+            changes.notes.append("moved request %s to %s/" % (path.stem, live))
 
 
 def plan(root):

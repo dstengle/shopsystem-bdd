@@ -26,7 +26,7 @@ COMMAND = "work batch amend"
 def item_lines(item):
     """{capability: {r<n>: text}} of the item's requirement lines."""
     out = {}
-    for block in backlog_lines.read(item, backlog_items.rel_of(item.name)):
+    for block in backlog_lines.read(item, item.rel):
         out.setdefault(block.capability, {}).update((r, t) for g in block.groups for r, t in g.requirements)
     return out
 
@@ -101,7 +101,7 @@ def bar(root, tree, item):
     """The item's lines checked as `work ready` checks them, the batch's workspace less the lines it laid before in
     place of `spec/` (batches r96); an item left with no line passes, its lines taken out (r90). Refused naming the
     item and the bar's reasons."""
-    blocks = backlog_lines.read(item, backlog_items.rel_of(item.name))
+    blocks = backlog_lines.read(item, backlog_items.rel_of(root, item.name))
     lined = backlog_lines.ids(blocks) or any(b.retired for b in blocks) or blocks.adapters
     reasons = (readiness_bar.unsettled(root, item) + (readiness_bar.well_formed(tree, item)[0] if lined else [])
                + readiness_bar.decision_reasons(root, blocks))

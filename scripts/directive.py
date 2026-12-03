@@ -14,7 +14,6 @@ from plumbing import layout, shop_files, shop_layout
 from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
-DIRECTIVES = layout.default().directives     # as the context folder holds them
 STATUSES = ("live", "promoted", "dropped")
 LABEL = 60
 HOOK_LINE = ("The person's live directives: follow each of them, and pass them on in every brief you give an agent "
@@ -41,16 +40,29 @@ def number(name):
     return int(name.split("-", 1)[1])
 
 
-def rel_of(name):
-    return (DIRECTIVES / ("%d.md" % number(name))).as_posix()
+def folder(root):
+    """The directives folder of the context of `root`, as its layout gives it (b1043)."""
+    return layout.of(root).directives
+
+
+def shown(root):
+    """The directives folder of the context of `root`, as text from its context folder."""
+    lay = layout.of(root)
+    return lay.relative(lay.directives)
+
+
+def rel_of(root, name):
+    """The path of the directive `name`'s file, as text from the context folder of `root`."""
+    lay = layout.of(root)
+    return lay.relative(lay.directives / ("%d.md" % number(name)))
 
 
 def names(root):
-    """The `directive-<n>` of each file of .shop/directives/, by number; a `.md` file named otherwise is refused."""
+    """The `directive-<n>` of each file of the directives folder, by number; a `.md` file named otherwise is refused."""
     found = []
-    for path in (Path(root) / DIRECTIVES).glob("*.md"):
+    for path in folder(root).glob("*.md"):
         if not re.fullmatch(r"[1-9]\d*", path.stem):
-            raise Refused("%s: the file name is not <n>.md" % (DIRECTIVES / path.name).as_posix())
+            raise Refused("%s: the file name is not <n>.md" % layout.of(root).relative(path))
         found.append("directive-%s" % path.stem)
     return sorted(found, key=number)
 
@@ -61,9 +73,9 @@ def directives(root):
 
 def find(root, name):
     """The directive `name`; refused when it has no file."""
-    if not is_directive(name) or not (Path(root) / rel_of(name)).is_file():
-        raise Refused("there is no directive %s in %s/" % (name, DIRECTIVES.as_posix()))
-    rel = rel_of(name)
+    if not is_directive(name) or not (Path(root) / rel_of(root, name)).is_file():
+        raise Refused("there is no directive %s in %s/" % (name, shown(root)))
+    rel = rel_of(root, name)
     found = parse(shop_files.read(Path(root) / rel, root), rel)
     if found.name != name:
         raise Refused("%s: id %s does not end in %s" % (rel, found.ident, name))
@@ -129,7 +141,7 @@ def _new(root, quote):
 
 
 def _put(root, found):
-    target = Path(root) / rel_of(found.name)
+    target = Path(root) / rel_of(root, found.name)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(render(found), encoding="utf-8")
 
@@ -143,7 +155,7 @@ def write(root, words, session=None, transcript=None):
     def put():
         conversation_quote.put(root, quote)
         _put(root, found)
-    shop_files.committed(root, [conversation_quote.rel_of(quote.name), rel_of(found.name)],
+    shop_files.committed(root, [conversation_quote.rel_of(root, quote.name), rel_of(root, found.name)],
                          "directive: %s citing %s" % (found.name, quote.name), put)
     return found
 
@@ -151,7 +163,7 @@ def write(root, words, session=None, transcript=None):
 def from_quote(root, name):
     """`work directive --quote quote-<n>`: a live directive citing an existing quote, committed."""
     found = _new(root, conversation_quote.find(root, name))
-    shop_files.committed(root, [rel_of(found.name)], "directive: %s citing %s" % (found.name, name),
+    shop_files.committed(root, [rel_of(root, found.name)], "directive: %s citing %s" % (found.name, name),
                          lambda: _put(root, found))
     return found
 
@@ -184,7 +196,7 @@ def promote(root, name, target):
         raise Refused("%s does not exist: --to takes an item b<n>, a design-decision's id or CLAUDE.md, written first"
                       % target)
     found.status, found.promoted_to = "promoted", target
-    shop_files.committed(root, [rel_of(name)], "directive: %s promoted to %s" % (name, target),
+    shop_files.committed(root, [rel_of(root, name)], "directive: %s promoted to %s" % (name, target),
                          lambda: _put(root, found))
     return found
 
@@ -195,7 +207,7 @@ def drop(root, name, why):
         raise Refused("--why is empty: give the reason the directive is dropped")
     found = _live(root, name, "drop")
     found.status, found.why = "dropped", why.strip()
-    shop_files.committed(root, [rel_of(name)], "directive: %s dropped" % name, lambda: _put(root, found))
+    shop_files.committed(root, [rel_of(root, name)], "directive: %s dropped" % name, lambda: _put(root, found))
     return found
 
 

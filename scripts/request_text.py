@@ -12,8 +12,6 @@ from plumbing import layout
 from plumbing.shop_files import frontmatter, read
 
 # Where a live request is kept, and where plugin 0.30 kept them, frozen (workflow simplification plan 9, D7).
-REQUESTS = layout.default().requests     # as the context folder holds them
-FROZEN = layout.default().work / "requests"
 SETTLED = ("accepted", "refused", "withdrawn")
 COUNTERS = "Counter-proposals"
 
@@ -76,17 +74,29 @@ def numbers(directory):
     return [int(m.group(1)) for p in Path(directory).glob("q*.md") if (m := re.fullmatch(r"q(\d+)\.md", p.name))]
 
 
+def folder(root):
+    """The live requests' folder of the context of `root`, as its layout gives it, under `root` (b1043)."""
+    lay = layout.of(root)
+    return Path(root) / lay.relative(lay.requests)
+
+
+def frozen(root):
+    """The folder of the requests plugin 0.30 kept, frozen in the context's work queue."""
+    lay = layout.of(root)
+    return Path(root) / lay.relative(lay.work) / "requests"
+
+
 def next_number(root):
     """One above the highest q<n> of .shop/requests/ and the frozen .shop/work/requests/ together, so that a new id
     never takes a frozen one."""
-    return max(numbers(Path(root) / REQUESTS) + numbers(Path(root) / FROZEN), default=0) + 1
+    return max(numbers(folder(root)) + numbers(frozen(root)), default=0) + 1
 
 
 def requests(root):
     """Each live request under .shop/requests/: (name, status, turn, source), by the number in its name."""
     def number(path):
         return [int(w) if w.isdigit() else w for w in re.split(r"(\d+)", path.stem)]
-    for path in sorted((Path(root) / REQUESTS).glob("q*.md"), key=number):
+    for path in sorted(folder(root).glob("q*.md"), key=number):
         data, _ = frontmatter(read(path, root))
         if data.get("kind") == "request":
             yield path.stem, data.get("status"), data.get("turn"), data.get("source")

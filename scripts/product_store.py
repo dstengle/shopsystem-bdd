@@ -18,13 +18,16 @@ from plumbing.shop_refused import Refused
 from plumbing.toml_edit import literal, name
 from product_layer import empty
 
-REL = layout.default().product.as_posix()     # as the context folder holds it
 HEADER = ("# The product this bounded context belongs to; written by `spec product`, `actor`, `job`, `subdomain`, "
           "`context`, `assign`, `reassign`, `plays`, `unassign` and `drop`.\n")
 FORM = ("id", "purpose", "actors", "jobs", "subdomains", "contexts")
 # each table of tables of the form: its fields in order, and those that are lists of texts
 TABLES = {"jobs": (("actors", "statement", "needs", "earlier"), ("actors", "needs", "earlier")),
           "subdomains": (("type", "serves"), ("serves",)), "contexts": (("addresses", "shop", "jobs"), ("addresses", "jobs"))}
+
+
+# as the product file form names it: only the refusal of a product with no id (product_layer), which reads no folder
+REL = layout.default().product.as_posix()
 
 
 def _literal(value):
@@ -90,6 +93,11 @@ def _held(root):
     """The product file of the context at `root`, and its path from the context folder."""
     lay = layout.located(root)
     return lay.product, lay.relative(lay.product)
+
+
+def rel(root):
+    """The path of the product file of the context at `root`, as text from its context folder (b1043)."""
+    return _held(root)[1]
 
 
 def read(root):
