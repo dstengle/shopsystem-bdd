@@ -8,7 +8,7 @@ module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2]
-unbuilt: []
+unbuilt: [r22]
 ---
 
 # Shop
@@ -76,4 +76,7 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 
 ### [g21] A bounded context kept with a project folder is founded there and listed in the shop file
 - [r21] When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.
+
+### [g22] Keeping a bounded context refuses a project folder outside the shop folder
+- [r22] If the person entrusts a bounded context with an id and a project folder that no shop folder holds, then the shop service shall refuse the request and name the project folder.
 

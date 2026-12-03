@@ -1516,6 +1516,7 @@ requirements = [
   "shop#r6: While the product of the shop has an id, if the person entrusts a bounded context with another id that the id does not cover, then the shop service shall refuse the request and name the id.",
   "shop#r7: If the person entrusts a bounded context with an id that does not conform to the context id form, then the shop service shall refuse the request and name the id.",
   "shop#r21: When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.",
+  "shop#r22: If the person entrusts a bounded context with an id and a project folder that no shop folder holds, then the shop service shall refuse the request and name the project folder.",
 ]
 [operations."shop.keep".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/language" }
