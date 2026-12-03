@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/each-bounded-contex
 kind: design-decision
 summary: "Every context, shopfloor too, is a folder of the shop holding its own spec, code, tests, backlog, batches and records; batches run per context in parallel; the plugin finds a context's files from configuration, never from a fixed layout, and that decoupling comes first."
 date: 2026-12-02
-status: accepted
+status: superseded
 tier: judgement
 supersedes: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-shop-keeps-one-shop-and-hosts-each-bounded-context-in-a-project-folder-the-root-being-a-project]
 source: [quote-152, quote-153, quote-154, quote-155]
