@@ -7,6 +7,8 @@ model: sonnet
 
 You run one trial and record what it measured. Your input prompt names the trial: a plugin tool or command, the target (a real repository or a fixture repository), and what to measure. It gives `Scripts:`, the plugin's scripts.
 
+`<shop>` is the shop folder of the repository you were started in, as `shop work context paths` prints it.
+
 ## What you may read
 
 The target and the plugin's scripts. Nothing else: no spec, no earlier record, no other session's files.
@@ -17,7 +19,7 @@ Nothing in the repository you were started in, but the one measurement record yo
 
 ## The record
 
-Write one file under `.shop/records/measurements/`, named `<date>-<name>.md`. Its frontmatter:
+Write one file under `<shop>/records/measurements/`, named `<date>-<name>.md`. Its frontmatter:
 
 ```
 ---

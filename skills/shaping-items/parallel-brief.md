@@ -4,7 +4,7 @@ The session that shapes several items at once fills this brief once per wave and
 
 ## The wave
 
-Repository: `<the repository's path>`, on `<the base branch>`. Scripts: `<the repository's path>/scripts/` (`python3 scripts/shop work ...`, `python3 scripts/shop spec ...`).
+Repository: `<the repository's path>`, on `<the base branch>`. Scripts: `<scripts>`, the plugin's scripts folder (`python3 <scripts>/shop work ...`, `python3 <scripts>/shop spec ...`). The context's folders `<spec>` and `<features>`, as `shop work context paths` prints them.
 
 | Item | Title | What its lines are to say |
 |---|---|---|
@@ -18,16 +18,16 @@ Follow the shaping-items skill, steps 2-4, on your item: its model lines, relati
 
 ## Rules
 
-- Touch your own item only: every `work` command you run names `b<n>`. Never edit another item, `spec/`, `features/` or any file by hand.
+- Touch your own item only: every `work` command you run names `b<n>`. Never edit another item, `<spec>/`, `<features>/` or any file by hand.
 - Add all your model lines (`shop work line --into <capability> --model`), relations (`--relation "<object>: <phrase> → <object> (<cardinality>)"`) and term bullets, the vocabulary entries (`--term "- **<word>** (<part of speech>) → <element>. <one sentence>."`), before you check a line with `shop work ready`: each change to the vocabulary or the model recompiles grammar 4, so they go in at once.
 - Run a long command (`shop work ready`, `shop spec logic`, `shop features generate`) with a timeout of a few minutes; past it, say which command and stop.
 - No push, and no batch command: `shop work batch` is the session's, after the wave.
 - Never use `git stash`: every worktree shares one stash list, and the other agents of the wave work at the same time.
 - Never use Claude Code's memory. A direction that should outlast this brief is the session's to write as a directive; say it in your reply.
-- The live directives, as `python3 scripts/shop work directives` printed them when the session filled this brief, apply to you verbatim:
+- The live directives, as `python3 <scripts>/shop work directives` printed them when the session filled this brief, apply to you verbatim:
 
 ```
-<the output of python3 scripts/shop work directives>
+<the output of python3 <scripts>/shop work directives>
 ```
 
 ## Your reply
