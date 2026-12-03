@@ -1332,3 +1332,31 @@ Feature: Drafting
     When the person retires the module m1 in the item i1
     Then the drafting service refuses this request
     And the drafting service names the requirement r1
+
+  @g127 @r127
+  Scenario: A module imported into an item with a capability is kept
+    Given a module m1
+    And an item i1
+    And a capability c1
+    When the person imports the module m1 into the item i1 with the capability c1
+    Then the item i1 imports the module m1
+    And the drafting service keeps the item i1
+
+  @g128 @r128
+  Scenario: Importing a module that the domain model does not hold is refused
+    Given a module m1
+    And this domain model does not hold the module m1
+    And an item i1
+    When the person imports the module m1 into the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the module m1
+
+  @g129 @r129
+  Scenario: Importing a module that the module of the capability imports already is refused
+    Given a capability c1
+    And the `watering` module holds the capability c1
+    And the `watering` module imports `plots`
+    And an item i1
+    When the person imports `plots` into the item i1 with the capability c1
+    Then the drafting service refuses this request
+    And the drafting service names `plots`

@@ -208,3 +208,5 @@ module: tracking
 - **record context** (noun) → object record context. The bounded context a shop file names as its record, whose shop directory keeps the quotes and directives said at its shop folder. Plural: record contexts.
 - **work** (verb, state) → relation session.works in. A session works in the nearest context folder at or above the folder it runs in. Forms: works, worked. Frame: <session> works in <context folder>.
 - **record** (verb, state) → relation record context.records. A record context records a shop folder when the shop file of the shop folder names it as the bounded context that keeps what is said at the shop folder. Forms: records, recorded. Frame: <record context> records <shop folder>.
+- **import** (verb, action) → operation drafting.import module. Forms: imports, imported. Frame: <actor> imports <module> into <item>.
+- **import** (verb, state) → relation item.imports. An item names a module that its batch adds to the imports of the module of the capability the item names it with. Forms: imports, imported. Frame: <item> imports <module>.

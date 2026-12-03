@@ -34,7 +34,7 @@ def kept(root, before, paths):
     """The commit since `before` that holds every one of `paths` (one commit of the thing's named files), or None."""
     want = set(paths)
     for commit in _new(root, before):
-        files = _git(root, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", commit) or ""
+        files = _git(root, "diff-tree", "--root", "--no-commit-id", "--name-only", "--relative", "-r", commit) or ""
         if want <= set(files.split("\n")):
             return commit
     return None

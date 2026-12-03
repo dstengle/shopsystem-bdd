@@ -8,7 +8,7 @@ finding's task its worktree back (`trees`) and prints where to fix it (`said`)."
 import backlog_items
 import batch_findings
 import batch_rerun
-from batch_git import git, is_tree, tree_for, trees_dir
+from batch_git import git, is_tree, tree_for, tree_path
 from plumbing.shop_files import Refused
 
 
@@ -95,7 +95,7 @@ def trees(root, batch):
         task = next((t for t in batch.tasks if t.item == finding.item), None)
         if task is None:
             continue
-        tree = trees_dir(root) / ("%s-%s" % (batch.name, task.task))
+        tree = tree_path(root, "%s-%s" % (batch.name, task.task))
         if not is_tree(tree, task.branch):
             tree_for(root, tree, task.branch, "work batch resume")
         out.append((finding, task, tree))

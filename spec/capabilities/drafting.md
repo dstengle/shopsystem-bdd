@@ -376,3 +376,12 @@ capabilities, retirements, rewordings and chores.
 ### [g126] Retiring a module that holds a capability with a requirement is refused
 - [r126] If the person retires a module that holds a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.
 
+### [g127] A module imported into an item with a capability is kept
+- [r127] When the person imports a module into an item with a capability, the drafting service shall keep the item that imports the module.
+
+### [g128] Importing a module that the domain model does not hold is refused
+- [r128] If the person imports a module that the domain model does not hold into an item, then the drafting service shall refuse the request and name the module.
+
+### [g129] Importing a module that the module of the capability imports already is refused
+- [r129] While a capability is in the `watering` module and the `watering` module imports the `plots` module, if the person imports the `plots` module into an item with the capability, then the drafting service shall refuse the request and name the `plots` module.
+

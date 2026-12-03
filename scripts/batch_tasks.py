@@ -35,7 +35,7 @@ from batch_git import (
     locked,
     remove_tree,
     tree_for,
-    trees_dir,
+    tree_path,
     uncommitted,
 )
 from plumbing.shop_files import Refused
@@ -97,7 +97,7 @@ def item_ids(root, item):
 
 
 def tree_of(root, batch, task):
-    return trees_dir(root) / ("%s-%s" % (batch.name, task.task))
+    return tree_path(root, "%s-%s" % (batch.name, task.task))
 
 
 def citable(root, batch, task):

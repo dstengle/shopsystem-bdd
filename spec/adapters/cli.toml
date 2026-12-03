@@ -450,6 +450,7 @@ requirements = [
   "items#r74: While an item is `shaped` and the item holds a requirement group that serves a job and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r75: While an item is `shaped` and the item holds a model line that moves to a module and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r76: While an item is `shaped` and a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.",
+  "items#r78: While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]
@@ -945,6 +946,7 @@ requirements = [
   "batches#r206: While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.",
   "batches#r210: While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds the virtual environment.",
   "batches#r223: While a context folder holds a layout file that has a shop directory, when the person opens a batch, the batches service shall keep a batch plan in the shop directory of the layout file.",
+  "batches#r224: While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.",
 ]
 
 [operations."batches.resume"]
@@ -969,6 +971,7 @@ requirements = [
   "batches#r207: While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r208: While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r209: While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.",
+  "batches#r227: While a session works in a project folder and a task of an item is `running` and the item holds a chore and the chore holds a file and a kept change in the workspace of the task touches the file and the chore does not break in the workspace of the task, when the session finishes the task, the batches service shall set the status of the task to `done`.",
 ]
 [operations."batches.finish".parameters]
 task = { positional = 2 }
@@ -2037,6 +2040,7 @@ requirements = [
   "batches#r220: While a batch is `in-review` and the batch has a proposed change and no review finding on the proposed change whose triage is `fix now` exists and a review folder of the batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply that follows the review brief, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `stop`.",
   "batches#r221: While a batch is `in-review` and the batch has a head and no review brief for the head exists, when the driver advances the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.",
   "batches#r222: While a batch is `in-review` and a review folder of the batch holds a review brief for the head of the batch and no findings file in the review folder holds a reply that follows the review brief, when the driver advances the batch, the batches service shall return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.",
+  "batches#r226: While a session works in a project folder and a batch is `building` and every task of the batch is `done` and no scenario breaks in the workspace of the batch, when the session advances the batch, the batches service shall submit the batch, keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.",
 ]
 [operations."batches.advance".parameters]
 batch = { positional = 1, example = "batch-1" }
@@ -2061,3 +2065,15 @@ requirements = [
 ]
 [operations."shop.locate contexts".parameters]
 "shop folder" = { option = "--shop-folder", example = "shop folder-1" }
+
+[operations."drafting.import module"]
+command = "work line"
+requirements = [
+  "drafting#r127: When the person imports a module into an item with a capability, the drafting service shall keep the item that imports the module.",
+  "drafting#r128: If the person imports a module that the domain model does not hold into an item, then the drafting service shall refuse the request and name the module.",
+  "drafting#r129: While a capability is in the `watering` module and the `watering` module imports the `plots` module, if the person imports the `plots` module into an item with the capability, then the drafting service shall refuse the request and name the `plots` module.",
+]
+[operations."drafting.import module".parameters]
+item = { positional = 1 }
+module = { option = "--module-import" }
+capability = { option = "--into" }

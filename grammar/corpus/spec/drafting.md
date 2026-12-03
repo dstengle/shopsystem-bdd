@@ -1804,3 +1804,49 @@ shall [x1: agent the person (constant), x6: service the drafting service (consta
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x4)
 ```
+
+## r127
+From: b1061 r127.
+
+```reading
+When the person imports a module into an item with a capability, the drafting service shall keep the item that imports the module.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: module, x3: item, x4: capability]
+    request(e1, drafting.import module, subject: x1, object: x2, into: x3)
+    param(e1, capability, x4)
+  response
+    import#7(subject: x3, object: x2)
+    keep(e2, subject: x5, object: x3)
+```
+
+## r128
+From: b1061 r128.
+
+```reading
+If the person imports a module that the domain model does not hold into an item, then the drafting service shall refuse the request and name the module.
+shall [x1: agent the person (constant), x3: domain model "the domain model of this bounded context" (indexical), x5: service the drafting service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: module, x4: item]
+    not
+      in(x2, x3)
+    request(e1, drafting.import module, subject: x1, object: x2, into: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```
+
+## r129
+From: b1061 r129.
+
+```reading
+While a capability is in the `watering` module and the `watering` module imports the `plots` module, if the person imports the `plots` module into an item with the capability, then the drafting service shall refuse the request and name the `plots` module.
+shall [x2: module `watering` (parameter), x3: module `plots` (parameter), x4: agent the person (constant), x6: service the drafting service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: capability]
+    in(x1, x2)
+    import#3(subject: x2, object: x3)
+  if [x5: item]
+    request(e1, drafting.import module, subject: x4, object: x3, into: x5)
+    param(e1, capability, x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+```

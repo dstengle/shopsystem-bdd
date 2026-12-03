@@ -1,5 +1,6 @@
-"""Handlers of batches' scenarios of an item applied to its task's workspace at opening (r194-r197, r202, b874), each
-taking only a step of a scenario of one of its groups (`mine`), first in its key's chain. No adapter seam stands in
+"""Handlers of batches' scenarios of an item applied to its task's workspace at opening (r194-r197, r202, b874; r224
+of a project folder, b1063), each taking only a step of a scenario of one of its groups (`mine`), first in its key's
+chain. No adapter seam stands in
 for the specification service: the When runs `work batch start` on the world batches_world.py prepares, the item i1
 `ready`. Its apply and validation complete on readiness_world's passing line; they fail on a line citing a rule code
 the repository's rule catalogue has no entry of (batches_handlers_broken's world: the applied workspace violates
@@ -19,7 +20,7 @@ import batch_git
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g194", "g195", "g196", "g197", "g202"}
+GROUPS = {"g194", "g195", "g196", "g197", "g202", "g224"}
 BROKEN = {"v_zz": "When the person runs `work check`, `work` shall print `v_zz`.",     # batches_handlers_broken's
           "v_zy": "When the person runs `work abandon`, `work` shall print `v_zy`."}     # each a trigger of its own
 CODES = tuple(BROKEN)               # rule codes the rule catalogue has no entry of
@@ -159,7 +160,7 @@ def _tree(step, name):
     assert task is not None, (step.text, step.context["result"].stdout, step.context["result"].stderr)
     tree = batch_git.trees_dir(step.repo) / ("batch-1-%s" % task)
     assert batch_git.is_tree(tree, branch), (step.text, tree, branch)
-    return tree
+    return tree / W.prefix(step.repo)       # the project folder in it (b1063)
 
 
 def _done(step):

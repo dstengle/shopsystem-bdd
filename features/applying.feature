@@ -544,3 +544,19 @@ Feature: Applying
     And the model file m4 conforms to the model form
     And the specification service keeps the vocabulary file v1
     And the vocabulary file v1 conforms to the vocabulary form
+
+  @g69 @r69
+  Scenario: An item applied that imports a module keeps the module of its capability importing it
+    Given a capability c1
+    And a module m1
+    And the module m1 holds the capability c1
+    And a requirement r1
+    And the capability c1 has the requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And the item i1 imports the `plots` module
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the module m2 imports `plots`
+    And the module m2 holds the capability c1
+    And the specification service keeps the capability c1

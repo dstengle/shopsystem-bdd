@@ -13,7 +13,7 @@ from pathlib import Path
 import batch_findings
 import batch_plan
 import batch_timings
-from batch_git import git, push, remote, remove_tree, tree_for, trees_dir, trees_path
+from batch_git import git, push, remote, remove_tree, tree_for, tree_path, trees_path
 from plumbing.shop_files import Refused
 
 
@@ -50,7 +50,7 @@ def resubmit(root, batch, command, tests_pass):
                       "takes an awaiting-merge batch once its branch merged its base" % (
                           command, batch.name, batch.branch, batch.base, command))
     fresh = not trees_path(root).is_dir()
-    tree = trees_dir(root) / batch.name
+    tree = tree_path(root, batch.name)
     made = False
     try:
         made = tree_for(root, tree, batch.branch, command)

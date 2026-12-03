@@ -202,7 +202,9 @@ def task_of(root, branch):
         return None
     listed = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=root, capture_output=True, text=True)
     main = listed.stdout.split("\n", 1)[0].removeprefix("worktree ") if listed.returncode == 0 else ""
-    plan = Path(main or root) / ".shop" / "batches" / match.group(1).split("-")[1] / "plan.md"
+    prefix = subprocess.run(["git", "rev-parse", "--show-prefix"], cwd=root, capture_output=True, text=True)
+    here = Path(main) / prefix.stdout.strip() if main and prefix.returncode == 0 else Path(root)     # b1063
+    plan = layout.located(here).batches / match.group(1).split("-")[1] / "plan.md"
     text = plan.read_text(encoding="utf-8", errors="replace") if plan.is_file() else ""
     row = re.search(r"^\| (t[1-9]\d*) \| %s \| \S+ \| %s \|$" % (match.group(2), re.escape(branch)), text, re.MULTILINE)
     return ("task %s of %s" % (row.group(1), match.group(1))) if row else "a task of %s" % match.group(1)

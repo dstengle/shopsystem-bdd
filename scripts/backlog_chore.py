@@ -168,16 +168,25 @@ def said(item):
 
 
 def touched(root, since, branch, item_name):
-    """The paths each commit on `branch` after `since` that cites the item `item_name` touches, merges left out."""
+    """The paths each commit on `branch` after `since` that cites the item `item_name` touches, merges left out,
+    relative to the context folder `root` (one outside it with `..`, b1063)."""
     from plumbing import shop_files
     out = shop_files.git(root, "log", "--no-merges", "--format=%x1e%(trailers:key=Item,valueonly,separator=%x2c)%x00",
                          "--name-only", "%s..%s" % (since, branch))
+    prefix = shop_files.git(root, "rev-parse", "--show-prefix").strip()     # git's paths are its top level's
     paths = []
     for entry in filter(str.strip, out.split("\x1e")):
         cited, _, names = entry.partition("\x00")
         if item_name in {c.strip() for c in cited.split(",")}:
-            paths += [p for p in names.splitlines() if p.strip()]
+            paths += [_placed(p, prefix) for p in names.splitlines() if p.strip()]
     return list(dict.fromkeys(paths))
+
+
+def _placed(path, prefix):
+    """git's `path`, relative to its top level, as a path relative to the folder at `prefix` below it."""
+    if path.startswith(prefix):
+        return path[len(prefix):]
+    return posixpath.relpath(path, prefix)
 
 
 def in_scope(root, since, branch, item, said_as):

@@ -9,16 +9,16 @@ what each task changed there after its last apply merged onto them (batch_merge)
 import backlog_items
 import batch_merge
 import spec_apply
-from batch_git import git, remove_tree, trees_dir
+from batch_git import git, remove_tree, top_of, tree_path
 from plumbing.shop_files import Refused
 
 
 def rebuilt(root, batch, items, command):
     """(the commit of the rebuild, the paths its apply changed): `items` applied in order to a detached worktree of
     the batch's base commit, committed there; the worktree removed, the commit kept by git."""
-    tree = trees_dir(root) / ("%s-rebuild" % batch.name)
-    remove_tree(root, tree)
-    git(root, "worktree", "add", "-q", "--detach", str(tree), batch.forked_from)
+    tree = tree_path(root, "%s-rebuild" % batch.name)
+    remove_tree(root, top_of(root, tree))
+    git(root, "worktree", "add", "-q", "--detach", str(top_of(root, tree)), batch.forked_from)
     try:
         reply = spec_apply.apply(tree, items, command)
         if reply.outcome != "done":
@@ -34,14 +34,15 @@ def rebuilt(root, batch, items, command):
 
 def taken(tree, commit, owned):
     """The paths the apply writes in the worktree as `commit` holds them, a file `commit` does not hold taken out."""
-    held = set(git(tree, "ls-tree", "-r", "--name-only", commit).stdout.splitlines())
-    here = set(git(tree, "ls-files").stdout.splitlines())
+    there, owned = batch_merge.top(tree), batch_merge.placed(tree, owned)     # git's paths, the top's (b1063)
+    held = set(git(there, "ls-tree", "-r", "--name-only", commit).stdout.splitlines())
+    here = set(git(there, "ls-files").stdout.splitlines())
     mine = sorted(p for p in held if batch_merge.is_owned(tree, p, owned))
     for k in range(0, len(mine), 200):
-        git(tree, "checkout", commit, "--", *mine[k:k + 200])
+        git(there, "checkout", commit, "--", *mine[k:k + 200])
     gone = sorted(p for p in here - held if batch_merge.is_owned(tree, p, owned))
     if gone:
-        git(tree, "rm", "-q", "-f", "--", *gone)
+        git(there, "rm", "-q", "-f", "--", *gone)
 
 
 def rebuild(root, tree, batch, items, built, command):
