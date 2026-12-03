@@ -12,20 +12,18 @@ directory is refused, never merged into; an existing `features/` or conftest is 
 import re
 import subprocess
 import sys
-from pathlib import Path
 
 import model_forms
 import spec_modules
-from plumbing import shop_files
-from plumbing.migrate_write import top_level
+from plumbing import layout, shop_files
 from plumbing.shop_refused import Refused
 from record_write import README_HEAD
 
 from upgrades.migrate_upgrade import identity, plugin_version
 
 FORM = re.compile(r"bounded-context/[a-z0-9-]+(\.[a-z0-9-]+)+(/[A-Za-z0-9][A-Za-z0-9._-]*)+")
-KEEP = (spec_modules.FOLDER + "/.gitkeep", "spec/vocabulary/.gitkeep", "spec/capabilities/.gitkeep", ".shop/backlog/.gitkeep")
-CONFTEST = "tests/scenarios/conftest.py"
+DEFAULT = layout.default()       # the layout a new context is founded with, unless its folder holds a layout file
+CONFTEST = (DEFAULT.scenarios / "conftest.py").as_posix()
 IGNORE = ".gitignore"
 IGNORED = (".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/")
 BASE = "main"       # the base branch: `.shop/delivery.toml`'s default, which the founding writes commented out
@@ -143,18 +141,20 @@ def pytest_configure(config):
 '''
 
 
-def scaffold(ident, purpose=None):
+def scaffold(ident, purpose=None, lay=DEFAULT):
     """{path: text} of the context scaffold of the bounded context `ident`, its context purpose, if given, under the
-    index file's `## Purpose` (b464)."""
+    index file's `## Purpose` (b464), each path relative to the folder of a context laid out as `lay`."""
     path = ident.split("/", 1)[1]
     said = "\n%s\n" % purpose.strip() if purpose and purpose.strip() else ""
-    return {"spec/index.md": INDEX.format(id=ident, kind=model_forms.kind_of("index file"),
-                                          title=ident.rsplit("/", 1)[1], purpose=said),
-            "spec/universal.md": UNIVERSAL.format(path=path, kind=model_forms.kind_of("universal conditions file")),
-            **{rel: "" for rel in KEEP},
-            ".shop/records/README.md": README_HEAD,
-            ".shop/plugin-version": plugin_version() + "\n",
-            ".shop/delivery.toml": DELIVERY}
+    keep = (lay.spec / spec_modules.NAME, lay.vocabulary, lay.capabilities, lay.backlog)
+    files = {lay.index: INDEX.format(id=ident, kind=model_forms.kind_of("index file"),
+                                     title=ident.rsplit("/", 1)[1], purpose=said),
+             lay.universal: UNIVERSAL.format(path=path, kind=model_forms.kind_of("universal conditions file")),
+             **{folder / ".gitkeep": "" for folder in keep},
+             lay.records / "README.md": README_HEAD,
+             lay.plugin_version: plugin_version() + "\n",
+             lay.delivery: DELIVERY}
+    return {lay.relative(rel): text for rel, text in files.items()}
 
 
 def ignore_text(root):
@@ -180,10 +180,11 @@ def check(root, ident):
         raise Refused("the context id %s is not a bounded context id: bounded-context/<domain>/<path>, "
                       "its <domain> a domain name with a dot (example.org)" % ident,
                       reason="context id not a bounded context id", names=["parameter:context id"])
-    if (root / "spec/index.md").exists():
+    lay = layout.located(root)
+    if lay.index.exists():
         raise Refused("this bounded context has an index file already: spec/index.md; nothing written",
                       reason="index file present", names=["file:spec/index.md"])
-    if (root / ".shop").exists():
+    if lay.shop.exists():
         raise Refused("this repository has a shop directory already: .shop; nothing written",
                       reason="shop directory present", names=["file:.shop"])
 
@@ -200,18 +201,22 @@ def branch_warning(root):
 
 
 def run(args):
-    root = top_level(Path.cwd())
+    """Found the bounded context in the top level of the git repository the request starts in."""
+    here = layout.start_folder()
+    root = layout.top_level(here)
     if root is None:
-        raise Refused("could not find a git repository at %s" % Path.cwd())
+        raise Refused("could not find a git repository at %s" % here)
     check(root, args.id)
     if not identity(root):      # the person's name and email, asked for, never made up (b415)
         raise Refused('git has no identity to commit the context with: ask the person for theirs and set it with git '
                       'config user.name "…" and git config user.email "…"; nothing written')
-    files = scaffold(args.id, getattr(args, "purpose", None))
-    if not (root / "features").exists():
-        files["features/.gitkeep"] = ""
-    if not (root / CONFTEST).exists():
-        files[CONFTEST] = CONFTEST_TEXT
+    lay = layout.located(root)
+    files = scaffold(args.id, getattr(args, "purpose", None), lay)
+    if not lay.features.exists():
+        files[lay.relative(lay.features / ".gitkeep")] = ""
+    conftest = lay.relative(lay.scenarios / "conftest.py")
+    if not (root / conftest).exists():
+        files[conftest] = CONFTEST_TEXT
     ignore = ignore_text(root)
     if not (root / IGNORE).is_file() or (root / IGNORE).read_text() != ignore:     # one that lacks nothing left alone
         files[IGNORE] = ignore

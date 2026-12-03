@@ -10,6 +10,8 @@ import re
 from pathlib import Path
 
 import spec_composition
+import spec_modules
+from plumbing import layout
 
 from upgrades import migrate_upgrade_scratch as scratch
 from upgrades.migrate_upgrade_ids import Changes
@@ -21,19 +23,19 @@ def plan(root):
     root = Path(root)
     changes = Changes()
     changes.notes = []
-    spec = root / "spec"
-    for path in sorted((spec / "model").glob("*.md")):
-        changes.texts["spec/model/%s" % path.name] = scratch.model(path.read_text())
+    lay = layout.located(root)
+    for path in sorted((lay.spec / spec_modules.OLD_NAME).glob("*.md")):
+        changes.texts[lay.relative(path)] = scratch.model(path.read_text())
     with scratch.laid(root) as copy:
-        for path in sorted((spec / "vocabulary").glob("*.md")) + sorted((spec / "capabilities").glob("*.md")):
-            rel = path.relative_to(root).as_posix()
+        for path in sorted(lay.vocabulary.glob("*.md")) + sorted(lay.capabilities.glob("*.md")):
+            rel = lay.relative(path)
             changes.texts[rel] = (copy / rel).read_text()
-        index = copy / "spec" / "index.md"
+        index = layout.located(copy).index
         if index.is_file():
-            changes.texts["spec/index.md"] = spec_composition.composed(copy, index.read_text())
-    toml = root / ".shop" / "modules.toml"
+            changes.texts[lay.relative(lay.index)] = spec_composition.composed(copy, index.read_text())
+    toml = lay.modules_table
     if toml.is_file():
-        changes.texts[".shop/modules.toml"] = re.sub(r"(?m)^modules(\s*=)", r"files\1", toml.read_text())
+        changes.texts[lay.relative(toml)] = re.sub(r"(?m)^modules(\s*=)", r"files\1", toml.read_text())
     for rel in list(changes.texts):
         if (root / rel).read_text() == changes.texts[rel]:
             del changes.texts[rel]

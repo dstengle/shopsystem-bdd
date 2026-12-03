@@ -16,13 +16,13 @@ import re
 import subprocess
 
 from adapter_cli_check import read_program
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 from upgrades.migrate_upgrade_ids import Changes
 
 RENAMED = "0.45.0"     # the release that renamed the commands
 NAMES = ("work", "spec", "model", "measure", "migrate", "tools", "features")
-SETTINGS, CLAUDE, DELIVERY = ".claude/settings.json", "CLAUDE.md", ".shop/delivery.toml"
+SETTINGS, CLAUDE, DELIVERY = ".claude/settings.json", "CLAUDE.md", layout.default().delivery.as_posix()
 _NAME = "(%s)" % "|".join(NAMES)
 _OPTION = r"""--(?:root|dir|python)(?:=|[ \t]+)(?:\\?"[^"]*"|'[^']*'|[^\s"';|&()]+)"""     # those before a subcommand
 _FIRST = r"""(?=(?:[ \t]+%s)*[ \t]+([a-z][\w-]*)(?=$|[\s;|&()<>"'\\]))""" % _OPTION      # the subcommand

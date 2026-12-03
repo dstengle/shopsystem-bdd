@@ -13,6 +13,7 @@ from pathlib import Path
 import spec_frames
 import spec_lexicon
 import spec_packs
+from plumbing import layout, plugin_home
 
 from upgrades import migrate_upgrade_cnl4_report as report
 from upgrades import migrate_upgrade_scratch as scratch
@@ -28,8 +29,9 @@ RELATIVE = r"\b(?:that|which|who)\s+(?:(?:does|do)\s+not\s+)?"
 
 def files(root):
     """The spec files a marker is read from, relative to root: the index, the universal conditions, the capabilities."""
-    out = [rel for rel in ("spec/index.md", "spec/universal.md") if (root / rel).is_file()]
-    return out + [p.relative_to(root).as_posix() for p in sorted((root / "spec/capabilities").glob("*.md"))]
+    lay = layout.located(root)
+    out = [lay.relative(path) for path in (lay.index, lay.universal) if path.is_file()]
+    return out + [lay.relative(path) for path in sorted(lay.capabilities.glob("*.md"))]
 
 
 def front(text, edit):
@@ -68,7 +70,7 @@ def cli_words():
     """The words of the CLI pack a line may use: each term, its plural, a verb's forms."""
     path = spec_packs.path_of(Path("."), "cli")
     out = set()
-    for t in spec_packs.terms(path, "grammar/packs/cli.md") if path else []:
+    for t in spec_packs.terms(path, plugin_home.relative(plugin_home.PACKS / "cli.md")) if path else []:
         out |= {t.term, t.plural or t.term + "s"} | set(t.forms)
         if t.category == "event":
             out.add(spec_frames.s3(t))
@@ -134,15 +136,16 @@ def plan(root):
     root = Path(root)
     changes = Changes()
     changes.notes = []
-    rels = files(root)
+    lay = layout.located(root)
+    rels, index = files(root), lay.relative(lay.index)
     if not any(re.search(r"^%s[ \t]*$" % re.escape(OLD), (root / r).read_text(), re.MULTILINE) for r in rels):
         return changes
     said = lines(root, rels)
     with scratch.laid(root) as copy:
         chosen, changes.notes = aspects(copy, said)
     for rel in rels:
-        text = remarked((root / rel).read_text(), rel == "spec/index.md")
-        if rel == "spec/index.md" and any(uses(t, cli_words()) for _, _, t in said):
+        text = remarked((root / rel).read_text(), rel == index)
+        if rel == index and any(uses(t, cli_words()) for _, _, t in said):
             text = imported(text)
         for where, heading in sources(root):
             text = aspected(text, heading, chosen) if where == rel else text

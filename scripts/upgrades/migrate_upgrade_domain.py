@@ -20,19 +20,16 @@ import spec_modules
 import spec_packs
 import spec_read
 from model_parse import frontmatter
+from plumbing import layout
 
 from upgrades import migrate_upgrade_domain_report as report
 from upgrades import migrate_upgrade_domain_scaffold as scaffold
+from upgrades.migrate_upgrade_cnl4 import files
 from upgrades.migrate_upgrade_ids import Changes
 
 NAME = report.NAME
 REQ = re.compile(r"^- \[([rU][1-9]\d*)\] (\S.*)$")
 SECTIONS = ("Glossary", "Terms", "Relations")
-
-
-def files(root):
-    out = [rel for rel in ("spec/index.md", "spec/universal.md") if (root / rel).is_file()]
-    return out + [p.relative_to(root).as_posix() for p in sorted((root / "spec/capabilities").glob("*.md"))]
 
 
 def lines(root):
@@ -49,7 +46,7 @@ def lines(root):
 
 def context(root):
     """(the context's path after `bounded-context/`, its last segment: the area's name)."""
-    found = frontmatter((root / "spec/index.md").read_text())[0].get("id") or "bounded-context/context"
+    found = frontmatter(layout.located(root).index.read_text())[0].get("id") or "bounded-context/context"
     path = str(found).partition("bounded-context/")[2] or str(found)
     return path, path.rstrip("/").rpartition("/")[2] or "context"
 
@@ -87,23 +84,25 @@ def plan(root):
     root = Path(root)
     changes = Changes()
     changes.notes = []
-    if not (root / "spec/index.md").is_file() or any((root / f).is_dir() for f in (spec_modules.FOLDER, spec_modules.OLD)):
+    lay = layout.located(root)
+    at, model = lay.relative, lay.spec / spec_modules.OLD_NAME
+    if not lay.index.is_file() or any((root / f).is_dir() for f in (spec_modules.FOLDER, spec_modules.OLD)):
         return changes
     lexicon = spec_lexicon.read(root)
     said = lines(root)
     path, area = context(root)
     built = scaffold.Scaffold(lexicon, said, area)
-    changes.texts["spec/model/%s.md" % area] = built.model(path, root)
-    changes.texts["spec/vocabulary/%s.md" % area] = built.vocabulary(path, own=True)
-    changes.texts["spec/vocabulary/shared.md"] = built.vocabulary(path, own=False)
-    changes.texts["spec/adapters/cli.toml"] = built.contract()
-    changes.texts["spec/moves.json"] = "{}\n"
+    changes.texts[at(model / ("%s.md" % area))] = built.model(path, root)
+    changes.texts[at(lay.vocabulary / ("%s.md" % area))] = built.vocabulary(path, own=True)
+    changes.texts[at(lay.vocabulary / "shared.md")] = built.vocabulary(path, own=False)
+    changes.texts[at(lay.adapter_contracts / "cli.toml")] = built.contract()
+    changes.texts[at(lay.moves)] = "{}\n"
     for rel in files(root):
         text = (root / rel).read_text()
         new = without_sections(text)
-        if rel == "spec/index.md":
+        if rel == at(lay.index):
             new = reimported(new)
-        elif rel.startswith("spec/capabilities/"):
+        elif rel.startswith(at(lay.capabilities) + "/"):
             new = with_area(new, area)
         if new != text:
             changes.texts[rel] = new

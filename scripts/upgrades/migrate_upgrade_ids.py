@@ -5,7 +5,9 @@ id, its heading, its initiative's log lines, and every work-item's `blocked_by`,
 import json
 import re
 
-WORK = ".shop/work"
+from plumbing import layout
+
+WORK = layout.default().work.as_posix()     # the work queue of plugin 0.2x, relative to the context folder
 
 
 class Changes:
@@ -18,7 +20,7 @@ class Changes:
 
 
 def context_path(root):
-    index = root / "spec/index.md"
+    index = layout.located(root).index
     match = re.search(r"^id:\s*bounded-context/(\S+)\s*$", index.read_text() if index.is_file() else "", re.MULTILINE)
     return match.group(1) if match else None
 

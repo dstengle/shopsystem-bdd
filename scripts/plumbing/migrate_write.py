@@ -2,12 +2,11 @@
 r15, r16): no move or write onto a file that is there, through a symbolic link, or under a file; and on a failure part
 way, the repository put back as it was."""
 import subprocess
-from pathlib import Path, PurePosixPath
+from pathlib import PurePosixPath
 
 from plumbing import layout
+from plumbing.layout import top_level
 from plumbing.migrate_layout import load_model, tracked
-
-INDEX = "spec/decisions/index.md"
 
 
 class Failed(Exception):
@@ -18,12 +17,6 @@ def git(root, *args):
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True)
 
 
-def top_level(cwd):
-    """The top level of the git repository `cwd` is in, or None outside one (r1)."""
-    done = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=cwd, capture_output=True, text=True)
-    return Path(done.stdout.strip()) if done.returncode == 0 else None
-
-
 def context_root(cwd):
     """The context folder at or above `cwd` within its git repository (plumbing/layout), else the repository's top
     level; None outside a git repository."""
@@ -32,6 +25,11 @@ def context_root(cwd):
         return None
     found = layout.found(cwd)
     return found if found is not None and found.is_relative_to(top.resolve()) else top
+
+
+def index_of(plan):
+    """The decisions index of the plan's context, relative to its folder."""
+    return plan.layout.relative(plan.layout.decisions / "index.md")
 
 
 def uncommitted(root):
@@ -60,7 +58,7 @@ def check_moves(plan):
     where something is in the way; each new file that cannot be written: where a file is, or where a file moves; and
     each write, the decisions index included, that something is in the way of or that would replace a file git does
     not hold."""
-    root = plan.root
+    root, index = plan.root, index_of(plan)
     held = set(tracked(root))
     present = held - set(plan.moves)
     by_destination = {}
@@ -78,9 +76,9 @@ def check_moves(plan):
             plan.failures.append("could not write %s for %s: %s moves there" % (new, purpose, " and ".join(by_destination[new])))
         elif new in present or (new not in plan.moves and (root / new).exists()):
             plan.failures.append("could not write %s for %s: a file is there" % (new, purpose))
-    for rel in sorted(set(plan.texts) - set(by_destination)) + [INDEX]:
+    for rel in sorted(set(plan.texts) - set(by_destination)) + [index]:
         why = in_the_way(root, rel)
-        if why is None and rel == INDEX and INDEX not in held and INDEX not in by_destination and (root / INDEX).exists():
+        if why is None and rel == index and index not in held and index not in by_destination and (root / index).exists():
             why = "a file git does not hold is there"
         if why:
             plan.failures.append("could not write %s: %s" % (rel, why))
@@ -107,7 +105,7 @@ def write_all(plan, made, written):
     for rel in plan.removes:
         git(root, "rm", "-q", rel)
     sources = {new: old for old, new in plan.moves.items()}
-    for rel, text in list(plan.texts.items()) + [(INDEX, None)]:
+    for rel, text in list(plan.texts.items()) + [(index_of(plan), None)]:
         make_parent(root, rel, made)
         if not (root / rel).exists():
             written.append(root / rel)

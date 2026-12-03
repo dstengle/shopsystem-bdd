@@ -20,6 +20,7 @@ from pathlib import Path
 
 import backlog_model_module
 import spec_modules
+from plumbing import layout
 from plumbing.frontmatter import frontmatter
 
 from upgrades import module_field
@@ -124,14 +125,14 @@ def _formed(copy):
     """Each file of the copy's `spec/` in the form the plugin reads, the model files first: a capability's service is
     read off them."""
     _moved(copy)
-    spec = copy / "spec"
+    lay = layout.located(copy)
     for path in spec_modules.files(copy):
         _rewrite(path, model(path.read_text()))
-    for path in sorted((spec / "vocabulary").glob("*.md")):
+    for path in sorted(lay.vocabulary.glob("*.md")):
         _rewrite(path, vocabulary(path.read_text(), path.stem))
-    for path in sorted((spec / "capabilities").glob("*.md")):
+    for path in sorted(lay.capabilities.glob("*.md")):
         _rewrite(path, capability(copy, path))
-    index = spec / "index.md"
+    index = lay.index
     if index.is_file():
         _rewrite(index, OLD_HEADER.sub("| module |", index.read_text()))
 
@@ -142,14 +143,15 @@ def laid(root, texts=()):
     then in the forms the plugin reads; every other entry of the top folder linked."""
     root, texts = Path(root), dict(texts)
     with tempfile.TemporaryDirectory(prefix="upgrade-") as scratch:
-        copy = Path(scratch)
-        if (root / "spec").is_dir():
-            shutil.copytree(root / "spec", copy / "spec")
+        copy, lay = Path(scratch), layout.located(root)
+        spec = lay.relative(lay.spec)
+        if lay.spec.is_dir():
+            shutil.copytree(lay.spec, copy / spec)
         for entry in root.iterdir():
-            if entry.name != "spec":
+            if entry.name != Path(spec).parts[0]:
                 (copy / entry.name).symlink_to(entry.resolve(), target_is_directory=entry.is_dir())
         for rel, text in texts.items():
-            if rel.startswith("spec/"):
+            if rel.startswith(spec + "/"):
                 (copy / rel).parent.mkdir(parents=True, exist_ok=True)
                 (copy / rel).write_text(text)
         _formed(copy)

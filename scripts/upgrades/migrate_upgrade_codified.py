@@ -18,11 +18,12 @@ import re
 import subprocess
 
 from model_parse import frontmatter
+from plumbing import layout
 
-from upgrades.migrate_upgrade_ids import Changes, context_path
+from upgrades.migrate_upgrade_ids import WORK, Changes, context_path
 
-RESTATED = "spec/restated.json"
-CAPS = "spec/capabilities"
+RESTATED = layout.default().restated.as_posix()
+CAPS = layout.default().capabilities.as_posix()
 RID = re.compile(r"^\[r(\d+)\]\s*")
 TABLE_ID = re.compile(r"^\[r\d+\]$")
 MARKER = "codified-1"
@@ -190,8 +191,8 @@ def git(root, *args):
 
 
 def blobs(root, tree):
-    out = git(root, "ls-files", "-s", "--", ".shop/work") if tree is None else \
-        git(root, "ls-tree", "-r", tree, "--", ".shop/work")
+    out = git(root, "ls-files", "-s", "--", WORK) if tree is None else \
+        git(root, "ls-tree", "-r", tree, "--", WORK)
     return {l.split("\t", 1)[1]: l.split()[1] if tree is None else l.split()[2] for l in out.splitlines() if "\t" in l}
 
 
@@ -237,15 +238,16 @@ def plan(root):
             changes.texts[path.relative_to(root).as_posix()] = scaffold(text)
         changes.notes.append("left for a session to write: %s (%d groups)"
                              % (path.relative_to(root).as_posix(), len(old_lines(text)[0])))
-    for path in sorted((root / "features").rglob("*.feature")) if (root / "features").is_dir() else []:
+    lay = layout.located(root)
+    for path in sorted(lay.features.rglob("*.feature")) if lay.features.is_dir() else []:
         text = path.read_text()
         if without_tagged(text) != text:
             changes.texts[path.relative_to(root).as_posix()] = without_tagged(text)
     references(root, names, frozen_here, changes)
-    index = root / "spec/index.md"
+    index = lay.index
     if index.is_file() and not codified(index.read_text()):
         changes.notes.append("left for a session to write: the glossary of spec/index.md, in typed entries")
-    for path in sorted((root / ".shop/work").glob("*/*.md")):
+    for path in sorted((root / WORK).glob("*/*.md")):
         data = frontmatter(path.read_text())[0]
         if data.get("kind") == "capability-proposal" and data.get("status") not in CLOSED:
             changes.notes.append("left for a session to write: %s, a capability-proposal that is `%s`, in 0.29 lines"
