@@ -241,3 +241,17 @@ Feature: Code analysis
     And the Python file p1 adds no layout path
     When the person lints this repository
     Then the code analysis service completes this request
+
+  @g22 @r22
+  Scenario: A Python file of a project folder that differs from the base branch is linted
+    Given a project folder p1
+    And this session works in the project folder p1
+    And a Python file p2
+    And the Python file p2 differs from this base branch
+    And a finding f1
+    And an analysis tool a1
+    And the analysis tool a1 has the finding f1
+    And the Python file p2 holds the finding f1
+    When the person lints this repository
+    Then the code analysis service returns the finding f1
+    And the code analysis service fails this check

@@ -8,7 +8,7 @@ module: analysis
 specifies: service code analysis
 language: codified-2
 retired: [g12, r12]
-unbuilt: []
+unbuilt: [r22]
 ---
 
 # Code analysis
@@ -104,6 +104,9 @@ Restates: analysis-tools#r52@0.29.
 
 ### [g21] A layout path no change adds passes the lint
 - [r21] While a Python file holds a layout path and the Python file adds no layout path, when the person lints this repository, the code analysis service shall complete the request.
+
+### [g22] A Python file of a project folder that differs from the base branch is linted
+- [r22] While this session works in a project folder and a Python file differs from the base branch and the Python file holds a finding of an analysis tool, when the person lints this repository, the code analysis service shall return the finding and fail the check.
 
 ## Dropped
 - analysis-tools#r17@0.29: retired with code-analysis#r12 by b942.
