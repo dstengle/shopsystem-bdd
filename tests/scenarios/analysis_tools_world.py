@@ -108,15 +108,18 @@ def started(root, files=None, project=True):
     return put(root, files or {})
 
 
-def branched(root, branch):
+def branched(root, branch, added=None):
     """The project's commits as its base branch `main` and a branch `work` forked from it, checked out; with branch
-    `differs`, src/cart.py (the file the finding is in) changed on `work`; nothing with no branch given."""
+    `differs`, src/cart.py (the file the finding is in) changed on `work`; the lines `added` ({path: text}) appended
+    to their files on `work`; nothing with no branch given."""
     if not branch:
         return
     git(root, "branch", "-M", "main")
     git(root, "checkout", "-q", "-b", "work")
     if branch == "differs":
         put(root, {"src/cart.py": (root / "src/cart.py").read_text() + "\n\ndef changed():\n    return 1\n"})
+    if added:
+        put(root, {path: (root / path).read_text() + text for path, text in added.items()})
 
 
 # --- the interpreter ---
