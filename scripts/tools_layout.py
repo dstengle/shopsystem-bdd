@@ -103,3 +103,15 @@ def check(since, paths, folder="."):
                   if n in lines]
     print("\n".join(found) or "clean")
     return bool(found)
+
+
+def adding(tree, since):
+    """[(Python file, line, layout path)] of each layout path the change of the clean worktree `tree` since the commit
+    `since` adds (batches r228, b1055: `work batch done`), its paths relative to `tree` (`--relative`, b1064)."""
+    done = subprocess.run(["git", "diff", "--name-only", "--relative", "--diff-filter=d", since, "HEAD"],
+                          capture_output=True, text=True, cwd=tree)
+    found = []
+    for path in (p for p in done.stdout.splitlines() if p.endswith(".py") and ruled(p)):
+        lines = added(since, path, tree)
+        found += [(path, n, text) for n, text in layout_paths(source(since, path, tree)) if n in lines]
+    return found

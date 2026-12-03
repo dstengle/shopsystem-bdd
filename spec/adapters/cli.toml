@@ -972,6 +972,7 @@ requirements = [
   "batches#r208: While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r209: While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r227: While a session works in a project folder and a task of an item is `running` and the item holds a chore and the chore holds a file and a kept change in the workspace of the task touches the file and the chore does not break in the workspace of the task, when the session finishes the task, the batches service shall set the status of the task to `done`.",
+  "batches#r228: While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path, if a session finishes the task, then the batches service shall refuse the request and name the layout path and the Python file.",
 ]
 [operations."batches.finish".parameters]
 task = { positional = 2 }

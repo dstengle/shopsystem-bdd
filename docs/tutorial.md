@@ -507,24 +507,23 @@ Its text, at `.shop/worktrees/batch-1-t1/tests/scenarios/test_notes.py`:
 <!-- tutorial: file .shop/worktrees/batch-1-t1/tests/scenarios/test_notes.py -->
 ```python
 import json
-import pathlib
 import subprocess
 import sys
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-NOTES = pathlib.Path(__file__).parents[2] / "notes.py"
 scenarios("../../features/notes.feature")
 
 
 @pytest.fixture
-def world(tmp_path):
-    return {"dir": tmp_path, "notes": [], "tags": {}, "removed": []}
+def world(tmp_path, request):
+    return {"dir": tmp_path, "program": request.config.rootpath / "notes.py",
+            "notes": [], "tags": {}, "removed": []}
 
 
 def notes(world, *args):
-    world["run"] = subprocess.run([sys.executable, NOTES, *args], cwd=world["dir"],
+    world["run"] = subprocess.run([sys.executable, world["program"], *args], cwd=world["dir"],
                                   capture_output=True, text=True)
     return world["run"]
 

@@ -424,28 +424,27 @@ def sets_status(world, n, value):
 ```
 
 <details>
-<summary>The whole file (94 lines)</summary>
+<summary>The whole file (93 lines)</summary>
 
 ```python
 import json
-import pathlib
 import subprocess
 import sys
 
 import pytest
 from pytest_bdd import given, parsers, scenarios, then, when
 
-NOTES = pathlib.Path(__file__).parents[2] / "notes.py"
 scenarios("../../features/notes.feature")
 
 
 @pytest.fixture
-def world(tmp_path):
-    return {"dir": tmp_path, "notes": [], "tags": {}}
+def world(tmp_path, request):
+    return {"dir": tmp_path, "program": request.config.rootpath / "notes.py",
+            "notes": [], "tags": {}}
 
 
 def notes(world, *args):
-    world["run"] = subprocess.run([sys.executable, NOTES, *args], cwd=world["dir"],
+    world["run"] = subprocess.run([sys.executable, world["program"], *args], cwd=world["dir"],
                                   capture_output=True, text=True)
     return world["run"]
 
