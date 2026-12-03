@@ -26,6 +26,7 @@ object answer kind of text
 
 object session kind of agent
   relations: has → workspace | transcript (many)
+  relations: works in → context folder (one)
 
 object item kind of file
   attributes: status: shaped | ready | in-batch | delivered | refused | withdrawn | idea | needs-input; provenance: own | peer | product; value: low-value | medium-value | high-value; urgency: low-urgency | medium-urgency | high-urgency; size: small | medium | large
@@ -218,4 +219,7 @@ service drafting
   operation remove import(pack, item)  outcomes: done | refused: pack not imported by the item
   operation reinstate requirement(requirement id, item)  outcomes: done | refused: requirement id not retired by the item
   operation retire module(module, item)  outcomes: done | refused: module not in the domain model, module holding a model line, module holding a term, module holding a requirement
+
+object record context kind of bounded context
+  relations: holds → quote | directive (many); records → shop folder (one)
 ```

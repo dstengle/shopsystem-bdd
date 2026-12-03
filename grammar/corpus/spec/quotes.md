@@ -55,3 +55,21 @@ shall [x3: service the conversation service (constant)]
     keep(e2, subject: x3, object: x4)
     return(e3, subject: x3, object: x4)
 ```
+
+## r5
+From: b1042 r5.
+
+```reading
+While a session works in a shop folder and a record context records the shop folder, when the session quotes a message, the conversation service shall keep a quote that cites the message and keep the quote in the record context.
+shall [x5: service the conversation service (constant)]
+  while [x1: session, x2: shop folder, x3: record context]
+    work(subject: x1, in: x2)
+    record(subject: x3, object: x2)
+  when [x4: message]
+    request(e1, conversation.quote, subject: x1, object: x4)
+  response [x6: quote]
+    cite(subject: x6, object: x4)
+    keep(e2, subject: x5, object: x6)
+    in(x6, x3)
+    keep(e3, subject: x5, object: x6)
+```

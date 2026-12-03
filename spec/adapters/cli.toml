@@ -877,6 +877,7 @@ cli-only = { options = ["--session", "--transcript", "--hook"] }
 requirements = [
   "quotes#r1: When a session quotes a message, the conversation service shall keep a quote from the session that cites the message.",
   "quotes#r4: When a session quotes a queued message, the conversation service shall keep a quote that cites the queued message and return the quote.",
+  "quotes#r5: While a session works in a shop folder and a record context records the shop folder, when the session quotes a message, the conversation service shall keep a quote that cites the message and keep the quote in the record context.",
 ]
 [operations."conversation.quote".parameters]
 message = { positional = 1 }
@@ -886,6 +887,7 @@ command = "work directive"
 cli-only = { options = ["--quote", "--session", "--transcript"] }
 requirements = [
   "directives#r1: When a session gives a directive, the conversation service shall keep a directive whose quote cites a message.",
+  "directives#r8: While a session works in a shop folder and a record context records the shop folder, when the session gives a directive, the conversation service shall keep the directive in the record context.",
 ]
 
 [operations."conversation.promote"]
