@@ -3,10 +3,11 @@ folder (the top level of a repository), which lists each bounded context of the 
 folder, relative to the shop folder (`[contexts]`, `<name> = "<folder>"`); the context folders of a shop folder
 (`contexts`: every one its shop file lists, else the shop folder itself, its one context folder); and the refusal of
 locating a context at a shop folder whose shop file lists a context folder while it holds no bounded context
-(`refuse_bare`, which plumbing/layout's `located` asks). A shop file out of the shop file form (TOML in UTF-8 whose
-optional `contexts` is a table of relative folders, and whose optional `record` is a name, nothing else) is
-refused naming it. The pytest configuration of a context folder is named here too (`PYTEST`), as a project folder is
-founded with one. Standard library and the plumbing's shop_refused."""
+(`refuse_bare`, which plumbing/layout's `located` asks); and the folder what is said at a shop folder is kept in, the
+context folder of the record context its shop file names as its `record` (`recorded`, b1042). A shop file out of the
+shop file form (TOML in UTF-8 whose optional `contexts` is a table of relative folders, and whose optional `record` is
+a name, nothing else) is refused naming it. The pytest configuration of a context folder is named here too (`PYTEST`),
+as a project folder is founded with one. Standard library and the plumbing's shop_refused."""
 from pathlib import Path
 
 from plumbing.shop_refused import Refused
@@ -17,6 +18,7 @@ KEYS = ("contexts", "record")
 FORM = "TOML in UTF-8 whose optional contexts is a table of folders relative to the shop folder, by name"
 REASON = "shop file not in the shop file form"
 BARE = "shop file of a shop folder with no context"
+RECORD = "record not a bounded context of the shop file"
 HEADER = ("# The bounded contexts of this shop, each by its name and its context folder; written by `work context keep "
           "--project`.\n")
 
@@ -67,6 +69,20 @@ def contexts(folder):
     """The context folders of the shop folder `folder`: every one its shop file lists, else `folder` alone."""
     folder = Path(folder)
     return list(listed(folder).values()) or [folder]
+
+
+def recorded(folder):
+    """The folder what is said in the folder `folder` is kept in (b1042, quotes r5, directives r8): the context folder
+    of the record context its shop file names as its `record`, else `folder` itself; refused naming the shop file when
+    its record is no bounded context it lists."""
+    name = read(folder).get("record")
+    if not name:
+        return Path(folder)
+    held = listed(folder)
+    if name not in held:
+        raise Refused("{names} names %s as its record, and lists no bounded context of that name" % name,
+                      reason=RECORD, names=["shop file:%s" % file(folder)])
+    return held[name]
 
 
 def refuse_bare(folder, holds_context):

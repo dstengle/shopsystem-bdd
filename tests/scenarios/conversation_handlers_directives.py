@@ -31,8 +31,10 @@ def number(name):
     return 1 if name in KEPT.values() else int(re.sub(r"^\D+", "", name))
 
 
-def rel(name):
-    return ".shop/directives/%d.md" % number(name)
+def rel(name, step=None):
+    """The directive's file; in a scenario with a record context (conversation_handlers_record), in its folder."""
+    at = talk(step).get("record", {}).get("records") if step is not None else None
+    return ("%s/" % at if at else "") + ".shop/directives/%d.md" % number(name)
 
 
 @local("GivenK", "directive")
@@ -124,7 +126,7 @@ def when_directive(step):
 
 def read(step, name):
     import directive
-    return directive.parse((step.repo / rel(name)).read_text(), rel(name))
+    return directive.parse((step.repo / rel(name, step)).read_text(), rel(name, step))
 
 
 @local("ThenDoes")
@@ -137,12 +139,12 @@ def directive_does(step):
     assert done.returncode == 0, (step.text, done.stderr)
     name = next(n for n in step.names if n.startswith("d"))
     if step.term == "write":
-        assert rel(name) in B.changed(step), (step.text, B.changed(step))
+        assert rel(name, step) in B.changed(step), (step.text, B.changed(step))
     found = read(step, name)
     if step.term == "commit":
-        B.in_commits(step, rel(name))
+        B.in_commits(step, rel(name, step))
         if name not in held(step):     # `work directive`: the quote in the directive's one commit
-            assert set(W.committed(step.repo)) == {rel(name), talk(step)["quotes"]["q1"]}, W.committed(step.repo)
+            assert set(W.committed(step.repo)) == {rel(name, step), talk(step)["quotes"]["q1"]}, W.committed(step.repo)
     elif step.term == "set":
         wanted = step.values[0].strip("`")
         assert found.status == wanted, (step.text, found.status)
