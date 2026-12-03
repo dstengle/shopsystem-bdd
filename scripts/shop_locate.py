@@ -4,7 +4,7 @@ folder the one `--shop-folder` names, a relative one read from the current direc
 repository of `--root` (the root itself outside one). Each is printed, one a line, and returned."""
 from pathlib import Path
 
-from plumbing import layout, shop_layout
+from plumbing import layout
 from plumbing.domain_envelope import Response
 
 
@@ -17,6 +17,7 @@ def shop_folder(root, folder=None):
 
 
 def located(root, folder=None):
+    from plumbing import shop_layout    # read when a shop folder is located, not when `work` builds its parsers
     found = [str(p) for p in shop_layout.contexts(shop_folder(root, folder))]
     for path in found:
         print(path)
