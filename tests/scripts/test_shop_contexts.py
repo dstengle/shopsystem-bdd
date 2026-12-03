@@ -7,6 +7,7 @@ import tomllib
 import product_store
 import pytest
 import shop_contexts
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
 INDEX = "---\nid: bounded-context/example.org/home/home\nkind: bounded-context\nlanguage: codified-2\n---\n\n# home\n"
@@ -87,8 +88,9 @@ def test_a_refused_id_out_of_the_context_id_form_is_named_by_its_value_once(tmp_
 
 
 def test_a_relative_context_folder_is_read_from_the_current_directory(tmp_path, monkeypatch, capsys):
-    (tmp_path / "c" / "spec").mkdir(parents=True)
-    (tmp_path / "c" / "spec" / "index.md").write_text(INDEX)
+    spec = tmp_path / "c" / layout.DEFAULT["spec"]
+    spec.mkdir(parents=True)
+    (spec / "index.md").write_text(INDEX)
     other = tmp_path / "c" / "sub" / "other"
     other.mkdir(parents=True)
     (other / "context.toml").write_text('spec = "s2"\n')
