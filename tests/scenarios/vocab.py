@@ -20,17 +20,17 @@ from pathlib import Path
 
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
-if str(SCRIPTS) not in sys.path:
-    sys.path.append(str(SCRIPTS))
-import store_git
-from plumbing import shop_files
-
 if __name__ in sys.modules:   # a loader by path puts the module in sys.modules first, as importlib's recipe does
     sys.modules.setdefault("vocab", sys.modules[__name__])
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import plugin_found
 import shop_run
+
+plugin_found.on_path()
+SCRIPTS = plugin_found.SCRIPTS
+import store_git
+from plumbing import shop_files
 
 sys.path.pop(0)
 if __package__:

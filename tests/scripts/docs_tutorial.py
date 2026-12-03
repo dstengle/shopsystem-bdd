@@ -16,7 +16,8 @@ import sys
 from pathlib import Path
 
 import shop_run
-from docs_testing import FENCE, REPO
+from docs_testing import FENCE
+from plumbing import plugin_home
 
 FILE = re.compile(r"^<!--\s*tutorial:\s*file\s+(\S+)\s*-->$")
 MERGE = re.compile(r"^<!--\s*tutorial:\s*merge\s+(\S+)\s*-->$")
@@ -86,7 +87,7 @@ def argv(command):
     words = shlex.split(command)
     if words[0] not in TOOLS:
         raise AssertionError("the tutorial runs only shop and git, not: %s" % command)
-    return [sys.executable, str(REPO / "scripts" / "shop"), *words[1:]] if words[0] == "shop" else words
+    return [sys.executable, str(plugin_home.script("shop")), *words[1:]] if words[0] == "shop" else words
 
 
 def _line(shown, got):

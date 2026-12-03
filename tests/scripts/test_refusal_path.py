@@ -2,13 +2,13 @@
 each tool catches that base once, prints `<tool>: <reason>`, exits 1 and changes nothing."""
 import importlib.machinery
 import importlib.util
-import pathlib
 import subprocess
 import sys
 
 import pytest
+from plumbing import plugin_home
 
-SCRIPTS = pathlib.Path(__file__).resolve().parents[2] / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 sys.path.insert(0, str(SCRIPTS))
 
 import batch_git

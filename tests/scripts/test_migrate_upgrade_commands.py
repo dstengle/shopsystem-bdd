@@ -2,10 +2,6 @@
 a mention left alone, no other file read."""
 import json
 import subprocess
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 from upgrades import migrate_upgrade_commands as C
 

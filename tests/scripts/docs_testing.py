@@ -10,8 +10,11 @@ import re
 import shlex
 import sys
 
+from plumbing import plugin_home
+
 REPO = pathlib.Path(__file__).resolve().parents[2]
-DOCS = REPO / "docs"
+HOME = plugin_home.HOME     # the pages' home: a page is named by its path from the plugin's home
+DOCS = plugin_home.DOCS
 COMMANDS = DOCS / "reference" / "commands.md"
 EXAMPLE = DOCS / "examples" / "notes-cli"
 TOOLS = ("work", "spec", "features", "tools", "measure", "migrate")
@@ -27,14 +30,14 @@ def newest_section(text):
 
 
 def pages():
-    """{repo-relative path: text} of every page the test reads: README.md, CHANGELOG.md's newest section, and each
-    docs/**/*.md but docs/history/."""
-    out = {"README.md": (REPO / "README.md").read_text(encoding="utf-8")}
-    log = REPO / "CHANGELOG.md"
+    """{path from the plugin's home: text} of every page the test reads: README.md, CHANGELOG.md's newest section,
+    and each docs/**/*.md but docs/history/."""
+    out = {"README.md": plugin_home.README.read_text(encoding="utf-8")}
+    log = plugin_home.CHANGELOG
     if log.exists():
         out["CHANGELOG.md"] = newest_section(log.read_text(encoding="utf-8"))
     for p in sorted(DOCS.rglob("*.md")):
-        rel = p.relative_to(REPO)
+        rel = p.relative_to(HOME)
         if rel.parts[:2] != ("docs", "history"):
             out[str(rel)] = p.read_text(encoding="utf-8")
     return out
@@ -72,7 +75,7 @@ class _Caught(Exception):
 @functools.cache
 def parser(tool):
     """The top argparse parser of one of the plugin's tools, caught as its main() is about to parse."""
-    path = REPO / "scripts" / tool
+    path = plugin_home.script(tool)
     loader = importlib.machinery.SourceFileLoader("docs_cli_" + tool, str(path))
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
     loader.exec_module(module)
@@ -239,14 +242,14 @@ def links(text):
 
 
 def link_problem(page, target):
-    """What is wrong with a relative link of a page (repo-relative): a file that is not there, or an anchor that a
-    docs page does not have; None when it resolves."""
+    """What is wrong with a relative link of a page (named from the plugin's home): a file that is not there, or an
+    anchor that a docs page does not have; None when it resolves."""
     path, _, anchor = target.partition("#")
-    file = (REPO / page).parent / path if path else REPO / page
+    file = (HOME / page).parent / path if path else HOME / page
     file = file.resolve()
     if not file.exists():
         return "%s links %s, which is not there" % (page, target)
-    in_docs = file.suffix == ".md" and (file == REPO / "README.md" or DOCS in file.parents)
+    in_docs = file.suffix == ".md" and (file == plugin_home.README or DOCS in file.parents)
     if anchor and in_docs and anchor not in anchors(file.read_text(encoding="utf-8")):
-        return "%s links %s, and %s has no heading #%s" % (page, target, file.relative_to(REPO), anchor)
+        return "%s links %s, and %s has no heading #%s" % (page, target, file.relative_to(HOME), anchor)
     return None

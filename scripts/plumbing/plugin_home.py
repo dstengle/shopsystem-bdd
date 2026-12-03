@@ -1,7 +1,7 @@
-"""Where the plugin keeps its own parts (decision 0165, b1021), found here alone: its home, the folder above the
-scripts this module is in when it holds the plugin's grammar, else the folder `$CLAUDE_PLUGIN_ROOT` names (`HOME`);
-its scripts, grammar, packs, docs and tests, and a script by its name (`script`). A context's own folders are
-plumbing/layout's. Standard library only."""
+"""Where the plugin keeps its own parts (decisions 0165 and 0170, b1021, b1062), found here alone: its home, the folder
+above the scripts this module is in when it holds the plugin's grammar, else the folder `$CLAUDE_PLUGIN_ROOT` names
+(`HOME`); its scripts, grammar, packs, docs, skills, agents, hooks, manifest, README and CHANGELOG, and a script by
+its name (`script`). A context's own folders, its tests among them, are plumbing/layout's. Standard library only."""
 import os
 from pathlib import Path
 
@@ -24,7 +24,12 @@ CATALOGUE_ENTRIES = GRAMMAR / "catalogue-entries.toml"
 CORPUS = GRAMMAR / "corpus"
 SPEC_CORPUS = CORPUS / "spec"
 DOCS = HOME / "docs"
-TESTS = HOME / "tests"
+SKILLS = HOME / "skills"
+AGENTS = HOME / "agents"
+HOOKS = HOME / "hooks"
+MANIFEST = HOME / ".claude-plugin" / "plugin.json"
+README = HOME / "README.md"
+CHANGELOG = HOME / "CHANGELOG.md"
 
 
 def relative(path):

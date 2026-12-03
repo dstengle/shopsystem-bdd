@@ -3,13 +3,14 @@
 `architecture-reviewer` (opus; no Edit or Write) and `trial-runner` (sonnet), and no agent can start an agent.
 building-a-batch's step 4 dispatches each running task to `batch-implementer`. A reviewer's findings are its reply
 (plan-9 rulings Q2)."""
-import pathlib
 import unittest
 
-AGENTS = pathlib.Path(__file__).resolve().parents[2] / "agents"
+from plumbing import plugin_home
+
+AGENTS = plugin_home.AGENTS
 REVIEWERS = ("architecture-reviewer", "pr-reviewer")
 AGENTS_2_0 = ("architecture-reviewer", "batch-implementer", "pr-reviewer", "trial-runner")
-SKILLS = AGENTS.parent / "skills"
+SKILLS = plugin_home.SKILLS
 FORMULATOR = "feature-" + "formulator"     # spelled so, the plan's grep for it finds no file
 SHELL = ("Bash",)
 EDIT = ("Edit", "NotebookEdit")
@@ -107,11 +108,10 @@ class CodifiedFlow(unittest.TestCase):
     def test_no_doc_names_telingo_as_current(self):
         """Revision 3: `model logic` is one clingo solve of `grammar/check.lp`; telingo is history, kept only under
         `docs/history/` (design model v5, b247), which no current page is."""
-        root = AGENTS.parent
-        pages = [root / "README.md"] + [path for path in sorted((root / "docs").rglob("*.md"))
-                                        if "history" not in path.relative_to(root / "docs").parts[:1]]
+        pages = [plugin_home.README] + [path for path in sorted(plugin_home.DOCS.rglob("*.md"))
+                                        if "history" not in path.relative_to(plugin_home.DOCS).parts[:1]]
         for path in pages:
-            with self.subTest(path=str(path.relative_to(root))):
+            with self.subTest(path=str(path.relative_to(plugin_home.HOME))):
                 hits = [line for line in path.read_text().splitlines()
                         if "telingo" in line or "&tel" in line]
                 self.assertEqual(hits, [])

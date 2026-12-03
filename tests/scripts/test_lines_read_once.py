@@ -20,11 +20,12 @@ import spec_read
 import spec_rgl_vocab
 import spec_value_kinds
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-SCRIPTS = REPO / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 FIXTURE = pathlib.Path(__file__).resolve().parent / "fixtures" / "generate" / "repo"
-MODELLED = REPO / "docs" / "examples" / "notes-cli"     # a context with a domain model, whose facts read each line too
+MODELLED = plugin_home.DOCS / "examples" / "notes-cli"     # a context with a domain model, whose facts read each line too
 
 
 @pytest.fixture

@@ -10,12 +10,11 @@ import sys
 import pytest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
 sys.path.insert(0, str(REPO / "tests"))
 
-import spec_moves  # noqa: E402
-import spec_read  # noqa: E402
-import toolchain  # noqa: E402
+import spec_moves
+import spec_read
+import toolchain
 
 MOVED = ("analysis-tools", "backlog", "batch-measurement", "batches-0-37", "brainstorming", "conversation",
          "decision-tiers", "design-model-check", "feature-file-tools", "intake", "migration-tools", "pr-review",
@@ -43,6 +42,6 @@ def test_moves_json_maps_every_retired_id_of_a_moved_capability_once():
         assert cap.groups == []
         old = name.replace("-0-37", "")
         text = (REPO / "spec" / "capabilities" / ("%s.md" % name)).read_text()
-        for ident in re.findall(r"^\| ([rg]\d+) \|", text, re.M):
+        for ident in re.findall(r"^\| ([rg]\d+) \|", text, re.MULTILINE):
             assert "%s#%s" % (old, ident) in moves
     assert spec_moves.problems(REPO) == []

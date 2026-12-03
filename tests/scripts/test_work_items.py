@@ -1,11 +1,12 @@
 """scripts/work_items.py, the plugin's pytest plugin: in a repository with no conftest of its own, loaded as a batch's
 default test command loads it (`-p work_items`, the scripts directory on PYTHONPATH)."""
 import os
-import pathlib
 import subprocess
 import sys
 
-SCRIPTS = pathlib.Path(__file__).resolve().parents[2] / "scripts"
+from plumbing import plugin_home
+
+SCRIPTS = plugin_home.SCRIPTS
 FEATURE = """Feature: Thing
 
   @r1

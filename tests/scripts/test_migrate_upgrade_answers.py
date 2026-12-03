@@ -1,11 +1,8 @@
 """Tests of the 0.25.0 upgrade step (scripts/upgrades/migrate_upgrade_answers.py) on trees the r29 scenario does not build."""
 import json
-import sys
 import tempfile
 import unittest
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 from upgrades import migrate_upgrade_answers as answers
 

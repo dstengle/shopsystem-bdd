@@ -12,7 +12,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+import plugin_found
+from plumbing import plugin_home
+
+SCRIPTS = plugin_home.SCRIPTS
 sys.path.insert(0, str(SCRIPTS))
 
 from upgrades import migrate_upgrade
@@ -239,7 +242,7 @@ class TheRepositoryAtTheFrozenCommit(unittest.TestCase):
     def setUpClass(cls):
         cls.root = Path(tempfile.mkdtemp())
         atexit.register(shutil.rmtree, cls.root, True)
-        here = SCRIPTS.parent
+        here = plugin_found.CONTEXT
         archive = subprocess.run(["git", "archive", FROZEN], cwd=here, check=True, capture_output=True).stdout
         subprocess.run(["tar", "-x"], cwd=cls.root, input=archive, check=True)
         init(cls.root)

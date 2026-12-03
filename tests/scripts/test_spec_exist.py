@@ -19,6 +19,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
 import codified2_world
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "codified-2"
@@ -65,7 +66,7 @@ def test_existence_is_the_one_place_fluent_and_no_k_its_rnone(tmp_path):
 
 
 def twins():
-    return [b.split("\n", 1)[0] for b in BLOCK.findall(SECTION.search((REPO / "grammar" / "language.md").read_text()
+    return [b.split("\n", 1)[0] for b in BLOCK.findall(SECTION.search((plugin_home.GRAMMAR / "language.md").read_text()
                                                                        ).group(0))
             if "\nrefused: " not in b]
 

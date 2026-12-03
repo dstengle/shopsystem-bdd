@@ -3,9 +3,10 @@ the import-linter contract upgrades-apart sees only direct imports, so every mod
 interpreter and what that loaded is read."""
 import subprocess
 import sys
-from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+from plumbing import plugin_home
+
+SCRIPTS = plugin_home.SCRIPTS
 LOADED = """
 import importlib, pkgutil, sys
 sys.path.insert(0, sys.argv[1])

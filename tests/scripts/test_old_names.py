@@ -4,11 +4,11 @@ unchanged; run by `shop`, none."""
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
+from plumbing import plugin_home
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 COMMANDS = ("work", "spec", "measure", "migrate", "tools", "features")
 ENV = "SHOPSYSTEM_BY_SHOP"     # adapter_cli_respond.BY_SHOP
 

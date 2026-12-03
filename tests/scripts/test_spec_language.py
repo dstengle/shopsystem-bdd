@@ -1,9 +1,6 @@
 """spec_language and spec_context under a codified-2 index over codified-1 files (b151, CNL 4's I20): a universal
 condition's file is read by its own marker, and `model logic` reads no codified-1 file."""
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import spec_context
 import spec_language

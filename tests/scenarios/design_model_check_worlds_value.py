@@ -6,8 +6,10 @@ that forbids what r1 obliges (an L1: the code and the value in use are one value
 import shutil
 from pathlib import Path
 
+from plumbing import layout, plugin_home
+
 ROOT = Path(__file__).resolve().parents[2]
-CONTEXT = ROOT / "grammar" / "corpus" / "constructs" / "request" / "spec"
+CONTEXT = layout.located(plugin_home.CORPUS / "constructs" / "request").spec
 PATH = "ex.com/prod/ctx"
 IN_USE = ("If the person enters a design-decision with the title of another design-decision, then the decisions "
           "service shall refuse the request.")

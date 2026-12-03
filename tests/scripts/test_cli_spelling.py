@@ -9,8 +9,9 @@ import adapter_cli_respond
 import docs_testing
 import product_store
 import shop_run
+from plumbing import plugin_home
 
-SHOP = docs_testing.REPO / "scripts" / "shop"
+SHOP = plugin_home.script("shop")
 
 
 def _positionals(p, words):

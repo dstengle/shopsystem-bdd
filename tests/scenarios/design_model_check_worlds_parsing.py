@@ -8,6 +8,8 @@ import re
 import sys
 from pathlib import Path
 
+from plumbing import plugin_home
+
 
 def _sibling(name, module):
     if module not in sys.modules:
@@ -19,7 +21,7 @@ def _sibling(name, module):
 
 H = _sibling("design_model_check_handlers.py", "shop_design_model_check_handlers")
 C2 = _sibling("codified2_world.py", "shop_codified2_world")
-CATALOGUE = Path(__file__).resolve().parents[2] / "grammar" / "constructs.md"
+CATALOGUE = plugin_home.GRAMMAR / "constructs.md"
 UNCATALOGUED = "rc-object"
 
 

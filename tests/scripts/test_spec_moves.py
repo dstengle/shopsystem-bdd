@@ -1,13 +1,8 @@
 """spec_moves: a session's table of moved lines written as new capability files, the old ones retired with a `## Moved`
 table, `spec/moves.json`, and an old id resolved through it (the domain contract design, §9.2)."""
 import json
-import sys
-from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
-
 import spec_moves
 import spec_read
 from plumbing.shop_refused import Refused

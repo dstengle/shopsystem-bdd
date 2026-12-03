@@ -12,10 +12,10 @@ whose doer is the requester (b728); with a requester, r1 that trigger with a res
 given step naming the requester (`REQUESTER`)."""
 import re
 import shutil
-from pathlib import Path
 
-PLUGIN = Path(__file__).resolve().parents[2]
-CONTEXT = PLUGIN / "grammar" / "corpus" / "constructs" / "request" / "spec"
+from plumbing import layout, plugin_home
+
+CONTEXT = layout.located(plugin_home.CORPUS / "constructs" / "request").spec
 KINDS = ("operation", "when step", "requester")
 GIVEN = re.compile(r"^    (?:Given|And) (.*)$")
 REPLIED = ("When the registry completes the request to publish a design-decision, the registry shall notify the person "
@@ -24,7 +24,7 @@ REQUESTER = "the decisions service"     # the doer of the response-request examp
 
 
 def example(code):
-    text = (PLUGIN / "grammar" / "constructs.md").read_text()
+    text = (plugin_home.GRAMMAR / "constructs.md").read_text()
     return re.search(r"^## %s\n.*?```construct\n(.*?)\n" % re.escape(code), text, re.DOTALL | re.MULTILINE).group(1)
 
 

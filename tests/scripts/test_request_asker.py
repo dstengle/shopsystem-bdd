@@ -7,9 +7,10 @@ import subprocess
 import sys
 
 import pytest
+from plumbing import plugin_home
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 sys.path.insert(0, str(SCRIPTS))
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / "tests" / "scripts"))

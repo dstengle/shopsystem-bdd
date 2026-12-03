@@ -32,9 +32,10 @@ from model_fixture import (  # noqa: F401 -- the builders, imported from here by
     feature,
     full,
 )
+from plumbing import plugin_home
 
-SCRIPT = ROOT / "scripts" / "spec"
-LP = ROOT / "scripts" / "model.lp"
+SCRIPT = plugin_home.script("spec")
+LP = plugin_home.script("model.lp")
 
 try:
     import clingo  # noqa: F401
@@ -222,7 +223,7 @@ class Facts:
 
 
 def solve(text):
-    sys.path.insert(0, str(ROOT / "scripts"))
+    sys.path.insert(0, str(plugin_home.SCRIPTS))
     import model_check
     return [(name, args) for name, args in model_check.solve(Facts(text))[0]]
 

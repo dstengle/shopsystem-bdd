@@ -9,8 +9,9 @@ import unittest
 import venv
 
 import shop_run
+from plumbing import plugin_home
 
-SCRIPT = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "tools"
+SCRIPT = plugin_home.script("tools")
 HAVE = all(importlib.util.find_spec(name) for name in ("coverage", "pytest_cov", "jedi", "pytest"))
 
 STORE = '''_items = {}

@@ -1,14 +1,12 @@
 """The grammar tools the suite needs (design §11.3). Every fixture that compiles or parses calls `require()`: a
 missing tool fails the test, never skips it, with one message naming `tools install`."""
 import importlib.util
-import pathlib
-import sys
 
+import plugin_found
 import pytest
 
-SCRIPTS = str(pathlib.Path(__file__).resolve().parent.parent / "scripts")
-if SCRIPTS not in sys.path:
-    sys.path.append(SCRIPTS)
+plugin_found.on_path()
+SCRIPTS = str(plugin_found.SCRIPTS)
 
 WHEELS = ("pgf", "clingo")
 

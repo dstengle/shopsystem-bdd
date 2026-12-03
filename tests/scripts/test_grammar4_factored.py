@@ -16,9 +16,10 @@ import spec_read
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-ROOTS = {"repository": REPO, "notes-cli": REPO / "docs" / "examples" / "notes-cli"}
+ROOTS = {"repository": REPO, "notes-cli": plugin_home.DOCS / "examples" / "notes-cli"}
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.json"
 
 

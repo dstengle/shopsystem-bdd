@@ -134,10 +134,15 @@ def cmd_generate(args):
     return differs
 
 
-def registry():
-    """The handler registry: the plugin's tests/scenarios/vocab.py, loaded once as `vocab`."""
+def registry(root):
+    """The handler registry, loaded once as `vocab`: the step vocabulary of the context at `root`, its tests'
+    scenarios/vocab.py, else that of the context the plugin's home is part of (tests are a context's, never the
+    plugin's: decision 0170, b1062)."""
     if "vocab" not in sys.modules:
-        path = str(plugin_home.TESTS / "scenarios" / "vocab.py")
+        path = layout.located(root).scenarios / "vocab.py"
+        if not path.is_file():
+            path = layout.located(layout.context_folder(plugin_home.HOME)).scenarios / "vocab.py"
+        path = str(path)
         spec = importlib.util.spec_from_file_location("vocab", path)
         sys.modules["vocab"] = module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -175,7 +180,7 @@ def cmd_vocab(args):
         for fun in sorted(gram.functions):
             print("%s : %s" % (fun, gram.functionType(fun)))
         return 0
-    handlers = registry()
+    handlers = registry(root)
     handlers.load_handlers(os.path.join(root, args.tests))
     problems = handlers.duplicates()
     directory = args.dir if os.path.isabs(args.dir) else os.path.join(root, args.dir)

@@ -7,6 +7,8 @@ import re
 import sys
 from pathlib import Path
 
+from plumbing import plugin_home
+
 
 def shared(name, file):
     """A world module loaded once by path, the one the other handler modules load under the same name."""
@@ -20,7 +22,7 @@ def shared(name, file):
 W = shared("shop_work_queue_world", "work_queue_world.py")
 R = shared("shop_readiness_world", "readiness_world.py")
 
-CATALOGUE = Path(__file__).resolve().parents[2] / "grammar" / "constructs.md"
+CATALOGUE = plugin_home.GRAMMAR / "constructs.md"
 UNCATALOGUED = "set-attribute"
 
 

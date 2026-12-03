@@ -15,6 +15,7 @@ import spec_steps4
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "codified-2"
@@ -29,7 +30,7 @@ def tools():
 
 
 def twins():
-    return [b.split("\n", 1)[0] for b in BLOCK.findall(SECTION.search((REPO / "grammar" / "language.md").read_text()
+    return [b.split("\n", 1)[0] for b in BLOCK.findall(SECTION.search((plugin_home.GRAMMAR / "language.md").read_text()
                                                                        ).group(0))
             if "\nrefused: " not in b]
 

@@ -14,9 +14,10 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import cpu_budget
 import shop_run
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-FEATURES = REPO / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 FIXTURES = REPO / "tests" / "scripts" / "fixtures" / "generate"
 
 WORK_QUEUE = '''\
@@ -233,7 +234,7 @@ def test_byte_stable_under_two_hash_seeds(repo):
 
 
 def test_generation_imports_no_solver():
-    text = "".join((REPO / "scripts" / name).read_text() for name in (
+    text = "".join((plugin_home.SCRIPTS / name).read_text() for name in (
         "features_generate.py", "spec_steps4.py", "spec_steps4_boxes.py"))
     assert not re.search(r"spec_solve|spec_trace\b|spec_engine|telingo|clingo\.Control", text)
 

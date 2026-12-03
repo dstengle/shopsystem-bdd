@@ -16,8 +16,9 @@ import codified2_world
 import shop_run
 import toolchain
 import world_order
+from plumbing import plugin_home
 
-FEATURES = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 PAIR = ("While the version of the `a` file is %s the version of a file, when a session writes the file, `work` shall "
         "%s the file.")
 EVERY = "When the person runs `work start`, `work` shall print every file, ordered by version, in %s order."

@@ -6,14 +6,15 @@ import importlib.util
 import re
 
 import product_store
-from docs_testing import DOCS, REPO, TOOLS, parser, subcommands
+from docs_testing import DOCS, TOOLS, parser, subcommands
 from model_contract import CONTRACT
+from plumbing import plugin_home
 
 INTERNAL = re.compile(r"\bb\d{2,}\b|\bdecisions? \d{4}\b")
 
 
 def _shop():
-    loader = importlib.machinery.SourceFileLoader("help_text_shop", str(REPO / "scripts" / "shop"))
+    loader = importlib.machinery.SourceFileLoader("help_text_shop", str(plugin_home.script("shop")))
     module = importlib.util.module_from_spec(importlib.util.spec_from_loader(loader.name, loader))
     loader.exec_module(module)
     return module.parser()
@@ -44,7 +45,7 @@ def test_internal_ids_are_caught():
 
 def test_docs_pack_list_names_every_pack():
     line = next(line for line in (DOCS / "index.md").read_text().splitlines() if "grammar/packs/" in line)
-    packs = sorted(path.stem for path in (REPO / "grammar" / "packs").glob("*.md"))
+    packs = sorted(path.stem for path in plugin_home.PACKS.glob("*.md"))
     assert packs and [pack for pack in packs if "`%s`" % pack not in line] == []
 
 

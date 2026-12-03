@@ -23,7 +23,7 @@ import batch_summary
 import spec_modules
 from batch_command import interpreter
 from batch_git import SCRIPTS, delivery, tree_path, trees_dir
-from plumbing import layout
+from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
 
 SKILL = "shopsystem-bdd:building-a-batch"
@@ -124,7 +124,7 @@ FRESH = (
      "`features/<capability>.feature` with pytest-bdd's `scenarios(...)` and one step definition a step text; "
      "`shop features vocab` lists the step grammar's shapes (the functions ending in `Step`) and %s, step 6, shows a "
      "whole module. `tests/scenarios/conftest.py` (from `shop migrate init`) and `-p work_items` make an `unbuilt:` id's "
-     "scenario a strict xfail." % (SCRIPTS.parent / "docs" / "getting-started.md")),
+     "scenario a strict xfail." % (plugin_home.DOCS / "getting-started.md")),
     ("- The program: the command-line program the lines' operations are requested of, with its argparse "
      "subcommands and options; a When step runs it, a Then reads its exit, output and the files it kept."),
     ("- The adapter contract `spec/adapters/cli.toml`: `[programs]` names the program's path, and each "

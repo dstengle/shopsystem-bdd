@@ -16,10 +16,12 @@ from vocab import handler
 
 four = sys.modules["shop_world_four"].four   # loaded before the handlers, by the glob of world_*.py
 
+from plumbing import plugin_home
+
 from scenarios import analysis_tools_handlers as h
 from scenarios import analysis_tools_world as w
 
-SCRIPTS = HERE.parents[1] / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 if str(SCRIPTS) not in sys.path:
     sys.path.append(str(SCRIPTS))
 

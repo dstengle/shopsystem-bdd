@@ -6,13 +6,15 @@ import resource
 import time
 from pathlib import Path
 
+import plugin_found
 import pytest
 import shop_run
 import spec_lexicon
 import spec_rgl_vocab
+from plumbing import plugin_home
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 
 
 def run(*args, **kw):
@@ -84,7 +86,7 @@ def test_no_fixed_horizon():
 
 def test_no_commits_step():
     """`SCommits` and its Then are gone: a commit and its push are two conjuncts, two Thens."""
-    files = list((ROOT / "grammar").glob("*.gf")) + list(SCRIPTS.glob("*.py")) + list(
+    files = list(plugin_home.GRAMMAR.glob("*.gf")) + list(SCRIPTS.glob("*.py")) + list(
         (ROOT / "tests" / "scenarios").glob("*.py"))
     assert [p.name for p in files if re.search(r"SCommits|ThenCommits", p.read_text())] == []
     assert [p.name for p in (ROOT / "features").glob("*.feature") if "and pushes the commit" in p.read_text()] == []
@@ -92,7 +94,7 @@ def test_no_commits_step():
 
 def test_every_script_module_has_a_map_row():
     """Point 7: every `scripts/*.py` is named in the code map, docs/reference/code-map.md, by name or by a `<prefix>*` row."""
-    text = (ROOT / "docs" / "reference" / "code-map.md").read_text()
+    text = plugin_found.CODE_MAP.read_text()
     missing = [p.name for p in sorted(SCRIPTS.glob("*.py"))
                if p.name not in text and "%s*" % p.name.split("_")[0] not in text]
     assert missing == []

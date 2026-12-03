@@ -2,6 +2,7 @@
 keyed `<term> of <kind>`, so same-named entries are two terms and no v_t2 (a term with two entries)."""
 
 import shop_run
+from plumbing import plugin_home
 from test_model_spec import INDEX, PATH, CodifiedTest
 
 TWO = ("- **open** (adjective of work-item): A work-item is open when the work-item is not `green`.\n"
@@ -28,8 +29,7 @@ class TermIdTest(CodifiedTest):
 
 
 def _model_check(root):
-    import pathlib
-    model = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "spec"
+    model = plugin_home.script("spec")
     return shop_run.run(model, "check", cwd=root).stdout
 
 

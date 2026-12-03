@@ -13,6 +13,7 @@ import shutil
 import sys
 from pathlib import Path
 
+from plumbing import plugin_home
 from vocab import handler
 
 W = sys.modules.get("shop_work_queue_world")
@@ -68,7 +69,7 @@ def build(step):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
     program = (FIXTURE / "notes_cli.py").read_text()
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
-                                                       repr(str(ROOT / "scripts"))))
+                                                       repr(str(plugin_home.SCRIPTS))))
     path = repo / CONTRACT       # the fixture is annotated: its operations hold nothing until annotate writes them
     path.write_text(scripts("adapter_annotate").annotated(path.read_text(), {}))
     governs = not any(v == "govern" and not pos for _, v, _, pos in w["facts"])
@@ -107,8 +108,8 @@ def _table(text):
 def scripts(name):
     """A module of the plugin's scripts."""
     import importlib
-    if str(ROOT / "scripts") not in sys.path:
-        sys.path.insert(0, str(ROOT / "scripts"))
+    if str(plugin_home.SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(plugin_home.SCRIPTS))
     return importlib.import_module(name)
 
 

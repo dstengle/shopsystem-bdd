@@ -6,9 +6,10 @@ import sys
 import unittest
 
 import shop_run
+from plumbing import plugin_home
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "scripts" / "features"
+SCRIPT = plugin_home.script("features")
 
 # The feature files whose scenarios tests/scenarios/ binds.
 BOUND_BY_PYTEST_BDD = [

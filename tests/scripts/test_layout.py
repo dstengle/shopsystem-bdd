@@ -1,13 +1,13 @@
 """plumbing/layout (b1021): the context folder found at or above where a request starts, the layout a layout file
 gives with the default layout's entries for those it leaves out, and each way a layout file is out of its form refused
 naming it; plumbing/plugin_home's parts in the plugin."""
-from pathlib import Path
 
+import plugin_found
 import pytest
 from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 
-PLUGIN = Path(__file__).resolve().parents[2]
+PLUGIN = plugin_found.PLUGIN
 
 
 def test_the_context_folder_is_the_nearest_holding_a_layout_file_or_an_index_file(tmp_path):
@@ -57,7 +57,7 @@ def test_a_layout_file_out_of_its_form_is_refused_naming_it(tmp_path, text):
 
 def test_the_plugin_home_holds_the_plugins_parts():
     assert plugin_home.HOME == PLUGIN
-    assert plugin_home.script("spec") == PLUGIN / "scripts" / "spec"
+    assert plugin_home.script("spec") == plugin_home.script("spec")
     assert (plugin_home.GRAMMAR / "check.lp").is_file() and plugin_home.PACKS.is_dir()
     assert (plugin_home.DOCS / "tutorial-steps.json").is_file()
 

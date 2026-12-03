@@ -6,13 +6,19 @@ The ceiling (design-r3 §7): each test whose setup, call and teardown together t
 reports reach the controller, which sums them. It reports and does not fail.
 
 The `live_logic` tests are one xdist group (`--dist loadgroup` in pytest.ini), so one worker solves the live spec."""
+import importlib.util
 import os
 import pathlib
 import sys
 
 import pytest
 
-SCRIPTS = str(pathlib.Path(__file__).parent / "scripts")
+# the suite finds the plugin through tests/plugin_found.py alone (decision 0170, b1062), importable as `plugin_found`
+_found = importlib.util.spec_from_file_location("plugin_found",
+                                                pathlib.Path(__file__).parent / "tests" / "plugin_found.py")
+sys.modules["plugin_found"] = plugin_found = importlib.util.module_from_spec(_found)
+_found.loader.exec_module(plugin_found)
+SCRIPTS = str(plugin_found.SCRIPTS)
 # This checkout's scripts come first: `work batch done` runs the suite with the plugin's own scripts directory on
 # PYTHONPATH (for `-p work_items`), and a module the tests import in-process must be the worktree's, not the plugin's.
 # The plugin is loaded by `-p work_items` before this file runs, so `work_items` imports the spec modules only at

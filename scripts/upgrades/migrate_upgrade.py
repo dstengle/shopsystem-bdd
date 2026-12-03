@@ -80,7 +80,7 @@ def number(version):
 
 
 def plugin_version():
-    return json.loads((SCRIPTS.parent / ".claude-plugin/plugin.json").read_text())["version"]
+    return json.loads(plugin_home.MANIFEST.read_text())["version"]
 
 
 def repository_version(root):

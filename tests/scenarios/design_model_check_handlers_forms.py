@@ -10,9 +10,10 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest import mock
 
+from plumbing import plugin_home
 from vocab import handler
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 
 
 def shared(name, file):

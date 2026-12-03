@@ -12,9 +12,10 @@ import os
 import sys
 from pathlib import Path
 
+from plumbing import plugin_home
 from vocab import handler
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 if str(SCRIPTS) not in sys.path:
     sys.path.append(str(SCRIPTS))
 

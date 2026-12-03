@@ -12,6 +12,8 @@ import sys
 import tomllib
 from pathlib import Path
 
+from plumbing import plugin_home
+
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
@@ -52,7 +54,7 @@ def build(step):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
     program = (FIXTURE / "notes_cli.py").read_text()
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
-                                                       repr(str(ROOT / "scripts"))))
+                                                       repr(str(plugin_home.SCRIPTS))))
     facts = {term for term, _ in w["facts"]}
     prop = UNREFERRED if ("exist", False) in w["facts"] else HAD if "has" in facts else None
     if prop:
@@ -142,8 +144,8 @@ def then_names(step):
 
 def _scripts(name):
     import importlib
-    if str(ROOT / "scripts") not in sys.path:
-        sys.path.insert(0, str(ROOT / "scripts"))
+    if str(plugin_home.SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(plugin_home.SCRIPTS))
     return importlib.import_module(name)
 
 

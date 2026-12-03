@@ -25,7 +25,6 @@ from vocab import handler, runner
 
 from scenarios.migration_old import CONTEXT, Old, plugin
 
-PLUGIN = HERE.parents[1]
 WHO = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 HOOKS = {"`migrate status --hook`": "SessionStart"}
 PURPOSE = "Notes kept for a household."     # the context purpose a founding is given (b464)
