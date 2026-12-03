@@ -8,7 +8,7 @@ import sys
 import conversation_quote
 import directive
 from backlog_view import cell
-from plumbing import layout
+from plumbing import layout, shop_layout
 from plumbing.shop_files import Refused
 from plumbing.transcripts import Refused as ReadRefused
 
@@ -43,10 +43,11 @@ def write(args):
     if (args.words is None) == (args.quote is None):
         return refused("directive", "give the person's words or --quote quote-<n>, one of them")
     try:
+        root = shop_layout.recorded(args.root)     # at a shop folder, its record context's (directives r8)
         if args.quote is not None:
-            found = directive.from_quote(args.root, args.quote)
+            found = directive.from_quote(root, args.quote)
         else:
-            found = directive.write(args.root, args.words, args.session, args.transcript)
+            found = directive.write(root, args.words, args.session, args.transcript)
     except (Refused, ReadRefused) as why:
         return refused("directive", why)
     print("%s citing %s" % (directive.label(found), found.quote))

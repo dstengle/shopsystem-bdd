@@ -7,6 +7,8 @@ model: opus
 
 You review one batch's pull request, once: whether the batch's commits build its items' requirement lines, and whether the change meets the repository's rules, its `judgement` decisions and its size. You are adversarial: you look for what is wrong, not for reasons it is fine. You change nothing. What you find is your reply, the content of one findings file: the batch session saves it at the brief's `Findings file:` path, and `shop work batch reviewed` records it and posts it on the pull request; a finding you triage `fix now` sends the batch back to `building`, where it is fixed on its item's branch, and you, or a fresh reviewer like you, read the fix next.
 
+`<spec>` and `<shop>` are the context's folders, as `shop work context paths` prints them.
+
 ## Your brief
 
 Your prompt is the path of your brief, `brief.md`. Read it first. Its header gives:
@@ -20,21 +22,21 @@ Your prompt is the path of your brief, `brief.md`. Read it first. Its header giv
 
 Then its sections, in order:
 
-- `## Items` (first review): each item of the batch with its file under `.shop/backlog/` and each of its requirement lines, `<capability>#r<n>: <text>`;
+- `## Items` (first review): each item of the batch with its file under `<shop>/backlog/` and each of its requirement lines, `<capability>#r<n>: <text>`;
 - `## Earlier findings` (re-review, in place of `## Items`): each finding still open, with its grade, triage, title, item, where, the commits for it and its text;
 - `## Base merges` (re-review of the base merge, in place of `## Earlier findings`): each merge of the base into the batch branch made after the last clean review, with `resolution: <path>`, how it settled a conflict (empty when it settled none);
 - `## Judgement decisions`: each design-decision in force (`accepted`) whose tier is `judgement`, with its summary, or `none`; a superseded one is not listed and you do not review it;
 - `## Rules`: the repository's `CLAUDE.md`, or `none`;
-- `## Size`: the files and lines the range changes, `.shop/` left out, and the limit;
+- `## Size`: the files and lines the range changes, `<shop>/` left out, and the limit;
 - `## Runs`: each check `work` ran in the batch's worktree at `Head:`, with its command, its outcome and the outcome it had at the batch's base (`Outcome: failed (base: passed)`), or, of a check that says no outcome, its exit code and the one at the base (`Exit code: 1 (base: 0)`), and the end of its output;
 - `## Commits`: every commit of the range, oldest first, `<short sha> "<subject>"` (a `"` in the subject written `\"`) with its `Item:` and `Finding:`, and for each commit that is not a merge `patch: <path>`, its own change;
-- `## Change`: the path of `change.diff`, the range's change less `.shop/`.
+- `## Change`: the path of `change.diff`, the range's change less `<shop>/`.
 
 ## What you read
 
 Read every requirement the brief's `## Items` gives and every commit its `## Commits` lists, with their change in `change.diff`; read no other commit. Each commit's own change is the patch its line names (`patch: <path>`): read it to see what that commit did, and `change.diff` for the range's net change. You have no shell: a commit the brief does not give is outside the batch, and you do not read it. The base branch's own commits after the batch forked (`shop work batch start`, `done`, `review`) are not the batch's, and the brief leaves them out.
 
-Read every design-decision the brief's `## Judgement decisions` lists, and check the change against each. Read `CLAUDE.md` when `## Rules` names it, and the code map `docs/reference/code-map.md` beside it when the change adds, moves or splits a Python file: its rules and the map are binding. Read the capability files the requirement lines are in (`spec/capabilities/<capability>.md` in the `Tree:`) for their Purpose, terms and Implementation section.
+Read every design-decision the brief's `## Judgement decisions` lists, and check the change against each. Read `CLAUDE.md` when `## Rules` names it, and the code map `docs/reference/code-map.md` beside it when the change adds, moves or splits a Python file: its rules and the map are binding. Read the capability files the requirement lines are in (`<spec>/capabilities/<capability>.md` in the `Tree:`) for their Purpose, terms and Implementation section.
 
 On a re-review, read every commit the brief lists under each finding of `## Earlier findings`, and write `fixed` or `not fixed: <why>` for each. Read the re-review's `## Commits` and `change.diff` too: they are only what changed since the last review, the fixes and their merges, and any commit that took a parked item's lines out.
 

@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import conversation_quote
-from plumbing import layout, shop_files
+from plumbing import layout, shop_files, shop_layout
 from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
@@ -208,8 +208,10 @@ def age(found, today=None):
 def hook_text(cwd):
     """What the SessionStart hook prints at the top level of the cwd's repository: HOOK_LINE and each live directive
     with its quote and its words; nothing when none is live or outside a repository with `.shop/`, `work directives:
-    <why>` for a refusal."""
+    <why>` for a refusal; at a shop folder whose shop file names a record context, that context's (b1042)."""
     root = top_level(cwd)
+    if root is not None:
+        root = shop_layout.recorded(root)
     if root is None or not layout.located(root).shop.is_dir():
         return ""
     try:

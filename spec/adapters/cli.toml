@@ -877,6 +877,7 @@ cli-only = { options = ["--session", "--transcript", "--hook"] }
 requirements = [
   "quotes#r1: When a session quotes a message, the conversation service shall keep a quote from the session that cites the message.",
   "quotes#r4: When a session quotes a queued message, the conversation service shall keep a quote that cites the queued message and return the quote.",
+  "quotes#r5: While a session works in a shop folder and a record context records the shop folder, when the session quotes a message, the conversation service shall keep a quote that cites the message and keep the quote in the record context.",
 ]
 [operations."conversation.quote".parameters]
 message = { positional = 1 }
@@ -886,6 +887,7 @@ command = "work directive"
 cli-only = { options = ["--quote", "--session", "--transcript"] }
 requirements = [
   "directives#r1: When a session gives a directive, the conversation service shall keep a directive whose quote cites a message.",
+  "directives#r8: While a session works in a shop folder and a record context records the shop folder, when the session gives a directive, the conversation service shall keep the directive in the record context.",
 ]
 
 [operations."conversation.promote"]
@@ -1516,6 +1518,7 @@ requirements = [
   "shop#r6: While the product of the shop has an id, if the person entrusts a bounded context with another id that the id does not cover, then the shop service shall refuse the request and name the id.",
   "shop#r7: If the person entrusts a bounded context with an id that does not conform to the context id form, then the shop service shall refuse the request and name the id.",
   "shop#r21: When the person entrusts a bounded context with an id and a project folder, the shop service shall keep the bounded context in the shop, keep a shop file that holds the project folder, keep an index file in the project folder, keep a layout file in the project folder, keep a shop directory in the project folder, keep a pytest configuration in the project folder and complete the request.",
+  "shop#r22: If the person entrusts a bounded context with an id and a project folder that no shop folder holds, then the shop service shall refuse the request and name the project folder.",
 ]
 [operations."shop.keep".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/language" }

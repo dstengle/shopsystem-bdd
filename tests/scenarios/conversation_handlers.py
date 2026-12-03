@@ -93,7 +93,9 @@ def written_quote(step, name):
     if name not in talk(step)["quotes"]:
         done = step.context["result"]
         assert done.returncode == 0, done.stderr
-        files = [rel for rel in B.changed(step) if re.fullmatch(r"\.shop/quotes/[1-9]\d*\.md", rel)]
+        at = talk(step).get("record", {}).get("records")     # a record context's folder (conversation_handlers_record)
+        files = [rel for rel in B.changed(step)
+                 if re.fullmatch(re.escape("%s/" % at if at else "") + r"\.shop/quotes/[1-9]\d*\.md", rel)]
         assert len(files) == 1, (step.text, B.changed(step))
         talk(step)["quotes"][name] = files[0]
     rel = talk(step)["quotes"][name]
