@@ -146,3 +146,14 @@ Feature: Shop
     When the person locates the context folder c1
     Then the shop service refuses this request
     And the shop service names the layout file l1
+
+  @g17 @r17
+  Scenario: A repository with no spec keeps its default layout, not an outer context's
+    Given a context folder c1
+    And the context folder c1 holds this repository
+    And this repository holds no index file
+    And this repository holds no layout file
+    And a context folder c2
+    And this repository has the context folder c2
+    When the person locates the context folder c2
+    Then the shop service returns the default layout

@@ -112,4 +112,4 @@ module: execution
 - **the layout file form** (proper noun) → object layout file form. The form of a layout file: TOML in UTF-8 whose optional `spec`, `features`, `tests` and `shop` are each a folder and `code` a list of folders, relative to the context folder.
 - **spec folder** (noun) → object spec folder. The folder a bounded context keeps its spec in, `spec` of its context folder unless its layout file names another. Plural: spec folders.
 - **the default layout** (proper noun) → object default layout. The folders of a bounded context whose context folder holds no layout file: `spec`, `features`, `tests`, `scripts` as its code and `.shop`, each in the context folder.
-- **context folder** (noun) → object context folder. The folder a bounded context is kept in, the nearest one at or above where a request starts that holds a layout file or an index file. Plural: context folders.
+- **context folder** (noun) → object context folder. The folder a bounded context is kept in, the nearest one at or above where a request starts and no higher than the top level of its git repository that holds a layout file or an index file. Plural: context folders.

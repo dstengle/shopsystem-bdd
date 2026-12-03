@@ -8,7 +8,7 @@ module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2]
-unbuilt: []
+unbuilt: [r17]
 ---
 
 # Shop
@@ -61,4 +61,7 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 
 ### [g16] A layout file out of its form is not read
 - [r16] While a context folder holds a layout file that does not conform to the layout file form, if the person locates the context folder, then the shop service shall refuse the request and name the layout file.
+
+### [g17] A repository with no spec keeps its default layout, not an outer context's
+- [r17] While a context folder holds this repository and this repository holds no index file and this repository holds no layout file, when the person locates the context folder of this repository, the shop service shall return the default layout.
 
