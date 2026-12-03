@@ -726,3 +726,22 @@ shall [x3: service the batches service (constant), x5: service the specification
     conforms(x10, x11)
     keep(e4, subject: x5, object: x10)
 ```
+
+## r69
+From: b1061 r69.
+
+```reading
+While a capability is in a module and an item holds a requirement of the capability and the item imports the `plots` module, when the batches service applies the item to a specification, the specification service shall keep the capability in a module that imports the `plots` module.
+shall [x5: module `plots` (parameter), x6: service the batches service (constant), x8: service the specification service (constant)]
+  while [x1: capability, x2: module, x3: item, x4: requirement]
+    in(x1, x2)
+    of(x4, x1)
+    in(x4, x3)
+    import#7(subject: x3, object: x5)
+  when [x7: specification]
+    request(e1, specification.apply, subject: x6, object: x3, to: x7)
+  response [x9: module]
+    import#3(subject: x9, object: x5)
+    in(x1, x9)
+    keep(e2, subject: x8, object: x1)
+```

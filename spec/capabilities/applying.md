@@ -140,3 +140,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g68] An item applied keeps its model file in the modules folder and its model file and vocabulary file in their forms
 - [r68] While an item holds a model line, when the batches service applies the item to a specification, the specification service shall keep a modules folder that holds a model file, keep a model file that conforms to the model form and keep a vocabulary file that conforms to the vocabulary form.
 
+### [g69] An item applied that imports a module keeps the module of its capability importing it
+- [r69] While a capability is in a module and an item holds a requirement of the capability and the item imports the `plots` module, when the batches service applies the item to a specification, the specification service shall keep the capability in a module that imports the `plots` module.
+

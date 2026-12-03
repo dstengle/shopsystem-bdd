@@ -1728,3 +1728,85 @@ shall [x4: agent the person (constant), x6: service the batches service (constan
     in(x7, x8)
     keep(e2, subject: x6, object: x7)
 ```
+
+## r224
+From: b1063 r224.
+
+```reading
+While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.
+shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x7: agent the review limit (constant), x9: service the batches service (constant)]
+  while [x1: session, x2: project folder, x3: item]
+    work(subject: x1, in: x2)
+    status(x3) = `ready`
+    meet(subject: x3, object: x4)
+    not [x5: dependency, x6: item]
+      not
+        status(x6) = `delivered`
+      on(x5, x6)
+      of(x5, x3)
+    not
+      exceed#2(subject: x3, object: x7)
+  when [x8: batch]
+    request(e1, batches.open, subject: x1, object: x8)
+  response [x10: workspace, x11: task, x12: specification]
+    allocate(e2, subject: x9, object: x3)
+    of(x11, x3)
+    of(x10, x11)
+    in(x2, x10)
+    keep(e3, subject: x9, object: x10)
+    of(x12, x10)
+    apply(e4, subject: x9, object: x3, to: x12)
+```
+
+## r226
+From: b1063 r226.
+
+```reading
+While a session works in a project folder and a batch is `building` and every task of the batch is `done` and no scenario breaks in the workspace of the batch, when the session advances the batch, the batches service shall submit the batch, keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
+shall [x7: service the batches service (constant)]
+  while [x1: session, x2: project folder, x3: batch]
+    work(subject: x1, in: x2)
+    status(x3) = `building`
+    every [x4: task]
+      of(x4, x3)
+      scope
+        status(x4) = `done`
+    not [x5: scenario, x6: workspace]
+      of(x6, x3)
+      break(subject: x5, in: x6)
+  when
+    request(e1, batches.advance, subject: x1, object: x3)
+  response [x8: review folder, x9: review brief, x10: batch step, x11: findings file]
+    submit(e2, subject: x7, object: x3)
+    of(x8, x3)
+    in(x9, x8)
+    keep(e3, subject: x7, object: x8)
+    instruction(x10) = `review change`
+    return(e4, subject: x7, object: x10)
+    return(e5, subject: x7, object: x8)
+    in(x11, x8)
+    return(e6, subject: x7, object: x11)
+```
+
+## r227
+From: b1063 r227.
+
+```reading
+While a session works in a project folder and a task of an item is `running` and the item holds a chore and the chore holds a file and a kept change in the workspace of the task touches the file and the chore does not break in the workspace of the task, when the session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x9: service the batches service (constant)]
+  while [x1: session, x2: project folder, x3: task, x4: item, x5: chore, x6: file, x7: kept change, x8: workspace]
+    work(subject: x1, in: x2)
+    of(x3, x4)
+    status(x3) = `running`
+    in(x5, x4)
+    in(x6, x5)
+    of(x8, x3)
+    in(x7, x8)
+    touch(subject: x7, object: x6)
+    not
+      break(subject: x5, in: x8)
+  when
+    request(e1, batches.finish, subject: x1, object: x3)
+  response
+    initiates(e2, subject: x9, status(x3) = `done`)
+```

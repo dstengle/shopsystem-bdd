@@ -40,6 +40,7 @@ object item kind of file
   relations: holds → module | driven port (many)
   relations: imports → pack (many); retires → model line | term (many)
   relations: retires → module (many)
+  relations: imports → module (many)
 
 object backlog
 
@@ -219,6 +220,7 @@ service drafting
   operation remove import(pack, item)  outcomes: done | refused: pack not imported by the item
   operation reinstate requirement(requirement id, item)  outcomes: done | refused: requirement id not retired by the item
   operation retire module(module, item)  outcomes: done | refused: module not in the domain model, module holding a model line, module holding a term, module holding a requirement
+  operation import module(module, capability, item)  outcomes: done | refused: module not in the domain model, module already imported
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)
