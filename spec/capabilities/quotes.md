@@ -31,3 +31,7 @@ The person's words quoted from a session's transcript, with the messages they ci
 ### [g4] A queued message quoted is kept as a quote
 - [r4] When a session quotes a queued message, the conversation service shall keep a quote that cites the queued message
   and return the quote.
+
+### [g5] A message quoted at the shop folder is kept in the record context
+- [r5] While a session works in a shop folder and a record context records the shop folder, when the session quotes a message, the conversation service shall keep a quote that cites the message and keep the quote in the record context.
+

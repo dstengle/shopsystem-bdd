@@ -345,3 +345,20 @@ shall [x1: agent the person (constant), x5: service the shop service (constant),
     keep(e7, subject: x5, object: x11)
     complete(e8, subject: x5, object: x12)
 ```
+
+## r22
+From: b1048 r22.
+
+```reading
+If the person entrusts a bounded context with an id and a project folder that no shop folder holds, then the shop service shall refuse the request and name the project folder.
+shall [x1: agent the person (constant), x6: service the shop service (constant), x7: request "the request the trigger makes" (indexical)]
+  if [x2: bounded context, x3: id, x4: project folder]
+    not [x5: shop folder]
+      in(x4, x5)
+    request(e1, shop.keep, subject: x1, object: x2)
+    param(e1, id, x3)
+    param(e1, project folder, x4)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+```

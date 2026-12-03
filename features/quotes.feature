@@ -40,3 +40,16 @@ Feature: Quotes
     Then the conversation service keeps the quote q2
     And the quote q2 cites the queued message q1
     And the conversation service returns the quote q2
+
+  @g5 @r5
+  Scenario: A message quoted at the shop folder is kept in the record context
+    Given a session s1
+    And a shop folder s2
+    And the session s1 works in the shop folder s2
+    And a record context r1
+    And the record context r1 records the shop folder s2
+    And a message m1
+    When the session s1 quotes the message m1
+    Then the conversation service keeps the quote q1
+    And the quote q1 cites the message m1
+    And the record context r1 holds the quote q1

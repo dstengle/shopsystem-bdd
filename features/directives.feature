@@ -71,3 +71,15 @@ Feature: Directives
     When the session s1 drops the directive d1 with a reason
     Then the conversation service refuses this request
     And the conversation service names the directive d1
+
+  @g8 @r8
+  Scenario: A directive given at the shop folder is kept in the record context
+    Given a session s1
+    And a shop folder s2
+    And the session s1 works in the shop folder s2
+    And a record context r1
+    And the record context r1 records the shop folder s2
+    And a directive d1
+    When the session s1 gives the directive d1
+    Then the record context r1 holds the directive d1
+    And the conversation service keeps the directive d1

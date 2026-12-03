@@ -104,3 +104,19 @@ shall [x3: service the conversation service (constant), x4: request "the request
     refuse(e2, subject: x3, object: x4)
     name(e3, subject: x3, object: x2)
 ```
+
+## r8
+From: b1042 r8.
+
+```reading
+While a session works in a shop folder and a record context records the shop folder, when the session gives a directive, the conversation service shall keep the directive in the record context.
+shall [x5: service the conversation service (constant)]
+  while [x1: session, x2: shop folder, x3: record context]
+    work(subject: x1, in: x2)
+    record(subject: x3, object: x2)
+  when [x4: directive]
+    request(e1, conversation.give, subject: x1, object: x4)
+  response
+    in(x4, x3)
+    keep(e2, subject: x5, object: x4)
+```

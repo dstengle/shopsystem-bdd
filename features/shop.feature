@@ -215,3 +215,13 @@ Feature: Shop
     And the shop service keeps the pytest configuration p2
     And the project folder p1 holds the pytest configuration p2
     And the shop service completes this request
+
+  @g22 @r22
+  Scenario: Keeping a bounded context refuses a project folder outside the shop folder
+    Given a project folder p1
+    And no shop folder holds the project folder p1
+    And a bounded context b1
+    And an id i1
+    When the person entrusts the bounded context b1 with the id i1 and the project folder p1
+    Then the shop service refuses this request
+    And the shop service names the project folder p1

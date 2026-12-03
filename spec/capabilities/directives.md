@@ -44,3 +44,7 @@ The person's short-term directions: given with their quote, told to every sessio
 ### [g7] A directive that is not live is not dropped
 - [r7] When a session drops a directive whose status is not `live` with a reason, the conversation service shall refuse
   the request and name the directive.
+
+### [g8] A directive given at the shop folder is kept in the record context
+- [r8] While a session works in a shop folder and a record context records the shop folder, when the session gives a directive, the conversation service shall keep the directive in the record context.
+
