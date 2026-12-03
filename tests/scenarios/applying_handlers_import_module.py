@@ -8,7 +8,8 @@ model file importing `plots`, notebook kept in notes."""
 import sys
 
 import backlog_module_move_lay
-from plumbing import shop_files
+import spec_modules
+from plumbing import layout, shop_files
 
 A = next(m for m in list(sys.modules.values())
          if str(getattr(m, "__file__", "") or "").endswith("/applying_handlers.py"))   # loaded before this, by name
@@ -35,7 +36,7 @@ def given(step):
 
 def _world(step):
     A.fixture(step)
-    (step.repo / "spec" / "modules" / ("%s.md" % MODULE)).write_text(MODEL)
+    spec_modules.path(step.repo, MODULE).write_text(MODEL)
     return NOTEBOOK
 
 
@@ -54,15 +55,15 @@ def then(step):
     w, tree = world(step), world(step)["tree"]
     assert w["response"].outcome == "done", w["response"]
     changed = w["response"].content["changed"]
-    capability = tree / "spec" / "capabilities" / ("%s.md" % CAPABILITY)
+    capability = layout.located(tree).capability(CAPABILITY)
     if "imports" in step.text:
-        model = tree / "spec" / "modules" / ("%s.md" % TARGET)
+        model = spec_modules.path(tree, TARGET)
         assert MODULE in backlog_module_move_lay._imported(model.read_text()), model.read_text()
-        assert "spec/modules/%s.md" % TARGET in changed, w["response"]
+        assert spec_modules.rel(tree, TARGET) in changed, w["response"]
     elif "holds the capability c1" in step.text:
         assert shop_files.frontmatter(capability.read_text())[0].get("module") == TARGET, capability.read_text()
     elif "keeps the capability c1" in step.text:
-        assert capability.is_file() and "spec/capabilities/%s.md" % CAPABILITY in changed, w["response"]
+        assert capability.is_file() and layout.located(tree).relative(capability) in changed, w["response"]
     else:
         raise AssertionError("applying_handlers_import_module takes no Then %s: %s" % (step.template, step.text))
 

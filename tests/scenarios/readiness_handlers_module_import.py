@@ -6,13 +6,15 @@ term once the item is laid and the bar raises no v_m1."""
 import importlib.util
 import shutil
 import sys
-from pathlib import Path
+
+import spec_modules
+from plumbing import layout, plugin_home
 
 
 def shared(name, file):
     """A world module loaded once by path, the one the other handler modules load under the same name."""
     if name not in sys.modules:
-        spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(file))
+        spec = importlib.util.spec_from_file_location(name, layout.located(plugin_home.HOME).scenarios / file)
         sys.modules[name] = module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     return sys.modules[name]
@@ -20,7 +22,7 @@ def shared(name, file):
 
 W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
-FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
+FIXTURE = layout.located(layout.located(plugin_home.HOME).script_tests / "fixtures" / "domain-model").spec
 MODEL = ("---\nid: module/example.org/fixture/plots\nkind: module\nimports: []\n---\n\n# Plots\n\n## Purpose\n\n"
          "The plots notes are kept for.\n\n```model\nobject plot\n  attributes: name (text)\n```\n")
 LAYER = ("---\nid: vocabulary/example.org/fixture/plots\nkind: vocabulary\nmodule: plots\n---\n\n# The words of plots"
@@ -41,9 +43,9 @@ def _spec(step):
     """The fixture's spec over the repository's `spec/`, once, with the module plots and its layer."""
     if step.context.get("model_spec"):
         return
-    shutil.copytree(FIXTURE, step.repo / "spec", dirs_exist_ok=True)
-    (step.repo / "spec" / "modules" / "plots.md").write_text(MODEL)
-    (step.repo / "spec" / "vocabulary" / "plots.md").write_text(LAYER)
+    shutil.copytree(FIXTURE, layout.located(step.repo).spec, dirs_exist_ok=True)
+    spec_modules.path(step.repo, "plots").write_text(MODEL)
+    (layout.located(step.repo).vocabulary / "plots.md").write_text(LAYER)
     step.context["model_spec"] = True
 
 

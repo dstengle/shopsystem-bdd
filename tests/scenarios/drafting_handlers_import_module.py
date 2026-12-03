@@ -8,13 +8,15 @@ refusal and what it names."""
 import re
 import shutil
 import sys
-from pathlib import Path
+
+import spec_modules
+from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 local = W.local
 TAGS = {"r127", "r128", "r129"}
-FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
+FIXTURE = layout.located(layout.located(plugin_home.HOME).script_tests / "fixtures" / "domain-model").spec
 BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
 MODULE, TARGET, CAPABILITY = "plots", "watering", "beds"
@@ -38,7 +40,7 @@ def _world(step):
     fixture's spec copied once."""
     world = step.context.get("importing module")
     if world is None:
-        shutil.copytree(FIXTURE, step.repo / "spec", dirs_exist_ok=True)
+        shutil.copytree(FIXTURE, layout.located(step.repo).spec, dirs_exist_ok=True)
         world = step.context["importing module"] = {"absent": False, "imported": False}
     return world
 
@@ -73,12 +75,11 @@ def given_absent(step):
 
 
 def _modules(step, world):
-    modules = step.repo / "spec" / "modules"
     if not world["absent"]:
-        (modules / ("%s.md" % MODULE)).write_text(MODEL % (MODULE, "", "Plots", "plots beds stand on"))
-    (modules / ("%s.md" % TARGET)).write_text(
+        spec_modules.path(step.repo, MODULE).write_text(MODEL % (MODULE, "", "Plots", "plots beds stand on"))
+    spec_modules.path(step.repo, TARGET).write_text(
         MODEL % (TARGET, MODULE if world["imported"] else "", "Watering", "beds watered"))
-    (step.repo / "spec" / "capabilities" / ("%s.md" % CAPABILITY)).write_text(CAPABILITY_FILE)
+    layout.located(step.repo).capability(CAPABILITY).write_text(CAPABILITY_FILE)
 
 
 @local("WhenRuns")
