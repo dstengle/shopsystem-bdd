@@ -92,7 +92,7 @@ def check(since, paths):
     print("== layout ==")
     ruled_paths = [p for p in paths if ruled(p)]
     if not ruled_paths:
-        print("nothing to check")
+        print("no changed Python file under scripts, hooks or tests")
         return False
     found = []
     for path in ruled_paths:
