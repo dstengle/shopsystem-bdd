@@ -1519,7 +1519,6 @@ requirements = [
 ]
 [operations."shop.keep".parameters]
 id = { positional = 1, example = "bounded-context/missingmass.io/shopsystem/language" }
-"project folder" = { option = "--project", example = "language" }
 
 [operations."shop.list"]
 command = "work context list"
