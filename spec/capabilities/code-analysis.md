@@ -8,7 +8,7 @@ module: analysis
 specifies: service code analysis
 language: codified-2
 retired: [g12, r12]
-unbuilt: []
+unbuilt: [r19, r20, r21]
 ---
 
 # Code analysis
@@ -95,6 +95,15 @@ Restates: analysis-tools#r52@0.29.
 
 ### [g18] A check that could not run refuses, naming what is missing, apart from a check that found something
 - [r18] While `vulture` is `missing`, if the person lints a file, then the code analysis service shall refuse the request and name `vulture`.
+
+### [g19] A layout path a change adds fails the lint
+- [r19] While a Python file adds a layout path, when the person lints this repository, the code analysis service shall return the layout path, fail the check and name the Python file.
+
+### [g20] A layout path a path module adds passes the lint
+- [r20] While a path module adds a layout path, when the person lints this repository, the code analysis service shall complete the request.
+
+### [g21] A layout path no change adds passes the lint
+- [r21] While a Python file holds a layout path and the Python file adds no layout path, when the person lints this repository, the code analysis service shall complete the request.
 
 ## Dropped
 - analysis-tools#r17@0.29: retired with code-analysis#r12 by b942.
