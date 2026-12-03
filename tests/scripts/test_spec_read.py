@@ -1,10 +1,7 @@
 """spec_read: the codified capability file (design §10.2, §13.4), spec/universal.md (§8.4) and spec/restated.json
 (§8.3) read into groups, requirements, given blocks, restated and dropped ids, with malformed input reported by line."""
 import json
-import sys
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 import spec_read
 

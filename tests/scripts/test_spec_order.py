@@ -18,8 +18,9 @@ import codified2_world
 import shop_run
 import toolchain
 import vocab
+from plumbing import plugin_home
 
-FEATURES = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 FILE = "While the version of a file is %s, when the person runs `work start`, `work` shall %s the file."
 STAGE = "While the priority of a stage is %s, when the person runs `work start`, `work` shall %s the stage."
 

@@ -18,7 +18,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import docs_tutorial
 import toolchain
 from batch_testing import gh_env
-from docs_testing import EXAMPLE, REPO
+from docs_testing import EXAMPLE, HOME
+from plumbing import plugin_home
 
 PAGE = "docs/tutorial.md"
 REMOTE = "https://github.com/example/notes-cli.git"
@@ -45,7 +46,7 @@ def test_the_tutorial_builds_the_notes_example_from_an_empty_folder(tmp_path, en
     toolchain.require()
     folder = tmp_path / "notes"
     folder.mkdir()
-    docs_tutorial.walk(PAGE, (REPO / PAGE).read_text(encoding="utf-8"), folder, env)
+    docs_tutorial.walk(PAGE, (HOME / PAGE).read_text(encoding="utf-8"), folder, env)
     code, got = docs_tutorial.run(folder, "shop spec check", env)
     assert code == 0, "\n".join(got)
     built = docs_tutorial.files(folder, *COMPARED)
@@ -57,7 +58,7 @@ def test_the_tutorial_builds_the_notes_example_from_an_empty_folder(tmp_path, en
 
 def test_each_file_s_path_stands_in_the_text_just_before_its_block():
     """A marker is a comment, which the rendered page does not show (b911)."""
-    rows = [x.strip() for x in (REPO / PAGE).read_text(encoding="utf-8").splitlines() if x.strip()]
+    rows = [x.strip() for x in (HOME / PAGE).read_text(encoding="utf-8").splitlines() if x.strip()]
     marked = [(" ".join(rows[max(0, k - 2):k]), m.group(1))
               for k, x in enumerate(rows) for m in [docs_tutorial.FILE.match(x)] if m]
     assert marked
@@ -104,7 +105,7 @@ def test_what_a_command_prints_is_matched_with_its_cuts():
 
 
 def test_a_command_runs_this_repository_s_shop_and_nothing_but_shop_and_git():
-    assert docs_tutorial.argv("shop spec check")[1:] == [str(REPO / "scripts" / "shop"), "spec", "check"]
+    assert docs_tutorial.argv("shop spec check")[1:] == [str(plugin_home.script("shop")), "spec", "check"]
     assert docs_tutorial.argv("git add -A") == ["git", "add", "-A"]
     with pytest.raises(AssertionError):
         docs_tutorial.argv("rm -rf spec")

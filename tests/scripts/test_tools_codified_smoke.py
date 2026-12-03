@@ -5,9 +5,10 @@ import pathlib
 
 import pytest
 import shop_run
+from plumbing import plugin_home
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 MEASUREMENTS = ROOT / ".shop" / "records" / "measurements"
 
 

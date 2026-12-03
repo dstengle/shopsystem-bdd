@@ -2,13 +2,13 @@
 `$SHOPSYSTEM_LAID` keeps only the unbuilt scenarios of the ids it names, and each that passes, non-strict, is written
 to `$SHOPSYSTEM_LAID_REPORT` with its ids and title, once, with xdist and without."""
 import os
-import pathlib
 import subprocess
 import sys
 
 import pytest
+from plumbing import plugin_home
 
-SCRIPTS = pathlib.Path(__file__).resolve().parents[2] / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 CAPABILITY = """---
 id: capability/ex.com/prod/ctx/thing
 title: Thing

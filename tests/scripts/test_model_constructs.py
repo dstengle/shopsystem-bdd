@@ -13,12 +13,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "scripts"))
 import model_constructs
 import model_constructs_table
 import shop_run
+from plumbing import plugin_home
 
-CATALOGUE = REPO / "grammar" / "constructs.md"
+CATALOGUE = plugin_home.GRAMMAR / "constructs.md"
 BLOCK = re.compile(r"^```construct\n(.*?)\n```$", re.MULTILINE | re.DOTALL)
 
 

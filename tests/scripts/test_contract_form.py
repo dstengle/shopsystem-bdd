@@ -6,9 +6,10 @@ from pathlib import Path
 import contract_form
 import pytest
 import shop_run
+from plumbing import plugin_home
 
 FIXTURE = Path(__file__).parent / "fixtures" / "domain-model"
-SPEC = Path(__file__).resolve().parents[2] / "scripts" / "spec"
+SPEC = plugin_home.script("spec")
 
 
 def _context(tmp_path):

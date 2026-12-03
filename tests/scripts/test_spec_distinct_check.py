@@ -16,10 +16,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"
 import codified2_world
 import shop_run
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-CHECK = REPO / "grammar" / "check.lp"
-FEATURES = REPO / "scripts" / "features"
+CHECK = plugin_home.GRAMMAR / "check.lp"
+FEATURES = plugin_home.script("features")
 GIVE = "When a session gives a file to %s, `work` shall %s the file."
 WRITE = "When a session writes %s, `work` shall %s the worktree."
 

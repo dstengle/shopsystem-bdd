@@ -16,6 +16,7 @@ import toolchain
 from docs_testing import (
     COMMANDS,
     EXAMPLE,
+    HOME,
     REPO,
     TOOLS,
     blocks_of,
@@ -29,6 +30,7 @@ from docs_testing import (
     through_shop,
     tool_words,
 )
+from plumbing import plugin_home
 from test_spec_lf_read import reading
 
 PAGES = ("README.md", "docs/index.md", "docs/getting-started.md", "docs/internals-tour.md",
@@ -46,7 +48,7 @@ def vocab():
 
 
 def test_the_pages_of_the_design_are_there():
-    assert [p for p in PAGES if not (REPO / p).is_file()] == []
+    assert [p for p in PAGES if not (HOME / p).is_file()] == []
     assert (EXAMPLE / "spec" / "index.md").is_file(), "docs/examples/notes-cli/ has no spec/index.md"
 
 
@@ -136,12 +138,12 @@ def run_in_example(*command):
 def test_the_example_context_passes_model_check():
     """(5) docs/examples/notes-cli/ is a context `model check` finds nothing wrong with."""
     toolchain.require()
-    done = run_in_example(str(REPO / "scripts" / "spec"), "--root", ".", "check")
+    done = run_in_example(str(plugin_home.script("spec")), "--root", ".", "check")
     assert done.returncode == 0, done.stdout + done.stderr
 
 
 def test_the_example_context_features_are_current():
     """(5) docs/examples/notes-cli/'s feature files are what `features generate` writes of its spec."""
     toolchain.require()
-    done = run_in_example(str(REPO / "scripts" / "features"), "generate", "--check", "--root", ".")
+    done = run_in_example(str(plugin_home.script("features")), "generate", "--check", "--root", ".")
     assert done.returncode == 0, done.stdout + done.stderr

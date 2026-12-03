@@ -4,8 +4,10 @@ not break because something it imported went with them."""
 import ast
 from pathlib import Path
 
+from plumbing import plugin_home
+
 REPO = Path(__file__).resolve().parents[2]
-SCRIPTS = REPO / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 
 KEPT_GLOBS = ("backlog_*.py", "batch_*.py", "conversation_*.py", "intake_moves.py", "readiness_bar.py", "request_*.py",
               "measure_cost.py", "measure_defect.py", "measure_batch*.py", "measure_show.py", "measure_write.py",

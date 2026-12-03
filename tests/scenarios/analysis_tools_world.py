@@ -7,6 +7,8 @@ import pathlib
 import subprocess
 import sys
 
+from plumbing import plugin_home
+
 MAP = ".shop/scratch/tools/coverage"
 NAMES = ("coverage", "pytest-cov", "jedi", "ast-grep", "ruff", "vulture", "import-linter", "hypothesis")
 
@@ -165,7 +167,7 @@ def pip_calls(python):
 def rgl_source(gf, where, env):
     """A gf-rgl source tree at <where>, one empty module of each the RGL's build compiles, named to `tools install` by
     $SHOPSYSTEM_GF_RGL_SRC; the stand-in GF at <gf> made the real one, which builds it in a moment."""
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "scripts"))
+    sys.path.insert(0, str(plugin_home.SCRIPTS))
     import tools_grammar
     real = tools_grammar.gf_binary({k: v for k, v in os.environ.items() if k != "XDG_DATA_HOME"})
     assert real, "no gf to build the RGL with: run `python3 scripts/tools install`"

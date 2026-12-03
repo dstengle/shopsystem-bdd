@@ -5,9 +5,10 @@ import shutil
 from pathlib import Path
 
 import shop_run
+from plumbing import plugin_home
 
 REPO = Path(__file__).resolve().parents[2]
-MEASURE = REPO / "scripts" / "measure"
+MEASURE = plugin_home.script("measure")
 
 
 def newest():

@@ -13,6 +13,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from plumbing import plugin_home
+
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
@@ -59,7 +61,7 @@ def build(repo):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
     program = (FIXTURE / "notes_cli.py").read_text()
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
-                                                       repr(str(ROOT / "scripts"))))
+                                                       repr(str(plugin_home.SCRIPTS))))
     (repo / DECISION).parent.mkdir(parents=True, exist_ok=True)
     (repo / DECISION).write_text(DECIDED)
 

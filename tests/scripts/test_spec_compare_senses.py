@@ -13,8 +13,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"
 import codified2_world
 import shop_run
 import toolchain
+from plumbing import plugin_home
 
-FEATURES = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 SENSE = ("- **version** (attribute of worktree): the release a worktree is checked out at. Values (noun): `1.0.0`, "
          "`3.0.0`. Order: by number.\n")
 LINE = "While %s, when a session writes the file, `work` shall %s the file."

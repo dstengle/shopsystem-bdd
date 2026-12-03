@@ -6,11 +6,12 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path
 
+import plugin_found
 import shop_run
+from plumbing import plugin_home
 
-PLUGIN = Path(__file__).resolve().parents[2]
+PLUGIN = plugin_found.PLUGIN
 
 CAPABILITY = """---
 id: capability/example.org/notes/notes-cli/notes
@@ -106,7 +107,7 @@ def test_plain_pytest_finds_the_plugin_by_its_root(tmp_path):
 
 def test_plain_pytest_finds_the_plugin_in_the_cache(tmp_path):
     root = context(tmp_path)
-    version = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text())["version"]
+    version = json.loads(plugin_home.MANIFEST.read_text())["version"]
     assert (root / ".shop/plugin-version").read_text().strip() == version
     cache = tmp_path / "claude" / "plugins" / "cache" / "market" / "shopsystem-bdd"
     cache.mkdir(parents=True)

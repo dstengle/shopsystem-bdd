@@ -2,11 +2,11 @@
 the same arguments, its output and exit unchanged, and `shop --help` lists the commands."""
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
+from plumbing import plugin_home
 
-SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+SCRIPTS = plugin_home.SCRIPTS
 COMMANDS = ("work", "spec", "measure", "migrate", "tools", "features")
 
 

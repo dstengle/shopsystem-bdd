@@ -3,17 +3,15 @@ reads the agents: the brainstorming session writes an item's lines and runs `wor
 on the person; the intake session's skill names only commands `work` and `model` have."""
 import ast
 import re
-import sys
 from pathlib import Path
 
 import pytest
 import shop_run
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 import spec_unbuilt
+from plumbing import plugin_home
 
 REPO = Path(__file__).resolve().parents[2]
-SKILLS = REPO / "skills"
+SKILLS = plugin_home.SKILLS
 SHAPING = SKILLS / "shaping-items" / "SKILL.md"
 NAMES = ("brainstorming", "shaping-items", "taking-in-a-request", "building-a-batch")
 PINNED = "Do not ask the person to approve the lines: nothing waits on their reading."

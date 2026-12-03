@@ -1,11 +1,8 @@
 """migrate run's @holding scenarios: deleted, since `features deprecate` is removed (migration-tools r3@0.29 dropped)."""
 import subprocess
-import sys
 import tempfile
 import unittest
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 
 from plumbing.migrate_layout import Plan
 from upgrades.migrate_spec import plan_holding

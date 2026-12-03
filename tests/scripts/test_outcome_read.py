@@ -19,7 +19,7 @@ import batch_tasks
 import features_generate
 import outcome_read
 import pytest
-from plumbing import domain_envelope
+from plumbing import domain_envelope, plugin_home
 from plumbing.shop_files import Refused
 
 SCRIPTS = pathlib.Path(outcome_read.__file__).resolve().parent
@@ -243,7 +243,7 @@ def test_the_tutorial_prints_the_outcome_expected(monkeypatch, hook, tmp_path, c
 
 
 def test_each_tutorial_step_that_runs_shop_names_its_outcome():
-    steps = json.loads((SCRIPTS.parent / "docs" / "tutorial-steps.json").read_text(encoding="utf-8"))["steps"]
+    steps = json.loads((plugin_home.DOCS / "tutorial-steps.json").read_text(encoding="utf-8"))["steps"]
     for step in steps:
         shop = step["check"]["run"].startswith("shop ")
         assert (step["check"].get("outcome") in ("done", "returned", "passed")) is shop, step["check"]

@@ -16,7 +16,8 @@ import docs_gherkin
 import docs_lines
 import shop_run
 import toolchain
-from docs_testing import DOCS, EXAMPLE, REPO, pages
+from docs_testing import DOCS, EXAMPLE, HOME, REPO, pages
+from plumbing import plugin_home
 
 FIXTURES = REPO / "tests" / "scripts" / "fixtures"
 _vocabs = {}
@@ -25,7 +26,7 @@ _vocabs = {}
 def all_pages():
     """pages(), with the whole of CHANGELOG.md in place of its newest section."""
     out = pages()
-    out["CHANGELOG.md"] = (REPO / "CHANGELOG.md").read_text(encoding="utf-8")
+    out["CHANGELOG.md"] = plugin_home.CHANGELOG.read_text(encoding="utf-8")
     return out
 
 
@@ -87,7 +88,7 @@ def test_the_lines_are_found_in_every_kind_of_block_and_in_their_context():
 
 
 def broken(page, old, new):
-    text = (REPO / page).read_text(encoding="utf-8")
+    text = (HOME / page).read_text(encoding="utf-8")
     assert old in text, "%s no longer holds %r: pick another line to break" % (page, old)
     return text.replace(old, new, 1)
 

@@ -4,7 +4,9 @@ import re
 import subprocess
 from pathlib import Path
 
+import plugin_found
 import shop_run
+from plumbing import plugin_home
 
 REPO = Path(__file__).resolve().parents[2]
 
@@ -35,7 +37,7 @@ def readme_less_history(name="README.md"):
     """A page's lines less its history sections, `## x.y.z: ...` or `## x.y.z (released as a.b.c): ...` (CHANGELOG.md's rule: each release's note is kept as
     it was written, in the words of its day)."""
     kept, history = [], False
-    for line in (REPO / name).read_text(encoding="utf-8").splitlines():
+    for line in (plugin_home.HOME / name).read_text(encoding="utf-8").splitlines():
         if line.startswith("## "):
             history = bool(HISTORY.match(line))
         if not history:
@@ -61,14 +63,14 @@ def doc_less_old_examples(path):
 
 
 def texts():
-    paths = sorted((REPO / "skills").rglob("*")) + sorted((REPO / "agents").rglob("*"))
-    for path in paths + sorted((REPO / ".claude-plugin").glob("*")):
+    paths = sorted(plugin_home.SKILLS.rglob("*")) + sorted(plugin_home.AGENTS.rglob("*"))
+    for path in paths + sorted(plugin_home.MANIFEST.parent.glob("*")):
         if path.is_file():
-            yield path.relative_to(REPO).as_posix(), path.read_text(encoding="utf-8")
+            yield path.relative_to(plugin_home.HOME).as_posix(), path.read_text(encoding="utf-8")
     yield "README.md", readme_less_history()
     yield "CHANGELOG.md", readme_less_history("CHANGELOG.md")
     yield "CLAUDE.md", (REPO / "CLAUDE.md").read_text(encoding="utf-8")
-    yield "docs/capability-format.md", doc_less_old_examples(REPO / "docs" / "capability-format.md")
+    yield "docs/capability-format.md", doc_less_old_examples(plugin_home.DOCS / "capability-format.md")
 
 
 def test_no_kept_skill_or_agent_names_a_deleted_one():
@@ -82,8 +84,8 @@ def test_no_kept_skill_or_agent_names_a_deleted_one():
 def test_the_marketplace_describes_the_plugin_as_plugin_json_does():
     """The marketplace listing shows marketplace.json's description (plan-9 review S1): it is plugin.json's."""
     import json
-    plugin = json.loads((REPO / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-    market = json.loads((REPO / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    plugin = json.loads(plugin_home.MANIFEST.read_text(encoding="utf-8"))
+    market = json.loads((plugin_home.MANIFEST.parent / "marketplace.json").read_text(encoding="utf-8"))
     listed = [p["description"] for p in market["plugins"] if p["name"] == plugin["name"]]
     assert listed == [plugin["description"]]
 
@@ -93,7 +95,7 @@ def test_the_code_map_is_whole():
     tracked file (a `<placeholder>` read as `*`), and each tracked scripts/*.py and extensionless script in scripts/ is named by some row."""
     import fnmatch
     tracked = subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True, check=True).stdout.split()
-    rows = [line for line in (REPO / "docs" / "reference" / "code-map.md").read_text(encoding="utf-8").splitlines() if line.startswith("| `")]
+    rows = [line for line in plugin_found.CODE_MAP.read_text(encoding="utf-8").splitlines() if line.startswith("| `")]
     named = [re.sub(r"<[^>]+>", "*", p.rstrip("/")) for row in rows
              for p in re.findall(r"`((?:scripts|tests)/[^`\s]*)`", row.split(" | ")[0])]
     missing = [p for p in named if not any(fnmatch.fnmatch(t, p) or t.startswith(p + "/") for t in tracked)]

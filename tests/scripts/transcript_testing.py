@@ -10,6 +10,7 @@ from pathlib import Path
 
 import backlog_items
 import batch_plan
+from plumbing import plugin_home
 
 
 def _row(kind, content, uuid, at, session, **extra):
@@ -88,13 +89,12 @@ IDENTS = ["u1", "a1", "u2", "a3", "u4", "a4"]
 
 def hook_command(event, sub):
     """The argv of the command hooks/hooks.json gives for `event` whose words hold `sub`, `${CLAUDE_PLUGIN_ROOT}` the
-    repository's root."""
-    root = Path(__file__).resolve().parents[2]
-    hooks = json.loads((root / "hooks" / "hooks.json").read_text())["hooks"][event]
+    plugin's home."""
+    hooks = json.loads((plugin_home.HOOKS / "hooks.json").read_text())["hooks"][event]
     commands = [h["command"] for group in hooks for h in group["hooks"]]
     found = [c for c in commands if sub in c]
     assert len(found) == 1, (event, sub, commands)
-    return shlex.split(found[0].replace("${CLAUDE_PLUGIN_ROOT}", str(root)))
+    return shlex.split(found[0].replace("${CLAUDE_PLUGIN_ROOT}", str(plugin_home.HOME)))
 
 
 def crowded(repo, items=200, batches=20):

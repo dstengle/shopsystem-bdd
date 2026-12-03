@@ -11,6 +11,7 @@ import test_corpus_spec
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "codified-2"
@@ -20,7 +21,7 @@ BLOCK = re.compile(r"^```reading\n(.*?)\n```$", re.MULTILINE | re.DOTALL)
 
 
 def twins():
-    text = (REPO / "grammar" / "language.md").read_text()
+    text = (plugin_home.GRAMMAR / "language.md").read_text()
     constructs = text.split("\n## Constructs", 1)[1].split("\n## ", 1)[0]
     constructs = "\n".join(section for section in re.split(r"(?m)^(?=### )", constructs)
                             if not section.startswith(LATER))

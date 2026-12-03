@@ -8,11 +8,12 @@ import adapter_cli
 import adapter_cli_check
 import pytest
 import shop_run
+from plumbing import plugin_home
 from plumbing.shop_refused import Refused
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 REPO = FIXTURE.parents[3]
-SCRIPTS = str(REPO / "scripts")
+SCRIPTS = str(plugin_home.SCRIPTS)
 
 
 @pytest.fixture

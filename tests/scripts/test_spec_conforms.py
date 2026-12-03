@@ -13,8 +13,9 @@ import codified2_world as C
 import shop_run
 import toolchain
 import vocab
+from plumbing import plugin_home
 
-FEATURES = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 LINES = [("While a file does not conform to the stage form, when the person runs `work start`, `work` shall print "
           "the file and not write the file."),
          ("While a worktree holds a file that conforms to the layout of the worktree, when the person runs "

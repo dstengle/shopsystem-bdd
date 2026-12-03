@@ -22,9 +22,10 @@ import codified2_world
 import shop_run
 import toolchain
 import vocab
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-FEATURES = REPO / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "codified-2"
 REQUEST = REPO / "tests" / "scripts" / "fixtures" / "request-4"     # language.md's context (the domain contract)
 PRINT = "When a session ends a stage, `work` shall %s the number of %s."
@@ -78,7 +79,7 @@ def test_counts_of_two_sets_are_not_compared(tmp_path):
 
 
 def twins():
-    return [b.split("\n", 1)[0] for b in BLOCK.findall(SECTION.search((REPO / "grammar" / "language.md").read_text()
+    return [b.split("\n", 1)[0] for b in BLOCK.findall(SECTION.search((plugin_home.GRAMMAR / "language.md").read_text()
                                                                        ).group(0))
             if "\nrefused: " not in b]
 

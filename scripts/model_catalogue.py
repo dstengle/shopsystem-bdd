@@ -9,8 +9,10 @@ entry from before items were tracked), `item_status(I, S)` of each item of `.sho
 rule catalogue's codes, and `cites_rule(Q, C)` of each rule code a live requirement names in backticks or quotes:
 model.lp's v_c1 (a requirement names a rule the rule catalogue has no entry of), v_c2 (an entry with no purpose), v_c3
 (an entry that mentions no item and no release) and v_c4 (an entry that mentions an item that is not delivered). A context that keeps
-no catalogue has no fact of it."""
+no catalogue has no fact of it. The plugin's own context reads its catalogues and CHANGELOG.md in the plugin's home,
+which may be a folder of it (decision 0170, b1062); any other context in its context folder."""
 import re
+from pathlib import Path
 
 from model_parse import frontmatter
 from plumbing import layout, plugin_home
@@ -43,9 +45,16 @@ def versions(body):
     return [v for line in ITEMS.findall(body) for v in VERSION.findall(line)]
 
 
+def home(root):
+    """The folder the catalogues and CHANGELOG.md of the context at `root` are read in: the plugin's home when the
+    context is the plugin's own (its context folder is or holds the plugin's home), else the context folder."""
+    folder = Path(root).resolve()
+    return plugin_home.HOME if folder == plugin_home.HOME or folder in plugin_home.HOME.parents else Path(root)
+
+
 def releases(root):
     """The versions CHANGELOG.md has a `## <version>` section of."""
-    path = root / "CHANGELOG.md"
+    path = home(root) / plugin_home.relative(plugin_home.CHANGELOG)
     return set(RELEASE.findall(path.read_text())) if path.is_file() else set()
 
 
@@ -58,7 +67,7 @@ class CatalogueReading:
     """The part of Model that reads the catalogues and the items their entries mention."""
 
     def read_catalogues(self):
-        kept = [rel for rel in CATALOGUES if (self.root / rel).is_file()]
+        kept = [rel for rel in CATALOGUES if (home(self.root) / rel).is_file()]
         if not kept:
             return
         for path in sorted(layout.located(self.root).backlog.glob("b*.md")):
@@ -67,7 +76,7 @@ class CatalogueReading:
                 self.fact("item_status", str(data["id"]), str(data["status"]))
         shipped = releases(self.root)
         for rel in kept:
-            text = (self.root / rel).read_text()
+            text = (home(self.root) / rel).read_text()
             owner = OWNER.search(text.split("\n## ", 1)[0])
             owner = owner.group(1) if owner else self.path
             if rel == RULES:

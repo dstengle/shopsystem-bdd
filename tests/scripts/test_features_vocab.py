@@ -12,10 +12,12 @@ import pytest
 import shop_run
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
+import plugin_found
 import toolchain
+from plumbing import layout, plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
-FEATURES = REPO / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 FIXTURES = REPO / "tests" / "scripts" / "fixtures" / "generate"
 E2E = FIXTURES / "e2e"
 
@@ -116,7 +118,8 @@ def test_vocab_check_names_two_handlers_that_claim_one_key(repo):
 
 def test_a_generated_feature_with_its_handlers_passes_under_pytest_end_to_end(repo):
     tests = scenarios_dir(repo, (E2E / "work_queue_handlers.py.in").read_text())
-    (tests / "conftest.py").write_text((E2E / "conftest.py.in").read_text().replace("@PLUGIN@", str(REPO)))
+    (tests / "conftest.py").write_text((E2E / "conftest.py.in").read_text().replace("@SCRIPTS@", str(plugin_home.SCRIPTS))
+                                       .replace("@SCENARIOS@", str(layout.located(plugin_found.CONTEXT).scenarios)))
     (tests / "test_work_queue.py").write_text((E2E / "test_work_queue.py.in").read_text())
     (repo / "pytest.ini").write_text("[pytest]\ntestpaths = tests\nbdd_features_base_dir = features/\n")
     done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=repo,

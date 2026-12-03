@@ -1,14 +1,12 @@
 """model_work's reading of spec/decisions/ (b735): a requirement id a decision's `enforced_by` names that its
 capability's `retired:` lists is history on a superseded decision (decisions r26), and a reference that names nothing
 on an accepted or a rejected one."""
-import sys
 import textwrap
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
 import model_facts
 
 PATH = "example.org/fixture/decided"

@@ -13,10 +13,11 @@ import spec_lf_read
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "request-4"     # the context in request words (domain contract)
-LANGUAGE = REPO / "grammar" / "language.md"
+LANGUAGE = plugin_home.GRAMMAR / "language.md"
 BLOCK = re.compile(r"^```reading\n(.*?)\n```$", re.MULTILINE | re.DOTALL)
 
 

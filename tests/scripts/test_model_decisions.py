@@ -11,11 +11,11 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "scripts"))
 import model_decisions
 import shop_run
+from plumbing import plugin_home
 
-SCRIPT = ROOT / "scripts" / "spec"
+SCRIPT = plugin_home.script("spec")
 PATH = "ex.com/prod/ctx"
 
 

@@ -14,6 +14,7 @@ import spec_rgl_vocab
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 import toolchain
+from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 FIXTURE = REPO / "tests" / "scripts" / "fixtures" / "codified-2"
@@ -63,7 +64,7 @@ def test_a_changed_pack_computes_the_sources_again(ctx, reads):
     spec_grammar4.sources(ctx)
     packs = ctx / "spec" / "packs"
     packs.mkdir()
-    cli = (REPO / "grammar" / "packs" / "cli.md").read_text()
+    cli = (plugin_home.GRAMMAR / "packs" / "cli.md").read_text()
     ledger = "## Glossary\n\n- **ledger** (noun): a record of the work kept in a file.\n"
     (packs / "cli.md").write_text(cli.replace("## Glossary\n", ledger, 1))
     _, srcs = spec_grammar4.sources(ctx)
@@ -96,7 +97,7 @@ def test_a_changed_lexicon_misses_the_parse_cache(ctx, monkeypatch):
 
 
 def run(code, root, seed):
-    env = dict(os.environ, PYTHONPATH=str(REPO / "scripts"), PYTHONHASHSEED=str(seed))
+    env = dict(os.environ, PYTHONPATH=str(plugin_home.SCRIPTS), PYTHONHASHSEED=str(seed))
     done = subprocess.run([sys.executable, "-c", code, str(root)], env=env, capture_output=True, text=True,
                           timeout=600)
     assert done.returncode == 0, done.stderr

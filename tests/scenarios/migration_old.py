@@ -7,8 +7,11 @@ import shutil
 import subprocess
 import tempfile
 
+import plugin_found
+from plumbing import plugin_home
+
 CONTEXT = "example.org/acme/shop"
-PLUGIN = pathlib.Path(__file__).resolve().parents[2]
+PLUGIN = plugin_found.PLUGIN
 TARGET = "0.31.0"     # the release migration-tools' scenarios describe
 _copy = {}
 
@@ -21,7 +24,7 @@ def plugin(version=None):
     """(root, version) of the plugin the scenarios run: a copy of this one's scripts and hooks whose plugin.json says
     `version` (the release of `migrate` a Given gave), made once a version; with none, this one, or, while its
     version is below TARGET, such a copy of TARGET."""
-    data = json.loads((PLUGIN / ".claude-plugin/plugin.json").read_text())
+    data = json.loads(plugin_home.MANIFEST.read_text())
     if version is None:
         if number(data["version"]) >= number(TARGET):
             return PLUGIN, data["version"]

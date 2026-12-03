@@ -17,6 +17,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from plumbing import plugin_home
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 W = sys.modules["shop_work_queue_world"]
@@ -129,7 +131,7 @@ def build(step, group):
         shutil.copytree(FIXTURE / part, repo / part, dirs_exist_ok=True)
     program = (FIXTURE / "notes_cli.py").read_text()
     (repo / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
-                                                       repr(str(ROOT / "scripts"))))
+                                                       repr(str(plugin_home.SCRIPTS))))
     spec = repo / "spec"
     notebook = spec / "capabilities" / "notebook.md"
     if group in ("g119", "g121", "g122", "g123"):

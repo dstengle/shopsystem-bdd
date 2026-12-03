@@ -2,12 +2,12 @@
 one brave solve over the candidate pairs; lifecycle (L3) and reachability (L4) are graph rules; L5 lints an
 untriggered positive event obligation. The facts are inline, in the schema of design-r3 §3, so this file runs clingo
 directly and reads no tree. The requirements are the research example's (`solver-research.md`), rewritten."""
-import pathlib
 import time
 
 import clingo
+from plumbing import plugin_home
 
-CHECK = pathlib.Path(__file__).resolve().parents[2] / "grammar" / "check.lp"
+CHECK = plugin_home.GRAMMAR / "check.lp"
 
 DOM = """kind(k_work_item). kind(k_initiative). kind(k_stage). kind(k_research_stage). kind(k_delegation).
 sub(k_research_stage,k_stage). actor(a_person). actor(a_work_run).

@@ -7,13 +7,14 @@ import os
 import pathlib
 import textwrap
 
+import plugin_found
 import pytest
 import shop_run
 
 from . import project_folder, vocab
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SCRIPTS = ROOT / "scripts"
+SCRIPTS = plugin_found.SCRIPTS
 HERE = pathlib.Path(__file__).resolve().parent
 
 # b592: no warming of a base (batch_warm) started by a test that runs `work batch merged`; test_batch_opening

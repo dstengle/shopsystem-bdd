@@ -16,8 +16,9 @@ import codified2_world
 import shop_run
 import toolchain
 import vocab
+from plumbing import plugin_home
 
-FEATURES = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "features"
+FEATURES = plugin_home.script("features")
 EVERY = "When the person runs `work start`, `work` shall print every file, ordered by version, in %s order."
 KEYWORDS = {"Given": "given", "When": "when", "Then": "then"}
 
