@@ -1391,3 +1391,69 @@ Feature: Batches
     Then the layout file l1 has the shop directory s2
     And the batches service keeps the batch plan b2
     And the shop directory s2 holds the batch plan b2
+
+  @g224 @r224
+  Scenario: A batch opened from a project folder keeps each task's workspace holding the project folder
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And the item i1 has no dependency
+    And the item i1 does not exceed the review limit
+    And a batch b1
+    When the session s1 opens the batch b1
+    Then the batches service allocates the item i1
+    And the item i1 has the task t1
+    And the batches service keeps the workspace w1
+    And the task t1 has the workspace w1
+    And the workspace w1 holds the project folder p1
+    And the batches service applies the item i1 to the specification s2
+    And the workspace w1 has the specification s2
+
+  @g226 @r226
+  Scenario: A batch in a project folder whose every task is done is submitted and its review brief written
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And no scenario breaks in a workspace of the batch b1
+    And a review brief r1
+    And a review folder r2
+    When the session s1 advances the batch b1
+    Then the batches service submits the batch b1
+    And the batches service keeps the review folder r2
+    And the batch b1 has the review folder r2
+    And the review folder r2 holds the review brief r1
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `review change`
+    And the batches service returns the review folder r2
+    And the batches service returns the findings file f1
+    And the review folder r2 holds the findings file f1
+
+  @g227 @r227
+  Scenario: A task in a project folder whose kept change touches a file of its chore finishes
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a file f1
+    And the chore c1 holds the file f1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And the kept change k1 touches the file f1
+    And the chore c1 does not break in the workspace w1
+    When the session s1 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
