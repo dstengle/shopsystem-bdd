@@ -3,6 +3,7 @@ forms of 0.46.0 and 0.47.0, its paths under adapters/<name>/, and leave everythi
 import subprocess
 
 import pytest
+from plumbing import layout
 from upgrades import migrate_upgrade
 from upgrades import migrate_upgrade_adapters as step
 
@@ -92,3 +93,14 @@ def test_the_top_spec_is_left_alone(repo):
     root = repo({**files, **adapter("depot")})
     run(root)
     assert {rel: (root / rel).read_text() for rel in files} == files
+
+
+def test_an_adapter_spec_whose_layout_file_moves_its_spec_folder_is_brought_to_its_forms(repo):
+    """An adapter spec is found by its own layout's index file, not at a fixed path (b1044)."""
+    lay = layout.default()
+    spec, folder = "/%s/" % lay.relative(lay.spec), lay.relative(lay.adapters / "depot") + "/"
+    files = {rel.replace(spec, "/specs/"): text for rel, text in adapter("depot").items() if "/model/" not in rel}
+    root = repo({**files, folder + layout.FILE: 'spec = "specs"\n'})
+    assert step.folders(root) == [folder]
+    run(root)
+    assert "\nkind: capability\n" in (layout.located(root / folder).capabilities / "stock.md").read_text()

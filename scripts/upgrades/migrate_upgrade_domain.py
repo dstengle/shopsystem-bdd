@@ -86,7 +86,7 @@ def plan(root):
     changes.notes = []
     lay = layout.located(root)
     at, model = lay.relative, lay.spec / spec_modules.OLD_NAME
-    if not lay.index.is_file() or any((root / f).is_dir() for f in (spec_modules.FOLDER, spec_modules.OLD)):
+    if not lay.index.is_file() or any((lay.spec / f).is_dir() for f in (spec_modules.NAME, spec_modules.OLD_NAME)):
         return changes
     lexicon = spec_lexicon.read(root)
     said = lines(root)

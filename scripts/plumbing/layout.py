@@ -183,8 +183,12 @@ class Layout:
         return self.features / ("%s.feature" % name)
 
     def relative(self, path):
-        """The path `path` in the context folder as text relative to it, with `/` (`spec/index.md`)."""
-        return Path(path).relative_to(self.folder).as_posix()
+        """The path `path` as text relative to the context folder, with `/` (`spec/index.md`); a path outside it, such
+        as a shop folder shared above it, with `..` (`../x/plugin-version`, b1045)."""
+        try:
+            return Path(path).relative_to(self.folder).as_posix()
+        except ValueError:
+            return Path(os.path.relpath(path, self.folder)).as_posix()
 
     def shown(self):
         """{entry: its path as text}, `code` a list, in the order of the layout file form."""

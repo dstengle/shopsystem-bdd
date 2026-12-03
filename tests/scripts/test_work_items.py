@@ -94,3 +94,29 @@ def test_a_shop_folder_that_lists_contexts_and_holds_none_is_passed_over_for_the
     (shop / "test_one.py").write_text("def test_one():\n    pass\n")
     done = pytest(shop)
     assert done.returncode == 0 and "1 passed" in done.stdout, done.stdout + done.stderr
+
+
+PROBE = "import sys, work_items\nprint(sorted(m for m in sys.modules if m.split('.')[0] == 'plumbing'))\n"
+
+
+def _plumbing_at_load(scripts):
+    """The plumbing modules a fresh interpreter holds once it imports `work_items` from `scripts`, as `-p work_items`
+    with the scripts on PYTHONPATH loads it."""
+    env = dict(os.environ, PYTHONPATH=str(scripts))
+    done = subprocess.run([sys.executable, "-c", PROBE], cwd=scripts, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    return done.stdout.strip()
+
+
+def test_work_items_imports_no_plumbing_at_load():
+    """b1049: a plumbing package cached as the plugin loads is the base's, not the tree's its conftest puts first."""
+    assert _plumbing_at_load(SCRIPTS) == "[]"
+
+
+def test_a_work_items_importing_plumbing_at_top_level_is_caught_at_load(tmp_path):
+    """b1049: the probe catches the regression b1024 brought, a top-level import of plumbing in work_items."""
+    scripts = tmp_path / "copy"
+    _scripts_copy(scripts)
+    source = scripts / "work_items.py"
+    source.write_text(source.read_text() + "\nfrom plumbing import layout\n")
+    assert "plumbing.layout" in _plumbing_at_load(scripts)

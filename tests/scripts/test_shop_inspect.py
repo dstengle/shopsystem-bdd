@@ -9,6 +9,7 @@ import shop_contexts
 import shop_inspect
 import shop_run
 from docs_testing import EXAMPLE
+from plumbing import layout
 
 VERSION_FILE = ".shop/plugin-version"
 UNFORMED = "example.org/home/notes"
@@ -54,6 +55,21 @@ def test_a_file_that_is_not_utf_8_is_named_beside_the_rest(tmp_path):
     assert ".shop/contexts.toml is not UTF-8" in dict(shop_inspect.found(tmp_path))[_names(tmp_path)[0]]
     done = shop_run.run("work", "--root", tmp_path, "inspect")
     assert done.gave("failed") and len(done.stderr.splitlines()) == 2, done.stdout + done.stderr
+
+
+def test_a_shop_folder_the_layout_moves_is_inspected_there(tmp_path):
+    (tmp_path / "context.toml").write_text('shop = "work"\n')
+    layout.default(tmp_path).shop.mkdir()
+    (tmp_path / VERSION_FILE).write_text("0.47.0\n")
+    [(name, message)] = shop_inspect.version(tmp_path)
+    assert name == "repository:%s" % tmp_path.resolve() and "plugin version file work/plugin-version;" in message
+    (tmp_path / "work").mkdir()
+    (tmp_path / "work" / "plugin-version").write_text("\n")
+    [(name, message)] = shop_inspect.version(tmp_path)
+    assert name == "plugin version file:work/plugin-version", name
+    assert message.startswith("the plugin version file work/plugin-version holds no version"), message
+    (tmp_path / "work" / "plugin-version").write_text("0.47.0\n")
+    assert shop_inspect.version(tmp_path) == []
 
 
 def test_the_context_commands_refuse_a_context_configuration_that_is_not_utf_8(tmp_path):
