@@ -46,5 +46,6 @@ def test_an_old_folder_with_the_default_layout_is_still_named(tmp_path):
 
 def test_an_old_folder_the_moved_layout_does_not_name_is_still_named(tmp_path):
     (tmp_path / layout.FILE).write_text('shop = "work"\n')
-    _old(tmp_path)["records"].mkdir()
-    assert [p.split(":")[0] for p in _named(tmp_path)] == ["records/"]
+    records = _old(tmp_path)["records"]
+    records.mkdir()
+    assert [p.split(":")[0] for p in _named(tmp_path)] == [records.name + "/"]
