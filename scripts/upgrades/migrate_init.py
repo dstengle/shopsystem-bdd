@@ -6,7 +6,8 @@ kind, the last part of the id the title, `language: codified-2`, `imports: [base
 (the plugin's release), `.shop/delivery.toml` (every key commented out at its default), `features/` and
 `tests/scenarios/conftest.py`, each empty directory with a `.gitkeep`, and the ignore file `.gitignore` naming the
 interpreter and the caches (b454; an existing one given the names it lacks, a name matched as git matches a line, its
-leading or trailing slash no other entry, and left out of the commit when it lacks none, b470). Founded on a branch other than the
+leading or trailing slash no other entry, and left out of the commit when it lacks none, b470), and the layout file
+`context.toml` the folder holds, if any, committed unchanged with them (b1060). Founded on a branch other than the
 base branch `main`, it says so on stderr naming the branch, and still founds (b802). A repository with an index file or a shop
 directory is refused, never merged into; an existing `features/` or conftest is left as it is."""
 import re
@@ -223,13 +224,14 @@ def run(args):
 
     made = sorted({p for rel in files for p in (root / rel).parents if root in p.parents and not p.exists()},
                   key=lambda p: -len(p.parts))
+    found = [layout.FILE] if (root / layout.FILE).is_file() else []     # committed as it is, never rewritten (b1060)
 
     def write():
         for rel, text in files.items():
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text(text)
     try:
-        shop_files.committed(root, sorted(files), "migrate init: %s" % args.id, write)
+        shop_files.committed(root, sorted([*files, *found]), "migrate init: %s" % args.id, write)
     except Refused:
         for folder in made:      # the files are put back by `committed`; the folders it made go too
             if folder.is_dir() and not any(folder.iterdir()):
