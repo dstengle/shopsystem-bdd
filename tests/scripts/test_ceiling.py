@@ -6,7 +6,6 @@ import shutil
 import subprocess
 import sys
 
-import plugin_found
 from plumbing import plugin_home
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
@@ -17,10 +16,7 @@ def run(tmp_path, ceiling):
     if not project.exists():
         project.mkdir()
         shutil.copy(REPO / "conftest.py", project / "conftest.py")
-        # the root conftest finds the plugin through plugin_found: here, a plugin/ folder linking the scripts
-        found = pathlib.Path(plugin_found.__file__)
-        (project / found.parent.name).mkdir()
-        shutil.copy(found, project / found.parent.name / found.name)
+        # the root conftest finds the plugin: here, a plugin/ folder linking the scripts
         (project / "plugin").mkdir()
         (project / "plugin" / plugin_home.SCRIPTS.name).symlink_to(plugin_home.SCRIPTS)
         (project / "pytest.ini").write_text("[pytest]\n")

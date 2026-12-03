@@ -17,9 +17,9 @@ import re
 import subprocess
 import sys
 
-import plugin_found
+from plumbing import plugin_home
 
-SCRIPTS = plugin_found.SCRIPTS
+SCRIPTS = plugin_home.SCRIPTS
 HELD = ("done", "returned", "passed")
 ERRING = ("refused", "failed", "broken")
 SAID = re.compile(r"^outcome: (%s)[ \t]*(?:\n|\Z)" % "|".join(HELD + ERRING), re.MULTILINE)

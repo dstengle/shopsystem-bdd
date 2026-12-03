@@ -15,6 +15,7 @@ from plumbing import layout
 PARTS = ("scripts", "grammar", "docs", "skills", "agents", "hooks", ".claude-plugin", "CHANGELOG.md", "README.md",
          "LICENSE", "THIRD_PARTY_NOTICES.md")
 OWN = ("tests", "spec", "features")      # the context's own, beside the plugin
+CONFTEST = "conftest.py"     # the root conftest, where the suite finds the plugin
 IGNORED = shutil.ignore_patterns("__pycache__", ".pytest_cache")
 
 UNDER_COPY = r'''
@@ -24,8 +25,9 @@ from pathlib import Path
 copy = Path(sys.argv[1])
 plugin, tests = copy.joinpath(sys.argv[2]), copy.joinpath(sys.argv[3])
 sys.path.insert(0, str(tests))
+found = importlib.util.spec_from_file_location("copy_conftest", copy.joinpath(sys.argv[5]))
+found.loader.exec_module(importlib.util.module_from_spec(found))
 import plugin_found
-plugin_found.on_path(first=True)
 assert plugin_found.PLUGIN == plugin, plugin_found.PLUGIN
 from plumbing import plugin_home
 assert plugin_home.HOME == plugin, plugin_home.HOME
@@ -50,8 +52,9 @@ print("found beside")
 
 
 def beside(tmp_path):
-    """A copy of this context whose plugin is its plugin/ folder: the scripts and the tests copied (each finds
-    itself by its own path), every other part of the plugin and the spec and features linked, and an empty .shop/."""
+    """A copy of this context whose plugin is its plugin/ folder: the scripts, the tests and the root conftest copied
+    (each finds itself by its own path), every other part of the plugin and the spec and features linked, and an
+    empty .shop/."""
     copy = tmp_path.resolve() / "shopfloor"
     plugin = copy / "plugin"
     plugin.mkdir(parents=True)
@@ -66,13 +69,14 @@ def beside(tmp_path):
         else:
             (copy / name).symlink_to(plugin_found.CONTEXT / name)
     layout.default(copy).shop.mkdir()
+    shutil.copy(plugin_found.CONTEXT / CONFTEST, copy / CONFTEST)
     return copy
 
 
 def test_the_plugin_is_found_in_its_folder_beside_the_tests(tmp_path):
     copy = beside(tmp_path)
     env = {k: v for k, v in os.environ.items() if k not in ("PYTHONPATH", "CLAUDE_PLUGIN_ROOT")}
-    done = subprocess.run([sys.executable, "-c", UNDER_COPY, str(copy), "plugin", OWN[0], PARTS[0]], cwd=copy,
+    done = subprocess.run([sys.executable, "-c", UNDER_COPY, str(copy), "plugin", OWN[0], PARTS[0], CONFTEST], cwd=copy,
                           capture_output=True, text=True, env=env)
     assert done.returncode == 0 and "found beside" in done.stdout, done.stdout + done.stderr
 
@@ -133,7 +137,7 @@ def test_no_test_reaches_a_part_of_the_plugin_from_its_own_path():
     tests = plugin_found.CONTEXT / OWN[0]
     found = []
     for path in sorted(tests.rglob("*.py")):
-        if "fixtures" in path.relative_to(tests).parts or path == tests / "plugin_found.py":
+        if "fixtures" in path.relative_to(tests).parts:
             continue
         found += ["%s:%d: %s" % (path.relative_to(tests), n, part)
                   for n, part in plugin_parts_from_own_path(path, plugin_found.CONTEXT)]

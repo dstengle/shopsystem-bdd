@@ -24,13 +24,11 @@ if __name__ in sys.modules:   # a loader by path puts the module in sys.modules 
     sys.modules.setdefault("vocab", sys.modules[__name__])
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import plugin_found
 import shop_run
-
-plugin_found.on_path()
-SCRIPTS = plugin_found.SCRIPTS
 import store_git
-from plumbing import shop_files
+from plumbing import plugin_home, shop_files
+
+SCRIPTS = plugin_home.SCRIPTS
 
 sys.path.pop(0)
 if __package__:

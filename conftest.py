@@ -6,18 +6,33 @@ The ceiling (design-r3 §7): each test whose setup, call and teardown together t
 reports reach the controller, which sums them. It reports and does not fail.
 
 The `live_logic` tests are one xdist group (`--dist loadgroup` in pytest.ini), so one worker solves the live spec."""
-import importlib.util
 import os
 import pathlib
 import sys
+import types
 
 import pytest
 
-# the suite finds the plugin through tests/plugin_found.py alone (decision 0170, b1062), importable as `plugin_found`
-_found = importlib.util.spec_from_file_location("plugin_found",
-                                                pathlib.Path(__file__).parent / "tests" / "plugin_found.py")
-sys.modules["plugin_found"] = plugin_found = importlib.util.module_from_spec(_found)
-_found.loader.exec_module(plugin_found)
+
+def plugin(context):
+    """The plugin's folder of the context folder `context`: `context` itself when it holds the plugin's manifest and
+    its grammar (the layout before decision 0170), else its plugin/ folder."""
+    if (context / ".claude-plugin" / "plugin.json").is_file() and (context / "grammar").is_dir():
+        return context
+    return context / "plugin"
+
+
+# Where the suite finds the plugin it tests (decision 0170, b1062), found here alone and importable as `plugin_found`:
+# the context folder this file is in (`CONTEXT`), its plugin (`PLUGIN`), the plugin's scripts (`SCRIPTS`) and the
+# context's own code map (`CODE_MAP`; not a part of the plugin, where it lands in 0170's layout is b1020's). Every
+# other part of the plugin a test reads is plumbing/plugin_home's, and every folder of the context its layout's.
+plugin_found = types.ModuleType("plugin_found", "Where the suite finds the plugin it tests (the root conftest.py).")
+plugin_found.plugin = plugin
+plugin_found.CONTEXT = pathlib.Path(__file__).resolve().parent
+plugin_found.PLUGIN = plugin(plugin_found.CONTEXT)
+plugin_found.SCRIPTS = plugin_found.PLUGIN / "scripts"
+plugin_found.CODE_MAP = plugin_found.CONTEXT / "docs" / "reference" / "code-map.md"
+sys.modules["plugin_found"] = plugin_found
 SCRIPTS = str(plugin_found.SCRIPTS)
 # This checkout's scripts come first: `work batch done` runs the suite with the plugin's own scripts directory on
 # PYTHONPATH (for `-p work_items`), and a module the tests import in-process must be the worktree's, not the plugin's.
