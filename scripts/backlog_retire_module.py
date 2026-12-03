@@ -8,10 +8,10 @@ the module's model file and its layer, the module out of every other model file'
 `specifies:` out of each capability of the module, which holds only retired ids; the Composition is written again by
 the apply (spec_composition)."""
 import re
-from pathlib import Path
 
 import spec_modules
 from backlog_items import Refused
+from plumbing import layout
 
 FIELD = re.compile(r"(?m)^(module|specifies):[^\n]*\n")
 
@@ -20,7 +20,7 @@ def capabilities(root, module):
     """The capability files of `module`: their `module:`, else their own name when it names a module with a model file
     (spec_read's `module_of`)."""
     import spec_read
-    return [p for p in sorted((Path(root) / "spec" / "capabilities").glob("*.md"))
+    return [p for p in sorted(layout.located(root).capabilities.glob("*.md"))
             if spec_read.module_of(root, p) == module]
 
 
@@ -75,7 +75,7 @@ def lay(into, module, files):
     layer = backlog_model.vocabulary_path(into, module)
     if layer.is_file():
         layer.unlink()
-        files.append(laid._rel(module))
+        files.append(laid._rel(into, module))
     for path in sorted(model.parent.glob("*.md")):
         text = path.read_text()
         if module in laid._imported(text):

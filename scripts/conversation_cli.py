@@ -4,12 +4,12 @@ named by its label, `quote-1 "<its words>"` (design goal 10). The directives' co
 `directives`, `promote`, `drop` and `work show directive-<n>`, are directive_cli's, added here."""
 import json
 import sys
-from pathlib import Path
 
 import conversation_names
 import conversation_prompt
 import conversation_quote
 import directive_cli
+from plumbing import layout
 from plumbing.shop_files import Refused
 from plumbing.transcripts import Refused as ReadRefused
 
@@ -41,7 +41,7 @@ def quote(args):
     if args.hook and args.words is not None:
         return refused("quote", "--hook takes no words")
     if args.hook:
-        conversation_prompt.keep(Path.cwd(), sys.stdin.read())
+        conversation_prompt.keep(layout.context_folder(), sys.stdin.read())
         return 0
     try:
         found = conversation_quote.write(args.root, args.words, args.session, args.transcript)
@@ -78,7 +78,7 @@ def show_quote(args):
 
 def names(args):
     if args.hook:
-        text = conversation_names.hook_text(Path.cwd())
+        text = conversation_names.hook_text(layout.context_folder())
         if text:
             print(text)
         return 0

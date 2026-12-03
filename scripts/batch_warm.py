@@ -14,7 +14,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 
 @contextlib.contextmanager
@@ -23,7 +23,7 @@ def copied(root):
     import spec_catalogued
     copy = Path(tempfile.mkdtemp(prefix="readiness-"))
     try:
-        shutil.copytree(Path(root) / "spec", copy / "spec")
+        layout.located(root).copy_spec(copy)
         spec_catalogued.copy(root, copy)
         yield copy
     finally:

@@ -8,22 +8,22 @@ layer (made when missing); a term's move takes its entry out of its layer into t
 whose capabilities' lines use a moved word is given the import of the target module, so that the word stays in a layer
 its lines read (v_m1)."""
 import re
-from pathlib import Path
 
 import backlog_model
 import backlog_model_module
 import backlog_module_move
 import spec_modules
 from backlog_items import Refused
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.frontmatter import module_of
 
 IMPORTS = re.compile(r"^imports:\s*\[(.*)\]\s*$", re.MULTILINE)
 
 
-def _rel(module):
-    """The path of the vocabulary file of `module`."""
-    return "spec/vocabulary/%s.md" % module
+def _rel(into, module):
+    """The path of the vocabulary file of `module`, relative to the context folder `into`."""
+    lay = layout.located(into)
+    return lay.relative(lay.vocabulary / ("%s.md" % module))
 
 
 def _body(into, module):
@@ -90,7 +90,7 @@ def _users(into, words, target):
     """The modules other than `target` a capability of which says one of `words` in its lines."""
     out = set()
     pattern = re.compile(r"(?i)\b(?:%s)\b" % "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True)))
-    for path in sorted((Path(into) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(into).capabilities.glob("*.md")):
         head, body = shop_files.frontmatter(path.read_text())
         module = module_of(head)
         if module and module != target and backlog_model.model_path(into, module).is_file() and pattern.search(body):
@@ -134,7 +134,7 @@ def lay(into, blocks, files):
         if bullets:
             path = _layer(into, move.target)
             path.write_text(backlog_model.with_terms(path.read_text(), bullets))
-            files += [_rel(move.source), _rel(move.target)]
+            files += [_rel(into, move.source), _rel(into, move.target)]
         words.setdefault(move.target, set()).update(_words(bullets))
     for target, said in words.items():
         for module in sorted(_users(into, said, target)) if said else ():

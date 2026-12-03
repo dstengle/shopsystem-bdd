@@ -7,8 +7,8 @@ lost."""
 import re
 
 from batch_git import git
+from plumbing import layout
 
-SHOP = (".shop/backlog", ".shop/batches")
 FEATURES = "features"
 
 
@@ -29,7 +29,9 @@ def uncited(root, since, branch, names):
 
 def under_shop(root, since, branch):
     """The paths under `.shop/backlog/` or `.shop/batches/` a commit on `branch` after `since` changes (D4)."""
-    out = git(root, "log", "--format=", "--name-only", "%s..%s" % (since, branch), "--", *SHOP).stdout
+    lay = layout.located(root)
+    shop = (lay.relative(lay.backlog), lay.relative(lay.batches))
+    out = git(root, "log", "--format=", "--name-only", "%s..%s" % (since, branch), "--", *shop).stdout
     return sorted(set(filter(None, out.splitlines())))
 
 

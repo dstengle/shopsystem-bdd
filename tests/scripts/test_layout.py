@@ -90,3 +90,23 @@ def test_the_adapter_specs_are_the_folders_of_the_adapters_folder_that_hold_an_i
 def test_a_path_of_the_plugin_is_named_from_its_home():
     for path in (plugin_home.RULES, plugin_home.CONSTRUCTS, plugin_home.CATALOGUE_ENTRIES, plugin_home.SPEC_CORPUS):
         assert path.exists() and plugin_home.HOME / plugin_home.relative(path) == path
+
+
+def test_a_layout_names_the_tracking_and_execution_paths(tmp_path):
+    (tmp_path / layout.FILE).write_text('tests = "checks"\nshop = "work"\n')
+    found = layout.located(tmp_path)
+    named = [found.delivery, found.contexts_file, found.scratch, found.worktrees, found.script_tests,
+             found.scenario_test("pr-review")]
+    assert [found.relative(p) for p in named] == [
+        "work/delivery.toml", "work/contexts.toml", "work/scratch", "work/worktrees", "checks/scripts",
+        "checks/scenarios/test_pr_review.py"]
+
+
+def test_a_spec_is_copied_at_its_place_with_its_layout_file(tmp_path):
+    source, into = tmp_path / "source", tmp_path / "into"
+    (source / "specification").mkdir(parents=True)
+    (source / layout.FILE).write_text('spec = "specification"\n')
+    (source / "specification" / "index.md").write_text("---\nid: x\n---\n")
+    into.mkdir()
+    layout.located(source).copy_spec(into)
+    assert layout.located(into).index.read_text() == "---\nid: x\n---\n"

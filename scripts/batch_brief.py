@@ -34,7 +34,7 @@ from batch_git import (
     tree_for,
     trees_dir,
 )
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
 
 COMMAND = "work batch brief"
@@ -49,7 +49,7 @@ def judgement(root):
     """(rel, summary) of each `spec/decisions/*.md` in force whose frontmatter has `tier: judgement` (D6): its
     `status:` `accepted`, a superseded or rejected one left out (review-guarantees r11, r12, b597)."""
     found = []
-    for path in sorted((Path(root) / "spec" / "decisions").glob("*.md")):
+    for path in sorted(layout.located(root).decisions.glob("*.md")):
         data, _ = shop_files.frontmatter(shop_files.read(path, root))
         if data.get("tier") == "judgement" and data.get("status") == "accepted":
             found.append((path.relative_to(root).as_posix(), str(data.get("summary") or "").strip()))

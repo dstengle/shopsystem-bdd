@@ -5,7 +5,6 @@ The imports are backlog_import's. A model line's retirement takes the element (i
 fence of `spec/modules/<module>.md`, with each entry of any layer that means it (backlog_module_move's `means`); a term's
 retirement takes its entry out of its layer, and is met when a model line retirement of the item took the entry
 out with its element (b688); a module's retirement takes the module out (backlog_retire_module's `lay`, b898)."""
-from pathlib import Path
 
 import backlog_import
 import backlog_model
@@ -14,6 +13,7 @@ import backlog_module_move_lay as laid
 import backlog_retire_module
 import spec_modules
 from backlog_items import Refused
+from plumbing import layout
 
 
 def _wanted(retirement):
@@ -33,7 +33,7 @@ def _elemental(retirement, blocks):
 
 
 def _layers(into):
-    return [p.stem for p in sorted((Path(into) / "spec" / "vocabulary").glob("*.md"))]
+    return [p.stem for p in sorted(layout.located(into).vocabulary.glob("*.md"))]
 
 
 def lay(into, blocks, files):
@@ -58,4 +58,4 @@ def lay(into, blocks, files):
         taken = [layer for layer in layers if laid._out_of_layer(into, layer, _wanted(retirement))]
         if retirement.kind == "term" and not taken and not _elemental(retirement, blocks):
             raise Refused("the layer %s holds no term %s to retire" % (retirement.module, retirement.what))
-        files += [laid._rel(layer) for layer in taken]
+        files += [laid._rel(into, layer) for layer in taken]

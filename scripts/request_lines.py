@@ -3,16 +3,16 @@ outcome accepted` and a counter-proposal parse in the upstream's own requirement
 and a refusal names the line, the refusal and `model parse`'s hint. An upstream whose `spec/index.md` or a capability
 file does not say `language: codified-2` is refused, naming `migrate upgrade`. `root` is the upstream's repository,
 where the check runs."""
-from pathlib import Path
 
 import spec_read
+from plumbing import layout
 from plumbing.shop_files import Refused
 
 
 def uncodified(root):
     """The upstream's first spec file without `language: codified-2`, as a path from its root, or None."""
-    spec = Path(root) / "spec"
-    for path in [spec / "index.md", *sorted((spec / "capabilities").glob("*.md"))]:
+    lay = layout.located(root)
+    for path in [lay.index, *sorted(lay.capabilities.glob("*.md"))]:
         if not spec_read.codified(path, (spec_read.MARKER4,)):
             return path.relative_to(root).as_posix()
     return None

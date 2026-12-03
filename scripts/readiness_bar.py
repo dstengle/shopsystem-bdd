@@ -39,6 +39,7 @@ import spec_read
 import spec_rgl_vocab
 import spec_solve
 from backlog_items import rel_of
+from plumbing import layout
 
 
 def request_lines(root, item):
@@ -216,7 +217,7 @@ def well_formed(root, item, others=()):
         return ["it has no requirement line: give it one with `shop work line`"], []
     copy = Path(tempfile.mkdtemp(prefix="readiness-"))
     try:
-        shutil.copytree(Path(root) / "spec", copy / "spec")      # backlog_lines.lay, the lexicon read before the item
+        layout.located(root).copy_spec(copy)      # backlog_lines.lay, the lexicon read before the item
         spec_catalogued.copy(root, copy)        # parsing#r6 refuses on the copy as in the context (b444)
         for other in others:
             spec_apply.lay(copy, other)

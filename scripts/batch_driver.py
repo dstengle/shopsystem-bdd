@@ -23,6 +23,7 @@ import batch_summary
 import spec_modules
 from batch_command import interpreter
 from batch_git import SCRIPTS, delivery, trees_dir
+from plumbing import layout
 from plumbing.shop_files import Refused
 
 SKILL = "shopsystem-bdd:building-a-batch"
@@ -75,9 +76,9 @@ def _tasks(root, batch, picked):
         ids = backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(item.name)))
         caps = sorted({i.split("#")[0] for i in ids})
         tests = "; ".join("`PYTHONPATH=%s %s -m pytest -p work_items -q %s -m \"%s\"`" % (
-            SCRIPTS, python, _module(c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
+            SCRIPTS, python, _module(root, c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
             for c in caps) or "none"
-        unbound = [_module(c) for c in caps if not (root / _module(c)).exists()]
+        unbound = [_module(root, c) for c in caps if not (root / _module(root, c)).exists()]
         chore = ["- %s" % said for said in backlog_chore.said(item)]       # in place of ids (b316)
         out += ["### %s %s" % (task.task, backlog_items.label(item)), "",
                 "- Worktree: %s (made by `shop work batch start`)" % (trees_dir(root) / ("%s-%s" % (batch.name, task.task))),
@@ -91,9 +92,10 @@ def _tasks(root, batch, picked):
     return out
 
 
-def _module(cap):
-    """The test module that binds a capability's generated feature."""
-    return "tests/scenarios/test_%s.py" % cap.replace("-", "_")
+def _module(root, cap):
+    """The test module that binds a capability's generated feature, relative to the context folder `root`."""
+    lay = layout.located(root)
+    return lay.relative(lay.scenario_test(cap))
 
 
 LOOP = (
@@ -140,8 +142,8 @@ def _fresh(root, picked):
     capability with no test module, or a domain model with no CLI adapter contract."""
     caps = {i.split("#")[0] for item in picked
             for i in backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(item.name)))}
-    unbound = any(not (root / _module(c)).exists() for c in caps)
-    return unbound or (spec_modules.exists(root) and not (root / "spec" / "adapters" / "cli.toml").exists())
+    unbound = any(not (root / _module(root, c)).exists() for c in caps)
+    return unbound or (spec_modules.exists(root) and not (layout.located(root).adapter_contracts / "cli.toml").exists())
 
 
 def text(root, batch, picked, unwritten=(), superseded=()):
