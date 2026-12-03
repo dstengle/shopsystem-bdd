@@ -57,7 +57,7 @@ def test_a_layout_file_out_of_its_form_is_refused_naming_it(tmp_path, text):
 
 def test_the_plugin_home_holds_the_plugins_parts():
     assert plugin_home.HOME == PLUGIN
-    assert plugin_home.script("spec") == plugin_home.script("spec")
+    assert plugin_home.script("spec") == plugin_found.SCRIPTS / "spec"
     assert (plugin_home.GRAMMAR / "check.lp").is_file() and plugin_home.PACKS.is_dir()
     assert (plugin_home.DOCS / "tutorial-steps.json").is_file()
 
