@@ -2064,13 +2064,13 @@ requirements = [
 "shop folder" = { option = "--shop-folder", example = "shop folder-1" }
 
 [operations."drafting.import module"]
-command = "work import module"
+command = "work line"
 requirements = [
   "drafting#r127: When the person imports a module into an item with a capability, the drafting service shall keep the item that imports the module.",
   "drafting#r128: If the person imports a module that the domain model does not hold into an item, then the drafting service shall refuse the request and name the module.",
   "drafting#r129: While a capability is in the `watering` module and the `watering` module imports the `plots` module, if the person imports the `plots` module into an item with the capability, then the drafting service shall refuse the request and name the `plots` module.",
 ]
 [operations."drafting.import module".parameters]
-module = { option = "--module", example = "module-1" }
-capability = { option = "--capability", example = "capability-1" }
-item = { option = "--item", example = "item-1" }
+item = { positional = 1 }
+module = { option = "--module-import" }
+capability = { option = "--into" }

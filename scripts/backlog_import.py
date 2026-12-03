@@ -4,7 +4,8 @@ The item keeps its imports in an `### imports` block of its `## Requirements` (b
 after the moves block), one bullet a pack: `- pack `<name>``. `work line <item> --import <name>` keeps the import of
 the plugin's pack `grammar/packs/<name>.md` in the item, refused naming the pack when the plugin has no pack of that
 name, and when the item imports it already; a pack spec/index.md imports is kept too. `lay` adds each name to
-`spec/index.md`'s `imports:` that it does not list."""
+`spec/index.md`'s `imports:` that it does not list. The block holds a module's import too, `- module `<module>` into
+<target>` (backlog_module_import, b1061), read as its `ModuleImport`."""
 import re
 
 import spec_packs
@@ -12,6 +13,8 @@ from backlog_items import Refused, commit, find, label, one_line
 
 HEAD = "### imports"
 LINE = re.compile(r"^- pack `([a-z0-9]+(?:-[a-z0-9]+)*)`$")
+NAME = r"[a-z0-9]+(?:-[a-z0-9]+)*"
+MODULE = re.compile(r"^- module `(%s)` into (%s)$" % (NAME, NAME))
 FLAGS = ("import_pack",)
 
 
@@ -35,16 +38,22 @@ class Lines:
     def line(self, line):
         if line == HEAD or not line.strip():
             return
-        found = LINE.match(line.strip())
-        if not found:
-            self.refuse("a line of the imports block that is no `- pack `<name>``: %s" % line)
-        if found.group(1) in self.imports:
-            self.refuse("the import of the pack %s is there twice" % found.group(1))
-        self.imports.append(found.group(1))
+        found, module = LINE.match(line.strip()), MODULE.match(line.strip())
+        if not found and not module:
+            self.refuse("a line of the imports block that is no `- pack `<name>`` or `- module `<module>` into "
+                        "<module>`: %s" % line)
+        kept = found.group(1) if found else __import__("backlog_module_import").ModuleImport(*module.groups())
+        if kept in self.imports:
+            self.refuse("the import of %s is there twice" % (kept if found else "the module %s" % kept.module))
+        self.imports.append(kept)
+
+
+def _line(kept):
+    return "- pack `%s`" % kept if isinstance(kept, str) else "- module `%s` into %s" % kept
 
 
 def render(imports):
-    return HEAD + "\n\n" + "\n".join("- pack `%s`" % name for name in imports) if imports else ""
+    return HEAD + "\n\n" + "\n".join(_line(kept) for kept in imports) if imports else ""
 
 
 def write(root, name, pack):
@@ -78,7 +87,10 @@ def cmd(args):
 
 
 def lay(into, blocks, files):
-    """Each pack the item imports added to `into`'s spec/index.md `imports:`, its path added to `files`."""
+    """Each pack the item imports added to `into`'s spec/index.md `imports:`, and each module to its target's
+    (backlog_module_import), each path changed added to `files`."""
     from backlog_pack import _index
     for pack in getattr(blocks, "imports", ()):
-        _index(into, pack, True, files)
+        if isinstance(pack, str):
+            _index(into, pack, True, files)
+    __import__("backlog_module_import").lay(into, blocks, files)
