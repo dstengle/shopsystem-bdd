@@ -25,9 +25,12 @@ HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 
 
 def ruled(path):
-    """Whether the rule reads the Python file `path` (relative to the context folder)."""
-    parts = Path(path).parts
-    return bool(parts) and parts[0] in UNDER and Path(path).as_posix() not in PATH_MODULES
+    """Whether the rule reads the Python file `path` (relative to the context folder; one of the plugin's, in a context
+    that keeps the plugin in a folder of its own, relative to that folder: shopfloor's `plugin/`, b1020)."""
+    path, home = Path(path).as_posix(), plugin_home.in_context(plugin_home.HOME)
+    inner = path[len(home) + 1:] if home != "." and path.startswith(home + "/") else path
+    parts = Path(inner).parts
+    return bool(parts) and parts[0] in UNDER and inner not in PATH_MODULES
 
 
 def added(since, path, folder):

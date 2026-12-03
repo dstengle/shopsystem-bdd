@@ -16,10 +16,10 @@ import model_catalogue_entries
 from model_constructs_table import CONSTRUCTS, GLUE, WORDS
 from plumbing import layout, plugin_home
 
-PLUGIN = plugin_home.HOME
+PLUGIN = plugin_home.PLACE
 CONTEXT = plugin_home.CORPUS / "constructs"
 CONTEXTS = {"request": CONTEXT / "request"}     # an entry's other context (model_constructs_table's `context`)
-CATALOGUE = plugin_home.relative(plugin_home.CONSTRUCTS)
+CATALOGUE = plugin_home.in_context(plugin_home.CONSTRUCTS)
 
 
 def roles(vocab):

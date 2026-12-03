@@ -9,7 +9,7 @@ from pathlib import Path
 
 from plumbing import plugin_home
 
-CATALOGUE = plugin_home.relative(plugin_home.CONSTRUCTS)     # in a context that keeps one
+CATALOGUE = plugin_home.in_context(plugin_home.CONSTRUCTS)     # in a context that keeps one
 
 
 @cache

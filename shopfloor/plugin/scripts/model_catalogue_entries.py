@@ -10,7 +10,7 @@ from functools import cache
 
 from plumbing import plugin_home
 
-PLUGIN = plugin_home.HOME
+PLUGIN = plugin_home.PLACE
 DATA = plugin_home.CATALOGUE_ENTRIES
 
 

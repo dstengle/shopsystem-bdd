@@ -51,14 +51,27 @@ def laid(root, name, whole=False):
 
 
 def _beside(lay, copy):
-    """The context's `grammar/` copied into `copy`, each other entry of its top folder but its spec folder linked there:
-    what the lay may write is copied, never linked, so the context is never changed."""
-    grammar = lay.folder / plugin_home.relative(plugin_home.GRAMMAR)
-    if grammar.is_dir():
-        shutil.copytree(grammar, copy / grammar.name, symlinks=True)
-    copied = {Path(lay.relative(lay.spec)).parts[0], grammar.name}
-    for entry in lay.folder.iterdir():
-        if entry.name not in copied:
+    """The plugin's grammar and its corpus, where the context keeps them (`grammar/`, or shopfloor's
+    `plugin/grammar/` and `grammar/corpus/`, plugin_home.in_context), copied into `copy`, each other entry of the
+    context's folders but its spec folder linked there: what the lay may write is copied, never linked, so the context
+    is never changed."""
+    copied = [plugin_home.in_context(path) for path in (plugin_home.GRAMMAR, plugin_home.CORPUS)]
+    _mirror(lay.folder, copy, copied, skip=Path(lay.relative(lay.spec)).parts[0])
+
+
+def _mirror(folder, copy, copied, skip=None):
+    """Each entry of `folder` but `skip` into `copy`: one of the paths `copied` copied, a folder above one made and
+    mirrored, any other linked."""
+    for entry in folder.iterdir():
+        below = [Path(path).relative_to(entry.name) for path in copied if Path(path).parts[0] == entry.name]
+        if entry.name == skip:
+            continue
+        if Path(".") in below:
+            shutil.copytree(entry, copy / entry.name, symlinks=True)
+        elif below and entry.is_dir():
+            (copy / entry.name).mkdir()
+            _mirror(entry, copy / entry.name, [path.as_posix() for path in below])
+        else:
             (copy / entry.name).symlink_to(entry.resolve(), target_is_directory=entry.is_dir())
 
 

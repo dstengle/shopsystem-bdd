@@ -16,8 +16,9 @@ from model_catalogue_entries import said
 from plumbing import plugin_home, toml_edit
 from plumbing.shop_files import LINE_BREAKS, Refused
 
-DATA = plugin_home.relative(plugin_home.CATALOGUE_ENTRIES)
-FILES = {"rules": plugin_home.relative(plugin_home.RULES), "constructs": plugin_home.relative(plugin_home.CONSTRUCTS)}
+DATA = plugin_home.in_context(plugin_home.CATALOGUE_ENTRIES)
+FILES = {"rules": plugin_home.in_context(plugin_home.RULES),
+         "constructs": plugin_home.in_context(plugin_home.CONSTRUCTS)}
 OWN = re.compile(r"^- (?:Purpose|Since|Changed): ")
 
 

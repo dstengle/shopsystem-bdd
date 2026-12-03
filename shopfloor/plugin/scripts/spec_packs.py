@@ -83,7 +83,8 @@ def layers(root, lexicon=None):
     for name in imports(root):
         path = path_of(root, name)
         if path is not None:
-            where = path.relative_to(root).as_posix() if path.is_relative_to(root) else plugin_home.relative(path)
+            where = plugin_home.relative(path) if path.is_relative_to(plugin_home.HOME) else \
+                path.relative_to(root).as_posix()
             out += [("pack %s" % name, t) for t in terms(path, where)]
     lexicon = lexicon or spec_lexicon.read(root)
     if spec_modules.exists(root):     # one namespace a module (the domain contract), after the packs

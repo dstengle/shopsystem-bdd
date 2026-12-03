@@ -15,7 +15,7 @@ from model_check import LP, solve
 from plumbing import layout, plugin_home
 
 PLUGIN = plugin_home.HOME
-CATALOGUE = plugin_home.relative(plugin_home.RULES)
+CATALOGUE = plugin_home.in_context(plugin_home.RULES)
 LABEL = re.compile(r'^label\("([^"]+)",\s*"((?:[^"\\]|\\.)+)"\)\.', re.MULTILINE)
 EXAMPLE = re.compile(r"^% (fail|pass) (\S+): (.+)$", re.MULTILINE)
 INDEX = "---\nid: bounded-context/ex/ctx\nlanguage: codified-1\n---\n# ctx\n\n"

@@ -42,11 +42,11 @@ def placed(tree, paths):
 
 def owned_paths(tree):
     """The paths the apply writes in the context folder `tree`, as git's: its layout's spec and features folders, and
-    the plugin's spec corpus and grammar files (b1043)."""
+    the plugin's spec corpus and grammar files at their places in it (b1043, plugin_home.in_context)."""
     lay = layout.of(tree)
-    return placed(tree, (lay.relative(lay.spec) + "/", lay.relative(lay.features) + "/")) + (
-        plugin_home.relative(plugin_home.SPEC_CORPUS) + "/", plugin_home.relative(plugin_home.RULES),
-        plugin_home.relative(plugin_home.CONSTRUCTS))
+    return placed(tree, (lay.relative(lay.spec) + "/", lay.relative(lay.features) + "/",
+                         plugin_home.in_context(plugin_home.SPEC_CORPUS) + "/",
+                         plugin_home.in_context(plugin_home.RULES), plugin_home.in_context(plugin_home.CONSTRUCTS)))
 
 
 def _ids(text):

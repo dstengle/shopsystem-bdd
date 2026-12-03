@@ -47,9 +47,12 @@ def versions(body):
 
 def home(root):
     """The folder the catalogues and CHANGELOG.md of the context at `root` are read in: the plugin's home when the
-    context is the plugin's own (its context folder is or holds the plugin's home), else the context folder."""
+    context is the plugin's own (its context folder is or holds the plugin's home), else the plugin's place in the
+    context folder (the context folder, or plugin/ in a tree of shopfloor's, plugin_home.in_context)."""
     folder = Path(root).resolve()
-    return plugin_home.HOME if folder == plugin_home.HOME or folder in plugin_home.HOME.parents else Path(root)
+    if folder == plugin_home.HOME or folder in plugin_home.HOME.parents:
+        return plugin_home.HOME
+    return Path(root) / plugin_home.in_context(plugin_home.HOME)
 
 
 def releases(root):

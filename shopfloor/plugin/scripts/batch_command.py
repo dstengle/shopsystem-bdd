@@ -20,6 +20,7 @@ import subprocess
 from pathlib import Path
 
 from batch_git import SCRIPTS, scripts_env
+from plumbing import plugin_home
 
 VENVS = (".venv", "venv")
 NOT_FOUND = 127     # the shell's exit for a program it does not find
@@ -83,8 +84,8 @@ def read_check(words, *places):
     rest = variables(words)[1]
     if len(rest) > 1 and rest[0] in ("python3", "python"):
         own = {SCRIPTS.resolve()}
-        if SCRIPTS.resolve().parent in {Path(p).resolve() for p in filter(None, places)}:
-            own.add(Path(places[0]).resolve() / SCRIPTS.name)
+        if plugin_home.PLACE in {Path(p).resolve() for p in filter(None, places)}:
+            own.add(Path(places[0]).resolve() / plugin_home.in_context(SCRIPTS))
         if (Path(places[0]) / rest[1]).resolve().parent in own:
             ran[0] = rest[0]
     return ran, env

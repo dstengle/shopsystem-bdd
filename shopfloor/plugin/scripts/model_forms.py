@@ -109,7 +109,7 @@ FORMS = [
     Form("rule catalogue", plugin_home.relative(plugin_home.RULES), "spec rules --write"),
     Form("construct catalogue", plugin_home.relative(plugin_home.CONSTRUCTS), "spec constructs --write"),
     Form("catalogue entries", plugin_home.relative(plugin_home.CATALOGUE_ENTRIES), "spec catalogue entry"),
-    Form("spec corpus block", _at(plugin_home.relative(plugin_home.SPEC_CORPUS), "<capability>.md"),
+    Form("spec corpus block", _at(plugin_home.in_context(plugin_home.SPEC_CORPUS), "<capability>.md"),
          "work batch start"),
     Form("term pack", _at(D.packs, "<name>.md"), "work line --pack"),
     Form("record", _at(D.records, "<date>-<slug>.md"), "work record"),

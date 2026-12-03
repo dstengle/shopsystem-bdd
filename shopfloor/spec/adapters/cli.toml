@@ -5,12 +5,12 @@ adapter = "cli"
 json = "--json"
 
 [programs]
-work = "scripts/work"
-spec = "scripts/spec"
-features = "scripts/features"
-tools = "scripts/tools"
-measure = "scripts/measure"
-migrate = "scripts/migrate"
+work = "plugin/scripts/work"
+spec = "plugin/scripts/spec"
+features = "plugin/scripts/features"
+tools = "plugin/scripts/tools"
+measure = "plugin/scripts/measure"
+migrate = "plugin/scripts/migrate"
 
 [outcomes]
 done = { exit = 0 }
