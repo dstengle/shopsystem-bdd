@@ -25,14 +25,14 @@ HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 
 
 def ruled(path):
-    """Whether the rule reads the Python file `path` (relative to the repository's top)."""
+    """Whether the rule reads the Python file `path` (relative to the context folder)."""
     parts = Path(path).parts
     return bool(parts) and parts[0] in UNDER and Path(path).as_posix() not in PATH_MODULES
 
 
-def added(since, path):
-    """The numbers of the lines of `path` the diff against `since` adds."""
-    done = subprocess.run(["git", "diff", "-U0", since, "--", path], capture_output=True, text=True)
+def added(since, path, folder):
+    """The numbers of the lines of `path` (relative to the context folder `folder`) the diff against `since` adds."""
+    done = subprocess.run(["git", "diff", "-U0", since, "--", path], capture_output=True, text=True, cwd=folder)
     lines = set()
     for found in HUNK.finditer(done.stdout):
         start = int(found.group(1))
@@ -40,11 +40,12 @@ def added(since, path):
     return lines
 
 
-def source(since, path):
-    """The text of `path` the diff's added lines are numbered in: the commit's for a range of commits, else the file."""
+def source(since, path, folder):
+    """The text of `path` the diff's added lines are numbered in: the commit's for a range of commits, else the file;
+    `path` relative to the context folder `folder`, which git reads it below (`HEAD:./<path>`, b1064)."""
     if "..." not in since:
-        return Path(path).read_text(encoding="utf-8")
-    done = subprocess.run(["git", "show", "HEAD:%s" % path], capture_output=True, text=True)
+        return (Path(folder) / path).read_text(encoding="utf-8")
+    done = subprocess.run(["git", "show", "HEAD:./%s" % path], capture_output=True, text=True, cwd=folder)
     return done.stdout
 
 
@@ -87,8 +88,9 @@ def layout_paths(text):
     return sorted(found)
 
 
-def check(since, paths):
-    """Print each layout path the change adds as `<path>:<line>: layout path <text>`; whether there was any."""
+def check(since, paths, folder="."):
+    """Print each layout path the change adds as `<path>:<line>: layout path <text>`, `paths` relative to the context
+    folder `folder`; whether there was any."""
     print("== layout ==")
     ruled_paths = [p for p in paths if ruled(p)]
     if not ruled_paths:
@@ -96,8 +98,8 @@ def check(since, paths):
         return False
     found = []
     for path in ruled_paths:
-        lines = added(since, path)
-        found += ["%s:%d: layout path %s" % (path, n, text) for n, text in layout_paths(source(since, path))
+        lines = added(since, path, folder)
+        found += ["%s:%d: layout path %s" % (path, n, text) for n, text in layout_paths(source(since, path, folder))
                   if n in lines]
     print("\n".join(found) or "clean")
     return bool(found)
