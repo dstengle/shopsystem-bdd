@@ -17,6 +17,7 @@ from pathlib import Path
 
 import model_forms
 import spec_modules
+from plumbing import layout
 from plumbing.frontmatter import frontmatter
 from plumbing.migrate_layout import tracked
 
@@ -24,7 +25,9 @@ from upgrades.migrate_upgrade_ids import Changes
 
 NAME = "the modules folder"
 OLD, NEW = spec_modules.OLD + "/", spec_modules.FOLDER + "/"
-KEPT = (".shop/", "spec/decisions/", "CHANGELOG.md", "spec/capabilities/", "features/")
+DEFAULT = layout.default()
+KEPT = ("CHANGELOG.md",) + tuple(p.as_posix() + "/" for p in
+                                 (DEFAULT.shop, DEFAULT.decisions, DEFAULT.capabilities, DEFAULT.features))
 ADAPTER_KEPT = re.compile(r"adapters/[^/]+/(?:adr|provider)/")
 ADAPTER_OLD = re.compile(r"(adapters/[^/]+/)%s" % re.escape(OLD))
 MENTION = re.compile(r"(?<![\w-])%s(?![\w-]|\.\w)" % re.escape(spec_modules.OLD))
@@ -60,7 +63,7 @@ def index(text):
     front, prose = text[:at], text[at:]
 
     def anew(part):
-        return relinked("spec", BARE.sub(spec_modules.FOLDER, part))
+        return relinked(DEFAULT.spec.as_posix(), BARE.sub(spec_modules.FOLDER, part))
     return front + anew(prose) if anew(prose) != prose else anew(front) + prose
 
 
@@ -86,9 +89,9 @@ def left(root, files):
     """The folder `adapters/<name>/` of each adapter spec that holds one of `files` in its old modules folder: the
     0.48.0 step over it names its files."""
     def adapter_spec(folder):
-        path = root / folder / "spec/index.md"
-        return folder + "spec/index.md" in files and path.is_file() and frontmatter(
-            path.read_text(errors="replace"))[0].get("kind") == model_forms.ADAPTER
+        lay = layout.located(root / folder)
+        return folder + lay.relative(lay.index) in files and lay.index.is_file() and frontmatter(
+            lay.index.read_text(errors="replace"))[0].get("kind") == model_forms.ADAPTER
     return tuple(sorted(filter(adapter_spec, {m.group(1) for m in map(ADAPTER_OLD.match, files) if m})))
 
 
@@ -100,8 +103,10 @@ def plan(root):
     changes.moves = [(rel, NEW + rel[len(OLD):]) for rel in files if rel.startswith(OLD)]
     if not changes.moves:
         return changes
+    lay = layout.located(root)
+    contracts = re.compile(re.escape(lay.relative(lay.adapter_contracts)) + r"/.+\.toml")
     for rel in files:
-        edit = index if rel == "spec/index.md" else contract if re.fullmatch(r"spec/adapters/.+\.toml", rel) else None
+        edit = index if rel == lay.relative(lay.index) else contract if contracts.fullmatch(rel) else None
         if edit and (root / rel).is_file() and not (root / rel).is_symlink():
             text = _read(root / rel)
             if edit(text) != text:

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import spec_lexicon
 import spec_rgl_vocab
+from plumbing import layout
 
 from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
@@ -34,8 +35,9 @@ def relabelled(text, heading):
 
 def sources(root):
     """(path relative to root, heading) of each file holding term entries."""
-    out = [("spec/index.md", "Glossary")] if (root / "spec/index.md").is_file() else []
-    return out + [(p.relative_to(root).as_posix(), "Terms") for p in sorted((root / "spec/capabilities").glob("*.md"))]
+    lay = layout.located(root)
+    out = [(lay.relative(lay.index), "Glossary")] if lay.index.is_file() else []
+    return out + [(lay.relative(p), "Terms") for p in sorted(lay.capabilities.glob("*.md"))]
 
 
 def frames(lexicon, outer=frozenset()):
@@ -52,7 +54,7 @@ def plan(root):
         text = (root / rel).read_text()
         if relabelled(text, heading) != text:
             changes.texts[rel] = relabelled(text, heading)
-    if not (root / "spec").is_dir():
+    if not layout.located(root).spec.is_dir():
         return changes
     with migrate_upgrade_scratch.laid(root, changes.texts) as copy:
         changes.notes = frames(spec_lexicon.read(copy), spec_rgl_vocab.outer(copy))

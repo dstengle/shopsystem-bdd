@@ -15,13 +15,14 @@ from pathlib import Path
 
 import model_report
 from model_parse import frontmatter
+from plumbing import layout
 from plumbing.shop_files import Refused, context_path
 from request_text import FROZEN, REQUESTS
 
 from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
 
-WORK = Path(".shop/work")
+WORK = layout.default().work     # the work queue of plugin 0.30, relative to the context folder
 MARKER = WORK / "FROZEN.md"
 FROZEN_TEXT = ("# Frozen\n\nThe request, initiative and work-item queue of plugin 0.30, frozen by `migrate upgrade` 0.31.0. "
                "Nothing writes here and `model check` reads nothing here but the `source` of its initiatives and "
@@ -99,7 +100,8 @@ def plan(root):
         changes.texts[MARKER.as_posix()] = FROZEN_TEXT
         initiatives(root, changes.notes)
         requests(root, changes)
-    if (root / "spec/decisions").is_dir():
+    lay = layout.located(root)
+    if lay.decisions.is_dir():
         with migrate_upgrade_scratch.laid(root) as copy:
-            changes.texts["spec/decisions/index.md"] = model_report.render_decisions(copy)
+            changes.texts[lay.relative(lay.decisions / "index.md")] = model_report.render_decisions(copy)
     return changes
