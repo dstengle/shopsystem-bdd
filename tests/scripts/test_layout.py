@@ -25,6 +25,16 @@ def test_a_request_outside_any_context_folder_keeps_its_own_folder(tmp_path):
     assert layout.context_folder(tmp_path) == tmp_path
 
 
+def test_the_search_stops_at_the_top_level_of_the_git_repository(tmp_path):
+    (tmp_path / "spec").mkdir()
+    (tmp_path / "spec" / "index.md").write_text("---\nid: x\n---\n")
+    repo = tmp_path / "repo"
+    (repo / ".git").mkdir(parents=True)
+    (repo / "sub").mkdir()
+    assert layout.found(repo / "sub") is None
+    assert layout.context_folder(repo) == repo
+
+
 def test_a_layout_file_gives_its_entries_and_the_default_layout_the_rest(tmp_path):
     (tmp_path / "context.toml").write_text('tests = "checks"\ncode = ["src", "lib"]\nshop = "work"\n')
     found = layout.located(tmp_path)

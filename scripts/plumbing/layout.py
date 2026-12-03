@@ -1,10 +1,11 @@
-"""Where a bounded context keeps its parts (decision 0165, b1021, shop r14-r16): its context folder, the nearest folder
-at or above where a request starts that holds a layout file (`context.toml`) or an index file (`spec/index.md`), else
-the folder the request starts in (`context_folder`, `root_option`: the folder every entry point's `--root` defaults
-to); and its layout (`located`), the folders its layout file names, each entry optional, the default layout's for each
-entry it leaves out and for a context folder that holds no layout file. A layout file out of the layout file form
-(TOML in UTF-8 whose optional `spec`, `features`, `tests` and `shop` are each a relative folder and `code` a list of
-relative folders, and nothing else) is refused naming it. Standard library and the plumbing's shop_refused."""
+"""Where a bounded context keeps its parts (decision 0165, b1021, shop r14-r17): its context folder, the nearest folder
+at or above where a request starts, and no higher than the top level of its git repository (b1030), that holds a
+layout file (`context.toml`) or an index file (`spec/index.md`), else the folder the request starts in
+(`context_folder`, `root_option`: the folder every entry point's `--root` defaults to); and its layout (`located`),
+the folders its layout file names, each entry optional, the default layout's for each entry it leaves out and for a
+context folder that holds no layout file. A layout file out of the layout file form (TOML in UTF-8 whose optional
+`spec`, `features`, `tests` and `shop` are each a relative folder and `code` a list of relative folders, and nothing
+else) is refused naming it. Standard library and the plumbing's shop_refused."""
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -65,11 +66,14 @@ def holds_context(folder):
 
 
 def found(start):
-    """The nearest folder at or above `start` that holds a layout file or an index file, else None."""
+    """The nearest folder at or above `start`, and no higher than the top level of its git repository (the folder
+    that holds `.git`), that holds a layout file or an index file, else None (shop r17)."""
     here = Path(start).resolve()
     for folder in (here, *here.parents):
         if holds_context(folder):
             return folder
+        if (folder / ".git").exists():
+            return None
     return None
 
 
