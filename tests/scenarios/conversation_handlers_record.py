@@ -9,11 +9,7 @@ Each handler takes a step only in a scenario with a record context (`mine`)."""
 import hashlib
 import importlib.util
 import sys
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_handlers.py").encode()).hexdigest()[:12]]
-B, W, local, talk = C.B, C.W, C.local, C.talk
 S = sys.modules["vocab"]
 
 
@@ -25,6 +21,11 @@ def _own(name):
         sys.modules[key] = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(sys.modules[key])
     return sys.modules[key]
+
+
+HERE = _own("layout").default(_own("plugin_home").HOME).scenarios
+C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_handlers.py").encode()).hexdigest()[:12]]
+B, W, local, talk = C.B, C.W, C.local, C.talk
 
 
 def mine(step):
@@ -59,9 +60,9 @@ def given_does(step):
 def made(step):
     """The record context's folder, its index file, and the shop file naming it the record, committed."""
     name = world(step)["records"]
-    folder = step.repo / name
-    (folder / "spec").mkdir(parents=True, exist_ok=True)
-    (folder / "spec" / "index.md").write_text("---\nid: bounded-context/ex.com/prod/%s\n---\n# %s\n" % (name, name))
+    index = _own("layout").default(step.repo / name).index
+    index.parent.mkdir(parents=True, exist_ok=True)
+    index.write_text("---\nid: bounded-context/ex.com/prod/%s\n---\n# %s\n" % (name, name))
     shop_layout = _own("shop_layout")
     shop_layout.file(step.repo).write_text(shop_layout.render({name: name}, record=name))
     step.context["head"] = W.init(step.repo)
