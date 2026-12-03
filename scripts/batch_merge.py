@@ -31,7 +31,7 @@ UNBUILT = re.compile(r"(?m)^unbuilt:[ \t]*\[(.*)\][ \t]*$")
 
 def top(tree):
     """The top level of the worktree whose context folder is `tree`."""
-    return Path(git(tree, "rev-parse", "--show-toplevel").stdout.strip())
+    return layout.top_level(tree)
 
 
 def placed(tree, paths):

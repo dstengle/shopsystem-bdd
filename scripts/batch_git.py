@@ -164,7 +164,7 @@ def tree_for(root, path, branch, command, start=None):
 def uncommitted(tree):
     """The paths a worktree has changed and not committed, untracked files included (`.shop/scratch/` left out)."""
     out = git(tree, "status", "--porcelain", "--untracked-files=all").stdout.splitlines()
-    top = git(tree, "rev-parse", "--show-toplevel").stdout.strip()
+    top = layout.top_level(tree)
     scratch = Path(os.path.relpath(layout.located(tree).scratch, top)).as_posix()     # git's paths are the top's
     return [line[3:] for line in out if not line[3:].startswith(scratch)]
 
@@ -175,8 +175,7 @@ def remove_tree(root, path):
     alone (S1)."""
     path = Path(path)
     if is_tree(path):
-        top = git(path, "rev-parse", "--show-toplevel").stdout.strip()
-        git(root, "worktree", "remove", "--force", top)
+        git(root, "worktree", "remove", "--force", str(layout.top_level(path)))
     elif path.is_dir() and not any(path.iterdir()):
         path.rmdir()
     git(root, "worktree", "prune")

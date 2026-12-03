@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import batch_git
+from plumbing import layout
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
@@ -60,12 +61,12 @@ def then_holds(step):
         return False
     done = step.context["result"]
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
-    plan = (step.repo / ".shop" / "batches" / "1" / "plan.md").read_text()
+    plan = (layout.located(step.repo).batches / "1" / "plan.md").read_text()
     task, branch = re.search(r"(?m)^\| (t\d+) \| %s \| \S+ \| (\S+) \|$" % B.ident("i1"), plan).groups()
     top = batch_git.trees_dir(step.repo) / ("batch-1-%s" % task)
     assert batch_git.is_tree(top, branch), (step.text, top, branch)
-    assert W.git(top, "rev-parse", "--show-toplevel").strip() == str(top.resolve()), (step.text, top)
-    assert (top / folder / "spec" / "index.md").is_file(), (step.text, sorted(p.name for p in top.iterdir()))
+    assert layout.top_level(top) == top.resolve(), (step.text, top)
+    assert layout.located(top / folder).index.is_file(), (step.text, sorted(p.name for p in top.iterdir()))
 
 
 @first("GivenDoes", "holds")
