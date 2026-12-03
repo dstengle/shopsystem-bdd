@@ -22,9 +22,9 @@ import request_gh
 import request_moves
 import request_post
 import request_steps
+import request_text
 from plumbing import shop_files
 from request_text import (
-    REQUESTS,
     entries,
     field,
     next_number,
@@ -103,7 +103,7 @@ def unheld_issues(root, command=COMMAND):
         repo = request_gh.own_repo(root, command)
     except shop_files.Refused:      # no GitHub repository of its own: no request can be asked of this context
         return []
-    held = {field(shop_files.read(p, root), "issue") for p in (Path(root) / REQUESTS).glob("q*.md")}
+    held = {field(shop_files.read(p, root), "issue") for p in request_text.folder(root).glob("q*.md")}
     return [(url, title, body) for url, title, body in request_gh.listed(root, repo, command)
             if url not in held and request_form.is_form(body)]
 
@@ -147,7 +147,7 @@ def new_requests(root, writes, out):
             continue
         name = "q%d" % number
         number += 1
-        writes[Path(root) / REQUESTS / (name + ".md")] = taken(root, url, title, form, name)
+        writes[request_text.folder(root) / (name + ".md")] = taken(root, url, title, form, name)
 
 
 def caught_up(root, name, text, out):

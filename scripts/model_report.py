@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 import model_decisions
-from model_parse import DECISIONS, as_list, decision_files, frontmatter
+from model_parse import as_list, decision_files, decision_rel, frontmatter
 from plumbing.shop_refused import Refused
 
 
@@ -36,7 +36,7 @@ def render_decisions(root):
 
 def cmd_decisions(args):
     text = render_decisions(args.root)
-    target = Path(args.root) / DECISIONS / "index.md"
+    target = Path(args.root) / decision_rel(args.root, "index.md")
     if args.check:
         current = target.read_text() if target.exists() else ""
         stale = current != text

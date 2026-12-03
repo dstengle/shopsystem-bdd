@@ -6,7 +6,6 @@ An item's estimate is in changed lines: a share for its size rating, and one for
 condition and model line or vocabulary entry it holds (the code, tests and spec each brings). An item exceeds the
 review limit when its estimate, added to those of the items the pick took before it, is more than the limit and the
 pick took one item or more before it: the first item is taken whatever its estimate, so a pick is never empty."""
-import backlog_items
 import backlog_lines
 from batch_brief import SIZE as REVIEW
 from batch_git import delivery
@@ -24,7 +23,7 @@ def limit(root):
 
 def estimate(item):
     """The estimate of the item's change, in changed lines."""
-    blocks = backlog_lines.read(item, backlog_items.rel_of(item.name))
+    blocks = backlog_lines.read(item, item.rel)
     lines = sum(len(g.requirements) for b in blocks for g in b.groups) + len(blocks.universal)
     model = sum(len(m.lines) + len(m.terms) for m in blocks.models)
     return RATING.get(item.size, UNRATED) + LINE * lines + MODEL * model

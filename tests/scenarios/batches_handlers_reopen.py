@@ -71,7 +71,7 @@ def has_review(step):
     rel = _review(step, n2)
     review = batch_findings.parse(shop_files.read(step.repo / rel, step.repo), rel)
     assert review.batch == T.batch_name(step, n1), (step.text, review.batch)
-    assert rel == batch_findings.rel_of(review.batch, review.number), (step.text, rel)
+    assert rel == batch_findings.rel_of(step.repo, review.batch, review.number), (step.text, rel)
 
 
 @first("ThenDoes", "holds")

@@ -70,7 +70,7 @@ def task_label(root, task):
 def status_text(root, batch):
     import batch_reviewed
     out = ["%s %s, base %s, pull request %s" % (batch.name, batch.status, batch.base, batch.pull_request or "-"),
-           "plan: %s" % batch_plan.rel_of(batch.name)]
+           "plan: %s" % batch_plan.rel_of(root, batch.name)]
     if batch.pull_request:      # a batch with no pull request has no review to show (plan 4's lines kept)
         out.append(batch_reviewed.status_line(root, batch))
     for task in batch.tasks:
@@ -84,7 +84,7 @@ def as_json(root, batch):
     import batch_reviewed
     items = [(t.item, _item(root, t.item)) for t in batch.tasks]
     return {"batch": {"name": batch.name, "status": batch.status, "base": batch.base,
-                      "pull_request": batch.pull_request, "plan": batch_plan.rel_of(batch.name),
+                      "pull_request": batch.pull_request, "plan": batch_plan.rel_of(root, batch.name),
                       "items": [{"id": n, "title": i.title if i else None, "status": i.status if i else None}
                                 for n, i in items],
                       "tasks": [{"task": t.task, "item": t.item, "status": t.status, "branch": t.branch}
@@ -97,7 +97,7 @@ def status(args):
     else:
         batch = batch_plan.open_batch(args.root) or next(iter(reversed(batch_plan.batches(args.root))), None)
     if batch is None:
-        print(json.dumps({"batch": None}) if args.json else "there is no batch in %s/" % batch_plan.BATCHES.as_posix())
+        print(json.dumps({"batch": None}) if args.json else "there is no batch in %s/" % batch_plan.shown(args.root))
         return 0
     print(json.dumps(as_json(args.root, batch)) if args.json else status_text(args.root, batch))
     return 0

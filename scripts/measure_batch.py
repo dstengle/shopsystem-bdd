@@ -39,7 +39,7 @@ def window_of(root, batch):
     `-> awaiting-merge`) and `closed` (`-> merged` or `-> abandoned`, else the last commit of a closed batch), each an
     ISO time or None."""
     rows = [line.split("\t", 2) for line in _git(root, "log", "--reverse", "--format=%H%x09%cI%x09%s", "--",
-                                                  batch_plan.rel_of(batch.name)).splitlines() if line.strip()]
+                                                  batch_plan.rel_of(root, batch.name)).splitlines() if line.strip()]
     first = lambda word: next((at for _, at, s in rows if word in s), None)
     last = lambda word: next((at for _, at, s in reversed(rows) if word in s), None)
     closed = last("-> merged") or last("-> abandoned")
@@ -101,7 +101,7 @@ def _figures(root, name, sessions_dir):
     batch = batch_plan.find(root, name)
     items = [backlog_items.find(root, t.item) for t in batch.tasks]
     window = window_of(root, batch)
-    at = {k: moment(v, batch_plan.rel_of(name)) if v else None for k, v in window.items()}
+    at = {k: moment(v, batch_plan.rel_of(root, name)) if v else None for k, v in window.items()}
     stop = now()
     directory = Path(sessions_dir) if sessions_dir else measure_batch_read.project_dir(root)
     table = measure_cost.prices(root)

@@ -10,7 +10,6 @@ from pathlib import Path
 
 from plumbing import layout, shop_files
 
-RECORDS = layout.default().records     # as the context folder holds them
 # The record kinds `model` reads under .shop/records/ (model_work.RECORD_KINDS) that a record file holds: an
 # observation is a heading of observations.md, and initiative-archive is plugin 0.30's.
 KINDS = ("analysis", "design", "measurement", "review-finding", "decision-argument")
@@ -80,6 +79,12 @@ def slugged(slug, title):
         raise shop_files.Refused("the slug %r is not lowercase words joined by hyphens" % slug, reason="not a slug",
                                  names=["parameter:slug"])
     return slug
+
+
+def records(root):
+    """The records folder of the context of `root`, as a path from its context folder (b1043)."""
+    lay = layout.of(root)
+    return Path(lay.relative(lay.records))
 
 
 def attributed(about, root="."):

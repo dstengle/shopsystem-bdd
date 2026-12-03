@@ -11,7 +11,6 @@ from pathlib import Path
 from plumbing import layout, shop_files
 from plumbing.shop_files import LINE_BREAKS, Refused
 
-BACKLOG = layout.default().backlog     # as the context folder holds it
 STATUSES = ("idea", "shaped", "ready", "in-batch", "delivered", "needs-input", "refused", "withdrawn")
 PROVENANCES = ("own", "peer", "product")
 RATINGS = {"value": ("low-value", "medium-value", "high-value"),
@@ -36,6 +35,7 @@ class Item:
     request_lines: dict = field(default_factory=dict)   # {<cap>#r<n>: the request's line number} (b6)
     source: tuple = ()      # what the item was raised from: quotes, requests, decisions; never a record (v_r1)
     derives_from: str | None = None     # the item it was split from (`work split`, b459)
+    rel: str = field(default="", compare=False)     # the path it was read from, as text from its context folder
 
     @property
     def question(self):
@@ -140,7 +140,7 @@ def parse(text, rel):
                 provenance=_choice(data, rel, "provenance", PROVENANCES),
                 **{k: _choice(data, rel, k, allowed, optional=True) for k, allowed in RATINGS.items()},
                 depends_on=tuple(depends), sections=sections, request=request, asked_by=asked_by,
-                request_lines=request_lines, source=source, derives_from=derives)
+                request_lines=request_lines, source=source, derives_from=derives, rel=rel)
 
 
 def render(item):
@@ -158,16 +158,24 @@ def render(item):
     return "---\n%s\n---\n\n# %s\n%s" % ("\n".join(head), item.title, body)
 
 
-def rel_of(name):
-    return (BACKLOG / ("%s.md" % name)).as_posix()
+def folder(root):
+    """The backlog folder of the context of `root`, as its layout gives it (b1043)."""
+    return layout.of(root).backlog
+
+
+def rel_of(root, name):
+    """The path of the item `name`'s file, as text from the context folder of `root`."""
+    lay = layout.of(root)
+    return lay.relative(lay.backlog / ("%s.md" % name))
 
 
 def names(root):
-    """The `b<n>` of each file of .shop/backlog/, by number; a `.md` file named otherwise is refused, never skipped."""
-    found = []
-    for path in (Path(root) / BACKLOG).glob("*.md"):
+    """The `b<n>` of each file of the backlog folder, by number; a `.md` file named otherwise is refused, never
+    skipped."""
+    found, lay = [], layout.of(root)
+    for path in lay.backlog.glob("*.md"):
         if not is_item(path.stem):
-            raise Refused("%s: id: the file name is not b<n>" % (BACKLOG / path.name).as_posix())
+            raise Refused("%s: id: the file name is not b<n>" % lay.relative(path))
         found.append(path.stem)
     return sorted(found, key=number)
 
@@ -178,7 +186,7 @@ def items(root):
 
 
 def load(root, name):
-    rel = rel_of(name)
+    rel = rel_of(root, name)
     item = parse(shop_files.read(Path(root) / rel, root), rel)
     if item.name != name:
         raise Refused("%s: id %s does not end in %s" % (rel, item.ident, name))
@@ -187,13 +195,14 @@ def load(root, name):
 
 def find(root, name):
     """The item `name`; refused when it has no file."""
-    if not is_item(name) or not (Path(root) / rel_of(name)).is_file():
-        raise Refused("there is no item %s in %s/" % (name, BACKLOG.as_posix()))
+    if not is_item(name) or not (Path(root) / rel_of(root, name)).is_file():
+        lay = layout.of(root)
+        raise Refused("there is no item %s in %s/" % (name, lay.relative(lay.backlog)))
     return load(root, name)
 
 
 def next_name(root):
-    """`b<highest + 1>` over the files of .shop/backlog/ (D4)."""
+    """`b<highest + 1>` over the files of the backlog folder (D4)."""
     return "b%d" % (max(map(number, names(root)), default=0) + 1)
 
 
@@ -219,7 +228,7 @@ def as_dict(item):
 
 def commit(root, item, message):
     """Write the item's file and commit that one path (D3: git history is the item's log)."""
-    rel = rel_of(item.name)
+    rel = rel_of(root, item.name)
 
     def write():
         path = Path(root) / rel

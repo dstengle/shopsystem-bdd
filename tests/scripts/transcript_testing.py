@@ -102,13 +102,13 @@ def crowded(repo, items=200, batches=20):
     hook's time is measured on."""
     for n in range(1, items + 1):
         item = backlog_items.Item("b%d" % n, "item/ex.com/prod/ctx/b%d" % n, "Item number %d" % n, "shaped", "own")
-        path = Path(repo) / backlog_items.rel_of(item.name)
+        path = Path(repo) / backlog_items.rel_of(repo, item.name)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(backlog_items.render(item))
     for n in range(1, batches + 1):
         batch = batch_plan.Batch("batch-%d" % n, "batch/ex.com/prod/ctx/batch-%d" % n, "merged", "main", "0" * 40,
                                  "batch-%d" % n, None, [batch_plan.Task("t1", "b%d" % n, "done", "batch-%d-t1" % n)])
-        path = Path(repo) / batch_plan.rel_of(batch.name)
+        path = Path(repo) / batch_plan.rel_of(repo, batch.name)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(batch_plan.render(batch))
     subprocess.run(["git", "add", "-A"], cwd=repo, check=True)

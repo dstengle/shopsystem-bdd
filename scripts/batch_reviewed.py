@@ -104,7 +104,7 @@ def reviewed(root, name, transcript=None):
         batch.status = "building" if still else "awaiting-merge"
         said = "; open %s" % ", ".join("%s %s" % (f.fid, _label(root, f)) for f in still) if still else ""
         batch_plan.commit(root, batch, [], "%s: %s review %d -> %s%s" % (COMMAND, batch.name, k, batch.status, said),
-                          files={batch_findings.rel_of(batch.name, k): text})
+                          files={batch_findings.rel_of(root, batch.name, k): text})
         return review
 
 

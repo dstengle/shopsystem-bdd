@@ -15,8 +15,13 @@ from backlog_items import Refused, label
 from backlog_section import SECTION, UNIVERSAL, read, render, takes
 from plumbing import layout
 
-REL = layout.default().universal.as_posix()     # as the context folder holds it
 IDENT = re.compile(r"^universal#(U[1-9]\d*)$")
+
+
+def rel(root):
+    """The path of the universal conditions of `root`, as text from its context folder (b1043)."""
+    lay = layout.of(root)
+    return lay.relative(lay.universal)
 
 
 def _line(uid):
@@ -28,11 +33,11 @@ def check_recodify(root, item):
     """Refused unless the item takes lines, spec/universal.md is there in the old language, and the item does not
     switch it already."""
     takes(item)
-    path = Path(root) / REL
+    path = Path(root) / rel(root)
     if not path.is_file():
-        raise Refused("work line: there is no %s to recodify" % REL)
+        raise Refused("work line: there is no %s to recodify" % rel(root))
     if not spec_read.codified(path, (backlog_recodify.OLD,)):
-        raise Refused("work line: %s does not say `language: %s`" % (REL, backlog_recodify.OLD))
+        raise Refused("work line: %s does not say `language: %s`" % (rel(root), backlog_recodify.OLD))
     if read(item, "the item %s" % item.name).universal_language:
         raise Refused("work line: %s recodifies %s already" % (label(item), UNIVERSAL))
 
@@ -54,31 +59,34 @@ def check_retires(root, item, ident):
     uid = found.group(1)
     held = spec_read.read_universal(root)
     if uid not in {u.id for u in held.conditions}:
-        raise Refused("work line: %s is nonexistent: %s holds no live universal condition %s" % (ident, REL, uid))
+        raise Refused("work line: %s is nonexistent: %s holds no live universal condition %s" % (ident, rel(root), uid))
     if uid in read(item, "the item %s" % item.name).universal_retired:
         raise Refused("work line: %s retires %s already" % (label(item), ident))
     return uid
 
 
 def lay(into, blocks, files):
-    """The universal block's marker and retired conditions laid onto `into/spec/universal.md`; its path added to
+    """The universal block's marker and retired conditions laid onto the universal conditions of `into`; its path added to
     `files` when it changed."""
-    path = Path(into) / REL
-    if not (blocks.universal_language or blocks.universal_retired) or not path.is_file():
+    if not (blocks.universal_language or blocks.universal_retired):
+        return
+    name = rel(into)
+    path = Path(into) / name
+    if not path.is_file():
         return
     text = was = path.read_text()
     for uid in blocks.universal_retired:
         found = re.search(_line(uid), text)
         if found is None:
-            raise Refused("universal#%s is nonexistent: %s holds no live universal condition %s" % (uid, REL, uid))
+            raise Refused("universal#%s is nonexistent: %s holds no live universal condition %s" % (uid, name, uid))
         text = text[:found.start()] + text[found.end():]
     text = backlog_retires._listed(text, blocks.universal_retired)
     text = backlog_recodify.lay(text) if blocks.universal_language else text
-    _write(path, text, was, files)
+    _write(path, name, text, was, files)
 
 
-def _write(path, text, was, files):
+def _write(path, name, text, was, files):
     if text != was:
         path.write_text(text)
-        if REL not in files:
-            files.append(REL)
+        if name not in files:
+            files.append(name)

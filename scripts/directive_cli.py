@@ -68,7 +68,7 @@ def listing(args):
     except Refused as why:
         return refused("directives", why)
     if not found:
-        print("there is no %sdirective in %s/" % ("" if args.all else "live ", directive.DIRECTIVES.as_posix()))
+        print("there is no %sdirective in %s/" % ("" if args.all else "live ", directive.shown(args.root)))
         return 0
     head = ["id", "date", "age", *(["status"] if args.all else []), "words"]
     out = ["| %s |" % " | ".join(head), "|%s" % ("---|" * len(head))]

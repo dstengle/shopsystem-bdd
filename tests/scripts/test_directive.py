@@ -19,7 +19,7 @@ def quote(repo, n=1, words="Merge and release while I am away."):
     at = datetime.datetime(2026, 11, 16, 10, tzinfo=datetime.UTC)
     found = conversation_quote.Quote("quote-%d" % n, "quote/ex.com/prod/ctx/quote-%d" % n, "s", "m%d" % n,
                                      "2026-11-16", words, [Message("m%d" % n, "person", at, words)])
-    path = repo / conversation_quote.rel_of(found.name)
+    path = repo / conversation_quote.rel_of(repo, found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(conversation_quote.render(found))
     git(repo, "add", "-A")
@@ -45,7 +45,7 @@ def test_a_directive_reads_back_as_written(why):
                                                   ("quote: quote-1", "quote: q1", "quote"),
                                                   ("> Merge", "Merge", "words")])
 def test_a_malformed_directive_is_refused_naming_the_field(kept, old, new, said):
-    path = kept / directive.rel_of("directive-1")
+    path = kept / directive.rel_of(kept, "directive-1")
     with pytest.raises(Refused, match=said):
         directive.parse(path.read_text().replace(old, new), "x.md")
 

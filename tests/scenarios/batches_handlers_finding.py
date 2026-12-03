@@ -58,7 +58,7 @@ def recorded(step, name):
         number=1, batch=n, ident="review/%s/%s/review-1" % (shop_files.context_path(step.repo), n),
         pull_request=T.URL % 1, head=head, range="%s..%s" % (W.field(plan, "forked_from"), head), result="fix-now" if findings else "clean",
         verdict="A fix is due." if findings else "Nothing to fix.", findings=findings)
-    (step.repo / batch_findings.rel_of(n, 1)).write_text(batch_findings.render(review))
+    (step.repo / batch_findings.rel_of(step.repo, n, 1)).write_text(batch_findings.render(review))
     T.git(step, "add", "-A")
     T.git(step, "commit", "-q", "-m", "%s: review 1 -> building" % n)
 

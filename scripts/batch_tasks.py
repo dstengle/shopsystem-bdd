@@ -93,7 +93,7 @@ def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=
 
 
 def item_ids(root, item):
-    return backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(item.name)))
+    return backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(root, item.name)))
 
 
 def tree_of(root, batch, task):
@@ -144,7 +144,7 @@ def resume(root, name):
 
 
 def resume_said(root, batch, out):
-    said = ["%s %s: plan %s" % (batch.name, batch.status, batch_plan.rel_of(batch.name))]
+    said = ["%s %s: plan %s" % (batch.name, batch.status, batch_plan.rel_of(root, batch.name))]
     for task, tree in out:
         item = backlog_items.find(root, task.item)
         label = "%s %s" % (task.task, backlog_items.label(item))

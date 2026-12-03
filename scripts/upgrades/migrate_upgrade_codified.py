@@ -22,8 +22,6 @@ from plumbing import layout
 
 from upgrades.migrate_upgrade_ids import WORK, Changes, context_path
 
-RESTATED = layout.default().restated.as_posix()
-CAPS = layout.default().capabilities.as_posix()
 RID = re.compile(r"^\[r(\d+)\]\s*")
 TABLE_ID = re.compile(r"^\[r\d+\]$")
 MARKER = "codified-1"
@@ -122,8 +120,14 @@ def scaffold(text):
     return re.sub(r"(?m)\A(---\n(?:.*\n)*?)retired:.*\n", r"\1retired: []\n", out, count=1)
 
 
+def restated_rel(root):
+    """The restated ids' file of the context at `root`, as text from its context folder (b1043)."""
+    lay = layout.located(root)
+    return lay.relative(lay.restated)
+
+
 def capabilities(root):
-    folder = root / CAPS
+    folder = layout.located(root).capabilities
     return sorted(folder.glob("*.md")) if folder.is_dir() else []
 
 
@@ -199,7 +203,7 @@ def blobs(root, tree):
 def references(root, names, frozen_here, changes):
     """Write the old references of each tracked file of .shop/work that predates the conversion."""
     pattern, now = ref_pattern(root, names), blobs(root, None)
-    added = None if frozen_here else git(root, "log", "--diff-filter=A", "--format=%H", "--", RESTATED).split()
+    added = None if frozen_here else git(root, "log", "--diff-filter=A", "--format=%H", "--", restated_rel(root)).split()
     freeze = added[-1] if added else None
     then = blobs(root, freeze) if freeze else None
     for rel in sorted(now):
@@ -222,14 +226,15 @@ def references(root, names, frozen_here, changes):
 def plan(root):
     changes = Changes()
     changes.notes = []
-    frozen_here = not (root / RESTATED).is_file()
+    rel = restated_rel(root)
+    frozen_here = not (root / rel).is_file()
     names = {p.stem for p in capabilities(root)}
-    if frozen_here and (root / CAPS).is_dir():
+    if frozen_here and layout.located(root).capabilities.is_dir():
         found = restated(root)
-        changes.texts[RESTATED] = json.dumps(found, indent=1) + "\n"
-        changes.notes.append("wrote %s: the text of %d 0.29 ids" % (RESTATED, len(found)))
+        changes.texts[rel] = json.dumps(found, indent=1) + "\n"
+        changes.notes.append("wrote %s: the text of %d 0.29 ids" % (rel, len(found)))
     elif not frozen_here:
-        names |= {k.split("#", 1)[0] for k in json.loads((root / RESTATED).read_text())}
+        names |= {k.split("#", 1)[0] for k in json.loads((root / rel).read_text())}
     for path in capabilities(root):
         text = path.read_text()
         if codified(text):

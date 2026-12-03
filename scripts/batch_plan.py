@@ -13,7 +13,6 @@ from batch_git import current_branch
 from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
 
-BATCHES = layout.default().batches     # as the context folder holds them
 STATUSES = ("building", "in-review", "awaiting-merge", "merged", "abandoned")
 OPEN = STATUSES[:3]
 TASK_STATUSES = ("pending", "running", "done", "failed")
@@ -51,8 +50,26 @@ def number(name):
     return int(name.split("-", 1)[1])
 
 
-def rel_of(name):
-    return (BATCHES / str(number(name)) / "plan.md").as_posix()
+def folder(root):
+    """The batches folder of the context of `root`, as its layout gives it (b1043)."""
+    return layout.of(root).batches
+
+
+def folder_of(root, name):
+    """The folder of the batch `name`: its plan, reviews and defects."""
+    return folder(root) / str(number(name))
+
+
+def shown(root):
+    """The batches folder of the context of `root`, as text from its context folder."""
+    lay = layout.of(root)
+    return lay.relative(lay.batches)
+
+
+def rel_of(root, name):
+    """The path of the plan of the batch `name`, as text from the context folder of `root`."""
+    lay = layout.of(root)
+    return lay.relative(lay.batches / str(number(name)) / "plan.md")
 
 
 def _sections(body, rel):
@@ -122,17 +139,17 @@ def render(batch):
 
 
 def names(root):
-    """The `batch-<n>` of each `.shop/batches/<n>/plan.md`, by number; one not named by a number is refused."""
+    """The `batch-<n>` of each `<n>/plan.md` of the batches folder, by number; one not named by a number is refused."""
     found = []
-    for path in (Path(root) / BATCHES).glob("*/plan.md"):
+    for path in folder(root).glob("*/plan.md"):
         if not re.fullmatch(r"[1-9]\d*", path.parent.name):
-            raise Refused("%s: id: the directory name is not a number" % path.relative_to(root).as_posix())
+            raise Refused("%s: id: the directory name is not a number" % layout.of(root).relative(path))
         found.append("batch-%s" % path.parent.name)
     return sorted(found, key=number)
 
 
 def load(root, name):
-    rel = rel_of(name)
+    rel = rel_of(root, name)
     batch = parse(shop_files.read(Path(root) / rel, root), rel)
     if batch.name != name:
         raise Refused("%s: id %s does not end in %s" % (rel, batch.ident, name))
@@ -144,8 +161,8 @@ def batches(root):
 
 
 def find(root, name):
-    if not is_batch(name) or not (Path(root) / rel_of(name)).is_file():
-        raise Refused("there is no batch %s in %s/" % (name, BATCHES.as_posix()))
+    if not is_batch(name) or not (Path(root) / rel_of(root, name)).is_file():
+        raise Refused("there is no batch %s in %s/" % (name, shown(root)))
     return load(root, name)
 
 
@@ -182,14 +199,14 @@ def commit(root, batch, items, message, files=None):
     """`plan.md`, each item's file and each of `files` ({rel: text}) written and committed together on the current
     branch; the caller holds `batch_git.locked`."""
     files = files or {}
-    rels = [rel_of(batch.name)] + [backlog_items.rel_of(i.name) for i in items] + list(files)
+    rels = [rel_of(root, batch.name)] + [backlog_items.rel_of(root, i.name) for i in items] + list(files)
 
     def write():
         path = Path(root) / rels[0]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render(batch), encoding="utf-8")
         for item in items:
-            (Path(root) / backlog_items.rel_of(item.name)).write_text(backlog_items.render(item), encoding="utf-8")
+            (Path(root) / backlog_items.rel_of(root, item.name)).write_text(backlog_items.render(item), encoding="utf-8")
         for rel, text in files.items():
             (Path(root) / rel).parent.mkdir(parents=True, exist_ok=True)
             (Path(root) / rel).write_text(text, encoding="utf-8")

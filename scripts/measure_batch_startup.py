@@ -66,10 +66,10 @@ def digressions_of(entries):
 
 def recorded_at(root, batch, k):
     """The time of the commit that added review k's record, or None."""
-    done = subprocess.run(["git", "log", "--diff-filter=A", "--format=%cI", "--", batch_findings.rel_of(batch, k)],
+    done = subprocess.run(["git", "log", "--diff-filter=A", "--format=%cI", "--", batch_findings.rel_of(root, batch, k)],
                           cwd=root, capture_output=True, text=True)
     times = done.stdout.split() if done.returncode == 0 else []
-    return moment(times[-1], batch_findings.rel_of(batch, k)) if times else None
+    return moment(times[-1], batch_findings.rel_of(root, batch, k)) if times else None
 
 
 def review_waits(root, batch, reviews, requests, types):

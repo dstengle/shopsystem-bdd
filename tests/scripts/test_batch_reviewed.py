@@ -38,7 +38,7 @@ def reviewed(repo, text):
 
 
 def record(repo, k=1):
-    rel = batch_findings.rel_of("batch-1", k)
+    rel = batch_findings.rel_of(repo, "batch-1", k)
     return batch_findings.parse((repo / rel).read_text(), rel)
 
 
@@ -126,7 +126,7 @@ def test_reviewed_refuses_a_stale_brief(briefed, batch_outside):
     done = reviewed(briefed, CLEAN)
     assert done.returncode == 1 and "work batch brief" in done.stderr, done.stderr
     assert state(briefed) == before and gh_calls(batch_outside) == calls
-    assert not (briefed / batch_findings.rel_of("batch-1", 1)).exists()
+    assert not (briefed / batch_findings.rel_of(briefed, "batch-1", 1)).exists()
 
 
 @pytest.mark.parametrize("fail, text", [("pr comment", FIX_NOW_B1), ("pr ready", CLEAN)], ids=["comment", "ready"])
@@ -137,10 +137,10 @@ def test_a_failing_gh_records_nothing(briefed, monkeypatch, fail, text):
     done = reviewed(briefed, text)
     assert done.returncode == 1 and "gh %s failed" % fail in done.stderr, done.stderr
     assert batch_plan.find(briefed, "batch-1").status == "in-review" and state(briefed) == before
-    assert not (briefed / batch_findings.rel_of("batch-1", 1)).exists()
+    assert not (briefed / batch_findings.rel_of(briefed, "batch-1", 1)).exists()
     monkeypatch.delenv("STUB_GH_FAIL")
     ok(work(briefed, "batch", "reviewed", "batch-1"))
-    assert (briefed / batch_findings.rel_of("batch-1", 1)).is_file()
+    assert (briefed / batch_findings.rel_of(briefed, "batch-1", 1)).is_file()
 
 
 def test_model_check_takes_the_review_record(briefed):
@@ -191,7 +191,7 @@ def dispatch(repo, agent, prompt, reply, kind="shopsystem-bdd:pr-reviewer", sess
 
 
 def kept_title(repo):
-    rel = batch_findings.rel_of("batch-1", 1)
+    rel = batch_findings.rel_of(repo, "batch-1", 1)
     return batch_findings.parse((repo / rel).read_text(), rel).findings[0].title
 
 

@@ -21,7 +21,7 @@ def _names(root):
 
 def _keep(root, text):
     (root / ".shop").mkdir(exist_ok=True)
-    (root / shop_contexts.REL).write_text(text)
+    (root / shop_contexts.rel(root)).write_text(text)
 
 
 def test_every_part_is_named_at_once_with_what_mends_it(tmp_path):
@@ -49,7 +49,7 @@ def test_an_empty_context_configuration_and_an_empty_version_file_are_named(tmp_
 
 def test_a_file_that_is_not_utf_8_is_named_beside_the_rest(tmp_path):
     (tmp_path / ".shop").mkdir()
-    (tmp_path / shop_contexts.REL).write_bytes(b"\xff")
+    (tmp_path / shop_contexts.rel(tmp_path)).write_bytes(b"\xff")
     (tmp_path / VERSION_FILE).write_bytes(b"0.47.0 \xff\n")
     assert _names(tmp_path) == ["context configuration:.shop/contexts.toml", "plugin version file:.shop/plugin-version"]
     assert ".shop/contexts.toml is not UTF-8" in dict(shop_inspect.found(tmp_path))[_names(tmp_path)[0]]
@@ -74,7 +74,7 @@ def test_a_shop_folder_the_layout_moves_is_inspected_there(tmp_path):
 
 def test_the_context_commands_refuse_a_context_configuration_that_is_not_utf_8(tmp_path):
     root = _example(tmp_path)
-    (root / shop_contexts.REL).write_bytes(b"\xff")
+    (root / shop_contexts.rel(root)).write_bytes(b"\xff")
     for command in (["keep", "bounded-context/example.org/notes/other"], ["list"]):
         done = shop_run.run("work", "--root", root, "context", *command)
         assert done.gave("refused") and "is not UTF-8" in done.stderr, done.stdout + done.stderr

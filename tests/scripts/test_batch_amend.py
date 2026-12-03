@@ -54,7 +54,7 @@ def test_a_failed_amend_puts_back_the_bases_commit_with_the_branches(started):  
     build(started, "t1", "b1", ["r5"])
     assert work(started, "batch", "done", "batch-1", "t1").returncode == 0
     assert work(started, "line", "b1", "--into", "work-queue", "--group", "Abandon again", THIRD).returncode == 0
-    files = [batch_plan.rel_of("batch-1"), backlog_items.rel_of("b1")]
+    files = [batch_plan.rel_of(started, "batch-1"), backlog_items.rel_of(started, "b1")]
     was = [(started / rel).read_text() for rel in files]
     heads = [git(started, "rev-parse", b).strip() for b in ("batch-1", "batch-1-b1")]
     hook = started / ".git" / "hooks" / "commit-msg"

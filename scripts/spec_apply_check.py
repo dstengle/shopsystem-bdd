@@ -78,7 +78,7 @@ def violating(tree, items, before=frozenset()):
              if name in readiness_bound.KEPT} - set(before)
     found = []
     for item in items:
-        blocks = backlog_lines.read(item, backlog_items.rel_of(item.name))
+        blocks = backlog_lines.read(item, item.rel)
         mine = set(backlog_lines.ids(blocks))
         ops = readiness_bound.operations(model_elements(blocks), model.facts, mine)
         reasons = readiness_bound.reasons(bound, ops, labels)
@@ -138,7 +138,7 @@ def brought(root, item):
     problems likewise, and the reasons of the bound check (v_pb1, v_pb2) and of v_m9 the item brings, naming its
     operation, its outcome or its line (readiness_bound)."""
     from readiness_bar import model_elements
-    blocks = backlog_lines.read(item, backlog_items.rel_of(item.name))
+    blocks = backlog_lines.read(item, backlog_items.rel_of(root, item.name))
     mine = set(backlog_lines.ids(blocks))
 
     def check(model, found, labels):
