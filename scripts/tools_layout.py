@@ -26,7 +26,7 @@ HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
 def ruled(path):
     """Whether the rule reads the Python file `path` (relative to the repository's top)."""
     parts = Path(path).parts
-    return bool(parts) and parts[0] in UNDER
+    return bool(parts) and parts[0] in UNDER and Path(path).as_posix() not in PATH_MODULES
 
 
 def added(since, path):
