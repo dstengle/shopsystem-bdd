@@ -237,3 +237,16 @@ Feature: Decisions
     Then the decisions service keeps the design-decision d2
     And the design-decision d2 conforms to the kind form
     And the decisions service keeps this decisions index
+
+  @g28 @r28
+  Scenario: A layout file's spec folder holds an entered design-decision
+    Given a spec folder s1
+    And a layout file l1
+    And the layout file l1 has the spec folder s1
+    And a context folder c1
+    And the context folder c1 holds the layout file l1
+    And a design-decision d1
+    When the person enters the design-decision d1
+    Then the layout file l1 has the spec folder s2
+    And the decisions service keeps the design-decision d2
+    And the spec folder s2 holds the design-decision d2

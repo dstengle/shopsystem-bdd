@@ -1378,3 +1378,16 @@ Feature: Batches
     And the batches service returns the review folder r1
     And the batches service returns the findings file f1
     And the review folder r1 holds the findings file f1
+
+  @g223 @r223
+  Scenario: A layout file's shop directory holds the plan of an opened batch
+    Given a shop directory s1
+    And a layout file l1
+    And the layout file l1 has the shop directory s1
+    And a context folder c1
+    And the context folder c1 holds the layout file l1
+    And a batch b1
+    When the person opens the batch b1
+    Then the layout file l1 has the shop directory s2
+    And the batches service keeps the batch plan b2
+    And the shop directory s2 holds the batch plan b2

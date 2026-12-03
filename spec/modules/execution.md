@@ -163,10 +163,12 @@ object context folder kind of file
 
 object layout file kind of file
   relations: has → spec folder (one)
+  relations: has → shop directory (one)
 
 object layout file form kind of artifact
 
 object spec folder kind of file
+  relations: holds → design-decision (many)
 
 object default layout kind of text
 
