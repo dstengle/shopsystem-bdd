@@ -1,0 +1,5 @@
+spec = "spec"
+features = "features"
+tests = "tests"
+code = ["plugin/scripts"]
+shop = ".shop"

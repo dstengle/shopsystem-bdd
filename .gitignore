@@ -2,5 +2,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .superpowers/
-.shop/scratch/
-.shop/worktrees/
+shopfloor/.shop/scratch/
+shopfloor/.shop/worktrees/
