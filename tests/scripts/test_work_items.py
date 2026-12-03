@@ -115,7 +115,7 @@ def test_work_items_imports_no_plumbing_at_load():
 
 def test_a_work_items_importing_plumbing_at_top_level_is_caught_at_load(tmp_path):
     """b1049: the probe catches the regression b1024 brought, a top-level import of plumbing in work_items."""
-    scripts = tmp_path / "scripts"
+    scripts = tmp_path / "copy"
     _scripts_copy(scripts)
     source = scripts / "work_items.py"
     source.write_text(source.read_text() + "\nfrom plumbing import layout\n")
