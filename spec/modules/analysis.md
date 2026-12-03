@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/analysis
 kind: module
-imports: [specification, tracking, upgrades]
+imports: [specification, tracking, upgrades, execution]
 ---
 
 # Codebase analysis

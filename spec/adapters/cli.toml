@@ -972,6 +972,7 @@ requirements = [
   "batches#r208: While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r209: While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r227: While a session works in a project folder and a task of an item is `running` and the item holds a chore and the chore holds a file and a kept change in the workspace of the task touches the file and the chore does not break in the workspace of the task, when the session finishes the task, the batches service shall set the status of the task to `done`.",
+  "batches#r228: While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path, if a session finishes the task, then the batches service shall refuse the request and name the layout path and the Python file.",
 ]
 [operations."batches.finish".parameters]
 task = { positional = 2 }
@@ -1191,6 +1192,7 @@ requirements = [
   "code-analysis#r19: While a Python file adds a layout path, when the person lints this repository, the code analysis service shall return the layout path, fail the check and name the Python file.",
   "code-analysis#r20: While a path module adds a layout path, when the person lints this repository, the code analysis service shall complete the request.",
   "code-analysis#r21: While a Python file holds a layout path and the Python file adds no layout path, when the person lints this repository, the code analysis service shall complete the request.",
+  "code-analysis#r22: While this session works in a project folder and a Python file differs from the base branch and the Python file holds a finding of an analysis tool, when the person lints this repository, the code analysis service shall return the finding and fail the check.",
 ]
 [operations."code analysis.lint".parameters]
 file = { positional = 1 }
