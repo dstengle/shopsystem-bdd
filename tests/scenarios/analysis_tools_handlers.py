@@ -161,6 +161,8 @@ def given_holds(step):
     """A coverage map holds a test (the test's file is in the project the map is made of), a Python file holds a
     test, a file holds a finding or none."""
     np = step.nps[0]
+    if np.startswith("the layout path"):     # analysis_tools_handlers_layout's
+        return False
     if step.subject.startswith("the coverage map"):
         return
     if np == "no finding":
@@ -278,7 +280,7 @@ def runs_tools(step):
         w.started(repo, files(step), project=False)
     else:
         w.started(repo, {**tests, **files(step)})
-    w.branched(repo, ctx.get("branch"))
+    w.branched(repo, ctx.get("branch"), ctx.get("added"))
     grammar_stub(step)
     argv = shlex.split(bare(step.command))[1:]
     argv += options(step) + target(step, argv)
