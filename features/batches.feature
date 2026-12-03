@@ -1457,3 +1457,23 @@ Feature: Batches
     And the chore c1 does not break in the workspace w1
     When the session s1 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
+
+  @g228 @r228
+  Scenario: A task whose kept change adds a layout path to a Python file is not finished
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And a layout path l1
+    And the Python file p1 adds the layout path l1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the layout path l1
+    And the batches service names the Python file p1
