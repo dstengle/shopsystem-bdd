@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | b1044 | running | batch-220-b1044 |
+| t1 | b1044 | done | batch-220-b1044 |
 | t2 | b1045 | done | batch-220-b1045 |
 | t3 | b1049 | done | batch-220-b1049 |
 
