@@ -10,11 +10,11 @@ item's group out; `--replace-given <capability>#g<n> "<block>"` puts the new blo
 place. A piece the item does not hold is refused, naming it. A universal condition taken out leaves the block's
 `retired:` as it is (the block keeps no pairs of a condition and the id it retires)."""
 import re
-from pathlib import Path
 
 import backlog_forms
 from backlog_items import Refused, commit, find, label, one_line
 from backlog_section import SECTION, read, render, takes
+from plumbing import layout
 
 KINDS = ("universal", "upstream", "given")
 FLAGS = tuple("%s_%s" % (verb, kind) for verb in ("remove", "replace") for kind in KINDS)
@@ -66,7 +66,7 @@ def _upstream(root, blocks, name, new):
         return
     bullet = backlog_forms.upstream_entry(new)
     ident = backlog_forms.UPSTREAM.match(bullet).group(1)
-    index = Path(root) / backlog_forms.INDEX_REL
+    index = layout.of(root).index
     known = backlog_forms.upstreams(index.read_text() if index.is_file() else "") + ids[:at] + ids[at + 1:]
     if ident in known:
         raise Refused("work line: the upstream entry %s: %s is an upstream already" % (bullet, ident))

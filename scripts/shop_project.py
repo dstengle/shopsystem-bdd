@@ -52,7 +52,7 @@ def founded(root, ident, ids, project, render):
     data = shop_layout.read(top)
     entries = dict(data.get("contexts", {}), **{name: rel})
     laid = layout.default(folder)
-    files = {Path(root).resolve() / layout.default().contexts_file: render(ids + [ident]),
+    files = {layout.of(root).contexts_file: render(ids + [ident]),
              shop_layout.file(top): shop_layout.render(entries, data.get("record"))}
     new = {laid.index: INDEX % (ident, name), folder / layout.FILE: layout_text(), laid.contexts_file: render([ident]),
            folder / shop_layout.PYTEST: pytest_text()}

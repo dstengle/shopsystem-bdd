@@ -8,17 +8,16 @@ A request's `## Lines`, `## Questions`, `## Answers`, `## Outcomes` and `## Reso
 answer n answers question n. The text helpers and the turn rule are request_text's (plan 4, D24, D25).
 """
 import re
-from pathlib import Path
 
 import request_form
 import request_gh
 import request_post
 import request_side
+import request_text
 from backlog_items import one_line
 from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
 from request_text import (  # noqa: F401  (SETTLED: imported from here)
-    REQUESTS,
     SETTLED,
     entries,
     field,
@@ -35,9 +34,9 @@ ABOUT = ("A request between bounded contexts, kept by shopsystem-bdd's `work`: e
 
 
 def path_of(root, ident):
-    path = Path(root) / REQUESTS / (ident + ".md")
+    path = request_text.folder(root) / (ident + ".md")
     if "/" in ident or not path.is_file():
-        raise Refused("there is no request %s under %s" % (ident, REQUESTS))
+        raise Refused("there is no request %s under %s" % (ident, layout.of(root).relative(request_text.folder(root))))
     return path
 
 
@@ -158,7 +157,7 @@ def request(root, title, asker, ask_text, sources, thread, raised_for=None, to=N
     upstream = upstream_of(root, sources, to)
     repo = request_gh.repo_of(root, upstream, "work request")
     shop_files.git(root, "rev-parse", "--is-inside-work-tree")
-    directory = Path(root) / REQUESTS
+    directory = request_text.folder(root)
     origin = ["part_of: %s" % thread] if thread is not None else ["source: [%s]" % ", ".join(sources)] if sources else []
     if raised_for is not None and re.fullmatch(r"q\d+", raised_for):     # a bare q<n> names a request of this context
         raised_for = "request/%s/%s" % (shop_files.context_path(root), raised_for)

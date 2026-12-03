@@ -56,7 +56,7 @@ class ProductReading:
         try:
             product = product_store.read(self.root)
         except Refused as why:
-            self.fact("unformed_product", product_store.REL, why.reason)
+            self.fact("unformed_product", product_store.rel(self.root), why.reason)
             return
         name = name_of
         here = bare(self.context)

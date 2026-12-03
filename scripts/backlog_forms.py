@@ -7,7 +7,6 @@ A relation row goes onto the end of its capability's `## Relations` table (the t
 block under its group's lines, a universal condition as the next `[U<n>]` of `spec/universal.md` (past its
 `retired:`), an upstream entry under `## Upstreams` of `spec/index.md`."""
 import re
-from pathlib import Path
 
 import backlog_universal
 import model_forms
@@ -22,7 +21,6 @@ HEADER = ("| from | word | to | cardinality |", "|---|---|---|---|")
 UPSTREAM = re.compile(r"^(bounded-context/[\w.-]+(?:/[\w.-]+)+):(?:\s.*)?$")
 GITHUB = re.compile(r"\bgithub:\s*(\S*)")
 REPO = re.compile(r"[\w.-]+/[\w.-]+")
-UNIVERSAL_REL, INDEX_REL = layout.default().universal.as_posix(), layout.default().index.as_posix()
 
 
 def _blocks(item):
@@ -196,7 +194,7 @@ def add_upstream(root, name, bullet):
     bullet = upstream_entry(bullet)
     ident = UPSTREAM.match(bullet).group(1)
     blocks = _blocks(item)
-    index = Path(root) / INDEX_REL
+    index = layout.of(root).index
     known = upstreams(index.read_text() if index.is_file() else "") + [UPSTREAM.match(b).group(1)
                                                                       for b in blocks.upstreams]
     if ident in known:
@@ -210,7 +208,9 @@ def add_upstream(root, name, bullet):
 def laid_already(into, blocks):
     """A reason for each upstream entry of the item that `into/spec/index.md` names already, before the item's lay:
     there since the entry was written, or laid by an item picked before it (b476)."""
-    index = Path(into) / INDEX_REL
+    if not blocks.upstreams:
+        return []
+    index = layout.of(into).index
     known = upstreams(index.read_text() if index.is_file() else "")
     return ["the upstream entry %s: %s is an upstream of spec/index.md already, or of an item laid before it"
             % (b, UPSTREAM.match(b).group(1)) for b in blocks.upstreams if UPSTREAM.match(b).group(1) in known]
@@ -244,8 +244,8 @@ def _scaffold(into):
             % (shop_files.context_path(into), model_forms.kind_of("universal conditions file")))
 
 
-def _universal_file(into):
-    path = Path(into) / UNIVERSAL_REL
+def _universal_file(lay, into):
+    path = lay.universal
     if not path.is_file():
         path.write_text(_scaffold(into))
     return path
@@ -254,12 +254,13 @@ def _universal_file(into):
 def lay_spec(into, blocks, files):
     """The item's universal conditions, upstream entries and pack terms (backlog_pack) laid into `into/spec`; each
     path changed added to `files`."""
+    lay = layout.of(into) if blocks.universal or blocks.upstreams else None     # the context's own (b1043)
     if blocks.universal:
-        path = _universal_file(into)
+        path = _universal_file(lay, into)
         path.write_text(with_lines(path.read_text(), "Behaviour", ["- [%s] %s" % u for u in blocks.universal]))
-        files.append(UNIVERSAL_REL)
+        files.append(lay.relative(path))
     if blocks.upstreams:
-        path = Path(into) / INDEX_REL
+        path = lay.index
         path.write_text(with_lines(path.read_text(), "Upstreams", ["- %s" % b for b in blocks.upstreams]))
-        files.append(INDEX_REL)
+        files.append(lay.relative(path))
     __import__("backlog_pack").lay(into, blocks, files)

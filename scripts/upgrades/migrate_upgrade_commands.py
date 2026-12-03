@@ -22,7 +22,7 @@ from upgrades.migrate_upgrade_ids import Changes
 
 RENAMED = "0.45.0"     # the release that renamed the commands
 NAMES = ("work", "spec", "model", "measure", "migrate", "tools", "features")
-SETTINGS, CLAUDE, DELIVERY = ".claude/settings.json", "CLAUDE.md", layout.default().delivery.as_posix()
+SETTINGS, CLAUDE = ".claude/settings.json", "CLAUDE.md"
 _NAME = "(%s)" % "|".join(NAMES)
 _OPTION = r"""--(?:root|dir|python)(?:=|[ \t]+)(?:\\?"[^"]*"|'[^']*'|[^\s"';|&()]+)"""     # those before a subcommand
 _FIRST = r"""(?=(?:[ \t]+%s)*[ \t]+([a-z][\w-]*)(?=$|[\s;|&()<>"'\\]))""" % _OPTION      # the subcommand
@@ -119,9 +119,11 @@ def markdown(text):
 
 def tracked(root):
     """The instructions files git tracks, each with its rewrite."""
-    listed = subprocess.run(["git", "ls-files", "-z", "--", SETTINGS, CLAUDE, DELIVERY, "docs"], cwd=root,
+    lay = layout.located(root)
+    kept = lay.relative(lay.delivery)     # the delivery settings, where the context's layout keeps them (b1043)
+    listed = subprocess.run(["git", "ls-files", "-z", "--", SETTINGS, CLAUDE, kept, "docs"], cwd=root,
                             capture_output=True, text=True, check=True).stdout.split("\0")
-    rewrites = {SETTINGS: settings, CLAUDE: markdown, DELIVERY: delivery}
+    rewrites = {SETTINGS: settings, CLAUDE: markdown, kept: delivery}
     for rel in listed:
         if rel in rewrites:
             yield rel, rewrites[rel]

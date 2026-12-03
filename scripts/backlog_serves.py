@@ -41,13 +41,13 @@ def _job(root, job):
     check` only warns of, checks nothing and is said, naming the file (drafting r96, b803)."""
     if not spec_read.JOB.match(job):
         raise Refused("work line: --serves: %r is not a job's name or id" % job)
-    if not (Path(root) / product_store.REL).is_file():
+    if not (Path(root) / product_store.rel(root)).is_file():
         return job, None
     try:
         jobs = product_store.read(root)["jobs"]
     except Refused as why:
         return job, "work line: --serves: %s; the job %s not checked against the product" % (
-            str(why).replace("{names}", product_store.REL), job)
+            str(why).replace("{names}", product_store.rel(root)), job)
     if name_of(job) not in {name_of(j) for j in jobs}:
         raise Refused("work line: --serves: the product holds no job %s" % job, reason="job outside the product",
                       names=["job:%s" % job])

@@ -11,8 +11,6 @@ from pathlib import Path
 import record_write
 from plumbing import shop_files
 
-RECORDS = record_write.RECORDS
-
 
 def dated(date):
     date = date or datetime.date.today().isoformat()
@@ -37,12 +35,12 @@ def design(root, title, summary, body, *, about=None, slug=None, date=None):
     date, text = dated(date), text_of(body)
     slug = record_write.slugged(slug, title)
     name, path = "%s-%s" % (date, slug), shop_files.context_path(root)
-    folder = RECORDS / name
+    folder = record_write.records(root) / name
     if (root / folder).exists():
         raise shop_files.Refused("%s exists, and a committed record is never edited: give another {names}"
                                  % folder.as_posix(), reason="record exists", names=["parameter:slug"])
     about = record_write.attributed(about, root) if about is not None else "bounded-context/%s" % path
-    rel, readme = (folder / "design.md").as_posix(), (RECORDS / "README.md").as_posix()
+    rel, readme = (folder / "design.md").as_posix(), (record_write.records(root) / "README.md").as_posix()
     content = ("---\nid: record/%s/%s\nkind: design\nabout: %s\ndate: %s\n---\n\n# %s\n\n%s\n"
                % (path, name, about, date, title, text))
     row = "| `%s/design.md` | %s | design |\n" % (name, summary)
@@ -61,7 +59,7 @@ def folder_of(root, ref):
     path of its `design.md` or its id `record/<path>/<date>-<topic>`; refused naming the design when it holds no
     `design.md`."""
     name = re.sub(r"/design\.md$", "", ref.strip()).rstrip("/").rpartition("/")[2]
-    folder = RECORDS / name
+    folder = record_write.records(root) / name
     if not name or name in (".", "..") or not (Path(root) / folder / "design.md").is_file():
         raise shop_files.Refused("{names} %r: no design %s/design.md" % (ref, folder.as_posix()),
                                  reason="design that does not exist", names=["parameter:design"])
@@ -80,5 +78,5 @@ def plan(root, title, design_ref, body):
 
     def put():
         (root / rel).write_text("# %s\n\n%s\n" % (title, text), encoding="utf-8")
-    shop_files.committed(root, [rel], "work record: %s" % rel.removeprefix(RECORDS.as_posix() + "/"), put)
+    shop_files.committed(root, [rel], "work record: %s" % rel.removeprefix(record_write.records(root).as_posix() + "/"), put)
     return rel

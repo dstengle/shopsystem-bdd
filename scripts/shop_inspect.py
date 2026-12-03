@@ -21,7 +21,7 @@ WRITE = "write the release the repository is on in it, one line, commit the file
 
 def contexts(root):
     """The findings of the context configuration, each a (what it names, message)."""
-    part = "context configuration:%s" % shop_contexts.REL
+    part = "context configuration:%s" % shop_contexts.rel(root)
     try:
         kept = shop_contexts.kept(root)
     except Refused as why:
@@ -29,17 +29,17 @@ def contexts(root):
                  % (why, KEEP))]
     if not kept:
         return [(part, "the context configuration %s keeps no bounded context: keep each with %s"
-                 % (shop_contexts.REL, KEEP))]
-    return [found for ident in kept for found in unformed(ident)]
+                 % (shop_contexts.rel(root), KEEP))]
+    return [found for ident in kept for found in unformed(root, ident)]
 
 
-def unformed(ident):
+def unformed(root, ident):
     """The finding of a kept id out of the context id form (the check `work context keep` makes, b650), else none."""
     try:
         conformed(ident, "id:%s" % ident)
     except Refused as why:
         return [("id:%s" % ident, "%s: take its line out of %s, then keep the bounded context under its id of the form "
-                 "with %s" % (why, shop_contexts.REL, KEEP))]
+                 "with %s" % (why, shop_contexts.rel(root), KEEP))]
     return []
 
 

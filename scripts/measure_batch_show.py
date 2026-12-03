@@ -6,6 +6,7 @@ from pathlib import Path
 
 import measure_write
 from measure_show import cell, ratio, table
+from plumbing import layout
 from plumbing.transcripts import Refused
 
 TOTALS = (("wall time", "wall_time"), ("session time", "session_time"), ("waiting for merge", "waiting_for_merge"),
@@ -81,10 +82,10 @@ def resolve(root, word):
     """The record `word` names: for `batch-<n>`, its newest measurement (by name, which is by date); else the path."""
     if not re.fullmatch(r"batch-[1-9]\d*", word):
         return Path(word)
-    folder = Path(root) / measure_write.DIRECTORY
+    folder = measure_write.directory(root)
     found = sorted(p for p in folder.glob("*-%s.md" % word) if re.fullmatch(r"\d{4}-\d{2}-\d{2}-%s\.md" % word, p.name))
     if not found:
-        raise Refused("no measurement of %s in %s/; run shop measure batch %s" % (word, measure_write.DIRECTORY.as_posix(),
+        raise Refused("no measurement of %s in %s/; run shop measure batch %s" % (word, layout.located(root).relative(folder),
                                                                             word))
     return found[-1]
 

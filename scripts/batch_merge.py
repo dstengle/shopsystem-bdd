@@ -3,7 +3,7 @@ D6; reviews r7, r8, b491, b874), in the batch's worktree, with `--no-ff` and a m
 branch after the ones before it. git's rerere is on for the merge and its commit, so a resolution recorded before (a
 driver settling a conflict by hand) is used again and one settled now is recorded.
 
-The paths the specification service's apply writes (`OWNED`: `spec/`, `features/`, the spec corpus and the
+The paths the specification service's apply writes (`owned_paths`: `spec/`, `features/`, the spec corpus and the
 catalogues, and any other path the batch's rebuild changed) are the batch branch's own: `work batch review` rebuilt
 them from the base with every in-batch item applied (batch_rebuild), so a merge keeps the batch branch's side of each
 (`merge`'s `owned`) with what the task changed there after its last apply (`since`: a corrected corpus block, a
@@ -26,10 +26,15 @@ CONFLICT = object()
 RERERE = ("-c", "rerere.enabled=true", "-c", "rerere.autoUpdate=true")
 
 UNBUILT = re.compile(r"(?m)^unbuilt:[ \t]*\[(.*)\][ \t]*$")
-# as the context folder holds them: its spec and features folders, and the plugin's spec corpus and grammar files
-OWNED = (layout.default().spec.as_posix() + "/", layout.default().features.as_posix() + "/",
-         plugin_home.relative(plugin_home.SPEC_CORPUS) + "/", plugin_home.relative(plugin_home.RULES),
-         plugin_home.relative(plugin_home.CONSTRUCTS))
+
+
+def owned_paths(tree):
+    """The paths the apply writes in the context folder `tree`: its layout's spec and features folders, and the
+    plugin's spec corpus and grammar files (b1043)."""
+    lay = layout.of(tree)
+    return (lay.relative(lay.spec) + "/", lay.relative(lay.features) + "/",
+            plugin_home.relative(plugin_home.SPEC_CORPUS) + "/", plugin_home.relative(plugin_home.RULES),
+            plugin_home.relative(plugin_home.CONSTRUCTS))
 
 
 def _ids(text):
@@ -37,10 +42,12 @@ def _ids(text):
     return [one.strip() for one in found.group(1).split(",") if one.strip()] if found else None
 
 
-def is_owned(path, owned=()):
-    """Whether the path is one the specification service's apply writes (`OWNED`, or one of `owned`)."""
-    return path in owned or any(path == o.rstrip("/") or path.startswith(o) for o in OWNED if o.endswith("/")) or \
-        path in OWNED
+def is_owned(tree, path, owned=()):
+    """Whether the path is one the specification service's apply writes in `tree` (`owned_paths`, or one of
+    `owned`)."""
+    paths = owned_paths(tree)
+    return path in owned or any(path == o.rstrip("/") or path.startswith(o) for o in paths if o.endswith("/")) or \
+        path in paths
 
 
 def clashes(tree, branch, other):
@@ -52,7 +59,7 @@ def clashes(tree, branch, other):
     names = []
     for line in done.stdout.splitlines()[1:]:
         info, _, name = line.partition("\t")
-        if name and len(info.split()) == 3 and not is_owned(name) and name not in names:
+        if name and len(info.split()) == 3 and not is_owned(tree, name) and name not in names:
             names.append(name)
     return names
 
@@ -73,10 +80,10 @@ def _ours(tree, owned):
     held = set(git(tree, "ls-tree", "-r", "--name-only", "HEAD").stdout.splitlines())
     staged = set(git(tree, "ls-files").stdout.splitlines()) | set(
         git(tree, "diff", "--name-only", "--diff-filter=U").stdout.splitlines())
-    mine = sorted(p for p in held if is_owned(p, owned))
+    mine = sorted(p for p in held if is_owned(tree, p, owned))
     for k in range(0, len(mine), 200):
         git(tree, "checkout", "HEAD", "--", *mine[k:k + 200])
-    added = sorted(p for p in staged - held if is_owned(p, owned))
+    added = sorted(p for p in staged - held if is_owned(tree, p, owned))
     if added:
         git(tree, "rm", "-q", "-f", "--", *added)
 
@@ -114,7 +121,7 @@ def _kept(tree, branch, since, owned):
     worktree's side and staged; the paths that do not merge."""
     paths = git(tree, "diff", "--name-only", "--no-renames", since, branch).stdout.splitlines()
     left = []
-    for path in [p for p in paths if is_owned(p, owned)]:
+    for path in [p for p in paths if is_owned(tree, p, owned)]:
         file = Path(tree) / path
         ours = file.read_text() if file.is_file() else None
         made = _three_way(ours, _unbuilt_as(_show(tree, since, path), ours),

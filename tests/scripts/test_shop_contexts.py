@@ -34,7 +34,7 @@ def test_with_no_product_file_an_id_under_another_product_is_kept(tmp_path, caps
     ident = "bounded-context/elsewhere.org/away/notes"
     assert shop_contexts.keep(repo, ident) == 0
     assert capsys.readouterr().out == "kept %s\n" % ident
-    assert tomllib.loads((repo / shop_contexts.REL).read_text())["contexts"] == [ident]
+    assert tomllib.loads((repo / shop_contexts.rel(repo)).read_text())["contexts"] == [ident]
 
 
 def test_an_id_the_product_id_covers_is_kept_whatever_its_last_part(tmp_path, capsys):
@@ -49,7 +49,7 @@ def test_an_id_the_product_id_covers_is_kept_whatever_its_last_part(tmp_path, ca
     ident = "bounded-context/example.org/home/A.b_C"
     assert shop_contexts.keep(repo, ident) == 0
     assert capsys.readouterr().out == "kept %s\n" % ident
-    kept = tomllib.loads((repo / shop_contexts.REL).read_text())["contexts"]
+    kept = tomllib.loads((repo / shop_contexts.rel(repo)).read_text())["contexts"]
     assert kept == [ident]
     assert _git(repo, "status", "--porcelain") == ""
 
@@ -77,7 +77,7 @@ def test_an_id_out_of_the_context_id_form_is_refused_naming_it_and_nothing_is_ke
         shop_contexts.keep(repo, "nonsense id")
     assert refused.value.reason == "id not in the context id form"
     assert "nonsense id" in str(refused.value)
-    assert not (repo / shop_contexts.REL).exists()
+    assert not (repo / shop_contexts.rel(repo)).exists()
 
 
 def test_a_refused_id_out_of_the_context_id_form_is_named_by_its_value_once(tmp_path):

@@ -12,8 +12,6 @@ from measure_cost import FIELDS
 from plumbing import layout, shop_files, toml_edit
 from plumbing.shop_files import Refused
 
-REL = layout.default().delivery.as_posix()     # as the context folder holds it
-
 
 def _count(v):
     return isinstance(v, int) and not isinstance(v, bool) and v >= 1
@@ -45,14 +43,20 @@ NAMES = ["base", "batch_size", "batch.push", "batch.tests", "batch.worktrees", "
          "review.checks", "prices.<model>"]
 
 
-def setting(name):
+def rel(root):
+    """The path of the delivery settings of `root`, as text from its context folder (b1043)."""
+    lay = layout.of(root)
+    return lay.relative(lay.delivery)
+
+
+def setting(root, name):
     """(table, key, (what, check)) of a setting's name, `batch_size`, `review.checks` or `prices.<model>`."""
     table, _, key = name.rpartition(".") if not name.startswith("prices.") else ("prices", ".", name[7:])
     table = tuple(table.split(".")) if table else ()
     if table == ("prices",) and key:
         return table, key, PRICE
     if (table, key) not in FORM:
-        raise Refused("{names} is no setting the plugin reads in %s (%s)" % (REL, ", ".join(NAMES)),
+        raise Refused("{names} is no setting the plugin reads in %s (%s)" % (rel(root), ", ".join(NAMES)),
                       reason="setting outside the delivery settings form", names=["setting:%s" % name])
     return table, key, FORM[(table, key)]
 
@@ -89,19 +93,19 @@ def problems(text):
 
 
 def set_setting(root, name, text):
-    table, key, form = setting(name)
+    table, key, form = setting(root, name)
     if text is None:
         raise Refused("{names} needs its value", reason="no setting value", names=["setting:%s" % name])
     found = value(name, text, form)
-    path = Path(root) / REL
+    path = Path(root) / rel(root)
     before = path.read_text(encoding="utf-8") if path.is_file() else ""
     try:
         after = toml_edit.with_key(before, table, (key,), found)
     except (tomllib.TOMLDecodeError, ValueError) as why:
-        raise Refused("%s: %s" % (REL, why)) from None
-    shop_files.committed(root, [REL], "work settings set: %s = %s" % (name, toml_edit.literal(found)),
+        raise Refused("%s: %s" % (rel(root), why)) from None
+    shop_files.committed(root, [rel(root)], "work settings set: %s = %s" % (name, toml_edit.literal(found)),
                          lambda: (path.parent.mkdir(parents=True, exist_ok=True), path.write_text(after)))
-    print("%s: %s = %s" % (REL, name, toml_edit.literal(found)))
+    print("%s: %s = %s" % (rel(root), name, toml_edit.literal(found)))
     return 0
 
 

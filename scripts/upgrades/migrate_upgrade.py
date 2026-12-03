@@ -31,7 +31,6 @@ from upgrades import (
 )
 
 SCRIPTS = plugin_home.SCRIPTS
-VERSION_FILE = layout.default().plugin_version.as_posix()
 UNRECORDED = "0.23.1"
 BATCH_KEEPS = "0.47.0"  # a batch opened before it, its branches with the old modules folder, does not survive an upgrade
 BATCH = 500  # paths a `git add` stages at once: one process per batch, not one per file
@@ -102,8 +101,8 @@ def no_version(root):
     return None if re.fullmatch(r"\d+(\.\d+)*", held) else ('it holds "%s"' % held if held else "it is empty")
 
 
-def refusal(held, root=None):
-    path = VERSION_FILE if root is None else layout.located(root).relative(layout.located(root).plugin_version)
+def refusal(held, root):
+    path = layout.located(root).relative(layout.located(root).plugin_version)
     return "%s holds no version: %s" % (path, held)
 
 

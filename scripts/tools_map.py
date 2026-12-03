@@ -9,7 +9,10 @@ import sys
 from plumbing import layout
 from tools_env import Refused, interpreter
 
-MAP = str(layout.default().scratch / "tools" / "coverage")     # in the context folder, where tools runs
+
+def map_path():
+    """The coverage map in the scratch folder of the context where tools runs, as its layout gives it (b1043)."""
+    return str(layout.of().scratch / "tools" / "coverage")
 
 
 def head():
@@ -19,9 +22,10 @@ def head():
 
 def cmd_map(args):
     python, _ = interpreter(args)
-    here = os.path.dirname(MAP)
+    held = map_path()
+    here = os.path.dirname(held)
     os.makedirs(here, exist_ok=True)
-    made = MAP + ".new"  # the last map stays until this run has made one (r49: a refusal changes nothing)
+    made = held + ".new"  # the last map stays until this run has made one (r49: a refusal changes nothing)
     for name in os.listdir(here):
         if name.startswith("coverage.new"):
             os.remove(os.path.join(here, name))
@@ -38,14 +42,14 @@ def cmd_map(args):
     for name in os.listdir(here):
         if name.startswith("coverage") and not name.startswith("coverage.new"):
             os.remove(os.path.join(here, name))
-    os.replace(made, MAP)
-    with open(MAP + ".at", "w") as handle:
+    os.replace(made, held)
+    with open(held + ".at", "w") as handle:
         handle.write(head() + "\n")
     if args.json:
         data, at = read_map()
         print(json.dumps({"commit": at, "tests": test_count(data)}))
         return 0
-    print("%s\nmap: %s, at %s" % (lines[-1] if lines else "", MAP, head()))
+    print("%s\nmap: %s, at %s" % (lines[-1] if lines else "", layout.of().relative(held), head()))
     return 0
 
 
@@ -59,11 +63,12 @@ def read_map():
         import coverage
     except ImportError:
         raise Refused("coverage is missing from %s: shop tools install" % sys.executable)
-    if not os.path.isfile(MAP):
+    held = map_path()
+    if not os.path.isfile(held):
         raise Refused("no map: make one with tools map")
-    data = coverage.CoverageData(basename=os.path.abspath(MAP))
+    data = coverage.CoverageData(basename=os.path.abspath(held))
     data.read()
-    with open(MAP + ".at") as handle:
+    with open(held + ".at") as handle:
         return data, handle.read().strip()
 
 
