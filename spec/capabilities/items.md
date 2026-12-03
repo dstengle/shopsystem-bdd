@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73]
-unbuilt: []
+unbuilt: [r77]
 ---
 
 # Items
@@ -260,4 +260,7 @@ declined, withdrawn, answered and listed.
 
 ### [g76] An item whose line performs another module's lifecycle transition is not readied
 - [r76] While an item is `shaped` and a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.
+
+### [g77] A layout file's shop directory holds the item an idea is noted as
+- [r77] While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.
 

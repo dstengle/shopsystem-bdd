@@ -42,6 +42,7 @@ object plugin version file kind of file
 object content kind of text
 
 object shop directory kind of file
+  relations: holds → item | directive | quote | batch plan (many)
 
 object upgrade step
   attributes: release: 0.24.0 < 0.25.0 < 0.30.0 < 0.31.0 < 0.32.0 < 0.33.0 < 0.34.0

@@ -217,6 +217,7 @@ requirements = [
   "decisions#r14: When the person enters a design-decision over a design-decision whose status is `accepted`, the decisions service shall set the status of the design-decision to `superseded` and keep the design-decision.",
   "decisions#r15: If the person enters a design-decision over a design-decision whose status is not `accepted`, then the decisions service shall refuse the request and name the design-decision.",
   "decisions#r27: When the person enters a design-decision, the decisions service shall keep a design-decision that conforms to the kind form and keep the decisions index.",
+  "decisions#r28: While a context folder holds a layout file that has a spec folder, when the person enters a design-decision, the decisions service shall keep a design-decision in the spec folder of the layout file.",
 ]
 [operations."decisions.enter".parameters]
 title = { positional = 1 }
@@ -378,6 +379,7 @@ requirements = [
   "items#r23: While the shared store is `unreachable`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and complete the request.",
   "items#r24: While this repository is in the workspace of a task, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
   "items#r25: While this repository is in a workspace that has a workspace name and the shared workspace of the workspace has a different workspace name, when the person notes an idea, the backlog service shall keep an item whose status is `idea` and keep the shared workspace.",
+  "items#r77: While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.",
 ]
 [operations."backlog.note idea".parameters]
 title = { positional = 1 }
@@ -878,6 +880,7 @@ requirements = [
   "quotes#r1: When a session quotes a message, the conversation service shall keep a quote from the session that cites the message.",
   "quotes#r4: When a session quotes a queued message, the conversation service shall keep a quote that cites the queued message and return the quote.",
   "quotes#r5: While a session works in a shop folder and a record context records the shop folder, when the session quotes a message, the conversation service shall keep a quote that cites the message and keep the quote in the record context.",
+  "quotes#r6: While a context folder holds a layout file that has a shop directory, when a session quotes a message, the conversation service shall keep a quote in the shop directory of the layout file.",
 ]
 [operations."conversation.quote".parameters]
 message = { positional = 1 }
@@ -888,6 +891,7 @@ cli-only = { options = ["--quote", "--session", "--transcript"] }
 requirements = [
   "directives#r1: When a session gives a directive, the conversation service shall keep a directive whose quote cites a message.",
   "directives#r8: While a session works in a shop folder and a record context records the shop folder, when the session gives a directive, the conversation service shall keep the directive in the record context.",
+  "directives#r9: While a context folder holds a layout file that has a shop directory, when a session gives a directive, the conversation service shall keep a directive in the shop directory of the layout file.",
 ]
 
 [operations."conversation.promote"]
@@ -940,6 +944,7 @@ requirements = [
   "batches#r202: While an item in a batch is `in-batch` and a task of the item has a workspace and the item has a dependency on an item that holds a requirement, when the person opens the batch, the batches service shall keep the workspace that holds the requirement.",
   "batches#r206: While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.",
   "batches#r210: While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds the virtual environment.",
+  "batches#r223: While a context folder holds a layout file that has a shop directory, when the person opens a batch, the batches service shall keep a batch plan in the shop directory of the layout file.",
 ]
 
 [operations."batches.resume"]

@@ -1107,3 +1107,16 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the core line c1
     And the backlog service names `v_m9`
+
+  @g77 @r77
+  Scenario: A layout file's shop directory holds the item an idea is noted as
+    Given a shop directory s1
+    And a layout file l1
+    And the layout file l1 has the shop directory s1
+    And a context folder c1
+    And the context folder c1 holds the layout file l1
+    And an idea i1
+    When the person notes the idea i1
+    Then the layout file l1 has the shop directory s2
+    And the backlog service keeps the item i2
+    And the shop directory s2 holds the item i2

@@ -73,3 +73,20 @@ shall [x5: service the conversation service (constant)]
     in(x6, x3)
     keep(e3, subject: x5, object: x6)
 ```
+
+## r6
+From: b1043 r6.
+
+```reading
+While a context folder holds a layout file that has a shop directory, when a session quotes a message, the conversation service shall keep a quote in the shop directory of the layout file.
+shall [x6: service the conversation service (constant)]
+  while [x1: context folder, x2: layout file, x3: shop directory]
+    of(x3, x2)
+    in(x2, x1)
+  when [x4: session, x5: message]
+    request(e1, conversation.quote, subject: x4, object: x5)
+  response [x7: quote, x8: shop directory]
+    of(x8, x2)
+    in(x7, x8)
+    keep(e2, subject: x6, object: x7)
+```

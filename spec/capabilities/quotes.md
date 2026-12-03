@@ -8,7 +8,7 @@ module: tracking
 specifies: object quote, service conversation: quote, prompt, read
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r6]
 ---
 
 # Quotes
@@ -34,4 +34,7 @@ The person's words quoted from a session's transcript, with the messages they ci
 
 ### [g5] A message quoted at the shop folder is kept in the record context
 - [r5] While a session works in a shop folder and a record context records the shop folder, when the session quotes a message, the conversation service shall keep a quote that cites the message and keep the quote in the record context.
+
+### [g6] A layout file's shop directory holds a quote
+- [r6] While a context folder holds a layout file that has a shop directory, when a session quotes a message, the conversation service shall keep a quote in the shop directory of the layout file.
 
