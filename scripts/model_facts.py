@@ -152,11 +152,11 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         return self
 
     def read_layout(self):
-        """Each path of the old layout under the root is a file problem (r61)."""
-        for path in [self.layout.spec / OLD_FILE] + [self.root / f for f in OLD_FOLDERS]:
-            if path.is_dir() if path.name in OLD_FOLDERS else path.is_file():
-                old = self.rel(path) + ("/" if path.name in OLD_FOLDERS else "")
-                self.problems.append(f"{old}: the layout has no {old}; run scripts/migrate")
+        """Each path of the old layout under the root is a file problem (r61), but one that holds a layout folder (b1059)."""
+        own = [p.resolve() for p in (*self.layout.code, *(getattr(self.layout, f) for f in layout.FOLDERS + OLD_FOLDERS))]
+        olds = [d for d in (self.root / f for f in OLD_FOLDERS) if not any(p.is_relative_to(d.resolve()) for p in own)]
+        for path in [p for p in [self.layout.spec / OLD_FILE] if p.is_file()] + [p for p in olds if p.is_dir()]:
+            self.problems.append("{0}: the layout has no {0}; run scripts/migrate".format(self.rel(path) + "/" * path.is_dir()))
 
     def read_index(self):
         path = self.layout.index
