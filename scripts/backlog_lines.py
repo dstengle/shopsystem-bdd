@@ -37,6 +37,7 @@ from backlog_section import (
     render,
     takes,
 )
+from plumbing import layout
 
 ids = backlog_section.ids  # backlog_lines.ids, as its callers read it
 renumber = backlog_renumber.renumber    # backlog_lines.renumber, as its callers read it
@@ -221,7 +222,7 @@ def lay_onto(into, item, files=None):
 def lay(root, item, into, others=()):
     """`spec/` of `root` copied to `into/spec`, each of `others` laid over the copy, then the item (`lay_onto`). The
     names of the item's capabilities laid."""
-    shutil.copytree(Path(root) / "spec", Path(into) / "spec", dirs_exist_ok=True)
+    layout.located(root).copy_spec(into, dirs_exist_ok=True)
     for other in others:
         lay_onto(into, other)
     return lay_onto(into, item)
@@ -240,7 +241,7 @@ def warn_terms(root, item, bullets):
     words = {m.group(1).strip() for m in (re.match(r"\s*-\s*\*\*(.+?)\*\*", b) for b in bullets or ()) if m}
     copy, found = Path(tempfile.mkdtemp(prefix="term-warn-")), set()
     try:
-        shutil.copytree(Path(root) / "spec", copy / "spec")
+        layout.located(root).copy_spec(copy)
         with spec_held.held(copy):
             before = _v_t6(copy)
             lay_onto(copy, item)

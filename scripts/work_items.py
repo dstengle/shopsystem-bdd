@@ -27,6 +27,8 @@ import os
 import pathlib
 import re
 
+from plumbing import layout
+
 UNREACHED = "SHOPSYSTEM_UNREACHED"      # batch_reach.ENV
 LAID, LAID_REPORT = "SHOPSYSTEM_LAID", "SHOPSYSTEM_LAID_REPORT"     # batch_laid's
 _WORKER = False
@@ -38,7 +40,7 @@ def spec_root(config):
     """The nearest directory at or above where pytest was started that has spec/capabilities/, else pytest's root."""
     start = pathlib.Path(config.invocation_params.dir).resolve()
     for here in (start, *start.parents):
-        if (here / "spec" / "capabilities").is_dir():
+        if layout.located(here).capabilities.is_dir():
             return here
     return pathlib.Path(config.rootpath)
 
@@ -46,7 +48,7 @@ def spec_root(config):
 def tags(root):
     """Every g<n> and r<n> a tag of a feature under `root`/features/ names, in order."""
     found = set()
-    for path in sorted((pathlib.Path(root) / "features").glob("*.feature")):
+    for path in sorted(layout.located(root).features.glob("*.feature")):
         for line in path.read_text().splitlines():
             if line.strip().startswith("@"):
                 found |= set(TAG.findall(line))

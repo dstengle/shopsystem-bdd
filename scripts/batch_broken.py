@@ -19,6 +19,7 @@ import batch_reach
 import batch_rerun
 import batch_tasks
 from batch_git import git
+from plumbing import layout
 from plumbing.shop_files import Refused
 
 
@@ -88,21 +89,22 @@ def _ids(root, task):
 
 def _scenario_tests(root, batch, ids):
     """(test file, test function) of each scenario of the requirement ids `ids` on the batch's branch."""
-    found = set()
+    found, lay = set(), layout.located(root)
     for rid in ids:
         cap, _, number = rid.partition("#")
         try:
-            feature = git(root, "show", "%s:features/%s.feature" % (batch.branch, cap)).stdout
+            feature = git(root, "show", "%s:%s" % (batch.branch, lay.relative(lay.feature(cap)))).stdout
         except Refused:
             continue
-        test = "tests/scenarios/test_%s.py" % cap.replace("-", "_")
+        test = lay.relative(lay.scenario_test(cap))
         found |= {(test, test_name(title)) for title in scenarios(feature, number)}
     return found
 
 
 def _reached(root, batch, task, ids, path):
     """Whether the test file `path` is one the task's change reaches."""
-    if path in {"tests/scenarios/test_%s.py" % i.split("#")[0].replace("-", "_") for i in ids}:
+    lay = layout.located(root)
+    if path in {lay.relative(lay.scenario_test(i.split("#")[0])) for i in ids}:
         return True
     try:
         since = batch_tasks.lines_commit(root, batch, task)

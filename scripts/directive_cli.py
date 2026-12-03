@@ -4,11 +4,11 @@ directive` (the person's words kept as a quote and a live directive citing it, o
 `work drop` (a live directive reviewed), and `work show directive-<n>` (the directive with its quote)."""
 import json
 import sys
-from pathlib import Path
 
 import conversation_quote
 import directive
 from backlog_view import cell
+from plumbing import layout
 from plumbing.shop_files import Refused
 from plumbing.transcripts import Refused as ReadRefused
 
@@ -56,7 +56,7 @@ def write(args):
 def listing(args):
     if args.hook:
         try:
-            text = directive.hook_text(Path.cwd())
+            text = directive.hook_text(layout.context_folder())
         except Exception:  # noqa: BLE001  (a hook never fails a session's start)
             return 0
         if text:

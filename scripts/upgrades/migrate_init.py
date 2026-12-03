@@ -23,7 +23,7 @@ from upgrades.migrate_upgrade import identity, plugin_version
 
 FORM = re.compile(r"bounded-context/[a-z0-9-]+(\.[a-z0-9-]+)+(/[A-Za-z0-9][A-Za-z0-9._-]*)+")
 DEFAULT = layout.default()       # the layout a new context is founded with, unless its folder holds a layout file
-CONFTEST = (DEFAULT.tests / "scenarios" / "conftest.py").as_posix()
+CONFTEST = (DEFAULT.scenarios / "conftest.py").as_posix()
 IGNORE = ".gitignore"
 IGNORED = (".venv/", "__pycache__/", ".pytest_cache/", ".ruff_cache/")
 BASE = "main"       # the base branch: `.shop/delivery.toml`'s default, which the founding writes commented out
@@ -153,7 +153,7 @@ def scaffold(ident, purpose=None, lay=DEFAULT):
              **{folder / ".gitkeep": "" for folder in keep},
              lay.records / "README.md": README_HEAD,
              lay.plugin_version: plugin_version() + "\n",
-             lay.shop / "delivery.toml": DELIVERY}
+             lay.delivery: DELIVERY}
     return {lay.relative(rel): text for rel, text in files.items()}
 
 
@@ -214,7 +214,7 @@ def run(args):
     files = scaffold(args.id, getattr(args, "purpose", None), lay)
     if not lay.features.exists():
         files[lay.relative(lay.features / ".gitkeep")] = ""
-    conftest = lay.relative(lay.tests / "scenarios" / "conftest.py")
+    conftest = lay.relative(lay.scenarios / "conftest.py")
     if not (root / conftest).exists():
         files[conftest] = CONFTEST_TEXT
     ignore = ignore_text(root)

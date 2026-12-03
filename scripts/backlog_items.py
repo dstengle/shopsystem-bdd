@@ -8,10 +8,10 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.shop_files import LINE_BREAKS, Refused
 
-BACKLOG = Path(".shop") / "backlog"
+BACKLOG = layout.default().backlog     # as the context folder holds it
 STATUSES = ("idea", "shaped", "ready", "in-batch", "delivered", "needs-input", "refused", "withdrawn")
 PROVENANCES = ("own", "peer", "product")
 RATINGS = {"value": ("low-value", "medium-value", "high-value"),

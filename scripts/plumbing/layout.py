@@ -113,6 +113,43 @@ class Layout:
     def modules_table(self):
         return self.shop / "modules.toml"
 
+    # the path kinds of the tracking and execution modules (b1024)
+    @property
+    def delivery(self):
+        return self.shop / "delivery.toml"
+
+    @property
+    def contexts_file(self):
+        return self.shop / "contexts.toml"
+
+    @property
+    def scratch(self):
+        return self.shop / "scratch"
+
+    @property
+    def worktrees(self):
+        return self.shop / "worktrees"
+
+    @property
+    def scenarios(self):
+        return self.tests / "scenarios"
+
+    @property
+    def script_tests(self):
+        return self.tests / "scripts"
+
+    def scenario_test(self, name):
+        """The scenario test of the capability `name`."""
+        return self.scenarios / ("test_%s.py" % name.replace("-", "_"))
+
+    def copy_spec(self, into, **options):
+        """The spec folder copied into the folder `into` at its place in the layout, the layout file with it."""
+        import shutil
+        shutil.copytree(self.spec, Path(into) / self.relative(self.spec), **options)
+        if (self.folder / FILE).is_file():
+            shutil.copy2(self.folder / FILE, Path(into) / FILE)
+
+    # the path kinds of migrate and its upgrades (b1025)
     @property
     def plugin_version(self):
         """The file of the plugin release the context was last upgraded to (b1025)."""

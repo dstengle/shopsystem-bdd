@@ -9,11 +9,10 @@ import subprocess
 import tomllib
 from pathlib import Path
 
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused, push_failure, remote  # noqa: F401 -- `remote` is batch_git's to its importers
 
 SCRIPTS = plugin_home.SCRIPTS
-TREES = Path(".shop") / "worktrees"
 
 
 class GitFailed(Refused):
@@ -31,7 +30,7 @@ def git(root, *args):
 
 def delivery(root):
     """`.shop/delivery.toml` of `root`, read; {} when there is none."""
-    path = Path(root) / ".shop" / "delivery.toml"
+    path = layout.located(root).delivery
     if not path.is_file():
         return {}
     try:
@@ -80,7 +79,7 @@ def trees_path(root):
     """Where a batch's worktrees go: `[batch] worktrees` of `.shop/delivery.toml` (relative to the root, or
     absolute), else `.shop/worktrees/` (D19)."""
     given = delivery(root).get("batch", {}).get("worktrees")
-    return Path(root) / (given if given else TREES)
+    return Path(root) / given if given else layout.located(root).worktrees
 
 
 def trees_dir(root):
@@ -104,16 +103,18 @@ def add_tree(root, path, branch, start=None):
     return Path(path)
 
 
-def _top(path):
-    done = subprocess.run(["git", "-C", str(path), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
-    return Path(done.stdout.strip()).resolve() if done.returncode == 0 and done.stdout.strip() else None
+def _is_top(path):
+    """Whether `path` is the top folder of a git work tree: inside one, with no prefix from its top."""
+    done = subprocess.run(["git", "-C", str(path), "rev-parse", "--is-inside-work-tree", "--show-prefix"],
+                          capture_output=True, text=True)
+    return done.returncode == 0 and done.stdout == "true\n\n"
 
 
 def is_tree(path, branch=None):
     """Whether `path` is itself a worktree (not a directory inside another checkout), on `branch` when one is given
     (plan 4 review, S1)."""
     path = Path(path)
-    if not path.is_dir() or _top(path) != path.resolve():
+    if not path.is_dir() or not _is_top(path):
         return False
     return branch is None or current_branch(path) == branch
 
@@ -136,7 +137,8 @@ def tree_for(root, path, branch, command, start=None):
 def uncommitted(tree):
     """The paths a worktree has changed and not committed, untracked files included (`.shop/scratch/` left out)."""
     out = git(tree, "status", "--porcelain", "--untracked-files=all").stdout.splitlines()
-    return [line[3:] for line in out if not line[3:].startswith(".shop/scratch")]
+    scratch = layout.located(tree).relative(layout.located(tree).scratch)
+    return [line[3:] for line in out if not line[3:].startswith(scratch)]
 
 
 def remove_tree(root, path):

@@ -15,10 +15,11 @@ relative to where the tests run, which it leaves out of collection whatever `[ba
 import re
 from pathlib import Path
 
+from plumbing import layout
+
 ENV = "SHOPSYSTEM_UNREACHED"
 EVERYTHING = ("conftest.py", "pytest.ini")
-BOUND = "tests/scripts/test_bound.py"
-BINDINGS = ("features/", "tests/scenarios/")
+BOUND = "test_bound.py"     # in the script tests' folder
 
 
 def touched(git, tree, since, branch):
@@ -27,11 +28,11 @@ def touched(git, tree, since, branch):
 
 
 def _scenario_tests(tree, capabilities, changed):
-    found = []
-    for spec in sorted((Path(tree) / "spec" / "capabilities").glob("*.md")):
+    found, lay = [], layout.located(tree)
+    for spec in sorted(lay.capabilities.glob("*.md")):
         cap = spec.stem
-        test = "tests/scenarios/test_%s.py" % cap.replace("-", "_")
-        reached = cap in capabilities or {test, "features/%s.feature" % cap} & changed
+        test = lay.relative(lay.scenario_test(cap))
+        reached = cap in capabilities or {test, lay.relative(lay.feature(cap))} & changed
         if (Path(tree) / test).is_file() and not reached:
             found.append(test)
     return found
@@ -45,24 +46,29 @@ def _names(text, module):
     return re.search(r"(?:(?<![\w.])%s)%s(?!\w)" % (after, re.escape(stem)), text) is not None
 
 
-def _module(path):
-    """A changed file's (package, stem): its package the dotted folders between `scripts/` and it ("" when none)."""
-    parts = Path(path).parts
-    return ".".join(parts[1:-1]) if parts[0] == "scripts" else "", Path(path).name.removesuffix(".py")
+def _module(lay, path):
+    """A changed file's (package, stem): its package the dotted folders between a code folder and it ("" when none)."""
+    for code in lay.code:
+        top = Path(lay.relative(code))
+        if Path(path).is_relative_to(top):
+            return ".".join(Path(path).relative_to(top).parts[:-1]), Path(path).name.removesuffix(".py")
+    return "", Path(path).name.removesuffix(".py")
 
 
 def _script_tests(tree, changed):
-    here = Path(tree) / "tests" / "scripts"
-    stems = {_module(p) for p in changed
-             if p.startswith("scripts/") or (p.startswith("tests/scripts/") and p.count("/") == 2)}
+    lay = layout.located(tree)
+    here = lay.script_tests
+    codes, tests = tuple(lay.relative(c) + "/" for c in lay.code), lay.relative(here) + "/"
+    stems = {_module(lay, p) for p in changed
+             if p.startswith(codes) or (p.startswith(tests) and "/" not in p[len(tests):])}
     helpers = [p for p in sorted(here.glob("*.py")) if not p.name.startswith("test_")]
     stems |= {("", p.stem) for p in helpers if any(_names(p.read_text(), s) for s in stems)}
-    bound = any(p.startswith(BINDINGS) for p in changed)
+    bound = any(p.startswith((lay.relative(lay.features) + "/", lay.relative(lay.scenarios) + "/")) for p in changed)
     found = []
     for test in sorted(here.glob("test_*.py")):
         rel = test.relative_to(tree).as_posix()
         text = test.read_text()
-        reached = rel in changed or (bound and rel == BOUND) or any(
+        reached = rel in changed or (bound and rel == lay.relative(here / BOUND)) or any(
             _names(text, s) or test.stem.startswith("test_%s" % s[1].split("_")[0]) for s in stems)
         if not reached:
             found.append(rel)

@@ -13,8 +13,9 @@ import backlog_retires
 import spec_read
 from backlog_items import Refused, label
 from backlog_section import SECTION, UNIVERSAL, read, render, takes
+from plumbing import layout
 
-REL = "spec/universal.md"
+REL = layout.default().universal.as_posix()     # as the context folder holds it
 IDENT = re.compile(r"^universal#(U[1-9]\d*)$")
 
 

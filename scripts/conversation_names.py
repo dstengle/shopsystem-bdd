@@ -3,11 +3,11 @@ batch with its name beside its id, items then batches by number, a batch named b
 the SessionStart hook's `work names --hook`, the table under one line telling the session to name things by their
 names, silent when there is nothing to name and never failing a session's start (design goal 10). Standard library
 only."""
-from pathlib import Path
 
 import backlog_items
 import batch_plan
 from backlog_view import cell
+from plumbing import layout
 from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
@@ -42,7 +42,7 @@ def hook_text(cwd):
     when there is nothing to name or no `.shop/`, `work names: <why>` for a refusal. Never raises."""
     try:
         root = top_level(cwd)
-        if root is None or not (Path(root) / ".shop").is_dir() or not rows(root):
+        if root is None or not layout.located(root).shop.is_dir() or not rows(root):
             return ""
         return "%s\n%s" % (HOOK_LINE, table(root))
     except Refused as why:

@@ -17,6 +17,7 @@ import spec_corpus_write
 import spec_held
 import spec_modules
 import spec_read
+from plumbing import layout
 
 PROVIDED = "provider/*/contract.toml"                       # a git pathspec of every provider contract
 READING = re.compile(r"(?ms)^(## [rU][1-9]\d*[ \t]*\n.*?```reading\n)([^\n]*)\n(.*?)\n```")
@@ -28,14 +29,14 @@ def features(tree, laid):
     import batch_generator
     import features_generate
     changed, paths = [], []
-    for path in sorted((Path(tree) / "spec" / "capabilities").glob("*.md")):
-        feature = Path(tree) / "features" / ("%s.feature" % path.stem)
+    for path in sorted(layout.located(tree).capabilities.glob("*.md")):
+        feature = layout.located(tree).feature(path.stem)
         if path.stem in laid or not feature.is_file() or features_generate.uncodified(tree, [path]) \
                 or spec_read.capability(path).frontmatter.get("group") == "guarantees":
             continue
         paths.append(path)
     for path, text in batch_generator.generate_all(tree, paths).items():     # the tree's generator (b740)
-        feature = Path(tree) / "features" / ("%s.feature" % path.stem)
+        feature = layout.located(tree).feature(path.stem)
         if text is not None and text != feature.read_text():
             feature.write_text(text)
             changed.append(feature.relative_to(tree).as_posix())
@@ -49,7 +50,7 @@ def corpus(tree):
         return []
     changed = []
     for path in sorted((Path(tree) / spec_corpus_write.CORPUS).glob("*.md")):
-        held = path.stem == "universal" or (Path(tree) / "spec" / "capabilities" / path.name).is_file()
+        held = path.stem == "universal" or layout.located(tree).capability(path.stem).is_file()
         if not held or not spec_corpus_write.codified(tree, path.stem):
             continue
         was = path.read_text()
@@ -67,17 +68,19 @@ def inputs(tree):
     contracts' pathspec, so that a file a lay takes out, the last of its folder among them, is told too (b770); the
     plugin's packs and grammar outside `tree` no lay changes."""
     top = os.path.realpath(str(tree))
-    read = ["packs", spec_modules.NAME] + (["vocabulary"] if spec_modules.exists(top) else ["capabilities"])
+    lay = layout.located(tree)
+    spec = lay.relative(lay.spec)
+    read = [lay.packs, lay.spec / spec_modules.NAME] + ([lay.vocabulary] if spec_modules.exists(top) else [lay.capabilities])
     out = []
-    for path in spec_held.inputs(tree) + [os.path.join(str(tree), "spec", "universal.md")]:
+    for path in spec_held.inputs(tree) + [str(lay.universal)]:
         rel = os.path.relpath(os.path.realpath(path), top)
         if rel == os.pardir or rel.startswith(os.pardir + os.sep):
             continue
         folder = os.path.dirname(rel)
-        for each in [rel] + ([folder] if folder.startswith("spec" + os.sep) else []):
+        for each in [rel] + ([folder] if folder.startswith(spec + os.sep) else []):
             if each not in out:
                 out.append(each)
-    for each in [os.path.join("spec", name) for name in read] + [PROVIDED]:
+    for each in [lay.relative(p) for p in read] + [PROVIDED]:
         if each not in out:
             out.append(each)
     return out

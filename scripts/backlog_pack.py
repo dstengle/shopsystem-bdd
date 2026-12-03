@@ -9,10 +9,10 @@ of that name would shadow whole (spec_packs' `path_of`). `lay` appends each entr
 pack made when missing, and adds its name to `spec/index.md`'s `imports:`."""
 import re
 from collections import namedtuple
-from pathlib import Path
 
 import spec_packs
 from backlog_items import Refused, commit, find, label
+from plumbing import layout
 
 HEAD = re.compile(r"^### ([a-z0-9]+(?:-[a-z0-9]+)*) pack$")
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -51,7 +51,7 @@ def render(block):
 
 
 def path_of(into, name):
-    return Path(into) / "spec" / "packs" / ("%s.md" % name)
+    return layout.located(into).packs / ("%s.md" % name)
 
 
 def _words(text):
@@ -117,10 +117,11 @@ def _imports(text, name, wanted):
 
 
 def _index(into, name, wanted, files):
-    path = Path(into) / "spec" / "index.md"
+    lay = layout.located(into)
+    path = lay.index
     if path.is_file() and (text := _imports(path.read_text(), name, wanted)) != path.read_text():
         path.write_text(text)
-        files.append("spec/index.md")
+        files.append(lay.relative(path))
 
 
 def _glossed(text, terms):

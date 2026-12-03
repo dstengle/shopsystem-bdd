@@ -12,6 +12,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from plumbing import layout
+
 BOUND = ("v_pb1", "v_pb2")
 KEPT = BOUND + ("v_m9",)    # the codes `before` keeps
 
@@ -51,7 +53,7 @@ def before(tree):
     import spec_catalogued
     copy = Path(tempfile.mkdtemp(prefix="bound-"))
     try:
-        shutil.copytree(Path(tree) / "spec", copy / "spec")
+        layout.located(tree).copy_spec(copy)
         spec_catalogued.copy(tree, copy)
         kept = readiness_before.get(copy, readiness_before.key(copy))
     finally:

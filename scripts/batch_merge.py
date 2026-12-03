@@ -19,13 +19,17 @@ from pathlib import Path
 
 import spec_unbuilt
 from batch_git import git
+from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
 
 CONFLICT = object()
 RERERE = ("-c", "rerere.enabled=true", "-c", "rerere.autoUpdate=true")
 
 UNBUILT = re.compile(r"(?m)^unbuilt:[ \t]*\[(.*)\][ \t]*$")
-OWNED = ("spec/", "features/", "grammar/corpus/spec/", "grammar/rules.md", "grammar/constructs.md")
+# as the context folder holds them: its spec and features folders, and the plugin's spec corpus and grammar files
+OWNED = (layout.default().spec.as_posix() + "/", layout.default().features.as_posix() + "/",
+         plugin_home.relative(plugin_home.SPEC_CORPUS) + "/", plugin_home.relative(plugin_home.RULES),
+         plugin_home.relative(plugin_home.CONSTRUCTS))
 
 
 def _ids(text):
@@ -184,7 +188,7 @@ def built_on(tree, branch, ids):
         caps.setdefault(cap, []).append(rid)
     changed = []
     for cap, rids in caps.items():
-        rel = "spec/capabilities/%s.md" % cap
+        rel = layout.located(tree).relative(layout.located(tree).capability(cap))
         path = Path(tree) / rel
         done = subprocess.run(["git", "show", "%s:%s" % (branch, rel)], cwd=tree, capture_output=True, text=True)
         if not path.is_file() or done.returncode != 0:

@@ -20,7 +20,7 @@ from plumbing.domain_envelope import Response
 from plumbing.shop_files import Refused
 from product_map import conformed, covers
 
-REL = ".shop/contexts.toml"
+REL = layout.default().contexts_file.as_posix()     # as the context folder holds it
 HEADER = "# The bounded contexts this shop keeps, each by its context id; written by `work context keep`.\n"
 
 

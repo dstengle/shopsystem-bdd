@@ -22,7 +22,7 @@ from upgrades.migrate_upgrade_ids import Changes
 
 RENAMED = "0.45.0"     # the release that renamed the commands
 NAMES = ("work", "spec", "model", "measure", "migrate", "tools", "features")
-SETTINGS, CLAUDE, DELIVERY = ".claude/settings.json", "CLAUDE.md", (layout.default().shop / "delivery.toml").as_posix()
+SETTINGS, CLAUDE, DELIVERY = ".claude/settings.json", "CLAUDE.md", layout.default().delivery.as_posix()
 _NAME = "(%s)" % "|".join(NAMES)
 _OPTION = r"""--(?:root|dir|python)(?:=|[ \t]+)(?:\\?"[^"]*"|'[^']*'|[^\s"';|&()]+)"""     # those before a subcommand
 _FIRST = r"""(?=(?:[ \t]+%s)*[ \t]+([a-z][\w-]*)(?=$|[\s;|&()<>"'\\]))""" % _OPTION      # the subcommand
