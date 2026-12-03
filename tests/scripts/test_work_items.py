@@ -89,8 +89,8 @@ def test_a_shop_folder_that_lists_contexts_and_holds_none_is_passed_over_for_the
     """b1047: pytest started at a shop folder whose shop.toml lists contexts and that holds no bounded context falls
     back to pytest's root instead of stopping at the refusal of shop r20."""
     shop = tmp_path / "shop"
-    (shop / "tests").mkdir(parents=True)
+    shop.mkdir()
     (shop / "shop.toml").write_text('[contexts]\nalpha = "alpha"\n')
-    (shop / "tests" / "test_one.py").write_text("def test_one():\n    pass\n")
+    (shop / "test_one.py").write_text("def test_one():\n    pass\n")
     done = pytest(shop)
     assert done.returncode == 0 and "1 passed" in done.stdout, done.stdout + done.stderr
