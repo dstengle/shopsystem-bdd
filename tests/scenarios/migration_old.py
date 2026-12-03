@@ -7,11 +7,10 @@ import shutil
 import subprocess
 import tempfile
 
-import plugin_found
 from plumbing import plugin_home
 
 CONTEXT = "example.org/acme/shop"
-PLUGIN = plugin_found.PLUGIN
+PLUGIN = plugin_home.HOME
 TARGET = "0.31.0"     # the release migration-tools' scenarios describe
 _copy = {}
 

@@ -1,5 +1,6 @@
 """`work batch done` re-runs the tests that failed first (b474, batch_rerun) and a test marked `budget` is retried
 once before it fails (tests/scripts/conftest.py)."""
+import os
 import pathlib
 import subprocess
 import sys
@@ -9,6 +10,7 @@ import batch_git
 import batch_rerun
 import batch_tasks
 import pytest
+from plumbing import plugin_home
 from plumbing.shop_files import Refused
 
 CONFTEST = pathlib.Path(__file__).resolve().parent / "conftest.py"
@@ -113,7 +115,7 @@ def run_budget(tmp_path, body):
                                         "'count'\n\n\n" + body)
     return subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "no:xdist",
                            "-p", "conftest", str(tmp_path)], cwd=tmp_path, capture_output=True, text=True,
-                          env={**batch_git.scripts_env(), "PYTHONPATH": str(CONFTEST.parent)})
+                          env={**batch_git.scripts_env(), "PYTHONPATH": os.pathsep.join((str(CONFTEST.parent), str(plugin_home.SCRIPTS)))})
 
 
 COUNTED = """

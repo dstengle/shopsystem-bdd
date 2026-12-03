@@ -2,11 +2,10 @@
 missing tool fails the test, never skips it, with one message naming `tools install`."""
 import importlib.util
 
-import plugin_found
 import pytest
+from plumbing import plugin_home
 
-plugin_found.on_path()
-SCRIPTS = str(plugin_found.SCRIPTS)
+SCRIPTS = str(plugin_home.SCRIPTS)
 
 WHEELS = ("pgf", "clingo")
 
