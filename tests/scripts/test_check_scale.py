@@ -41,13 +41,13 @@ def ground(domain, facts):
     """(the rules grounded, the seconds to ground and solve) of check.lp over the facts, as `model logic` solves."""
     import clingo
     import spec_solve
-    began = time.time()
+    began = time.process_time()     # this process grounds and solves: CPU time, so a loaded machine does not count
     ctl = clingo.Control(["--warn=none", "--stats"])
     ctl.add("base", [], "\n".join(domain + facts + [spec_solve.CHECK.read_text()]))
     ctl.ground([("base", [])])
     _, done, sat = spec_solve._solve(ctl, spec_solve.LIMIT)
     assert done and sat
-    return ctl.statistics["problem"]["lp"]["rules"], time.time() - began
+    return ctl.statistics["problem"]["lp"]["rules"], time.process_time() - began
 
 
 @pytest.mark.live_logic
@@ -55,5 +55,5 @@ def test_a_four_times_scaled_spec_grounds_near_linear_and_in_time(context):
     domain, facts = context
     one, _ = ground(domain, facts)
     four, took = ground(domain, copies(facts, COPIES))
-    assert took < 8.0, took     # 1.9 s alone on the migrated spec (0.38.0), past 5 s under the parallel suite
+    assert took < 8.0, took     # CPU seconds: 1.9 s wall alone on the migrated spec (0.38.0)
     assert four < 2 * COPIES * one, (one, four)     # a square would be 16 times
