@@ -9,6 +9,8 @@ import re
 import sys
 from pathlib import Path
 
+from plumbing import layout
+
 HERE = Path(__file__).resolve().parent
 C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_handlers.py").encode()).hexdigest()[:12]]
 B, W, local, talk = C.B, C.W, C.local, C.talk
@@ -34,7 +36,7 @@ def number(name):
 def rel(name, step=None):
     """The directive's file; in a scenario with a record context (conversation_handlers_record), in its folder."""
     at = talk(step).get("record", {}).get("records") if step is not None else None
-    return ("%s/" % at if at else "") + ".shop/directives/%d.md" % number(name)
+    return (layout.default(at or "").directives / ("%d.md" % number(name))).as_posix()
 
 
 @local("GivenK", "directive")
