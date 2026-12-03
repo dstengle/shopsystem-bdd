@@ -214,3 +214,30 @@ Feature: Code analysis
     When the person lints the file f1
     Then the code analysis service refuses this request
     And the code analysis service names `vulture`
+
+  @g19 @r19
+  Scenario: A layout path a change adds fails the lint
+    Given a Python file p1
+    And a layout path l1
+    And the Python file p1 adds the layout path l1
+    When the person lints this repository
+    Then the code analysis service returns the layout path l1
+    And the code analysis service fails this check
+    And the code analysis service names the Python file p1
+
+  @g20 @r20
+  Scenario: A layout path a path module adds passes the lint
+    Given a path module p1
+    And a layout path l1
+    And the path module p1 adds the layout path l1
+    When the person lints this repository
+    Then the code analysis service completes this request
+
+  @g21 @r21
+  Scenario: A layout path no change adds passes the lint
+    Given a layout path l1
+    And a Python file p1
+    And the Python file p1 holds the layout path l1
+    And the Python file p1 adds no layout path
+    When the person lints this repository
+    Then the code analysis service completes this request

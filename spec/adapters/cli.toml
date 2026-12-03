@@ -1178,6 +1178,9 @@ requirements = [
   "code-analysis#r16: While a Python file holds a finding of an analysis tool and the Python file does not differ from the base branch, when the person lints this repository, the code analysis service shall complete the request.",
   "code-analysis#r17: While the `<main-checkout>/.venv/bin/python` Python interpreter exists and the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist and no analysis tool is `missing` and a Python file holds no finding, when the person lints the Python file, the code analysis service shall complete the request.",
   "code-analysis#r18: While `vulture` is `missing`, if the person lints a file, then the code analysis service shall refuse the request and name `vulture`.",
+  "code-analysis#r19: While a Python file adds a layout path, when the person lints this repository, the code analysis service shall return the layout path, fail the check and name the Python file.",
+  "code-analysis#r20: While a path module adds a layout path, when the person lints this repository, the code analysis service shall complete the request.",
+  "code-analysis#r21: While a Python file holds a layout path and the Python file adds no layout path, when the person lints this repository, the code analysis service shall complete the request.",
 ]
 [operations."code analysis.lint".parameters]
 file = { positional = 1 }

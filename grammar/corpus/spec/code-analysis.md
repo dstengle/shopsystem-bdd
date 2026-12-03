@@ -303,3 +303,49 @@ shall [x1: analysis tool `vulture` (constant), x2: agent the person (constant), 
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x1)
 ```
+
+## r19
+From: b1022 r19.
+
+```reading
+While a Python file adds a layout path, when the person lints this repository, the code analysis service shall return the layout path, fail the check and name the Python file.
+shall [x3: agent the person (constant), x4: repository "the repository the request is made in" (indexical), x5: service the code analysis service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: Python file, x2: layout path]
+    add(subject: x1, object: x2)
+  when
+    request(e1, code analysis.lint, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x2)
+    fail(e3, subject: x5, object: x6)
+    name(e4, subject: x5, object: x1)
+```
+
+## r20
+From: b1022 r20.
+
+```reading
+While a path module adds a layout path, when the person lints this repository, the code analysis service shall complete the request.
+shall [x3: agent the person (constant), x4: repository "the repository the request is made in" (indexical), x5: service the code analysis service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: path module, x2: layout path]
+    add(subject: x1, object: x2)
+  when
+    request(e1, code analysis.lint, subject: x3, object: x4)
+  response
+    complete(e2, subject: x5, object: x6)
+```
+
+## r21
+From: b1022 r21.
+
+```reading
+While a Python file holds a layout path and the Python file adds no layout path, when the person lints this repository, the code analysis service shall complete the request.
+shall [x4: agent the person (constant), x5: repository "the repository the request is made in" (indexical), x6: service the code analysis service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: Python file, x2: layout path]
+    in(x2, x1)
+    not [x3: layout path]
+      add(subject: x1, object: x3)
+  when
+    request(e1, code analysis.lint, subject: x4, object: x5)
+  response
+    complete(e2, subject: x6, object: x7)
+```
