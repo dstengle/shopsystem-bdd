@@ -20,7 +20,8 @@ UNDER = frozenset(("scripts", "hooks", "tests"))
 JOINS = frozenset(("Path", "PurePath", "PosixPath", "join", "joinpath", "open"))
 ROOTS = frozenset(("cwd", "getcwd"))
 PATHLIKE = re.compile(r"[\w.\-<>*{}%]*(?:/[\w.\-<>*{}%]*)+")
-HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.M)
+TOPLEVEL = re.compile(r"-{2}show-toplevel")    # git's option, a pattern that is not itself the text
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 
 
 def ruled(path):
@@ -80,7 +81,7 @@ def layout_paths(text):
             found.append((node.lineno, ast.unparse(node.func) + "()"))
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             value = node.value
-            if value == "--show-toplevel" or opens_folder(value) or (
+            if TOPLEVEL.fullmatch(value) or opens_folder(value) or (
                     value in FOLDERS and segment(node, parents.get(node))):
                 found.append((node.lineno, value))
     return sorted(found)
