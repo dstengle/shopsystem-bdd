@@ -246,3 +246,22 @@ shall [x3: artifact the layout file form (constant), x4: agent the person (const
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x2)
 ```
+
+## r17
+From: b1030 r17.
+
+```reading
+While a context folder holds this repository and this repository holds no index file and this repository holds no layout file, when the person locates the context folder of this repository, the shop service shall return the default layout.
+shall [x2: repository "the repository the request is made in" (indexical), x5: agent the person (constant), x7: service the shop service (constant), x8: text the default layout (constant)]
+  while [x1: context folder]
+    in(x2, x1)
+    not [x3: index file]
+      in(x3, x2)
+    not [x4: layout file]
+      in(x4, x2)
+  when [x6: context folder]
+    of(x6, x2)
+    request(e1, shop.locate, subject: x5, object: x6)
+  response
+    return(e2, subject: x7, object: x8)
+```

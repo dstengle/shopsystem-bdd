@@ -243,6 +243,8 @@ object repository
   relations: has → scenario conftest (one)
   relations: has → ignore file (one)
   relations: has → instructions file (many)
+  relations: holds → index file | layout file (many)
+  relations: has → context folder (one)
 
 object construct
   relations: has → catalogue entry (many)
