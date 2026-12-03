@@ -203,7 +203,7 @@ def write_quote(step, name, cites):
     before = conversation_quote.C.Message("a0", "session", at - datetime.timedelta(minutes=1), "Asked before.")
     found = conversation_quote.Quote(name, "quote/ex.com/prod/ctx/%s" % name, "session-s1", said[0].ident,
                                      "2026-11-05", said[0].text, [before, *said])
-    rel = conversation_quote.rel_of(name)
+    rel = conversation_quote.rel_of(step.repo, name)
     path = step.repo / rel
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(conversation_quote.render(found))
@@ -249,7 +249,7 @@ def names_hook(step):
         task = batch_plan.Task("t1", B.ident(items[0]), "pending", "batch-%d-%s" % (number, B.ident(items[0])))
         found = batch_plan.Batch("batch-%d" % number, "batch/ex.com/prod/ctx/batch-%d" % number, "building", "main",
                                  "0" * 40, "batch-%d" % number, None, [task])
-        path = step.repo / batch_plan.rel_of(found.name)
+        path = step.repo / batch_plan.rel_of(step.repo, found.name)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(batch_plan.render(found))
         talk(step).setdefault("batches", {})[name] = found.name

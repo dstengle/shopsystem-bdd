@@ -10,7 +10,7 @@ from pathlib import Path
 import backlog_items
 import batch_git
 import batch_plan
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.transcripts import Refused
 
 COMMAND = "measure defect"
@@ -26,8 +26,9 @@ class Defect:
     says: str
 
 
-def rel_of(batch_name, k):
-    return (batch_plan.BATCHES / str(batch_plan.number(batch_name)) / ("defect-%d.md" % k)).as_posix()
+def rel_of(root, batch_name, k):
+    """The path of the batch's defect `k`, as text from the context folder of `root`."""
+    return layout.of(root).relative(batch_plan.folder_of(root, batch_name) / ("defect-%d.md" % k))
 
 
 def render(defect):
@@ -48,7 +49,7 @@ def parse(text, rel):
         raise Refused("%s: kind %r is not defect" % (rel, data.get("kind")))
     if data.get("batch") != m.group(1):
         raise Refused("%s: batch %r is not %s" % (rel, data.get("batch"), m.group(1)))
-    if rel != rel_of(m.group(1), int(m.group(2)[1:])):
+    if Path(rel).parts[-2:] != (str(batch_plan.number(m.group(1))), "defect-%s.md" % m.group(2)[1:]):
         raise Refused("%s: id: %s is not the defect of this file" % (rel, ident))
     if not backlog_items.is_item(data.get("item")):
         raise Refused("%s: item %r is not b<n>" % (rel, data.get("item")))
@@ -65,10 +66,10 @@ def parse(text, rel):
 
 def defects(root, batch_name):
     """The batch's defects, by k; a `defect-*.md` not named `defect-<k>.md` is refused."""
-    folder = Path(root) / batch_plan.BATCHES / str(batch_plan.number(batch_name))
+    folder = batch_plan.folder_of(root, batch_name)
     found = []
     for path in folder.glob("defect-*.md"):
-        rel = path.relative_to(root).as_posix()
+        rel = layout.of(root).relative(path)
         if not re.fullmatch(r"defect-[1-9]\d*\.md", path.name):
             raise Refused("%s: id: the file name is not defect-<k>.md" % rel)
         found.append(parse(shop_files.read(path, root), rel))
@@ -100,7 +101,7 @@ def _record(root, item_name, says):
         context = shop_files.context_path(root)
         defect = Defect("d%d" % k, "defect/%s/%s/d%d" % (context, batch.name, k), batch.name, item.name,
                         datetime.date.today().isoformat(), says.strip())
-        rel = rel_of(batch.name, k)
+        rel = rel_of(root, batch.name, k)
 
         def write():
             path = Path(root) / rel

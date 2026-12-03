@@ -120,4 +120,4 @@ def test_a_superseded_check_decision_is_not_run(ready_repo, outside):
 def backlog_lines_of(repo):
     shaped(repo)
     item = backlog_items.find(repo, "b1")
-    return readiness_bar.backlog_lines.read(item, readiness_bar.rel_of(item.name))
+    return readiness_bar.backlog_lines.read(item, readiness_bar.rel_of(repo, item.name))

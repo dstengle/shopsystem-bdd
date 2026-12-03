@@ -66,7 +66,7 @@ def _write_lines(root, item, accepted):
         ident = backlog_lines.add_line_to(root, item, capability, line, title, in_group, command="work accept")
         item.request_lines[ident] = number
         if not group and capability not in shared:
-            block = next(b for b in backlog_lines.read(item, rel_of(item.name)) if b.capability == capability)
+            block = next(b for b in backlog_lines.read(item, rel_of(root, item.name)) if b.capability == capability)
             shared[capability] = block.groups[-1].id
 
 
@@ -85,9 +85,9 @@ def accept(root, ident):
     after = with_field(text, "status", "accepted")
 
     def write():
-        target = Path(root) / rel_of(name)
+        target = Path(root) / rel_of(root, name)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(item), encoding="utf-8")
     request_post.committed(root, path, "work accept: %s -> %s shaped" % (intake_moves.named(ident, text), label(item)),
-                           after, request_post.posting(after, "accept", None, "work accept"), [rel_of(name)], write)
+                           after, request_post.posting(after, "accept", None, "work accept"), [rel_of(root, name)], write)
     return item

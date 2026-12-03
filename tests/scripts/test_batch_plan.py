@@ -64,7 +64,7 @@ def test_malformed_plans_are_refused(edit, field):
 
 
 def write(root, b):
-    path = root / batch_plan.rel_of(b.name)
+    path = root / batch_plan.rel_of(root, b.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(batch_plan.render(b))
 

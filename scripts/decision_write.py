@@ -12,7 +12,7 @@ from pathlib import Path
 import decision_amend
 import model_forms
 from model_decisions import ROUTES
-from model_parse import DECISIONS, decision_files
+from model_parse import decision_files, decision_rel
 from plumbing import shop_files
 
 TIERS = ("check", "requirement", "judgement")
@@ -189,8 +189,8 @@ def write(root, title, summary=None, tier=None, wording=None, *, context=None, a
     number, date = next_number(root), date or datetime.date.today().isoformat()
     if not re.fullmatch(r"\d{4}-\d\d-\d\d", date):
         raise shop_files.Refused("the date %s is not YYYY-MM-DD" % date, reason="not a date", names=["parameter:date"])
-    rel = (DECISIONS / ("%04d-%s.md" % (number, slug))).as_posix()
-    index = (DECISIONS / "index.md").as_posix()
+    rel = decision_rel(root, "%04d-%s.md" % (number, slug))
+    index = decision_rel(root, "index.md")
     fields = {"summary": summary, "tier": tier, "enforced by": list(enforced_by), "routes": list(routes),
               "rests on": list(rests_on), "supersedes": [old for _, old in olds], "source": list(source),
               "author": author}

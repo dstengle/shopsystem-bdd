@@ -47,7 +47,7 @@ def test_renumber_carries_the_item_s_own_ids(ready_repo):
 
 def test_an_id_no_requirement_has_is_refused_naming_it(ready_repo):
     write_item(ready_repo, "b1", status="shaped")
-    before = (ready_repo / backlog_items.rel_of("b1")).read_text()
+    before = (ready_repo / backlog_items.rel_of(ready_repo, "b1")).read_text()
     done = work(ready_repo, "line", "b1", "--into", CAP, "--relied-on-by", "%s#r99" % CAP, LINE)
     assert done.returncode == 1 and "%s#r99" % CAP in done.stderr, done.stderr
-    assert (ready_repo / backlog_items.rel_of("b1")).read_text() == before
+    assert (ready_repo / backlog_items.rel_of(ready_repo, "b1")).read_text() == before

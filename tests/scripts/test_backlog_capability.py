@@ -15,7 +15,7 @@ NEW = ("a person shelving things", "service", "Things kept on a shelf.")
 
 
 def blocks(repo, name="b1"):
-    return backlog_lines.read(backlog_items.find(repo, name), backlog_items.rel_of(name))
+    return backlog_lines.read(backlog_items.find(repo, name), backlog_items.rel_of(repo, name))
 
 
 def made(repo):

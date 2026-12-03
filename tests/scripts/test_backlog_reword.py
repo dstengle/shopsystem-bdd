@@ -13,7 +13,7 @@ OTHER = ("While an initiative is `started`, when the person runs `work abandon` 
 
 
 def blocks(repo, name="b1"):
-    return backlog_lines.read(backlog_items.find(repo, name), backlog_items.rel_of(name))
+    return backlog_lines.read(backlog_items.find(repo, name), backlog_items.rel_of(repo, name))
 
 
 def test_reword_keeps_the_id_and_group_and_commits_the_item(ready_repo):

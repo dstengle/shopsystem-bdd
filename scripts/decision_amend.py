@@ -7,7 +7,7 @@ is written."""
 import re
 from pathlib import Path
 
-from model_parse import DECISIONS, decision_files
+from model_parse import decision_files, decision_rel
 from plumbing import shop_files
 
 KEYS = ("enforced_by", "verified_by", "rests_on", "supersedes", "source")    # the lists' order in a decision's head
@@ -76,7 +76,7 @@ def amend(root, decision, enforcers=(), foundations=()):
     text = amended(before, {"enforced_by": list(enforcers), "rests_on": list(foundations)})
     if text == before:      # every id named already: the amendment completes and changes nothing (decisions r24, r25)
         return rel
-    index = (DECISIONS / "index.md").as_posix()
+    index = decision_rel(root, "index.md")
     title = next((line[2:] for line in text.splitlines() if line.startswith("# ")), path.stem)
 
     from model_report import render_decisions

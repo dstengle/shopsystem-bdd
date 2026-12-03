@@ -100,7 +100,7 @@ def _checked(root, name):
                       reason="item not in batch", names=["item:%s" % item.name])
     batch = building(root, batch.name, COMMAND)
     task = next(t for t in batch.tasks if t.item == item.name)
-    rel = backlog_items.rel_of(item.name)
+    rel = backlog_items.rel_of(root, item.name)
     if git(root, "status", "--porcelain", "--", rel).stdout.strip():
         raise Refused("%s: %s has uncommitted changes; commit them with shop work line first" % (COMMAND, rel))
     tree = tree_of(root, batch, task)
@@ -179,7 +179,7 @@ def _tree(root, tree, branch, heads, made):
 
 def _based(root, batch, item):
     """The plan and the item committed on the base; what puts them back as they were in a commit of its own."""
-    rels = [batch_plan.rel_of(batch.name), backlog_items.rel_of(item.name)]
+    rels = [batch_plan.rel_of(root, batch.name), backlog_items.rel_of(root, item.name)]
     was = [(Path(root) / rel).read_bytes() for rel in rels]
     batch_plan.commit(root, batch, [item], "%s: %s %s" % (COMMAND, batch.name, backlog_items.label(item)))
 

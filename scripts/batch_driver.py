@@ -73,7 +73,7 @@ def _tasks(root, batch, picked):
     python = shlex.quote(str(interpreter(root) or "python3"))     # the checkout's: a worktree holds none (b940)
     out = []
     for task, item in zip(batch.tasks, picked):
-        ids = backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(item.name)))
+        ids = backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(root, item.name)))
         caps = sorted({i.split("#")[0] for i in ids})
         tests = "; ".join("`PYTHONPATH=%s %s -m pytest -p work_items -q %s -m \"%s\"`" % (
             SCRIPTS, python, _module(root, c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
@@ -83,7 +83,7 @@ def _tasks(root, batch, picked):
         out += ["### %s %s" % (task.task, backlog_items.label(item)), "",
                 "- Worktree: %s (made by `shop work batch start`)" % (trees_dir(root) / ("%s-%s" % (batch.name, task.task))),
                 "- Branch: %s" % task.branch,
-                "- Item file: %s" % (Path(root) / backlog_items.rel_of(item.name)),
+                "- Item file: %s" % (Path(root) / backlog_items.rel_of(root, item.name)),
                 *(chore or ["- Requirement ids: %s" % (", ".join(ids) or "none"),
                             "- Acceptance tests (in the worktree): %s" % tests,
                             *(["- Step bindings: none yet; this task writes %s (see `## A fresh context`)"
@@ -141,7 +141,7 @@ def _fresh(root, picked):
     """Whether the brief says how a context's first batch makes its bindings, program and contract: a laid
     capability with no test module, or a domain model with no CLI adapter contract."""
     caps = {i.split("#")[0] for item in picked
-            for i in backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(item.name)))}
+            for i in backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(root, item.name)))}
     unbound = any(not (root / _module(root, c)).exists() for c in caps)
     return unbound or (spec_modules.exists(root) and not (layout.located(root).adapter_contracts / "cli.toml").exists())
 
@@ -154,7 +154,7 @@ def text(root, batch, picked, unwritten=(), superseded=()):
     out = ["# %s: the batch brief" % batch.name, "",
            "You run %s, from `shop work batch resume` until its pull request is `awaiting-merge`, as the one fresh agent "
            "of this batch: you dispatch its task, fix and review subagents yourself." % batch.name, "",
-           "- Batch: %s (`%s`)" % (batch.name, batch_plan.rel_of(batch.name)),
+           "- Batch: %s (`%s`)" % (batch.name, batch_plan.rel_of(root, batch.name)),
            "- Base checkout: %s, on %s: run every `shop work batch` command there, never in a task's worktree" % (
                root, batch.base),
            "- Batch branch: %s, its worktree %s" % (batch.branch, trees_dir(root) / batch.name),

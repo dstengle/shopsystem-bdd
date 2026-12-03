@@ -8,8 +8,6 @@ from plumbing import layout
 # the frontmatter reader, the plumbing's (b614): model_parse.frontmatter is plumbing.frontmatter's
 from plumbing.frontmatter import frontmatter, scalar  # noqa: F401
 
-DECISIONS = layout.default().decisions   # as the context folder holds it
-
 
 def as_list(v):
     if v is None:
@@ -74,6 +72,13 @@ def mention(word):
     """A whole-word, any-case match of <word>, a plural "s" allowed; a hyphen joins a word."""
     body = r"\s+".join(re.escape(w) for w in word.split())
     return re.compile(rf"(?<![\w-]){body}s?(?![\w-])", re.IGNORECASE)
+
+
+def decision_rel(root, name):
+    """The path of the file `name` of the decisions folder of the context of `root`, as text from its context folder
+    (b1043)."""
+    lay = layout.of(root)
+    return lay.relative(lay.decisions / name)
 
 
 def decision_files(root):

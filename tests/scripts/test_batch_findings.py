@@ -6,6 +6,7 @@ import batch_plan
 import pytest
 from backlog_testing import git, write_item
 from batch_findings import Finding, Review
+from plumbing import layout
 from plumbing.shop_files import Refused
 
 REL = "batch-1-review-2/findings.md"
@@ -138,13 +139,14 @@ def review(number=2, findings=None, earlier=None, result="fix-now"):
                   earlier={"f1": "fixed"} if earlier is None else earlier)
 
 
-def test_the_record_round_trips():
+def test_the_record_round_trips(tmp_path):
     r = review()
     assert batch_findings.render(r) == RECORD
     assert batch_findings.parse(RECORD, ".shop/batches/1/review-2.md") == r
     clean = review(1, findings=[], earlier={}, result="clean")
     assert batch_findings.parse(batch_findings.render(clean), "x") == clean
-    assert batch_findings.rel_of("batch-1", 2) == ".shop/batches/1/review-2.md"
+    laid = layout.default(tmp_path)
+    assert batch_findings.rel_of(tmp_path, "batch-1", 2) == laid.relative(laid.batches / "1" / "review-2.md")
 
 
 def finding(fid, triage, item):
@@ -157,7 +159,7 @@ def records(root, second_f1):
     one = review(1, [finding("f1", "fix now", "b1"), finding("f2", "observation", None)], {})
     two = review(2, [finding("f3", "fix now", "b2")], {"f1": second_f1})
     for r in (one, two):
-        path = root / batch_findings.rel_of("batch-1", r.number)
+        path = root / batch_findings.rel_of(root, "batch-1", r.number)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(batch_findings.render(r))
 
@@ -179,7 +181,7 @@ def test_a_closed_batch_has_no_open_finding(tmp_path, status):
     """Review M2: a closed batch's finding is not open, though its item is in-batch again in a later batch."""
     from test_batch_plan import batch
     records(tmp_path, "not fixed: still started")
-    (tmp_path / batch_plan.rel_of("batch-1")).write_text(batch_plan.render(batch(status=status,
+    (tmp_path / batch_plan.rel_of(tmp_path, "batch-1")).write_text(batch_plan.render(batch(status=status,
                                                                                    pull_request="https://x/pull/1")))
     assert batch_findings.open_findings(tmp_path, "batch-1") == []
 
@@ -195,7 +197,7 @@ def test_a_review_file_not_numbered_is_refused(tmp_path):
 def test_commit_takes_files(backlog_repo):
     from test_batch_plan import batch
     b = batch()
-    rel = batch_findings.rel_of("batch-1", 1)
+    rel = batch_findings.rel_of(backlog_repo, "batch-1", 1)
     batch_plan.commit(backlog_repo, b, [], "with a review", files={rel: "the review\n"})
     shown = git(backlog_repo, "show", "--name-only", "--format=%s", "HEAD").split()
     assert shown == ["with", "a", "review", ".shop/batches/1/plan.md", rel]

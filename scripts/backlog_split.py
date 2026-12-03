@@ -34,7 +34,7 @@ def _chosen(item, idents):
     (items#r51) or that does not read `<capability>#r<n>`."""
     if not idents:
         raise Refused("work split: %s: name a requirement line to split off with --requirement" % label(item))
-    blocks, chosen = read(item, rel_of(item.name)), set()
+    blocks, chosen = read(item, item.rel), set()
     held = {(b.capability, r) for b in blocks for g in b.groups for r, _ in g.requirements}
     for ident in idents:
         match = IDENT.match(ident)
@@ -94,7 +94,7 @@ def split(root, name, idents):
 
 
 def _commit(root, items, message):
-    rels = [rel_of(i.name) for i in items]
+    rels = [rel_of(root, i.name) for i in items]
 
     def write():
         for each, rel in zip(items, rels):

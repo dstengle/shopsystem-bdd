@@ -16,7 +16,6 @@ import subprocess
 from pathlib import Path
 
 import adapter_annotate
-import backlog_items
 import backlog_lines
 import batch_catalogues
 import batch_generator
@@ -40,7 +39,7 @@ def ids(items):
     """{capability: [requirement id, ...]} of the items' lines."""
     found = {}
     for item in items:
-        for block in backlog_lines.read(item, backlog_items.rel_of(item.name)):
+        for block in backlog_lines.read(item, item.rel):
             found.setdefault(block.capability, []).extend(r for g in block.groups for r, _ in g.requirements)
     return found
 

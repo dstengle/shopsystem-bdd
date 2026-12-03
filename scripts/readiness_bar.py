@@ -210,7 +210,7 @@ def well_formed(root, item, others=()):
     imports and retirements (b688), and its groups' dedications to jobs (b845)."""
     if backlog_chore.read(item) is not None:        # a chore in place of lines (b316): its check is done's to run
         return backlog_chore.unlined(item), []
-    blocks = backlog_lines.read(item, rel_of(item.name))
+    blocks = backlog_lines.read(item, rel_of(root, item.name))
     mine = set(backlog_lines.ids(blocks))
     if not mine and not blocks.universal and not any(b.retired or b.serves for b in blocks) and not blocks.adapters \
             and not blocks.moves and not blocks.imports and not blocks.retirements:      # b355; b654; b688; b845
@@ -292,5 +292,5 @@ def check(root, item, others=()):
     the `check` decisions the item's capabilities rest on that fail (D13); the item's own ids are the only ones whose
     L1 refuses."""
     reasons, warnings = well_formed(root, item, others)
-    blocks = backlog_lines.read(item, rel_of(item.name))
+    blocks = backlog_lines.read(item, rel_of(root, item.name))
     return unsettled(root, item) + reasons + decision_reasons(root, blocks), warnings

@@ -33,11 +33,11 @@ def labels(items):
 
 
 def _returns(root, returned):
-    rels = [backlog_items.rel_of(i.name) for i, _ in returned]
+    rels = [backlog_items.rel_of(root, i.name) for i, _ in returned]
 
     def write():
         for item, _ in returned:
-            (Path(root) / backlog_items.rel_of(item.name)).write_text(backlog_items.render(item), encoding="utf-8")
+            (Path(root) / backlog_items.rel_of(root, item.name)).write_text(backlog_items.render(item), encoding="utf-8")
     shop_files.committed(root, rels, "work batch start: no batch; %s -> shaped" % labels(i for i, _ in returned),
                         write)
 

@@ -194,7 +194,7 @@ def open_batch(root):
     (r64). The status alone is read, so a plan that does not read whole neither hides an open batch nor is a bar."""
     if number(repository_version(root)) >= number(BATCH_KEEPS):
         return None
-    plans = {"batch-" + plan.parent.name: plan for plan in (root / batch_plan.BATCHES).glob("*/plan.md")
+    plans = {"batch-" + plan.parent.name: plan for plan in batch_plan.folder(root).glob("*/plan.md")
              if plan.is_file()}
     for name in sorted(filter(batch_plan.is_batch, plans), key=batch_plan.number):
         status = shop_files.frontmatter(plans[name].read_text(encoding="utf-8", errors="replace"))[0].get("status")

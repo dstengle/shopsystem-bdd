@@ -7,7 +7,6 @@ it against the line and corrects it where its item changes the grammar."""
 import re
 from pathlib import Path
 
-import backlog_items
 import backlog_lines
 import backlog_retires
 import spec_read
@@ -73,7 +72,7 @@ def codified(tree, name):
 
 def _edits(item):
     """{file name: ([(id, trace, line)], [retired id])} of one item's blocks."""
-    blocks = backlog_lines.read(item, backlog_items.rel_of(item.name))
+    blocks = backlog_lines.read(item, item.rel)
     out = {}
     pairs = backlog_retires.retiring(blocks)       # a line of another capability's old id named whole (b882)
     for b in blocks:

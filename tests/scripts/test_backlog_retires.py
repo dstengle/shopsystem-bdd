@@ -17,7 +17,7 @@ def item(repo, name="b1"):
 
 
 def blocks(repo, name="b1"):
-    return backlog_lines.read(item(repo, name), backlog_items.rel_of(name))
+    return backlog_lines.read(item(repo, name), backlog_items.rel_of(repo, name))
 
 
 def test_the_retired_line_reads_back_byte_stable():

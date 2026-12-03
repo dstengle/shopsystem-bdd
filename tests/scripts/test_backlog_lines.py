@@ -21,7 +21,7 @@ TERM = "- **frobnicate** (verb, action): Forms: frobnicates, frobnicated. Frame:
 
 def blocks(repo, name="b1"):
     item = backlog_items.find(repo, name)
-    return backlog_lines.read(item, backlog_items.rel_of(name))
+    return backlog_lines.read(item, backlog_items.rel_of(repo, name))
 
 
 def test_line_writes_the_next_ids_and_commits_only_the_item(ready_repo):

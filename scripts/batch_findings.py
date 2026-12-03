@@ -12,7 +12,7 @@ from pathlib import Path
 import backlog_items
 import batch_git
 import batch_plan
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
 
 GRADES = ("Critical", "Important", "Minor")
@@ -57,8 +57,9 @@ def quoted(subject):
     return '"%s"' % subject.replace("\\", "\\\\").replace('"', '\\"')
 
 
-def rel_of(batch_name, k):
-    return (batch_plan.BATCHES / str(batch_plan.number(_name(batch_name))) / ("review-%d.md" % k)).as_posix()
+def rel_of(root, batch_name, k):
+    """The path of the batch's review `k`, as text from the context folder of `root`."""
+    return layout.of(root).relative(batch_plan.folder_of(root, _name(batch_name)) / ("review-%d.md" % k))
 
 
 def scratch(root, batch, k):
@@ -236,10 +237,10 @@ def parse(text, rel):
 
 def reviews(root, batch):
     """The batch's recorded reviews, by number; a `review-*.md` not named `review-<k>.md` is refused."""
-    folder = Path(root) / batch_plan.BATCHES / str(batch_plan.number(_name(batch)))
+    folder = batch_plan.folder_of(root, _name(batch))
     found = []
     for path in folder.glob("review-*.md"):
-        rel = path.relative_to(root).as_posix()
+        rel = layout.of(root).relative(path)
         if not re.fullmatch(r"review-[1-9]\d*\.md", path.name):
             raise Refused("%s: id: the file name is not review-<k>.md" % rel)
         found.append(parse(shop_files.read(path, root), rel))
@@ -256,7 +257,7 @@ def _still_in(root, item):
 def open_findings(root, batch):
     """The `fix now` findings no later review said `fixed` of, whose item is still `in-batch` (D10, D22); none of a
     batch that is merged or abandoned (review M2)."""
-    plan = Path(root) / batch_plan.rel_of(_name(batch))
+    plan = Path(root) / batch_plan.rel_of(root, _name(batch))
     if plan.is_file() and batch_plan.find(root, _name(batch)).status not in batch_plan.OPEN:
         return []
     found = {}
