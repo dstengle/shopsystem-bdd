@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.50 | [0.50.0](#0500-the-plugin-installs-only-what-it-runs-and-a-context-below-the-top-of-its-repository) |
 | 0.49 | [0.49.0](#0490-a-contexts-layout-file-a-shop-of-several-contexts-and-the-batch-carried-on-by-one-command) |
 | 0.48 | [0.48.0](#0480-files-checked-against-their-forms-the-products-commands-and-the-old-layout-refused) |
 | 0.47 | [0.47.0](#0470-every-artifact-file-says-its-kind-the-modules-folder-and-a-brainstorming-skill) |
@@ -34,10 +35,30 @@ been renamed or retired since.
 
 ## Unreleased
 
+## 0.50.0: the plugin installs only what it runs, and a context below the top of its repository
+
+- **The plugin installs only what it runs** (b1020, b1062; decision 0170): the marketplace's source is now the folder
+  `shopfloor/plugin/` of the plugin's repository, holding `.claude-plugin/plugin.json`, the skills, agents, hooks,
+  scripts, grammar and the user docs. The plugin's own spec, features, tests, backlog, records and the grammar's test
+  corpus are no longer installed with it. `shop spec constructs` with no construct corpus in the context or beside the
+  plugin says so and passes. Doc links to the plugin's own spec and backlog point at GitHub.
+- **A bounded context kept below the top level of its git repository builds its batches** (b1063, b1064): a project
+  folder of a shop (`shop work context keep --project`) starts, builds, finishes and reviews batches, and
+  `shop tools check` reads its changes, with every path taken relative to the context folder. `tools check --base`
+  follows renames, so a moved file adds no lines.
+- **An item adds an import between modules** (b1061): `shop work line <b> --into <capability> --module-import
+  <module>` lets the item's lines use another module's words; the readiness bar reads them with the import applied, and
+  the batch adds it to the module's `imports:`.
+- **`shop work batch done` refuses a layout path** (b1055): a task whose kept changes add a layout path to a Python file
+  is refused at `done`, naming the path and the file, before its review.
 - **A batch's driver waits on its subagents by their completion notices** (b635): the batch brief and
   `building-a-batch` tell the driver to end its turn once a step's subagents are dispatched and go on when a completion
   notice wakes it, with the Monitor tool armed on a task's branch or its subagent's transcript as the backup for a
   misrouted notice or a stuck subagent. A foreground wait (sleep, an until loop, a wait script) is forbidden.
+- **The SessionStart hooks follow the shop file's `record` context** at a shop's root, so the names table and the
+  migrate status show for a shop of several contexts.
+
+No upgrade step: update the plugin (`/plugin`), and `shop migrate upgrade` records the release.
 
 ## 0.49.0: a context's layout file, a shop of several contexts, and the batch carried on by one command
 

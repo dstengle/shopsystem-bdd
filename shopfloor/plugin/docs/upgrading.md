@@ -757,6 +757,20 @@ the lines the change adds are read, so the code you have passes until you change
 imports the plugin's Python files gets a context's paths from `plumbing.layout` (`layout.located(root)`), as
 [the layout reference](reference/layout.md#the-layout-rule-of-shop-tools-check) says.
 
+## From 0.49 to 0.50
+
+**No upgrade step.** Update the plugin (`/plugin`, then `/reload-plugins`) and run `shop migrate upgrade`, which records
+the release. Your repository is read as it is.
+
+**What is installed changed.** The plugin's marketplace now installs only the folder that runs: skills, agents, hooks,
+scripts, grammar and these docs (decision 0170). The plugin's own spec, tests and backlog are not in the install any
+more. A session's skills find the scripts as before, `<the skill's base directory>/../../scripts`. If a script of yours
+reached into the installed plugin's `tests/`, `spec/` or `grammar/corpus/`, it finds them in the plugin's repository
+on GitHub instead.
+
+**A project folder below the top of its repository builds batches.** A shop that keeps a bounded context in a project
+folder (`shop work context keep --project`) can start and build batches there, run from that folder.
+
 ## Older than 0.32?
 
 `shop migrate upgrade` applies every pending step in order, oldest first, in one commit. `shop migrate status` lists
