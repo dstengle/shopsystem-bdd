@@ -1773,7 +1773,11 @@ grammar:
 Runs ruff, vulture and import-linter over the paths given, or the Python files changed since `--base`; with neither,
 the Python files changed since the base branch, `base` of `.shop/delivery.toml` or else `main`. While one of the three is
 missing the others still run, then the check is refused, naming the missing one: its outcome is `refused`, where a
-check that found something is `failed`.\
+check that found something is `failed`. Over the Python files changed, the layout rule runs first under `== layout ==`:
+each layout path a line of the change adds to a Python file under `scripts`, `hooks` or `tests` fails the check, printed
+as `<path>:<line>: layout path <text>`; a layout path is a layout folder's name used as a path segment or opening a path
+text, `__file__`, `Path.cwd()`, `os.getcwd()` or `--show-toplevel`, and the two path modules, `plumbing/layout.py` and
+`plumbing/plugin_home.py`, are left out (decision 0168).\
 Synopsis: `shop tools check [--python PYTHON] [--base BASE] [paths ...]`
 
 ```console

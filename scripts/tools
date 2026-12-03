@@ -80,8 +80,13 @@ contract:
     .shop/delivery.toml, else main). Each under its own heading. A tool that
     is missing is said under its heading; each other one runs and prints, then
     the request is refused naming every one missing and those that reported:
-    a check that could not run, apart from one that found something. Exit 1
-    when any reports or is missing.
+    a check that could not run, apart from one that found something. Over
+    the Python files changed (no paths given, or --base), the layout rule
+    first, under its own heading: each layout path a changed line adds to a
+    Python file under scripts, hooks or tests, outside the two path modules
+    (plumbing/layout.py, plumbing/plugin_home.py), as
+    '<path>:<line>: layout path <text>'. Exit 1 when any reports or is
+    missing.
   - size prints each tracked Python file (a .py name or a python shebang) of
     more than --limit lines (300 without it) as '<path> <lines>', counted as
     the working tree has them, tests included. Exit 1 when any is printed. It
