@@ -102,8 +102,9 @@ def no_version(root):
     return None if re.fullmatch(r"\d+(\.\d+)*", held) else ('it holds "%s"' % held if held else "it is empty")
 
 
-def refusal(held):
-    return "%s holds no version: %s" % (VERSION_FILE, held)
+def refusal(held, root=None):
+    path = VERSION_FILE if root is None else layout.located(root).relative(layout.located(root).plugin_version)
+    return "%s holds no version: %s" % (path, held)
 
 
 def pending(root):
@@ -119,7 +120,7 @@ def step_line(step):
 def status(root):
     held = no_version(root)
     if held:
-        print(refusal(held), file=sys.stderr)
+        print(refusal(held, root), file=sys.stderr)
         return 1
     print("the repository's plugin version: %s" % repository_version(root))
     print("the plugin's version: %s" % plugin_version())
@@ -134,7 +135,7 @@ def session_text(root):
         return ""
     held = no_version(root)
     if held:
-        return "Tell the person that %s.\n" % refusal(held)
+        return "Tell the person that %s.\n" % refusal(held, root)
     here, there = repository_version(root), plugin_version()
     if number(here) > number(there):
         return ("This repository is on plugin version %s, above the plugin's %s: tell the person to update the plugin.\n"
@@ -213,7 +214,7 @@ def upgrade(root):
         return 1
     held = no_version(root)
     if held:
-        print("migrate changed nothing; " + refusal(held), file=sys.stderr)
+        print("migrate changed nothing; " + refusal(held, root), file=sys.stderr)
         return 1
     changed = uncommitted(root)
     if changed:
@@ -256,8 +257,9 @@ def upgrade(root):
             notes += changes.notes
         if any(step[3] is migrate_upgrade_simplified for step in steps):
             notes = [note for note in notes if not migrate_upgrade_simplified.superseded(note)]
-        layout.located(root).plugin_version.write_text(plugin_version() + "\n")
-        git(root, "add", "-f", "--", VERSION_FILE)
+        lay = layout.located(root)   # staged where it is written: the context's layout's path (b1025)
+        lay.plugin_version.write_text(plugin_version() + "\n")
+        git(root, "add", "-f", "--", lay.relative(lay.plugin_version))
         message = ("migrate upgrade: %s to %s\n\n%s" % (
             before, plugin_version(), "\n".join(["upgrade step " + step_line(s) for s in steps] + notes))).rstrip()
         # on stdin: the notes of a large spec are over Linux's 128 KB limit for one argument
