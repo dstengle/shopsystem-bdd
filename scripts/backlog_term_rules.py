@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 from backlog_items import Refused
+from plumbing import layout
 
 RULES = ("v_t4", "v_t7", "v_t11", "v_t13", "v_t14", "v_t19", "v_t22")
 WORD = re.compile(r"\s*-\s*\*\*(.+?)\*\*")
@@ -55,7 +56,7 @@ def violations(root, item, bullets):
     import spec_held
     copy, found = Path(tempfile.mkdtemp(prefix="term-rules-")), set()
     try:
-        shutil.copytree(Path(root) / "spec", copy / "spec")
+        layout.located(root).copy_spec(copy)
         with spec_held.held(copy):
             before = _problems(copy)
             backlog_lines.lay_onto(copy, item)

@@ -15,7 +15,7 @@ import request_gh
 import request_post
 import request_side
 from backlog_items import one_line
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
 from request_text import (  # noqa: F401  (SETTLED: imported from here)
     REQUESTS,
@@ -86,7 +86,7 @@ def _change(root, ident, message, edit, posting=None):
 
 def upstreams(root):
     """The ids (without `bounded-context/`) of the bullets of spec/index.md's `## Upstreams`: the contexts this one asks."""
-    index = Path(root) / "spec" / "index.md"
+    index = layout.located(root).index
     section = re.search(r"(?ms)^## Upstreams\s*$(.*?)(?=^## |\Z)", index.read_text() if index.is_file() else "")
     found = [re.match(r"^- bounded-context/([^\s:]+):", line) for line in section.group(1).splitlines()] if section else []
     return [m.group(1).rsplit("/", 1)[-1] for m in found if m]

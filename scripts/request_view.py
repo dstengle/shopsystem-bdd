@@ -6,17 +6,17 @@ and the URL of its issue, each line with its line outcome and its line reason, e
 initiatives and work-items are frozen under `.shop/work/` and read as files, never listed."""
 import json
 import re
-from pathlib import Path
 
 import request_moves
 import request_text
 import shop_frozen
+from plumbing import layout
 from plumbing.shop_files import Refused, read
 
 
 def uncited(root):
     """(id, date) of each observation that no request's or frozen initiative's `source` names."""
-    path = Path(root) / ".shop" / "records" / "observations.md"
+    path = layout.located(root).records / "observations.md"
     if not path.is_file():
         return []
     cited = set(shop_frozen.sources(root))

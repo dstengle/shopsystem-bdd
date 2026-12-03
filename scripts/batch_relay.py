@@ -17,6 +17,7 @@ import spec_apply
 import spec_read
 import spec_unbuilt
 from batch_git import git
+from plumbing import layout
 from plumbing.shop_files import Refused
 
 COMMAND = "work batch amend"
@@ -34,7 +35,7 @@ def _unbuilt(tree, capabilities):
     """{capability: [its `unbuilt:` ids]} of each capability file the tree holds."""
     out = {}
     for name in capabilities:
-        path = Path(tree) / "spec" / "capabilities" / ("%s.md" % name)
+        path = layout.located(tree).capability(name)
         found = re.search(r"(?m)^unbuilt:[ \t]*\[(.*)\][ \t]*$", path.read_text()) if path.is_file() else None
         out[name] = [one.strip() for one in found.group(1).split(",") if one.strip()] if found else []
     return out
@@ -45,7 +46,7 @@ def _keep_built(tree, old, new, before):
     or reworded id of the item after them; the paths changed."""
     changed = []
     for name, lines in new.items():
-        path = Path(tree) / "spec" / "capabilities" / ("%s.md" % name)
+        path = layout.located(tree).capability(name)
         if not path.is_file():
             continue
         had, was = before.get(name, []), old.get(name, {})
@@ -64,7 +65,7 @@ def _held(tree, capabilities):
     """{capability: {r<n>: text}} of the requirement lines each capability file of the tree holds."""
     out = {}
     for name in capabilities:
-        path = Path(tree) / "spec" / "capabilities" / ("%s.md" % name)
+        path = layout.located(tree).capability(name)
         found = spec_read.capability(path) if path.is_file() else None
         out[name] = {r.id: r.text for g in (found.groups if found else []) for r in g.requirements}
     return out
@@ -78,7 +79,7 @@ def relay(tree, item, base, root=None, taken=None, before=()):
     blockers), and each line applied before with the same text kept as built as it was; the paths changed and the
     renumbered pairs."""
     items = list(before) + [item]
-    touched = git(tree, "diff", "--name-only", base, "HEAD", "--", "spec/capabilities").stdout.split()
+    touched = git(tree, "diff", "--name-only", base, "HEAD", "--", layout.located(tree).relative(layout.located(tree).capabilities)).stdout.split()
     caps = {c for one in items for c in item_lines(one)} | {Path(p).stem for p in touched}
     unbuilt, had = _unbuilt(tree, caps), _held(tree, caps)
     batch_rebuild.taken(tree, base, ())

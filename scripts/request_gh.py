@@ -6,9 +6,8 @@ An upstream's GitHub repository is the `github: <owner>/<name>` its bullet under
 only."""
 import json
 import re
-from pathlib import Path
 
-from plumbing import batch_gh, shop_files
+from plumbing import batch_gh, layout, shop_files
 from plumbing.shop_files import Refused
 
 REPO = r"[\w.-]+/[\w.-]+"
@@ -16,7 +15,7 @@ REPO = r"[\w.-]+/[\w.-]+"
 
 def bullets(root):
     """{bounded-context id: its bullet's text} of spec/index.md's `## Upstreams`."""
-    index = Path(root) / "spec" / "index.md"
+    index = layout.located(root).index
     section = re.search(r"(?ms)^## Upstreams\s*$(.*?)(?=^## |\Z)", index.read_text() if index.is_file() else "")
     found = [re.match(r"^- (bounded-context/[^\s:]+):(.*)$", line) for line in (section.group(1) if section else
                                                                                  "").splitlines()]

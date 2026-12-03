@@ -10,10 +10,10 @@ from pathlib import Path
 
 import backlog_items
 from batch_git import current_branch
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
 
-BATCHES = Path(".shop") / "batches"
+BATCHES = layout.default().batches     # as the context folder holds them
 STATUSES = ("building", "in-review", "awaiting-merge", "merged", "abandoned")
 OPEN = STATUSES[:3]
 TASK_STATUSES = ("pending", "running", "done", "failed")

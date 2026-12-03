@@ -7,7 +7,6 @@ codified-2`, `retired: []`, `## Purpose`, `## Behaviour`, no empty section: b920
 the one table `| module | kind | capabilities |` under `spec/index.md`'s `## Composition` (b391; old tables `| capability | narrator |
 group |` written in that form first), before its lines, terms and rows go into it as any block's do."""
 import re
-from pathlib import Path
 
 import backlog_model_module
 import model_forms
@@ -24,6 +23,7 @@ from backlog_section import (
     render,
     takes,
 )
+from plumbing import layout
 from plumbing.shop_files import context_path
 
 GROUPS = ("service", "guarantees")
@@ -32,7 +32,7 @@ HEADER = "| module | kind | capabilities |\n|---|---|---|"
 
 
 def path_of(root, capability):
-    return Path(root) / "spec" / "capabilities" / ("%s.md" % capability)
+    return layout.located(root).capability(capability)
 
 
 def check(root, item, capability, group):
@@ -226,7 +226,8 @@ def lay(into, block, files):
     """The capability file written into `into/spec` and the capability named in its module's row of `## Composition`
     (`_with`; the section made at the end of spec/index.md when it has none); spec/index.md added to `files`."""
     path_of(into, block.capability).write_text(text(into, block))
-    index = Path(into) / "spec" / "index.md"
+    lay = layout.located(into)
+    index = lay.index
     was = index.read_text()
     span = _composition(was)
     if span:
@@ -234,4 +235,4 @@ def lay(into, block, files):
     else:
         now = was.rstrip("\n") + "\n\n## Composition\n\n%s\n%s\n" % (HEADER, _row(block))
     index.write_text(now)
-    files.append("spec/index.md")
+    files.append(lay.relative(index))

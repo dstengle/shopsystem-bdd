@@ -18,8 +18,10 @@ from pathlib import Path
 
 import features_generate
 import outcome_read
+from plumbing import layout
 
 TIMEOUT = 600
+PROGRAM = "features"     # the generator's script, in a code folder
 
 
 class Unresponsive(features_generate.GenerateError):
@@ -40,10 +42,12 @@ def _timeout():
 
 
 def _program(tree):
-    """The tree's own `scripts/features`, or None when it holds no generator of its own."""
-    scripts = Path(tree) / "scripts"
-    found = scripts / "features"
-    return found if found.is_file() and (scripts / "features_generate.py").is_file() else None
+    """The tree's own `features` in its code folders, or None when it holds no generator of its own."""
+    for scripts in layout.located(tree).code:
+        found = scripts / PROGRAM
+        if found.is_file() and (scripts / "features_generate.py").is_file():
+            return found
+    return None
 
 
 def _run(program, *args):

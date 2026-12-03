@@ -11,12 +11,13 @@ import tomllib
 from pathlib import Path
 
 import tools_layout
+from plumbing import layout
 from tools_env import TOOLS, Refused, probed
 
 
 def base():
     """The base branch of the repository: the `base` of `.shop/delivery.toml`, else `main`."""
-    path = Path(".shop/delivery.toml")
+    path = layout.located(".").delivery
     try:
         named = tomllib.loads(path.read_text(encoding="utf-8")).get("base") if path.is_file() else None
     except tomllib.TOMLDecodeError as err:
@@ -40,9 +41,10 @@ def linter_env():
         return None
     named = config.get("importlinter", "root_packages", fallback="").split()
     named += config.get("importlinter", "root_package", fallback="").split()
-    if not any(Path("scripts", name.split(".")[0]).is_dir() for name in named):
+    code = layout.located(".").code
+    if not any((folder / name.split(".")[0]).is_dir() for folder in code for name in named):
         return None
-    paths = [os.path.abspath("scripts")] + [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p]
+    paths = [os.path.abspath(folder) for folder in code] + [p for p in os.environ.get("PYTHONPATH", "").split(os.pathsep) if p]
     return dict(os.environ, PYTHONPATH=os.pathsep.join(paths))
 
 

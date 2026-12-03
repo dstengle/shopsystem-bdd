@@ -9,10 +9,10 @@ import tomllib
 from pathlib import Path
 
 from measure_cost import FIELDS
-from plumbing import shop_files, toml_edit
+from plumbing import layout, shop_files, toml_edit
 from plumbing.shop_files import Refused
 
-REL = ".shop/delivery.toml"
+REL = layout.default().delivery.as_posix()     # as the context folder holds it
 
 
 def _count(v):
