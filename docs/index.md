@@ -91,6 +91,8 @@ reach for when you need them.
 
 - [Commands](reference/commands.md): `shop` and every subcommand of `shop work`, `shop spec`, `shop features`, `shop
   tools`, `shop measure` and `shop migrate`.
+- [The layout file and the shop file](reference/layout.md): a context's layout file `context.toml`, its keys and
+  defaults, the shop file `shop.toml` with its contexts and record, and the commands that read them.
 - [The domain model](reference/domain-model.md): the model and vocabulary files, their syntax and their checks.
 - [Adapter contracts](reference/adapters.md): the response envelope and the CLI's contract, `spec/adapters/cli.toml`,
   with the requirement lines that govern each operation.

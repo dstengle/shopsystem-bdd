@@ -735,6 +735,28 @@ session hooks and `shop migrate` go on. `module:` alone names a file's module, a
 of `.shop/modules.toml` that says `modules` and no `files`: rename its `modules` to `files`, which the upgrade does in a
 repository before 0.46.0. An open item keeps its old word, as [From 0.45 to 0.46](#from-045-to-046) says.
 
+## From 0.48 to 0.49
+
+**No upgrade step.** 0.49 adds no step to `shop migrate upgrade`: a repository on 0.48 is read as it is. One with no
+layout file `context.toml` keeps the default layout, `spec`, `features`, `tests`, `scripts` as its code and `.shop`,
+and nothing needs to be written. Add a layout file only to keep a folder somewhere else; a shop that keeps several
+bounded contexts, each in a project folder of its own, lists them in a shop file `shop.toml`
+(`shop work context keep --project` writes both). Both files, the context folder search that stops at the top level of
+the git repository, and the commands that read them are in [the layout reference](reference/layout.md).
+
+**A batch is driven by `shop work batch advance`.** The batch brief and the building-a-batch skill no longer poll
+`shop work batch next` and run each step's command by hand: `shop work batch advance` takes every step that needs no
+subagent and no judgement (`prepare task`, `finish task`, `submit batch`, writing a review's brief and taking its
+reply) and prints the first step that does. A script or a runner of your own that loops over `shop work batch next`
+still works; `shop work batch next` is unchanged and writes nothing.
+
+**The layout rule of `shop tools check`.** `shop tools check`, run with `--base` or with no paths, fails a change that
+adds a layout path to a Python file under `scripts`, `hooks` or `tests`: a layout folder's name used as a path segment,
+a path text opening with one (`"spec/index.md"`), `__file__`, `Path.cwd()`, `os.getcwd()` or `--show-toplevel`. Only
+the lines the change adds are read, so the code you have passes until you change it. A script or a test of yours that
+imports the plugin's Python files gets a context's paths from `plumbing.layout` (`layout.located(root)`), as
+[the layout reference](reference/layout.md#the-layout-rule-of-shop-tools-check) says.
+
 ## Older than 0.32?
 
 `shop migrate upgrade` applies every pending step in order, oldest first, in one commit. `shop migrate status` lists
