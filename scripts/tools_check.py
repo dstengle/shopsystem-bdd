@@ -10,6 +10,7 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+import tools_layout
 from tools_env import TOOLS, Refused, probed
 
 
@@ -56,6 +57,8 @@ def cmd_check(args):
             raise Refused(done.stderr.strip())
         paths = done.stdout.split()
     missing, reported = [], []
+    if args.base or not args.paths:     # the layout rule reads what the change adds (b1022)
+        reported += ["layout"] if tools_layout.check(since, paths) else []
     contracts = os.path.isfile(".importlinter") or (
         os.path.isfile("pyproject.toml") and "[tool.importlinter" in Path("pyproject.toml").read_text(encoding="utf-8"))
     runs = (("ruff", "ruff", [python, "-m", "ruff", "check", "--output-format=concise"] + paths, bool(paths)),

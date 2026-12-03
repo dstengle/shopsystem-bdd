@@ -28,6 +28,8 @@ object Python file kind of file
   relations: has → function (many); holds → test (many); defines → identifier (many); exceeds → size limit (many)
   relations: differs from → base branch (one)
   relations: imports → Python file (many)
+  relations: adds → layout path (many)
+  relations: holds → layout path (many)
 
 object function kind of identifier
 
@@ -116,4 +118,8 @@ service feature reading
 
 object base branch
   relations: holds → kept change (many)
+
+object layout path kind of text
+
+object path module kind of Python file
 ```
