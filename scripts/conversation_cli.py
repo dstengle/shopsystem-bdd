@@ -9,7 +9,7 @@ import conversation_names
 import conversation_prompt
 import conversation_quote
 import directive_cli
-from plumbing import layout
+from plumbing import layout, shop_layout
 from plumbing.shop_files import Refused
 from plumbing.transcripts import Refused as ReadRefused
 
@@ -44,7 +44,8 @@ def quote(args):
         conversation_prompt.keep(layout.context_folder(), sys.stdin.read())
         return 0
     try:
-        found = conversation_quote.write(args.root, args.words, args.session, args.transcript)
+        root = shop_layout.recorded(args.root)     # at a shop folder, its record context's (quotes r5)
+        found = conversation_quote.write(root, args.words, args.session, args.transcript)
     except (Refused, ReadRefused) as why:
         return refused("quote", why)
     print(conversation_quote.label(found))
