@@ -7,17 +7,19 @@ entries, each example parsed in the catalogue's context `grammar/corpus/construc
 catalogue cannot be written while a function of that context's grammar is no construct's, word's or glue's, or while
 an example does not parse to one tree, is refused by a reading rule, does not linearise back word for word or does
 not use its construct. An entry whose construct is a request's is read in the catalogue's other context
-`grammar/corpus/constructs/request/` (a domain model and the request pack; `CONTEXTS`)."""
+`grammar/corpus/constructs/request/` (a domain model and the request pack; `grammars`). The catalogue's context is
+the one the context folder keeps beside its plugin (`context`, b1020): a context that keeps none, as one beside an
+installed plugin, has no catalogue to write or check."""
 import re
 import sys
+from pathlib import Path
 
 import model_catalogue_entries
 from model_constructs_table import CONSTRUCTS, GLUE, WORDS
 from plumbing import layout, plugin_home
 
-PLUGIN = plugin_home.PLACE
 CONTEXT = plugin_home.CORPUS / "constructs"
-CONTEXTS = {"request": CONTEXT / "request"}     # an entry's other context (model_constructs_table's `context`)
+CORPUS = "%s/constructs" % plugin_home.in_context(plugin_home.CORPUS)     # where a context keeps the catalogue's contexts
 CATALOGUE = plugin_home.relative(plugin_home.CONSTRUCTS)
 
 
@@ -85,11 +87,19 @@ class Grammar:
         return p.tree, spec_lf.show(spec_lf.form(self.vocab, p.tree)), None
 
 
+def context(root):
+    """The catalogue's context as the context folder `root` keeps it, beside its plugin (`grammar/corpus/constructs/`,
+    shopfloor's, never installed; b1020), else the one beside the plugin run, where it is developed (`CONTEXT`): with
+    neither, as beside an installed plugin, there is no catalogue to write or check."""
+    kept = plugin_home.in_tree(root, plugin_home.CORPUS) / "constructs"
+    return kept if kept.is_dir() else Path(CONTEXT)
+
+
 def grammars(grammar):
     """{context name or None: its Grammar}: the catalogue's context and each other context an entry names."""
     out = {None: grammar}
     for name in dict.fromkeys(e["context"] for e in CONSTRUCTS if e.get("context")):
-        out[name] = Grammar(CONTEXTS[name])
+        out[name] = Grammar(Path(grammar.root) / name)     # an entry's other context, a folder of the catalogue's
     return out
 
 
@@ -147,14 +157,14 @@ def render(root, done):
             "reading is its logical form (`model parse --form`); `tests/scripts/test_model_constructs.py` reads each "
             "example again as part of the acceptance corpus."), "",
            "Words of a context, not constructs: `%s`." % WORDS, "",
-           "The joints of every line, not constructs: `%s`." % GLUE, "", model_catalogue_entries.header(), ""]
+           "The joints of every line, not constructs: `%s`." % GLUE, "", model_catalogue_entries.header(root), ""]
     for e, reading in done:
         out += ["## %s" % e["code"], "", e["label"], "", *model_catalogue_entries.lines("constructs", e["code"]),
                 "- Form: %s" % e["form"],
                 "- Functions: `%s`" % e["funs"],
                 "- Cited by: %s" % (", ".join(cited.get(e["code"], [])) or "no line")]
         if e.get("context"):
-            out += ["- Context: `%s/`" % CONTEXTS[e["context"]].relative_to(PLUGIN).as_posix()]
+            out += ["- Context: `%s/%s/`" % (CORPUS, e["context"])]
         out += [
                 "- Example and its reading:", "",
                 "```construct", e["example"], reading, "```", ""]
@@ -164,7 +174,11 @@ def render(root, done):
 def catalogue(root, write=False):
     """--write writes the construct catalogue, else (--check) says whether the one on disk is what --write would
     write; both refuse when the catalogue cannot be written, naming each problem."""
-    done, problems = entries(Grammar())
+    here = context(root)
+    if not here.is_dir():
+        print("no construct catalogue's context %s/ here: nothing to write or check" % CORPUS)
+        return 0
+    done, problems = entries(Grammar(here))
     if problems:
         print("the construct catalogue cannot be written: " + "; ".join(problems), file=sys.stderr)
         return 1

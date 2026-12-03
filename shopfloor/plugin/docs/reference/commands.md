@@ -13,7 +13,7 @@ This page is for looking things up. The plugin has one command, `shop`, and six 
 `shop spec`, `shop features`, `shop tools`, `shop measure` and `shop migrate`). The page lists every command under
 them, one subsection a command, so you can find what a command does, what it takes, what it writes and what it
 prints. The commands are the CLI adapter of the bounded context's services: each command requests one operation of
-the domain model, as [`spec/adapters/cli.toml`](../../../spec/adapters/cli.toml) maps them
+the domain model, as [`spec/adapters/cli.toml`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/adapters/cli.toml) maps them
 ([adapter contracts](adapters.md)).
 
 You will rarely type these yourself: Claude runs them as you talk (see [Talking with Claude](../talking-with-claude.md)).

@@ -9,7 +9,7 @@ import types
 
 import batch_plan
 import spec_modules
-from plumbing import layout, plugin_home, shop_files
+from plumbing import layout, plugin_home, shop_files, shop_layout
 from plumbing.migrate_write import check_moves, context_root, git, uncommitted
 
 from upgrades import (
@@ -292,6 +292,6 @@ def run(command, hook=False):
         print("migrate could not find a git repository at %s" % here, file=sys.stderr)
         return 1
     if hook:
-        sys.stdout.write(session_text(root))
+        sys.stdout.write(session_text(shop_layout.recorded(root)))     # a shop folder: its record context's (b1020)
         return 0
     return {"status": status, "upgrade": upgrade}[command](root)

@@ -25,10 +25,13 @@ TOPLEVEL = re.compile(r"-{2}show-toplevel")    # git's option, a pattern that is
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(?:,(\d+))? @@", re.MULTILINE)
 
 
-def ruled(path):
-    """Whether the rule reads the Python file `path` (relative to the context folder; one of the plugin's, in a context
-    that keeps the plugin in a folder of its own, relative to that folder: shopfloor's `plugin/`, b1020)."""
-    path, home = Path(path).as_posix(), plugin_home.in_context(plugin_home.HOME)
+def ruled(path, folder=None):
+    """Whether the rule reads the Python file `path` (relative to the context folder `folder`; one of the plugin's, in
+    a context whose layout keeps the plugin in a folder of its own, relative to that folder: shopfloor's `plugin/`,
+    plugin_home.plugin_folder, b1020)."""
+    found = plugin_home.plugin_folder(folder) if folder is not None else None
+    path = Path(path).as_posix()
+    home = Path(found).resolve().relative_to(Path(folder).resolve()).as_posix() if found else "."
     inner = path[len(home) + 1:] if home != "." and path.startswith(home + "/") else path
     parts = Path(inner).parts
     return bool(parts) and parts[0] in UNDER and inner not in PATH_MODULES
@@ -110,7 +113,7 @@ def check(since, paths, folder="."):
     """Print each layout path the change adds as `<path>:<line>: layout path <text>`, `paths` relative to the context
     folder `folder`; whether there was any."""
     print("== layout ==")
-    ruled_paths = [p for p in paths if ruled(p)]
+    ruled_paths = [p for p in paths if ruled(p, folder)]
     if not ruled_paths:
         print("no changed Python file under scripts, hooks or tests")
         return False
@@ -129,7 +132,7 @@ def adding(tree, since):
     done = subprocess.run(["git", "diff", "--name-only", "--relative", "--diff-filter=d", since, "HEAD"],
                           capture_output=True, text=True, cwd=tree)
     found = []
-    for path in (p for p in done.stdout.splitlines() if p.endswith(".py") and ruled(p)):
+    for path in (p for p in done.stdout.splitlines() if p.endswith(".py") and ruled(p, tree)):
         lines = added(since, path, tree)
         found += [(path, n, text) for n, text in layout_paths(source(since, path, tree)) if n in lines]
     return found

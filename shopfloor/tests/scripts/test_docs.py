@@ -37,8 +37,7 @@ PAGES = ("README.md", "docs/index.md", "docs/getting-started.md", "docs/internal
          "docs/talking-with-claude.md", "docs/concepts.md", "docs/writing-requirements.md", "docs/recipes.md",
          "docs/reference/commands.md", "docs/reference/layout.md", "docs/reference/capability-file.md",
          "docs/reference/design-model.md",
-         "docs/how-it-works.md", "docs/troubleshooting.md", "docs/upgrading.md", "CHANGELOG.md",
-         "docs/history/README.md")
+         "docs/how-it-works.md", "docs/troubleshooting.md", "docs/upgrading.md", "CHANGELOG.md")
 
 
 @pytest.fixture(scope="module")

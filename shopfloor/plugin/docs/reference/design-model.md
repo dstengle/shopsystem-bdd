@@ -367,7 +367,7 @@ construct. A change to the language is a change to the grammar and its catalogue
 ## Where this came from
 
 The graph began as design model v5 (2026-11-03), written for plugin 0.30. That document is kept as it was in
-[`docs/history/design-model-v5/`](../history/design-model-v5/); it explains the 0.30 kinds above, but its workflow and
+[`docs/history/design-model-v5/`](https://github.com/dstengle/shopsystem-bdd/tree/main/shopfloor/docs/history/design-model-v5); it explains the 0.30 kinds above, but its workflow and
 language are retired. The rules themselves live in `scripts/model.lp`, solved with clingo, and the domain model's in
 `scripts/model_domain.py` and `scripts/model_domain_lines.py`.
 

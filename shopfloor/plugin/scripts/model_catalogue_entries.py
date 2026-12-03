@@ -37,14 +37,15 @@ def said(found):
     return out
 
 
-def owner():
-    """The context whose items Since: and Changed: name: the plugin's, `<owner>/<product>/<context name>`."""
+def owner(root=None):
+    """The context whose items Since: and Changed: name, `<owner>/<product>/<context name>`: the context at `root`
+    that keeps the catalogue, else the one the plugin is developed in (b1020)."""
     from plumbing import layout
-    index = layout.located(PLUGIN).index
+    index = layout.located(PLUGIN if root is None else root).index
     found = re.search(r"^id: bounded-context/(\S+)$", index.read_text(), re.MULTILINE) if index.is_file() else None
     return found.group(1) if found else "?"
 
 
-def header():
+def header(root=None):
     return ("Each entry says its purpose, the item it came by (Since:) and the items that changed it (Changed:); "
-            "Since: and Changed: name items of `%s`, kept in `%s`." % (owner(), plugin_home.relative(DATA)))
+            "Since: and Changed: name items of `%s`, kept in `%s`." % (owner(root), plugin_home.relative(DATA)))

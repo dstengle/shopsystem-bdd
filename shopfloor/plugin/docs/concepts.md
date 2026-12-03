@@ -130,7 +130,7 @@ context calls is a **port**. Core, supporting and generic are the product's subd
 - **Written by:** `shop work line --model` and `shop work line --relation`, on an item, applied to `spec/modules/` by a
   batch.
 
-From this repository's [`spec/modules/tracking.md`](../../spec/modules/tracking.md):
+From this repository's [`spec/modules/tracking.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/modules/tracking.md):
 
 ```model
 service backlog
@@ -221,7 +221,7 @@ An adapter contract maps the domain's operations to one interface: for the CLI, 
 parameter's option, and how each outcome shows (exit 0, exit 1 with the reasons on stderr, the response envelope
 under `--json`).
 
-- **Lives in:** `spec/adapters/<port>.toml`; this repository's is [`spec/adapters/cli.toml`](../../spec/adapters/cli.toml).
+- **Lives in:** `spec/adapters/<port>.toml`; this repository's is [`spec/adapters/cli.toml`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/adapters/cli.toml).
 - **Written by:** hand, for the mapping (a plugin item gives it its commands); `shop spec annotate` for each operation's
   `requirements`.
 
@@ -251,7 +251,7 @@ A capability is one part of behaviour, kept as one file of requirement lines.
 - **Written by:** `shop work line --capability` on an item to start one, and `shop work batch start`, which writes the
   file and its lines.
 
-The frontmatter of [`spec/capabilities/items.md`](../../spec/capabilities/items.md):
+The frontmatter of [`spec/capabilities/items.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/capabilities/items.md):
 
 ```yaml
 ---
@@ -347,7 +347,7 @@ A given block is a group's example data: the sample values its scenario starts f
 - **Lives in:** under its group, in a fenced `given` block.
 - **Written by:** `shop work line --given g<n> "<block>"`.
 
-From [`spec/capabilities/measurement.md`](../../spec/capabilities/measurement.md), group g6:
+From [`spec/capabilities/measurement.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/capabilities/measurement.md), group g6:
 
 ````markdown
 ### [g6] A measurement viewed gives no round trip of a stage row that has none
@@ -385,7 +385,7 @@ A scenario is a group turned into Gherkin; a feature file holds a capability's s
 - **Lives in:** `features/<capability>.feature`, one scenario a group, tagged with its group and line ids.
 - **Written by:** `shop features generate`. The first line of the file says "do not edit", and it means it.
 
-Here's g14 from above, as [`features/items.feature`](../../features/items.feature) has it:
+Here's g14 from above, as [`features/items.feature`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/features/items.feature) has it:
 
 ```gherkin
 @g14 @r14
@@ -409,7 +409,7 @@ An item is one piece of work this context may do, from a raw idea to its deliver
 - **Lives in:** `.shop/backlog/b<n>.md`, named `b<n>` and its title.
 - **Written by:** `shop work idea`; its lines by `shop work line`.
 
-A delivered one, [`b55`](../../.shop/backlog/b55.md), abridged:
+A delivered one, [`b55`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/.shop/backlog/b55.md), abridged:
 
 ```markdown
 ---
@@ -526,7 +526,7 @@ sprint, but it ends when the work merges, not on a date).
 - **Lives in:** `.shop/batches/<n>/plan.md`, the batch plan; its branch is `batch-<n>`.
 - **Written by:** `shop work batch start`.
 
-[`.shop/batches/32/plan.md`](../../.shop/batches/32/plan.md):
+[`.shop/batches/32/plan.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/.shop/batches/32/plan.md):
 
 ```markdown
 ---
@@ -586,7 +586,7 @@ finding is one thing it found.
 - **Written by:** `shop work batch reviewed`, from the findings the `pr-reviewer` agent replied with.
 
 Each finding has a **grade** (`Critical`, `Important`, `Minor`) and a **triage** (`fix now`, `observation`,
-`drop`). From [`.shop/batches/32/review-1.md`](../../.shop/batches/32/review-1.md):
+`drop`). From [`.shop/batches/32/review-1.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/.shop/batches/32/review-1.md):
 
 ```markdown
 ---
@@ -703,7 +703,7 @@ Its **tier** says how the decision is kept:
 | `requirement` | the requirement lines in `enforced_by` |
 | `judgement` | a reviewer's reading: the batch brief hands every `judgement` decision to the `pr-reviewer` |
 
-[`spec/decisions/0076-python-files-stay-at-300-lines.md`](../../spec/decisions/0076-python-files-stay-at-300-lines.md):
+[`spec/decisions/0076-python-files-stay-at-300-lines.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/decisions/0076-python-files-stay-at-300-lines.md):
 
 ```yaml
 ---
@@ -729,7 +729,7 @@ actually said.
 - **Lives in:** `.shop/quotes/<n>.md`, named `quote-<n>`.
 - **Written by:** `shop work quote`. A hook remembers your session, so Claude only passes the words.
 
-The quote this documentation began from, [`.shop/quotes/20.md`](../../.shop/quotes/20.md):
+The quote this documentation began from, [`.shop/quotes/20.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/.shop/quotes/20.md):
 
 ```markdown
 ---
@@ -759,7 +759,7 @@ pinned to the item that delivered it.
 - **Live in:** `.shop/records/measurements/<date>-<batch>.md`; `.shop/batches/<n>/defect-<k>.md`.
 - **Written by:** `shop measure batch`; `shop measure defect`.
 
-From [the measurement of batch-32](../../.shop/records/measurements/2026-11-10-batch-32.md):
+From [the measurement of batch-32](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/.shop/records/measurements/2026-11-10-batch-32.md):
 
 ```text
 totals
@@ -773,7 +773,7 @@ output tokens     | 90778
 cost              | 8.45
 ```
 
-And [a defect of batch-15](../../.shop/batches/15/defect-1.md), against item b84:
+And [a defect of batch-15](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/.shop/batches/15/defect-1.md), against item b84:
 
 ```markdown
 ---

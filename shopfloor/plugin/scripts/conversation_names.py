@@ -7,7 +7,7 @@ only."""
 import backlog_items
 import batch_plan
 from backlog_view import cell
-from plumbing import layout
+from plumbing import layout, shop_layout
 from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
@@ -39,9 +39,11 @@ def table(root):
 
 def hook_text(cwd):
     """What the SessionStart hook prints at the top level of the cwd's repository: HOOK_LINE and the table, nothing
-    when there is nothing to name or no `.shop/`, `work names: <why>` for a refusal. Never raises."""
+    when there is nothing to name or no `.shop/`, `work names: <why>` for a refusal; at a shop folder whose shop file
+    names a record context, that context's (b1020). Never raises."""
     try:
         root = top_level(cwd)
+        root = shop_layout.recorded(root) if root is not None else None     # a shop folder: its record context's
         if root is None or not layout.located(root).shop.is_dir() or not rows(root):
             return ""
         return "%s\n%s" % (HOOK_LINE, table(root))

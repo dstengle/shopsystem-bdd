@@ -4,7 +4,7 @@ of and an example line, from which `model constructs --write` (model_constructs)
 verb functions whose frame has that role (model_constructs.roles). `uses`, where given, is what the example's tree
 must hold (a regular expression over the tree's text); else it must hold one of `funs`. WORDS and GLUE are the
 families of functions that are words of a context or the joints of every line, not constructs. `context`, where
-given, names the catalogue's other context an example is read in (model_constructs.CONTEXTS): `request`, a context
+given, names the catalogue's other context an example is read in (model_constructs.grammars, a folder of its context): `request`, a context
 with a domain model and the request pack, for a request's construct; `codes-list` and `option-set-to` are the CLI
 pack's, kept beside `request-params` until the old reading is deleted (the domain contract's bootstrap)."""
 

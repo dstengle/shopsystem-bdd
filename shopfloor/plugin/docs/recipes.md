@@ -300,7 +300,7 @@ The item now holds `retired: [r19]` and the new line as `r31`. When a batch appl
 `retired:` and stays there for good. Why so strict? An id is a name other things hold on to: scenarios are tagged
 `@r19`, commits and findings cite it, other contexts' requests quote it. If r19 could come back meaning something
 else, every one of those would silently point at the wrong line
-([decision 0085](../../spec/decisions/0085-requirements-retired-never-edited.md)).
+([decision 0085](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/decisions/0085-requirements-retired-never-edited.md)).
 
 Two items each said `r31` on this page. That's fine: `shop work batch start` renumbers each item's ids past the
 capability's and the other picked items' when it applies them. `--retires` names a live line, and only that:

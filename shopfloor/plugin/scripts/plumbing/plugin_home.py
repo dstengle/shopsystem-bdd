@@ -4,7 +4,8 @@ names (`HOME`); its scripts, grammar, packs, docs, skills, agents, hooks, manife
 by its name (`script`). The context folder the plugin is developed in (`PLACE`: shopfloor's, whose plugin is its
 plugin/ folder; the home itself for a plugin installed alone) keeps the grammar's corpus beside the plugin (`CORPUS`),
 never installed; a path as text from there (`in_context`), and as a context's tree keeps it (`in_tree`). A context's own
-folders, its tests among them, are plumbing/layout's. Standard library only."""
+folders, its tests among them, are plumbing/layout's; the folder a context's layout keeps a plugin in is read from that
+layout (`plugin_folder`). Standard library only, and plumbing/layout there."""
 import os
 from pathlib import Path
 
@@ -18,13 +19,16 @@ def _home():
 
 
 def _place(home):
-    """The nearest folder above the home, no higher than the top level of its git repository, that holds a layout
-    file or an index file (plumbing/layout's rule), else the home."""
-    for folder in home.parents:
-        if (folder / "context.toml").is_file() or (folder / "spec" / "index.md").is_file():
-            return folder
+    """The nearest folder above the home that holds a layout file or an index file (plumbing/layout's rule) and is
+    no higher than the top level of the git repository the home is in, else the home: one outside a repository (a
+    plugin installed alone) is its own place, and a folder above the top level is never taken."""
+    found = None
+    for folder in (home, *home.parents):
         if (folder / ".git").exists():
-            break
+            return found or home
+        if found is None and folder != home and (
+                (folder / "context.toml").is_file() or (folder / "spec" / "index.md").is_file()):
+            found = folder
     return home
 
 
@@ -59,15 +63,27 @@ def in_context(path):
     return Path(path).relative_to(PLACE).as_posix()
 
 
+def plugin_folder(tree):
+    """The folder of the context folder `tree` that holds a plugin, read from the context's own layout: the folder
+    above one of its code folders that holds the plugin's grammar and manifest (shopfloor's `plugin/`, its layout's
+    code `plugin/scripts`, decision 0170), else None."""
+    # imported here alone: plumbing/layout imports nothing of this module
+    from plumbing import layout
+    for code in layout.located(tree).code:
+        if (code.parent / relative(GRAMMAR)).is_dir() and (code.parent / relative(MANIFEST)).is_file():
+            return code.parent
+    return None
+
+
 def in_tree(tree, path):
     """The path `path` of the plugin, or of its corpus, as the context folder `tree` keeps it: a part of the plugin in
-    the tree's folder of the plugin when it holds one (shopfloor's `plugin/`), else at its place from the plugin's home
-    (a context that keeps the catalogues at its top, `grammar/rules.md`); the corpus at its place (`in_context`)."""
+    the tree's folder of the plugin when its layout names one (`plugin_folder`), else at its place from the plugin's
+    home (a context that keeps the catalogues at its top, `grammar/rules.md`); the corpus at its place in the context
+    folder (`grammar/corpus/...`, `in_context`)."""
     path, tree = Path(path), Path(tree)
-    if not path.is_relative_to(HOME):
+    if path == CORPUS or path.is_relative_to(CORPUS):
         return tree / in_context(path)
-    folder = tree / in_context(HOME)
-    return (folder if folder.is_dir() else tree) / relative(path)
+    return (plugin_folder(tree) or tree) / relative(path)
 
 
 def script(name):

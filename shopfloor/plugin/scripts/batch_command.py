@@ -78,16 +78,18 @@ def read(words, *places):
 
 def read_check(words, *places):
     """`read` of a check of `[review] checks`: `python3` left as it is before a script of the plugin's own, at its
-    scripts' path or, in a worktree of the plugin's own repository, in the tree's `scripts/`; `tools` picks its own
-    (b941)."""
+    scripts' path or, in a worktree of the plugin's own repository, in the tree's `scripts/`, or in the scripts of the
+    folder the tree's layout keeps a plugin in (shopfloor's `plugin/scripts/`, plugin_home.plugin_folder, b1020);
+    `tools` picks its own (b941)."""
     ran, env = read(words, *places)
     rest = variables(words)[1]
     if len(rest) > 1 and rest[0] in ("python3", "python"):
         own = {SCRIPTS.resolve()}
-        home = SCRIPTS.resolve().parent
-        place = plugin_home.PLACE if home == plugin_home.HOME else home     # the context the plugin is developed in
-        if place in {Path(p).resolve() for p in filter(None, places)}:
-            own.add(Path(places[0]).resolve() / SCRIPTS.resolve().relative_to(place))
+        if SCRIPTS.resolve().parent in {Path(p).resolve() for p in filter(None, places)}:
+            own.add(Path(places[0]).resolve() / SCRIPTS.name)
+        kept = plugin_home.plugin_folder(places[0])
+        if kept is not None:
+            own.add(Path(kept).resolve() / plugin_home.relative(plugin_home.SCRIPTS))
         if (Path(places[0]) / rest[1]).resolve().parent in own:
             ran[0] = rest[0]
     return ran, env

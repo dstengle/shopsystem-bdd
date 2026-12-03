@@ -141,7 +141,7 @@ You need:
 | move a repository from an older release to this one | [Upgrading](docs/upgrading.md) |
 
 Every page is listed in [the docs' home](docs/index.md). For the largest worked example there is, read this
-repository's own spec, starting at [`spec/index.md`](../spec/index.md): the plugin is built with itself.
+repository's own spec, starting at [`spec/index.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/index.md): the plugin is built with itself.
 
 ## Skills
 
@@ -170,5 +170,5 @@ Claude picks these up from what you say. You never have to name one.
 - [LICENSE](LICENSE): Apache License 2.0.
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): what is adapted from superpowers, and its MIT licence.
 - [docs/index.md](docs/index.md): every page of the documentation, by reader.
-- [spec/index.md](../spec/index.md): this plugin's own bounded context, its modules and capabilities; its model is in
-  [spec/modules/](../spec/modules/), its words in [spec/vocabulary/](../spec/vocabulary/).
+- [spec/index.md](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/index.md): this plugin's own bounded context, its modules and capabilities; its model is in
+  [spec/modules/](https://github.com/dstengle/shopsystem-bdd/tree/main/shopfloor/spec/modules), its words in [spec/vocabulary/](https://github.com/dstengle/shopsystem-bdd/tree/main/shopfloor/spec/vocabulary).

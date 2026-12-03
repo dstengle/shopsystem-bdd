@@ -28,7 +28,10 @@ def _constructs(tree, laid):
     path = plugin_home.in_tree(tree, plugin_home.CONSTRUCTS)
     if not path.is_file() and not _cited(model_constructs.citing(tree), laid):
         return path, None, []
-    done, problems = model_constructs.entries(model_constructs.Grammar())
+    here = model_constructs.context(tree)
+    if not here.is_dir():     # no catalogue's context kept beside the plugin: the catalogue left as it is (b1020)
+        return path, None, []
+    done, problems = model_constructs.entries(model_constructs.Grammar(here))
     return path, None if problems else model_constructs.render(tree, done), problems
 
 
