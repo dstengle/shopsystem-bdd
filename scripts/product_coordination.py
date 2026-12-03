@@ -22,6 +22,7 @@ import spec_grammar4
 import spec_lexicon
 import spec_lf
 from model_parse import frontmatter
+from plumbing import layout
 from plumbing.frontmatter import module_of
 
 SAGA, PROCESS, REQUEST = "saga", "long-running process", "port request"
@@ -35,7 +36,7 @@ def _facts(root, ctx):
     lines = model_domain_lines.Lines(model, spec_lexicon.read(root), rgl.verbs)
     modules = {}
     for name in ctx.caps:
-        path = root / "spec" / "capabilities" / ("%s.md" % name)
+        path = layout.located(root).capability(name)
         modules[name] = module_of(frontmatter(path.read_text())[0]) if path.is_file() else ""
     out = {}
     for s in ctx.statements:

@@ -14,12 +14,12 @@ from pathlib import Path
 
 import model_catalogue_entries
 from model_constructs_table import CONSTRUCTS, GLUE, WORDS
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 PLUGIN = plugin_home.HOME
-CONTEXT = PLUGIN / "grammar" / "corpus" / "constructs"
+CONTEXT = plugin_home.CORPUS / "constructs"
 CONTEXTS = {"request": CONTEXT / "request"}     # an entry's other context (model_constructs_table's `context`)
-CATALOGUE = "grammar/constructs.md"
+CATALOGUE = plugin_home.relative(plugin_home.CONSTRUCTS)
 
 
 def roles(vocab):
@@ -129,7 +129,7 @@ def citing(root):
     """{code: [<capability>#r<n>, ...]}: each requirement line that says it uses a construct, by its code."""
     codes = {e["code"] for e in CONSTRUCTS}
     out = {}
-    for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         for n, line in re.findall(r"^- \[r(\d+)\] (.*)$", path.read_text(), re.MULTILINE):
             named = [c for listed in USES.findall(line) for c in re.findall(r"`([a-z-]+)`", listed)]
             for code in dict.fromkeys(named):

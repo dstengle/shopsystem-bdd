@@ -28,7 +28,7 @@ import spec_corpus_write
 import spec_held
 import spec_read
 import spec_unbuilt
-from plumbing import phases
+from plumbing import layout, phases
 from plumbing.domain_envelope import Response, error
 from plumbing.shop_files import Refused
 
@@ -148,7 +148,7 @@ def generated(tree, capability, command=COMMAND):
         raise
     except features_generate.GenerateError as err:
         raise Refused("%s: features generate of %s failed: %s" % (command, capability, err)) from None
-    feature = Path(tree) / "features" / ("%s.feature" % capability)
+    feature = layout.located(tree).feature(capability)
     feature.parent.mkdir(parents=True, exist_ok=True)
     feature.write_text(text)
     return changed + [feature.relative_to(tree).as_posix()]

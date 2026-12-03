@@ -16,6 +16,7 @@ from model_product import ProductReading
 from model_requests import RequestReading
 from model_spec import SpecReading
 from model_work import FROZEN_KINDS, WorkReading
+from plumbing import layout
 
 REF = re.compile(r"^(?P<cap>[\w.-]+(?:/[\w.-]+)*)#r(?P<n>\d+)(?P<old>@0\.29)?$")
 KINDS = {"bounded-context", "capability", "design-decision", "requirement", "requirement-group", "scenario", "term",
@@ -23,12 +24,12 @@ KINDS = {"bounded-context", "capability", "design-decision", "requirement", "req
          "initiative-archive", "job", "context-seam", "product-vision", "request"} | FROZEN_KINDS
 NAME, CONTEXT_PATH = model_adapter.NAME, model_adapter.CONTEXT_PATH
 NOT_PROSE = re.compile(r'`[^`]*`|"[^"]*"|(?<!\w)@[\w-]+')
-OLD_LAYOUT = ("spec/decisions.md", "decisions/", "work/", "records/")    # what scripts/migrate moves (r61)
+OLD_FILE, OLD_FOLDERS = "decisions.md", ("decisions", "work", "records")    # what scripts/migrate moves (r61)
 
 
 class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueReading, ProductReading):
     def __init__(self, root, today=None):
-        self.root = Path(root)
+        self.root, self.layout = Path(root), layout.located(root)
         self.today = today or datetime.date.today()
         self.facts = []
         self.nodes = {}
@@ -116,7 +117,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         """A glossary entry: the term node term/<path>/<word, spaces as hyphens>, its entry number and its Not: words."""
         word = " ".join(word.lower().split())
         t = self.term_id(word)
-        self.check_id(t, "term", "spec/index.md")
+        self.check_id(t, "term", self.rel(self.layout.index))
         self.node(t, "term")
         self.fact("term_of", t, self.context)
         self.fact("glossary_entry", t, n, word)
@@ -152,20 +153,20 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
 
     def read_layout(self):
         """Each path of the old layout under the root is a file problem (r61)."""
-        for old in OLD_LAYOUT:
-            path = self.root / old
-            if path.is_dir() if old.endswith("/") else path.is_file():
+        for path in [self.layout.spec / OLD_FILE] + [self.root / f for f in OLD_FOLDERS]:
+            if path.is_dir() if path.name in OLD_FOLDERS else path.is_file():
+                old = self.rel(path) + ("/" if path.name in OLD_FOLDERS else "")
                 self.problems.append(f"{old}: the layout has no {old}; run scripts/migrate")
 
     def read_index(self):
-        path = self.root / "spec" / "index.md"
+        path = self.layout.index
         if not path.exists():
-            self.problems.append("spec/index.md is missing: no bounded-context is named")
+            self.problems.append(f"{self.rel(path)} is missing: no bounded-context is named")
             return
         data, _ = frontmatter(path.read_text())
         ident = data.get("id")
         if not ident:
-            self.problems.append("spec/index.md has no frontmatter id naming the bounded-context")
+            self.problems.append(f"{self.rel(path)} has no frontmatter id naming the bounded-context")
             return
         found = model_adapter.path(self.root, data, ident, self.problems)     # an adapter spec's id form (b540)
         if not found:
@@ -175,7 +176,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         if spec_read.codified(path):
             self.read_lexicon()         # the typed glossary (§10.1)
         else:
-            self.fact("uncodified", "spec/index.md")    # v_p0: run `migrate upgrade`
+            self.fact("uncodified", self.rel(path))    # v_p0: run `migrate upgrade`
 
     def read_mentions(self):
         """mentions(X, W) for each requirement and scenario X and each term or avoided word W it contains."""
@@ -189,7 +190,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
                     self.fact("mentions", x, w)
 
     def read_capabilities(self):
-        for path in sorted((self.root / "spec" / "capabilities").glob("*.md")):
+        for path in sorted(self.layout.capabilities.glob("*.md")):
             data, body = frontmatter(path.read_text())
             name = path.stem
             codified = spec_read.codified(path, (spec_read.MARKER4,))   # read as groups (§13.4); codified-1 is v_p0
@@ -211,13 +212,13 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
                 self.fact("rests_on", cap, d)
                 self.want(d, "design-decision", self.rel(path))
             self.unread(data, path)
+            feature = self.rel(self.layout.feature(name))
             if "formulated_as" in data:
-                self.problems.append(f"{self.rel(path)}: formulated_as is not read; the feature file is "
-                                     f"features/{name}.feature")
+                self.problems.append(f"{self.rel(path)}: formulated_as is not read; the feature file is {feature}")
             if not any(l.startswith("## ") and l[3:].strip().lower() == "behaviour" for l in body.splitlines()):
                 self.problems.append(f"{self.rel(path)}: no '## Behaviour' section")
             entry = {"name": name, "reqs": {}, "group": data.get("group"), "path": path,
-                     "feature": f"features/{name}.feature", "codified": False}
+                     "feature": feature, "codified": False}
             if codified:
                 self.read_codified(cap, path, entry)
             else:
@@ -228,7 +229,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         by_feature = {}
         for cap, entry in self.caps.items():
             by_feature[str(Path(entry["feature"]))] = cap
-        for path in sorted((self.root / "features").rglob("*.feature")):
+        for path in sorted(self.layout.features.rglob("*.feature")):
             key = self.rel(path)
             cap = by_feature.get(key)
             if cap is None:
@@ -257,7 +258,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         head, _, rest = str(ident).partition("/")
         if head != "request" or not self.path or not rest.startswith(self.path + "/") or ident in self.nodes:
             return False
-        return (self.root / ".shop" / "work" / "requests" / (rest.rsplit("/", 1)[-1] + ".md")).is_file()
+        return (self.layout.work / "requests" / (rest.rsplit("/", 1)[-1] + ".md")).is_file()
 
     def moved(self, ident):
         """Whether `ident` is a requirement or group id that spec/moves.json maps (spec_moves)."""
@@ -277,7 +278,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
                 continue        # an item or a batch a record is about, by the file that holds it (b49)
             if self.moved(ident):
                 continue        # a requirement moved by the domain contract (0.38.0): spec/moves.json resolves it
-            if re.fullmatch(r"quote-(\d+)", str(ident)) and (self.root / ".shop" / "quotes" /
+            if re.fullmatch(r"quote-(\d+)", str(ident)) and (self.layout.quotes /
                                                              ("%s.md" % str(ident)[6:])).is_file():
                 continue        # a quote of the person's words, kept as .shop/quotes/<n>.md (b435)
             if str(ident).endswith("@0.29") and kind is None:

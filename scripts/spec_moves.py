@@ -20,11 +20,10 @@ import json
 import re
 import textwrap
 from collections import OrderedDict
-from pathlib import Path
 
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
-MOVES = "spec/moves.json"
 CONTEXT = "capability/missingmass.io/shopsystem/shopsystem-bdd/"
 GROUP = re.compile(r"^### \[g(\d+)\] (.*)$")
 REQ = re.compile(r"^- \[r(\d+)\] ")
@@ -99,7 +98,7 @@ def _wrap(prefix, text):
 
 def apply(root, table, capabilities):
     """Write the move of `table` with the new capabilities of `capabilities`; the map written to moves.json."""
-    root = Path(root)
+    lay = layout.located(root)
     caps = {r[0]: dict(zip(("name", "module", "specifies", "narrator", "group", "title", "purpose"), r))
             for r in _rows(capabilities)}
     rows = _rows(table)
@@ -110,9 +109,9 @@ def apply(root, table, capabilities):
     for old_id in seen:
         cap = old_id.split("#")[0]
         if cap not in old:
-            path = root / "spec" / "capabilities" / ("%s.md" % cap)
+            path = lay.capability(cap)
             if not path.is_file():
-                path = root / "spec" / "capabilities" / ("%s-0-37.md" % cap)
+                path = lay.capability("%s-0-37" % cap)
             head, secs = _sections(path.read_text(encoding="utf-8"))
             behaviour = next((ls for h, ls in secs if h.strip() == "## Behaviour"), [])
             old[cap] = {"path": path, "head": head, "secs": secs, "groups": _groups(behaviour)}
@@ -136,7 +135,7 @@ def apply(root, table, capabilities):
             raise Refused("the move names the capability %s, which the capabilities table does not" % new_cap)
         f = new_files.setdefault(new_cap, {"groups": [], "n": None})
         if f["n"] is None:
-            reused = root / "spec" / "capabilities" / ("%s-0-37.md" % new_cap)
+            reused = lay.capability("%s-0-37" % new_cap)
             f["n"] = _highest(reused.read_text(encoding="utf-8")) if reused.is_file() else 0
             f["g"] = f["n"]
         last = f["groups"][-1] if f["groups"] else None
@@ -154,10 +153,10 @@ def apply(root, table, capabilities):
             last["restates"] += [_qualified(t, cap) for t in gd["restates"]]
             last["given"] += gd["given"]
     for name, f in new_files.items():
-        _write_new(root, caps[name], f)
+        _write_new(lay, caps[name], f)
     for cap, o in old.items():
         _retire(cap, o, moves, dropped.get(cap, []))
-    path = root / MOVES
+    path = lay.moves
     current = json.loads(path.read_text()) if path.is_file() else {}
     current.update(moves)
     path.write_text(json.dumps(current, indent=1) + "\n", encoding="utf-8")
@@ -165,8 +164,8 @@ def apply(root, table, capabilities):
     return moves
 
 
-def _write_new(root, c, f):
-    path = root / "spec" / "capabilities" / ("%s.md" % c["name"])
+def _write_new(lay, c, f):
+    path = lay.capability(c["name"])
     lines = ["---", "id: %s%s" % (CONTEXT, c["name"]), "title: %s" % c["title"], "narrator: %s" % c["narrator"],
              "group: %s" % c["group"], "module: %s" % c["module"], "specifies: %s" % c["specifies"],
              "language: codified-2", "retired: []", "unbuilt: []", "---", "", "# %s" % c["title"], "", "## Purpose"]
@@ -208,7 +207,7 @@ def _retire(cap, o, moves, dropped):
 
 def load(root):
     """{old id: new id or None} of `spec/moves.json`, read once per state of the file."""
-    path = Path(root) / MOVES
+    path = layout.located(root).moves
     if not path.is_file():
         return {}
     key = (str(path), path.stat().st_mtime_ns)

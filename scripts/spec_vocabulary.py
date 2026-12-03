@@ -20,6 +20,7 @@ import domain_model
 import spec_lexicon
 import spec_packs
 from model_parse import frontmatter
+from plumbing import layout
 from plumbing.frontmatter import module_of
 
 ENTRY = re.compile(r"^- \*\*(?P<term>.+?)\*\*\s*\((?P<label>[^)]*)\)\s*(?P<arrow>→|->)?\s*(?P<text>.*)$", re.DOTALL)
@@ -68,7 +69,7 @@ def entries(root):
     root = Path(root)
     model = domain_model.load(root)
     out = []
-    for path in sorted((root / "spec" / "vocabulary").glob("*.md")):
+    for path in sorted(layout.located(root).vocabulary.glob("*.md")):
         head, body = frontmatter(path.read_text(encoding="utf-8"))
         layer, where = module_of(head) or path.stem, path.relative_to(root).as_posix()
         for bullet in _bullets(body):

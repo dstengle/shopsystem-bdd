@@ -11,7 +11,7 @@ from functools import cache
 from plumbing import plugin_home
 
 PLUGIN = plugin_home.HOME
-DATA = PLUGIN / "grammar" / "catalogue-entries.toml"
+DATA = plugin_home.CATALOGUE_ENTRIES
 
 
 @cache
@@ -39,11 +39,12 @@ def said(found):
 
 def owner():
     """The context whose items Since: and Changed: name: the plugin's, `<owner>/<product>/<context name>`."""
-    index = PLUGIN / "spec" / "index.md"
+    from plumbing import layout
+    index = layout.located(PLUGIN).index
     found = re.search(r"^id: bounded-context/(\S+)$", index.read_text(), re.MULTILINE) if index.is_file() else None
     return found.group(1) if found else "?"
 
 
 def header():
     return ("Each entry says its purpose, the item it came by (Since:) and the items that changed it (Changed:); "
-            "Since: and Changed: name items of `%s`, kept in `grammar/catalogue-entries.toml`." % owner())
+            "Since: and Changed: name items of `%s`, kept in `%s`." % (owner(), plugin_home.relative(DATA)))

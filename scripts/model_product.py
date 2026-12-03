@@ -17,10 +17,10 @@ context when the trace holds a requirement and of each provider of an adapter sp
 A product file not of the product form `unformed_product(F, Why)` of its path and product_store's reason, which
 w_unformed_product reads, so that the check names it and completes (r124, b695); nothing else read of it. The trace is derived only when a job has a serving group."""
 import re
-from pathlib import Path
 
 import product_store
 from model_parse import as_list, frontmatter
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
 PROVIDER = re.compile(r"^(?:bounded-context/)?(?P<id>[^@\s]+)")
@@ -43,7 +43,7 @@ def said(actor):
 
 def providers(root, ident):
     """The bounded contexts the adapter spec `ident` names under `providers:`."""
-    for index in sorted(Path(root).glob("adapters/*/spec/index.md")):
+    for index in (spec.index for spec in layout.located(root).adapter_specs()):
         data, _ = frontmatter(index.read_text(encoding="utf-8"))
         if str(data.get("id", "")).strip() == ident:
             return [m.group("id") for m in (PROVIDER.match(str(p).strip()) for p in as_list(data.get("providers")))

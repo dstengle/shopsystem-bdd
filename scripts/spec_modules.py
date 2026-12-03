@@ -8,22 +8,25 @@ move by hand where no upgrade step mends it (b994). An old folder that holds no 
 import os
 from pathlib import Path
 
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
-NAME, OLD_NAME = "modules", "model"     # each a folder right under spec/
-FOLDER, OLD = "spec/" + NAME, "spec/" + OLD_NAME
+NAME, OLD_NAME = "modules", "model"     # each a folder right under the spec folder
+# as a context folder of the default layout holds them
+FOLDER, OLD = ((layout.default().spec / name).as_posix() for name in (NAME, OLD_NAME))
 
 
 class OldFolder(Refused):
     """The refusal of a specification whose model files are in the old modules folder, read by no reader."""
 
     def __init__(self, root):
-        at = _from_top(root)
+        at, lay = _from_top(root), layout.located(root)
+        new, old = (lay.relative(lay.spec / name) for name in (NAME, OLD_NAME))
         super().__init__("{names} is the modules folder of a release before 0.47.0: run shop "
                          "migrate upgrade; where no upgrade step is pending, or a model file is still there after it, "
                          "move the file to %s%s/ by hand, merging it into a file of its name there (paths from the top "
-                         "folder)" % (at, FOLDER),
-                         reason="old modules folder", names=["old modules folder:%s%s/" % (at, OLD)])
+                         "folder)" % (at, new),
+                         reason="old modules folder", names=["old modules folder:%s%s/" % (at, old)])
 
 
 def _from_top(root):
@@ -39,18 +42,19 @@ def _from_top(root):
 def found(root):
     """The modules folder of the context at `root`, relative to it: `spec/modules`, or None where none is there, a
     context with no domain model; refused where the old modules folder holds a model file."""
+    lay = layout.located(root)
     try:
-        held = os.listdir(os.path.join(str(root), OLD))
+        held = os.listdir(lay.spec / OLD_NAME)
     except OSError:     # no old modules folder
         held = []
     if any(name.endswith(".md") for name in held):
         raise OldFolder(root)
-    return FOLDER if os.path.isdir(os.path.join(str(root), FOLDER)) else None
+    return lay.relative(lay.spec / NAME) if (lay.spec / NAME).is_dir() else None
 
 
 def rel_folder(root):
     """The modules folder of the context at `root`, relative to it, `spec/modules` where none is there."""
-    return found(root) or FOLDER
+    return found(root) or layout.located(root).relative(layout.located(root).spec / NAME)
 
 
 def folder(root):

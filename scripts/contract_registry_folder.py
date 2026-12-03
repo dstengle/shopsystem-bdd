@@ -15,9 +15,9 @@ import re
 from pathlib import Path
 
 import contract_registry
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
-KEPT = Path(".shop") / "contracts"
 FILE = "contract.toml"
 PROVIDER = Path("provider")
 STATUS = re.compile(r'^status = "(published|superseded)"$', re.MULTILINE)
@@ -26,7 +26,7 @@ STATUS = re.compile(r'^status = "(published|superseded)"$', re.MULTILINE)
 def kept(root):
     """{version: (path relative to root, status)} of every contract kept in the context at `root`."""
     out = {}
-    for path in sorted((Path(root) / KEPT).glob("*/" + FILE)):
+    for path in sorted(layout.located(root).contracts.glob("*/" + FILE)):
         found = STATUS.search(path.read_text(encoding="utf-8"))
         out[path.parent.name] = (path.relative_to(root).as_posix(), found.group(1) if found else None)
     return out
@@ -96,7 +96,8 @@ def deposit(root, contract, version):
     if version in contracts:
         raise Refused("a contract is kept at the version {names} already", reason="version already published",
                       names=["version:%s" % version])
-    rel = (KEPT / version / FILE).as_posix()
+    lay = layout.located(root)
+    rel = lay.relative(lay.contracts / version / FILE)
     older = [path for path, status in contracts.values() if status == "published"]
 
     def write():
@@ -124,21 +125,20 @@ def _local(folder, version):
 
 
 def hosted(root, context):
-    """The folder of the same shop that holds the bounded context `context` (its spec/index.md's `id`), or None: the
+    """The folder of the same shop that holds the bounded context `context` (its index file's `id`), or None: the
     shop's top (git's top level of `root`, else `root`) and the folders one or two under it."""
-    import subprocess
-
     from model_parse import frontmatter
-    done = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=root, capture_output=True, text=True)
-    top = Path(done.stdout.strip()) if done.returncode == 0 and done.stdout.strip() else Path(root)
-    for pattern in ("spec/index.md", "*/spec/index.md", "*/*/spec/index.md"):
-        for index in sorted(top.glob(pattern)):
+    from plumbing.migrate_write import top_level
+    top = top_level(root) or Path(root)
+    for depth in ("", "*", "*/*"):
+        for folder in sorted(top.glob(depth)) if depth else [top]:
             try:
-                ident = frontmatter(index.read_text(encoding="utf-8"))[0].get("id")
-            except (OSError, ValueError):
+                index = layout.located(folder).index if layout.holds_context(folder) else None
+                ident = frontmatter(index.read_text(encoding="utf-8"))[0].get("id") if index else None
+            except (OSError, ValueError, Refused):     # a layout file out of its form holds no context to find
                 continue
             if ident == context:
-                return index.parent.parent
+                return folder
     return None
 
 

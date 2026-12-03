@@ -3,10 +3,10 @@
 operations assign, reassign and map requested on the command line, product_assign's over the product product_store
 keeps, committed, and what is kept printed. A refusal names the parameter, which the CLI adapter spells as its option
 or positional (the dests are the parameters' names)."""
-from pathlib import Path
 
 import product_assign
 import product_store
+from plumbing import layout
 
 
 def cmd_assign(args):
@@ -36,7 +36,7 @@ def here(root):
     """This bounded context's id and the actors its domain model holds, or None when spec/index.md names none."""
     import domain_model
     from plumbing import shop_files
-    if not (Path(root) / "spec" / "index.md").is_file():
+    if not layout.located(root).index.is_file():
         return None
     return "bounded-context/" + shop_files.context_path(root), set(domain_model.load(root).actors)
 

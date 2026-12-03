@@ -15,6 +15,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
+from plumbing import layout
 from plumbing.domain_envelope import Response
 from plumbing.frontmatter import module_of
 
@@ -89,7 +90,7 @@ def _requirements(root, found):
         if layer_of.get(t.where) not in (None, spec_vocabulary.SHARED):
             held[(t.category, t.term)].add(layer_of[t.where])
     vocab = None
-    for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         cap = spec_read.capability(path, ("codified-2",))
         module = module_of(cap.frontmatter)
         if not module or cap.problems and not cap.groups:

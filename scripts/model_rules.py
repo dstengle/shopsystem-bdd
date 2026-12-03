@@ -12,10 +12,10 @@ from pathlib import Path
 
 import model_catalogue_entries
 from model_check import LP, solve
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 PLUGIN = plugin_home.HOME
-CATALOGUE = "grammar/rules.md"
+CATALOGUE = plugin_home.relative(plugin_home.RULES)
 LABEL = re.compile(r'^label\("([^"]+)",\s*"((?:[^"\\]|\\.)+)"\)\.', re.MULTILINE)
 EXAMPLE = re.compile(r"^% (fail|pass) (\S+): (.+)$", re.MULTILINE)
 INDEX = "---\nid: bounded-context/ex/ctx\nlanguage: codified-1\n---\n# ctx\n\n"
@@ -66,8 +66,9 @@ def fires(code, example, kind):
     import spec_lexicon
     import spec_rgl_vocab
     with tempfile.TemporaryDirectory() as root:
-        (Path(root) / "spec").mkdir()
-        (Path(root) / "spec" / "index.md").write_text(INDEX + example)
+        lay = layout.default(root)
+        lay.spec.mkdir()
+        lay.index.write_text(INDEX + example)
         return any(found[0] == code for found in spec_lexicon.problems(spec_lexicon.read(root), spec_rgl_vocab.outer(root)))
 
 
@@ -102,7 +103,7 @@ def skipped(text):
 
 def implemented(code, kind):
     """Where a rule is implemented: model.lp for its rules, and each module of the plugin that gives the code."""
-    found = ["scripts/model.lp"] if kind == "facts" else []
+    found = [plugin_home.relative(plugin_home.script("model.lp"))] if kind == "facts" else []
     here = plugin_home.script("model_rules.py")
     for path in sorted(plugin_home.SCRIPTS.rglob("*.py")):
         if path != here and gives(path.read_text(), code):
@@ -114,7 +115,7 @@ def citing(root):
     """{code: [<capability>#r<n>, ...]}: each requirement line of the context's capabilities that names a code in
     backticks or quotes."""
     out = {}
-    for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         for n, line in re.findall(r"^- \[r(\d+)\] (.*)$", path.read_text(), re.MULTILINE):
             for code in dict.fromkeys(re.findall(r"[`\"](v\w+|w_\w+)[`\"]", line)):    # a code named twice, cited once
                 out.setdefault(code, []).append("%s#r%s" % (path.stem, n))

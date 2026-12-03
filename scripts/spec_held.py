@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 
 import spec_modules
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 GRAMMARS = plugin_home.GRAMMAR
 PACKS = plugin_home.PACKS
@@ -29,12 +29,12 @@ def _md(top):
 
 def inputs(root):
     """The paths of the files grammar 4's vocabulary is read from, in a fixed order."""
-    spec = os.path.join(str(root), "spec")
+    lay = layout.located(root)
     modules = spec_modules.found(root)
-    own = (_md(os.path.join(str(root), modules)) + _md(os.path.join(spec, "vocabulary")) if modules
-           else _md(os.path.join(spec, "capabilities")))
+    own = (_md(os.path.join(str(root), modules)) + _md(str(lay.vocabulary)) if modules
+           else _md(str(lay.capabilities)))
     provided = sorted(str(p) for p in Path(root).glob("provider/**/contract.toml"))     # an adapter spec's (b550)
-    return ([os.path.join(spec, "index.md")] + _md(os.path.join(spec, "packs")) + own + provided + _md(str(PACKS))
+    return ([str(lay.index)] + _md(str(lay.packs)) + own + provided + _md(str(PACKS))
             + [str(GRAMMARS / name) for name in BASE])
 
 

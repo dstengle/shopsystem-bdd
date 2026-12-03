@@ -12,14 +12,13 @@ of their types (its jobs no table of jobs, its actors no list of texts) refused 
 naming it (r11-r13)."""
 import datetime
 import tomllib
-from pathlib import Path
 
-from plumbing import shop_files
+from plumbing import layout, shop_files
 from plumbing.shop_refused import Refused
 from plumbing.toml_edit import literal, name
 from product_layer import empty
 
-REL = ".shop/product/product.toml"
+REL = layout.default().product.as_posix()     # as the context folder holds it
 HEADER = ("# The product this bounded context belongs to; written by `spec product`, `actor`, `job`, `subdomain`, "
           "`context`, `assign`, `reassign`, `plays`, `unassign` and `drop`.\n")
 FORM = ("id", "purpose", "actors", "jobs", "subdomains", "contexts")
@@ -87,20 +86,26 @@ def _texts(value):
     return isinstance(value, list) and all(isinstance(v, str) for v in value)
 
 
+def _held(root):
+    """The product file of the context at `root`, and its path from the context folder."""
+    lay = layout.located(root)
+    return lay.product, lay.relative(lay.product)
+
+
 def read(root):
     """The product kept in `root`, every key of its file kept, or an empty one with no file; a file not of the product
     form refused naming it."""
-    path = Path(root) / REL
+    path, rel = _held(root)
     if not path.is_file():
         return empty()
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except tomllib.TOMLDecodeError as why:
-        raise Refused("%s: %s" % (REL, why)) from None
+        raise Refused("%s: %s" % (rel, why)) from None
     why = _formed(data)
     if why:
         raise Refused("{names} is not of the product form (%s)" % why, reason="product not in the product form",
-                      names=["file:%s" % REL])
+                      names=["file:%s" % rel])
     jobs = {ident: {"actors": [], "statement": "", "needs": [], **job} for ident, job in data.get("jobs", {}).items()}
     return {**data, "id": data.get("id"), "purpose": data.get("purpose"), "actors": list(data.get("actors", [])),
             "jobs": jobs}
@@ -109,13 +114,13 @@ def read(root):
 def kept(root, product, message):
     """The product written and committed; nothing when the file already holds it; a text that does not read back as
     TOML refused naming the file, before it is written (b678)."""
-    path, text = Path(root) / REL, render(product)
+    (path, rel), text = _held(root), render(product)
     if path.is_file() and path.read_text(encoding="utf-8") == text:
         return False
     try:
         tomllib.loads(text)
     except tomllib.TOMLDecodeError as why:
-        raise Refused("%s would not read back as written: %s" % (REL, why)) from None
-    shop_files.committed(root, [REL], message, lambda: (path.parent.mkdir(parents=True, exist_ok=True),
+        raise Refused("%s would not read back as written: %s" % (rel, why)) from None
+    shop_files.committed(root, [rel], message, lambda: (path.parent.mkdir(parents=True, exist_ok=True),
                                                         path.write_text(text, encoding="utf-8")))
     return True

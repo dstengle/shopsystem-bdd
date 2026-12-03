@@ -5,9 +5,17 @@ file has one), whether one is out of the layout file form, and the context folde
 (none, when a Given says so). At the When each context folder is made in the scenario's repository, its layout file
 written as `context.toml` (`spec = "<spec folder>"`, or, out of its form, the byte 0xff, not UTF-8), and `work
 context paths --context-folder <folder> --json` is run from the repository. The Thens read its envelope: the spec
-folder returned, every folder of the default layout returned, the refusal and what its one error names."""
+folder returned, every folder of the default layout returned, the refusal and what its one error names.
+
+shop r17 (b1030): the context folder that holds this repository (`this repository checks out the context folder c1`,
+as requested_words re-keys it) is made holding an index file, and this repository is made in it as a git repository
+in the folder of its own context folder (`this repository has the context folder c2`), holding no index file and no
+layout file; there `work context paths --json` is run with no `--root` and no `--context-folder`, so the search for
+the context folder is what the Thens read."""
 import json
 import sys
+
+from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
 DEFAULT = {"spec": "spec", "features": "features", "tests": "tests", "code": ["scripts"], "shop": ".shop"}
@@ -34,10 +42,15 @@ def given_instance(step):
 
 def given_does(step):
     """`the layout file l1 has the spec folder s1`, `the context folder c1 holds the layout file l1`, `the context
-    folder c1 holds no layout file`."""
-    if not ours(step) or step.term not in ("has", "holds"):
+    folder c1 holds no layout file`; of this repository, `checks out the context folder c1` (the folder above it),
+    `has the context folder c2` (its own) and `holds no index file`, `holds no layout file` (it is made holding none)."""
+    if not ours(step) or step.term not in ("has", "holds", "check out"):
         return False
     w = world(step)
+    if step.subject == "this repository":
+        if step.names:
+            w["outer" if step.term == "check out" else "repository"] = step.names[0]
+        return None
     if step.term == "has":
         w["has"][step.names[0]] = step.names[1]
     else:
@@ -52,13 +65,30 @@ def given_not(step):
 
 
 def folder(step, name):
+    w = world(step)
+    if "outer" in w and name == w.get("repository"):
+        return (step.repo / w["outer"] / name).resolve()
     return (step.repo / name).resolve()
+
+
+def nested(step, w):
+    """This repository made in the context folder that holds it, which holds an index file; the search run there."""
+    index = layout.located(step.repo / w["outer"]).index
+    index.parent.mkdir(parents=True)
+    index.write_text("---\nid: bounded-context/ex.com/prod/outer\n---\n# outer\n")
+    here = folder(step, w["repository"])
+    here.mkdir(parents=True)
+    W.init(here)
+    step.context["located"] = w["repository"]
+    step.context["result"] = step.run("work", "context", "paths", "--json", cwd=here)
 
 
 def runs(step):
     if not ours(step) or step.term != "`work context paths`":
         return False
     w = world(step)
+    if "outer" in w and "repository" in w:
+        return nested(step, w)
     for name, held in w["holds"].items():
         folder(step, name).mkdir(parents=True, exist_ok=True)
         if held is None:

@@ -11,8 +11,9 @@ request and of a Then of the request pack's acts, and a request's operation and 
   `WhenRuns`, `ThenPrints` and the exits (the bootstrap of the domain contract's branch).
 """
 import spec_rgl_ops
+from plumbing import plugin_home
 
-PACK = "grammar/packs/request.md"
+PACK = plugin_home.relative(plugin_home.PACKS / "request.md")
 THENS = {"refuse": "ThenRefuses", "return": "ThenReturns", "complete": "ThenCompletes", "fail": "ThenFails",
          "notify": "ThenNotifies", "keep": "ThenKeeps"}
 

@@ -17,7 +17,7 @@ from pathlib import Path
 import spec_frames
 import spec_lexicon
 import spec_modules
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 PLUGIN = plugin_home.PACKS
 IMPORTS = re.compile(r"^imports:\s*\[(?P<names>[^\]]*)\]\s*$", re.MULTILINE)
@@ -30,14 +30,14 @@ def _frontmatter(text):
 
 def imports(root):
     """The names `spec/index.md` imports, in its order."""
-    path = Path(root) / "spec" / "index.md"
+    path = layout.located(root).index
     found = IMPORTS.search(_frontmatter(path.read_text())) if path.is_file() else None
     return [n.strip() for n in found.group("names").split(",") if n.strip()] if found else []
 
 
 def path_of(root, name):
     """The file of the pack `name`: the context's own, else the plugin's; None when neither has it."""
-    for path in (Path(root) / "spec" / "packs" / ("%s.md" % name), PLUGIN / ("%s.md" % name)):
+    for path in (layout.located(root).packs / ("%s.md" % name), PLUGIN / ("%s.md" % name)):
         if path.is_file():
             return path
     return None
@@ -83,7 +83,7 @@ def layers(root, lexicon=None):
     for name in imports(root):
         path = path_of(root, name)
         if path is not None:
-            where = path.relative_to(root).as_posix() if path.is_relative_to(root) else "grammar/packs/%s.md" % name
+            where = path.relative_to(root).as_posix() if path.is_relative_to(root) else plugin_home.relative(path)
             out += [("pack %s" % name, t) for t in terms(path, where)]
     lexicon = lexicon or spec_lexicon.read(root)
     if spec_modules.exists(root):     # one namespace a module (the domain contract), after the packs

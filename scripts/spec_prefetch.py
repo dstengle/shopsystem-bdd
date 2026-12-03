@@ -9,13 +9,12 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path
 
 import spec_gf
 import spec_grammar4
 import spec_parse_cache
 import spec_read
-from plumbing import phases, plugin_home
+from plumbing import layout, phases, plugin_home
 
 
 def workers(cpus=None):
@@ -28,10 +27,10 @@ def texts(root):
     """The requirement lines of the codified-2 capabilities of `root` and its universal conditions when
     `spec/universal.md` says codified-2, each once, in file order."""
     out = []
-    for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
         if spec_read.codified(path, (spec_read.MARKER4,)):
             out += [r.text for g in spec_read.capability(path, (spec_read.MARKER4,)).groups for r in g.requirements]
-    universal = Path(root) / "spec" / "universal.md"
+    universal = layout.located(root).universal
     if universal.is_file() and spec_read.codified(universal, (spec_read.MARKER4,)):
         out += [c.text for c in spec_read.read_universal(root).conditions]
     return list(dict.fromkeys(out))

@@ -6,9 +6,11 @@ from here (`kind_of`). A form no command writes yet names the item of the plugin
 written by hand; `model forms --check` refuses a form written by hand (design-model-check r324)."""
 import json
 import sys
+from pathlib import Path
 from typing import NamedTuple
 
 import spec_modules
+from plumbing import layout, plugin_home
 
 SCRIPTS = ("work", "spec", "measure", "features", "migrate", "tools")
 
@@ -78,56 +80,70 @@ def kind_of(form):
     return next(iter(FRONTMATTER[form].kinds))
 
 
+D = layout.default()     # the paths of the forms as a context folder of the default layout holds them
+A = layout.default(D.adapters / "<name>")     # an adapter spec's, in its folder
+
+
+def _at(folder, rest):
+    """The path pattern `rest` in `folder`, as text."""
+    return "%s/%s" % (Path(folder).as_posix(), rest)
+
+
+BACKLOG, CAPABILITY = _at(D.backlog, "b<n>.md"), D.capability("<name>").as_posix()
+ADAPTER_SPEC = _at(D.adapters, "<name>")
 FORMS = [
-    Form("item", ".shop/backlog/b<n>.md", "work idea"),
-    Form("item's requirement line", ".shop/backlog/b<n>.md ## Requirements", "work line"),
-    Form("item's chore", ".shop/backlog/b<n>.md ## Chore", "work chore"),
-    Form("item's term bullet", ".shop/backlog/b<n>.md ## Requirements", "work line --term"),
-    Form("requirement line in spec", "spec/capabilities/<name>.md ## Behaviour", "work batch start"),
-    Form("batch plan", ".shop/batches/<n>/plan.md", "work batch start"),
-    Form("review record", ".shop/batches/<n>/review-<k>.md", "work batch reviewed"),
-    Form("defect", ".shop/batches/<n>/defect-<k>.md", "measure defect"),
-    Form("batch measurement", ".shop/records/measurements/<date>-<batch>.md", "measure batch"),
-    Form("request", ".shop/requests/q<n>.md", "work request"),
-    Form("quote", ".shop/quotes/<n>.md", "work quote"),
-    Form("directive", ".shop/directives/<n>.md", "work directive"),
-    Form("design-decision", "spec/decisions/<nnnn>-<slug>.md", "work decision"),
-    Form("decisions index", "spec/decisions/index.md", "spec decisions"),
-    Form("rule catalogue", "grammar/rules.md", "spec rules --write"),
-    Form("construct catalogue", "grammar/constructs.md", "spec constructs --write"),
-    Form("catalogue entries", "grammar/catalogue-entries.toml", "spec catalogue entry"),
-    Form("spec corpus block", "grammar/corpus/spec/<capability>.md", "work batch start"),
-    Form("term pack", "spec/packs/<name>.md", "work line --pack"),
-    Form("record", ".shop/records/<date>-<slug>.md", "work record"),
-    Form("records index row", ".shop/records/README.md", "work record"),
-    Form("feature", "features/<capability>.feature", "features generate"),
-    Form("index file", "spec/index.md", "migrate init"),
-    Form("universal conditions file", "spec/universal.md", "migrate init"),
-    Form("records index", ".shop/records/README.md", "migrate init"),
-    Form("plugin version", ".shop/plugin-version", "migrate upgrade"),
-    Form("restated ids", "spec/restated.json", "migrate upgrade"),
-    Form("capability", "spec/capabilities/<name>.md", "work line --capability"),
-    Form("item's model lines", ".shop/backlog/b<n>.md ## Requirements ### <module> model",
+    Form("item", BACKLOG, "work idea"),
+    Form("item's requirement line", BACKLOG + " ## Requirements", "work line"),
+    Form("item's chore", BACKLOG + " ## Chore", "work chore"),
+    Form("item's term bullet", BACKLOG + " ## Requirements", "work line --term"),
+    Form("requirement line in spec", CAPABILITY + " ## Behaviour", "work batch start"),
+    Form("batch plan", _at(D.batches, "<n>/plan.md"), "work batch start"),
+    Form("review record", _at(D.batches, "<n>/review-<k>.md"), "work batch reviewed"),
+    Form("defect", _at(D.batches, "<n>/defect-<k>.md"), "measure defect"),
+    Form("batch measurement", _at(D.records, "measurements/<date>-<batch>.md"), "measure batch"),
+    Form("request", _at(D.requests, "q<n>.md"), "work request"),
+    Form("quote", _at(D.quotes, "<n>.md"), "work quote"),
+    Form("directive", _at(D.directives, "<n>.md"), "work directive"),
+    Form("design-decision", _at(D.decisions, "<nnnn>-<slug>.md"), "work decision"),
+    Form("decisions index", _at(D.decisions, "index.md"), "spec decisions"),
+    Form("rule catalogue", plugin_home.relative(plugin_home.RULES), "spec rules --write"),
+    Form("construct catalogue", plugin_home.relative(plugin_home.CONSTRUCTS), "spec constructs --write"),
+    Form("catalogue entries", plugin_home.relative(plugin_home.CATALOGUE_ENTRIES), "spec catalogue entry"),
+    Form("spec corpus block", _at(plugin_home.relative(plugin_home.SPEC_CORPUS), "<capability>.md"),
+         "work batch start"),
+    Form("term pack", _at(D.packs, "<name>.md"), "work line --pack"),
+    Form("record", _at(D.records, "<date>-<slug>.md"), "work record"),
+    Form("records index row", _at(D.records, "README.md"), "work record"),
+    Form("feature", D.feature("<capability>").as_posix(), "features generate"),
+    Form("index file", D.index.as_posix(), "migrate init"),
+    Form("universal conditions file", D.universal.as_posix(), "migrate init"),
+    Form("records index", _at(D.records, "README.md"), "migrate init"),
+    Form("plugin version", _at(D.shop, "plugin-version"), "migrate upgrade"),
+    Form("restated ids", D.restated.as_posix(), "migrate upgrade"),
+    Form("capability", CAPABILITY, "work line --capability"),
+    Form("item's model lines", BACKLOG + " ## Requirements ### <module> model",
          "work line --model"),
     Form("domain model module", spec_modules.FOLDER + "/<module>.md", "plugin item b398 (no command yet)"),
-    Form("vocabulary term", "spec/vocabulary/<module>.md", "plugin item b398 (no command yet)"),
-    Form("adapter contract", "spec/adapters/<port>.toml", "work line --expose"),
-    Form("adapter contract's requirements", "spec/adapters/<port>.toml, each operation's requirements", "spec annotate"),
-    Form("capability moves", "spec/moves.json", "migrate upgrade"),
-    Form("universal condition", "spec/universal.md", "work line --universal"),
-    Form("upstream entry", "spec/index.md ## Upstreams", "work line --upstream"),
-    Form("given block", "spec/capabilities/<name>.md, a group's fenced given", "work line --given"),
-    Form("observation", ".shop/records/observations.md ## <id>", "work observe"),
-    Form("delivery settings", ".shop/delivery.toml", "work settings set"),
-    Form("kept bounded contexts", ".shop/contexts.toml", "work context keep"),
-    Form("product file", ".shop/product/product.toml", "spec product"),
-    Form("design record folder", ".shop/records/<date>-<topic>/design.md", "work record --design"),
-    Form("plan record folder", ".shop/records/<date>-<topic>/plan-<k>.md", "work record --plan"),
-    Form("published contract", ".shop/contracts/<version>/contract.toml", "spec publish"),
-    Form("obtained contract", "adapters/<name>/provider/<upstream's id path>/<version>/contract.toml", "spec obtain"),
-    Form("adapter spec", "adapters/<name>/spec/index.md", "plugin item b976 (no command yet)"),
-    Form("adapter decision", "adapters/<name>/adr/<nnnn>-<slug>.md", "plugin item b976 (no command yet)"),
-    Form("capability of an adapter spec", "adapters/<name>/spec/capabilities/<name>.md",
+    Form("vocabulary term", _at(D.vocabulary, "<module>.md"), "plugin item b398 (no command yet)"),
+    Form("adapter contract", _at(D.adapter_contracts, "<port>.toml"), "work line --expose"),
+    Form("adapter contract's requirements", _at(D.adapter_contracts, "<port>.toml") + ", each operation's requirements",
+         "spec annotate"),
+    Form("capability moves", D.moves.as_posix(), "migrate upgrade"),
+    Form("universal condition", D.universal.as_posix(), "work line --universal"),
+    Form("upstream entry", D.index.as_posix() + " ## Upstreams", "work line --upstream"),
+    Form("given block", CAPABILITY + ", a group's fenced given", "work line --given"),
+    Form("observation", _at(D.records, "observations.md") + " ## <id>", "work observe"),
+    Form("delivery settings", _at(D.shop, "delivery.toml"), "work settings set"),
+    Form("kept bounded contexts", _at(D.shop, "contexts.toml"), "work context keep"),
+    Form("product file", D.product.as_posix(), "spec product"),
+    Form("design record folder", _at(D.records, "<date>-<topic>/design.md"), "work record --design"),
+    Form("plan record folder", _at(D.records, "<date>-<topic>/plan-<k>.md"), "work record --plan"),
+    Form("published contract", _at(D.contracts, "<version>/contract.toml"), "spec publish"),
+    Form("obtained contract", _at(D.adapters, "<name>/provider/<upstream's id path>/<version>/contract.toml"),
+         "spec obtain"),
+    Form("adapter spec", _at(ADAPTER_SPEC, A.relative(A.index)), "plugin item b976 (no command yet)"),
+    Form("adapter decision", _at(ADAPTER_SPEC, "adr/<nnnn>-<slug>.md"), "plugin item b976 (no command yet)"),
+    Form("capability of an adapter spec", _at(ADAPTER_SPEC, A.relative(A.capability("<name>"))),
          "plugin item b976 (no command yet)"),
     Form("driven port", spec_modules.FOLDER + "/<port>.md", "work line --port"),
 ]

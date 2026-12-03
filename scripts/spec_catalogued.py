@@ -7,7 +7,9 @@ import re
 from functools import cache
 from pathlib import Path
 
-CATALOGUE = "grammar/constructs.md"
+from plumbing import plugin_home
+
+CATALOGUE = plugin_home.relative(plugin_home.CONSTRUCTS)     # in a context that keeps one
 
 
 @cache

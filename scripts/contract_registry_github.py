@@ -13,9 +13,10 @@ import shlex
 import subprocess
 
 import contract_registry
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
-KEPT = ".shop/contracts"
+KEPT = layout.default().contracts.as_posix()     # in the upstream's repository
 FILE = "contract.toml"
 RAW = "Accept: application/vnd.github.raw"
 COMMAND = "spec obtain"
