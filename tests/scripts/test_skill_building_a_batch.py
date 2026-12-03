@@ -46,7 +46,7 @@ def test_the_subagent_gets_a_brief_of_its_own():
     text = step("Dispatch")
     assert "no brief or result file" in text and "`shop work batch done` runs the whole suite" in text, text
     assert "red first" in text and "never edit" in text and "one scenario at a time" in text, text
-    assert "tests/scenarios/test_<cap>.py" in text and "@r<n>" in text, text
+    assert "<tests>/scenarios/test_<cap>.py" in text and "@r<n>" in text, text
 
 
 def test_a_returning_item_cherry_picks_its_old_branch():
@@ -112,7 +112,7 @@ def test_each_refusal_of_the_review_loop_has_its_way_through():
                  "byte for byte at the brief's `Findings file:` path",    # plan 7 B1: the reply saved
                  "Saving is not editing",
                  "no item is left in-batch", "work batch abandon",        # S3: every item parked
-                 ".shop/batches/<n>/review-<k>.md",                       # S3: where a finding's text is
+                 "<shop>/batches/<n>/review-<k>.md",                       # S3: where a finding's text is
                  '--trailer "Item: b<j>" --trailer "Finding: f<m>"',      # M3
                  "another item's open finding",                           # Q1: a merged-in fix
                  "work idea"):                                            # Q3: an observation
