@@ -92,3 +92,12 @@ def test_the_top_spec_is_left_alone(repo):
     root = repo({**files, **adapter("depot")})
     run(root)
     assert {rel: (root / rel).read_text() for rel in files} == files
+
+
+def test_an_adapter_spec_whose_layout_file_moves_its_spec_folder_is_brought_to_its_forms(repo):
+    """An adapter spec is found by its own layout's index file, not at a fixed path (b1044)."""
+    files = {rel.replace("/spec/", "/specs/"): text for rel, text in adapter("depot").items() if "/model/" not in rel}
+    root = repo({**files, "adapters/depot/context.toml": 'spec = "specs"\n'})
+    assert step.folders(root) == ["adapters/depot/"]
+    run(root)
+    assert "\nkind: capability\n" in (root / "adapters/depot/specs/capabilities/stock.md").read_text()

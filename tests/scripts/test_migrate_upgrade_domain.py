@@ -146,3 +146,13 @@ def test_the_reworded_notes_cli_passes_the_checks_after_the_later_steps(tmp_path
     assert generated.returncode == 0, generated.stdout + generated.stderr
     logic = shop_run.run("spec", "--root", reworded, "logic")
     assert logic.returncode == 0 and "no findings" in logic.stdout, logic.stdout + logic.stderr
+
+
+def test_a_layout_file_that_moves_the_spec_folder_holding_a_modules_folder_is_left_alone(tmp_path):
+    """The guard reads the modules folders where the context's layout file puts its spec folder (b1044)."""
+    for name in ("modules", "model"):
+        root = tmp_path / name
+        (root / "specs" / name).mkdir(parents=True)
+        (root / "context.toml").write_text('spec = "specs"\n')
+        (root / "specs/index.md").write_text("---\nid: bounded-context/ex.org/shop\n---\n")
+        assert step.plan(root).texts == {}

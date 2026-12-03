@@ -9,7 +9,8 @@ the step "kinds":
   a note, unchanged, for a session to reword, but what is never edited: `.shop/` and `spec/decisions/` (records),
   `CHANGELOG.md`, `spec/capabilities/` and `features/` (a requirement and its given block) (`KEPT`), an adapter's
   `adr/` and `provider/` (`ADAPTER_KEPT`), and an adapter spec with an old modules folder of its own (`left`), which
-  the 0.48.0 step migrate_upgrade_adapters writes and names.
+  the 0.48.0 step migrate_upgrade_adapters writes and names; an adapter's folders are read off the context's layout
+  and the adapter spec's own (`held`).
 A repository with no file in the old modules folder is left alone."""
 import posixpath
 import re
@@ -28,8 +29,7 @@ OLD, NEW = spec_modules.OLD + "/", spec_modules.FOLDER + "/"
 DEFAULT = layout.default()
 KEPT = ("CHANGELOG.md",) + tuple(p.as_posix() + "/" for p in
                                  (DEFAULT.shop, DEFAULT.decisions, DEFAULT.capabilities, DEFAULT.features))
-ADAPTER_KEPT = re.compile(r"adapters/[^/]+/(?:adr|provider)/")
-ADAPTER_OLD = re.compile(r"(adapters/[^/]+/)%s" % re.escape(OLD))
+ADAPTER_KEPT = ("adr/", "provider/")     # of each folder of the adapters' folder
 MENTION = re.compile(r"(?<![\w-])%s(?![\w-]|\.\w)" % re.escape(spec_modules.OLD))
 OTHER = r"(?<![\w-])(?<![\w-]/)"     # no other path's end: this repository's own
 OWN = re.compile(OTHER + re.escape(OLD))
@@ -85,14 +85,29 @@ def mentions(root, rel, text=None):
     return [n for n, line in enumerate(text.split("\n"), 1) if MENTION.search(line) or relinked(folder, line) != line]
 
 
+def held(root, files):
+    """(the folder `adapters/<name>/`, its own layout) of each folder of the adapters' folder of `root`'s layout that
+    holds one of `files`, in the order of their names."""
+    lay = layout.located(root)
+    within = re.compile(re.escape(lay.relative(lay.adapters) + "/") + r"[^/]+/")
+    found = sorted({m.group() for m in map(within.match, files) if m})
+    return [(folder, layout.located(root / folder)) for folder in found]
+
+
+def is_adapter_spec(folder, lay, files):
+    """Whether the folder `folder` of layout `lay` is a tracked adapter spec: its index file one of `files`, saying
+    `kind: adapter`."""
+    return folder + lay.relative(lay.index) in files and lay.index.is_file() and frontmatter(
+        lay.index.read_text(errors="replace"))[0].get("kind") == model_forms.ADAPTER
+
+
 def left(root, files):
-    """The folder `adapters/<name>/` of each adapter spec that holds one of `files` in its old modules folder: the
-    0.48.0 step over it names its files."""
-    def adapter_spec(folder):
-        lay = layout.located(root / folder)
-        return folder + lay.relative(lay.index) in files and lay.index.is_file() and frontmatter(
-            lay.index.read_text(errors="replace"))[0].get("kind") == model_forms.ADAPTER
-    return tuple(sorted(filter(adapter_spec, {m.group(1) for m in map(ADAPTER_OLD.match, files) if m})))
+    """The folder `adapters/<name>/` of each adapter spec that holds one of `files` in its old modules folder, where
+    its own layout puts it: the 0.48.0 step over it names its files."""
+    def old(folder, lay):
+        return folder + lay.relative(lay.spec / spec_modules.OLD_NAME) + "/"
+    return tuple(folder for folder, lay in held(root, files)
+                 if any(rel.startswith(old(folder, lay)) for rel in files) and is_adapter_spec(folder, lay, files))
 
 
 def plan(root):
@@ -112,9 +127,10 @@ def plan(root):
             if edit(text) != text:
                 changes.texts[rel] = edit(text)
                 changes.notes.append("%s: %s: %s is written %s" % (NAME, rel, OLD, NEW))
-    moved, kept = dict(changes.moves), KEPT + left(root, files)
+    adapters = tuple(folder + kept for folder, _ in held(root, files) for kept in ADAPTER_KEPT)
+    moved, kept = dict(changes.moves), KEPT + adapters + left(root, files)
     for rel in files:
-        found = [] if rel.startswith(kept) or ADAPTER_KEPT.match(rel) else mentions(root, rel, changes.texts.get(rel))
+        found = [] if rel.startswith(kept) else mentions(root, rel, changes.texts.get(rel))
         if found:
             changes.notes.append("%s: %s mentions %s, for a session to reword: line%s %s" % (
                 NAME, moved.get(rel, rel), OLD, "s" if len(found) > 1 else "", ", ".join(map(str, found))))
