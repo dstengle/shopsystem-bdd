@@ -1349,3 +1349,21 @@ shall [x4: agent the person (constant), x6: service the backlog service (constan
     in(x7, x8)
     keep(e2, subject: x6, object: x7)
 ```
+
+## r78
+From: b1061 r78.
+
+```reading
+While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+shall [x5: agent the person (constant), x6: service the backlog service (constant)]
+  while [x1: item, x2: module, x3: term, x4: requirement]
+    status(x1) = `shaped`
+    import#7(subject: x1, object: x2)
+    in(x3, x2)
+    use(subject: x4, object: x3)
+    in(x4, x1)
+  when
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response
+    initiates(e2, subject: x6, status(x1) = `ready`)
+```

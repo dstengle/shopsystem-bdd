@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73]
-unbuilt: []
+unbuilt: [r78]
 ---
 
 # Items
@@ -263,4 +263,7 @@ declined, withdrawn, answered and listed.
 
 ### [g77] A layout file's shop directory holds the item an idea is noted as
 - [r77] While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.
+
+### [g78] A shaped item whose requirement uses a term of a module the item imports is readied
+- [r78] While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.
 

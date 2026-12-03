@@ -450,6 +450,7 @@ requirements = [
   "items#r74: While an item is `shaped` and the item holds a requirement group that serves a job and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r75: While an item is `shaped` and the item holds a model line that moves to a module and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r76: While an item is `shaped` and a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.",
+  "items#r78: While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]
@@ -2061,3 +2062,15 @@ requirements = [
 ]
 [operations."shop.locate contexts".parameters]
 "shop folder" = { option = "--shop-folder", example = "shop folder-1" }
+
+[operations."drafting.import module"]
+command = "work import module"
+requirements = [
+  "drafting#r127: When the person imports a module into an item with a capability, the drafting service shall keep the item that imports the module.",
+  "drafting#r128: If the person imports a module that the domain model does not hold into an item, then the drafting service shall refuse the request and name the module.",
+  "drafting#r129: While a capability is in the `watering` module and the `watering` module imports the `plots` module, if the person imports the `plots` module into an item with the capability, then the drafting service shall refuse the request and name the `plots` module.",
+]
+[operations."drafting.import module".parameters]
+module = { option = "--module", example = "module-1" }
+capability = { option = "--capability", example = "capability-1" }
+item = { option = "--item", example = "item-1" }

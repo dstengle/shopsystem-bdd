@@ -1120,3 +1120,17 @@ Feature: Items
     Then the layout file l1 has the shop directory s2
     And the backlog service keeps the item i2
     And the shop directory s2 holds the item i2
+
+  @g78 @r78
+  Scenario: A shaped item whose requirement uses a term of a module the item imports is readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a module m1
+    And the item i1 imports the module m1
+    And a term t1
+    And the module m1 holds the term t1
+    And a requirement r1
+    And the requirement r1 uses the term t1
+    And the item i1 holds the requirement r1
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`
