@@ -8,6 +8,7 @@ id, an id it does not cover is refused naming the id (shop r6); with none, any i
 kept already is refused
 naming the id (`keep`). The listing prints each id kept, or, while the shop keeps none, this bounded context's id alone
 (`listed`).
+With `--project <folder>` the bounded context is founded in that project folder too (shop_project, shop r21).
 `work context paths` (b1021, shop r14-r16) returns the folders of the bounded context its context folder keeps
 (plumbing/layout's `located`): the one `--context-folder` names, a relative one read from the current directory, else the context folder of `--root`, a layout file out of
 its form refused naming it (`paths`)."""
@@ -56,9 +57,10 @@ def render(ids):
     return HEADER + "contexts = [\n" + "".join('  "%s",\n' % i for i in ids) + "]\n"
 
 
-def keep(root, ident):
-    """The bounded context of `ident` kept in the shop and committed; refused, naming the id, when it is not of the
-    context id form, the shop's product has an id that does not cover it, or the shop keeps one under it already."""
+def keep(root, ident, project=None):
+    """The bounded context of `ident` kept in the shop and committed, founded in the folder `project` when given
+    (shop_project); refused, naming the id, when it is not of the context id form, the shop's product has an id that
+    does not cover it, or the shop keeps one under it already."""
     names = ["id:%s" % ident]
     conformed(ident, names[0])
     product = product_id(root)
@@ -68,6 +70,9 @@ def keep(root, ident):
     ids = kept(root)
     if ident in ids:
         raise Refused("{names} is kept already in this shop", reason="id kept already", names=names)
+    if project is not None:
+        import shop_project
+        return shop_project.founded(root, ident, ids, project, render)
     path = Path(root) / REL
     shop_files.committed(root, [REL], "work context keep: %s" % ident,
                          lambda: (path.parent.mkdir(parents=True, exist_ok=True),
@@ -94,7 +99,7 @@ def paths(root, folder=None):
 
 def cmd_context(args):
     if args.context_cmd == "keep":
-        return keep(args.root, args.id)
+        return keep(args.root, args.id, args.project)
     if args.context_cmd == "paths":
         return paths(args.root, args.context_folder)
     for ident in listed(args.root):
@@ -107,6 +112,8 @@ def add_parser(sub):
     cmds = p.add_subparsers(dest="context_cmd", required=True)
     k = cmds.add_parser("keep", help="keep a bounded context in this shop under its context id, and commit it")
     k.add_argument("id", help="the context id, bounded-context/<product id>/<name>")
+    k.add_argument("--project", help="the project folder to found the bounded context in, relative to the shop folder "
+                                     "(the top level of the repository), listed in its shop file shop.toml")
     cmds.add_parser("list", help="print the id of each bounded context this shop keeps (this one's, while it keeps none)")
     p = cmds.add_parser("paths", help="print where the bounded context keeps its spec, features, tests, code and shop "
                                       "folder, from the layout file context.toml of its context folder")

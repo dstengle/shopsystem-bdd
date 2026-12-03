@@ -4,7 +4,7 @@ folder, relative to the shop folder (`[contexts]`, `<name> = "<folder>"`); the c
 (`contexts`: every one its shop file lists, else the shop folder itself, its one context folder); and the refusal of
 locating a context at a shop folder whose shop file lists a context folder while it holds no bounded context
 (`refuse_bare`, which plumbing/layout's `located` asks). A shop file out of the shop file form (TOML in UTF-8 whose
-optional `contexts` is a table of relative folders, and whose optional `record` names one of them, nothing else) is
+optional `contexts` is a table of relative folders, and whose optional `record` is a name, nothing else) is
 refused naming it. The pytest configuration of a context folder is named here too (`PYTEST`), as a project folder is
 founded with one. Standard library and the plumbing's shop_refused."""
 from pathlib import Path
@@ -53,6 +53,8 @@ def read(folder):
     held = data.get("contexts", {})
     if not isinstance(held, dict) or not all(_relative(v) for v in held.values()):
         raise _refused(path, "contexts is not a table of relative folders")
+    if not isinstance(data.get("record", ""), str):
+        raise _refused(path, "record is not a name")
     return data
 
 
