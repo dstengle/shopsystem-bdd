@@ -213,3 +213,11 @@ module: tracking
 - **the names limit** (proper noun) → object names limit. The number of items a session is told of by name when it starts, 50.
 - **the names command** (proper noun) → object names command. The command that prints every item and every batch with its name beside its id, `python3 <scripts>/shop work names`.
 - **overflow** (verb, state) → relation item.overflows. An item that is not delivered, refused or withdrawn overflows the names limit when at least the names limit of the items that are not delivered, refused or withdrawn come before it in the backlog's rank order. Forms: overflows, overflowed. Frame: <item> overflows <names limit>.
+- **report** (noun) → object report. A fault or a wish that a user of the plugin files outside the backlog, kept by the report's own host, whose record names the items linked to it. Plural: reports.
+- **status** (attribute) → attribute report.status. Whether the report still waits on this bounded context.
+- **open** (adjective) → value report.status open.
+- **closed** (adjective) → value report.status closed.
+- **link** (verb, action) → operation backlog.link report. The person links an item to a report, so that the item names the report and the report's record names the item. Forms: links, linked. Frame: <actor> links <item> to <report>.
+- **unlink** (verb, action) → operation backlog.unlink. The person takes the link between an item and a report back out of both. Forms: unlinks, unlinked. Frame: <actor> unlinks <item> from <report>.
+- **refer** (verb, state) → relation item.refers to. An item names a report it was linked to. Forms: refers, referred. Frame: <item> refers to <report>.
+- **refer** (verb, state) → relation report.refers to. A report's record names an item it was linked to. Forms: refers, referred. Frame: <report> refers to <item>.

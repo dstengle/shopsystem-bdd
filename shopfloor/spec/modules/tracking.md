@@ -42,6 +42,7 @@ object item kind of file
   relations: retires → module (many)
   relations: imports → module (many)
   relations: overflows → names limit (many)
+  relations: refers to → report (many)
 
 object backlog
 
@@ -135,6 +136,8 @@ service backlog
   operation deliver(item)  outcomes: done | refused: item not in-batch
   operation restore(item)  outcomes: done | refused: item not in-batch
   operation suspend(item, question)  outcomes: done | refused: item not in-batch
+  operation link report(item, report)  outcomes: done | refused: item that does not exist
+  operation unlink(item, report)  outcomes: done
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
@@ -229,4 +232,8 @@ object record context kind of bounded context
 object names limit
 
 object names command kind of text
+
+object report kind of text
+  attributes: status: open | closed
+  relations: refers to → item (many)
 ```

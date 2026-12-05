@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29]
-unbuilt: []
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12]
+unbuilt: [r84, r85, r86, r87, r88]
 ---
 
 # Items
@@ -58,9 +58,6 @@ declined, withdrawn, answered and listed.
 
 ### [g11] A dependency linked to an item is kept
 - [r11] When the person links an item, the backlog service shall keep a dependency on the item.
-
-### [g12] An item shown gives its title
-- [r12] When the person shows an item, the backlog service shall return the title of the item.
 
 ### [g13] An idea noted is kept as an item
 - [r13] When the person notes an idea, the backlog service shall keep an item whose status is `idea`.
@@ -277,4 +274,19 @@ declined, withdrawn, answered and listed.
 
 ### [g83] A session that starts is not told of a merged or abandoned batch
 - [r83] While a batch is one of `merged` or `abandoned`, when a session starts, the backlog service shall not notify the session of the batch.
+
+### [g84] An item linked to a report names the report, and the report names the item
+- [r84] When the person links an item to a report, the backlog service shall keep the item that refers to the report and keep the report that refers to the item.
+
+### [g85] A report is not linked to an item that does not exist
+- [r85] If the person links an item that does not exist to a report, then the backlog service shall refuse the request and name the item.
+
+### [g86] An item shown gives its title and its reports
+- [r86] When the person shows an item, the backlog service shall return the title of the item and every report that the item refers to.
+
+### [g87] A report unlinked from an item no longer names the item
+- [r87] While a report refers to an item, when the person unlinks the item from the report, the backlog service shall keep a report that does not refer to the item.
+
+### [g88] An item unlinked from a report no longer names the report
+- [r88] While an item refers to a report, when the person unlinks the item from the report, the backlog service shall keep an item that does not refer to the report.
 

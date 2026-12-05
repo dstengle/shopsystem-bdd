@@ -521,7 +521,7 @@ answer = { positional = 2 }
 [operations."backlog.show"]
 command = "work show"
 requirements = [
-  "items#r12: When the person shows an item, the backlog service shall return the title of the item.",
+  "items#r86: When the person shows an item, the backlog service shall return the title of the item and every report that the item refers to.",
 ]
 [operations."backlog.show".parameters]
 item = { positional = 1 }
@@ -2085,3 +2085,23 @@ requirements = [
 item = { positional = 1 }
 module = { option = "--module-import" }
 capability = { option = "--into" }
+
+[operations."backlog.link report"]
+command = "work link report"
+requirements = [
+  "items#r84: When the person links an item to a report, the backlog service shall keep the item that refers to the report and keep the report that refers to the item.",
+  "items#r85: If the person links an item that does not exist to a report, then the backlog service shall refuse the request and name the item.",
+]
+[operations."backlog.link report".parameters]
+item = { option = "--item", example = "item-1" }
+report = { option = "--report", example = "report-1" }
+
+[operations."backlog.unlink"]
+command = "work unlink"
+requirements = [
+  "items#r87: While a report refers to an item, when the person unlinks the item from the report, the backlog service shall keep a report that does not refer to the item.",
+  "items#r88: While an item refers to a report, when the person unlinks the item from the report, the backlog service shall keep an item that does not refer to the report.",
+]
+[operations."backlog.unlink".parameters]
+item = { option = "--item", example = "item-1" }
+report = { option = "--report", example = "report-1" }
