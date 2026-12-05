@@ -39,7 +39,8 @@ Feature: Directives
     Given a directive d1
     And the status of the directive d1 is `live`
     And a session s1
-    When the session s1 drops the directive d1 with a reason
+    And a reason r1
+    When the session s1 drops the directive d1 with the reason r1
     Then the conversation service sets the status of the directive d1 to `dropped`
     And the conversation service keeps the directive d1
 
@@ -68,7 +69,8 @@ Feature: Directives
     Given a directive d1
     And the status of the directive d1 is not `live`
     And a session s1
-    When the session s1 drops the directive d1 with a reason
+    And a reason r1
+    When the session s1 drops the directive d1 with the reason r1
     Then the conversation service refuses this request
     And the conversation service names the directive d1
 
