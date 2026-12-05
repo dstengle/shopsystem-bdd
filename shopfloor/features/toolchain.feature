@@ -185,36 +185,6 @@ Feature: Toolchain
     Then the toolchain service returns the Python interpreter p1
     And the Python interpreter p1 executes `scripts/tools`
 
-  @g23 @r23
-  Scenario: A session that starts with a missing grammar tool is told to install the toolchain without asking the person
-    Given a grammar tool g1
-    And the presence of the grammar tool g1 is `missing`
-    And an index file i1
-    And this repository holds the index file i1
-    And a session s1
-    And an install command i2
-    And this toolchain has the install command i2
-    When the session s1 starts
-    Then the toolchain service notifies the session s1 of the install command i2
-    And the toolchain service notifies the session s1 of `without asking the person`
-    And the toolchain service does not change a file
-
-  @g24 @r24
-  Scenario: A session that starts with a grammar tool off its pin is told to install the toolchain without asking the person
-    Given a version v1
-    And this plugin does not pin the version v1
-    And a grammar tool g1
-    And the grammar tool g1 has the version v1
-    And an index file i1
-    And this repository holds the index file i1
-    And a session s1
-    And an install command i2
-    And this toolchain has the install command i2
-    When the session s1 starts
-    Then the toolchain service notifies the session s1 of the install command i2
-    And the toolchain service notifies the session s1 of `without asking the person`
-    And the toolchain service does not change a file
-
   @g25 @r25
   Scenario: A session that starts in a repository with no index file is told nothing of the grammar tools
     Given a grammar tool g1
@@ -255,3 +225,55 @@ Feature: Toolchain
     And this toolchain has the venv command v1
     And the toolchain service names the install command i1
     And this toolchain has the install command i1
+
+  @g30 @r30
+  Scenario: A session that starts with a missing grammar tool on a supported platform is told to install the toolchain without asking the person
+    Given a grammar tool g1
+    And the presence of the grammar tool g1 is `missing`
+    And an index file i1
+    And this repository holds the index file i1
+    And a platform p1
+    And this toolchain has the platform p1
+    And the support of the platform p1 is `supported`
+    And a session s1
+    And an install command i2
+    And this toolchain has the install command i2
+    When the session s1 starts
+    Then the toolchain service notifies the session s1 of the install command i2
+    And the toolchain service notifies the session s1 of `without asking the person`
+    And the toolchain service does not change a file
+
+  @g31 @r31
+  Scenario: A session that starts with a grammar tool off its pin on a supported platform is told to install the toolchain without asking the person
+    Given a version v1
+    And this plugin does not pin the version v1
+    And a grammar tool g1
+    And the grammar tool g1 has the version v1
+    And an index file i1
+    And this repository holds the index file i1
+    And a platform p1
+    And this toolchain has the platform p1
+    And the support of the platform p1 is `supported`
+    And a session s1
+    And an install command i2
+    And this toolchain has the install command i2
+    When the session s1 starts
+    Then the toolchain service notifies the session s1 of the install command i2
+    And the toolchain service notifies the session s1 of `without asking the person`
+    And the toolchain service does not change a file
+
+  @g32 @r32
+  Scenario: A session that starts with a missing grammar tool on an unsupported platform is told the platform the grammar tools need, not the install command
+    Given a grammar tool g1
+    And the presence of the grammar tool g1 is `missing`
+    And an index file i1
+    And this repository holds the index file i1
+    And a platform p1
+    And this toolchain has the platform p1
+    And the support of the platform p1 is `unsupported`
+    And a session s1
+    And a platform note p2
+    And this toolchain has the platform note p2
+    When the session s1 starts
+    Then the toolchain service notifies the session s1 of the platform note p2
+    And the toolchain service does not change a file

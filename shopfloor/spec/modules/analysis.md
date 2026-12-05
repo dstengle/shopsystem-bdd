@@ -100,6 +100,8 @@ object gf-rgl kind of analysis tool
 object toolchain
   relations: has → install command (one)
   relations: has → venv command (one)
+  relations: has → platform (one)
+  relations: has → platform note (one)
 
 service toolchain
   operation probe(toolchain, Python interpreter, log (flag))  outcomes: returned → the toolchain | failed → each missing analysis tool
@@ -139,4 +141,9 @@ object install command kind of text
 object venv command kind of text
 
 object without asking the person kind of text
+
+object platform
+  attributes: support: supported | unsupported
+
+object platform note kind of text
 ```
