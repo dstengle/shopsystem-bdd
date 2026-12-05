@@ -9,6 +9,7 @@ import shutil
 
 import pytest
 import shop_run
+import spec_modules
 import toolchain
 from docs_testing import EXAMPLE
 from plumbing import layout, plugin_home
@@ -20,7 +21,7 @@ REFUSED = "When the person adds a note with a title and a tag, the notes service
 KEPT = "When the person removes a note, the notes service shall set the status of the note to `removed`."
 CLASHING = "When the person removes a note, the notes service shall set the status of the note to `kept`."
 GROUP = "### [g6] A removed note is kept\nserves: clear-notes\n- [r6] %s\n\n" % CLASHING
-MODULE = EXAMPLE / "spec" / "modules" / "notes-cli.md"
+MODULE = spec_modules.path(EXAMPLE, "notes-cli")
 INSTALL = ("/plugin marketplace add dstengle/shopfloor", "/plugin install shopfloor@shopfloor", "shop tools install")
 
 
@@ -105,7 +106,7 @@ def test_the_note_lifecycle_is_shown_from_the_module_before_the_clashing_lines()
     assert "lifecycle status: kept → removed" in body
     assert "```model\n%s\n" % body in MODULE.read_text(encoding="utf-8")
     assert at < next(i for i, row in enumerate(rows) if row.startswith("- [r6] "))
-    assert "docs/examples/notes-cli/spec/modules/notes-cli.md" in "\n".join(rows[:at])
+    assert MODULE.relative_to(plugin_home.HOME).as_posix() in "\n".join(rows[:at])
 
 
 def test_the_basic_flow_has_claude_ready_the_item():
