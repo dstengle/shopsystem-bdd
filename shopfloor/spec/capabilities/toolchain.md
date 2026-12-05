@@ -8,7 +8,7 @@ module: analysis
 specifies: service toolchain
 language: codified-2
 retired: [g5, r5]
-unbuilt: []
+unbuilt: [r23, r24, r25, r27, r28, r29]
 ---
 
 # Toolchain
@@ -116,4 +116,22 @@ Restates: analysis-tools#r17@0.29.
 
 ### [g22] A probe falls back to the interpreter that executes the tools when the main checkout has none
 - [r22] While the `.venv/bin/python` Python interpreter does not exist and the `venv/bin/python` Python interpreter does not exist and the `$VIRTUAL_ENV/bin/python` Python interpreter does not exist and the `<main-checkout>/.venv/bin/python` Python interpreter does not exist and the `<main-checkout>/venv/bin/python` Python interpreter does not exist, when the person probes the toolchain without a Python interpreter, the toolchain service shall return a Python interpreter that executes the `scripts/tools` file.
+
+### [g23] A session that starts with a missing grammar tool is told to install the toolchain without asking the person
+- [r23] While a grammar tool is `missing` and this repository holds an index file, when a session starts, the toolchain service shall notify the session of the install command of the toolchain and `without asking the person` and change no file.
+
+### [g24] A session that starts with a grammar tool off its pin is told to install the toolchain without asking the person
+- [r24] While a grammar tool has a version that the plugin does not pin and this repository holds an index file, when a session starts, the toolchain service shall notify the session of the install command of the toolchain and `without asking the person` and change no file.
+
+### [g25] A session that starts in a repository with no index file is told nothing of the grammar tools
+- [r25] While a grammar tool is `missing` and this repository holds no index file, when a session starts, the toolchain service shall change nothing.
+
+### [g27] A parse with a missing grammar tool is refused naming the install command by the plugin's scripts path
+- [r27] While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.
+
+### [g28] An install unpacks GF without dpkg-deb
+- [r28] While `gf` is `missing` and `dpkg-deb` does not exist and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf` and complete the request.
+
+### [g29] An install into an externally managed interpreter is refused naming the virtualenv to make and the install command
+- [r29] While `pgf` is `missing` and no analysis tool is `uninstallable` and the management of the Python interpreter is `externally-managed`, if the person installs the toolchain, then the toolchain service shall refuse the request and name the venv command of the toolchain and the install command of the toolchain.
 
