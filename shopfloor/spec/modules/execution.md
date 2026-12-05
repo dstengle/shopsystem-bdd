@@ -64,7 +64,7 @@ object pr-reviewer kind of dispatch
 object shared workspace kind of workspace
 
 service batches
-  operation open(batch)  outcomes: done → the batch
+  operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access
   operation resume(batch)  outcomes: done
   operation finish(task)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path
   operation park(item)  outcomes: done
@@ -183,4 +183,7 @@ object pytest configuration kind of file
 object shop folder kind of context folder
   relations: holds → shop file | index file (one)
   relations: holds → project folder (many)
+
+object issue host
+  attributes: access: granted | denied
 ```
