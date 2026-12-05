@@ -278,6 +278,12 @@ when the change is merged.
 ### [g228] A task whose kept change adds a layout path to a Python file is not finished
 - [r228] While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path, if a session finishes the task, then the batches service shall refuse the request and name the layout path and the Python file.
 
+### [g229] A batch is not opened where no shared store exists to share its change
+- [r229] While no shared store exists, if the person opens a batch, then the batches service shall refuse the request and name the shared store.
+
+### [g230] A batch is not opened while the issue host denies this repository's access
+- [r230] While the access of the issue host is `denied`, if the person opens a batch, then the batches service shall refuse the request and name the issue host and the `issue host denying access` reason.
+
 ### [g231] An item whose laid scenario neither succeeds nor breaks is allocated, naming the scenario
 - [r231] While an item is `ready` and the item meets the readiness bar and a scenario of the item refers to the requirement id of a requirement of the item and a workspace of a batch holds the requirement and the scenario does not succeed in the workspace and the scenario does not break in the workspace, when the person opens the batch, the batches service shall name the scenario.
 

@@ -20,6 +20,7 @@ import backlog_lifecycle
 import batch_applied
 import batch_driver
 import batch_pick
+import batch_publishing
 import batch_timings
 import decision_successor
 from batch_git import current_branch, git, locked, remove_tree, trees_dir
@@ -123,6 +124,7 @@ def _start(root, began):
             raise Refused("work batch start: %s is %s; one batch is open at a time" % (found.name, found.status))
         if not any(i.status == "ready" for i in backlog_items.items(root)):
             raise Refused("work batch start: no item is ready")
+        batch_publishing.check(root, base)      # a shared store and the issue host's access, before anything (b394)
         with phases.phase(phases.PICK):
             pick = batch_pick.pick(root)
         batch = None
