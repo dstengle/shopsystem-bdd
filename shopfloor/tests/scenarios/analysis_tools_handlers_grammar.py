@@ -1,4 +1,4 @@
-"""analysis-tools' grammar tools (toolchain r23-r29, b1085), beside analysis_tools_handlers.py: a grammar tool `g<n>`
+"""analysis-tools' grammar tools (toolchain r25-r31, b1085), beside analysis_tools_handlers.py: a grammar tool `g<n>`
 is `pgf` unless a Given binds it to another; one that is `missing` is hidden from `shop spec parse` (a `pgf` module on
 its PYTHONPATH that fails to import) and lacking in the stand-in interpreter `shop tools` runs under. The install
 command and the venv command of the toolchain are the texts the plugin's own scripts path makes."""

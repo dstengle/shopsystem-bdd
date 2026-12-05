@@ -127,7 +127,7 @@ def given_manifest(step):
 
 # --- what holds ---
 
-ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version")  # _layout's, _grammar's
+ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version", "the platform")
 INTERPRETERS = {"`.venv/bin/python`": ".venv", "`venv/bin/python`": "venv", "`$VIRTUAL_ENV/bin/python`": "$VIRTUAL_ENV"}
 
 
@@ -184,7 +184,7 @@ def given_executes(step):
 def given_has(step):
     """A Python file has a function (src/cart.py), no Python file has one (a name no file defines), an analysis tool
     has a finding (`ruff`, whose finding the stand-in prints)."""
-    if step.nps[0].startswith(ELSEWHERE):
+    if step.nps[0].startswith(ELSEWHERE):     # _layout's, _grammar's, _platform's
         return False
     if step.subject.startswith("no "):
         function(step, step.names[-1], "nowhere")

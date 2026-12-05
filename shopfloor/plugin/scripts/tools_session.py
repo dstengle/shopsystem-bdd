@@ -1,13 +1,16 @@
 """The SessionStart hook's word on the grammar tools (`shop tools probe --hook`, b1085): in a repository that holds an
 index file, a grammar tool (`gf`, `pgf`, `gf-rgl`) missing or at a version the plugin does not pin is said with the
-install command, for the session to run itself, without asking the person; nothing is said otherwise, and nothing
-is changed: the probe reads versions alone, with no download and no compile."""
+install command, for the session to run itself, without asking the person; on a platform the install refuses (anything
+but Linux x86_64, tools_grammar's `check_platform`), with the platform note in its place (b1122); nothing is said
+otherwise, and nothing is changed: the probe reads versions alone, with no download and no compile."""
 import tools_grammar
 from plumbing import layout, shop_layout
 from plumbing.shop_refused import Refused
 
 GRAMMAR = ("gf", "pgf", "gf-rgl")
 WITHOUT_ASKING = "without asking the person"
+PLATFORM_NOTE = ("they are installed on Linux x86_64 only: work in a devcontainer, or %s"
+                 % tools_grammar.BY_HAND)
 
 
 def pins():
@@ -49,6 +52,10 @@ def note(start=None):
     behind = off(grammar)
     if not behind:
         return []
+    try:
+        tools_grammar.check_platform()
+    except Refused:     # the install would be refused: the platform they need, in place of the install command
+        return ["The grammar tools are not at their pins (%s), and %s." % ("; ".join(behind), PLATFORM_NOTE)]
     return ["The grammar tools are not at their pins (%s): run `%s` now, %s."
             % ("; ".join(behind), tools_grammar.install_command(), WITHOUT_ASKING)]
 
