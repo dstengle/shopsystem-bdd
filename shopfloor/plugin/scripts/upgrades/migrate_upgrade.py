@@ -129,9 +129,10 @@ def status(root):
 
 
 def session_text(root):
-    """What a session is told at its start (r22-r24, r28): nothing unless the repository has .shop/ and is behind or ahead."""
+    """What a session is told at its start (r22-r24, r28, r65): with no .shop/, the next step; else whether behind or ahead."""
     if not layout.located(root).shop.is_dir():
-        return ""
+        return ("This repository is not set up for the shopfloor plugin. Tell the person the next step: say \"Set up "
+                "this repository for the plugin\" to have this session set it up, or type /tutorial for the tutorial.\n")
     held = no_version(root)
     if held:
         return "Tell the person that %s.\n" % refusal(held, root)
