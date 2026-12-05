@@ -1,6 +1,6 @@
 ---
 name: shaping-items
-description: Use when the person describes behaviour they want built here and what to build is settled, or a talk with them has settled the work to do, before any design document or plan is written (else brainstorming). It applies in a repository with a codified spec (<spec>/index.md with `language: codified-2`, the controlled language 4). Also use when a delivered line must change, or when `shop work ready` refuses an item's lines; and in a repository with no spec yet, when the person asks to set it up for the plugin or says they want an app built there.
+description: Use when the person describes behaviour they want built here and what to build is settled, or a talk with them has settled the work to do, before any design document or plan is written (else brainstorming). It applies in a repository with a spec (<spec>/index.md). Also use when a delivered line must change, or when `shop work ready` refuses an item's lines; and in a repository with no spec yet, when the person asks to set it up for the plugin or says they want an app built there.
 ---
 
 # Shaping Items
