@@ -199,7 +199,8 @@ def invoke(run, repo, context, argv, outside=None):
         option = ["--python", str(context.get("python", sys.executable))]
     env = {k: v for k, v in os.environ.items() if k not in ("VIRTUAL_ENV", "PYTEST_ADDOPTS", "SHOPSYSTEM_GF")}
     env.update(context.get("env", {}))
-    return run("tools", *option, *argv, cwd=repo, env=env, python=context.get("runner"))
+    runner = context.get("python") if context.get("runner") == "stand-in" else context.get("runner")
+    return run("tools", *option, *argv, cwd=repo, env=env, python=runner)
 
 
 def mapped(run, repo, context, outside=None):

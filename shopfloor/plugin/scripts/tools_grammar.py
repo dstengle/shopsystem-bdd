@@ -152,8 +152,8 @@ def install_wheels(python=None):
         done = subprocess.run(command, capture_output=True, text=True)
         if "externally-managed" in done.stderr or "externally managed" in done.stderr:
             raise Refused("pip refuses to install %s into %s: it is externally managed. The grammar wheels go into "
-                          "the interpreter running tools (not --python): run tools with one pip may install into, "
-                          "such as a virtualenv's python" % (name, python))
+                          "the interpreter running tools: make the virtualenv with `%s`, then run `%s` again with "
+                          "`.venv/bin/python` in place of `python3`" % (name, python, VENV_COMMAND, install_command()))
         if done.returncode:
             raise Refused("%s %s did not install: %s\n  %s" % (name, pin, " ".join(command),
                                                                "\n  ".join(done.stderr.strip().splitlines()[-4:])))

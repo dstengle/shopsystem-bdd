@@ -55,6 +55,23 @@ def given_presence(step):
     return False
 
 
+PEP668 = ("error: externally-managed-environment\n\nThis environment is externally managed\n"
+          "hint: See PEP 668 for the detailed specification.\n")
+
+
+@four("GivenK_A", "Python interpreter", "analysis-tools")
+def given_management(step):
+    """`the management of this Python interpreter is `externally-managed``: the stand-in, no virtualenv, runs `tools`
+    itself and its pip refuses as PEP 668 has it."""
+    if "management" not in step.text:
+        return False
+    config = h.stand_in(step)
+    config["venv"] = False
+    if h.bare(step.values[0]) == "externally-managed":
+        config.update(pip_fails=True, pip_error=PEP668)
+    step.context["runner"] = "stand-in"
+
+
 for _kind in ("index file", "session", "install command", "venv command", "version"):
     handler("GivenK", _kind)(lambda step: None)     # an instance is made by what the Givens say of it
 
