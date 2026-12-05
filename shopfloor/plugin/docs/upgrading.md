@@ -405,7 +405,7 @@ names each attribute whose `Values:` declares neither kind and each line that sa
 ("an item is `idea`"), by file and id. Declare each attribute's values in the glossary, `Values (adjective):` for
 those that read after "is" as an adjective (`shaped`, `in-batch`) and `Values (noun):` for the rest (`idea`,
 `needs-input`, a release), then reword each named line whose value is a noun to the full form, "the status of an
-item is `idea`", as an item with `shop work line --retires`. Until you declare them, `shop spec check` warns
+item is `idea`": ask the session to reword them on an item (`shop work line --retires`). Until you declare them, `shop spec check` warns
 `w_value_kind` and every line parses as before.
 
 `shop features generate` now writes every value step the full way, "the status of the item i1 is `idea`" (and "no item
@@ -494,8 +494,8 @@ thing the line names: a repository whose handlers have no Given of those kinds w
 
 An item already `ready` whose group shares another group's condition and trigger (v15n) is refused at its next
 `shop work ready` or `shop work batch start`: join the two groups' lines into one line, `shall A and B`. `shop work
-batch merged` resolves only a request whose item `shop work accept` wrote from 0.36.0 on; resolve a request accepted
-before with `shop work resolve`.
+batch merged` resolves only a request whose item `shop work accept` wrote from 0.36.0 on; ask the session to resolve a
+request accepted before (`shop work resolve`).
 
 Two commands ask for more. `shop work shape` on an idea with no shaping note under `## Notes` refuses without `--note`;
 `shop work backlog` names `--note` beside such an idea. `shop work offer` with no `--capability` posts no glossary; with
@@ -521,7 +521,7 @@ Have the session regenerate the features. A count on a thing a response writes (
 a Given of one thing past the bound, and holds-exactly whose restriction reaches a second thing gets a scenario
 where it had none: write the handlers of their new steps.
 
-New to use: `shop work chore` for an item with no requirement line, `shop work line --capability` for a new capability
+New for the session to use, when you ask for it: `shop work chore` for an item with no requirement line, `shop work line --capability` for a new capability
 in place of writing its file, `shop spec forms --check`, and the directives (`shop work directive`, `shop work
 directives`, `shop work promote`, `shop work drop`), which a new SessionStart hook shows. A repository's tests pin
 `pytest==9.1.1` and `pytest-bdd==8.1.0` ([Getting started](getting-started.md)).
@@ -558,11 +558,11 @@ names in it what it reports:
 
 - **`v_t13`**: a `Frame:` the language reads no more. A frame is the last thing of its entry and names its slots in
   angle brackets, each a kind, an actor or a parameter of its operation; text after it, a frame with no slot in angle
-  brackets, or a slot that names nothing (`<memo>`) is refused. Reword the entry on an item with
-  `shop work line --reword-term`.
+  brackets, or a slot that names nothing (`<memo>`) is refused. Ask the session to reword the entry on an item
+  (`shop work line --reword-term`).
 - **`v_t22`**: a vocabulary entry whose part of speech does not fit the element it names: a noun names an object or a
   value, a proper noun a service, an actor or an object, an adjective a value, an attribute an attribute, a
-  `verb, action` an operation and a `verb, state` a relation. Reword it the same way.
+  `verb, action` an operation and a `verb, state` a relation. Ask the session to reword it the same way.
 - **`v_m9`**: a lifecycle transition that a line sets on the request of an operation of another module than the
   object's. The transition is the object's module's own: have the line request an operation of that module, or place
   the operation there.
@@ -571,7 +571,7 @@ names in it what it reports:
   other agent's, where 0.44 let any agent stand there (it is what lets a pack's verb such as `return` name your own
   operation, [A word a pack already has](recipes.md#add-a-word-to-the-vocabulary)). r6 above parsed in 0.44.0; now
   give the verb a frame the editor's line reads by (`Frame: <actor> removes <note>.`, or a second entry
-  `Frame: the editor removes <note>.`), or reword the line with `shop work line --retires`.
+  `Frame: the editor removes <note>.`), or ask the session to reword the line on an item (`shop work line --retires`).
 - **The Composition** of `spec/index.md` is written in the index form, one table of the modules, their kinds
   and capabilities (`| module | kind | capabilities |` since 0.46.0), as every `shop work batch start` now writes it, so the first batch after the upgrade does not drop its old
   subsections unseen.
@@ -600,8 +600,8 @@ every batch the rule: never chain cp and rm in one shell command, and keep shell
 
 **The base pack.** `grammar/packs/base.md` holds the kinds most contexts name and none owns: *text*, *file*,
 *version*, *repository*, *bounded context*. A context `shop migrate init` founds imports it, `imports: [base,
-request]`; the upgrade leaves an existing context's imports as they are. Adopt it on an item with `shop work line
-<item> --import base`; a word of your own spelled as one of its kinds then needs `Redefines: base.` on its entry
+request]`; the upgrade leaves an existing context's imports as they are. To adopt it, ask the session to import the
+base pack on an item (`shop work line <item> --import base`); a word of your own spelled as one of its kinds then needs `Redefines: base.` on its entry
 (`v_t16`, [Vocabulary and packs](concepts.md#vocabulary-and-packs)).
 
 **The plugin's Python modules moved into packages.** The shared plumbing is the package `scripts/plumbing/`
@@ -691,7 +691,7 @@ naming the batch and its status, and changes nothing: after the upgrade its bran
 it could not be finished. Before the upgrade, by the batch's status:
 
 - **`building` or `in-review`**: finish it with the plugin release the repository is on (`.shop/plugin-version`), or
-  `shop work batch abandon` it and start it again after the upgrade;
+  ask the session to abandon it (`shop work batch abandon`) and start it again after the upgrade;
 - **`awaiting-merge`**: merge its pull request and tell the session it is merged.
 
 A batch opened at 0.47.0 goes on across the upgrade.
@@ -709,8 +709,8 @@ before left, in the upgrade's one commit:
   looked at: reword one that names `adapters/<name>/spec/model/` yourself.
 
 Nothing under an adapter spec's `provider/` (the providers' contracts) or `adr/` (the adapter decisions) is written or
-named. A file in its form already is kept, and a repository with no adapter spec is left alone. Then
-`shop spec --root adapters/<name> check` for each.
+named. A file in its form already is kept, and a repository with no adapter spec is left alone. Then ask the session
+to check each adapter spec (`shop spec --root adapters/<name> check`).
 
 **The file forms.** `shop spec check` names, as a file problem, each file with frontmatter whose `kind:`, id type or
 required fields are not as its file form says (`shop spec forms --json`), a record apart. The upgrade brings the
