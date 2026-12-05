@@ -4,11 +4,12 @@ repository (`remote`), and a fake gh first on PATH that records each call with w
 the releases it made as files (`calls`, `releases`). No network."""
 import json
 import os
-import pathlib
 import subprocess
 import sys
 
-RELEASE = pathlib.Path(__file__).resolve().parents[2] / "release"     # release/publish.py, run as its module
+import plugin_found
+
+RELEASE = plugin_found.CONTEXT / "release"     # release/publish.py, run as its module
 FAKE_GH = """#!%s
 import json, os, pathlib, sys
 home = pathlib.Path(os.environ["FAKE_GH_HOME"])
