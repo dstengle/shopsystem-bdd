@@ -145,9 +145,9 @@ class Splitter:
                 nonidentical = parent
             if parent not in got:
                 got.append(parent)
-        if identical and nonidentical:
-            if self.shop.git("rev-list", "--count", "%s..%s" % (identical, nonidentical)) != "0":
-                copy = True
+        if identical and nonidentical and self.shop.git(
+                "rev-list", "--count", "%s..%s" % (identical, nonidentical)) != "0":
+            copy = True
         if identical and not copy:
             return identical
         made = self.objects.commit(rev)

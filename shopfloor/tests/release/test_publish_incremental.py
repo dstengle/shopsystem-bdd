@@ -9,8 +9,8 @@ import pytest
 from publish_world import RELEASE, World, git, outcome
 
 sys.path.insert(0, str(RELEASE))
-import published_git  # noqa: E402
-import split_since  # noqa: E402
+import published_git
+import split_since
 
 
 def change(world, path, text, message):
