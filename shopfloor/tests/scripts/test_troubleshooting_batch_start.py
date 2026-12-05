@@ -13,8 +13,8 @@ ENTRIES = {
         "work batch start: no shared store: this repository has no remote `origin` to push the batch's branch to",
         "add a remote"),
     '### "issue host denying access": gh is missing or not logged in': (
-        "work batch start: issue host denying access: the issue host the batch's pull request is opened on cannot "
-        "be reached from this session (gh auth status failed: ",
+        ("work batch start: issue host denying access: the issue host the batch's pull request is opened on cannot "
+         "be reached from this session (gh auth status failed: "),
         "gh auth login"),
     '### "its laid scenarios could not be run"': (
         ": its laid scenarios could not be run, so they neither passed nor failed (",
@@ -48,7 +48,7 @@ def test_each_entry_quotes_the_session_and_says_what_to_ask():
     entries = sections(sections(page(), 2)[SECTION], 3)
     for heading, (said, ask) in ENTRIES.items():
         body = entries.get(heading, "")
-        blocks = re.findall(r"```text\n(.*?)```", body, re.S)
+        blocks = re.findall(r"```text\n(.*?)```", body, re.DOTALL)
         assert any(said in block for block in blocks), "%s: no ```text block saying %r" % (heading, said)
         assert ask in body, "%s: does not say %r" % (heading, ask)
 
