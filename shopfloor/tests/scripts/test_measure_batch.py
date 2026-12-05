@@ -117,6 +117,7 @@ def one(agent=None, minutes=10):
 @pytest.mark.parametrize("agent, kind, minutes, review, role", [
     (None, (None, None), 10, REVIEW, "planning"),
     ("a1", ("shopsystem-bdd:pr-reviewer", None), 10, REVIEW, "review"),
+    ("a1", ("shopfloor:pr-reviewer", None), 10, REVIEW, "review"),
     ("a1", ("general-purpose", "batch-1 review 2"), 10, REVIEW, "review"),
     ("a1", ("general-purpose", "batch-1 fix f1"), 10, REVIEW, "fixing"),
     ("a1", ("general-purpose", "batch-1 t2 b2"), 90, REVIEW, "implementing"),

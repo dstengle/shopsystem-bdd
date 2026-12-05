@@ -82,11 +82,11 @@ def test_no_kept_skill_or_agent_names_a_deleted_one():
 
 
 def test_the_marketplace_describes_the_plugin_as_plugin_json_does():
-    """The marketplace listing shows marketplace.json's description (plan-9 review S1): it is plugin.json's."""
+    """The marketplace listing shows marketplace.json's description (plan-9 review S1): it is plugin.json's. The
+    marketplace file read is the plugin folder's own, the one its repository publishes (b1017, decision 0171)."""
     import json
     plugin = json.loads(plugin_home.MANIFEST.read_text(encoding="utf-8"))
-    market = json.loads((SHOP / plugin_home.relative(plugin_home.MANIFEST.parent) / "marketplace.json").read_text(
-        encoding="utf-8"))
+    market = json.loads((plugin_home.MANIFEST.parent / "marketplace.json").read_text(encoding="utf-8"))
     listed = [p["description"] for p in market["plugins"] if p["name"] == plugin["name"]]
     assert listed == [plugin["description"]]
 

@@ -1,4 +1,4 @@
-# The shopsystem-bdd docs
+# The shopfloor docs
 
 This is the home of the plugin's documentation. Start here when you want to know which page to read next.
 
@@ -110,6 +110,29 @@ reach for when you need them.
 
 - [`CHANGELOG.md`](../CHANGELOG.md): every release, newest first.
 - [`docs/history/`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/docs/history/README.md): documents of earlier releases, such as design model v5.
+
+## Skills
+
+Claude picks these up from what you say. You never have to name one.
+
+| skill | what it does |
+|---|---|
+| `shopfloor:brainstorming` | Talks an idea through with you, one question at a time, until what you want and why is clear enough to shape. |
+| `shopfloor:shaping-items` | Sets up a repository with no spec yet, and turns what you want built here into an item with requirement lines, and readies it. |
+| `shopfloor:building-a-batch` | Builds the ready items in a batch and takes it to one reviewed pull request. |
+| `shopfloor:taking-in-a-request` | Answers a request another context asked of this one, from offer to accepted item. |
+| `shopfloor:raising-a-request` | Asks an upstream context for behaviour you need, in that context's own words. |
+| `shopfloor:analyzing-a-batch` | Measures a closed batch: what it cost, how long it took, and what to change. |
+| `shopfloor:tutorial` | Walks you through [the tutorial](tutorial.md) one step at a time in an empty folder, checking each step; only when you type `/tutorial`. |
+
+## Agents
+
+| agent | what it does |
+|---|---|
+| `shopfloor:batch-implementer` | Builds one task of a batch, one item, in its own worktree; dispatched by a batch, not for general use. |
+| `shopfloor:pr-reviewer` | Reviews a batch's pull request once, and replies with graded findings; it changes nothing. |
+| `shopfloor:architecture-reviewer` | Reviews the shape of the code, only when you ask for it; it changes nothing. |
+| `shopfloor:trial-runner` | Runs one trial of a plugin command on a target and records what it measured. |
 
 Next: [getting started](getting-started.md), or [talking with Claude](talking-with-claude.md) if the plugin is already
 set up.

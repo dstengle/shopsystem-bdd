@@ -26,7 +26,7 @@ from batch_git import SCRIPTS, delivery, tree_path, trees_dir
 from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
 
-SKILL = "shopsystem-bdd:building-a-batch"
+SKILL = "shopfloor:building-a-batch"
 
 RULES = (
     ("Read the repository's CLAUDE.md in its worktree and follow it, and its code map (docs/reference/code-map.md "
@@ -107,7 +107,7 @@ LOOP = (
     ("fix task", "the task's subagent fixes its branch (the conflict or the failed tests named)."),
     ("look at failure", "the failed tests looked at and fixed on the batch's branch or a task's."),
     ("submit batch", "returned only with `refused`, `shop work batch review` refused: settle what the refusal names."),
-    ("review change", ("its brief written: a fresh `shopsystem-bdd:pr-reviewer` given the brief's path alone, its "
+    ("review change", ("its brief written: a fresh `shopfloor:pr-reviewer` given the brief's path alone, its "
                        "reply saved byte for byte at the findings file it names; advance concludes the review.")),
     ("fix finding", "one subagent in the finding's task's worktree, each commit citing `Item:` and `Finding:`."),
     ("park item", "`shop work batch park` of the item with its subagent's question."),
