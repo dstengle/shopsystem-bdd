@@ -68,11 +68,17 @@ You say:
 Set up this repository for the plugin.
 ```
 
-The session asks you two things: the context's id, `bounded-context/<domain>/<path>`, and what the context is for, in
-a sentence or two. You answer:
+The session proposes the context's id, `bounded-context/<domain>/<path>`, from the folder's name, and what the
+context is for from your words, and asks you only to confirm:
 
 ```text
-bounded-context/example.org/notes/notes-cli. It keeps a writer's notes.
+I'll found the context bounded-context/example.org/notes/notes-cli, for keeping a writer's notes. Shall I?
+```
+
+You confirm, or say what to change:
+
+```text
+Yes.
 ```
 
 The session answers:
