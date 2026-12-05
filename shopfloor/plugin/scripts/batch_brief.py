@@ -4,7 +4,8 @@ worktrees directory, with nothing committed.
 
 The first review (the pull request is unreviewed) reads the range `forked_from..head`: every commit of the batch and
 no other, every requirement line of its in-batch items, the `tier: judgement` design-decisions in force, the rules
-(`CLAUDE.md`), the size of the change and the runs of `[review] checks`, each with its command, its outcome
+(the nearest `CLAUDE.md` from the context folder up to the git top), the size of the change and the runs of `[review] checks` (a script of the plugin's named where the
+context keeps it, b1076), each with its command, its outcome
 (outcome_read's, of one that says it; else its exit code) and output. A re-review reads the range from the last review's head: the open findings, each with the commits for it, in place of
 the items (r3 binds the first review only). Each check is also run once a batch at `forked_from`, and its outcome or
 exit there given beside the one at the head (review S5)."""
@@ -155,11 +156,18 @@ def _compared(here, base):
     return "%s: %s (base: %s)" % ("Outcome" if isinstance(here, str) else "Exit code", here, other % base)
 
 
-def _runs(root, tree, batch):
-    checks = delivery(root).get("review", {}).get("checks", list(CHECKS))
-    if not isinstance(checks, list) or not all(isinstance(c, str) for c in checks):
+def checks(root, tree, forked_from):
+    """The commands of `[review] checks` as the brief runs them in the context folder `tree`: `{scripts}` the plugin's
+    scripts, `{forked_from}` the batch's fork, a script of the plugin's named where the tree keeps it (b1076)."""
+    given = delivery(root).get("review", {}).get("checks", list(CHECKS))
+    if not isinstance(given, list) or not all(isinstance(c, str) for c in given):
         raise Refused("%s: .shop/delivery.toml: [review] checks is not a list of strings" % COMMAND)
-    commands = [c.replace("{scripts}", str(SCRIPTS)).replace("{forked_from}", batch.forked_from) for c in checks]
+    return [batch_command.kept(c.replace("{scripts}", str(SCRIPTS)).replace("{forked_from}", forked_from), tree)
+            for c in given]
+
+
+def _runs(root, tree, batch):
+    commands = checks(root, tree, batch.forked_from)
     with ThreadPoolExecutor(max_workers=1) as pool:     # the base's runs beside the head's
         later = pool.submit(base_runs, root, batch, commands)
         runs = _all(commands, tree, None, root)
@@ -194,9 +202,14 @@ def _size(root, tree, rng):
 
 
 def _rules(tree):
-    if not (Path(tree) / "CLAUDE.md").is_file():
+    """The repository's rules: the nearest CLAUDE.md from the context folder `tree` up to the git top (b1076)."""
+    top = layout.top_level(tree)
+    here = Path(tree).resolve()
+    up = [here] + ([p for p in here.parents if p.is_relative_to(top.resolve())] if top is not None else [])
+    found = next((p / "CLAUDE.md" for p in up if (p / "CLAUDE.md").is_file()), None)
+    if found is None:
         return "none: the repository has no CLAUDE.md"
-    said = "`CLAUDE.md`: the repository's rules, at %s" % (Path(tree) / "CLAUDE.md")
+    said = "`CLAUDE.md`: the repository's rules, at %s" % found
     code_map = Path(tree) / "docs" / "reference" / "code-map.md"
     return said + ("; its code map at %s" % code_map if code_map.is_file() else "")
 
