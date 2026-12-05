@@ -1,6 +1,6 @@
 ---
 name: building-a-batch
-description: Use when the person asks to build, run or carry on a batch, or to build what is ready in the backlog, in a repository with <shop>/backlog/; also when a session starts with a batch building.
+description: Use when the person asks to build, run or carry on a batch, or to build what is ready in the backlog. It applies in a repository with <shop>/backlog/; also use it when a session starts with a batch building.
 ---
 
 # Building a Batch
