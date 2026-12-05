@@ -357,7 +357,7 @@ Things to notice:
 - **Names like n1 and t1** stand for the instances the line talks about. Your step handlers bind them to real
   notes and tags, and drive the program through its adapter.
 
-Binding these steps to code with pytest-bdd is in [Getting started](../../getting-started.md).
+Binding these steps to code with pytest-bdd is in the [tutorial](../../tutorial.md#7-the-batch)'s step 7, The batch.
 
 ## Run the checks yourself
 
