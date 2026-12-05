@@ -9,8 +9,7 @@ block is ```refused, or when it is the argument of `$ model parse` whose output 
 
 The context a block is read in: the one an HTML comment `<!-- docs: context <dir> -->` names on the line before its
 fence (a fixture context of tests/scripts/fixtures/, for a page's sketch of a context no repository holds); else a
-console command's `--root <dir>`; else docs/examples/notes-cli/ for its own pages and docs/getting-started.md; else
-this repository."""
+console command's `--root <dir>`; else docs/examples/notes-cli/ for its own pages; else this repository."""
 import pathlib
 import re
 import shlex
@@ -21,7 +20,6 @@ MARK = re.compile(r"^<!--\s*docs:\s*context\s+(\S+)\s*-->$")
 SHALL = re.compile(r"\bshall\b")
 PREFIX = re.compile(r"^(?:[+-]?\s*-\s*\[\w+\]\s*|\S+#[rU]\d+\s+|(?:before|after)\s+\[\w+\]\s+|line \d+: \w+ - )")
 OPENING = re.compile(r"(?:^|(?<=: ))(?:While|When|If|Where|A|An|The|Every|No|`)")
-EXAMPLE_PAGES = ("docs/getting-started.md",)
 SKIPPED = ("reading", "mermaid")
 
 
@@ -52,7 +50,7 @@ def named(folder):
 
 
 def page_root(page):
-    return EXAMPLE if page.startswith("docs/examples/notes-cli/") or page in EXAMPLE_PAGES else REPO
+    return EXAMPLE if page.startswith("docs/examples/notes-cli/") else REPO
 
 
 def sentence(text):
