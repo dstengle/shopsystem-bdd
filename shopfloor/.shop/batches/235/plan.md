@@ -16,7 +16,7 @@ pull_request:
 |---|---|---|---|
 | t1 | b1127 | done | batch-235-b1127 |
 | t2 | b1130 | running | batch-235-b1130 |
-| t3 | b1123 | running | batch-235-b1123 |
+| t3 | b1123 | done | batch-235-b1123 |
 | t4 | b1132 | running | batch-235-b1132 |
 | t5 | b1092 | running | batch-235-b1092 |
 
