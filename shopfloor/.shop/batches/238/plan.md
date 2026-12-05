@@ -17,7 +17,7 @@ pull_request:
 | t1 | b1138 | running | batch-238-b1138 |
 | t2 | b1140 | pending | batch-238-b1140 |
 | t3 | b1141 | running | batch-238-b1141 |
-| t4 | b1142 | running | batch-238-b1142 |
+| t4 | b1142 | done | batch-238-b1142 |
 | t5 | b1139 | running | batch-238-b1139 |
 | t6 | b1103 | running | batch-238-b1103 |
 
