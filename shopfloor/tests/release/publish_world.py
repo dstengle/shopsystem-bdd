@@ -8,7 +8,7 @@ import pathlib
 import subprocess
 import sys
 
-SCRIPT = pathlib.Path(__file__).resolve().parents[2] / "release" / "publish.py"
+RELEASE = pathlib.Path(__file__).resolve().parents[2] / "release"     # release/publish.py, run as its module
 FAKE_GH = """#!%s
 import json, os, pathlib, sys
 home = pathlib.Path(os.environ["FAKE_GH_HOME"])
@@ -71,10 +71,11 @@ class World:
         git(self.root, "tag", "-a", tag or "v" + version, "-m", "v" + version)
 
     def publish(self, *args):
-        """release/publish.py run in the context folder against the bare remote and repo o/shopfloor."""
-        return subprocess.run([sys.executable, str(SCRIPT), *args, "--remote", str(self.remote),
-                               "--repo", "o/shopfloor"], cwd=self.context, env=self.env, capture_output=True,
-                              text=True)
+        """release/publish.py run in the context folder against the bare remote and repo o/shopfloor, as the module
+        `publish` of the release folder: the program of the shop's own release, no shop program for shop_run."""
+        return subprocess.run([sys.executable, "-m", "publish", *args, "--remote", str(self.remote),
+                               "--repo", "o/shopfloor"], cwd=self.context, capture_output=True, text=True,
+                              env={**self.env, "PYTHONPATH": str(RELEASE)})
 
     def remote_refs(self):
         """Each ref of the published repository with the commit it names (a tag peeled)."""
