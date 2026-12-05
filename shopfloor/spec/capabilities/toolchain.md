@@ -8,7 +8,7 @@ module: analysis
 specifies: service toolchain
 language: codified-2
 retired: [g5, r5, g23, r23, g24, r24]
-unbuilt: [r30, r31, r32]
+unbuilt: []
 ---
 
 # Toolchain
