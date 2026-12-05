@@ -362,46 +362,6 @@ shall [x1: Python interpreter `.venv/bin/python` (parameter), x2: Python interpr
     return(e2, subject: x8, object: x9)
 ```
 
-## r23
-From: b1085 r23.
-
-```reading
-While a grammar tool is `missing` and this repository holds an index file, when a session starts, the toolchain service shall notify the session of the install command of the toolchain and `without asking the person` and change no file.
-shall [x2: repository "the repository the request is made in" (indexical), x5: service the toolchain service (constant), x6: toolchain "the toolchain of this repository" (indexical), x8: text `without asking the person` (constant)]
-  while [x1: grammar tool, x3: index file]
-    presence(x1) = `missing`
-    in(x3, x2)
-  when [x4: session]
-    start(e1, subject: x4)
-  response [x7: install command]
-    of(x7, x6)
-    notify(e2, subject: x5, object: x4, of: x7)
-    notify(e3, subject: x5, object: x4, of: x8)
-    not [x9: file]
-      change(e4, subject: x5, object: x9)
-```
-
-## r24
-From: b1085 r24.
-
-```reading
-While a grammar tool has a version that the plugin does not pin and this repository holds an index file, when a session starts, the toolchain service shall notify the session of the install command of the toolchain and `without asking the person` and change no file.
-shall [x3: plugin "the plugin the request is made with" (indexical), x4: repository "the repository the request is made in" (indexical), x7: service the toolchain service (constant), x8: toolchain "the toolchain of this repository" (indexical), x10: text `without asking the person` (constant)]
-  while [x1: grammar tool, x2: version, x5: index file]
-    not
-      pin(subject: x3, object: x2)
-    of(x2, x1)
-    in(x5, x4)
-  when [x6: session]
-    start(e1, subject: x6)
-  response [x9: install command]
-    of(x9, x8)
-    notify(e2, subject: x7, object: x6, of: x9)
-    notify(e3, subject: x7, object: x6, of: x10)
-    not [x11: file]
-      change(e4, subject: x7, object: x11)
-```
-
 ## r25
 From: b1085 r25.
 
@@ -473,4 +433,68 @@ shall [x1: grammar tool `pgf` (constant), x3: Python interpreter "the Python int
     name(e3, subject: x6, object: x8)
     of(x9, x5)
     name(e4, subject: x6, object: x9)
+```
+
+## r30
+Retires: r23. From: b1122 r30.
+
+```reading
+While a grammar tool is `missing` and this repository holds an index file and the platform of the toolchain is `supported`, when a session starts, the toolchain service shall notify the session of the install command of the toolchain and `without asking the person` and change no file.
+shall [x2: repository "the repository the request is made in" (indexical), x4: toolchain "the toolchain of this repository" (indexical), x7: service the toolchain service (constant), x9: text `without asking the person` (constant)]
+  while [x1: grammar tool, x3: index file, x5: platform]
+    presence(x1) = `missing`
+    in(x3, x2)
+    of(x5, x4)
+    support(x5) = `supported`
+  when [x6: session]
+    start(e1, subject: x6)
+  response [x8: install command]
+    of(x8, x4)
+    notify(e2, subject: x7, object: x6, of: x8)
+    notify(e3, subject: x7, object: x6, of: x9)
+    not [x10: file]
+      change(e4, subject: x7, object: x10)
+```
+
+## r31
+Retires: r24. From: b1122 r31.
+
+```reading
+While a grammar tool has a version that the plugin does not pin and this repository holds an index file and the platform of the toolchain is `supported`, when a session starts, the toolchain service shall notify the session of the install command of the toolchain and `without asking the person` and change no file.
+shall [x3: plugin "the plugin the request is made with" (indexical), x4: repository "the repository the request is made in" (indexical), x6: toolchain "the toolchain of this repository" (indexical), x9: service the toolchain service (constant), x11: text `without asking the person` (constant)]
+  while [x1: grammar tool, x2: version, x5: index file, x7: platform]
+    not
+      pin(subject: x3, object: x2)
+    of(x2, x1)
+    in(x5, x4)
+    of(x7, x6)
+    support(x7) = `supported`
+  when [x8: session]
+    start(e1, subject: x8)
+  response [x10: install command]
+    of(x10, x6)
+    notify(e2, subject: x9, object: x8, of: x10)
+    notify(e3, subject: x9, object: x8, of: x11)
+    not [x12: file]
+      change(e4, subject: x9, object: x12)
+```
+
+## r32
+From: b1122 r32.
+
+```reading
+While a grammar tool is `missing` and this repository holds an index file and the platform of the toolchain is `unsupported`, when a session starts, the toolchain service shall notify the session of the platform note of the toolchain and change no file.
+shall [x2: repository "the repository the request is made in" (indexical), x4: toolchain "the toolchain of this repository" (indexical), x7: service the toolchain service (constant)]
+  while [x1: grammar tool, x3: index file, x5: platform]
+    presence(x1) = `missing`
+    in(x3, x2)
+    of(x5, x4)
+    support(x5) = `unsupported`
+  when [x6: session]
+    start(e1, subject: x6)
+  response [x8: platform note]
+    of(x8, x4)
+    notify(e2, subject: x7, object: x6, of: x8)
+    not [x9: file]
+      change(e3, subject: x7, object: x9)
 ```
