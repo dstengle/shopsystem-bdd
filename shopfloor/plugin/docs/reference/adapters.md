@@ -126,8 +126,8 @@ builds the command line from the operation and the step's parameters, runs it wi
 response, so that "Then the notes service refuses this request" can check `outcome == "refused"` and "names the
 title" the error's names. This repository's generated scenarios do not go through it yet: their request steps are
 re-keyed to the earlier CLI handlers, which read the printed text and the exit code (b358 moves them onto the
-driver). The [getting started](../getting-started.md#6-the-session-builds-it) binding makes the
-request and checks the envelope by hand.
+driver). The [tutorial](../tutorial.md#7-the-batch)'s step bindings run the program by hand and read its exit,
+its output and the notes it kept.
 
 ## Other ports
 
