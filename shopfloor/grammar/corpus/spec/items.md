@@ -186,19 +186,6 @@ shall [x1: agent the person (constant), x3: service the backlog service (constan
     keep(e2, subject: x3, object: x4)
 ```
 
-## r12
-From: backlog#r15, reworded in request words (0.38.0).
-
-```reading
-When the person shows an item, the backlog service shall return the title of the item.
-shall [x1: agent the person (constant), x3: service the backlog service (constant)]
-  when [x2: item]
-    request(e1, backlog.show, subject: x1, object: x2)
-  response [x4: title]
-    of(x4, x2)
-    return(e2, subject: x3, object: x4)
-```
-
 ## r13
 From: backlog#r22, reworded in request words (0.38.0).
 
@@ -1449,4 +1436,83 @@ shall [x3: service the backlog service (constant)]
   response
     not
       notify(e2, subject: x3, object: x2, of: x1)
+```
+
+## r84
+From: b1094 r84.
+
+```reading
+When the person links an item to a report, the backlog service shall keep the item that refers to the report and keep the report that refers to the item.
+shall [x1: agent the person (constant), x4: service the backlog service (constant)]
+  when [x2: item, x3: report]
+    request(e1, backlog.link report, subject: x1, object: x2, to: x3)
+  response
+    refer#5(subject: x2, to: x3)
+    keep(e2, subject: x4, object: x2)
+    refer#6(subject: x3, to: x2)
+    keep(e3, subject: x4, object: x3)
+```
+
+## r85
+From: b1094 r85.
+
+```reading
+If the person links an item that does not exist to a report, then the backlog service shall refuse the request and name the item.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: report]
+    not
+      exists(x2)
+    request(e1, backlog.link report, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
+
+## r86
+Retires: r12. From: b1094 r86.
+
+```reading
+When the person shows an item, the backlog service shall return the title of the item and every report that the item refers to.
+shall [x1: agent the person (constant), x3: service the backlog service (constant)]
+  when [x2: item]
+    request(e1, backlog.show, subject: x1, object: x2)
+  response [x4: title]
+    of(x4, x2)
+    return(e2, subject: x3, object: x4)
+    every [x5: report]
+      refer#5(subject: x2, to: x5)
+      scope
+        return(e3, subject: x3, object: x5)
+```
+
+## r87
+From: b1094 r87.
+
+```reading
+While a report refers to an item, when the person unlinks the item from the report, the backlog service shall keep a report that does not refer to the item.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: report, x2: item]
+    refer#6(subject: x1, to: x2)
+  when
+    request(e1, backlog.unlink, subject: x3, object: x2, from: x1)
+  response [x5: report]
+    not
+      refer#6(subject: x5, to: x2)
+    keep(e2, subject: x4, object: x5)
+```
+
+## r88
+From: b1094 r88.
+
+```reading
+While an item refers to a report, when the person unlinks the item from the report, the backlog service shall keep an item that does not refer to the report.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item, x2: report]
+    refer#5(subject: x1, to: x2)
+  when
+    request(e1, backlog.unlink, subject: x3, object: x1, from: x2)
+  response [x5: item]
+    not
+      refer#5(subject: x5, to: x2)
+    keep(e2, subject: x4, object: x5)
 ```

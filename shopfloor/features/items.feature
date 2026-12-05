@@ -133,14 +133,6 @@ Feature: Items
     Then the backlog service keeps the dependency d1
     And the dependency d1 is on the item i1
 
-  @g12 @r12
-  Scenario: An item shown gives its title
-    Given an item i1
-    And a title t1
-    And the item i1 has the title t1
-    When the person shows the item i1
-    Then the backlog service returns the title t1
-
   @g13 @r13
   Scenario: An idea noted is kept as an item
     Given an idea i1
@@ -1190,3 +1182,57 @@ Feature: Items
     And a session s1
     When the session s1 starts
     Then the backlog service does not notify the session s1 of the batch b1
+
+  @g84 @r84
+  Scenario: An item linked to a report names the report, and the report names the item
+    Given an item i1
+    And a report r1
+    When the person links the item i1 to the report r1
+    Then the item i1 refers to the report r1
+    And the backlog service keeps the item i1
+    And the report r1 refers to the item i1
+    And the backlog service keeps the report r1
+
+  @g85 @r85
+  Scenario: A report is not linked to an item that does not exist
+    Given an item i1
+    And the item i1 does not exist
+    And a report r1
+    When the person links the item i1 to the report r1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @g86 @r86
+  Scenario: An item shown gives its title and its reports
+    Given an item i1
+    And a title t1
+    And the item i1 has the title t1
+    And a report r1
+    And the item i1 refers to the report r1
+    And a report r2
+    And the item i1 refers to the report r2
+    And a report r3
+    And the item i1 does not refer to the report r3
+    When the person shows the item i1
+    Then the backlog service returns the title t1
+    And the backlog service returns the report r1
+    And the backlog service returns the report r2
+    And the backlog service does not return the report r3
+
+  @g87 @r87
+  Scenario: A report unlinked from an item no longer names the item
+    Given a report r1
+    And an item i1
+    And the report r1 refers to the item i1
+    When the person unlinks the item i1 from the report r1
+    Then the backlog service keeps the report r2
+    And the report r2 does not refer to the item i1
+
+  @g88 @r88
+  Scenario: An item unlinked from a report no longer names the report
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    When the person unlinks the item i1 from the report r1
+    Then the backlog service keeps the item i2
+    And the item i2 does not refer to the report r1
