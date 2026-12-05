@@ -183,7 +183,8 @@ def cmd_logic(args):
         import spec_solve
     except ImportError as err:
         if err.name != "spec_solve":
-            raise Refused(f"the logic check could not run: no {err.name}; run `python3 scripts/shop tools install`",
+            import tools_grammar
+            raise Refused(f"the logic check could not run: no {err.name}; run `{tools_grammar.install_command()}`",
                           names=[f"grammar tool:{err.name}"]) from None
         print("model logic needs scripts/spec_solve.py (the logic check), which this plugin lacks")
         return 2

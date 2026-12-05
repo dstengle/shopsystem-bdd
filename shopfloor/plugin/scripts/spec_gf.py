@@ -41,13 +41,13 @@ def pgf_module():
     try:
         import pgf
     except ImportError as err:
-        raise Missing("pgf", "no pgf (%s): run `python3 scripts/shop tools install`" % err) from None
+        raise Missing("pgf", "no pgf (%s): run `%s`" % (err, tools_grammar.install_command())) from None
     return pgf
 
 
 def no_rgl():
     """The refusal of a grammar over the RGL while it is not built."""
-    return Missing("gf-rgl", "gf-rgl is missing: run `python3 scripts/shop tools install`")
+    return Missing("gf-rgl", "gf-rgl is missing: run `%s`" % tools_grammar.install_command())
 
 
 def tokens(text):
@@ -137,7 +137,7 @@ def compile(srcs, sha, grammar, reuse=None):
 def _compile(srcs, sha, grammar, reuse):
     gf = tools_grammar.gf_binary()
     if not gf:
-        raise Missing("gf", "no gf: run `python3 scripts/shop tools install`, or set $SHOPSYSTEM_GF")
+        raise Missing("gf", "no gf: run `%s`" % tools_grammar.install_command())
     base = cache()
     base.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(dir=base, prefix=".tmp-"))

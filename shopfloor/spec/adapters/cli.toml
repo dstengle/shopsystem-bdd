@@ -65,6 +65,7 @@ requirements = [
   "parsing#r30: While a term redefines the `request` pack, when the person parses a requirement that uses the term, the language service shall return one logical form of the requirement and complete the request.",
   "parsing#r31: While a term redefines the `request` pack, when the person parses a requirement that uses a term that the pack has, the language service shall return one logical form of the requirement and complete the request.",
   "parsing#r32: While this specification has an old modules folder that holds a model file, if the person parses a requirement, then the language service shall refuse the request and name the old modules folder.",
+  "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
 text = { positional = 1 }
@@ -1135,6 +1136,8 @@ requirements = [
   "toolchain#r13: While an analysis tool is `uninstallable` and the environment of the Python interpreter is `virtualenv`, if the person installs the toolchain, then the toolchain service shall return the pip command of the analysis tool, refuse the request and name the analysis tool.",
   "toolchain#r16: While `gf-rgl` is `missing` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf-rgl`.",
   "toolchain#r18: While no Python file exists and `gf-rgl` is `missing` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf-rgl` and complete the request.",
+  "toolchain#r28: While `gf` is `missing` and `dpkg-deb` does not exist and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf` and complete the request.",
+  "toolchain#r29: While `pgf` is `missing` and no analysis tool is `uninstallable` and the management of the Python interpreter is `externally-managed`, if the person installs the toolchain, then the toolchain service shall refuse the request and name the venv command of the toolchain and the install command of the toolchain.",
 ]
 
 [operations."code analysis.map"]

@@ -33,8 +33,8 @@ def check(root, lines):
         try:
             parsed = spec_language.parse(root, line)
         except (ImportError, spec_gf.GrammarError) as err:
-            raise Refused("the upstream's requirement grammar could not be built (%s); run "
-                          "`python3 scripts/shop tools install`" % err) from err
+            raise Refused("the upstream's requirement grammar could not be built (%s); run `%s`"
+                          % (err, spec_gf.tools_grammar.install_command())) from err
         if parsed.tree is not None:
             continue
         why = "line %d does not parse in the upstream's requirement grammar: %s\n  %s" % (number, line, parsed.refusal)

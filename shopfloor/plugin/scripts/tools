@@ -9,6 +9,7 @@ import tools_check
 import tools_env
 import tools_map
 import tools_refs
+import tools_session
 import tools_size
 from adapter_cli_respond import marked, prepare, respond
 from plumbing import plugin_home
@@ -33,7 +34,12 @@ contract:
     and gf-rgl is the RGL built at its install path, its version the pinned
     release. --json prints one object: python, source, tools and grammar
     ({"gf": "3.12.0" or null, "pgf", "clingo", "gf-rgl": "20250812" or
-    null}). Exit 1 when any is missing.
+    null}). Exit 1 when any is missing. --hook is the SessionStart hook's:
+    in a repository that holds an index file (spec/index.md), when gf, pgf
+    or gf-rgl is missing or off its pin, one line telling the session to run
+    the install command (python3 <the plugin's scripts>/shop tools install)
+    itself, without asking the person; else nothing. It changes no file and
+    exits 0.
   - install runs '<interpreter> -m pip install <package>' for each missing
     tool (ruff at the version the plugin pins) and nothing else: it edits no
     dependency file. It refuses an
@@ -42,7 +48,9 @@ contract:
     the command that failed with the end of its error. Then, every time, it
     installs the grammar tools: the pinned pgf and clingo wheels
     into the interpreter running this script (--user outside a virtualenv),
-    and GF 3.12, downloaded, checked by sha256, unpacked with dpkg-deb into
+    and GF 3.12, downloaded and checked by sha256, unpacked without dpkg-deb
+    (its zstd data read by the zstd program or the zstandard 0.25.0 wheel,
+    installed when needed) into
     ${XDG_DATA_HOME:-~/.local/share}/shopsystem-bdd/gf-3.12 with a bin/gf
     wrapper, and the RGL (gf-rgl) at its pinned release 20250812: its
     sources downloaded and checked by sha256, or the source tree
@@ -51,9 +59,11 @@ contract:
     library path GF is given. One line a grammar tool: 'gf 3.12 downloaded'
     or 'gf 3.12 already installed', '<wheel> <version> installed' or '...
     already installed', 'gf-rgl 20250812 built' or 'gf-rgl 20250812
-    already installed'. Linux x86_64 only: elsewhere, or without dpkg-deb,
-    it exits 1 naming $SHOPSYSTEM_GF, for a GF built by hand. Exit 1 when
-    any is still missing.
+    already installed'. Linux x86_64 only: elsewhere it exits 1 naming
+    $SHOPSYSTEM_GF, for a GF built by hand. Where pip refuses an externally
+    managed interpreter it exits 1 naming the virtualenv to make and the
+    install command to run again with its python. Exit 1 when any is still
+    missing.
   - map runs the suite once under coverage with a context per test and keeps
     the data in .shop/scratch/tools/coverage. It is its own command, never
     part of the fast suite; arguments after -- go to pytest. Every tests-of
@@ -116,7 +126,9 @@ def main():
     probe = sub.add_parser("probe", parents=[given])
     probe.add_argument("--log", action="store_true")
     probe.add_argument("--json", action="store_true")
+    probe.add_argument("--hook", action="store_true")
     probe.set_defaults(run=tools_env.cmd_probe)
+    probe.set_defaults(hooked=tools_session.cmd_hook)
     sub.add_parser("install", parents=[given]).set_defaults(run=tools_env.cmd_install)
     made = sub.add_parser("map", parents=[given])
     made.add_argument("pytest", nargs="*")
@@ -145,6 +157,8 @@ def main():
     args = prepare(parser).parse_args()
 
     def handler(args):
+        if getattr(args, "hook", False):
+            return args.hooked(args)
         if getattr(args, "under", False) or (args.command == "map" and args.own_json and args.json):
             under(tools_env.interpreter(args)[0], sys.argv[1:])   # counting a map's tests needs coverage
         return args.run(args)

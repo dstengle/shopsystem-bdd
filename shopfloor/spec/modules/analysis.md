@@ -13,6 +13,7 @@ The codebase read: the toolchain, test coverage, references, lint, file size, an
 ```model
 object Python interpreter kind of file
   attributes: environment: virtualenv | system
+  attributes: management: unmanaged | externally-managed
 
 object analysis tool
   attributes: presence: installed | missing | uninstallable
@@ -97,6 +98,8 @@ object jedi kind of analysis tool
 object gf-rgl kind of analysis tool
 
 object toolchain
+  relations: has → install command (one)
+  relations: has → venv command (one)
 
 service toolchain
   operation probe(toolchain, Python interpreter, log (flag))  outcomes: returned → the toolchain | failed → each missing analysis tool
@@ -122,4 +125,18 @@ object base branch
 object layout path kind of text
 
 object path module kind of Python file
+
+object grammar tool kind of analysis tool
+
+object gf kind of grammar tool
+
+object pgf kind of grammar tool
+
+object dpkg-deb kind of file
+
+object install command kind of text
+
+object venv command kind of text
+
+object without asking the person kind of text
 ```

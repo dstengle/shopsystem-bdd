@@ -76,3 +76,13 @@ module: analysis
 - **layout path** (noun) → object layout path. A file path of the bounded context or of the plugin that a Python file under `scripts`, `hooks` or `tests` builds where it uses it: a layout folder name (`spec`, `features`, `tests`, `.shop`, `scripts` and the folders under them) joined onto a root, or a root taken from the current directory or from `__file__`, never a subcommand's name. Plural: layout paths.
 - **path module** (noun) → object path module. One of the two Python files every other Python file gets its file paths from: `scripts/plumbing/layout.py`, the bounded context's layout, and `scripts/plumbing/plugin_home.py`, the plugin's home. Plural: path modules.
 - **add** (verb, state) → relation Python file.adds. The kept changes of the branch checked out that its base branch does not hold write a line of the Python file that builds the layout path. Forms: adds, added. Frame: <Python file> adds <layout path>.
+- **grammar tool** (noun) → object grammar tool. One of the tools a codified specification is parsed and compiled with, which `tools install` installs and `tools probe` probes: `gf`, `pgf` and `gf-rgl`. Plural: grammar tools.
+- **`gf`** (proper noun) → object gf. The Grammatical Framework binary, which `tools install` unpacks from the Debian package of its release.
+- **`pgf`** (proper noun) → object pgf. The Python runtime of GF, the wheel `pgf` at the version the plugin pins.
+- **`dpkg-deb`** (proper noun) → object dpkg-deb. The unpacker of Debian packages, which `tools install` does not need since it reads the data archive of the Debian package of GF itself.
+- **install command** (noun) → object install command. The command a session runs to install the toolchain by the scripts directory of the plugin, `python3 <scripts>/shop tools install`, which resolves in any repository, never `python3 scripts/shop tools install`.
+- **venv command** (noun) → object venv command. The command that makes the virtualenv `.venv` of the repository, after which a session runs the install command again with the Python interpreter of that virtualenv.
+- **`without asking the person`** (proper noun) → object without asking the person. The note of the SessionStart hook that the session installs the toolchain itself, without asking the person.
+- **externally-managed** (noun) → value Python interpreter.management externally-managed. An interpreter that pip refuses to install into, as PEP 668 marks it.
+- **management** (attribute) → attribute Python interpreter.management. Whether pip may install into the Python interpreter or it is marked as managed by the system.
+- **unmanaged** (noun) → value Python interpreter.management unmanaged. An interpreter that pip may install into.
