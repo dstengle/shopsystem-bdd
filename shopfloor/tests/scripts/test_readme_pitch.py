@@ -16,7 +16,8 @@ from plumbing import layout, plugin_home
 
 HEADINGS = ("# shopfloor", "## A requirement and its scenario", "## What it will not let you write",
             "## The basic flow", "## Ports and adapters", "## Three kinds of decisions", "## From conversation to code",
-            "## Other distinctive features", "## Install", "## Where next")
+            "## Other distinctive features", "## What the plugin keeps", "## Install",
+            "## Where next")
 REFUSED = "When the person adds a note with a title and a tag, the notes service shall keep it."
 KEPT = "When the person removes a note, the notes service shall set the status of the note to `removed`."
 CLASHING = "When the person removes a note, the notes service shall set the status of the note to `kept`."

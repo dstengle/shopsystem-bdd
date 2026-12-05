@@ -155,6 +155,18 @@ the trace of the job keep-notes:
   review findings and defects, read from git and the sessions' transcripts.
 - **Upgrades between releases**: `shop migrate upgrade` moves a repository from an older release to this one.
 
+## What the plugin keeps
+
+Everything the plugin keeps is a file in your repository, committed with git: the spec under `spec/`, the scenarios
+under `features/`, and the items, batches, records and directives under `.shop/`. Your own words are kept too: the
+UserPromptSubmit hook notes which session transcript you are writing in, and when a session cites what you said for an
+item or a line, `shop work quote` copies your message, with the two before and after it, from that transcript into
+`.shop/quotes/<n>.md` of your repository and commits it.
+
+Nothing leaves your machine but what the session pushes to your git remote, and what it posts with `gh` on GitHub:
+a batch's pull request on your repository, and a request on the repository of the upstream context it asks. The
+plugin's commands send nothing anywhere else; what Claude Code itself sends to its model is Claude Code's.
+
 ## Install
 
 In an empty folder for your project, start Claude Code and type:
