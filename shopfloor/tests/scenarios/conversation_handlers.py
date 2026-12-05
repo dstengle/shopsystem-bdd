@@ -239,12 +239,16 @@ def given_title(step):
 @handler("WhenRuns", "`work names`")
 def names_hook(step):
     """The SessionStart hook in a repository of one item for each item the scenario's Thens name (`i1`, titled `Fix
-    the parser`, shaped) and one batch for each batch they name, its one task for the first item."""
+    the parser`), its status the one a Given gave it (shaped when none, b1130), and one batch for each batch they
+    name, its one task for the first item."""
     talk(step)
     texts = W.scenario_texts(step)
     items = sorted({n for t in texts for n in re.findall(r"\bthe item (i\d+)\b", t)})
     for name in items:
-        B.write_item(step, name, title="Fix the parser" if name == "i1" else "Title of %s" % name, status="shaped")
+        given = any(re.search(r"\bstatus of the item %s is\b" % name, t) for t in texts)
+        status = step.context.get("item_fields", {}).get(name, {}).get("status") if given else None
+        B.write_item(step, name, title="Fix the parser" if name == "i1" else "Title of %s" % name,
+                     status=status or "shaped")
     for name in sorted({n for t in texts for n in re.findall(r"\bthe batch ([a-z]+\d+)\b", t)}):
         number = int(re.sub(r"^\D+", "", name))
         task = batch_plan.Task("t1", B.ident(items[0]), "pending", "batch-%d-%s" % (number, B.ident(items[0])))
