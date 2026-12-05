@@ -4,10 +4,11 @@ finds no problem in it. A measurement of a context no example holds is still a f
 
 import unittest
 
+from plumbing import layout
 from test_model import HAVE_CLINGO, ModelTest
 
 EXAMPLE = "example.org/notes/notes-cli"         # the notes example's context (docs/examples/notes-cli/spec/index.md)
-RECORD = ".shop/records/measurements/2026-01-01-trial.md"
+RECORD = str(layout.default().records / "measurements" / "2026-01-01-trial.md")     # relative to the fixture's root
 
 
 def measurement(path, name="2026-01-01-trial"):
