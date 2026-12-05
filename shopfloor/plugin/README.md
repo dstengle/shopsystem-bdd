@@ -25,30 +25,31 @@ writes the feature file by hand.
 
 ## A requirement and its scenario
 
-Here is a line from the plugin's own spec
-([`spec/capabilities/items.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/capabilities/items.md),
-group g14):
+Here is a line from the notes example ([`docs/examples/notes-cli/`](docs/examples/notes-cli/)), a small notes tool
+kept whole in this repository:
 
-```requirement
-While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.
+<!-- docs: context docs/examples/notes-cli -->
+```markdown
+- [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
 ```
 
 And here is the scenario `shop features generate` wrote from it:
 
+<!-- docs: context docs/examples/notes-cli -->
 ```gherkin
-  @g14 @r14
-  Scenario: An idea shaped becomes shaped
-    Given an item i1
-    And the status of the item i1 is `idea`
-    When the person shapes the item i1
-    Then the backlog service sets the status of the item i1 to `shaped`
+Feature: Notes
+  Narrator: the person
+
+  @g4 @r4
+  Scenario: Removing a note sets its status to removed
+    Given a note n1
+    When the person removes the note n1
+    Then the notes service sets the status of the note n1 to `removed`
 ```
 
-The While clause became the Givens, the when clause the When (a request: the person asks the backlog service for its
-operation `shape`), the shall clause the Then (the service's response). Every word of the line names one element of
-the context's domain model, an object, a value, a service or an operation, through its vocabulary. The line says
-nothing of a command or a screen, so it holds behind any interface. A developer binds the steps once in pytest-bdd,
-and the scenario runs in the suite from then on.
+The when clause became the When (a request: the person asks the notes service for its operation `remove`), the
+shall clause the Then (the service's response). The line says nothing of a command or a screen, so it holds behind
+any interface. A developer binds the steps once in pytest-bdd, and the scenario runs in the suite from then on.
 
 ## What it will not let you write
 
@@ -125,7 +126,8 @@ You talk; Claude runs the plugin's tools and shows you what they wrote.
 A context is built in the shape of domain-driven design and hexagonal architecture. Its core is its domain model
 (`spec/modules/`): the objects, and the services with the operations an actor requests of them, each operation's
 parameters, outcomes and refusal reasons. The requirement lines are the business rules of those operations and name
-no interface.
+no interface. Every word of a line names one element of the context's domain model, an object, a value, a service or
+an operation, through its vocabulary.
 
 An adapter binds an interface to the core. `spec/adapters/cli.toml` names the program, maps each operation to its
 command and each parameter to its option, and lists under each operation the requirement lines that govern it
@@ -195,10 +197,13 @@ In an empty folder for your project, start Claude Code and type:
 /plugin install shopfloor@shopfloor
 ```
 
-Restart the session and tell it "Set up this repository for the plugin." The session runs `shop tools install` for the
-grammar tools, founds the context (`spec/`, `.shop/`, `features/`) and commits it. You need Linux x86_64 (elsewhere,
-point `$SHOPSYSTEM_GF` at your own GF 3.12), Python 3, git and `gh` logged in. [Getting
-started](docs/getting-started.md) walks through each thing to say.
+Restart the session, then type `/tutorial` to be guided through a first product, or say "Set up this repository for
+the plugin." to set up your own. Setting up, the session runs `shop tools install` for the grammar tools, founds the
+context (`spec/`, `.shop/`, `features/`) and commits it.
+
+You need Linux x86_64 (on macOS or Windows, an x86_64 Linux devcontainer), Python 3, git and GitHub's `gh`. The one
+command you type yourself is `gh auth login`, in a terminal, so a batch can open its pull request; the session runs
+the rest. [Getting started](docs/getting-started.md) walks through each thing to say.
 
 ## Where next
 

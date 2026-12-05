@@ -291,7 +291,7 @@ def exits_ok(step):
 
 @local("ThenChangesNothing")
 def changes_nothing_at_all(step):
-    """`the upgrades service changes nothing` (a session told nothing; an upgrade with none pending)."""
+    """`the upgrades service does not change a file` (a session with no shop directory; an upgrade with none pending)."""
     if not M.migration(step):
         return False
     ok(step)
