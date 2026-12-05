@@ -159,12 +159,12 @@ def given_no_unpacker(step):
 
 @four("ThenDoes", "install", "analysis-tools")
 def installs_gf(step):
-    """`tools install` installs `gf`: said so, and the gf at its install path answers as GF 3.12."""
+    """`tools install` installs `gf`: said downloaded, and the gf at its install path answers as GF 3.12."""
     if step.nps != ["`gf`"]:
         return False
     out = step.context["result"].stdout + step.context["result"].stderr
     gf = pathlib.Path(step.context["env"]["XDG_DATA_HOME"]) / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf"
-    assert "gf 3.12 installed" in out, out
+    assert "gf 3.12 downloaded" in out, out
     import tools_grammar
     assert (tools_grammar.gf_version(gf) or "").startswith("3.12"), (tools_grammar.gf_version(gf), out)
 
