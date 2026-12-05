@@ -127,6 +127,7 @@ def given_manifest(step):
 
 # --- what holds ---
 
+ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version")  # _layout's, _grammar's
 INTERPRETERS = {"`.venv/bin/python`": ".venv", "`venv/bin/python`": "venv", "`$VIRTUAL_ENV/bin/python`": "$VIRTUAL_ENV"}
 
 
@@ -161,7 +162,7 @@ def given_holds(step):
     """A coverage map holds a test (the test's file is in the project the map is made of), a Python file holds a
     test, a file holds a finding or none."""
     np = step.nps[0]
-    if np.startswith("the layout path"):     # analysis_tools_handlers_layout's
+    if np.startswith(ELSEWHERE):
         return False
     if step.subject.startswith("the coverage map"):
         return
@@ -183,6 +184,8 @@ def given_executes(step):
 def given_has(step):
     """A Python file has a function (src/cart.py), no Python file has one (a name no file defines), an analysis tool
     has a finding (`ruff`, whose finding the stand-in prints)."""
+    if step.nps[0].startswith(ELSEWHERE):
+        return False
     if step.subject.startswith("no "):
         function(step, step.names[-1], "nowhere")
     elif step.nps[0].startswith("the function"):
@@ -226,18 +229,16 @@ def given_exceeds(step):
 
 def grammar_stub(step):
     """GF and the RGL stand installed under a fresh XDG_DATA_HOME, so `tools install` never downloads them in a
-    scenario; an RGL that is `missing` is not there, and is built from w.rgl_source with the real GF."""
-    data = outside(step)
-    gf = data / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf"
-    gf.parent.mkdir(parents=True)
-    gf.write_text("#!/bin/sh\necho 'Grammatical Framework (GF) version 3.12.0'\n")
-    gf.chmod(0o755)
+    scenario; a GF that is `missing` is not there (w.gf_stub), an RGL that is not there either, and is built from
+    w.rgl_source with the real GF."""
+    data, missing = outside(step), step.context.get("fake", {}).get("missing", [])
     step.context.setdefault("env", {})["XDG_DATA_HOME"] = str(data)
-    if "gf-rgl" in step.context.get("fake", {}).get("missing", []):
+    gf = w.gf_stub(data, "gf" in missing, step.context["env"])
+    if "gf-rgl" in missing:
         w.rgl_source(gf, outside(step), step.context["env"])
     else:
         rgl = data / "shopsystem-bdd" / "gf-rgl-20250812"
-        rgl.mkdir()
+        rgl.mkdir(parents=True)
         (rgl / "release").write_text("20250812\n")
 
 

@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 REQUEST = ("WhenRequests", "ThenRefuses", "ThenReturns", "ThenReturnsNot", "ThenCompletes", "ThenFails",
            "ThenNotifies", "ThenKeeps")
 # a session that starts: the SessionStart hook's command each capability's scenarios are told by (hooks/hooks.json)
-STARTS = {"directives": ("`work directives`", "`--hook`"), "request-watch": ("`work watch --hook`", None),
-          "items": ("`work names`", "`--hook`"), "upgrades": ("`migrate status --hook`", None)}
+STARTS = {"directives": ("`work directives`", "`--hook`"), "request-watch": ("`work watch --hook`", None), "items":
+          ("`work names`", "`--hook`"), "upgrades": ("`migrate status --hook`", None), "toolchain": ("`tools probe`", "`--hook`")}
 # what the CLI's handlers call an act of the request pack, or a verb the reworded lines say for theirs: each tried in
 # turn (`trying`) until one handler takes the step
 KEEPS = ("write", "commit", "post", "keep", "make", "rewrite", "publish")
