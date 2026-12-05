@@ -182,7 +182,8 @@ item or a line, `shop work quote` copies your message, with the two before and a
 `.shop/quotes/<n>.md` of your repository and commits it.
 
 Nothing leaves your machine but what the session pushes to your git remote, and what it posts with `gh` on GitHub:
-a batch's pull request on your repository, and a request on the repository of the upstream context it asks. The
+a batch's pull request on your repository, and a request on the repository of the upstream context it asks. With the
+reporting-an-issue skill, a report about the plugin goes to dstengle/shopfloor only after you agree to its draft. The
 plugin's commands send nothing anywhere else; what Claude Code itself sends to its model is Claude Code's.
 
 ## Install

@@ -34,3 +34,10 @@ def test_it_says_nothing_leaves_the_machine_but_what_is_pushed_or_posted():
     text = keeps()
     assert "Nothing leaves your machine" in text
     assert "push" in text and "`gh`" in text
+
+
+def test_it_says_an_issue_report_goes_upstream_only_once_its_draft_is_agreed():
+    """b1133: with the reporting-an-issue skill, a report goes to dstengle/shopfloor only after the person agrees."""
+    text = keeps()
+    assert "reporting-an-issue" in text and "dstengle/shopfloor" in text
+    assert "agree" in text and "draft" in text
