@@ -41,10 +41,11 @@ Feature: Notes
 
 ## 1. What you need
 
-- **Linux on x86_64**, where the session can download the grammar tools. Elsewhere, build GF 3.12 yourself and set
-  `$SHOPSYSTEM_GF` to its `gf`.
+- **Linux on x86_64**, where the session can download the grammar tools. On macOS or Windows, work in an x86_64
+  Linux devcontainer.
 - **Python 3.**
-- **git, and `gh` logged in** (`gh auth login`), for a batch's pull request and a request's issue.
+- **git, and GitHub's `gh` logged in**, for a batch's pull request and a request's issue. The one command you type
+  yourself is `gh auth login`, in a terminal: it asks for your browser or a token, which the session can't answer.
 - **Claude Code.**
 
 The session installs the rest: a virtualenv for your project with pytest and pytest-bdd, and the grammar tools.
@@ -58,7 +59,9 @@ In an empty folder for your project, start Claude Code and type these two lines 
 /plugin install shopfloor@shopfloor
 ```
 
-Restart the session once it says the plugin is installed, so its skills and hooks load.
+Restart the session once it says the plugin is installed, so its skills and hooks load. Then type `/tutorial` to be
+guided through a first product one step at a time, or say "Set up this repository for the plugin." to set up your
+own, as the steps below do.
 
 ## 3. Set up the repository
 
@@ -87,6 +90,10 @@ by text. Which GitHub repository should a batch's pull request go to? I can crea
 
 You name the GitHub repository, or let the session create it. Setting up is once a repository; one already set up is
 never founded again.
+
+A batch ends in a pull request, so before your first item the repository needs a remote `origin` to push to and gh
+logged in: the session refuses to start a batch without them. Naming the GitHub repository here gives it its
+`origin`.
 
 ## 4. Say what the product is for
 
