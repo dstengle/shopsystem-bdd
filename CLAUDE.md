@@ -4,7 +4,9 @@
 
 This repository is a shop (decision 0170): `shop.toml` lists its one bounded context, shopfloor, in `shopfloor/`, with
 its spec, features, tests and `.shop/`; the plugin installed is `shopfloor/plugin/`, only what it runs. Run `shop`
-in `shopfloor/` as `python3 plugin/scripts/shop ...`.
+in `shopfloor/` as `python3 plugin/scripts/shop ...`. Each release also publishes `shopfloor/plugin/` as the repository
+`dstengle/shopfloor` (decision 0171): `git subtree split --prefix=shopfloor/plugin -b publish-shopfloor`, pushed to
+its `main`, with a release of the same tag there; nothing is edited in that repository directly.
 
 ## Working rules
 
