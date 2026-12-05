@@ -111,6 +111,13 @@ def test_start_with_no_ready_item_is_refused(batch_repo):
     assert state(batch_repo) == before
 
 
+def test_start_with_no_ready_item_names_the_next_step(batch_repo):
+    write_item(batch_repo, "b1", status="shaped")
+    done = work(batch_repo, "batch", "start")
+    assert done.returncode == 1, done.stderr
+    assert "shape one by telling the session what you want built" in done.stderr, done.stderr
+
+
 def test_start_with_only_returns_commits_them(batch_repo):
     toolchain.require()
     ready_item(batch_repo, "b1", "Frobnicate", FROBNICATE)
