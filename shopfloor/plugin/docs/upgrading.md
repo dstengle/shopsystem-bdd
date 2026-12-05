@@ -207,7 +207,7 @@ started on 0.32 lays lines in the old language.
 ## Step 1: update the plugin and the grammar tools
 
 ```console
-$ claude plugin update shopsystem-bdd@shopsystem-bdd
+$ claude plugin update shopfloor@shopfloor
 $ shop tools install
 $ shop tools probe
 ...
@@ -770,6 +770,26 @@ on GitHub instead.
 
 **A project folder below the top of its repository builds batches.** A shop that keeps a bounded context in a project
 folder (`shop work context keep --project`) can start and build batches there, run from that folder.
+
+## From 0.50 to 0.51
+
+**The plugin is named shopfloor.** It is published from its own repository, `dstengle/shopfloor`, whose root is the
+plugin, and it installs as `shopfloor@shopfloor`. Remove the old marketplace and plugin, then add the new ones:
+
+```text
+/plugin uninstall shopsystem-bdd@shopsystem-bdd
+/plugin marketplace remove shopsystem-bdd
+/plugin marketplace add dstengle/shopfloor
+/plugin install shopfloor@shopfloor
+```
+
+Restart the session, then run `shop migrate upgrade`, which records the release. The ids of your items, contexts and
+requirements are unchanged, and your repository is read as it is.
+
+**Agents and skills are named `shopfloor:<name>`.** A subagent type or a skill the plugin names is `shopfloor:<name>`
+(`shopfloor:pr-reviewer`, `shopfloor:building-a-batch`), no more `shopsystem-bdd:<name>`. A script or an instruction of
+your own that names the old one names the new one. `shop measure batch` reads both names, so a batch built before the
+rename is measured as before.
 
 ## Older than 0.32?
 

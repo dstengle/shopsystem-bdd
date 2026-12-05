@@ -55,8 +55,8 @@ too; pytest 9.2 needs it, since with pytest-bdd 8.1 every scenario fails there),
 In an empty folder for your project, start Claude Code and type these two commands into it:
 
 ```text
-/plugin marketplace add dstengle/shopsystem-bdd
-/plugin install shopsystem-bdd@shopsystem-bdd
+/plugin marketplace add dstengle/shopfloor
+/plugin install shopfloor@shopfloor
 ```
 
 Restart the session once it says the plugin is installed, so its skills and hooks load.

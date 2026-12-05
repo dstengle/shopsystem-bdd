@@ -12,10 +12,11 @@ WORDS = (("review", "review"), ("fix", "fixing"), (re.compile(r"t[1-9]\d*$"), "i
 
 
 def role_of(agent, kind, started, first_review, batch=None):
-    """D6, the first rule that applies: a main session plans; a pr-reviewer reviews; a subagent described
-    `<this batch> review|fix|t<k> ...` has that role; one described otherwise (another batch's, or the session's own
-    helper) plans (plan 7 review M1, M2); else one with no description started before the first review (or with
-    none) implements, and one started after it fixes."""
+    """D6, the first rule that applies: a main session plans; a pr-reviewer reviews (`<plugin>:pr-reviewer`,
+    under the plugin's name now or the one it had before b1017); a subagent described `<this batch> review|fix|t<k>
+    ...` has that role; one described otherwise (another batch's, or the session's own helper) plans (plan 7 review
+    M1, M2); else one with no description started before the first review (or with none) implements, and one
+    started after it fixes."""
     if agent is None:
         return "planning"
     agent_type, description = kind
