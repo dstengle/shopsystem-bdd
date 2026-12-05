@@ -5,6 +5,7 @@ root."""
 import subprocess
 
 import batch_brief
+from plumbing import layout, plugin_home
 
 CHECKS = ["python3 scripts/tools size --limit 300", "python3 scripts/tools check --base {forked_from}",
           "python3 scripts/features generate --check", "python3 scripts/features bindings --unbound",
@@ -25,17 +26,19 @@ def nested_shop(top):
         git(top, "config", key, value)
     (top / "CLAUDE.md").write_text("# CLAUDE.md\n\nThe shop's rules.\n")
     ctx = top / "ctx"
-    plugin = ctx / "plugin"
-    (plugin / "grammar").mkdir(parents=True)
-    (plugin / "grammar" / "rules.md").write_text("# rules\n")
-    (plugin / ".claude-plugin").mkdir()
-    (plugin / ".claude-plugin" / "plugin.json").write_text('{"name": "stand-in"}\n')
-    (plugin / "scripts").mkdir()
-    for name in ("tools", "features", "spec"):
-        (plugin / "scripts" / name).write_text(STAND_IN)
+    ctx.mkdir()
     (ctx / "context.toml").write_text('code = ["plugin/scripts"]\n')
-    (ctx / ".shop").mkdir()
-    (ctx / ".shop" / "delivery.toml").write_text("[review]\nchecks = [%s]\n" % ", ".join('"%s"' % c for c in CHECKS))
+    laid = layout.located(ctx)
+    scripts = laid.code[0]
+    for part, text in ((plugin_home.RULES, "# rules\n"), (plugin_home.MANIFEST, '{"name": "stand-in"}\n')):
+        made = scripts.parent / plugin_home.relative(part)
+        made.parent.mkdir(parents=True, exist_ok=True)
+        made.write_text(text)
+    scripts.mkdir()
+    for name in ("tools", "features", "spec"):
+        (scripts / name).write_text(STAND_IN)
+    laid.delivery.parent.mkdir()
+    laid.delivery.write_text("[review]\nchecks = [%s]\n" % ", ".join('"%s"' % c for c in CHECKS))
     git(top, "add", "-A")
     git(top, "commit", "-q", "-m", "a nested shop")
     return ctx
