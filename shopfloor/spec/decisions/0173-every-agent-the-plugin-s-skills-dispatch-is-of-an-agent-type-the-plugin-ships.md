@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/every-agent-the-plu
 kind: design-decision
 summary: "A skill, an agent definition or a brief the plugin writes dispatches each agent by a subagent type of plugin/agents/, never general-purpose and never with the type left unnamed; a one-off agent a session starts on its own is outside it."
 date: 2026-12-05
-status: accepted
+status: superseded
 tier: check
 enforced_by: [tests/scripts/test_agent_types.py]
 verified_by: [check]
