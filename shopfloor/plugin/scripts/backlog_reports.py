@@ -1,0 +1,110 @@
+"""`work link report` and `work unlink` (items r84-r88, b1094): an item linked to a report and the link taken back out
+of both. A report is an issue of the plugin's repository, reached through the issue host port of the request
+exchange (request_gh, `$SHOPSYSTEM_WORK_GH`; decision 0175): the item names it by its URL under `reports:`
+(backlog_items), and the report's record names the item by a comment on its issue whose mark says `linked` or
+`unlinked` and the item's id, the last such comment of the item saying which holds (`refers`). An item that does
+not exist is refused, naming it, before the issue is read (r85)."""
+import json
+import re
+
+import request_gh
+from backlog_items import ISSUE, Refused, commit, find, label
+from plumbing import plugin_home, shop_files
+
+MARK = re.compile(r"<!-- shop: (linked|unlinked) (item/\S+) -->")
+SAID = {"linked": "Linked to the backlog item %s.", "unlinked": "Unlinked from the backlog item %s."}
+
+
+def plugin_repo(command):
+    """`<owner>/<name>` of the plugin's repository on GitHub, its manifest's `repository`."""
+    try:
+        url = json.loads(plugin_home.MANIFEST.read_text(encoding="utf-8")).get("repository") or ""
+    except (OSError, ValueError):
+        url = ""
+    found = re.search(r"github\.com/([\w.-]+/[\w.-]+?)(?:\.git)?/?$", url)
+    if not found:
+        raise Refused("%s: the plugin's manifest names no GitHub repository" % command)
+    return found.group(1)
+
+
+def reference(text, command):
+    """The issue URL of the report `text`: an issue URL as it is, an issue number (`12`, `#12`) of the plugin's
+    repository; anything else refused, naming it."""
+    text = text.strip()
+    if re.fullmatch(ISSUE, text):
+        return text
+    number = re.fullmatch(r"#?([1-9]\d*)", text)
+    if number:
+        return "https://github.com/%s/issues/%s" % (plugin_repo(command), number.group(1))
+    raise Refused("%s: the report %r is neither an issue URL (https://github.com/<owner>/<name>/issues/<n>) nor an "
+                  "issue number of the plugin's repository" % (command, text))
+
+
+def refers(comments, ident):
+    """Whether the report's record names the item `ident`: its last comment that marks the item says `linked`."""
+    said = [m.group(1) for _, body in comments for m in MARK.finditer(body) if m.group(2) == ident]
+    return bool(said) and said[-1] == "linked"
+
+
+def _post(root, item, url, step, command):
+    body = "%s\n\n<!-- shop: %s %s -->" % (SAID[step] % label(item), step, item.ident)
+    request_gh.comment(root, url, body, command)
+
+
+def link(root, name, report):
+    """The item and the report each naming the other (r84); an item that does not exist refused (r85). A side that
+    names the other already is left as it is."""
+    command = "work link report"
+    item = find(root, name)
+    url = reference(report, command)
+    shop_files.refuse_task_branch(root)
+    if not refers(request_gh.view(root, url, command)[1], item.ident):
+        _post(root, item, url, "linked", command)
+    if url not in item.reports:
+        item.reports = item.reports + (url,)
+        commit(root, item, "work link report: %s to %s" % (label(item), url))
+    return item, url
+
+
+def unlink(root, name, report):
+    """The link taken out of both: the report's record no longer names the item (r87), the item no longer names the
+    report (r88). A side that does not name the other is left as it is."""
+    command = "work unlink"
+    item = find(root, name)
+    url = reference(report, command)
+    shop_files.refuse_task_branch(root)
+    if refers(request_gh.view(root, url, command)[1], item.ident):
+        _post(root, item, url, "unlinked", command)
+    if url in item.reports:
+        item.reports = tuple(r for r in item.reports if r != url)
+        commit(root, item, "work unlink: %s from %s" % (label(item), url))
+    return item, url
+
+
+def add_parsers(sub):
+    p = sub.add_parser("link", help="link a backlog item with something outside it")
+    what = p.add_subparsers(dest="link", required=True)
+    q = what.add_parser("report", help="link an item to a report (an issue of the plugin's repository): the item "
+                        "names the report and the report's issue names the item")
+    q.add_argument("--item", required=True, help="the item, b<n>")
+    q.add_argument("--report", required=True, help="the report: its issue's URL, or its number on the plugin's "
+                   "repository")
+    p = sub.add_parser("unlink", help="take the link between an item and a report out of both")
+    p.add_argument("--item", required=True, help="the item, b<n>")
+    p.add_argument("--report", required=True, help="the report: its issue's URL, or its number on the plugin's "
+                   "repository")
+
+
+def cmd_link(args):
+    item, url = link(args.root, args.item, args.report)
+    print("%s refers to the report %s" % (label(item), url))
+    return 0
+
+
+def cmd_unlink(args):
+    item, url = unlink(args.root, args.item, args.report)
+    print("%s no longer refers to the report %s" % (label(item), url))
+    return 0
+
+
+COMMANDS = {"link": cmd_link, "unlink": cmd_unlink}

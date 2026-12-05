@@ -124,6 +124,7 @@ def show(args):
     by_name = {i.name: i for i in backlog_items.items(args.root)}
     print("  depends on: %s" % (", ".join(backlog_items.label(by_name[n]) if n in by_name else "%s (missing)" % n
                                           for n in item.depends_on) or "-"))
+    print("  reports: %s" % (", ".join(item.reports) or "-"))     # each report the item refers to (items r86)
     for heading, text in item.sections.items():
         print("\n## %s\n\n%s" % (heading, text))
     return 0

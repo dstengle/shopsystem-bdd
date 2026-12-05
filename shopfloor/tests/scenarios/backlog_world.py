@@ -53,7 +53,8 @@ def index(step):
 
 def write_item(step, name, **fields):
     """Write (or write again) the item `name`: D15's defaults, the fields it had, then `fields`; `sections` (heading ->
-    text) are written after the `## Question`, and `request` as a frontmatter line `request: q<n>` (plan 3)."""
+    text) are written after the `## Question`, `request` as a frontmatter line `request: q<n>` (plan 3) and `reports` as
+    `reports: [<issue URL>, ...]` (b1094)."""
     index(step)
     had = step.context.setdefault("item_fields", {}).setdefault(name, dict(DEFAULTS, depends_on=[],
                                                                           title="Title of %s" % name,
@@ -64,6 +65,7 @@ def write_item(step, name, **fields):
     head = "".join("%s: %s\n" % (k, had[k]) for k in DEFAULTS)
     tail = "request: %s\n" % had["request"] if had.get("request") else ""
     tail += "request_lines: [%s]\n" % ", ".join(had["request_lines"]) if had.get("request_lines") else ""
+    tail += "reports: [%s]\n" % ", ".join(had["reports"]) if had.get("reports") else ""     # b1094
     body = "\n## Question\n\n%s\n" % QUESTION if had["status"] == "needs-input" else ""
     body += "".join("\n## %s\n\n%s\n" % kv for kv in had.get("sections", {}).items())
     path = step.repo / rel
