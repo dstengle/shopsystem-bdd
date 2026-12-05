@@ -127,6 +127,7 @@ def given_manifest(step):
 
 # --- what holds ---
 
+ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version")  # _layout's, _grammar's
 INTERPRETERS = {"`.venv/bin/python`": ".venv", "`venv/bin/python`": "venv", "`$VIRTUAL_ENV/bin/python`": "$VIRTUAL_ENV"}
 
 
@@ -161,7 +162,7 @@ def given_holds(step):
     """A coverage map holds a test (the test's file is in the project the map is made of), a Python file holds a
     test, a file holds a finding or none."""
     np = step.nps[0]
-    if np.startswith("the layout path"):     # analysis_tools_handlers_layout's
+    if np.startswith(ELSEWHERE):
         return False
     if step.subject.startswith("the coverage map"):
         return
@@ -183,6 +184,8 @@ def given_executes(step):
 def given_has(step):
     """A Python file has a function (src/cart.py), no Python file has one (a name no file defines), an analysis tool
     has a finding (`ruff`, whose finding the stand-in prints)."""
+    if step.nps[0].startswith(ELSEWHERE):
+        return False
     if step.subject.startswith("no "):
         function(step, step.names[-1], "nowhere")
     elif step.nps[0].startswith("the function"):

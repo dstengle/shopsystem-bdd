@@ -5,7 +5,6 @@ command and the venv command of the toolchain are the texts the plugin's own scr
 import os
 import pathlib
 import shlex
-import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -53,6 +52,8 @@ def given_presence(step):
     tool = h.tool_of(step, step.names[0]) if step.names else h.bare(step.subject or "")
     if tool in TOOLS and h.bare(step.values[0]) == "missing" and not step.text.startswith("no "):
         missing(step).append(tool)
+        if tool == "pgf":     # a wheel of the interpreter running `tools`: the stand-in runs it
+            step.context["runner"] = "stand-in"
     return False
 
 
@@ -92,6 +93,38 @@ def parses(step):
     env = {k: v for k, v in os.environ.items() if k not in ("SHOPSYSTEM_GF", "VIRTUAL_ENV")}
     env.update(PYTHONPATH=str(hidden), XDG_CACHE_HOME=str(h.outside(step)), PYTHONDONTWRITEBYTECODE="1")
     step.context["result"] = step.run("spec", "parse", LINE, env=env, timeout=120)
+
+
+@four("GivenDoes", "holds", "analysis-tools")
+def given_index(step):
+    """`this repository holds the index file i1`: the project's spec/index.md; `... holds no index file`: none."""
+    if not step.nps[0].endswith(("index file", "index file " + (step.names[-1] if step.names else ""))):
+        return False
+    if not step.nps[0].startswith("no "):
+        h.files(step)["spec/index.md"] = INDEX
+
+
+@four("GivenDoes", "has", "analysis-tools")
+def given_has(step):
+    """`this toolchain has the install command i2`: i2 is its text; `the grammar tool g1 has the version v1`: g1 is
+    `gf`, a stand-in on PATH that says it is that version, which the plugin does not pin (`3.11.0`)."""
+    kind = " ".join(step.nps[0].split()[:-1])
+    if kind in COMMANDS:
+        bind(step, step.names[-1], COMMANDS[kind])
+    elif kind == "the version":
+        h.named(step)[step.names[0]] = "gf"
+        gf = h.outside(step) / "gf"
+        gf.write_text("#!/bin/sh\necho 'Grammatical Framework (GF) version %s'\n" % h.named(step)[step.names[1]])
+        gf.chmod(0o755)
+        step.context.setdefault("env", {})["SHOPSYSTEM_GF"] = str(gf)
+    else:
+        return False
+
+
+@four("GivenDoesNot", "pin", "analysis-tools")
+def given_unpinned(step):
+    """`this plugin does not pin the version v1`: v1 is a GF version other than the pinned 3.12."""
+    h.named(step)[step.names[0]] = "3.11.0"
 
 
 @four("ThenDoes", "name", "analysis-tools")
@@ -135,5 +168,21 @@ def installs_gf(step):
     out = step.context["result"].stdout + step.context["result"].stderr
     gf = pathlib.Path(step.context["env"]["XDG_DATA_HOME"]) / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf"
     assert "gf 3.12 installed" in out, out
-    said = subprocess.run([str(gf), "--version"], capture_output=True, text=True).stdout
-    assert "Grammatical Framework (GF) version 3.12" in said, (said, out)
+    import tools_grammar
+    assert (tools_grammar.gf_version(gf) or "").startswith("3.12"), (tools_grammar.gf_version(gf), out)
+
+
+def hook_unchanged(step):
+    """The SessionStart hook changed nothing: it ran (exit 0, no usage error), and where it changes nothing at all it
+    told nothing either; then world_run's check that no file changed."""
+    done = step.context.get("result")
+    if done is None or "--hook" not in [str(a) for a in done.args]:
+        return False
+    assert done.returncode == 0 and "Traceback" not in done.stderr, done.stdout + done.stderr
+    if step.text.endswith("changes nothing"):
+        assert done.stdout == "", done.stdout
+    return False
+
+
+for _term in (None, "the toolchain service"):
+    four("ThenChangesNothing", _term, "analysis-tools")(hook_unchanged)

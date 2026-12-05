@@ -9,6 +9,7 @@ import tools_check
 import tools_env
 import tools_map
 import tools_refs
+import tools_session
 import tools_size
 from adapter_cli_respond import marked, prepare, respond
 from plumbing import plugin_home
@@ -33,7 +34,12 @@ contract:
     and gf-rgl is the RGL built at its install path, its version the pinned
     release. --json prints one object: python, source, tools and grammar
     ({"gf": "3.12.0" or null, "pgf", "clingo", "gf-rgl": "20250812" or
-    null}). Exit 1 when any is missing.
+    null}). Exit 1 when any is missing. --hook is the SessionStart hook's:
+    in a repository that holds an index file (spec/index.md), when gf, pgf
+    or gf-rgl is missing or off its pin, one line telling the session to run
+    the install command (python3 <the plugin's scripts>/shop tools install)
+    itself, without asking the person; else nothing. It changes no file and
+    exits 0.
   - install runs '<interpreter> -m pip install <package>' for each missing
     tool (ruff at the version the plugin pins) and nothing else: it edits no
     dependency file. It refuses an
@@ -121,7 +127,9 @@ def main():
     probe = sub.add_parser("probe", parents=[given])
     probe.add_argument("--log", action="store_true")
     probe.add_argument("--json", action="store_true")
+    probe.add_argument("--hook", action="store_true")
     probe.set_defaults(run=tools_env.cmd_probe)
+    probe.set_defaults(hooked=tools_session.cmd_hook)
     sub.add_parser("install", parents=[given]).set_defaults(run=tools_env.cmd_install)
     made = sub.add_parser("map", parents=[given])
     made.add_argument("pytest", nargs="*")
@@ -150,6 +158,8 @@ def main():
     args = prepare(parser).parse_args()
 
     def handler(args):
+        if getattr(args, "hook", False):
+            return args.hooked(args)
         if getattr(args, "under", False) or (args.command == "map" and args.own_json and args.json):
             under(tools_env.interpreter(args)[0], sys.argv[1:])   # counting a map's tests needs coverage
         return args.run(args)
