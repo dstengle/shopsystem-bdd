@@ -69,7 +69,7 @@ def _build(root, base, pick):
         raise
     said = decision_successor.said([s for d in kept for s in d.superseded])
     batch_driver.write(root, batch, pick.picked, [u for d in kept for u in d.unwritten], said)
-    return batch, pick._replace(superseded=tuple(said))
+    return batch, pick._replace(superseded=tuple(said), unrun=tuple(n for d in kept for n in d.unrun))
 
 
 def _removed(root, name, made):
@@ -145,6 +145,7 @@ def said(root, batch, pick):
             "%s %s" % (t.task, backlog_items.label(i)) for t, i in zip(batch.tasks, pick.picked))))
         out.append("batch brief: %s" % batch_driver.path(root, batch.name))
         out += list(pick.superseded)
+        out += list(pick.unrun)          # a kept item whose laid scenarios' run stopped before any (batches r231)
     else:
         out.append("no batch started")
     out += ["%s -> shaped: %s" % (backlog_items.label(i), "; ".join(r)) for i, r in pick.returned]     # every rule (r181)

@@ -22,7 +22,8 @@ import readiness_bar
 from batch_git import delivery
 
 SIZE = 4
-Pick = namedtuple("Pick", "picked returned left_out renumbered superseded", defaults=({}, ()))     # superseded: batch_start's (b741)
+Pick = namedtuple("Pick", "picked returned left_out renumbered superseded unrun", defaults=({}, (), ()))
+# superseded: batch_start's (b741); unrun: batch_start's, of a kept item whose laid scenarios' run stopped (b507)
 
 
 def batch_size(root):
