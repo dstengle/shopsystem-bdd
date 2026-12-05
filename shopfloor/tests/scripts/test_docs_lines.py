@@ -142,11 +142,12 @@ def test_a_value_in_the_short_form_is_caught():
 
 @pytest.mark.usefixtures("tools")
 def test_a_quote_that_differs_from_its_feature_file_is_caught():
-    page = "docs/getting-started.md"
-    last = "    Then the notes service sets the status of the note n1 to `removed`\n```"
-    text = broken(page, last, last[:-4] + "\n    And the notes service keeps the note n1\n```")
+    page = "docs/tutorial.md"
+    last = "    Then the notes service sets the status of the note n1 to `removed`\n"
+    text = broken(page, last, last + "    And the notes service keeps the note n1\n")
     assert any("is not as notes.feature has it" in p for p in gherkin_problems(page, text))
-    text = broken(page, "Feature: Notes\n  Narrator: the person\n\n  @g1", "Feature: Notes\n  Narrator: a person\n\n  @g1")
+    text = broken(page, "Feature: Notes\n  Narrator: the person\n\n  @g1",
+                  "Feature: Notes\n  Narrator: a person\n\n  @g1")
     assert any("'Narrator: a person' is not notes.feature's" in p for p in gherkin_problems(page, text))
 
 
