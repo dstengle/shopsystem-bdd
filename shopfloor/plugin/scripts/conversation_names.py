@@ -1,52 +1,87 @@
 """`work names` (capability conversation r4; workflow simplification plan 8, D8): one table of every item and every
 batch with its name beside its id, items then batches by number, a batch named by the labels of its tasks' items; and
-the SessionStart hook's `work names --hook`, the table under one line telling the session to name things by their
-names, silent when there is nothing to name and never failing a session's start (design goal 10). Standard library
-only."""
+the SessionStart hook's `work names --hook` (items r79-r83, b1121): the table of the items not delivered, refused or
+withdrawn, at most the names limit of them in the backlog's rank order, and of the batches not merged or abandoned,
+under one line telling the session to name things by their names, and a line naming the names command for the items
+past the limit; silent when there is nothing to name and never failing a session's start (design goal 10). Standard
+library only."""
+import shlex
 
 import backlog_items
 import batch_plan
-from backlog_view import cell
-from plumbing import layout, shop_layout
+from backlog_view import cell, ordered
+from plumbing import layout, plugin_home, shop_layout
 from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
 HOOK_LINE = ("The names of this repository's items and batches: tell the person each by its name beside its id "
              '(b3 "Fix the parser"), never by its id alone.')
 EMPTY = "there is no item in .shop/backlog/ and no batch in .shop/batches/"
+NAMES_LIMIT = 50        # the items a starting session is told of by name (items r79, r81)
+CLOSED_ITEM = ("delivered", "refused", "withdrawn")
+CLOSED_BATCH = ("merged", "abandoned")
 
 
-def rows(root):
-    """(id, name, status) of every item and then every batch (D8)."""
-    items = backlog_items.items(root)
-    by_name = {i.name: i for i in items}
-    out = [(i.name, i.title, i.status) for i in items]
-    for batch in batch_plan.batches(root):
+def names_command():
+    """The names command, the plugin's `shop` by its own scripts path, which resolves in any repository."""
+    return "python3 %s work names" % shlex.quote(str(plugin_home.script("shop")))
+
+
+def _batch_rows(by_name, batches):
+    out = []
+    for batch in batches:
         names = [backlog_items.label(by_name[t.item]) if t.item in by_name else "%s (missing)" % t.item
                  for t in batch.tasks]
         out.append((batch.name, ", ".join(names), batch.status))
     return out
 
 
-def table(root):
-    """The table of rows(root), each cell escaped; EMPTY when there is no row."""
-    found = rows(root)
-    if not found:
-        return EMPTY
+def rows(root):
+    """(id, name, status) of every item and then every batch (D8)."""
+    items = backlog_items.items(root)
+    by_name = {i.name: i for i in items}
+    return [(i.name, i.title, i.status) for i in items] + _batch_rows(by_name, batch_plan.batches(root))
+
+
+def open_rows(root):
+    """(rows, past): (id, name, status) of the items not delivered, refused or withdrawn, the first NAMES_LIMIT of
+    them in the backlog's rank order, then of every batch not merged or abandoned; and the number of open items past
+    the limit (items r79-r83)."""
+    items = backlog_items.items(root)
+    by_name = {i.name: i for i in items}
+    ranked = [i for _, its in ordered([i for i in items if i.status not in CLOSED_ITEM]) for i in its]
+    batches = [b for b in batch_plan.batches(root) if b.status not in CLOSED_BATCH]
+    found = [(i.name, i.title, i.status) for i in ranked[:NAMES_LIMIT]] + _batch_rows(by_name, batches)
+    return found, max(0, len(ranked) - NAMES_LIMIT)
+
+
+def _table(found):
     return "\n".join(["| id | name | status |", "|---|---|---|"] +
                      ["| %s | %s | %s |" % tuple(cell(c) for c in row) for row in found])
 
 
+def table(root):
+    """The table of rows(root), each cell escaped; EMPTY when there is no row."""
+    found = rows(root)
+    return _table(found) if found else EMPTY
+
+
 def hook_text(cwd):
-    """What the SessionStart hook prints at the top level of the cwd's repository: HOOK_LINE and the table, nothing
-    when there is nothing to name or no `.shop/`, `work names: <why>` for a refusal; at a shop folder whose shop file
-    names a record context, that context's (b1020). Never raises."""
+    """What the SessionStart hook prints at the top level of the cwd's repository: HOOK_LINE, the table of
+    open_rows and, with items past the names limit, a line naming the names command for them; nothing when there is
+    nothing to name or no `.shop/`, `work names: <why>` for a refusal; at a shop folder whose shop file names a record
+    context, that context's (b1020). Never raises."""
     try:
         root = top_level(cwd)
         root = shop_layout.recorded(root) if root is not None else None     # a shop folder: its record context's
-        if root is None or not layout.located(root).shop.is_dir() or not rows(root):
+        if root is None or not layout.located(root).shop.is_dir():
             return ""
-        return "%s\n%s" % (HOOK_LINE, table(root))
+        found, past = open_rows(root)
+        if not found and not past:
+            return ""
+        more = ["%d more items not delivered, refused or withdrawn are not listed; `%s` prints every item and batch."
+                % (past, names_command())] if past else []
+        return "\n".join([HOOK_LINE, _table(found)] + more)
     except Refused as why:
         return "work names: %s" % why
     except Exception:  # noqa: BLE001  (a hook never fails a session's start: D8)
