@@ -386,8 +386,8 @@ grammar:
 ```
 
 Say "Set up the grammar tools." The session installs GF 3.12 and the resource grammar library under `~/.local/share/shopsystem-bdd/`,
-and the pinned `pgf` and `clingo` wheels into your project's interpreter. Off Linux x86_64, build GF yourself and
-point `$SHOPSYSTEM_GF` at its `gf`.
+and the pinned `pgf` and `clingo` wheels into your project's interpreter. The tools it downloads are for Linux
+x86_64: on macOS or Windows, open your project in an x86_64 Linux devcontainer and ask again.
 
 ### The first parse after a vocabulary change is slow
 
