@@ -1,0 +1,97 @@
+"""The README's pitch (b1072): plugin/README.md, the front page of the published repository shopfloor (decision 0171),
+leads with the controlled language. Its sections are there in order, the language before the workflow; the line it
+shows refused is refused by `shop spec parse` in the notes example, with the output the page shows; the two lines it
+shows clashing each parse there and, laid in a copy of the example, give the `shop spec logic` output the page shows;
+its Install section has the install lines; and the Skills and Agents tables are on docs/index.md, not on the README.
+Every output the page shows is one a command prints."""
+import shutil
+
+import pytest
+import shop_run
+import toolchain
+from docs_testing import EXAMPLE
+from plumbing import plugin_home
+
+HEADINGS = ("# shopfloor", "## A requirement and its scenario", "## What it will not let you write",
+            "## The basic flow", "## Ports and adapters", "## Three kinds of decisions", "## From conversation to code",
+            "## Other distinctive features", "## Install", "## Where next")
+REFUSED = "When the person adds a note with a title and a tag, the notes service shall keep it."
+KEPT = "When the person removes a note, the notes service shall set the status of the note to `removed`."
+CLASHING = "When the person removes a note, the notes service shall set the status of the note to `kept`."
+GROUP = "### [g6] A removed note is kept\nserves: clear-notes\n- [r6] %s\n\n" % CLASHING
+INSTALL = ("/plugin marketplace add dstengle/shopfloor", "/plugin install shopfloor@shopfloor", "shop tools install")
+
+
+def readme():
+    return plugin_home.README.read_text(encoding="utf-8")
+
+
+def section(text, heading):
+    """The lines of a page's `## ` section, its heading line not among them."""
+    rows = text.splitlines()
+    start = rows.index(heading) + 1
+    end = next((i for i in range(start, len(rows)) if rows[i].startswith("## ")), len(rows))
+    return rows[start:end]
+
+
+def shown(ran):
+    """What a terminal shows of a run: its stdout, then its outcome line."""
+    return ran.stdout.rstrip("\n").splitlines() + ["outcome: %s" % ran.outcome]
+
+
+def follows(text, command, output):
+    """Whether a page has the row `$ <command>` followed at once by the output's rows."""
+    rows = [r.rstrip() for r in text.splitlines()]
+    want = ["$ " + command] + output
+    return any(rows[i:i + len(want)] == want for i in range(len(rows)))
+
+
+@pytest.fixture(scope="module")
+def clashing(tmp_path_factory):
+    """A copy of the notes example with the clashing line laid as its group g6."""
+    toolchain.require()
+    copy = tmp_path_factory.mktemp("pitch") / "notes-cli"
+    shutil.copytree(EXAMPLE, copy)
+    cap = copy / "spec" / "capabilities" / "notes.md"
+    cap.write_text(cap.read_text(encoding="utf-8").replace("## Dropped", GROUP + "## Dropped"), encoding="utf-8")
+    return copy
+
+
+def test_the_sections_are_there_in_order_the_language_first():
+    headings = [r for r in readme().splitlines() if r.startswith(("# ", "## "))]
+    assert headings == list(HEADINGS)
+
+
+def test_the_line_shown_refused_is_refused_with_the_output_shown():
+    toolchain.require()
+    ran = shop_run.run("spec", "--root", str(EXAMPLE), "parse", REFUSED)
+    assert ran.gave("refused"), ran.stderr
+    assert follows(readme(), 'shop spec parse "%s"' % REFUSED, shown(ran)), "\n".join(shown(ran))
+
+
+def test_the_clashing_lines_each_parse(clashing):
+    for line in (KEPT, CLASHING):
+        ran = shop_run.run("spec", "--root", str(clashing), "parse", line)
+        assert ran.gave("returned") or ran.gave("done"), (line, ran.stdout, ran.stderr)
+        assert "- [r%s] %s" % ("4" if line == KEPT else "6", line) in readme()
+
+
+def test_the_clash_is_shown_as_spec_logic_finds_it(clashing):
+    ran = shop_run.run("spec", "--root", str(clashing), "logic")
+    assert ran.gave("failed"), ran.stdout
+    assert "L1 notes#r4 and #r6 clash" in ran.stdout
+    assert follows(readme(), "shop spec logic", shown(ran)), "\n".join(shown(ran))
+
+
+def test_the_install_section_has_the_install_lines():
+    rows = "\n".join(section(readme(), "## Install"))
+    assert [line for line in INSTALL if line not in rows] == []
+
+
+def test_the_skills_and_agents_tables_are_on_the_docs_home():
+    index = (plugin_home.DOCS / "index.md").read_text(encoding="utf-8").splitlines()
+    assert "## Skills" in index and "## Agents" in index
+    tables = "\n".join(section("\n".join(index), "## Skills") + section("\n".join(index), "## Agents"))
+    names = [p.name for p in plugin_home.SKILLS.iterdir() if (p / "SKILL.md").is_file()]
+    names += [p.stem for p in plugin_home.AGENTS.glob("*.md")]
+    assert [n for n in sorted(names) if "`shopfloor:%s`" % n not in tables] == []
