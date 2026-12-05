@@ -147,5 +147,6 @@ def _figures(root, name, sessions_dir):
             "review_waits": waits,
             "sessions": sessions, "sessions_from": str(directory),
             "sessions_found": len(list(directory.rglob("*.jsonl"))) if directory.is_dir() else 0,
+            "unreadable_transcripts": measure_batch_read.unreadable(directory),       # passed over (b1114)
             **review, "defects": defects, "knobs": knobs_of(root, batch, reviews),
             "goals": {"wall_time_seconds": wall, "cost": cost, "defects_per_item": defects["per_item"]}}

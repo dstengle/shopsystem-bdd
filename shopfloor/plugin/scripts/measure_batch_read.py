@@ -2,7 +2,8 @@
 distinct request of every transcript under a directory with its model and tokens, each subagent's type and
 description from its meta file, and the project directory in Claude Code's store a batch's sessions are read from:
 the root's own, else its git top's. Rows are read through transcripts, so a shape not known is refused, naming the
-file and line (0018). No message text is read. Standard library only."""
+file and line (0018); a file that cannot be opened (a dangling link, a file removed meanwhile) is passed over, and
+`unreadable` names it (b1114). No message text is read. Standard library only."""
 import json
 import re
 from dataclasses import dataclass
@@ -52,7 +53,11 @@ def requests_of(directory):
     if not Path(directory).is_dir():
         return []
     for path in sorted(Path(directory).rglob("*.jsonl")):
-        for number_, row, message, usage, stamp, who in assistant_rows(path):
+        try:
+            rows = list(assistant_rows(path))
+        except OSError:
+            continue                        # cannot be opened: named by `unreadable` (b1114)
+        for number_, row, message, usage, stamp, who in rows:
             agent = row.get("agentId", row.get("agent")) or None
             key = request_key(row, message, path, number_)
             if isinstance(key, tuple):
@@ -77,11 +82,27 @@ def _metas(directory):
     for path in sorted(Path(directory).rglob("agent-*.meta.json")):
         try:
             meta = json.loads(path.read_text(encoding="utf-8"))
+        except OSError:
+            continue                        # cannot be opened: named by `unreadable` (b1114)
         except ValueError:
             meta = None
         if not isinstance(meta, dict):
             raise Refused("%s is not a JSON object; the shape of %s is not known" % (path, path.name))
         yield path.name[len("agent-"):-len(".meta.json")], meta
+
+
+def unreadable(directory):
+    """Each transcript or meta file under `directory` that cannot be opened (a dangling link, a file removed), by path:
+    what `requests_of`, `agent_types` and `parents` passed over (b1114)."""
+    if not Path(directory).is_dir():
+        return []
+    found = []
+    for path in sorted([*Path(directory).rglob("*.jsonl"), *Path(directory).rglob("agent-*.meta.json")]):
+        try:
+            path.open("rb").close()
+        except OSError:
+            found.append(str(path))
+    return found
 
 
 def _text(value):
