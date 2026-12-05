@@ -122,6 +122,7 @@ Claude picks these up from what you say. You never have to name one.
 | `shopfloor:building-a-batch` | Builds the ready items in a batch and takes it to one reviewed pull request. |
 | `shopfloor:taking-in-a-request` | Answers a request another context asked of this one, from offer to accepted item. |
 | `shopfloor:raising-a-request` | Asks an upstream context for behaviour you need, in that context's own words. |
+| `shopfloor:reporting-an-issue` | Files a bug you hit in the plugin, or a feature you want of it, as an issue on its repository `dstengle/shopfloor`, after you agree to the draft. |
 | `shopfloor:analyzing-a-batch` | Measures a closed batch: what it cost, how long it took, and what to change. |
 | `shopfloor:tutorial` | Walks you through [the tutorial](tutorial.md) one step at a time in an empty folder, checking each step; only when you type `/tutorial`. |
 
