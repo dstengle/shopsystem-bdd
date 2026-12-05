@@ -3,10 +3,7 @@ its marketplace file offers it from ./, no subagent type or skill is named shops
 the upgrading page's section that tells the move), the docs install it as shopfloor@shopfloor, and every relative
 link of a Markdown file of the folder resolves to a file inside it."""
 import json
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from docs_testing import links
 from plumbing import plugin_home
 
