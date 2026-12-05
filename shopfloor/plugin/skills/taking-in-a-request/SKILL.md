@@ -1,6 +1,6 @@
 ---
 name: taking-in-a-request
-description: Use when the person says "check your requests", when `shop work sync` shows a request waiting on this context as its upstream (an ask to offer on, lines to check), or when a request of a peer bounded context, the product or this context itself is open or awaiting the upstream in this repository's `<shop>/requests/`. Not for this repository's own requests to an upstream, which that upstream answers. Also use when the person accepts a request, or its asker has answered a counter-proposal.
+description: Use when the person says "check your requests", accepts a request, or wants to answer what another part of the system has asked of this one. Also use when `shop work sync` shows a request waiting on this context as its upstream (an ask to offer on, lines to check), when a request of a peer bounded context, the product or this context itself is open or awaiting the upstream in this repository's `<shop>/requests/`, or when its asker has answered a counter-proposal. Not for this repository's own requests to an upstream, which that upstream answers.
 ---
 
 # Taking In a Request

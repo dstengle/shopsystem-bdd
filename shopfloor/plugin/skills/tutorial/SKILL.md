@@ -1,6 +1,6 @@
 ---
 name: tutorial
-description: Walks the person through the plugin's tutorial, docs/tutorial.md, one step at a time in an empty folder, checking each step's outcome. Run only when the person types /tutorial.
+description: Walks the person through the plugin's tutorial one step at a time in an empty folder, checking each step's outcome. Its steps are docs/tutorial.md. Run only when the person types /tutorial.
 disable-model-invocation: true
 ---
 
