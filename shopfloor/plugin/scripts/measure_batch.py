@@ -103,7 +103,7 @@ def _figures(root, name, sessions_dir):
     window = window_of(root, batch)
     at = {k: moment(v, batch_plan.rel_of(root, name)) if v else None for k, v in window.items()}
     stop = now()
-    directory = Path(sessions_dir) if sessions_dir else measure_batch_read.project_dir(root)
+    directory = Path(sessions_dir) if sessions_dir else measure_batch_read.sessions_dir(root)
     table = measure_cost.prices(root)
     span = (at["started"] or stop, at["built"] or at["closed"] or stop)
     requests, types = measure_batch_read.requests_of(directory), measure_batch_read.agent_types(directory)

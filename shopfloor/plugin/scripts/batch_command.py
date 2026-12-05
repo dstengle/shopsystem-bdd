@@ -95,6 +95,23 @@ def read_check(words, *places):
     return ran, env
 
 
+def kept(command, tree):
+    """The check `command` with each relative path under the plugin's own scripts folder (as the plugin's home names
+    it) that the context folder `tree` does not hold named where the tree's layout keeps the plugin's scripts
+    (plugin_home.in_tree, b1076): a context that keeps its plugin in a folder of its own runs its own scripts; the
+    command as it was when it names none."""
+    own = plugin_home.relative(plugin_home.SCRIPTS)
+    scripts = plugin_home.in_tree(tree, plugin_home.SCRIPTS)
+    words, moved = shlex.split(command), False
+    for at, word in enumerate(words):
+        parts = Path(posixpath.normpath(word)).parts
+        if len(parts) > 1 and parts[0] == own and not Path(word).is_absolute() and not (Path(tree) / word).exists():
+            found = scripts.joinpath(*parts[1:])
+            if found.exists():
+                words[at], moved = found.relative_to(Path(tree)).as_posix(), True
+    return shlex.join(words) if moved else command
+
+
 def said(words, run_words):
     """The command as a refusal gives it: its variables, then the words run."""
     given, _ = variables(words)

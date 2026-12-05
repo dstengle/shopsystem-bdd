@@ -1,14 +1,15 @@
 """The transcripts of a batch's sessions (capability telemetry; workflow simplification plan 7, D2, D4, D6): each
 distinct request of every transcript under a directory with its model and tokens, each subagent's type and
-description from its meta file, and the root's own project directory in Claude Code's store. Rows are read through
-transcripts, so a shape not known is refused, naming the file and line (0018). No message text is read. Standard
-library only."""
+description from its meta file, and the project directory in Claude Code's store a batch's sessions are read from:
+the root's own, else its git top's. Rows are read through transcripts, so a shape not known is refused, naming the
+file and line (0018). No message text is read. Standard library only."""
 import json
 import re
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
+from plumbing import layout
 from plumbing.transcripts import Refused, assistant_rows, moment, request_key, store_dir
 
 WRITES = ("cache_write_5m_tokens", "cache_write_1h_tokens")
@@ -102,3 +103,19 @@ def project_dir(root):
     """Claude Code's directory of the sessions started in `root`: the store's projects/ and the resolved root with
     every character that is not a letter or a digit written `-`."""
     return store_dir() / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(Path(root).resolve()))
+
+
+def _holds(directory):
+    return directory.is_dir() and any(directory.rglob("*.jsonl"))
+
+
+def sessions_dir(root):
+    """The project directory a batch's sessions are read from with no other given (b1077): the context folder `root`'s
+    when it holds a transcript, else the one of its git top (the shop's root, where sessions run) when that holds one,
+    else the context folder's."""
+    own = project_dir(root)
+    if _holds(own):
+        return own
+    top = layout.top_level(root)
+    shops = project_dir(top) if top is not None else None
+    return shops if shops is not None and _holds(shops) else own
