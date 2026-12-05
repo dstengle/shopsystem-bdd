@@ -16,7 +16,7 @@ def section(text, heading):
 
 def founding_step():
     steps = re.split(r"(?m)^(?=\d+\. )", section(SHAPING.read_text(encoding="utf-8"), "## A repository with no spec yet"))
-    return next(s for s in steps if "migrate init" in s)
+    return next(s for s in steps if "migrate init --id" in s)
 
 
 def test_the_skill_proposes_the_id_from_the_folder_and_the_purpose_from_the_person_s_words():
