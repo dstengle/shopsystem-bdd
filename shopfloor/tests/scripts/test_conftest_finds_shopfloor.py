@@ -8,11 +8,11 @@ import subprocess
 import plugin_found
 import shop_run
 import test_migrate_init_pytest as founded
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 from upgrades import migrate_init, migrate_upgrade_conftest
 
 PLUGIN = plugin_found.PLUGIN
-CONFTEST = "tests/scenarios/conftest.py"
+CONFTEST = migrate_init.CONFTEST     # the scenario conftest, its path from plumbing/layout
 EARLIER = migrate_init.CONFTEST_TEXT.replace(
     '        places += sorted((home / "plugins" / "cache").glob("*/shopfloor/%s/scripts" % version))\n', "")
 
@@ -50,7 +50,7 @@ def test_plain_pytest_still_finds_the_plugin_cached_under_shopsystem_bdd(tmp_pat
 def test_an_upgrade_rewrites_a_conftest_of_the_earlier_form(tmp_path):
     root = founded.context(tmp_path)
     (root / CONFTEST).write_text(EARLIER)
-    (root / ".shop/plugin-version").write_text("0.48.0\n")
+    layout.located(root).plugin_version.write_text("0.48.0\n")
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "a context of 0.48.0, its conftest of the earlier form")
     config = cached(tmp_path, "shopfloor")
