@@ -48,10 +48,9 @@ contract:
     the command that failed with the end of its error. Then, every time, it
     installs the grammar tools: the pinned pgf and clingo wheels
     into the interpreter running this script (--user outside a virtualenv),
-    and GF 3.12, downloaded and checked by sha256 (or the Debian package
-    $SHOPSYSTEM_GF_DEB names), unpacked without dpkg-deb (its zstd data
-    read by the zstd program or the zstandard 0.25.0 wheel, installed when
-    needed) into
+    and GF 3.12, downloaded and checked by sha256, unpacked without dpkg-deb
+    (its zstd data read by the zstd program or the zstandard 0.25.0 wheel,
+    installed when needed) into
     ${XDG_DATA_HOME:-~/.local/share}/shopsystem-bdd/gf-3.12 with a bin/gf
     wrapper, and the RGL (gf-rgl) at its pinned release 20250812: its
     sources downloaded and checked by sha256, or the source tree

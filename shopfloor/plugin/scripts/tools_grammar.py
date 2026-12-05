@@ -177,9 +177,9 @@ def download(url, into, what="GF", by_hand=BY_HAND):
         raise Refused("%s could not be downloaded from %s: %s; or %s" % (what, url, why, by_hand))
 
 
-def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which, package=None):
-    """GF at <target> (the install path): downloaded and its sha256 checked, or the Debian package <package> on disk
-    ($SHOPSYSTEM_GF_DEB) taken as it is; unpacked by tools_deb, without dpkg-deb; wrapped."""
+def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which):
+    """GF at <target> (the install path): downloaded and its sha256 checked; unpacked by tools_deb, without
+    dpkg-deb; wrapped."""
     target = pathlib.Path(target or gf_home())
     version = gf_version(target / "bin" / "gf")
     if version and version.startswith(GF_VERSION):
@@ -188,17 +188,16 @@ def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which, pa
     target.parent.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp(prefix=".gf-", dir=target.parent))
     try:
-        deb = pathlib.Path(package) if package else work / "gf.deb"
-        if not package:
-            download(url, deb)
-            digest = hashlib.sha256(deb.read_bytes()).hexdigest()
-            if digest != sha256:
-                raise Refused("the download from %s has sha256 %s, not %s: nothing is installed" % (url, digest, sha256))
+        deb = work / "gf.deb"
+        download(url, deb)
+        digest = hashlib.sha256(deb.read_bytes()).hexdigest()
+        if digest != sha256:
+            raise Refused("the download from %s has sha256 %s, not %s: nothing is installed" % (url, digest, sha256))
         root = work / "gf"
         try:
             tools_deb.unpack(deb, root, install_wheel, which)
         except (OSError, tarfile.TarError, ValueError) as why:
-            raise Refused("GF's package %s could not be unpacked: %s" % (package or url, why)) from None
+            raise Refused("GF's package %s could not be unpacked: %s" % (url, why)) from None
         write_wrapper(root, target)
         if target.exists():
             shutil.rmtree(target)
@@ -207,7 +206,7 @@ def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which, pa
         shutil.rmtree(work, ignore_errors=True)
     if not (gf_version(target / "bin" / "gf") or "").startswith(GF_VERSION):
         raise Refused("GF was unpacked to %s but its bin/gf does not say version %s" % (target, GF_VERSION))
-    print("gf %s %s" % (GF_VERSION, "installed from %s" % package if package else "downloaded"))
+    print("gf %s downloaded" % GF_VERSION)
 
 
 def write_wrapper(root, target):
@@ -224,7 +223,7 @@ def install():
     """`tools install`'s grammar part: the platform checked, the wheels, GF and the RGL installed. Raises Refused."""
     check_platform()
     install_wheels()
-    install_gf(package=os.environ.get("SHOPSYSTEM_GF_DEB"))
+    install_gf()
     install_rgl(source=os.environ.get("SHOPSYSTEM_GF_RGL_SRC"))
 
 

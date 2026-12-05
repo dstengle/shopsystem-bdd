@@ -167,12 +167,27 @@ def pip_calls(python):
 GF_SAYS = "#!/bin/sh\necho 'Grammatical Framework (GF) version 3.12.0'\n"
 
 
+# the download of GF a scenario's `tools install` makes: install_gf given the stand-in package's file URL and sha256
+DOWNLOAD = """import functools, sys
+sys.path.insert(0, %r)
+import tools_grammar
+tools_grammar.install_gf = functools.partial(tools_grammar.install_gf, url=%r, sha256=%r)
+"""
+
+
 def gf_stub(data, missing, env):
     """GF at its install path under the data directory <data>: a stand-in that says its version; with GF `missing`,
-    nothing there, and a Debian package of the stand-in (`gf_package`) named to `tools install` by $SHOPSYSTEM_GF_DEB."""
+    nothing there, and a Debian package of the stand-in (`gf_package`) that `tools install` downloads, from its file
+    URL and checked by its sha256, as a sitecustomize on PYTHONPATH tells it (DOWNLOAD)."""
     gf = data / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf"
     if missing:
-        env["SHOPSYSTEM_GF_DEB"] = str(gf_package(data / "gf.deb"))
+        import hashlib
+        deb = gf_package(data / "gf.deb")
+        site = data / "site"
+        site.mkdir()
+        digest = hashlib.sha256(deb.read_bytes()).hexdigest()
+        (site / "sitecustomize.py").write_text(DOWNLOAD % (str(plugin_home.SCRIPTS), deb.as_uri(), digest))
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(site), os.environ.get("PYTHONPATH")]))
         return gf
     gf.parent.mkdir(parents=True)
     gf.write_text(GF_SAYS)
