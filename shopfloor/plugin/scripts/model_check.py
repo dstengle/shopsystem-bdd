@@ -156,18 +156,19 @@ def check(args):
     found += lexical(getattr(args, "lexicon", ()), labels)       # `spec check --item`: the lay's lexicon (b848)
     violations = [f for f in found if f[0].startswith("v")]
     warnings = [f for f in found if f[0].startswith("w_")]
-    failed = _printed(args, violations, warnings, labels, reasons, model.dangling, model.problems)
+    failed = _printed(args, violations, warnings, labels, reasons, model.dangling, model.problems,
+                      getattr(model, "notices", []))
     if model.toolless:        # a grammar tool is missing: what was found is said, and the check is refused (b942)
         raise model.toolless
     return failed
 
 
-def _printed(args, violations, warnings, labels, reasons, dangling, problems):
-    """The findings printed, and the check's exit."""
+def _printed(args, violations, warnings, labels, reasons, dangling, problems, notices=()):
+    """The findings printed, and the check's exit; a notice (a record of an example's context, b1132) fails nothing."""
     if args.json:
         printed = sorted({name for name, _ in violations + warnings}, key=rule_order(labels).index)
         print(json.dumps({"violations": violations, "warnings": warnings,
-                          "unresolved": dangling, "problems": problems, "item": reasons,
+                          "unresolved": dangling, "problems": problems, "item": reasons, "notices": list(notices),
                           "labels": {code: labels[code] for code in printed}}, indent=1))
     else:
         rows(violations, labels, "", args.limit)
@@ -178,6 +179,8 @@ def _printed(args, violations, warnings, labels, reasons, dangling, problems):
             print(f"unresolved: {d}")
         for p in problems:
             print(f"file: {p}")
+        for n in notices:
+            print(f"notice: {n}")
         print(f"{len(violations)} violations, {len(warnings)} warnings, "
               f"{len(dangling)} unresolved references, {len(problems)} file problems")
     return 1 if violations or dangling or problems else 0
