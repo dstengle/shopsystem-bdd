@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each release of shopsystem-bdd, newest first. Each section is the release's note as it was written
+What changed in each release of shopfloor (named shopsystem-bdd before 0.51), newest first. Each section is the release's note as it was written
 when the release shipped, so older sections use the words of their day: a command or file an old note names may have
 been renamed or retired since.
 
@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.51 | [0.51.0](#0510-the-plugin-is-named-shopfloor-and-published-from-its-own-repository) |
 | 0.50 | [0.50.0](#0500-the-plugin-installs-only-what-it-runs-and-a-context-below-the-top-of-its-repository) |
 | 0.49 | [0.49.0](#0490-a-contexts-layout-file-a-shop-of-several-contexts-and-the-batch-carried-on-by-one-command) |
 | 0.48 | [0.48.0](#0480-files-checked-against-their-forms-the-products-commands-and-the-old-layout-refused) |
@@ -34,6 +35,26 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.51.0: the plugin is named shopfloor and published from its own repository
+
+- **The plugin is named shopfloor** (b1017; decision 0171): it is published at each release from the repository
+  `dstengle/shopfloor`, whose root is the plugin, and installs as `shopfloor@shopfloor`. Its agents and skills are
+  `shopfloor:<name>`. Every relative link of the plugin resolves inside it. `shop measure batch` reads the old
+  names of earlier batches' agents too.
+- **A README that shows the controlled language** (b1072, b1078): a requirement and its scenario, a line the grammar
+  refuses and two that the logic check finds clashing against the note's lifecycle, the basic flow from a product to
+  its jobs and requirements, ports and adapters, the three kinds of decisions, and the trace from conversation to
+  code. Its outputs are checked against the commands by a test. The skills and agents tables moved to the docs' home.
+- **A new context's conftest finds shopfloor in the plugin cache** (b1075), and `shop migrate upgrade` rewrites a
+  conftest of the 0.41-0.50 form to it.
+- **A batch's review runs its checks again in a context below the top of its repository** (b1076): the review brief
+  calls the plugin's own scripts and finds `CLAUDE.md` up to the git top.
+- **`shop measure batch` and `shop work batch merged` read the transcripts of the shop's root** (b1077) when the context
+  folder's project directory has none, so a batch's cost is measured.
+
+Upgrade: remove the `shopsystem-bdd` marketplace and plugin, add `dstengle/shopfloor` and install `shopfloor@shopfloor`,
+then run `shop migrate upgrade` ([Upgrading](docs/upgrading.md#from-050-to-051)).
 
 ## 0.50.0: the plugin installs only what it runs, and a context below the top of its repository
 

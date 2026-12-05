@@ -783,7 +783,8 @@ plugin, and it installs as `shopfloor@shopfloor`. Remove the old marketplace and
 /plugin install shopfloor@shopfloor
 ```
 
-Restart the session, then run `shop migrate upgrade`, which records the release. The ids of your items, contexts and
+Restart the session, then run `shop migrate upgrade`, which records the release and rewrites a
+`tests/scenarios/conftest.py` of the form 0.41 to 0.50 wrote so that it finds the plugin cached as shopfloor. The ids of your items, contexts and
 requirements are unchanged, and your repository is read as it is.
 
 **Agents and skills are named `shopfloor:<name>`.** A subagent type or a skill the plugin names is `shopfloor:<name>`
