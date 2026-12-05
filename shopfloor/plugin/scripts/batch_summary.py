@@ -54,8 +54,12 @@ def values(figures):
 
 
 def of(figures):
-    """The batch summary of measure batch's `figures`: each figure under its name, one a line."""
-    return ["- %s: %s" % pair for pair in values(figures)]
+    """The batch summary of measure batch's `figures`: each figure under its name, one a line; then each transcript
+    passed over since it could not be opened, named (b1114)."""
+    lines = ["- %s: %s" % pair for pair in values(figures)]
+    if figures.get("unreadable_transcripts"):
+        lines.append("- transcripts that cannot be read, passed over: %s" % ", ".join(figures["unreadable_transcripts"]))
+    return lines
 
 
 def merged(root, name):

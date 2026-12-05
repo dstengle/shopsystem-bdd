@@ -62,6 +62,8 @@ def summary(figures):
     if figures.get("unpriced"):
         out.append("unpriced (left out of the cost, prices as of %s): %s\n" % (figures.get("prices_as_of"), ", ".join(
             "%s %d request%s" % (m, n, "" if n == 1 else "s") for m, n in figures["unpriced"].items())))
+    if figures.get("unreadable_transcripts"):
+        out.append(passed_over(figures) + "\n")
     where, sessions = figures.get("sessions_from"), figures.get("sessions", [])
     if not figures.get("sessions_found"):
         out.append("no transcripts at %s\n" % where)
@@ -72,6 +74,11 @@ def summary(figures):
         out.append("no main session in the window at %s: a batch driven from a subagent or from another directory "
                    "needs --sessions <the main session's directory>\n" % where)
     return "\n".join(out)
+
+
+def passed_over(figures):
+    """The line naming each transcript measure batch could not open and passed over (b1114)."""
+    return "transcripts that cannot be read, passed over: %s" % ", ".join(figures["unreadable_transcripts"])
 
 
 def is_batch(figures):
