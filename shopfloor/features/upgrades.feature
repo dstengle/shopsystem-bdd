@@ -515,14 +515,6 @@ Feature: Upgrades
     And the upgrades service notifies the session s1 of the upgrade step u2
     And the upgrades service notifies the session s1 of `only on the person's yes`
 
-  @g18 @r18
-  Scenario: A session that starts with no shop directory is told nothing
-    Given the tracked file `README.md` holds "No shop here."
-    And this repository has no shop directory
-    And a session s1
-    When the session s1 starts
-    Then the upgrades service changes nothing
-
   @g19 @r19
   Scenario: A session that starts with a plugin version file of no version is told so
     Given the tracked file `.shop/plugin-version` holds "banana"
@@ -1739,4 +1731,14 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service refuses this request
     And the upgrades service names the batch b1
+    And the upgrades service does not change a file
+
+  @g65 @r65
+  Scenario: A session that starts with no shop directory is told to set up the repository or type /tutorial
+    Given the tracked file `README.md` holds "No shop here."
+    And this repository has no shop directory
+    And a session s1
+    When the session s1 starts
+    Then the upgrades service notifies the session s1 of `Set up this repository for the plugin`
+    And the upgrades service notifies the session s1 of `/tutorial`
     And the upgrades service does not change a file

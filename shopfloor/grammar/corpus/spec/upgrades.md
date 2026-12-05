@@ -320,22 +320,6 @@ shall [x1: repository "the repository the request is made in" (indexical), x3: s
     notify(e4, subject: x3, object: x2, of: x6)
 ```
 
-## r18
-From: migration-tools#r50, reworded in request words (0.38.0).
-
-```reading
-While this repository has no shop directory, when a session starts, the upgrades service shall change nothing.
-shall [x1: repository "the repository the request is made in" (indexical), x4: service the upgrades service (constant)]
-  while
-    not [x2: shop directory]
-      of(x2, x1)
-  when [x3: session]
-    start(e1, subject: x3)
-  response
-    not [x5: thing]
-      change(e2, subject: x4, object: x5)
-```
-
 ## r19
 From: migration-tools#r51, reworded in request words (0.38.0).
 
@@ -1137,4 +1121,22 @@ shall [x1: repository "the repository the request is made in" (indexical), x3: a
     name(e3, subject: x4, object: x2)
     not [x6: file]
       change(e4, subject: x4, object: x6)
+```
+
+## r65
+Retires: r18. From: b1141 r65.
+
+```reading
+While this repository has no shop directory, when a session starts, the upgrades service shall notify the session of `Set up this repository for the plugin` and `/tutorial` and change no file.
+shall [x1: repository "the repository the request is made in" (indexical), x4: service the upgrades service (constant), x5: text `Set up this repository for the plugin` (constant), x6: text `/tutorial` (constant)]
+  while
+    not [x2: shop directory]
+      of(x2, x1)
+  when [x3: session]
+    start(e1, subject: x3)
+  response
+    notify(e2, subject: x4, object: x3, of: x5)
+    notify(e3, subject: x4, object: x3, of: x6)
+    not [x7: file]
+      change(e4, subject: x4, object: x7)
 ```

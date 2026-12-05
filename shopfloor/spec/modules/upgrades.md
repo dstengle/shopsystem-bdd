@@ -121,4 +121,8 @@ object modules folder kind of file
 
 object old modules folder kind of file
   relations: holds → model file (many)
+
+object Set up this repository for the plugin kind of text
+
+object /tutorial kind of text
 ```

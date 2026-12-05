@@ -7,8 +7,8 @@ group: service
 module: upgrades
 specifies: service upgrades
 language: codified-2
-retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44]
-unbuilt: []
+retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18]
+unbuilt: [r65]
 ---
 
 # Upgrades
@@ -352,13 +352,6 @@ Restates: migration-tools#r22@0.29.
   notify the session of the release of this repository, every upgrade step and `only on the person's yes`.
 ```given
 the tracked file `.shop/plugin-version` holds "0.23.1"
-```
-
-### [g18] A session that starts with no shop directory is told nothing
-Restates: migration-tools#r28@0.29.
-- [r18] While this repository has no shop directory, when a session starts, the upgrades service shall change nothing.
-```given
-the tracked file `README.md` holds "No shop here."
 ```
 
 ### [g19] A session that starts with a plugin version file of no version is told so
@@ -1078,3 +1071,12 @@ the tracked file `spec/capabilities/thing.md` holds:
 ### [g64] A repository before 0.47.0 is not upgraded while a batch is open
 - [r64] While the release of this repository is before `0.47.0` and the status of a batch is one of `building`, `in-review` or `awaiting-merge`, if the person upgrades this repository, then the upgrades service shall refuse the request, name the batch and change no file.
 
+### [g65] A session that starts with no shop directory is told to set up the repository or type /tutorial
+- [r65] While this repository has no shop directory, when a session starts, the upgrades service shall notify the session of `Set up this repository for the plugin` and `/tutorial` and change no file.
+
+```given
+the tracked file `README.md` holds "No shop here."
+```
+
+## Dropped
+- migration-tools#r28@0.29: retired with upgrades#r18 by b1141.
