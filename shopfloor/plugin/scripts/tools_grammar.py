@@ -5,13 +5,14 @@ import os
 import pathlib
 import platform
 import re
+import shlex
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
 
-from plumbing import shop_refused
+from plumbing import plugin_home, shop_refused
 
 GF_VERSION = "3.12"
 GF_URL = ("https://github.com/GrammaticalFramework/gf-core/releases/download/release-3.12/"
@@ -35,8 +36,17 @@ VERSIONS = ("import json, sys\nfrom importlib import metadata\nout = {}\n"
 WRAPPER = '#!/bin/sh\nLD_LIBRARY_PATH=%s${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} exec %s "$@"\n'
 
 
+VENV_COMMAND = "python3 -m venv .venv"
+
+
 class Refused(shop_refused.Refused):
     pass
+
+
+def install_command():
+    """The command a session runs to install the toolchain: the plugin's `shop` by its own scripts path, which
+    resolves in any repository (b1085)."""
+    return "python3 %s tools install" % shlex.quote(str(plugin_home.script("shop")))
 
 
 def gf_home(environ=None):

@@ -1,0 +1,95 @@
+"""analysis-tools' grammar tools (toolchain r23-r29, b1085), beside analysis_tools_handlers.py: a grammar tool `g<n>`
+is `pgf` unless a Given binds it to another; one that is `missing` is hidden from `shop spec parse` (a `pgf` module on
+its PYTHONPATH that fails to import) and lacking in the stand-in interpreter `shop tools` runs under. The install
+command and the venv command of the toolchain are the texts the plugin's own scripts path makes."""
+import os
+import pathlib
+import shlex
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+if str(HERE.parent) not in sys.path:
+    sys.path.insert(0, str(HERE.parent))
+
+from vocab import handler
+
+four = sys.modules["shop_world_four"].four   # loaded before the handlers, by the glob of world_*.py
+
+from plumbing import plugin_home
+
+from scenarios import analysis_tools_handlers as h
+
+GRAMMAR = "pgf"     # the grammar tool g<n> stands for
+LINE = "When the person starts, the notes service shall complete the request."
+INDEX = "---\nlanguage: codified-2\n---\n# Notes\n"
+HIDE = 'raise ImportError("No module named %s: hidden for this test")\n'
+INSTALL = "python3 %s tools install" % shlex.quote(str(plugin_home.SCRIPTS / "shop"))
+VENV = "python3 -m venv .venv"
+COMMANDS = {"the install command": INSTALL, "the venv command": VENV}
+
+
+def bind(step, name, value):
+    """`name` is `value`: bound here, or the same as an earlier step bound it to."""
+    assert h.named(step).setdefault(name, value) == value, (step.text, value, h.named(step)[name])
+
+
+def missing(step):
+    return step.context.setdefault("grammar_missing", [])
+
+
+@handler("GivenK", "grammar tool")
+def given_grammar_tool(step):
+    h.named(step).setdefault(step.names[0], GRAMMAR)
+
+
+TOOLS = ("gf", "pgf", "gf-rgl")
+
+
+@four("GivenK_A", "analysis tool", "analysis-tools")
+def given_presence(step):
+    """`the presence of the grammar tool g1 is `missing``: hidden from `spec` too, then the stand-in's as any analysis
+    tool's (analysis_tools_handlers' `given_tool`)."""
+    tool = h.tool_of(step, step.names[0]) if step.names else h.bare(step.subject or "")
+    if tool in TOOLS and h.bare(step.values[0]) == "missing" and not step.text.startswith("no "):
+        missing(step).append(tool)
+    return False
+
+
+for _kind in ("index file", "session", "install command", "venv command", "version"):
+    handler("GivenK", _kind)(lambda step: None)     # an instance is made by what the Givens say of it
+
+
+@four("WhenRuns", "`spec parse`", "analysis-tools")
+def parses(step):
+    """`spec parse` of a line, in a context of grammar 4, with each grammar tool that is missing hidden from it and a
+    parse cache of its own (so no cached parse answers without the grammar)."""
+    if not missing(step):
+        return False
+    repo = step.repo
+    (repo / "spec").mkdir(parents=True, exist_ok=True)
+    (repo / "spec" / "index.md").write_text(INDEX)
+    hidden = h.outside(step)
+    for tool in missing(step):
+        (hidden / ("%s.py" % tool)).write_text(HIDE % tool)
+    env = {k: v for k, v in os.environ.items() if k not in ("SHOPSYSTEM_GF", "VIRTUAL_ENV")}
+    env.update(PYTHONPATH=str(hidden), XDG_CACHE_HOME=str(h.outside(step)), PYTHONDONTWRITEBYTECODE="1")
+    step.context["result"] = step.run("spec", "parse", LINE, env=env, timeout=120)
+
+
+@four("ThenDoes", "name", "analysis-tools")
+def names_command(step):
+    """A command of the toolchain named before the Then that says the toolchain has it: bound to its text here."""
+    for np in step.nps:
+        kind = " ".join(np.split()[:-1])
+        if kind in COMMANDS:
+            bind(step, h.name_of(np), COMMANDS[kind])
+    return False
+
+
+@four("ThenDoes", "has", "analysis-tools")
+def has_command(step):
+    """`this toolchain has the install command i1`: i1 is the install command's text."""
+    kind = " ".join(step.nps[0].split()[:-1])
+    if kind not in COMMANDS:
+        return False
+    bind(step, step.names[-1], COMMANDS[kind])
