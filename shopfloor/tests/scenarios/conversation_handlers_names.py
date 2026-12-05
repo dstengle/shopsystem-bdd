@@ -1,0 +1,60 @@
+"""items r79 and r81 (b1121), beside conversation_handlers.py: the item that overflows the names limit, the names
+limit of open items (`Title of i<n>`, shaped and rated above the scenario's own) written before it in the backlog's
+rank order, and one that does not, the only open item; and the Then that the SessionStart hook named the names
+command, the plugin's `shop` by its scripts path with `work names`. conversation_handlers' `names_hook` writes the
+overflowing items (`overflowing`)."""
+import hashlib
+import importlib.util
+import shlex
+import sys
+
+S = sys.modules["vocab"]
+
+
+def _own(name):
+    """The plugin's plumbing module `name` of this checkout, whichever `plumbing` the run imported first."""
+    key = "shop_plumbing_%s" % name
+    if key not in sys.modules:
+        spec = importlib.util.spec_from_file_location(key, S.SCRIPTS / "plumbing" / ("%s.py" % name))
+        sys.modules[key] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[key])
+    return sys.modules[key]
+
+
+HERE = _own("layout").located(_own("plugin_home").PLACE).scenarios
+C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_handlers.py").encode()).hexdigest()[:12]]
+sys.modules["shop_names_world"] = sys.modules[__name__]
+local, talk = C.local, C.talk
+LIMIT = 50      # the names limit (spec/vocabulary/tracking.md)
+FIRST = 101     # the first item written before an overflowing one: `i101`, file b101
+
+
+@local("GivenDoes")
+@local("GivenDoesNot")
+def overflows(step):
+    """`the item i1 overflows the names limit` and its negation: kept until the session starts."""
+    if step.term != "overflow":
+        return False
+    talk(step).setdefault("overflows", {})[step.names[0]] = step.template == "GivenDoes"
+    return None
+
+
+def overflowing(step, items):
+    """When an item of `items` overflows the names limit: LIMIT open items rated above the scenario's (D15's
+    medium ratings), so each comes before it in the backlog's rank order."""
+    if not any(talk(step).get("overflows", {}).get(name) for name in items):
+        return
+    for n in range(FIRST, FIRST + LIMIT):
+        C.B.write_item(step, "i%d" % n, status="shaped", value="high-value", urgency="high-urgency", size="small")
+
+
+@local("ThenPrints")
+def names_command(step):
+    """`work` notifies the session of the names command: a line of the hook's output names it."""
+    if not step.context.get("conversation") or "the names command" not in step.nps[:1]:
+        return False
+    done = step.context["result"]
+    assert done.returncode == 0, done.stderr
+    command = "python3 %s work names" % shlex.quote(str(C.plugin_home.script("shop")))
+    assert command in done.stdout, (step.text, command, done.stdout)
+    return None

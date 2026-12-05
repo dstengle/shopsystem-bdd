@@ -61,6 +61,9 @@ def started(handlers, step, given=None):
 def test_a_delivered_item_the_hook_names_fails_the_negated_then(tmp_path, request, monkeypatch):
     handlers, step = scenario(tmp_path, request, monkeypatch, [GIVEN_DELIVERED, NOT_NOTIFIED])
     started(handlers, step, GIVEN_DELIVERED)
+    # the hook names no delivered item since b1121 (items r80): `work names`, which names every item, stands for one
+    # that does
+    step("").context["result"] = step("").run("shop", "work", "names")
     assert "| b1 | Fix the parser | delivered |" in step("").context["result"].stdout
     counter = module("conversation_handlers_counter.py")
     with pytest.raises(AssertionError):

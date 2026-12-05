@@ -239,20 +239,24 @@ def given_title(step):
 @handler("WhenRuns", "`work names`")
 def names_hook(step):
     """The SessionStart hook in a repository of one item for each item the scenario's Thens name (`i1`, titled `Fix
-    the parser`), its status the one a Given gave it (shaped when none, b1130), and one batch for each batch they
-    name, its one task for the first item."""
+    the parser` unless a Given gives it a title), its status the one a Given gave it (shaped when none, b1130), the
+    items names_world writes before it when it overflows the names limit (b1121), and one batch for each batch they
+    name, its status the one a Given gave it, its one task for the first item (a missing one when there is none)."""
     talk(step)
     texts = W.scenario_texts(step)
     items = sorted({n for t in texts for n in re.findall(r"\bthe item (i\d+)\b", t)})
+    titled = set(talk(step).get("titles", {}).values())
     for name in items:
         given = any(re.search(r"\bstatus of the item %s is\b" % name, t) for t in texts)
         status = step.context.get("item_fields", {}).get(name, {}).get("status") if given else None
-        B.write_item(step, name, title="Fix the parser" if name == "i1" else "Title of %s" % name,
+        B.write_item(step, name, title="Fix the parser" if name == "i1" and name not in titled else "Title of %s" % name,
                      status=status or "shaped")
+    sys.modules["shop_names_world"].overflowing(step, items)     # conversation_handlers_names
     for name in sorted({n for t in texts for n in re.findall(r"\bthe batch ([a-z]+\d+)\b", t)}):
-        number = int(re.sub(r"^\D+", "", name))
-        task = batch_plan.Task("t1", B.ident(items[0]), "pending", "batch-%d-%s" % (number, B.ident(items[0])))
-        found = batch_plan.Batch("batch-%d" % number, "batch/ex.com/prod/ctx/batch-%d" % number, "building", "main",
+        number, item = int(re.sub(r"^\D+", "", name)), B.ident(items[0] if items else "i9")
+        status = step.context.get("given", {}).get("batch", {}).get(name, {}).get("status", "building")
+        task = batch_plan.Task("t1", item, "pending", "batch-%d-%s" % (number, item))
+        found = batch_plan.Batch("batch-%d" % number, "batch/ex.com/prod/ctx/batch-%d" % number, status, "main",
                                  "0" * 40, "batch-%d" % number, None, [task])
         path = step.repo / batch_plan.rel_of(step.repo, found.name)
         path.parent.mkdir(parents=True, exist_ok=True)
