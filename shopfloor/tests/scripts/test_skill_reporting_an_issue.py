@@ -1,13 +1,14 @@
 """reporting-an-issue files a user's bug report or feature request on the plugin's repository (b1092, quote-172,
 quote-173), checked by reading the skill: its frontmatter names it and says when it fires; its Process names
-dstengle/shopfloor, `gh issue create`, plugin.json, .shop/plugin-version and `tools probe`; the step that posts comes
+dstengle/shopfloor, `gh issue create`, plugin.json, the user's plugin-version file and `tools probe`; the step that posts comes
 after the step that shows the draft and posts only on the person's yes; it leaves out what is private unless they
 agree; and the docs index names shopfloor:reporting-an-issue."""
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 from test_skill_descriptions import description
 from test_skill_shaping_items import SKILLS, process
 
 SKILL = SKILLS / "reporting-an-issue" / "SKILL.md"
+PLUGIN_VERSION = layout.default().plugin_version.as_posix()   # the user's file of the plugin release
 
 
 def _first(steps, words):
@@ -24,7 +25,7 @@ def test_the_skill_has_its_name_and_description():
 
 def test_its_process_names_the_repository_and_the_facts():
     steps = "\n".join(process(SKILL))
-    for words in ("dstengle/shopfloor", "gh issue create", "plugin.json", ".shop/plugin-version", "tools probe"):
+    for words in ("dstengle/shopfloor", "gh issue create", "plugin.json", PLUGIN_VERSION, "tools probe"):
         assert words in steps, words
 
 
