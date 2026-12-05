@@ -49,8 +49,19 @@ outcome: refused
 
 Without it, "it" could be the note, the title or the tag, and whoever built the line would pick one.
 
-Two lines can each parse and still contradict. Laid in a copy of the notes example, beside its r4, this second line
-of what removing a note does:
+Two lines can each parse and still contradict. The example's domain model
+([`spec/modules/notes-cli.md`](docs/examples/notes-cli/spec/modules/notes-cli.md)) gives the note its status and the
+one way that status may change:
+
+```model
+object note
+  attributes: title (text); status: kept | removed
+  lifecycle status: kept → removed
+  relations: under → tag (many)
+```
+
+The model says what may happen, the lines what shall, and the logic check holds them together. Laid in a copy of the
+notes example, beside its r4, this second line of what removing a note does:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```markdown
@@ -80,8 +91,8 @@ You talk; Claude runs the plugin's tools and shows you what they wrote.
    that does it.
 2. **You say what you want of a context.** Claude shapes it into an item of the backlog with its requirement lines,
    each group of lines serving a job, and checks each one with `shop spec parse` and `shop spec logic`.
-3. **You agree the lines.** The item is ready when its lines parse, clash with nothing and their scenarios can be
-   written.
+3. **Claude readies the item.** It is ready when its lines parse, clash with nothing and their scenarios can be
+   written; you may skim the lines, but no approval is waited on.
 4. **Claude builds a batch.** The ready items are built together, each scenario seen red, then green, and the batch
    ends in one pull request, reviewed once.
 5. **You merge it.** Its items are delivered.

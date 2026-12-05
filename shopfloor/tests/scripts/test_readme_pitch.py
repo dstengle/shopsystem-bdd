@@ -2,12 +2,14 @@
 leads with the controlled language. Its sections are there in order, the language before the workflow; the line it
 shows refused is refused by `shop spec parse` in the notes example, with the output the page shows; the two lines it
 shows clashing each parse there and, laid in a copy of the example, give the `shop spec logic` output the page shows;
-its Install section has the install lines; and the Skills and Agents tables are on docs/index.md, not on the README.
-Every output the page shows is one a command prints."""
+the note's lifecycle the page shows before them is the example module's object note block word for word (b1078); its
+basic flow has Claude ready the item, no approval waited on; its Install section has the install lines; and the Skills
+and Agents tables are on docs/index.md, not on the README. Every output the page shows is one a command prints."""
 import shutil
 
 import pytest
 import shop_run
+import spec_modules
 import toolchain
 from docs_testing import EXAMPLE
 from plumbing import layout, plugin_home
@@ -19,6 +21,7 @@ REFUSED = "When the person adds a note with a title and a tag, the notes service
 KEPT = "When the person removes a note, the notes service shall set the status of the note to `removed`."
 CLASHING = "When the person removes a note, the notes service shall set the status of the note to `kept`."
 GROUP = "### [g6] A removed note is kept\nserves: clear-notes\n- [r6] %s\n\n" % CLASHING
+MODULE = spec_modules.path(EXAMPLE, "notes-cli")
 INSTALL = ("/plugin marketplace add dstengle/shopfloor", "/plugin install shopfloor@shopfloor", "shop tools install")
 
 
@@ -81,6 +84,35 @@ def test_the_clash_is_shown_as_spec_logic_finds_it(clashing):
     assert ran.gave("failed"), ran.stdout
     assert "L1 notes#r4 and #r6 clash" in ran.stdout
     assert follows(readme(), "shop spec logic", shown(ran)), "\n".join(shown(ran))
+
+
+def model_fences(rows):
+    """[(row index of the fence, body text)] of every ```model block among a section's rows."""
+    out, start = [], None
+    for i, row in enumerate(rows):
+        if start is None and row.strip() == "```model":
+            start = i
+        elif start is not None and row.strip() == "```":
+            out.append((start, "\n".join(rows[start + 1:i])))
+            start = None
+    return out
+
+
+def test_the_note_lifecycle_is_shown_from_the_module_before_the_clashing_lines():
+    rows = section(readme(), "## What it will not let you write")
+    fences = [(i, body) for i, body in model_fences(rows) if body.startswith("object note\n")]
+    assert len(fences) == 1, fences
+    at, body = fences[0]
+    assert "lifecycle status: kept → removed" in body
+    assert "```model\n%s\n" % body in MODULE.read_text(encoding="utf-8")
+    assert at < next(i for i, row in enumerate(rows) if row.startswith("- [r6] "))
+    assert MODULE.relative_to(plugin_home.HOME).as_posix() in "\n".join(rows[:at])
+
+
+def test_the_basic_flow_has_claude_ready_the_item():
+    step = next(r for r in section(readme(), "## The basic flow") if r.startswith("3. "))
+    assert step.startswith("3. **Claude readies the item.**"), step
+    assert "You agree" not in "\n".join(section(readme(), "## The basic flow"))
 
 
 def test_the_install_section_has_the_install_lines():
