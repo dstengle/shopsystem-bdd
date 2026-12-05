@@ -210,3 +210,6 @@ module: tracking
 - **record** (verb, state) → relation record context.records. A record context records a shop folder when the shop file of the shop folder names it as the bounded context that keeps what is said at the shop folder. Forms: records, recorded. Frame: <record context> records <shop folder>.
 - **import** (verb, action) → operation drafting.import module. Forms: imports, imported. Frame: <actor> imports <module> into <item>.
 - **import** (verb, state) → relation item.imports. An item names a module that its batch adds to the imports of the module of the capability the item names it with. Forms: imports, imported. Frame: <item> imports <module>.
+- **the names limit** (proper noun) → object names limit. The number of items a session is told of by name when it starts, 50.
+- **the names command** (proper noun) → object names command. The command that prints every item and every batch with its name beside its id, `python3 <scripts>/shop work names`.
+- **overflow** (verb, state) → relation item.overflows. An item that is not delivered, refused or withdrawn overflows the names limit when at least the names limit of the items that are not delivered, refused or withdrawn come before it in the backlog's rank order. Forms: overflows, overflowed. Frame: <item> overflows <names limit>.
