@@ -7,15 +7,12 @@ import pathlib
 import shlex
 import sys
 
-HERE = pathlib.Path(__file__).resolve().parent
-if str(HERE.parent) not in sys.path:
-    sys.path.insert(0, str(HERE.parent))
-
+# vocab is importable once analysis_tools_handlers, loaded before this module, has set the path
 from vocab import handler
 
 four = sys.modules["shop_world_four"].four   # loaded before the handlers, by the glob of world_*.py
 
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 from scenarios import analysis_tools_handlers as h
 
@@ -84,9 +81,9 @@ def parses(step):
     parse cache of its own (so no cached parse answers without the grammar)."""
     if not missing(step):
         return False
-    repo = step.repo
-    (repo / "spec").mkdir(parents=True, exist_ok=True)
-    (repo / "spec" / "index.md").write_text(INDEX)
+    index = layout.default(step.repo).index
+    index.parent.mkdir(parents=True, exist_ok=True)
+    index.write_text(INDEX)
     hidden = h.outside(step)
     for tool in missing(step):
         (hidden / ("%s.py" % tool)).write_text(HIDE % tool)
@@ -101,7 +98,7 @@ def given_index(step):
     if not step.nps[0].endswith(("index file", "index file " + (step.names[-1] if step.names else ""))):
         return False
     if not step.nps[0].startswith("no "):
-        h.files(step)["spec/index.md"] = INDEX
+        h.files(step)[str(layout.default().index)] = INDEX
 
 
 @four("GivenDoes", "has", "analysis-tools")

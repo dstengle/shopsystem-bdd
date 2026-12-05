@@ -2,8 +2,6 @@
 index file, a grammar tool (`gf`, `pgf`, `gf-rgl`) missing or at a version the plugin does not pin is said with the
 install command, for the session to run itself, without asking the person; nothing is said otherwise, and nothing
 is changed: the probe reads versions alone, with no download and no compile."""
-import os
-
 import tools_grammar
 from plumbing import layout, shop_layout
 from plumbing.shop_refused import Refused
@@ -42,7 +40,7 @@ def holds_index(start):
 
 def note(start=None):
     """The hook's lines, or none."""
-    if not holds_index(start or os.getcwd()):
+    if not holds_index(start or layout.start_folder()):
         return []
     try:
         grammar, _ = tools_grammar.probed()
