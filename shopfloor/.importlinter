@@ -45,6 +45,7 @@ forbidden_modules =
     backlog_reinstate
     backlog_relied
     backlog_renumber
+    backlog_report_news
     backlog_retire
     backlog_retire_lay
     backlog_retirements

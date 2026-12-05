@@ -135,8 +135,11 @@ def cells(line):
 
 def run_work(step, *args, **kwargs):
     """Run `work` in the repository, committed first; keep the result and the commit it started from. `kwargs` go to
-    the run (`stdin`, `timeout`)."""
+    the run (`stdin`, `timeout`); in a scenario with a report, the stand-in gh (b1095: an item that refers to a report
+    tells it of its moves)."""
     index(step)
+    if step.context.get("reports") and "env" not in kwargs:
+        kwargs["env"] = sys.modules["shop_requests_world"].env(step)
     if args[0] not in ("idea", "intake"):     # the item a Then names is the one the command writes
         ensure_items(step)
     step.context["head"] = W().init(step.repo)

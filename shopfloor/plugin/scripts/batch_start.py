@@ -17,6 +17,7 @@ from pathlib import Path
 
 import backlog_items
 import backlog_lifecycle
+import backlog_report_news
 import batch_applied
 import batch_driver
 import batch_pick
@@ -92,6 +93,8 @@ def _committed(root, base, name, forked, kept, returned):
     for item in picked:
         backlog_lifecycle.allocate(item)
     commit(root, batch, picked + [i for i, _ in returned], "work batch start: %s %s" % (name, labels(picked)))
+    for item in picked:     # each report an allocated item refers to told (items r91, b1095)
+        backlog_report_news.tell(root, item, "ready", "work batch start")
     return batch
 
 
