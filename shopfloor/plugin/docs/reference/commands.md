@@ -400,6 +400,30 @@ $ shop work annotate b250 "value high: every session reads the status"
 b250 "work show prints the status of an item": a note
 ```
 
+#### `shop work link report`
+
+Links an item to a report, a fault or a wish a user filed as an issue of the plugin's repository: the item names the
+report under `reports:`, in one commit of the item, and a comment on the issue names the item. A side that names the
+other already is left as it is; an item that does not exist is refused, named. The report is its issue's URL, or its
+number on the plugin's repository.\
+Synopsis: `shop work link report --item ITEM --report REPORT`
+
+```console
+$ shop work link report --item b250 --report 12
+b250 "work show prints the status of an item" refers to the report https://github.com/dstengle/shopfloor/issues/12
+```
+
+#### `shop work unlink`
+
+Takes the link between an item and a report back out of both: the item no longer names the report, in one commit of
+the item, and a comment on the issue says the item is unlinked.\
+Synopsis: `shop work unlink --item ITEM --report REPORT`
+
+```console
+$ shop work unlink --item b250 --report 12
+b250 "work show prints the status of an item" no longer refers to the report https://github.com/dstengle/shopfloor/issues/12
+```
+
 #### `shop work retitle`
 
 Gives an item that is not `delivered`, `refused` or `withdrawn` a new title, keeping its id, in one commit of the
@@ -466,6 +490,7 @@ b250 "work show prints the status of an item"
   urgency: medium-urgency
   size: small
   depends on: -
+  reports: -
 
 ## Notes
 
