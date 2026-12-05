@@ -7,7 +7,7 @@ status: superseded
 tier: check
 enforced_by: [tests/scripts/test_agent_types.py]
 verified_by: [check]
-source: [quote-1, quote-178, work]
+source: [quote-1, quote-178]
 ---
 
 # 0173. Every agent the plugin's skills dispatch is of an agent type the plugin ships
