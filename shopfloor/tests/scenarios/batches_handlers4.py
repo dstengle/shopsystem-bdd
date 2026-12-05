@@ -95,9 +95,9 @@ def passes_given(step):
             step.context.setdefault("unready", set()).add(name)
         elif step.template == "GivenDoesNot":
             sys.modules["shop_readiness_world"].give_lines(step, name, sys.modules["shop_readiness_world"].FAILING)
-    elif name not in step.context.get("scenario_of", {}):     # a scenario of a capability (batches_handlers_reach)
-        return False
-    elif step.template == "GivenDoesNot":        # a scenario that does not succeed: batches_handlers_unrun's (b507)
+    # a scenario of a capability (batches_handlers_reach);
+    # a scenario that does not succeed: batches_handlers_unrun's (b507)
+    elif name not in step.context.get("scenario_of", {}) or step.template == "GivenDoesNot":
         return False
     else:
         item = step.context["scenario_of"][name]
