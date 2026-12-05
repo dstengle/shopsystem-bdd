@@ -41,6 +41,7 @@ object item kind of file
   relations: imports → pack (many); retires → model line | term (many)
   relations: retires → module (many)
   relations: imports → module (many)
+  relations: overflows → names limit (many)
 
 object backlog
 
@@ -224,4 +225,8 @@ service drafting
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)
+
+object names limit
+
+object names command kind of text
 ```
