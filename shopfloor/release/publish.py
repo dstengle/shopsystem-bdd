@@ -12,7 +12,9 @@ history into a temporary branch, pushes it to the published main, pushes the tag
 makes the GitHub release of the tag with the CHANGELOG section as its notes unless it exists, and deletes the
 branch. A version already published changes nothing. --check says whether the published main is the split of the
 newest v* tag on main. Each outcome is one line beginning `outcome:`; it exits 1 on a refusal, a failure or a
-published repository behind, else 0. This is the shop's own release tooling, kept outside plugin/ so it is never
+published repository behind, else 0. The split is made over the commits since the newest v* tag the published
+repository holds, on its split, and is the one a whole split gives (split_since, b1091); a published tag that is not
+the split of that tag here is refused, naming it. This is the shop's own release tooling, kept outside plugin/ so it is never
 published."""
 import argparse
 import json
@@ -20,7 +22,9 @@ import pathlib
 import re
 import sys
 
+import split_since
 from published_git import Failed, Published, Shop, make_release, release_exists
+from split_since import Edited
 
 REMOTE = "https://github.com/dstengle/shopfloor.git"
 REPO = "dstengle/shopfloor"
@@ -87,20 +91,24 @@ def publish(shop, version, remote, repo):
     branch = "publish-shopfloor-" + tag
     shop.drop_branch(branch)
     try:
-        split = shop.split(commit, branch)
         published = Published(shop, remote)
+        made = split_since.split(shop, published, commit)
+        split = made.commit
+        shop.git("branch", branch, split)
         moves = remote_moves(shop, published, split, tag)
-        made = not release_exists(repo, tag)
-        if not moves and not made:
-            return "%s is already published to %s and %s: nothing changed" % (tag, remote, repo), True
+        released = not release_exists(repo, tag)
+        if not moves and not released:
+            return "%s is already published to %s and %s: nothing changed (%s)" % (
+                tag, remote, repo, split_since.words(made)), True
         for ref in moves:
             published.push(branch, ref)
-        if made:
+        if released:
             make_release(repo, tag, notes)
     finally:
         shop.drop_branch(branch)
-    done = [m.split("/")[-1] for m in moves] + (["its release on %s" % repo] if made else [])
-    return "published %s to %s at %s (%s)" % (tag, remote, short(split), ", ".join(done)), True
+    done = [m.split("/")[-1] for m in moves] + (["its release on %s" % repo] if released else [])
+    return "published %s to %s at %s (%s; %s)" % (tag, remote, short(split), ", ".join(done),
+                                                  split_since.words(made)), True
 
 
 def check(shop, remote):
@@ -108,13 +116,14 @@ def check(shop, remote):
     tag = shop.newest_tag()
     if tag is None:
         return "no v* tag is on main's history", False
-    split = shop.split(shop.commit_of(tag))
-    main = Published(shop, remote).main()
+    published = Published(shop, remote)
+    made = split_since.split(shop, published, shop.commit_of(tag))
+    split, main, how = made.commit, published.main(), split_since.words(made)
     if main == split:
-        return "current: the published main of %s is %s, the split of the newest tag %s" % (remote, short(main),
-                                                                                           tag), True
-    return "behind: the published main of %s is %s, not %s, the split of the newest tag %s" % (
-        remote, short(main), short(split), tag), False
+        return "current: the published main of %s is %s, the split of the newest tag %s (%s)" % (
+            remote, short(main), tag, how), True
+    return "behind: the published main of %s is %s, not %s, the split of the newest tag %s (%s)" % (
+        remote, short(main), short(split), tag, how), False
 
 
 def main(argv=None):
@@ -130,7 +139,7 @@ def main(argv=None):
         shop = Shop(pathlib.Path.cwd())
         words, holds = check(shop, args.remote) if args.check else publish(shop, args.version, args.remote,
                                                                            args.repo)
-    except Refused as why:
+    except (Refused, Edited) as why:
         words, holds = "refused: %s" % why, False
     except Failed as why:
         words, holds = "failed: %s" % why, False

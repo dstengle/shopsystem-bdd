@@ -35,11 +35,16 @@ and the scenario runs in the suite from then on.
 ## What it will not let you write
 
 A line the grammar cannot read to one meaning is refused before anyone builds it. In the notes example
-([`docs/examples/notes-cli/`](docs/examples/notes-cli/)):
+([`docs/examples/notes-cli/`](docs/examples/notes-cli/)), ask the session whether this line reads:
 
 <!-- docs: context docs/examples/notes-cli -->
-```console
-$ shop spec parse "When the person adds a note with a title and a tag, the notes service shall keep it."
+```refused
+When the person adds a note with a title and a tag, the notes service shall keep it.
+```
+
+and it answers with what the parser says of it:
+
+```text
 does not parse at it (token 19 of 20)
   parsed up to: When the person adds a note with a title and a tag, the notes service shall keep
   nearest words: its, list
@@ -69,10 +74,10 @@ notes example, beside its r4, this second line of what removing a note does:
 - [r6] When the person removes a note, the notes service shall set the status of the note to `kept`.
 ```
 
-is caught by the logic check, which also sees that the note's lifecycle has no way back from `removed`:
+is caught by the logic check the session runs on every line, which also sees that the note's lifecycle has no way
+back from `removed`:
 
-```console
-$ shop spec logic
+```text
 L1 notes#r4 and #r6 clash: on "the person removes a note", r4 sets the status of a note to `removed` and r6 to `kept`
 L3 notes#r6 sets the status of a note to `kept`, which no transition allows
 2 findings: 1 L1, 1 L3
@@ -131,11 +136,10 @@ Every step is kept, so any line of code leads back to the words that asked for i
 - each **commit** of the batch, ending with its `Item: b<n>` line;
 - the batch's **pull request**, naming its items.
 
-`shop spec trace` reads it back from a job:
+Ask the session "Trace the job keep-notes" and it reads the chain back from the job:
 
 <!-- docs: context docs/examples/notes-cli -->
-```console
-$ shop spec --root docs/examples/notes-cli trace keep-notes
+```text
 the trace of the job keep-notes:
   notes#r1 (served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
   notes#r2 (served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
