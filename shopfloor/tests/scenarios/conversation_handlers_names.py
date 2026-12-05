@@ -4,13 +4,24 @@ rank order, and one that does not, the only open item; and the Then that the Ses
 command, the plugin's `shop` by its scripts path with `work names`. conversation_handlers' `names_hook` writes the
 overflowing items (`overflowing`)."""
 import hashlib
+import importlib.util
 import shlex
 import sys
-from pathlib import Path
 
-from plumbing import plugin_home
+S = sys.modules["vocab"]
 
-HERE = Path(__file__).resolve().parent
+
+def _own(name):
+    """The plugin's plumbing module `name` of this checkout, whichever `plumbing` the run imported first."""
+    key = "shop_plumbing_%s" % name
+    if key not in sys.modules:
+        spec = importlib.util.spec_from_file_location(key, S.SCRIPTS / "plumbing" / ("%s.py" % name))
+        sys.modules[key] = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(sys.modules[key])
+    return sys.modules[key]
+
+
+HERE = _own("layout").located(_own("plugin_home").PLACE).scenarios
 C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_handlers.py").encode()).hexdigest()[:12]]
 sys.modules["shop_names_world"] = sys.modules[__name__]
 local, talk = C.local, C.talk
@@ -44,6 +55,6 @@ def names_command(step):
         return False
     done = step.context["result"]
     assert done.returncode == 0, done.stderr
-    command = "python3 %s work names" % shlex.quote(str(plugin_home.script("shop")))
+    command = "python3 %s work names" % shlex.quote(str(C.plugin_home.script("shop")))
     assert command in done.stdout, (step.text, command, done.stdout)
     return None
