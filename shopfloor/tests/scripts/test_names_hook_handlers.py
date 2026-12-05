@@ -6,9 +6,11 @@ import pathlib
 import sys
 from types import SimpleNamespace
 
+import plugin_found
 import pytest
+from plumbing import layout
 
-SCENARIOS = pathlib.Path(__file__).resolve().parents[1] / "scenarios"
+SCENARIOS = layout.located(plugin_found.CONTEXT).scenarios
 sys.path.insert(0, str(SCENARIOS.parent))
 sys.path.insert(0, str(SCENARIOS))
 import shop_run
