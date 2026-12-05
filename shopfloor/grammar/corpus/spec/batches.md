@@ -1831,3 +1831,35 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     name(e3, subject: x8, object: x6)
     name(e4, subject: x8, object: x5)
 ```
+
+## r229
+From: b394 r229.
+
+```reading
+While no shared store exists, if the person opens a batch, then the batches service shall refuse the request and name the shared store.
+shall [x2: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x6: shared store "the shared store of this repository" (indexical)]
+  while
+    not [x1: shared store]
+      exists(x1)
+  if [x3: batch]
+    request(e1, batches.open, subject: x2, object: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x6)
+```
+
+## r230
+From: b394 r230.
+
+```reading
+While the access of the issue host is `denied`, if the person opens a batch, then the batches service shall refuse the request and name the issue host and the `issue host denying access` reason.
+shall [x1: issue host "the issue host of this repository" (indexical), x2: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x6: reason `issue host denying access` (parameter)]
+  while
+    access(x1) = `denied`
+  if [x3: batch]
+    request(e1, batches.open, subject: x2, object: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+    name(e4, subject: x4, object: x6)
+```

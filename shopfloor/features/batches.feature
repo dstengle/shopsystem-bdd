@@ -1477,3 +1477,20 @@ Feature: Batches
     Then the batches service refuses this request
     And the batches service names the layout path l1
     And the batches service names the Python file p1
+
+  @g229 @r229
+  Scenario: A batch is not opened where no shared store exists to share its change
+    Given no shared store exists
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service refuses this request
+    And the batches service names this shared store
+
+  @g230 @r230
+  Scenario: A batch is not opened while the issue host denies this repository's access
+    Given the access of this issue host is `denied`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service refuses this request
+    And the batches service names this issue host
+    And the batches service names `issue host denying access`

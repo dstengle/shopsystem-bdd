@@ -118,3 +118,7 @@ module: execution
 - **pytest configuration** (noun) → object pytest configuration. The file `pytest.ini` of a context folder, which tells pytest where the tests of the bounded context are.
 - **locate** (verb, action) → operation shop.locate contexts. The person asks which context folders a shop folder keeps its bounded contexts in, from its shop file. Forms: locates, located. Frame: <actor> locates the contexts of <shop folder>.
 - **shop folder** (noun) → object shop folder. The top-level folder of a repository, which holds its shop file and is the one context folder of the repository when no shop file lists a context folder. Plural: shop folders.
+- **issue host** (noun) → object issue host. The host a batch's proposed change is submitted to for its review and merge, and a context request's issue posted on, reached through a driven port whose adapter decides the mechanism. This: the issue host of this repository.
+- **access** (attribute) → attribute issue host.access. Whether the issue host takes this repository's proposed changes from the session: granted when the host is reached with this repository's credentials, denied when no credentials or no tool to reach it are at hand.
+- **granted** (noun) → value issue host.access granted.
+- **denied** (noun) → value issue host.access denied.
