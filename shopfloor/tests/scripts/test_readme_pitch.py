@@ -42,10 +42,11 @@ def shown(ran):
     return ran.stdout.rstrip("\n").splitlines() + ["outcome: %s" % ran.outcome]
 
 
-def follows(text, command, output):
-    """Whether a page has the row `$ <command>` followed at once by the output's rows."""
+def follows(text, output):
+    """Whether a page shows the output's rows one after another (what the session answers, with no `$ ` row: the
+    person asks, the session runs the command, b1089)."""
     rows = [r.rstrip() for r in text.splitlines()]
-    want = ["$ " + command] + output
+    want = list(output)
     return any(rows[i:i + len(want)] == want for i in range(len(rows)))
 
 
@@ -69,7 +70,8 @@ def test_the_line_shown_refused_is_refused_with_the_output_shown():
     toolchain.require()
     ran = shop_run.run("spec", "--root", str(EXAMPLE), "parse", REFUSED)
     assert ran.gave("refused"), ran.stderr
-    assert follows(readme(), 'shop spec parse "%s"' % REFUSED, shown(ran)), "\n".join(shown(ran))
+    assert "```refused\n%s\n```" % REFUSED in readme()
+    assert follows(readme(), shown(ran)), "\n".join(shown(ran))
 
 
 def test_the_clashing_lines_each_parse(clashing):
@@ -83,7 +85,7 @@ def test_the_clash_is_shown_as_spec_logic_finds_it(clashing):
     ran = shop_run.run("spec", "--root", str(clashing), "logic")
     assert ran.gave("failed"), ran.stdout
     assert "L1 notes#r4 and #r6 clash" in ran.stdout
-    assert follows(readme(), "shop spec logic", shown(ran)), "\n".join(shown(ran))
+    assert follows(readme(), shown(ran)), "\n".join(shown(ran))
 
 
 def model_fences(rows):

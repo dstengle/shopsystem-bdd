@@ -7,8 +7,11 @@ scripts at batch-169 with plugin.json at 0.45.0, as the release writes it, on a 
 
 # Upgrading
 
-This page takes a repository from an older plugin release to this one. Read [Versions](#versions) first if your
-`.shop/plugin-version` says a number from 1.0.0 to 4.1.0.
+This page takes a repository from an older plugin release to this one. You don't run the upgrade yourself: say
+"Upgrade this repository to the new plugin." and the session runs it, shows you its report and, with you, rewords
+what it names. Each section below says what one release's upgrade does, so you know what the session is about to
+change. The commands it runs are in [the command reference](reference/commands.md). Read [Versions](#versions) first
+if your `.shop/plugin-version` says a number from 1.0.0 to 4.1.0.
 
 ## Versions
 
@@ -56,13 +59,13 @@ keep the note", never a command, an option, an exit code or a printed layout: th
 imports the `request` pack. `model` is now `spec` (the old name still works for one release, with a notice). The full
 note is [0.38.0 in the changelog](../CHANGELOG.md#0380-the-domain-contract).
 
-### What `shop migrate upgrade` does
+### What the upgrade does
 
-It scaffolds what is mechanical, in one commit, and names by file and id what a session rewords. Here it is on the
-0.37 copy of the notes example (`tests/scripts/fixtures/upgrade-0.37/notes-cli/`):
+Say "Upgrade this repository to the new plugin." The upgrade (`shop migrate upgrade`) scaffolds what is mechanical, in
+one commit, and names by file and id what a session rewords. Here is the report the session shows on the 0.37 copy of
+the notes example (`tests/scripts/fixtures/upgrade-0.37/notes-cli/`):
 
-```console
-$ shop migrate upgrade
+```text
 upgraded to 0.38.0: the domain contract
 the domain contract: spec/capabilities/notes.md r1 requests notes.add(title, tag) through `notes add`: reword it in the request's words, "When the person <verb>s ... with the <parameter> ...", and its response in the service's ("the notes service shall ...")
 the domain contract: spec/capabilities/notes.md r2 requests notes.add(title) through `notes add`: reword it in the request's words, "When the person <verb>s ... with the <parameter> ...", and its response in the service's ("the notes service shall ...")
@@ -127,7 +130,7 @@ check` holds the two to each other: an operation no line requests is `v_m7`, a r
 The whole worked result is [`docs/examples/notes-cli/`](examples/notes-cli/README.md); the test of the step checks
 that the reworded copy passes `shop spec check`, `shop features generate --check` and `shop spec logic`.
 
-Then run `shop features generate`: every scenario's When is now a request ("When the person adds a note n1 without a
+Then the session regenerates the features: every scenario's When is now a request ("When the person adds a note n1 without a
 title") and its Thens the response ("Then the notes service refuses this request"). Re-key the step handlers on
 the operations, and drive the program through its adapter.
 
@@ -139,8 +142,9 @@ the operations, and drive the program through its adapter.
   the object.
 - **Records are never cited.** A new item's `source:` naming a record is refused (`v_r1`); an older one is a warning.
 - **Each operation carries its lines.** `spec/adapters/cli.toml` lists under each operation the requirement lines
-  that govern it, refusals included. Once your lines are reworded, run `shop spec annotate`; `shop spec check` fails an
-  operation that misses a governing line or keeps one that no longer governs it (`v_a5`, `v_a6`).
+  that govern it, refusals included. Once your lines are reworded, the session annotates the contract
+  (`shop spec annotate`); `shop spec check` fails an operation that misses a governing line or keeps one that no
+  longer governs it (`v_a5`, `v_a6`).
 - **The catalogues are the language's specification.** The plugin's construct catalogue and rule catalogue are part
   of its specification, each entry with its purpose, `Since:` and `Changed:` (an item, or for the oldest entries the release `0.38.0`) and its example as its test; a
   line that uses a construct the construct catalogue has no entry of is refused naming it. Nothing to do in your
@@ -151,11 +155,10 @@ the operations, and drive the program through its adapter.
 This page's walk-through is for the maintainer of a repository on plugin 0.32. It takes you from `shop migrate status`
 to a green suite on 0.33, one step at a time. Most of the work is rewording lines, and Claude can do that with you.
 
-Here is the whole job in one picture. `shop migrate upgrade` changes what is mechanical and names, by file and id, every
-line you have to reword:
+Here is the whole job in one picture. Asked for the upgrade, the session changes what is mechanical and its report
+names, by file and id, every line to reword:
 
-```console
-$ shop migrate upgrade
+```text
 upgraded to 0.33.0: the controlled language 4
 ...
 the controlled language 4: spec/capabilities/buy.md r4 says a negated indefinite in a While clause: refused: the While clause says "does not own a cart", which reads two ways: say "owns no cart" or "a cart that the shopper does not own"
@@ -201,15 +204,15 @@ The full note is [0.33.0 in the changelog](../CHANGELOG.md#0330-released-as-400-
 
 ## Before you start
 
-Start from a clean checkout of your default branch, with no batch building. `shop migrate upgrade` commits, and a batch
-started on 0.32 lays lines in the old language.
+Start from a clean checkout of your default branch, with no batch building. The upgrade commits, and a batch started
+on 0.32 lays lines in the old language.
 
 ## Step 1: update the plugin and the grammar tools
 
-```console
-$ claude plugin update shopfloor@shopfloor
-$ shop tools install
-$ shop tools probe
+Update the plugin (`/plugin` in a session, then `/reload-plugins`), then say "Set up the grammar tools." The session
+installs them and shows you its probe of them:
+
+```text
 ...
 grammar:
   gf 3.12.0 (/home/vscode/.local/share/shopsystem-bdd/gf-3.12/bin/gf)
@@ -218,13 +221,12 @@ grammar:
   gf-rgl 20250812 (/home/vscode/.local/share/shopsystem-bdd/gf-rgl-20250812)
 ```
 
-Run `shop tools install` again even if 0.32 had it working. Grammar 4 is built on GF's resource grammar library, the
+Ask for them again even if 0.32 had them working. Grammar 4 is built on GF's resource grammar library, the
 `gf-rgl` line, which 0.32 never installed. Grammar 4 is compiled against it.
 
-Then ask what is pending:
+Then ask "What upgrade is pending?" The session answers:
 
-```console
-$ shop migrate status
+```text
 the repository's plugin version: 0.32.1
 the plugin's version: 0.33.0
 pending upgrade step 0.33.0 "the controlled language 4": write each file's marker codified-2, import the CLI pack and give each verb its aspect where its lines decide it, and name by file and id each line that no longer parses and what else a session rewords
@@ -232,9 +234,10 @@ pending upgrade step 0.33.0 "the controlled language 4": write each file's marke
 
 A new session tells Claude the same thing, and Claude offers you the upgrade. It runs it only when you say yes.
 
-## Step 2: run `shop migrate upgrade`
+## Step 2: ask for the upgrade
 
-`shop migrate upgrade` applies every pending step and commits it all as one commit. It rewords no line. It writes three
+Say "Upgrade this repository to the new plugin." The upgrade applies every pending step and commits it all as one
+commit. It rewords no line. It writes three
 kinds of change:
 
 - each spec file's marker, `codified-1` to `codified-2`;
@@ -256,10 +259,10 @@ Here is the change it made to the fixture's glossary:
 
 `guard` was left alone: one line uses it as a state and another as an action, so a person decides.
 
-Everything it cannot decide, it prints. This is the fixture's full report, which also goes into the commit message:
+Everything it cannot decide, it reports. This is the fixture's full report, which the session shows you and which
+also goes into the commit message:
 
-```console
-$ shop migrate upgrade
+```text
 upgraded to 0.33.0: the controlled language 4
 the controlled language 4: v_t14 guard, spec/index.md: a state in r7 and an action in r8; write (verb, state) or (verb, action)
 the controlled language 4: spec/capabilities/buy.md r3 says "the" with no antecedent: refused: "the till" has no antecedent: no earlier noun phrase, functional relation or declared indexical gives a till
@@ -303,32 +306,25 @@ Some lines parse again once the glossary is right. The fixture's r7 did, after `
 parses unchanged and means the same keeps its id.
 
 **Then the lines, as one item.** A line in `spec/` is never edited in place. Each named line gets a new line with a
-new id, and its old id goes to the capability's `retired:`. `shop work line --retires` does both:
+new id, and its old id goes to the capability's `retired:`. Say "Reword the lines the upgrade named." The session
+notes an item, b1 "Reword buy for grammar 4", and adds each new line to it with the id it retires: r9 retires r4 and
+r10 retires r3:
 
 <!-- docs: context tests/scripts/fixtures/docs-shop -->
-```console
-$ shop work idea "Reword buy for grammar 4"
-b1 "Reword buy for grammar 4" idea
-$ shop work line b1 --into buy --retires buy#r4 "While a shopper owns no cart, when the shopper picks a cart, the shopper shall watch a till."
-b1 "Reword buy for grammar 4": buy#r9 While a shopper owns no cart, when the shopper picks a cart, the shopper shall watch a till.
-b1 "Reword buy for grammar 4": buy#r9 retires buy#r4
-$ shop work line b1 --into buy --in g2 --retires buy#r3 "When a shopper picks a cart, the shopper shall watch a till for the shopper."
-b1 "Reword buy for grammar 4": buy#r10 When a shopper picks a cart, the shopper shall watch a till for the shopper.
-b1 "Reword buy for grammar 4": buy#r10 retires buy#r3
+```requirement
+While a shopper owns no cart, when the shopper picks a cart, the shopper shall watch a till.
+When a shopper picks a cart, the shopper shall watch a till for the shopper.
 ```
 
-Put every named line of a capability into the one item. The readiness bar checks the whole capability with the
-item's lines laid in, so a line left behind stops it:
+Every named line of a capability goes into the one item. The readiness bar checks the whole capability with the
+item's lines laid in, so a line left behind stops it. Readying b1 with r3 left behind, the session is told:
 
-```console
-$ shop work shape b1 --note "Reword the lines of buy that grammar 4 refuses."
-b1 "Reword buy for grammar 4" shaped
-$ shop work ready b1
+```text
 work ready: b1 "Reword buy for grammar 4" is not passing:
   buy: buy#r3: refused: "the till" has no antecedent: no earlier noun phrase, functional relation or declared indexical gives a till
 ```
 
-With r2, r3, r5, r6 and r8 reworded too, `shop work ready b1` passes, and `shop work batch start` lays the lines into
+With r2, r3, r5, r6 and r8 reworded too, the item is ready, and the batch the session starts lays the lines into
 `spec/`. The old ids land in `retired:`, the new ones in `unbuilt:` until the batch builds them.
 
 Two pairs from this repository's own spec show the most common rewordings, in today's words. A check that fails and
@@ -350,30 +346,27 @@ When the person shapes an item, the backlog service shall set the status of the 
 ```
 
 [Writing requirements](writing-requirements.md) has the full set of pairs, and how to read a refusal. Claude knows
-them too: say "reword the lines `shop migrate upgrade` named" and the [shaping-items](../skills/shaping-items/SKILL.md)
-skill writes the item with you.
+them too: the [shaping-items](../skills/shaping-items/SKILL.md) skill writes the item with you when you say "Reword
+the lines the upgrade named."
 
 ## Step 4: check, generate, and bind the new steps
 
-In the batch's worktree, where the lines are laid, run the checks:
+The batch's agent runs the checks in the batch's worktree, where the lines are laid. In the fixture they found:
 
-```console
-$ shop spec check
+```text
 ...
 warning w_example  a requirement holds example data: a code or quoted string that names no declared constant  (1)
     capability/example.org/acme/shop/buy#r14, apples
 ...
-$ shop spec logic
 L8 buy#r1 says nothing other requirements do not: Then 1 by buy#r10 and buy#r11
 ...
-$ shop features generate
 ```
 
-Read the findings as a list of small jobs. `w_example` is the reworded r2 still holding `apples`: give its group a
-given block with `shop work line --given` (see [the given block](reference/capability-file.md)). L8 says r1 is now said
+Read the findings as a list of small jobs. `w_example` is the reworded r2 still holding `apples`: its group gets a
+given block (see [the given block](reference/capability-file.md)). L8 says r1 is now said
 by r10 and r11 together, so retire r1 or narrow the new lines.
 
-`shop features generate` rewrites each feature from grammar 4's reading, so expect new step wording. The reworded r4 is
+Regenerating the features rewrites each one from grammar 4's reading, so expect new step wording. The reworded r4 is
 now a Given of its own. Here is the scenario of the item's group `g2` with r9 and r10 in it:
 
 <!-- docs: context tests/scripts/fixtures/docs-shop -->
@@ -390,17 +383,15 @@ now a Given of its own. Here is the scenario of the item's group `g2` with r9 an
 ```
 
 If your handlers are registered with the plugin's `handler` (`from vocab import handler`, in `world_*.py` and
-`*_handlers*.py` files under `tests/scenarios`), `shop features vocab --check` lists each step no handler matches.
-Write a handler for each, then run your suite. If you bind steps with plain pytest-bdd, as
-[getting started](getting-started.md) does, `--check` cannot see your steps and reports every one: skip it and
-run your suite, whose missing steps fail by name.
+`*_handlers*.py` files under `tests/scenarios`), the check of the steps (`shop features vocab --check`) lists each step
+no handler matches. The batch's agent writes a handler for each, then runs the suite. If you bind steps with plain
+pytest-bdd, as [getting started](getting-started.md) does, the check cannot see your steps and reports every one: the
+suite alone is run, whose missing steps fail by name.
 
-```console
-$ shop features vocab --check
+```text
 .../features/buy.feature:7: the shopper s1 picks the cart c1 | no handler for WhenHappens pick
 .../features/buy.feature:8: the shopper s1 watches the till t1 | no handler for ThenDoes watch
 ...
-$ pytest -p work_items
 ```
 
 A new id in `unbuilt:` runs as an expected failure until it is built. A reworded line whose behaviour already exists
@@ -424,13 +415,13 @@ keeps its key, and one that read the thing out of the step's text reads `step.su
 ## From 0.34.0 to 0.34.1
 
 No upgrade step. If `.shop/plugin-version` holds an old number, rewrite it first (see [Versions](#versions)). Then
-run `shop features generate`: a scenario now has a Given for each thing its When names that no earlier Given brought in.
+the session regenerates the features: a scenario now has a Given for each thing its When names that no earlier Given brought in.
 
 ## From 0.34.1 to 0.35.0
 
 No upgrade step, and no line that parsed before is refused.
 It is a y release because the scenarios `shop features generate` writes change in ways a consuming repository's step
-handlers must meet. Run `shop features generate`, then run the suite and update the handlers it fails on:
+handlers must meet. Ask the session to regenerate the features, run the suite and update the handlers it fails on:
 
 - **A Then after the act that brings its thing in.** The Thens that restrict a thing a response brings in now come
   after the act that brings it in, not before. A handler that read the thing before that act reads it after.
@@ -483,17 +474,17 @@ any other act, holds-exactly with a relative clause or a negated value as its re
 `shop spec logic`, and they, "holds no K" and an order on the object of a verb whose frame names the collection's kind
 now get scenarios. `shop features generate` only warned of the last two in 0.35.0 (`no scenario: ...`) and exited 0, so
 a repository may hold such lines: after the upgrade `shop features generate --check` finds its features stale until it
-is run. Run `shop features generate` and write the
+is run. Have the session regenerate them and write the
 handlers of the new scenarios. `shop work ready` now refuses an item a requirement of which `shop spec logic` names
 `unread`, naming the requirement.
 
 ## From 0.35.1 to 0.36.0
 
 A y release: no upgrade step, but regenerated features change for lines that read the same, and step
-handlers may need a Given (below). Run `shop migrate upgrade` once: where 0.35.1 printed `no upgrade step is pending`
+handlers may need a Given (below). Ask for the upgrade once: where 0.35.1 printed `no upgrade step is pending`
 and left `.shop/plugin-version` behind, it now writes the release, commits and pushes it.
 
-Run `shop features generate`. A line with "every K is not `v`" in a While clause, or "every K, ordered by ..." after a
+Have the session regenerate the features. A line with "every K is not `v`" in a While clause, or "every K, ordered by ..." after a
 verb whose frame names K, no longer crashes or goes without a scenario: write the handlers of their new scenarios.
 "Every K in the Y, ordered by T" after such a verb reads one way, with the order on the Ks (0.35.1 put it on
 the Y). A scenario of
@@ -512,7 +503,7 @@ one, it quotes the capability's requirements and only the terms they mention, so
 
 ## From 0.36.0 to 0.37.0
 
-A y release: no upgrade step. Run `shop migrate upgrade` once to record the release.
+A y release: no upgrade step. Ask for the upgrade once to record the release.
 
 `shop work ready` and `shop work batch start` now run every rule of `shop spec check` on the item's lines laid over a
 copy of `spec/`, and refuse each violation the lay brings that names one of the item's groups or requirements, naming the
@@ -526,7 +517,7 @@ into the item. An item shaped before 0.37.0 has no such pairs: removing its `--r
 `retired:`, which would retire the live line with nothing in its place. After the removal, take that id out of the
 block's `retired:` by hand.
 
-Run `shop features generate`. A count on a thing a response writes ("write a file that holds at most three notes") gets
+Have the session regenerate the features. A count on a thing a response writes ("write a file that holds at most three notes") gets
 a Given of one thing past the bound, and holds-exactly whose restriction reaches a second thing gets a scenario
 where it had none: write the handlers of their new steps.
 
@@ -544,12 +535,17 @@ Here it is on a 0.44.0 copy of the notes example given an entry `pin` with the f
 Composition written as a list under `### Capabilities`, and `remove`'s frame written for the person alone, `Frame: the
 person removes <note>.`, beside a line r6, "When the editor removes a note, ...":
 
-```console
-$ shop migrate status
+Asked what is pending, the session answers:
+
+```text
 the repository's plugin version: 0.44.0
 the plugin's version: 0.45.0
 pending upgrade step 0.45.0 "the stricter rules": write the index file's Composition in the index form, and name each term whose Frame: v_t13 refuses, each vocabulary entry v_t22 refuses and each lifecycle transition v_m9 refuses, for a session to reword
-$ shop migrate upgrade
+```
+
+and, asked for the upgrade, shows its report:
+
+```text
 upgraded to 0.45.0: the stricter rules
 the stricter rules: v_t13 pin: the Frame: "<actor> pins <memo>." names the slot <memo>, which refers to no kind, no actor and no parameter: a frame names its slots in angle brackets, each a kind, an actor or a parameter of its operation
 the stricter rules: v_t22 label: spec/vocabulary/notes-cli.md: the entry is an adjective, which names a value, not object tag
@@ -580,7 +576,7 @@ names in it what it reports:
   and capabilities (`| module | kind | capabilities |` since 0.46.0), as every `shop work batch start` now writes it, so the first batch after the upgrade does not drop its old
   subsections unseen.
 
-Then `shop spec check` and `shop features generate`, and the suite.
+Then the session checks the spec, regenerates the features and runs the suite.
 
 **The old command names.** `work`, `spec`, `measure`, `migrate`, `tools` and `features` are `shop work`, `shop spec`
 and the rest. `shop migrate upgrade` rewrites them in the instructions files (`CLAUDE.md`, the hook commands of
@@ -595,10 +591,10 @@ work: now `shop work`; `work` goes in the next release
 **`[batch] rules` are only the context's.** The batch brief gives every subagent the plugin's own rules, then each of
 `[batch] rules` in `.shop/delivery.toml`. The plugin's code no longer keeps two rules of a session's setup that it gave
 before, that worktrees of older work are never reference material and not to chain `cp` and `rm` in one shell
-command. A context that wants them, or rules of its own, sets them, in one commit:
+command. A context that wants them, or rules of its own, sets them, in one commit: tell the session the rule ("Give
+every batch the rule: never chain cp and rm in one shell command, and keep shell variables few.") and it answers:
 
-```console
-$ shop work settings set batch.rules '["Never chain cp and rm in one shell command, and keep shell variables few."]'
+```text
 .shop/delivery.toml: batch.rules = ["Never chain cp and rm in one shell command, and keep shell variables few."]
 ```
 
@@ -696,7 +692,7 @@ it could not be finished. Before the upgrade, by the batch's status:
 
 - **`building` or `in-review`**: finish it with the plugin release the repository is on (`.shop/plugin-version`), or
   `shop work batch abandon` it and start it again after the upgrade;
-- **`awaiting-merge`**: merge its pull request and run `shop work batch merged`.
+- **`awaiting-merge`**: merge its pull request and tell the session it is merged.
 
 A batch opened at 0.47.0 goes on across the upgrade.
 
@@ -759,8 +755,8 @@ imports the plugin's Python files gets a context's paths from `plumbing.layout` 
 
 ## From 0.49 to 0.50
 
-**No upgrade step.** Update the plugin (`/plugin`, then `/reload-plugins`) and run `shop migrate upgrade`, which records
-the release. Your repository is read as it is.
+**No upgrade step.** Update the plugin (`/plugin`, then `/reload-plugins`) and ask the session for the upgrade, which
+records the release. Your repository is read as it is.
 
 **What is installed changed.** The plugin's marketplace now installs only the folder that runs: skills, agents, hooks,
 scripts, grammar and these docs (decision 0170). The plugin's own spec, tests and backlog are not in the install any
@@ -783,7 +779,7 @@ plugin, and it installs as `shopfloor@shopfloor`. Remove the old marketplace and
 /plugin install shopfloor@shopfloor
 ```
 
-Restart the session, then run `shop migrate upgrade`, which records the release and rewrites a
+Restart the session, then say "Upgrade this repository to the new plugin." The upgrade records the release and rewrites a
 `tests/scenarios/conftest.py` of the form 0.41 to 0.50 wrote so that it finds the plugin cached as shopfloor. The ids of your items, contexts and
 requirements are unchanged, and your repository is read as it is.
 
@@ -794,11 +790,10 @@ rename is measured as before.
 
 ## Older than 0.32?
 
-`shop migrate upgrade` applies every pending step in order, oldest first, in one commit. `shop migrate status` lists
-them:
+The upgrade applies every pending step in order, oldest first, in one commit. Ask "What upgrade is pending?" and
+the session lists them:
 
-```console
-$ shop migrate status
+```text
 the repository's plugin version: 0.30.0
 the plugin's version: 0.33.0
 pending upgrade step 0.31.0 "the workflow simplified": freeze .shop/work/, move the live requests to .shop/requests/ and write the decisions index
@@ -816,18 +811,16 @@ a verb with no frame can't be given an aspect. See [0.32.0](../CHANGELOG.md#0320
 
 ## On the old system?
 
-A repository from before 0.21, with no `spec/` and `.shop/` layout, moves first with `shop migrate run`. It makes every
-mechanical change of the move in one run, or none, and commits nothing:
-
-```console
-$ shop migrate run --context <owner/product/context>
-```
+A repository from before 0.21, with no `spec/` and `.shop/` layout, moves first: say "Move this repository from the old
+system," and give the context's id (`<owner/product/context>`) when the session asks. The move (`shop migrate run`)
+makes every mechanical change in one run, or none, and commits nothing.
 
 From 0.48 it writes the `kind:` of the index file and of each design-decision and capability. It writes no `language:`:
 of a relocated repository `shop spec check` names the missing `language:` of `spec/index.md` and of each capability
 until a session codifies those files.
 
-Review and commit what it did. Then `shop migrate upgrade` takes the repository from there through every step to 0.33.
+Review what it did and have the session commit it. Then the upgrade takes the repository from there through every
+step to 0.33.
 
 Next: [writing requirements](writing-requirements.md) for the language you're rewording into,
 [troubleshooting](troubleshooting.md) when a line keeps being refused, or the [changelog](../CHANGELOG.md).
