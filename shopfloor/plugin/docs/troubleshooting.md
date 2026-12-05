@@ -2,7 +2,8 @@
 this repository with a local bare remote and the suite's stand-in gh (tests/scripts/stub_gh.py). Item and batch
 numbers (b250-b257, batch-34) are the clone's. Long paths are cut with `...`. The refusals of lines, the L1 clash
 and "A line still says runs" are re-run on plugin 0.38.0 (2026-11-19); the ids and names of the batch outputs are
-written as 0.38.0 gives them. -->
+written as 0.38.0 gives them. The gh refusals of "Opening a batch is refused" are re-run on plugin 0.51.0
+(2026-12-05); its other outputs are written as 0.51.0's scripts give them, with the clone's ids. -->
 
 # Troubleshooting and FAQ
 
@@ -199,6 +200,60 @@ work ready: b252 "work show prints the status, asked" is not passing:
 The item came in from a request, and the request still has a line with no outcome. Ask Claude to take in the
 request: it gives the line its outcome (accepted, a counter-proposal, or another outcome) with you. An item doesn't
 get built while its asker is still waiting on an answer.
+
+## Opening a batch is refused
+
+When you ask the session to build what's ready (`shop work batch start`), it checks a few things before it writes
+anything: that the batch's change has somewhere to go, and that the laid scenarios can run at all. A refusal here
+leaves the backlog as it was, so once the cause is fixed you just ask again.
+
+### "no shared store": the repository has no remote
+
+```text
+work batch start: no shared store: this repository has no remote `origin` to push the batch's branch to; add one (`git remote add origin <url>`) before opening a batch
+```
+
+A batch ends in a pull request, and that needs a remote to push the batch's branch to. The session looks for the
+remote your base branch pushes to (its upstream's, else `origin`), and this repository has none, which is usual
+for a repository that was only ever made on your machine. Make the repository on GitHub, then ask the session to
+add a remote: "Add `https://github.com/you/notes.git` as origin and push main." Then ask for the batch again.
+
+### "issue host denying access": gh is missing or not logged in
+
+When gh isn't logged in, the session says:
+
+```text
+work batch start: issue host denying access: the issue host the batch's pull request is opened on cannot be reached from this session (gh auth status failed: You are not logged into any GitHub hosts. To log in, run: gh auth login); log in to it (`gh auth login`) before opening a batch
+```
+
+When gh isn't installed at all, the words in brackets are the system's instead:
+
+```text
+work batch start: issue host denying access: the issue host the batch's pull request is opened on cannot be reached from this session (gh auth status failed: [Errno 2] No such file or directory: 'gh'); log in to it (`gh auth login`) before opening a batch
+```
+
+The pull request is opened through GitHub's `gh` command, so the session runs `gh auth status` first. The part
+in brackets is what gh (or the system) said. If gh is missing, install it ([cli.github.com](https://cli.github.com))
+or ask the session to. Then log it in yourself with `gh auth login` in a terminal: it asks for your browser or a
+token, so the session can't answer it for you. If you use another tool in gh's place, `$SHOPSYSTEM_WORK_GH`
+names it.
+
+### "its laid scenarios could not be run"
+
+This one isn't a refusal: the batch opens, and among its lines the session reports something like:
+
+```text
+batch-34 building: t1 b251 "work show prints the status"
+batch brief: .../.shop/worktrees/batch-34-driver/brief.md
+b251 "work show prints the status": its laid scenarios could not be run, so they neither passed nor failed (`.../python3 -m pytest -q -p work_items` exited 2: E   ModuleNotFoundError: No module named 'notes'): "An item shown gives its status"
+```
+
+Before it opens a batch, the session lays the item's lines and runs their new scenarios once, to catch a scenario
+that already passes before anything is built. Here the test run stopped before it reached any scenario: a test
+file that can't be imported, a missing `conftest.py`, the step bindings not written yet. The part in brackets is
+the command and pytest's first error line. The item is kept in the batch, but its tests will fail the same way
+in the task. Ask the session to set up the tests ("Set up the tests so the scenarios run: pytest says No module
+named 'notes'"), and see [adapters](reference/adapters.md) for what the tests run against.
 
 ## A batch stops
 
