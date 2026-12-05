@@ -41,7 +41,8 @@ def title(step, name):
 @local("ThenPrintsNot")
 def names_not_printed(step):
     """A counter-example (b273): the message m3's words, the title t3's words are nowhere in what `work` printed; the
-    item i1 has no row of the names table, no row's first cell its id (b1130)."""
+    item i1 has no row of the names table, no row's first cell its id (b1130); the batch b1 none, no row's first cell
+    its plan's name (b1121)."""
     if not step.context.get("conversation"):
         return False
     done, name = step.context["result"], step.names[0]
@@ -49,6 +50,10 @@ def names_not_printed(step):
     if step.nps[:1] == ["the item %s" % name]:
         rows = [C.B.cells(line)[:1] for line in done.stdout.splitlines() if line.startswith("|")]
         assert [C.B.ident(name)] not in rows, (step.text, done.stdout)
+        return None
+    if step.nps[:1] == ["the batch %s" % name]:
+        rows = [C.B.cells(line)[:1] for line in done.stdout.splitlines() if line.startswith("|")]
+        assert [talk(step)["batches"][name]] not in rows, (step.text, done.stdout)
         return None
     said = talk(step)["texts"][name] if name in talk(step).get("texts", {}) else title(step, name)
     assert said not in done.stdout, (step.text, said, done.stdout)

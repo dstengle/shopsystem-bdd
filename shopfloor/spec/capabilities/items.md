@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73]
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29]
 unbuilt: []
 ---
 
@@ -123,10 +123,6 @@ declined, withdrawn, answered and listed.
 ### [g28] The backlog names the note an idea with no shaping note waits on
 - [r28] While the status of an item is `idea` and the item has no shaping note, when the person lists the backlog, the
   backlog service shall return the item and name the note.
-
-### [g29] A session that starts is told every item and batch
-- [r29] When a session starts, the backlog service shall notify the session of every item, every title of an item and
-  every batch.
 
 ### [g30] An item with a request line not settled is not readied
 - [r30] While an item is `shaped` and a request line of the item is not `accepted`, `refused` or `withdrawn`, if a
@@ -266,4 +262,19 @@ declined, withdrawn, answered and listed.
 
 ### [g78] A shaped item whose requirement uses a term of a module the item imports is readied
 - [r78] While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+
+### [g79] A session that starts is told every item not delivered, refused or withdrawn within the names limit
+- [r79] While an item is not `delivered`, `refused` or `withdrawn` and the item does not overflow the names limit, when a session starts, the backlog service shall notify the session of the item and every title of the item.
+
+### [g80] A session that starts is not told of a delivered, refused or withdrawn item
+- [r80] While an item is one of `delivered`, `refused` or `withdrawn`, when a session starts, the backlog service shall not notify the session of the item.
+
+### [g81] A session that starts is told the names command in place of an item past the names limit
+- [r81] While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names command.
+
+### [g82] A session that starts is told every batch not merged or abandoned
+- [r82] While a batch is not `merged` or `abandoned`, when a session starts, the backlog service shall notify the session of the batch.
+
+### [g83] A session that starts is not told of a merged or abandoned batch
+- [r83] While a batch is one of `merged` or `abandoned`, when a session starts, the backlog service shall not notify the session of the batch.
 

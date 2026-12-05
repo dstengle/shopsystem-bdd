@@ -303,31 +303,6 @@ Feature: Items
     Then the backlog service returns the item i1
     And the backlog service names the note
 
-  @g29 @r29
-  Scenario: A session that starts is told every item and batch
-    Given a session s1
-    And an item i1
-    And an item i2
-    And a title t1
-    And an item i3
-    And the item i3 has the title t1
-    And a title t2
-    And an item i4
-    And the item i4 has the title t2
-    And a title t3
-    And an item i5
-    And the item i5 does not have the title t3
-    And a batch b1
-    And a batch b2
-    When the session s1 starts
-    Then the backlog service notifies the session s1 of the item i1
-    And the backlog service notifies the session s1 of the item i2
-    And the backlog service notifies the session s1 of the title t1
-    And the backlog service notifies the session s1 of the title t2
-    And the backlog service does not notify the session s1 of the title t3
-    And the backlog service notifies the session s1 of the batch b1
-    And the backlog service notifies the session s1 of the batch b2
-
   @g30 @r30
   Scenario: An item with a request line not settled is not readied
     Given an item i1
@@ -1134,3 +1109,84 @@ Feature: Items
     And the item i1 holds the requirement r1
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
+
+  @g79 @r79
+  Scenario: A session that starts is told every item not delivered, refused or withdrawn within the names limit
+    Given an item i1
+    And the status of the item i1 is not `delivered`
+    And the status of the item i1 is not `refused`
+    And the status of the item i1 is not `withdrawn`
+    And the item i1 does not overflow the names limit
+    And a session s1
+    And a title t1
+    And the item i1 has the title t1
+    And a title t2
+    And the item i1 has the title t2
+    And a title t3
+    And the item i1 does not have the title t3
+    When the session s1 starts
+    Then the backlog service notifies the session s1 of the item i1
+    And the backlog service notifies the session s1 of the title t1
+    And the backlog service notifies the session s1 of the title t2
+    And the backlog service does not notify the session s1 of the title t3
+
+  @g80 @r80
+  Scenario: A session that starts is not told of a delivered, refused or withdrawn item (case 1)
+    Given an item i1
+    And the status of the item i1 is `delivered`
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+
+  @g80 @r80
+  Scenario: A session that starts is not told of a delivered, refused or withdrawn item (case 2)
+    Given an item i1
+    And the status of the item i1 is `refused`
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+
+  @g80 @r80
+  Scenario: A session that starts is not told of a delivered, refused or withdrawn item (case 3)
+    Given an item i1
+    And the status of the item i1 is `withdrawn`
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+
+  @g81 @r81
+  Scenario: A session that starts is told the names command in place of an item past the names limit
+    Given an item i1
+    And the status of the item i1 is not `delivered`
+    And the status of the item i1 is not `refused`
+    And the status of the item i1 is not `withdrawn`
+    And the item i1 overflows the names limit
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+    And the backlog service notifies the session s1 of the names command
+
+  @g82 @r82
+  Scenario: A session that starts is told every batch not merged or abandoned
+    Given a batch b1
+    And the status of the batch b1 is not `merged`
+    And the status of the batch b1 is not `abandoned`
+    And a session s1
+    When the session s1 starts
+    Then the backlog service notifies the session s1 of the batch b1
+
+  @g83 @r83
+  Scenario: A session that starts is not told of a merged or abandoned batch (case 1)
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the batch b1
+
+  @g83 @r83
+  Scenario: A session that starts is not told of a merged or abandoned batch (case 2)
+    Given a batch b1
+    And the status of the batch b1 is `abandoned`
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the batch b1

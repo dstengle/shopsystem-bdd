@@ -47,8 +47,11 @@ Moved to `spec/vocabulary/` and `spec/model/` (the domain contract, 0.38.0).
 - `work show quote-<n>` prints the quote's label, its session and date, then each of its messages with who wrote it,
   its time and the cited one marked `cited`; with `--json`, one object.
 - `work names` prints one table of every item and then every batch, each with its name beside its id, a batch named
-  by the labels of its items; the SessionStart hook runs `scripts/conversation_hook names`, the same as `work names --hook`, which prints the table under one line
-  telling the session to name things by their names, prints nothing when there is nothing to name, and never fails.
+  by the labels of its items; the SessionStart hook runs `scripts/conversation_hook names`, the same as `work names --hook`, which prints under one line
+  telling the session to name things by their names the table of the items not delivered, refused or withdrawn, at
+  most 50 of them in the backlog's rank order, and of the batches not merged or abandoned, then, with more open items
+  than that, a line naming `python3 <scripts>/shop work names` for the rest; it prints nothing when there is nothing
+  to name, and never fails.
 - A directive is the file `.shop/directives/<n>.md`, named `directive-<n>`: its frontmatter holds its status, its
   date, the quote it cites and, once promoted, `promoted_to` (`b<n>`, a design-decision's id or `CLAUDE.md`); its body
   the person's words and, once dropped, the reason under `## Why dropped`. `work directive "<words>"` writes the

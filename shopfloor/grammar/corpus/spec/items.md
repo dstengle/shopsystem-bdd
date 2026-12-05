@@ -462,27 +462,6 @@ shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded
     name(e3, subject: x5, object: x6)
 ```
 
-## r29
-From: conversation#r8, reworded in request words (0.38.0).
-
-```reading
-When a session starts, the backlog service shall notify the session of every item, every title of an item and every batch.
-shall [x2: service the backlog service (constant)]
-  when [x1: session]
-    start(e1, subject: x1)
-  response
-    every [x3: item]
-      scope
-        notify(e2, subject: x2, object: x1, of: x3)
-    every [x4: title, x5: item]
-      of(x4, x5)
-      scope
-        notify(e3, subject: x2, object: x1, of: x4)
-    every [x6: batch]
-      scope
-        notify(e4, subject: x2, object: x1, of: x6)
-```
-
 ## r30
 From: intake#r10, reworded in request words (0.38.0).
 
@@ -1366,4 +1345,108 @@ shall [x5: agent the person (constant), x6: service the backlog service (constan
     request(e1, backlog.ready, subject: x5, object: x1)
   response
     initiates(e2, subject: x6, status(x1) = `ready`)
+```
+
+## r79
+Retires: r29. From: b1121 r79.
+
+```reading
+While an item is not `delivered`, `refused` or `withdrawn` and the item does not overflow the names limit, when a session starts, the backlog service shall notify the session of the item and every title of the item.
+shall [x2: agent the names limit (constant), x4: service the backlog service (constant)]
+  while [x1: item]
+    not
+      status(x1) = `delivered`
+    not
+      status(x1) = `refused`
+    not
+      status(x1) = `withdrawn`
+    not
+      overflow(subject: x1, object: x2)
+  when [x3: session]
+    start(e1, subject: x3)
+  response
+    notify(e2, subject: x4, object: x3, of: x1)
+    every [x5: title]
+      of(x5, x1)
+      scope
+        notify(e3, subject: x4, object: x3, of: x5)
+```
+
+## r80
+From: b1121 r80.
+
+```reading
+While an item is one of `delivered`, `refused` or `withdrawn`, when a session starts, the backlog service shall not notify the session of the item.
+shall [x3: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `delivered`
+      case
+        status(x1) = `refused`
+      case
+        status(x1) = `withdrawn`
+  when [x2: session]
+    start(e1, subject: x2)
+  response
+    not
+      notify(e2, subject: x3, object: x2, of: x1)
+```
+
+## r81
+From: b1121 r81.
+
+```reading
+While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names command.
+shall [x2: agent the names limit (constant), x4: service the backlog service (constant), x5: text the names command (constant)]
+  while [x1: item]
+    not
+      status(x1) = `delivered`
+    not
+      status(x1) = `refused`
+    not
+      status(x1) = `withdrawn`
+    overflow(subject: x1, object: x2)
+  when [x3: session]
+    start(e1, subject: x3)
+  response
+    not
+      notify(e2, subject: x4, object: x3, of: x1)
+    notify(e3, subject: x4, object: x3, of: x5)
+```
+
+## r82
+From: b1121 r82.
+
+```reading
+While a batch is not `merged` or `abandoned`, when a session starts, the backlog service shall notify the session of the batch.
+shall [x3: service the backlog service (constant)]
+  while [x1: batch]
+    not
+      status(x1) = `merged`
+    not
+      status(x1) = `abandoned`
+  when [x2: session]
+    start(e1, subject: x2)
+  response
+    notify(e2, subject: x3, object: x2, of: x1)
+```
+
+## r83
+From: b1121 r83.
+
+```reading
+While a batch is one of `merged` or `abandoned`, when a session starts, the backlog service shall not notify the session of the batch.
+shall [x3: service the backlog service (constant)]
+  while [x1: batch]
+    or
+      case
+        status(x1) = `merged`
+      case
+        status(x1) = `abandoned`
+  when [x2: session]
+    start(e1, subject: x2)
+  response
+    not
+      notify(e2, subject: x3, object: x2, of: x1)
 ```
