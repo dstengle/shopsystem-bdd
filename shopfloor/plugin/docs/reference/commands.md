@@ -31,7 +31,7 @@ Commands are written short, `shop work backlog` for `python3 "$SHOP/scripts/shop
 Every console block on this page is what the session runs for you; you never need to. `shop` and its commands are
 scripts in the installed plugin's `scripts/` folder, not commands on your `PATH`, so a shell finds no `shop` of its own.
 To run it yourself, keep the plugin's folder in `$SHOP`, from `claude plugin list --json`'s `installPath` (a path
-that ends in the version, such as `~/.claude/plugins/cache/shopfloor/shopfloor/0.51.0`; with
+that ends in the version, such as `~/.claude/plugins/cache/shopfloor/shopfloor/0.52.0`; with
 `claude --plugin-dir`, the checkout):
 
 ```console
@@ -484,8 +484,10 @@ The person wants to see where an item stands at a glance.
 Prints every item and batch with its name beside its id, one table. Writes nothing.\
 Synopsis: `shop work names [--hook]`
 
-- `--hook`: the SessionStart hook's form: the table under one line telling the session to name things, nothing
-  when there is nothing to show. See [Hooks](#hooks).
+- `--hook`: the SessionStart hook's form: under one line telling the session to name things, a table of at most 50
+  open items (not delivered, refused or withdrawn) in the backlog's rank order and of the batches not merged or
+  abandoned, then, when more items are open, a line naming `shop work names` for the rest; nothing when there is
+  nothing to show. See [Hooks](#hooks).
 
 ```console
 $ shop work names
@@ -1992,7 +1994,7 @@ fails a session: any error exits 0 silently.
 | when | hook | what it does |
 |---|---|---|
 | a session starts | `shop migrate status --hook` | says when the repository's plugin version is behind and `shop migrate upgrade` is pending; nothing when it is current |
-| a session starts | `conversation_hook names` | prints the `shop work names --hook` table, so the session names items as `b3 "Fix the parser"`, never by id alone |
+| a session starts | `conversation_hook names` | prints the `shop work names --hook` table of at most 50 open items in rank order and the open batches, with a line naming `shop work names` for the rest, so the session names items as `b3 "Fix the parser"`, never by id alone |
 | a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief; nothing with none |
 | a session starts | `request_hook watch` | prints each request waiting on the other side, and the line to start `shop work watch --forward` with the Monitor tool; nothing with none |
 | you send a prompt | `conversation_hook quote` | keeps the session and its transcript in the git dir for `shop work quote`; prints nothing, commits nothing |

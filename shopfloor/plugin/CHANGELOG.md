@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.52 | [0.52.0](#0520-the-launch-for-new-users-setup-is-one-ask-and-the-docs-are-a-conversation) |
 | 0.51 | [0.51.0](#0510-the-plugin-is-named-shopfloor-and-published-from-its-own-repository) |
 | 0.50 | [0.50.0](#0500-the-plugin-installs-only-what-it-runs-and-a-context-below-the-top-of-its-repository) |
 | 0.49 | [0.49.0](#0490-a-contexts-layout-file-a-shop-of-several-contexts-and-the-batch-carried-on-by-one-command) |
@@ -35,6 +36,38 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.52.0: the launch for new users: setup is one ask, and the docs are a conversation
+
+- **Setting up is the person's one ask** (b1085, b1122): the session installs and mends the grammar tools itself, a
+  start-of-session hook (`shop tools probe --hook`) tells it when a tool is missing or off its pin, and no message or
+  page tells the person to install GF or run a command. On a platform the grammar tools do not support, the session
+  is told so once, plainly, instead of being ordered to install every session.
+- **The docs are a conversation** (b1086, b1089, b1125, b1127): Getting started shows each step as what the person says
+  and what the session answers; the README, upgrading and troubleshooting pages say what to ask the session and show
+  no shop command for the person to run. Troubleshooting has an entry for each of batch start's up-front refusals.
+- **The README's first screen** (b1100, b1110, b1133) says who the plugin is for, what a first session ends with and
+  the platforms it runs on, and what the plugin keeps: the person's words quoted under `.shop/quotes/`, nothing leaving
+  the machine but what the session pushes or posts, and an issue report sent only after the person agrees to its draft.
+  `plugin.json` describes the plugin in plain words with its repository and homepage.
+- **A skill to report an issue** (b1092): `shopfloor:reporting-an-issue` drafts a bug report or a feature request for
+  the plugin's repository and submits it once the person agrees.
+- **Skill descriptions in the person's words** (b1109): each skill's description opens with what the person says or
+  wants, before the internal state that also triggers it.
+- **A small names table at session start** (b1121, b1130): the start-of-session hook lists at most 50 open items in rank
+  order and the open batches, and names `shop work names` for the rest.
+- **`shop work batch start` refuses up front** (b394, b507, b1123): it says before it starts when there is no remote or
+  no logged-in `gh` to publish the batch with, when its run of the laid scenarios could not run, and, when no item is
+  ready, to tell the session what you want built.
+- **`shop work quote` reads a transcript still being written** (b258), and the batch summary and `shop measure batch`
+  pass over a transcript that cannot be read, naming it (b1114).
+- **`shop spec check` accepts a measurement record of a trial on another context's example** (b1132), and
+  talking-with-claude names every agent the plugin ships, checked by a test (b521).
+- This shop publishes each release to `dstengle/shopfloor` by a script that splits from the last published split
+  (b1084, b1091).
+
+Upgrade: update the plugin and ask the session to upgrade the repository; there is no upgrade step
+([Upgrading](docs/upgrading.md#from-051-to-052)).
 
 ## 0.51.0: the plugin is named shopfloor and published from its own repository
 

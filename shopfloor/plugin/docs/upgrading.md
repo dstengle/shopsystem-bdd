@@ -788,6 +788,18 @@ requirements are unchanged, and your repository is read as it is.
 your own that names the old one names the new one. `shop measure batch` reads both names, so a batch built before the
 rename is measured as before.
 
+## From 0.51 to 0.52
+
+**No upgrade step.** Update the plugin (`/plugin`, then `/reload-plugins`) and say "Upgrade this repository to the new
+plugin." The upgrade records the release; your repository is read as it is.
+
+**The session sets itself up.** When a session starts with a grammar tool missing or off its pin, it installs or mends
+the tool itself, without asking you; on a platform the tools do not support, it tells you so once. You no longer
+install GF or run a command yourself.
+
+**A shorter list at the start of a session.** The session is told the names of at most 50 open items, in the backlog's
+rank order, and of the open batches. Ask "What else is in the backlog?" for the rest.
+
 ## Older than 0.32?
 
 The upgrade applies every pending step in order, oldest first, in one commit. Ask "What upgrade is pending?" and
