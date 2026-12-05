@@ -6,14 +6,21 @@ item is built.
 `[batch] tests` (batch_tasks' `run_tests`) is run in the batch's worktree, non-strict, every test file but the
 scenario tests of the laid capabilities left out (batch_reach's `laid`), and the pytest plugin `work_items` keeps only
 the unbuilt scenarios of the laid ids (`$SHOPSYSTEM_LAID`) and writes each that passes to `$SHOPSYSTEM_LAID_REPORT`.
-A line that retires an id is not checked: a reworded line's scenario may pass already."""
+A line that retires an id is not checked: a reworded line's scenario may pass already.
+
+A run that exits other than 0 (or 5, pytest's no test collected) and reports no scenario stopped before any scenario
+(an import error, a missing conftest): its laid scenarios neither succeed nor break, so the item is kept, and the
+opening names each of them (batches r231, b507: `unrun`), read from the tree's features by their @r<n> tags."""
+import re
 import tempfile
 from pathlib import Path
 
+import backlog_items
 import backlog_lines
 import backlog_retires
 import batch_reach
 import batch_tasks
+from plumbing import layout
 
 LAID, REPORT = "SHOPSYSTEM_LAID", "SHOPSYSTEM_LAID_REPORT"      # work_items'
 
@@ -34,24 +41,58 @@ def fresh(item):
 
 
 def passed(root, tree, ids):
-    """(its ids, its title) of each unbuilt scenario of `ids` that passes in `tree`."""
+    """([(its ids, its title)] of each unbuilt scenario of `ids` that passes in `tree`, how the run stopped before
+    any scenario or None)."""
     with tempfile.TemporaryDirectory() as scratch:
         report = Path(scratch) / "passed"
         unreached = batch_reach.laid(tree, {i.split("#")[0] for i in ids})
-        batch_tasks.run_tests(root, tree, strict=False, unreached=unreached,
-                              extra={LAID: "\n".join(ids), REPORT: str(report)})
+        command, done = batch_tasks.run_tests(root, tree, strict=False, unreached=unreached,
+                                              extra={LAID: "\n".join(ids), REPORT: str(report)})
         lines = report.read_text(encoding="utf-8").splitlines() if report.is_file() else []
-    return [(set(found.split(", ")), title) for found, title in (line.split("\t", 1) for line in lines)]
+    stopped = None
+    if not lines and done.returncode not in (0, 5):
+        said = [line.strip() for line in (done.stdout + done.stderr).splitlines() if line.strip()]
+        why = ([line for line in said if line.startswith("E ")] or said[-1:])[:1]      # pytest's error line first
+        stopped = "`%s` exited %d%s" % (command, done.returncode, ": %s" % why[0] if why else "")
+    return [(set(found.split(", ")), title) for found, title in (line.split("\t", 1) for line in lines)], stopped
 
 
-def passing(root, tree, picked):
+TAG = re.compile(r"(?<![\w@])@(r[1-9]\d*)(?![\w-])")
+SCENARIO = re.compile(r"^\s*Scenario(?: Outline)?:\s*(.*?)\s*$")
+
+
+def titles(tree, ids):
+    """The title of each scenario of the features of `tree` tagged with one of the ids `<capability>#r<n>`."""
+    features, found = layout.located(tree).features, []
+    for capability in sorted({i.split("#")[0] for i in ids}):
+        path, tags = features / ("%s.feature" % capability), set()
+        for line in path.read_text(encoding="utf-8").splitlines() if path.is_file() else ():
+            if line.strip().startswith("@"):
+                tags |= {"%s#%s" % (capability, t) for t in TAG.findall(line)}
+            elif SCENARIO.match(line):
+                found += [SCENARIO.match(line).group(1)] if tags & set(ids) else []
+                tags = set()
+    return found
+
+
+def unrun(item, tree, stopped, ids):
+    """What the opening says of a kept item whose laid scenarios' run stopped before any scenario."""
+    names = ", ".join('"%s"' % t for t in titles(tree, ids)) or ", ".join(ids)
+    return "%s: its laid scenarios could not be run, so they neither passed nor failed (%s): %s" % (
+        item, stopped, names)
+
+
+def passing(root, tree, picked, notes=None):
     """(item, reasons) of each picked item a requirement of which, retiring none, has a scenario that passes in the
-    laid worktree `tree`, each reason naming the requirement and the scenario."""
+    laid worktree `tree`, each reason naming the requirement and the scenario; when the run stopped before any
+    scenario, what to say of it (`unrun`) added to the list `notes`."""
     ids = {item.name: fresh(item) for item in picked}
     wanted = sorted({i for found in ids.values() for i in found})
     if not wanted:
         return []
-    scenarios = passed(root, tree, wanted)
+    scenarios, stopped = passed(root, tree, wanted)
+    if stopped and notes is not None:
+        notes += [unrun(backlog_items.label(item), tree, stopped, ids[item.name]) for item in picked if ids[item.name]]
     found = []
     for item in picked:
         reasons = ['%s: its scenario "%s" passes on the lay, before the item is built' % (rid, title)

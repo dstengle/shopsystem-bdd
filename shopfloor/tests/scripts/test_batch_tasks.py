@@ -22,12 +22,13 @@ CAP = "spec/capabilities/work-queue.md"
 
 
 @pytest.fixture
-def started(batch_repo):
+def started(batch_repo, batch_outside):
     toolchain.require()
     ready_item(batch_repo, "b1", "Abandon", ABANDON, value="high-value", urgency="high-urgency", size="small")
     ready_item(batch_repo, "b2", "Exit", SECOND)
     done = work(batch_repo, "batch", "start")
     assert done.returncode == 0, done.stderr
+    (batch_outside / "gh-calls.jsonl").unlink(missing_ok=True)   # the opening's check of the issue host (b394)
     return batch_repo
 
 

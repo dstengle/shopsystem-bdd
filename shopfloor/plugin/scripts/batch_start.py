@@ -20,6 +20,7 @@ import backlog_lifecycle
 import batch_applied
 import batch_driver
 import batch_pick
+import batch_publishing
 import batch_timings
 import decision_successor
 from batch_git import current_branch, git, locked, remove_tree, trees_dir
@@ -69,7 +70,7 @@ def _build(root, base, pick):
         raise
     said = decision_successor.said([s for d in kept for s in d.superseded])
     batch_driver.write(root, batch, pick.picked, [u for d in kept for u in d.unwritten], said)
-    return batch, pick._replace(superseded=tuple(said))
+    return batch, pick._replace(superseded=tuple(said), unrun=tuple(n for d in kept for n in d.unrun))
 
 
 def _removed(root, name, made):
@@ -123,6 +124,7 @@ def _start(root, began):
             raise Refused("work batch start: %s is %s; one batch is open at a time" % (found.name, found.status))
         if not any(i.status == "ready" for i in backlog_items.items(root)):
             raise Refused("work batch start: no item is ready")
+        batch_publishing.check(root, base)      # a shared store and the issue host's access, before anything (b394)
         with phases.phase(phases.PICK):
             pick = batch_pick.pick(root)
         batch = None
@@ -145,6 +147,7 @@ def said(root, batch, pick):
             "%s %s" % (t.task, backlog_items.label(i)) for t, i in zip(batch.tasks, pick.picked))))
         out.append("batch brief: %s" % batch_driver.path(root, batch.name))
         out += list(pick.superseded)
+        out += list(pick.unrun)          # a kept item whose laid scenarios' run stopped before any (batches r231)
     else:
         out.append("no batch started")
     out += ["%s -> shaped: %s" % (backlog_items.label(i), "; ".join(r)) for i, r in pick.returned]     # every rule (r181)

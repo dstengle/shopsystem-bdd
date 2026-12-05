@@ -3,6 +3,7 @@
 `architecture-reviewer` (opus; no Edit or Write) and `trial-runner` (sonnet), and no agent can start an agent.
 building-a-batch's step 4 dispatches each running task to `batch-implementer`. A reviewer's findings are its reply
 (plan-9 rulings Q2)."""
+import re
 import unittest
 
 from plumbing import plugin_home
@@ -115,3 +116,28 @@ class CodifiedFlow(unittest.TestCase):
                 hits = [line for line in path.read_text().splitlines()
                         if "telingo" in line or "&tel" in line]
                 self.assertEqual(hits, [])
+
+
+def section(path, heading):
+    """The lines of one `## ` section of a page whose heading starts with `heading`, up to the next `## `."""
+    lines, found = path.read_text().splitlines(), None
+    for index, line in enumerate(lines):
+        if found is None and line.startswith("## " + heading):
+            found = index + 1
+        elif found is not None and line.startswith("## "):
+            return lines[found:index]
+    assert found is not None, "%s has no section %r" % (path.name, heading)
+    return lines[found:]
+
+
+class DocsNameTheAgents(unittest.TestCase):
+    """b521: the agent lists of docs/talking-with-claude.md and docs/index.md name every agent of agents/*.md."""
+
+    def test_docs_name_the_agents(self):
+        shipped = sorted(agents())
+        talking = "\n".join(section(plugin_home.DOCS / "talking-with-claude.md", "The agents"))
+        index = "\n".join(section(plugin_home.DOCS / "index.md", "Agents"))
+        for page, names in (("talking-with-claude.md", re.findall(r"\(\.\./agents/([\w-]+)\.md\)", talking)),
+                            ("index.md", re.findall(r"`shopfloor:([\w-]+)`", index))):
+            with self.subTest(page=page):
+                self.assertEqual(sorted(set(names)), shipped)

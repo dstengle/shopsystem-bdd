@@ -8,12 +8,14 @@ of a `queued_command` whose `commandMode` is `prompt` and whose origin is the pe
 the session's turn as a prompt does, a subagent's hand-back and a task notification of the same shape left out (b52);
 a carriage return is a newline, so what is rendered reads back as it is (M2). The
 message of the person a quote's words cite, and the messages around it. A row with no type is refused naming the file
-and line (0018). Standard library only."""
+and line (0018), a half-written last line of a transcript still being written left out (b258). Standard
+library only."""
+import json
 import re
 from dataclasses import dataclass
 from datetime import datetime
 
-from plumbing.transcripts import Refused, json_rows, moment
+from plumbing.transcripts import Refused, moment
 
 AROUND = 2
 REMINDER = re.compile(r"<system-reminder>.*?</system-reminder>", re.DOTALL)
@@ -72,10 +74,25 @@ def _queued(row):
     return _persons({"message": {"content": command.get("prompt")}})
 
 
-def _lines(path):
-    """The number of each non-blank line of `path`, in the order json_rows gives their rows."""
-    return [n for n, line in enumerate(path.read_text(encoding="utf-8", errors="replace").split("\n"), 1)
-            if line.strip()]
+def _rows(path):
+    """The number and JSON object of each non-blank line of `path`, from one read of it (b258): a transcript Claude
+    Code is still writing grows between two reads. Its last line, when it does not end in a newline and is not a JSON
+    object yet, is still being written and is left out; any other line that is not one is refused, naming file and
+    line."""
+    lines = path.read_text(encoding="utf-8", errors="replace").split("\n")
+    rows = []
+    for number, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except ValueError:
+            row = None
+        if isinstance(row, dict):
+            rows.append((number, row))
+        elif number < len(lines):
+            raise Refused("%s:%d is not a JSON object; the shape of %s is not known" % (path, number, path.name))
+    return rows
 
 
 def messages(path):
@@ -87,7 +104,7 @@ def messages(path):
         if turn:
             found.append(Message(turn[0], "session", turn[1], "\n\n".join(turn[2])))
 
-    for number, row in zip(_lines(path), json_rows(path), strict=True):
+    for number, row in _rows(path):
         where, ident = "%s:%d" % (path, number), "%s:%d" % (path.name, number)
         kind = row.get("type")
         if not isinstance(kind, str):

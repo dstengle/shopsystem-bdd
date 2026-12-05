@@ -1,7 +1,8 @@
 """A ready item whose new line's scenario passes on the lay (b488, batches r97): "the scenario s1 succeeds in the
 workspace w1" of the item's scenario (batches_handlers4's `passes_given`) makes `[batch] tests` of `work batch start`
 run that scenario of the worktree it runs in, the item's task's (b874: its lines applied, titled as the item is) with every step bound to
-one that passes; "the batches service names the scenario s1" reads its title in what the run printed."""
+one that passes; "the batches service names the scenario s1" reads its title in what the run printed, past the item's label."""
+import re
 import sys
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
@@ -42,4 +43,5 @@ def names_scenario(step):
     done = step.context["result"]
     assert done.returncode == 0, done.stderr
     title = step.context["item_fields"][step.context["scenario_of"][name]]["title"]
-    assert title in done.stdout, (step.text, title, done.stdout)
+    said = re.sub(r'\bb\d+ "%s"' % re.escape(title), "", done.stdout)       # named as the scenario, not the item (b507)
+    assert title in said, (step.text, title, done.stdout)

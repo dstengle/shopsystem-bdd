@@ -25,7 +25,7 @@ from plumbing import phases
 from plumbing.shop_files import Refused
 
 COMMAND = "work batch start"
-Applied = namedtuple("Applied", "item branch tree changed unwritten superseded")
+Applied = namedtuple("Applied", "item branch tree changed unwritten superseded unrun", defaults=((),))
 
 
 def subject(name, item):
@@ -57,9 +57,11 @@ def _work(root, tree, before_items, item):
             found = spec_apply_check.violating(tree, [item], spec_apply_check.before(tree))
         reasons = found[0][1] if found else []
         if not reasons:
+            notes = []
             with phases.phase(phases.SCENARIOS):
-                passing = batch_laid.passing(root, tree, [item])
+                passing = batch_laid.passing(root, tree, [item], notes)
             reasons = passing[0][1] if passing else []
+            content = dict(content, unrun=notes)       # its laid scenarios' run that stopped before any (b507)
         return content, reasons, None, phases.stopped()
     except Refused as err:
         return None, [], str(err), phases.stopped()
@@ -94,7 +96,8 @@ def _kept(root, name, tree, branch, item, content):
         if changed:
             git(tree, "add", "-A", "--", *changed)
         git(tree, "commit", "-q", "--allow-empty", "-m", "%s\n\nItem: %s" % (subject(name, item), item.name))
-    return Applied(item, branch, tree, changed, content.get("unwritten", []), content.get("superseded", []))
+    return Applied(item, branch, tree, changed, content.get("unwritten", []), content.get("superseded", []),
+                   tuple(content.get("unrun", ())))
 
 
 def drop(root, tree, branch):
