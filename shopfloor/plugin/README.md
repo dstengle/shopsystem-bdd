@@ -1,5 +1,23 @@
 # shopfloor
 
+Specs drift from the tests, and Claude guesses at what you meant. With shopfloor, every requirement means one thing
+and becomes a test that the code has to pass.
+
+It is for developers who build software with Claude Code and want what they asked for written down, checked and
+tested, not left in a chat. Your first session ends with a small product built from an empty folder: its first
+requirement lines, their scenarios passing, and the code merged from a reviewed pull request.
+
+It runs on Linux x86_64; on macOS or Windows, run it in an x86_64 Linux devcontainer. In an empty folder, start
+Claude Code and type:
+
+```text
+/plugin marketplace add dstengle/shopfloor
+/plugin install shopfloor@shopfloor
+```
+
+then restart the session and type `/tutorial` to be walked through that first session one step at a time.
+[Install](#install) has what else you need.
+
 shopfloor is a Claude Code plugin that keeps what you want of your software as requirement lines in a controlled
 language: plain English with a strict grammar, so every line has exactly one meaning, which a logic check holds
 against every other line. Each line becomes a Gherkin scenario, the acceptance test the code must pass, and nobody
