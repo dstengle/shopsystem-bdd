@@ -1831,3 +1831,28 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     name(e3, subject: x8, object: x6)
     name(e4, subject: x8, object: x5)
 ```
+
+## r231
+From: b507 r231.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a scenario of the item refers to the requirement id of a requirement of the item and a workspace of a batch holds the requirement and the scenario does not succeed in the workspace and the scenario does not break in the workspace, when the person opens the batch, the batches service shall name the scenario.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x9: service the batches service (constant)]
+  while [x1: item, x3: scenario, x4: requirement, x5: requirement id, x6: workspace, x7: batch]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    of(x3, x1)
+    of(x4, x1)
+    of(x5, x4)
+    refer(subject: x3, to: x5)
+    of(x6, x7)
+    in(x4, x6)
+    not
+      succeed(subject: x3, in: x6)
+    not
+      break(subject: x3, in: x6)
+  when
+    request(e1, batches.open, subject: x8, object: x7)
+  response
+    name(e2, subject: x9, object: x3)
+```
