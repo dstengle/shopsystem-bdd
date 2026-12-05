@@ -6,9 +6,9 @@ import re
 from plumbing import plugin_home
 
 DOCS = plugin_home.DOCS
-PATH = re.compile(r"^\*\*If [^*]+\*\*.*?(?=^\*\*If |^## |\Z)", re.S | re.M)
+PATH = re.compile(r"^\*\*If [^*]+\*\*.*?(?=^\*\*If |^## |\Z)", re.DOTALL | re.MULTILINE)
 LINK = re.compile(r"\]\(([^)]+)\)")
-FROM = re.compile(r"^## From (\d+(?:\.\d+)+) to (\d+(?:\.\d+)+)\s*$", re.M)
+FROM = re.compile(r"^## From (\d+(?:\.\d+)+) to (\d+(?:\.\d+)+)\s*$", re.MULTILINE)
 
 
 def _section(text, heading):
