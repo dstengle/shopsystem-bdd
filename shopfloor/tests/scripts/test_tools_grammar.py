@@ -100,12 +100,13 @@ class GrammarTest(unittest.TestCase):
         self.assertFalse(target.exists())
         self.assertEqual([p.name for p in self.tmp.iterdir() if p.name.startswith(".gf")], [])
 
-    def test_without_dpkg_deb_the_install_names_it_and_shopsystem_gf(self):
+    def test_without_dpkg_deb_gf_is_unpacked_all_the_same(self):
+        """b1085 (toolchain r28): no program is looked for to unpack GF's package; it is read in Python."""
         deb, digest = self.deb()
-        with self.assertRaises(tools_grammar.Refused) as raised:
-            self.install_gf(target=self.tmp / "gf-3.12", url=deb.as_uri(), sha256=digest, which=lambda name: None)
-        self.assertIn("dpkg-deb", str(raised.exception))
-        self.assertIn("$SHOPSYSTEM_GF", str(raised.exception))
+        target = self.tmp / "gf-3.12"
+        out = self.install_gf(target=target, url=deb.as_uri(), sha256=digest, which=lambda name: None)
+        self.assertEqual(out, "gf 3.12 downloaded\n")
+        self.assertEqual(tools_grammar.gf_version(target / "bin" / "gf"), "3.12.0")
 
     def test_an_unsupported_platform_is_refused_naming_shopsystem_gf(self):
         for system, machine in (("Darwin", "arm64"), ("Linux", "aarch64"), ("Windows", "AMD64")):

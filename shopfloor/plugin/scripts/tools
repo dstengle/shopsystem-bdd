@@ -42,7 +42,10 @@ contract:
     the command that failed with the end of its error. Then, every time, it
     installs the grammar tools: the pinned pgf and clingo wheels
     into the interpreter running this script (--user outside a virtualenv),
-    and GF 3.12, downloaded, checked by sha256, unpacked with dpkg-deb into
+    and GF 3.12, downloaded and checked by sha256 (or the Debian package
+    $SHOPSYSTEM_GF_DEB names), unpacked without dpkg-deb (its zstd data
+    read by the zstd program or the zstandard 0.25.0 wheel, installed when
+    needed) into
     ${XDG_DATA_HOME:-~/.local/share}/shopsystem-bdd/gf-3.12 with a bin/gf
     wrapper, and the RGL (gf-rgl) at its pinned release 20250812: its
     sources downloaded and checked by sha256, or the source tree
@@ -51,9 +54,11 @@ contract:
     library path GF is given. One line a grammar tool: 'gf 3.12 downloaded'
     or 'gf 3.12 already installed', '<wheel> <version> installed' or '...
     already installed', 'gf-rgl 20250812 built' or 'gf-rgl 20250812
-    already installed'. Linux x86_64 only: elsewhere, or without dpkg-deb,
-    it exits 1 naming $SHOPSYSTEM_GF, for a GF built by hand. Exit 1 when
-    any is still missing.
+    already installed'. Linux x86_64 only: elsewhere it exits 1 naming
+    $SHOPSYSTEM_GF, for a GF built by hand. Where pip refuses an externally
+    managed interpreter it exits 1 naming the virtualenv to make and the
+    install command to run again with its python. Exit 1 when any is still
+    missing.
   - map runs the suite once under coverage with a context per test and keeps
     the data in .shop/scratch/tools/coverage. It is its own command, never
     part of the fast suite; arguments after -- go to pytest. Every tests-of

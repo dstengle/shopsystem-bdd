@@ -226,18 +226,16 @@ def given_exceeds(step):
 
 def grammar_stub(step):
     """GF and the RGL stand installed under a fresh XDG_DATA_HOME, so `tools install` never downloads them in a
-    scenario; an RGL that is `missing` is not there, and is built from w.rgl_source with the real GF."""
-    data = outside(step)
-    gf = data / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf"
-    gf.parent.mkdir(parents=True)
-    gf.write_text("#!/bin/sh\necho 'Grammatical Framework (GF) version 3.12.0'\n")
-    gf.chmod(0o755)
+    scenario; a GF that is `missing` is not there (w.gf_stub), an RGL that is not there either, and is built from
+    w.rgl_source with the real GF."""
+    data, missing = outside(step), step.context.get("fake", {}).get("missing", [])
     step.context.setdefault("env", {})["XDG_DATA_HOME"] = str(data)
-    if "gf-rgl" in step.context.get("fake", {}).get("missing", []):
+    gf = w.gf_stub(data, "gf" in missing, step.context["env"])
+    if "gf-rgl" in missing:
         w.rgl_source(gf, outside(step), step.context["env"])
     else:
         rgl = data / "shopsystem-bdd" / "gf-rgl-20250812"
-        rgl.mkdir()
+        rgl.mkdir(parents=True)
         (rgl / "release").write_text("20250812\n")
 
 

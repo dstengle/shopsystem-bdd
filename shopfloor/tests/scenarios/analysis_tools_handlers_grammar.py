@@ -5,6 +5,7 @@ command and the venv command of the toolchain are the texts the plugin's own scr
 import os
 import pathlib
 import shlex
+import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -110,3 +111,29 @@ def has_command(step):
     if kind not in COMMANDS:
         return False
     bind(step, step.names[-1], COMMANDS[kind])
+
+
+@four("GivenDoesNot", "exist", "analysis-tools")
+def given_no_unpacker(step):
+    """`dpkg-deb` does not exist: `tools` runs with a PATH of every program on PATH but it (a folder of links)."""
+    if step.subject != "`dpkg-deb`":
+        return False
+    bare = h.outside(step)
+    for folder in os.environ.get("PATH", "").split(os.pathsep):
+        for program in (pathlib.Path(folder).iterdir() if os.path.isdir(folder) else ()):
+            link = bare / program.name
+            if program.name != "dpkg-deb" and not link.exists() and os.access(program, os.X_OK):
+                link.symlink_to(program)
+    step.context.setdefault("env", {})["PATH"] = str(bare)
+
+
+@four("ThenDoes", "install", "analysis-tools")
+def installs_gf(step):
+    """`tools install` installs `gf`: said so, and the gf at its install path answers as GF 3.12."""
+    if step.nps != ["`gf`"]:
+        return False
+    out = step.context["result"].stdout + step.context["result"].stderr
+    gf = pathlib.Path(step.context["env"]["XDG_DATA_HOME"]) / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf"
+    assert "gf 3.12 installed" in out, out
+    said = subprocess.run([str(gf), "--version"], capture_output=True, text=True).stdout
+    assert "Grammatical Framework (GF) version 3.12" in said, (said, out)

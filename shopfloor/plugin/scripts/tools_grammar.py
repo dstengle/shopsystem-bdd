@@ -12,7 +12,8 @@ import sys
 import tarfile
 import tempfile
 
-from plumbing import plugin_home, shop_refused
+import tools_deb
+from plumbing import plugin_home
 
 GF_VERSION = "3.12"
 GF_URL = ("https://github.com/GrammaticalFramework/gf-core/releases/download/release-3.12/"
@@ -39,8 +40,7 @@ WRAPPER = '#!/bin/sh\nLD_LIBRARY_PATH=%s${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} ex
 VENV_COMMAND = "python3 -m venv .venv"
 
 
-class Refused(shop_refused.Refused):
-    pass
+Refused = tools_deb.Refused
 
 
 def install_command():
@@ -147,17 +147,25 @@ def install_wheels(python=None):
         if found[name] == pin:
             print("%s %s already installed" % (name, pin))
             continue
-        command = [python, "-m", "pip", "install"] + ([] if found["virtualenv"] else ["--user"]) + \
-            ["%s==%s" % (name, pin)]
-        done = subprocess.run(command, capture_output=True, text=True)
-        if "externally-managed" in done.stderr or "externally managed" in done.stderr:
-            raise Refused("pip refuses to install %s into %s: it is externally managed. The grammar wheels go into "
-                          "the interpreter running tools: make the virtualenv with `%s`, then run `%s` again with "
-                          "`.venv/bin/python` in place of `python3`" % (name, python, VENV_COMMAND, install_command()))
-        if done.returncode:
-            raise Refused("%s %s did not install: %s\n  %s" % (name, pin, " ".join(command),
-                                                               "\n  ".join(done.stderr.strip().splitlines()[-4:])))
-        print("%s %s installed" % (name, pin))
+        install_wheel(name, pin, python, found["virtualenv"])
+
+
+def install_wheel(name, pin, python=None, virtualenv=None):
+    """The wheel <name> at <pin> installed into <python> (the interpreter running tools) with pip, --user outside a
+    virtualenv. Refused, naming the venv command and the install command, where pip says it is externally managed."""
+    python = python or sys.executable
+    if virtualenv is None:
+        virtualenv = versions(python)["virtualenv"]
+    command = [python, "-m", "pip", "install"] + ([] if virtualenv else ["--user"]) + ["%s==%s" % (name, pin)]
+    done = subprocess.run(command, capture_output=True, text=True)
+    if "externally-managed" in done.stderr or "externally managed" in done.stderr:
+        raise Refused("pip refuses to install %s into %s: it is externally managed. The grammar wheels go into the "
+                      "interpreter running tools (not --python): make the virtualenv with `%s`, then run `%s` again "
+                      "with `.venv/bin/python` in place of `python3`" % (name, python, VENV_COMMAND, install_command()))
+    if done.returncode:
+        raise Refused("%s %s did not install: %s\n  %s" % (name, pin, " ".join(command),
+                                                           "\n  ".join(done.stderr.strip().splitlines()[-4:])))
+    print("%s %s installed" % (name, pin))
 
 
 def download(url, into, what="GF", by_hand=BY_HAND):
@@ -169,30 +177,29 @@ def download(url, into, what="GF", by_hand=BY_HAND):
         raise Refused("%s could not be downloaded from %s: %s; or %s" % (what, url, why, by_hand))
 
 
-def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which):
-    """GF at <target> (the install path): downloaded, its sha256 checked, unpacked with dpkg-deb, wrapped."""
+def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which, package=None):
+    """GF at <target> (the install path): downloaded and its sha256 checked, or the Debian package <package> on disk
+    ($SHOPSYSTEM_GF_DEB) taken as it is; unpacked by tools_deb, without dpkg-deb; wrapped."""
     target = pathlib.Path(target or gf_home())
     version = gf_version(target / "bin" / "gf")
     if version and version.startswith(GF_VERSION):
         print("gf %s already installed" % GF_VERSION)
         return
-    if not which("dpkg-deb"):
-        raise Refused("dpkg-deb is needed to unpack GF and is not on PATH (there is no other unpacker): install it, "
-                      "or %s" % BY_HAND)
     target.parent.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp(prefix=".gf-", dir=target.parent))
     try:
-        deb = work / "gf.deb"
-        download(url, deb)
-        digest = hashlib.sha256(deb.read_bytes()).hexdigest()
-        if digest != sha256:
-            raise Refused("the download from %s has sha256 %s, not %s: nothing is installed" % (url, digest, sha256))
+        deb = pathlib.Path(package) if package else work / "gf.deb"
+        if not package:
+            download(url, deb)
+            digest = hashlib.sha256(deb.read_bytes()).hexdigest()
+            if digest != sha256:
+                raise Refused("the download from %s has sha256 %s, not %s: nothing is installed" % (url, digest, sha256))
         root = work / "gf"
-        done = subprocess.run(["dpkg-deb", "-x", str(deb), str(root)], capture_output=True, text=True)
-        if done.returncode:
-            raise Refused("dpkg-deb could not unpack %s: %s" % (url, done.stderr.strip()[-300:]))
+        try:
+            tools_deb.unpack(deb, root, install_wheel, which)
+        except (OSError, tarfile.TarError, ValueError) as why:
+            raise Refused("GF's package %s could not be unpacked: %s" % (package or url, why)) from None
         write_wrapper(root, target)
-        deb.unlink()
         if target.exists():
             shutil.rmtree(target)
         os.rename(root, target)
@@ -200,7 +207,7 @@ def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which):
         shutil.rmtree(work, ignore_errors=True)
     if not (gf_version(target / "bin" / "gf") or "").startswith(GF_VERSION):
         raise Refused("GF was unpacked to %s but its bin/gf does not say version %s" % (target, GF_VERSION))
-    print("gf %s downloaded" % GF_VERSION)
+    print("gf %s %s" % (GF_VERSION, "installed from %s" % package if package else "downloaded"))
 
 
 def write_wrapper(root, target):
@@ -217,7 +224,7 @@ def install():
     """`tools install`'s grammar part: the platform checked, the wheels, GF and the RGL installed. Raises Refused."""
     check_platform()
     install_wheels()
-    install_gf()
+    install_gf(package=os.environ.get("SHOPSYSTEM_GF_DEB"))
     install_rgl(source=os.environ.get("SHOPSYSTEM_GF_RGL_SRC"))
 
 

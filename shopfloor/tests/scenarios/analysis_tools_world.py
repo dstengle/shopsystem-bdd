@@ -162,6 +162,53 @@ def pip_calls(python):
     return [call[3] for call in calls(python) if call[:3] == ["python", "pip", "install"]]
 
 
+# --- GF ---
+
+GF_SAYS = "#!/bin/sh\necho 'Grammatical Framework (GF) version 3.12.0'\n"
+
+
+def gf_stub(data, missing, env):
+    """GF at its install path under the data directory <data>: a stand-in that says its version; with GF `missing`,
+    nothing there, and a Debian package of the stand-in (`gf_package`) named to `tools install` by $SHOPSYSTEM_GF_DEB."""
+    gf = data / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf"
+    if missing:
+        env["SHOPSYSTEM_GF_DEB"] = str(gf_package(data / "gf.deb"))
+        return gf
+    gf.parent.mkdir(parents=True)
+    gf.write_text(GF_SAYS)
+    gf.chmod(0o755)
+    return gf
+
+
+def gf_package(deb):
+    """A Debian package at <deb> as GF's release is one, an ar archive of debian-binary, control.tar.xz and
+    data.tar.xz, whose data holds ./usr/bin/gf (the stand-in) and a library folder ./usr/lib/gf-ghc-9.6."""
+    import io
+    import tarfile
+
+    def archive(files):
+        out = io.BytesIO()
+        with tarfile.open(fileobj=out, mode="w:xz") as tar:
+            for name, text in files.items():
+                info = tarfile.TarInfo(name)
+                if text is None:
+                    info.type, info.mode = tarfile.DIRTYPE, 0o755
+                    tar.addfile(info)
+                    continue
+                info.size, info.mode = len(text.encode()), 0o755
+                tar.addfile(info, io.BytesIO(text.encode()))
+        return out.getvalue()
+    members = [("debian-binary", b"2.0\n"), ("control.tar.xz", archive({"./control": "Package: gf\n"})),
+               ("data.tar.xz", archive({"./usr": None, "./usr/bin": None, "./usr/bin/gf": GF_SAYS,
+                                        "./usr/lib": None, "./usr/lib/gf-ghc-9.6": None}))]
+    with open(deb, "wb") as out:
+        out.write(b"!<arch>\n")
+        for name, blob in members:
+            out.write(("%-16s%-12d%-6d%-6d%-8s%-10d`\n" % (name, 0, 0, 0, "100644", len(blob))).encode())
+            out.write(blob + (b"\n" if len(blob) % 2 else b""))
+    return deb
+
+
 # --- the RGL ---
 
 def rgl_source(gf, where, env):
