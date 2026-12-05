@@ -71,12 +71,31 @@ def test_a_title_with_a_bar_is_escaped(backlog_repo):
 
 
 def test_the_hook_says_why_before_the_table(named):
+    item(named, 2, "Exit", "shaped")    # an item the hook names, not delivered (items r80, b1121)
+    commit(named)
     done = hook(named)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     lines = done.stdout.splitlines()
     assert lines[0] == ("The names of this repository's items and batches: tell the person each by its name beside "
                         'its id (b3 "Fix the parser"), never by its id alone.')
     assert lines[1:] == work(named, "names").stdout.splitlines()
+
+
+def test_the_hook_names_the_open_items_in_rank_order_up_to_the_limit(backlog_repo):
+    """items r79-r83 (b1121): the open items, the first 50 in the backlog's rank order (in-batch before shaped), the
+    batches not merged or abandoned, and the names command for the open items past the limit."""
+    for n in range(1, 53):
+        item(backlog_repo, n, "Item number %d" % n, "shaped")
+    item(backlog_repo, 53, "Batched", "in-batch")
+    item(backlog_repo, 54, "Exit", "withdrawn")
+    batch(backlog_repo, 1, "b53")
+    batch(backlog_repo, 2, "b1", status="merged")
+    batch(backlog_repo, 3, "b2", status="abandoned")
+    lines = hook(commit(backlog_repo)).stdout.splitlines()
+    rows = [line.split(" | ")[0][2:] for line in lines if line.startswith("| b")]
+    assert rows == ["b53"] + ["b%d" % n for n in range(1, 50)] + ["batch-1"], rows
+    assert lines[-1] == ("3 more items not delivered, refused or withdrawn are not listed; `python3 %s work names` "
+                         "prints every item and batch." % plugin_home.script("shop")), lines[-1]
 
 
 def test_nothing_to_name_is_silent_in_the_hook(backlog_repo):
@@ -141,7 +160,8 @@ def test_the_hook_is_wired():
 
 @pytest.mark.timing
 def test_the_names_hook_is_fast(backlog_repo):
-    """Review Focus 3: the hook's wall time on 200 items and 20 batches, the median of three runs."""
+    """Review Focus 3: the hook's wall time on 200 items and 20 batches, the median of three runs; the batches merged,
+    it names the names limit of the items and the names command for the rest (items r79, r81, r83, b1121)."""
     T.crowded(backlog_repo)
     took = []
     for _ in range(3):
@@ -150,6 +170,7 @@ def test_the_names_hook_is_fast(backlog_repo):
         took.append(time.monotonic() - start)
         assert done.returncode == 0, done.stderr
     rows = [line for line in done.stdout.splitlines() if line.startswith("| b")]
-    assert len(rows) == 220 and len([line for line in done.stdout.splitlines() if line.startswith("|")]) == 222
+    assert len(rows) == 50 and len([line for line in done.stdout.splitlines() if line.startswith("|")]) == 52
+    assert "shop work names" in done.stdout, done.stdout
     print("the names hook's median: %.2f s" % statistics.median(took))
     assert statistics.median(took) < 1.0, took
