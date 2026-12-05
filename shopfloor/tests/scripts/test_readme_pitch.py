@@ -10,7 +10,7 @@ import pytest
 import shop_run
 import toolchain
 from docs_testing import EXAMPLE
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 HEADINGS = ("# shopfloor", "## A requirement and its scenario", "## What it will not let you write",
             "## The basic flow", "## Ports and adapters", "## Three kinds of decisions", "## From conversation to code",
@@ -52,7 +52,7 @@ def clashing(tmp_path_factory):
     toolchain.require()
     copy = tmp_path_factory.mktemp("pitch") / "notes-cli"
     shutil.copytree(EXAMPLE, copy)
-    cap = copy / "spec" / "capabilities" / "notes.md"
+    cap = layout.located(copy).capabilities / "notes.md"
     cap.write_text(cap.read_text(encoding="utf-8").replace("## Dropped", GROUP + "## Dropped"), encoding="utf-8")
     return copy
 
