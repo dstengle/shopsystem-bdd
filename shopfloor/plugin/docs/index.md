@@ -27,11 +27,11 @@ and its scenario in [`features/items.feature`](https://github.com/dstengle/shops
 ## Where to start
 
 **If you talk with Claude** and let it do the typing:
-[talking with Claude](talking-with-claude.md), [concepts](concepts.md), then
+[getting started](getting-started.md), [talking with Claude](talking-with-claude.md), [concepts](concepts.md), then
 [troubleshooting and FAQ](troubleshooting.md).
 
 **If you write or review requirement lines**, in the backlog or on a pull request:
-[concepts](concepts.md), [writing requirements](writing-requirements.md),
+[getting started](getting-started.md), [concepts](concepts.md), [writing requirements](writing-requirements.md),
 [troubleshooting](troubleshooting.md), then the language's reference, [`grammar/language.md`](../grammar/language.md).
 
 **If you build against the generated features**, writing the step handlers and fixing red tests:
@@ -40,7 +40,7 @@ and its scenario in [`features/items.feature`](https://github.com/dstengle/shops
 [how it works](how-it-works.md).
 
 **If you maintain a repository on an older release** and are moving it to this one:
-[upgrading](upgrading.md), [writing requirements](writing-requirements.md),
+[getting started](getting-started.md), [upgrading](upgrading.md), [writing requirements](writing-requirements.md),
 [troubleshooting](troubleshooting.md), then [`CHANGELOG.md`](../CHANGELOG.md).
 
 ## The map
@@ -48,7 +48,7 @@ and its scenario in [`features/items.feature`](https://github.com/dstengle/shops
 ```mermaid
 flowchart LR
   R[README] --> I[docs index]
-  I --> GS[Getting started] --> C[Concepts] --> W[Writing requirements]
+  I --> GS[Getting started] --> TU[Tutorial] --> C[Concepts] --> W[Writing requirements]
   I --> TW[Talking with Claude]
   I --> RC[Recipes]
   I --> REF[References]
@@ -57,7 +57,7 @@ flowchart LR
   I --> UP[Upgrading]
 ```
 
-Read left to right: the front door, then the walk from setting up to writing lines. The branches are the pages you
+Read left to right: the front door, then the walk from setting up, through the tutorial, to writing lines. The branches are the pages you
 reach for when you need them.
 
 ## Every page
@@ -76,7 +76,7 @@ reach for when you need them.
 - [Talking with Claude](talking-with-claude.md): what to say, what Claude does, and what is asked of you.
 - [Recipes](recipes.md): short steps for the tasks that come up, from a new vocabulary word to a defect.
 - [Upgrading](upgrading.md): moving a repository from an older release with `shop migrate upgrade`, and the version
-  numbering.
+  numbering, each release's section newest first.
 - [Troubleshooting and FAQ](troubleshooting.md): a refusal you met, what it means, and what to do.
 
 **Knowing**, the ideas behind the workflow:
