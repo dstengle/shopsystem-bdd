@@ -123,7 +123,8 @@ def _start(root, began):
         if found is not None:
             raise Refused("work batch start: %s is %s; one batch is open at a time" % (found.name, found.status))
         if not any(i.status == "ready" for i in backlog_items.items(root)):
-            raise Refused("work batch start: no item is ready")
+            raise Refused("work batch start: no item is ready; shape one by telling the session what you want built "
+                          "before opening a batch")
         batch_publishing.check(root, base)      # a shared store and the issue host's access, before anything (b394)
         with phases.phase(phases.PICK):
             pick = batch_pick.pick(root)

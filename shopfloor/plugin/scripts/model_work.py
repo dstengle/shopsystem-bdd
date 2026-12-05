@@ -4,6 +4,7 @@ initiatives and requests cite (plan 9, D5, D6): a part of Model (model_facts).""
 import re
 
 import model_decisions
+import model_foreign
 import model_forms
 import shop_frozen
 import shop_ids
@@ -87,6 +88,7 @@ class WorkReading:
 
     def read_records(self):
         records = layout.located(self.root).records
+        self.notices = []       # the records of an example's context, read as its data and not checked here (b1132)
         obs = records / "observations.md"
         if obs.exists():
             current = None
@@ -115,6 +117,11 @@ class WorkReading:
             self.unread(data, path)
             if kind not in RECORD_KINDS:
                 self.problems.append(f"{self.rel(path)}: kind {kind!r} is not a record kind")
+                continue
+            example = model_foreign.example_context(data, self.path)
+            if example:
+                self.notices.append(f"{self.rel(path)}: a measurement of the example context {example}, its data, "
+                                    "not checked here")
                 continue
             self.check_id(data["id"], HISTORY.get(kind, kind), self.rel(path))
             self.node(data["id"], kind)

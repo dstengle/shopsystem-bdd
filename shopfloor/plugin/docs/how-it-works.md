@@ -206,7 +206,7 @@ so a hand edit or a stale file shows up in the suite.
 ### 6. pytest-bdd and `work_items`
 
 The feature files are ordinary Gherkin. You bind them with [pytest-bdd](https://pytest-bdd.readthedocs.io/) step
-definitions, as in [getting started](getting-started.md).
+definitions, as in the [tutorial](tutorial.md#7-the-batch)'s `tests/scenarios/test_notes.py`.
 
 The plugin adds one small pytest plugin, `scripts/work_items.py`, loaded with `-p work_items`. It reads each
 capability's `unbuilt:` list and marks those scenarios as strict expected failures. A line that is in the spec but
