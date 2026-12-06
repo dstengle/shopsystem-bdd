@@ -82,6 +82,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          **{"items#g%d" % n: "backlog" for n in range(48, 53)},                 # b459: work retitle, work split
          "items#g40": "readiness",                                               # b444: a construct uncatalogued
          "items#g41": "readiness",                                               # b477: a model line breaks a rule
+         "items#g109": "readiness",                                              # b398: a term of the shared vocabulary
          "items#g53": "readiness", "items#g54": "readiness",                     # b516: universal conditions only
          "items#g55": "readiness",                                               # b581: two groups of one title
          **{"items#g%d" % n: "readiness" for n in (75, 65, 66, 67, 68, 69, 70, 71, 74, 78)},   # b654 (b790), b648, b688, b694, b705, b845, b1061
