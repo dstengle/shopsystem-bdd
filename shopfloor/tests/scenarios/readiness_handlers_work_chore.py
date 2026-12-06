@@ -24,6 +24,10 @@ local = W.local
 FILES = ("scripts/tidy.py", "docs/guide/")
 CHECK = "python3 -c 'import sys; sys.exit(0)'"
 SECTION = "Files:\n%s\n\nCheck: `%s`" % ("\n".join("- %s" % f for f in FILES), CHECK)
+# the chore assigned in place of one the item holds (r130): other files and another check, so the Then tells them apart
+OTHER = ("docs/other.md",)
+OTHER_CHECK = "python3 -c 'import sys; sys.exit(0)' && true"
+OTHER_SECTION = "Files:\n%s\n\nCheck: `%s`" % ("\n".join("- %s" % f for f in OTHER), OTHER_CHECK)
 
 
 def _chore(step):
@@ -39,6 +43,7 @@ def given_holds_chore(step):
     B.write_item(step, step.names[0], sections={"Notes": B.NOTE, "Chore": SECTION})
     step.context.setdefault("says", {})[step.names[-1]] = CHECK
     step.context["chore"] = step.names[0]
+    step.context.setdefault("chores", {})[step.names[-1]] = SECTION
     return None
 
 
@@ -71,8 +76,12 @@ def work_chore(step):
         R.give_lines(step, item, R.PASSING)
         for req in owned:
             step.context.setdefault("says", {})[req] = "%s#r5" % R.CAPABILITY
-    B.write_item(step, item, status="shaped")
-    args = [a for f in FILES for a in ("--file", f)] + ["--check", CHECK]
+    held = step.context.get("chore") == item
+    if step.context.get("item_fields", {}).get(item, {}).get("status") != "in-batch":
+        B.write_item(step, item, status="shaped")
+    files, check, section = (OTHER, OTHER_CHECK, OTHER_SECTION) if held else (FILES, CHECK, SECTION)
+    step.context.setdefault("chores", {})[step.names[0]] = section
+    args = [a for f in files for a in ("--file", f)] + ["--check", check]
     B.run_work(step, "chore", B.ident(item), *args, **R.NO_INPUT)
     step.context["line"] = {"item": item}
     return None
@@ -81,12 +90,14 @@ def work_chore(step):
 @local("ThenDoes")
 def then_chore(step):
     """`work` writes the chore c1, the item i1 holds the chore c1: the item file the run wrote holds the chore's
-    files and check under `## Chore`."""
+    files and check under `## Chore`, the chore's in place of one it held before (r130)."""
     if not R.mine(step) or step.term not in ("write", "holds") or not _chore(step):
         return False
     done = step.context["result"]
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
     rel = B.bind_written(step, step.context["line"]["item"])
     text = (step.repo / rel).read_text()
-    assert "\n## Chore\n\n%s\n" % SECTION in text, (step.text, text)
+    named = step.context.get("chores", {}).get(step.names[-1], SECTION)
+    assert "\n## Chore\n\n%s\n" % named in text, (step.text, text)
+    assert text.count("\n## Chore\n") == 1, (step.text, text)
     return None

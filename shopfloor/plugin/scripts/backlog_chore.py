@@ -24,7 +24,8 @@ from backlog_section import SECTION, takes
 
 HEADING = "Chore"
 OWNED = ("spec", "features", ".shop")
-TAKES = ("idea", "shaped")       # an in-batch item's chore is not changed: `work batch amend` lays only lines (b460)
+TAKES = ("idea", "shaped")
+HELD = TAKES + ("in-batch",)     # an in-batch item's chore is replaced, as `work batch amend` lays lines (b1165, r130)
 
 
 class Chore(NamedTuple):
@@ -83,9 +84,10 @@ def requirements(item):
 
 def write(root, item_name, files, check):
     """`work chore`: the item's `## Chore` written (or replaced) and the item committed; refused while the item holds
-    a requirement, naming it."""
+    a requirement, naming it. An in-batch item takes one only in place of the chore it holds (r130): `work batch done`
+    reads the chore from the base's item."""
     item = find(root, item_name)
-    takes(item, "work chore", TAKES)
+    takes(item, "work chore", HELD if read(item) is not None else TAKES)
     held = requirements(item)
     if held:
         import backlog_lines
