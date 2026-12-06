@@ -262,3 +262,31 @@ Feature: Code analysis
     When the person lints this repository
     Then the code analysis service refuses this request
     And the code analysis service names this base branch
+
+  @g24 @r24
+  Scenario: A function is not traced with a coverage map that has no revision file
+    Given a coverage map c1
+    And the coverage map c1 has no revision file
+    And a function f1
+    When the person traces the function f1
+    Then the code analysis service refuses this request
+    And the code analysis service names the revision file r1
+    And the coverage map c1 has the revision file r1
+
+  @g25 @r25
+  Scenario: A Python file is not screened with a coverage map that has no revision file
+    Given a coverage map c1
+    And the coverage map c1 has no revision file
+    And a Python file p1
+    When the person screens the Python file p1
+    Then the code analysis service refuses this request
+    And the code analysis service names the revision file r1
+    And the coverage map c1 has the revision file r1
+
+  @g26 @r26
+  Scenario: A file is not linted with a base revision
+    Given a file f1
+    And a base revision b1
+    When the person lints the file f1 with the base revision b1
+    Then the code analysis service refuses this request
+    And the code analysis service names the base revision b1
