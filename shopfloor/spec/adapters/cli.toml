@@ -391,12 +391,13 @@ command = "work idea"
 cli-only = { options = ["--provenance"] }
 requirements = [
   "items#r13: When the person notes an idea, the backlog service shall keep an item whose status is `idea`.",
-  "items#r22: While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and complete the request.",
   "items#r23: While the shared store is `unreachable`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and complete the request.",
   "items#r24: While this repository is in the workspace of a task, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
   "items#r25: While this repository is in a workspace that has a workspace name and the shared workspace of the workspace has a different workspace name, when the person notes an idea, the backlog service shall keep an item whose status is `idea` and keep the shared workspace.",
   "items#r77: While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.",
   "items#r117: While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.",
+  "items#r120: While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.",
+  "items#r121: While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.",
 ]
 [operations."backlog.note idea".parameters]
 title = { positional = 1 }
@@ -979,6 +980,7 @@ requirements = [
   "batches#r232: While an item is `ready` and the item meets the readiness bar and a requirement of the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens the batch, then the batches service shall allocate the item.",
   "batches#r233: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens a batch, then the batches service shall allocate the item.",
   "batches#r234: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens a batch, then the batches service shall allocate the item.",
+  "batches#r235: While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.",
 ]
 
 [operations."batches.resume"]
