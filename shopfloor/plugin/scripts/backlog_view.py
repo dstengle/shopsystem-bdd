@@ -4,7 +4,9 @@ with what each item waits on (an idea with no shaping note its grooming, r44), a
 
 The score is (value + urgency) / size, low = small = 1, medium = 2, high = large = 3 (D7). Within a state items go by
 score from high to low, ties to the item added first; an item missing a rating has no score and ranks after the
-rated. An item is blocked by each dependency on an item that is not `delivered`, a missing one included (D9). Reading
+rated. An item taken in from another context (provenance `peer` or `product`) ranks ahead of the state's own items,
+so that one not fully rated has every own item after it (items r111); among them the same order holds. An item is
+blocked by each dependency on an item that is not `delivered`, a missing one included (D9). Reading
 only direct dependencies, the view never walks a cycle written by hand."""
 import json
 
@@ -37,7 +39,7 @@ def ordered(items):
     """[(state, items in rank order)] in STATE_ORDER, a state with no items left out (D7, D8)."""
     def rank_key(item):
         found = score(item)
-        return (found is None, -(found or 0), backlog_items.number(item.name))
+        return (item.provenance == "own", found is None, -(found or 0), backlog_items.number(item.name))
     return [(state, sorted(its, key=rank_key)) for state in STATE_ORDER
             for its in [[i for i in items if i.status == state]] if its]
 
