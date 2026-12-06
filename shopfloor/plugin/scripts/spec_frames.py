@@ -50,6 +50,32 @@ def s3(term):
     return (head + " " + rest).strip()
 
 
+# the prefixes before a stressed last syllable, whose final consonant doubles: commit, permit, refer, control (b93)
+STRESSED = ("com", "con", "per", "sub", "trans", "ad", "re", "pre", "de", "ex", "in", "be", "for", "un")
+SYLLABLE = r"(?:qu|[^aeiou])[aeiou][^aeiouwxyc]"     # a consonant, one short vowel and a consonant that may double
+
+
+def past(base):
+    """The past participle of the verb `base` with no participle form: -d after e, -ied after a consonant's y, else
+    -ed, the final consonant doubled after one short vowel in a stressed last syllable (stop: stopped, commit:
+    committed; not visit, open)."""
+    if base.endswith("e"):
+        return base + "d"
+    if re.search(r"[^aeiou]y$", base):
+        return base[:-1] + "ied"
+    single = re.fullmatch(r"[^aeiou]*%s" % SYLLABLE, base.replace("qu", "q"))
+    prefixed = any(base.startswith(p) and re.fullmatch(SYLLABLE, base[len(p):]) for p in STRESSED)
+    return base + (base[-1] if single or prefixed else "") + "ed"
+
+
+def participle(term):
+    """The past participle of a verb's term: its second `Forms:`, else its first word's `past`."""
+    if len(term.forms) > 1:
+        return term.forms[1]
+    head, _, rest = term.term.partition(" ")
+    return (past(head) + " " + rest).strip()
+
+
 def _noun(text, names):
     text = " ".join(text.split())
     if text in names:
