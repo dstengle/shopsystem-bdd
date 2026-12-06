@@ -127,14 +127,35 @@ def refspec(root, remote_name, branch):
 
 def push_failure(root, remote_name, branch):
     """`branch` pushed to `remote_name` (`refspec`), never asking for credentials nor waiting past the push's timeout
-    (backlog r19): None when it is pushed, else git's first line of complaint, or that it timed out."""
+    (backlog r19): None when it is pushed, else git's reason (`rejection`), or that it timed out."""
     seconds = push_timeout()
     done = bounded(["git", "push", "-q", remote_name, *refspec(root, remote_name, branch)], root, push_env(root), seconds)
     if done is None:
         return "timed out after %d s" % seconds
     if done.returncode == 0:
         return None
-    return (done.stderr.strip() or done.stdout.strip() or "exit %d" % done.returncode).splitlines()[0]
+    return rejection(done.stderr.strip() or done.stdout.strip() or "exit %d" % done.returncode)
+
+
+BEHIND = ("fetch first", "non-fast-forward")
+PULL_FIRST = ("pull first: the shared store holds a change this repository does not hold; take it in "
+              "(`git pull`), then share again")
+
+
+def rejection(said):
+    """The line of git's answer to a push that says why the shared store took no change (items r120, r121): the
+    store's own words (`remote: ...`), else the reason of a refused ref (`rejected (fetch first)`), else git's
+    complaint (`fatal: ...`), never `To <url>`, a hint nor `failed to push some refs`; a store that holds a change this
+    repository lacks adds `pull first`."""
+    lines = [line.strip() for line in said.splitlines() if line.strip()]
+    store = [line[len("remote:"):].strip() for line in lines if line.startswith("remote:")]
+    refs = [re.search(r"\(([^)]*)\)\s*$", line) for line in lines if line.startswith("! [")]
+    reasons = [found.group(1) for found in refs if found]
+    complaint = [line for line in lines if line.startswith(("fatal:", "error:"))
+                 and "failed to push some refs" not in line]
+    words = next((s for s in store if s), None) or (reasons and "rejected (%s)" % reasons[0]) or \
+        (complaint and complaint[0]) or (lines[0] if lines else said)
+    return words + ("; " + PULL_FIRST if any(r in BEHIND for r in reasons) else "")
 
 
 def push_env(root=None):
