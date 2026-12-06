@@ -25,6 +25,7 @@ import subprocess
 
 import backlog_items
 import backlog_lifecycle
+import backlog_report_news
 import batch_plan
 import batch_warm
 import request_moves
@@ -101,6 +102,8 @@ def merged(root, name):
         batch.status = "merged"
         batch_plan.commit(root, batch, items, "%s: %s -> merged; %s delivered" % (
             command, batch.name, ", ".join(map(backlog_items.label, items))))
+        for item in items:      # each report a delivered item refers to told, closed when it waits on no more (b1095)
+            backlog_report_news.tell(root, item, "in-batch", command)
         _remove_trees(root, batch)
         for task in batch.tasks:
             if task.item in {i.name for i in items}:

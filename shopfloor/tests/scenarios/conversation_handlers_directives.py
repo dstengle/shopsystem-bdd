@@ -44,6 +44,13 @@ def given_directive(step):
     held(step).setdefault(step.names[0], "live")
 
 
+@local("GivenK", "reason")
+def given_reason(step):
+    """`a reason r1` a directive is dropped with (b1095 made reason a thing of its own): `work drop --why` gives `WHY`."""
+    if not mine(step):
+        return False
+
+
 @local("GivenK_A", "directive")
 def given_status(step):
     """`the status of the directive d1 is v`; `... is not v`, another of its values."""

@@ -392,6 +392,7 @@ requirements = [
   "items#r14: While the status of an item is `idea`, when the person shapes the item, the backlog service shall set the status of the item to `shaped`.",
   "items#r15: While the status of an item is not `idea`, if the person shapes the item, then the backlog service shall refuse the request and name the item.",
   "items#r27: While the status of an item is `idea` and the item has no shaping note, if the person shapes the item without a note, then the backlog service shall refuse the request and name the note.",
+  "items#r89: While an item refers to a report and the status of the item is `idea`, when the person shapes the item, the backlog service shall keep an entry on the report.",
   "shaping-guarantees#r2: When the brainstorming session shapes an item, the brainstorming session shall draft the item and ready the item.",
 ]
 [operations."backlog.shape".parameters]
@@ -452,6 +453,7 @@ requirements = [
   "items#r75: While an item is `shaped` and the item holds a model line that moves to a module and the item holds no requirement and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r76: While an item is `shaped` and a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.",
   "items#r78: While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
+  "items#r90: While an item refers to a report and the item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall keep an entry on the report.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]
@@ -469,6 +471,8 @@ item = { positional = 1 }
 command = "work withdraw"
 requirements = [
   "items#r42: While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall set the status of the item to `withdrawn` and keep the item.",
+  "items#r93: While an item refers to a report and the status of the item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall keep an entry on the report that holds the reason.",
+  "items#r95: While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input` and the item refers to a report and one item that the report refers to is not `delivered` or `withdrawn`, when the person withdraws the item with a reason, the backlog service shall set the status of the report to `closed`.",
 ]
 [operations."backlog.withdraw".parameters]
 item = { positional = 1 }
@@ -1427,6 +1431,7 @@ command = "work allocate"
 requirements = [
   "items#r59: While an item is `ready`, when a session allocates the item, the backlog service shall set the status of the item to `in-batch`.",
   "items#r60: While an item is not `ready`, if a session allocates the item, then the backlog service shall refuse the request and name the item and the `item not ready` reason.",
+  "items#r91: While an item refers to a report and the item is `ready`, when a session allocates the item, the backlog service shall keep an entry on the report.",
 ]
 [operations."backlog.allocate".parameters]
 item = { positional = 1 }
@@ -1436,6 +1441,9 @@ command = "work deliver"
 requirements = [
   "items#r56: While an item is `in-batch`, when a session delivers the item, the backlog service shall set the status of the item to `delivered`.",
   "items#r61: While an item is not `in-batch`, if a session delivers the item, then the backlog service shall refuse the request and name the item and the `item not in-batch` reason.",
+  "items#r92: While an item refers to a report and the item is `in-batch`, when a session delivers the item, the backlog service shall keep an entry on the report.",
+  "items#r94: While an item is `in-batch` and the item refers to a report and one item that the report refers to is not `delivered` or `withdrawn`, when a session delivers the item, the backlog service shall set the status of the report to `closed`.",
+  "items#r96: While an item is `in-batch` and the item refers to a report and at least two items that the report refers to are not `delivered` or `withdrawn`, when a session delivers the item, the backlog service shall not set the status of the report to `closed`.",
 ]
 [operations."backlog.deliver".parameters]
 item = { positional = 1 }

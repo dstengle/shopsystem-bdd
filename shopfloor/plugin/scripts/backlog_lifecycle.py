@@ -13,6 +13,8 @@ import backlog_moves
 # The refusal reasons the domain model declares of these operations (spec/modules/tracking.md; items r60-r63).
 NOT_READY = "item not ready"
 NOT_IN_BATCH = "item not in-batch"
+# The operations whose move each report the item refers to is told of (items r91, r92, r94; b1095).
+TOLD = ("allocate", "deliver")
 
 
 def allocate(item):
@@ -66,6 +68,9 @@ def _command(verb):
         before = change(item)
         backlog_items.commit(args.root, item, "work %s: %s %s -> %s" % (verb, backlog_items.label(item), before,
                                                                        item.status))
+        if verb in TOLD:
+            import backlog_report_news
+            backlog_report_news.tell(args.root, item, before, "work %s" % verb)
         print("%s %s" % (backlog_items.label(item), item.status))
         return 0
     return run

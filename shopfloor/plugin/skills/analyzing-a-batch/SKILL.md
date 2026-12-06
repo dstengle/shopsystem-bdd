@@ -1,6 +1,6 @@
 ---
 name: analyzing-a-batch
-description: Use when a batch has closed and the person asks what it cost, why it took so long, why it grew, how it compares with an earlier batch, or what to change in the shopsystem-bdd workflow. Also use when about to sum agents' token reports by hand, read a session transcript to count something, or propose a workflow change with no measurement behind it.
+description: Use when a batch has closed and the person asks what it cost, why it took so long, why it grew, how it compares with an earlier batch, or what to change in the plugin's workflow. Also use when about to sum agents' token reports by hand, read a session transcript to count something, or propose a workflow change with no measurement behind it.
 ---
 
 # Analyzing a Batch

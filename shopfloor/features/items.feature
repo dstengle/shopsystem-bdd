@@ -464,7 +464,8 @@ Feature: Items
   Scenario: An open item withdrawn with its reason becomes withdrawn (case 1)
     Given an item i1
     And the status of the item i1 is `idea`
-    When the person withdraws the item i1 with a reason
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
     Then the backlog service sets the status of the item i1 to `withdrawn`
     And the backlog service keeps the item i1
 
@@ -472,7 +473,8 @@ Feature: Items
   Scenario: An open item withdrawn with its reason becomes withdrawn (case 2)
     Given an item i1
     And the status of the item i1 is `shaped`
-    When the person withdraws the item i1 with a reason
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
     Then the backlog service sets the status of the item i1 to `withdrawn`
     And the backlog service keeps the item i1
 
@@ -480,7 +482,8 @@ Feature: Items
   Scenario: An open item withdrawn with its reason becomes withdrawn (case 3)
     Given an item i1
     And the status of the item i1 is `ready`
-    When the person withdraws the item i1 with a reason
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
     Then the backlog service sets the status of the item i1 to `withdrawn`
     And the backlog service keeps the item i1
 
@@ -488,14 +491,16 @@ Feature: Items
   Scenario: An open item withdrawn with its reason becomes withdrawn (case 4)
     Given an item i1
     And the status of the item i1 is `needs-input`
-    When the person withdraws the item i1 with a reason
+    And a reason r1
+    When the person withdraws the item i1 with the reason r1
     Then the backlog service sets the status of the item i1 to `withdrawn`
     And the backlog service keeps the item i1
 
   @g43 @r43
   Scenario: An item is not merged into itself
     Given a successor s1
-    When the person merges the successor s1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the successor s1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -505,7 +510,8 @@ Feature: Items
     And the successor s1 exists
     And an item i1
     And the status of the item i1 is `idea`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service sets the status of the item i1 to `withdrawn`
     And the backlog service keeps the item i1
 
@@ -515,7 +521,8 @@ Feature: Items
     And the successor s1 exists
     And an item i1
     And the status of the item i1 is `shaped`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service sets the status of the item i1 to `withdrawn`
     And the backlog service keeps the item i1
 
@@ -525,7 +532,8 @@ Feature: Items
     And the successor s1 exists
     And an item i1
     And the status of the item i1 is `ready`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service sets the status of the item i1 to `withdrawn`
     And the backlog service keeps the item i1
 
@@ -535,7 +543,8 @@ Feature: Items
     And the successor s1 exists
     And an item i1
     And the status of the item i1 is `needs-input`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service sets the status of the item i1 to `withdrawn`
     And the backlog service keeps the item i1
 
@@ -545,7 +554,8 @@ Feature: Items
     And the status of the successor s1 is `delivered`
     And an item i1
     And the status of the item i1 is `idea`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -555,7 +565,8 @@ Feature: Items
     And the status of the successor s1 is `delivered`
     And an item i1
     And the status of the item i1 is `shaped`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -565,7 +576,8 @@ Feature: Items
     And the status of the successor s1 is `delivered`
     And an item i1
     And the status of the item i1 is `ready`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -575,7 +587,8 @@ Feature: Items
     And the status of the successor s1 is `delivered`
     And an item i1
     And the status of the item i1 is `needs-input`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -585,7 +598,8 @@ Feature: Items
     And the status of the successor s1 is `refused`
     And an item i1
     And the status of the item i1 is `idea`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -595,7 +609,8 @@ Feature: Items
     And the status of the successor s1 is `refused`
     And an item i1
     And the status of the item i1 is `shaped`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -605,7 +620,8 @@ Feature: Items
     And the status of the successor s1 is `refused`
     And an item i1
     And the status of the item i1 is `ready`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -615,7 +631,8 @@ Feature: Items
     And the status of the successor s1 is `refused`
     And an item i1
     And the status of the item i1 is `needs-input`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -625,7 +642,8 @@ Feature: Items
     And the status of the successor s1 is `withdrawn`
     And an item i1
     And the status of the item i1 is `idea`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -635,7 +653,8 @@ Feature: Items
     And the status of the successor s1 is `withdrawn`
     And an item i1
     And the status of the item i1 is `shaped`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -645,7 +664,8 @@ Feature: Items
     And the status of the successor s1 is `withdrawn`
     And an item i1
     And the status of the item i1 is `ready`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -655,7 +675,8 @@ Feature: Items
     And the status of the successor s1 is `withdrawn`
     And an item i1
     And the status of the item i1 is `needs-input`
-    When the person merges the item i1 with the successor s1 and a reason
+    And a reason r1
+    When the person merges the item i1 with the successor s1 and the reason r1
     Then the backlog service refuses this request
     And the backlog service names the successor s1
 
@@ -1236,3 +1257,182 @@ Feature: Items
     When the person unlinks the item i1 from the report r1
     Then the backlog service keeps the item i2
     And the item i2 does not refer to the report r1
+
+  @g89 @r89
+  Scenario: A report is told when an item it refers to is shaped
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `idea`
+    When the person shapes the item i1
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+
+  @g90 @r90
+  Scenario: A report is told when an item it refers to is readied
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    When the person readies the item i1
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+
+  @g91 @r91
+  Scenario: A report is told when an item it refers to goes into a batch
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `ready`
+    And a session s1
+    When the session s1 allocates the item i1
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+
+  @g92 @r92
+  Scenario: A report is told when an item it refers to is delivered
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `in-batch`
+    And a session s1
+    When the session s1 delivers the item i1
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+
+  @g93 @r93
+  Scenario: A report is told when an item it refers to is withdrawn, and why (case 1)
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `idea`
+    And a reason r2
+    When the person withdraws the item i1 with the reason r2
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+    And the entry e1 holds the reason r2
+
+  @g93 @r93
+  Scenario: A report is told when an item it refers to is withdrawn, and why (case 2)
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `shaped`
+    And a reason r2
+    When the person withdraws the item i1 with the reason r2
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+    And the entry e1 holds the reason r2
+
+  @g93 @r93
+  Scenario: A report is told when an item it refers to is withdrawn, and why (case 3)
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `ready`
+    And a reason r2
+    When the person withdraws the item i1 with the reason r2
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+    And the entry e1 holds the reason r2
+
+  @g93 @r93
+  Scenario: A report is told when an item it refers to is withdrawn, and why (case 4)
+    Given an item i1
+    And a report r1
+    And the item i1 refers to the report r1
+    And the status of the item i1 is `needs-input`
+    And a reason r2
+    When the person withdraws the item i1 with the reason r2
+    Then the backlog service keeps the entry e1
+    And the entry e1 is on the report r1
+    And the entry e1 holds the reason r2
+
+  @g94 @r94
+  Scenario: A report is closed when the last item it waits on is delivered
+    Given an item i1
+    And the status of the item i1 is `in-batch`
+    And a report r1
+    And the item i1 refers to the report r1
+    And an item i2
+    And the report r1 refers to the item i2
+    And the status of the item i2 is not `delivered`
+    And the status of the item i2 is not `withdrawn`
+    And a session s1
+    When the session s1 delivers the item i1
+    Then the backlog service sets the status of the report r1 to `closed`
+
+  @g95 @r95
+  Scenario: A report is closed when the last item it waits on is withdrawn (case 1)
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And a report r1
+    And the item i1 refers to the report r1
+    And an item i2
+    And the report r1 refers to the item i2
+    And the status of the item i2 is not `delivered`
+    And the status of the item i2 is not `withdrawn`
+    And a reason r2
+    When the person withdraws the item i1 with the reason r2
+    Then the backlog service sets the status of the report r1 to `closed`
+
+  @g95 @r95
+  Scenario: A report is closed when the last item it waits on is withdrawn (case 2)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a report r1
+    And the item i1 refers to the report r1
+    And an item i2
+    And the report r1 refers to the item i2
+    And the status of the item i2 is not `delivered`
+    And the status of the item i2 is not `withdrawn`
+    And a reason r2
+    When the person withdraws the item i1 with the reason r2
+    Then the backlog service sets the status of the report r1 to `closed`
+
+  @g95 @r95
+  Scenario: A report is closed when the last item it waits on is withdrawn (case 3)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a report r1
+    And the item i1 refers to the report r1
+    And an item i2
+    And the report r1 refers to the item i2
+    And the status of the item i2 is not `delivered`
+    And the status of the item i2 is not `withdrawn`
+    And a reason r2
+    When the person withdraws the item i1 with the reason r2
+    Then the backlog service sets the status of the report r1 to `closed`
+
+  @g95 @r95
+  Scenario: A report is closed when the last item it waits on is withdrawn (case 4)
+    Given an item i1
+    And the status of the item i1 is `needs-input`
+    And a report r1
+    And the item i1 refers to the report r1
+    And an item i2
+    And the report r1 refers to the item i2
+    And the status of the item i2 is not `delivered`
+    And the status of the item i2 is not `withdrawn`
+    And a reason r2
+    When the person withdraws the item i1 with the reason r2
+    Then the backlog service sets the status of the report r1 to `closed`
+
+  @g96 @r96
+  Scenario: A report stays open while another item it refers to is not delivered or withdrawn
+    Given an item i1
+    And the status of the item i1 is `in-batch`
+    And a report r1
+    And the item i1 refers to the report r1
+    And an item i2
+    And the report r1 refers to the item i2
+    And the status of the item i2 is not `delivered`
+    And the status of the item i2 is not `withdrawn`
+    And an item i3
+    And the report r1 refers to the item i3
+    And the status of the item i3 is not `delivered`
+    And the status of the item i3 is not `withdrawn`
+    And a session s1
+    When the session s1 delivers the item i1
+    Then the backlog service does not set the status of the report r1 to `closed`

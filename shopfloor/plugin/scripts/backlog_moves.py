@@ -70,11 +70,19 @@ def moved(item, command, change=None, reason=None):
     return before
 
 
+# The commands whose move each report the item refers to is told of (items r89, r90, r93, r95; b1095).
+TOLD = ("work shape", "work ready", "work withdraw")
+
+
 def move(root, name, command, change=None, reason=None):
-    """Move the item `name` by its command's row (`moved`) and commit it."""
+    """Move the item `name` by its command's row (`moved`) and commit it; each report it refers to then told of the
+    move when the command is one of `TOLD` (backlog_report_news)."""
     item = find(root, name)
     before = moved(item, command, change, reason)
     commit(root, item, "%s: %s %s -> %s" % (command, label(item), before, item.status))
+    if command in TOLD:
+        import backlog_report_news
+        backlog_report_news.tell(root, item, before, command, item.sections.get("Withdrawn"))
     return item
 
 
