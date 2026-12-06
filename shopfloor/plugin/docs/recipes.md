@@ -29,7 +29,8 @@ run](reference/commands.md#how-the-commands-are-run) shows how to run them from 
 [park and answer](#park-a-question-mid-batch-and-answer-it) · [abandon a batch](#abandon-a-batch) ·
 [defects and comparisons](#record-a-defect-and-compare-two-batches) ·
 [decisions and records](#write-a-design-decision-or-a-record) · [watch requests](#watch-requests-while-you-work) ·
-[keep the person's words](#keep-the-persons-words) · [`.shop/delivery.toml`](#set-batch-knobs-and-prices)
+[keep the person's words](#keep-the-persons-words) · [checks in CI](#run-the-checks-in-ci) ·
+[`.shop/delivery.toml`](#set-batch-knobs-and-prices)
 
 ## Add a word to the vocabulary
 
@@ -658,6 +659,62 @@ I'm going offline. Please take care of pull requests and getting to 4.0.
 
 Once 4.0 is done, take a new backlog item to make some nice user documentation for the plugin and then get to work on the backlog item. I trust you to make some delightful docs.
 ```
+
+## Run the checks in CI
+
+**When:** your `main` is protected and pull requests are opened outside Claude too, so the spec check and the
+scenarios should run on every pull request, with the plugin at the release your repository is on.
+
+`.shop/plugin-version` holds that release (`0.55.0`); the plugin is published as `dstengle/shopfloor`, tagged
+`v<release>`. This GitHub Actions job, as `.github/workflows/shop.yml`, fetches the plugin at that tag, installs
+pytest and pytest-bdd into a `.venv` and the grammar tools with `shop tools install`, then runs `shop spec check`,
+`shop features generate --check` and the scenarios:
+
+```yaml
+name: shop
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch the plugin at the pinned release
+        run: |
+          git clone --depth 1 --branch "v$(cat .shop/plugin-version)" \
+            https://github.com/dstengle/shopfloor.git "$RUNNER_TEMP/shopfloor"
+          echo "SHOP=$RUNNER_TEMP/shopfloor/scripts/shop" >> "$GITHUB_ENV"
+          echo "PYTHONPATH=$RUNNER_TEMP/shopfloor/scripts" >> "$GITHUB_ENV"
+      - name: Install pytest, pytest-bdd and the grammar tools
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install pytest pytest-bdd
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          python3 "$SHOP" tools install --python .venv/bin/python
+      - name: shop spec check
+        run: |
+          out="$(python3 "$SHOP" spec check 2>&1)"; printf '%s\n' "$out"
+          printf '%s\n' "$out" | grep -qx 'outcome: passed'
+      - name: shop features generate --check
+        run: |
+          out="$(python3 "$SHOP" features generate --check 2>&1)"; printf '%s\n' "$out"
+          printf '%s\n' "$out" | grep -qx 'outcome: passed'
+      - name: The scenarios
+        run: python3 -m pytest -q -p work_items
+```
+
+Each `shop` step is gated on its outcome line, `outcome: passed`, not its exit: a `shop` command exits 0 on a failed
+check too (see [upgrading](upgrading.md), 0.53.0 "status gates"). pytest is gated on its exit as usual; `-p work_items`
+is the plugin's pytest plugin, found through `PYTHONPATH`, so a scenario of a line not yet built is an expected
+failure. If your context is a folder of the repository (`shop.toml` names it), give each step after the checkout
+`working-directory: <folder>`. When you upgrade the plugin, the upgrade commits the new `.shop/plugin-version` and the
+job follows it.
 
 ## Set batch knobs and prices
 
