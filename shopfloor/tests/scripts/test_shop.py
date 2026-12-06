@@ -23,7 +23,7 @@ def test_shop_answers_a_command_as_the_command_does(command):
 
 def test_shop_keeps_a_refusal_and_its_exit():
     shop, direct = run(str(SCRIPTS / "shop"), "spec", "nosuch"), run(str(SCRIPTS / "spec"), "nosuch")
-    assert direct.returncode != 0
+    assert direct.returncode == 0 and direct.stderr.endswith("outcome: refused\n"), direct.stderr
     assert (shop.stdout, shop.stderr, shop.returncode) == (direct.stdout, direct.stderr, direct.returncode)
 
 
@@ -43,4 +43,5 @@ def test_shop_help_lists_every_command():
 def test_shop_refuses_a_command_it_does_not_run():
     for args in ([], ["model"], ["nosuch"]):
         done = run(str(SCRIPTS / "shop"), *args)
-        assert done.returncode == 2 and "usage: shop" in done.stderr, (args, done.stderr)
+        assert done.returncode == 0 and "usage: shop" in done.stderr, (args, done.stderr)
+        assert done.stderr.endswith("outcome: refused\n"), (args, done.stderr)

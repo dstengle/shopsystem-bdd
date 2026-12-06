@@ -38,7 +38,7 @@ def test_shop_prints_no_notice(command):
 
 def test_a_refusal_keeps_its_exit_and_its_own_stderr():
     old, shop = run(str(SCRIPTS / "spec"), "nosuch"), run(str(SCRIPTS / "shop"), "spec", "nosuch")
-    assert old.returncode == shop.returncode != 0
+    assert old.returncode == shop.returncode == 0 and shop.stderr.endswith("outcome: refused\n"), shop.stderr
     assert old.stderr == notice("spec") + shop.stderr
 
 

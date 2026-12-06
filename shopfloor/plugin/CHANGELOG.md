@@ -37,6 +37,16 @@ been renamed or retired since.
 
 ## Unreleased
 
+**Every command of shop exits 0 but on a crash** (decision 0156, b3). A command that ran to its response exits 0,
+whatever its outcome: done, returned, passed, refused, failed and bad usage alike; it exits 1 only when it crashed
+(broken). Before, a refusal and a failed check exited 1 and bad usage 2. What a command did is its outcome, the last
+line on stderr (`outcome: <word>`) or the envelope's under `--json`: a gate reads
+`shop spec check 2>&1 | grep -qx 'outcome: passed'`. `tutorial_hook check` says whether the step is done and exits 0;
+a `--hook` command answers Claude Code as before. The upgrade step 0.53.0 "status gates" changes no file and names,
+by path and line, each line of a tracked file that reads the exit of a `shop` command (a CI workflow, a Makefile, a
+shell script's `&&`, `||` or `if`, `.shop/delivery.toml`'s `[batch] tests` and `[review] checks`, a live chore's
+check), with the gate on its outcome in its place.
+
 ## 0.52.4: a batch runs as a workflow, not a driver agent
 
 - **Batches cost less and do not stall** (b1158, b1159, decision 0177): when you ask the session to build a batch, it

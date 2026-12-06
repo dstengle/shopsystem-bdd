@@ -156,7 +156,6 @@ module: tracking
 - **session** (noun) → object session. One Claude Code conversation with its own id and transcript: the person's, a stage or a dispatch. This: the session that runs the command. Not: conversation, chat.
 - **item** (noun) → object item. One file of the backlog, `.shop/backlog/b<n>.md`: work this bounded context may do, with its requirement lines, its provenance and its ratings, named by its id `b<n>` and its title.
 - **workspace name** (noun) → object workspace name. The name a git branch or an upstream branch is known by.
-- **chore** (noun) → object chore. What an item with no requirement line names in their place: the files its work changes and the command whose exit code 0 shows the work done.
 - **observation** (noun) → object observation. An entry of `.shop/records/observations.md`, with its id and its date.
 - **thread** (noun) → object thread. The GitHub issue, on the GitHub repository of a request's upstream, that carries the request's conversation.
 - **entry** (noun) → object entry. One step of a request's conversation, posted on its issue.
@@ -232,3 +231,4 @@ module: tracking
 - **display** (verb, action) → operation backlog.display. A session shows a message of its own on the screen, each item and batch id the message mentions given with its title. Forms: displays, displayed. Frame: <actor> displays <message>.
 - **mention** (verb, state) → relation message.mentions. A message holds the id of an item or of a batch. Forms: mentions, mentioned. Frame: <message> mentions <item>.
 - **mention** (verb, state) → relation message.mentions. A message holds the id of a batch. Forms: mentions, mentioned. Frame: <message> mentions <batch>.
+- **chore** (noun) → object chore. What an item with no requirement line names in their place: the files its work changes and the command that shows the work done, when it exits 0 and no `shop` command it runs leaves the outcome refused, failed or broken unread.

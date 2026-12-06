@@ -48,6 +48,23 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.52 to 0.53
+
+**One upgrade step, 0.53.0 "status gates".** From 0.53.0 every `shop` command exits 0 when it ran to its response, a
+refusal, a failed check and bad usage included, and 1 only when it crashed (design-decision 0156). A line that reads
+the exit of a `shop` command, as `shop spec check && echo ok`, `if shop tools check`, or a CI step `run: shop spec
+check`, passes on a refusal and a failed check from then on. The step changes no file: it names each such line of a
+tracked file (a CI workflow, a Makefile, a shell script, `.shop/delivery.toml`'s `[batch] tests` and `[review]
+checks`, the check of a chore not yet delivered) by its path and line, with the gate on the outcome to write in its
+place:
+
+```bash
+shop spec check 2>&1 | grep -qx 'outcome: passed'
+```
+
+`outcome: done` is the word of a command that is no check, and `outcome: refused` of a refusal a check expects. Rewrite
+each line named, then commit.
+
 ## From 0.51 to 0.52
 
 **No upgrade step.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository to the new

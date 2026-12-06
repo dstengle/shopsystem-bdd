@@ -87,7 +87,8 @@ note = { positional = 1, example = "1" }
 
 - **`[programs]`** maps a command's first word to its program, a path from the context's root.
 - **`[outcomes]`** says how each outcome shows: its exit code (0 or 1, never another), and the stream its content
-  and its errors go to. `json` names the option that prints the envelope.
+  and its errors go to. Your program picks its own; the plugin's own commands exit 0 for every response and 1 only
+  for `broken` (decision 0156). `json` names the option that prints the envelope.
 - **`[operations."<service>.<operation>"]`** gives the `command` that requests the operation, or a `hook` (a Claude
   Code hook that drives it, such as `SessionStart`) with its `command`.
 - **`requirements`** under an operation's table lists, generated, the requirements that govern it: each line whose

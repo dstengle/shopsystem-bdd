@@ -18,6 +18,7 @@ object initiative
 object tracked file kind of file
   relations: has → stem (many)
   relations: relies on → old modules folder (many)
+  relations: holds → status gate (many)
 
 object uncommitted change kind of text
 
@@ -125,4 +126,6 @@ object old modules folder kind of file
 object Set up this repository for the plugin kind of text
 
 object /tutorial kind of text
+
+object status gate kind of text
 ```

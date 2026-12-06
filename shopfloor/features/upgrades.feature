@@ -1319,6 +1319,35 @@ Feature: Upgrades
     When the person upgrades this repository
     Then the upgrades service keeps the instructions file i1
 
+  @g52 @r52
+  Scenario: Every command of shop exits 0 but on a crash, its outcome saying what it means, and an upgrade names what gates on an exit
+    Given the tracked file `.shop/plugin-version` holds "0.52.4"
+    And the tracked file `spec/index.md` holds:
+      """
+      ---
+      id: bounded-context/example.org/acme/shop
+      title: shop
+      language: codified-2
+      ---
+      # shop
+      """
+    And the tracked file `.github/workflows/check.yml` holds:
+      """
+      jobs:
+        check:
+          steps:
+            - run: shop spec check && echo checked
+      """
+    And the release of this repository is `0.52.1`
+    And the release of this plugin is `0.99.0`
+    And a status gate s1
+    And a tracked file t1
+    And the tracked file t1 holds the status gate s1
+    When the person upgrades this repository
+    Then the upgrades service returns the tracked file t1
+    And the upgrades service returns the status gate s1
+    And the upgrades service keeps the tracked file t1
+
   @g53 @r53
   Scenario: An upgrade to 0.47.0 writes the kind of each file that has none
     Given the tracked file `.shop/plugin-version` holds "0.46.1"

@@ -71,9 +71,11 @@ the item up. The rest of this page goes command by command.
 
 ## Things every command shares
 
-- **Exit codes.** `0` success (the outcome `done`, `returned` or `passed`), `1` refused, a check failed, or broken,
-  `2` bad usage. A refusal starts with the tool's name, says why, and changes nothing. Exit 1 does not say which of the
-  three it was: read the outcome.
+- **Exit codes.** `0` whenever the command ran to its response, whatever its outcome: `done`, `returned`, `passed`,
+  `refused`, `failed` and bad usage alike; `1` only when it crashed (`broken`). No other code is used (from 0.53.0;
+  before, a refusal and a failed check exited 1 and bad usage 2). The exit says only whether the program crashed: what
+  it did is its outcome. A refusal starts with the tool's name, says why, and changes nothing. A `--hook` command
+  answers Claude Code in its protocol, its exit as the hook's.
 - **The outcome.** The last line on stderr is `outcome: <word>`: `done`, `returned`, `refused`, `passed`, `failed` or
   `broken`. Bad usage is `refused`, with the reason `bad usage`, and a crash is `broken`, with its traceback; `--help`
   and a `--hook` command say nothing. A shell gate reads that line and so fails closed when a command crashes before it
@@ -83,9 +85,10 @@ the item up. The rest of this page goes command by command.
   shop spec check 2>&1 | grep -qx "outcome: passed"
   ```
 
-  Under `--json` it is the envelope's `outcome`. A chore's check, `[batch] tests` and the tutorial's steps hold when the
-  command exits 0 and leaves no `refused`, `failed` or `broken` outcome unread on stderr: `shop A && grep b` does not
-  hold when A is refused. A check that expects a refusal reads it:
+  Under `--json` it is the envelope's `outcome`. A gate that reads the exit alone (`shop A && grep b`, `if shop A`, a CI
+  step `run: shop A`) passes on a refusal and a failed check: `shop migrate upgrade` to 0.53.0 names each such line of a
+  tracked file. A chore's check, `[batch] tests` and the tutorial's steps hold when the command exits 0 and leaves no
+  `refused`, `failed` or `broken` outcome unread on stderr: `shop A && grep b` does not hold when A is refused. A check that expects a refusal reads it:
   `shop ... 2>&1 | grep -qx "outcome: refused"`.
 - **`--root`.** `shop work` and `shop spec` take `--root <dir>` before the subcommand (default: the current directory).
   `shop features generate` and `shop features vocab` take it after. `shop features` takes `--dir` for its feature files,
@@ -1109,7 +1112,7 @@ Watches the open requests' issues and prints each new comment or ask once, then 
 Synopsis: `shop work watch [--every EVERY] [--polls POLLS] [--forward] [--hook]`
 
 - `--every`: seconds between polls (default 60).
-- `--polls`: give up, exit 1, after this many empty polls (default: never).
+- `--polls`: give up, refused, after this many empty polls (default: never).
 - `--forward`: wake on GitHub's events through `gh webhook forward`, polling notifications where it cannot. Claude
   runs this one with the Monitor tool.
 - `--hook`: the SessionStart hook's form. See [Hooks](#hooks).
@@ -1277,7 +1280,7 @@ refusal is in [Writing requirements](../writing-requirements.md).
 Lists the context's words by category: actors, kinds, attributes, events, conditions.\
 Synopsis: `shop spec lexicon [--check]`
 
-- `--check`: report problems with the terms (`v_t4` to `v_t17`), and exit 1 when there is any.
+- `--check`: report problems with the terms (`v_t4` to `v_t17`), the outcome `failed` when there is any.
 
 ```console
 $ shop spec lexicon
@@ -1309,7 +1312,7 @@ which also means:
 ### `shop spec check`
 
 Solves the facts of the repository against the design model's rules and prints every violation (`v_...`), then
-warnings (`w_...`), unresolved references and file problems. Exits 1 on any violation. Without clingo, gf, gf-rgl or
+warnings (`w_...`), unresolved references and file problems. Its outcome is `failed` on any violation. Without clingo, gf, gf-rgl or
 pgf it could not run: it is refused, naming the missing one.\
 Synopsis: `shop spec check [--json] [--limit LIMIT] [--item b<n>]`
 
@@ -1369,8 +1372,8 @@ Synopsis: `shop spec forms [--json] [--check]`
   each form's `kind` the kind of its writer: `command`, `item` (a plugin item that will give it one) or `hand`; and of
   each form with frontmatter, by its name, the kinds its `kind:` may say, each with the type of its `id:`, and the
   fields it requires besides the two.
-- `--check`: print nothing and exit 0 unless a form is written by hand; each such form is named on stderr and it
-  exits 1.
+- `--check`: print nothing and pass unless a form is written by hand; each such form is named on stderr and the
+  outcome is `failed`.
 
 ```console
 $ shop spec forms
@@ -1390,7 +1393,7 @@ each requirement whose trigger requests the operation, its refusals among them, 
 current (`current`) and exits 0.\
 Synopsis: `shop spec annotate [<adapter contract> ...] [--check]`
 
-- `--check`: write nothing; each stale contract is named on stderr and it exits 1. `shop spec check` fails the same
+- `--check`: write nothing; each stale contract is named on stderr and the outcome is `failed`. `shop spec check` fails the same
   contract too, naming each operation and requirement (`v_a5`, `v_a6`).
 
 ```console
@@ -1785,7 +1788,7 @@ Writes `features/<capability>.feature` from each codified capability (all of the
 group, tagged `@g<n> @r<n>`. Feature files are never edited by hand.\
 Synopsis: `shop features generate [--check] [--preview FILE] [--root ROOT] [CAPABILITY ...]`
 
-- `--check`: write nothing; exit 1 naming each file that differs from what it would write.
+- `--check`: write nothing; fail naming each file that differs from what it would write.
 - `--preview <file>`: print the feature of a draft capability file.
 
 ```console
@@ -1880,7 +1883,7 @@ gf-rgl 20250812 already installed
 
 ### `shop tools probe`
 
-Prints one line a tool, its version or what is missing, then the grammar block. Exits 1 when any is missing. In a
+Prints one line a tool, its version or what is missing, then the grammar block. Its outcome is `failed` when any is missing. In a
 project with no Python file yet it probes the grammar tools alone.\
 Synopsis: `shop tools probe [--python PYTHON] [--log] [--json]`
 
@@ -1919,7 +1922,7 @@ the project states no import contracts
 
 ### `shop tools size`
 
-Prints each tracked Python file over a line limit (300 by default), and exits 1 when there is any.\
+Prints each tracked Python file over a line limit (300 by default), the outcome `failed` when there is any.\
 Synopsis: `shop tools size [--python PYTHON] [--limit LIMIT]`
 
 ```console
