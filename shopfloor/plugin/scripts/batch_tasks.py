@@ -82,16 +82,19 @@ def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None,
     return batch_command.said(words, ran), batch_command.run(ran, tree, env)
 
 
-def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=(), key=None):
-    """Refused when the tests do not hold (outcome_read, b943: `[batch] tests` may name a `shop` command); of a task
-    `key`, its last failures run first (batch_rerun, b474)."""
+def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=(), key=None, alone=False):
+    """The ids of the failed tests that succeeded alone (`alone`, b1188), else refused when the tests do not hold
+    (outcome_read, b943: `[batch] tests` may name a `shop` command); of a `key`, its last failures run first
+    (batch_rerun, b474)."""
     def run(args):
         return run_tests(root, tree, strict, workspace, unreached, args=args)
     command, done = batch_rerun.tests(root, key, run) if key else run(())
-    if not outcome_read.holds(done):
+    passed = batch_rerun.alone(root, key, run, done) if alone and key else []
+    if not passed and not outcome_read.holds(done):
         tail = "\n".join((done.stdout + done.stderr).splitlines()[-20:])
         raise Refused("%s: the tests `%s` failed in %s (%s):\n%s" % (command_name, command, tree,
                                                                   outcome_read.why(done), tail))
+    return passed
 
 
 def item_ids(root, item):

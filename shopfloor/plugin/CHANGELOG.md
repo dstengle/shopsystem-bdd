@@ -45,6 +45,9 @@ been renamed or retired since.
 - **`work batch done` and the laid-lines check collect faster** (b1194). The `work_items` plugin reads and resolves
   the test files `$SHOPSYSTEM_UNREACHED` names once a session, not once for every path pytest visits, so a done of a
   few tests no longer spends about 13 s collecting.
+- **A test that fails only in the whole suite no longer stops a review** (b1188). When `shop work batch review`'s
+  run of the tests fails, the failed tests are run again alone once; when they pass the review goes on and names each
+  as `succeeded alone: <test>`, so `shop work batch advance` returns no `look at failure` for them.
 
 ## 0.57.0: shop-ci gates a CI step on its exit
 
