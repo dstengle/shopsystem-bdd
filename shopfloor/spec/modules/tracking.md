@@ -70,6 +70,7 @@ object directive kind of file
   attributes: status: live | promoted | dropped
   lifecycle status: live → promoted; live → dropped
   relations: has → quote (many)
+  relations: outlasts → directive age limit (many)
 
 object relation row kind of text
 
@@ -250,4 +251,8 @@ object report kind of text
   relations: duplicates → original (many)
 
 object original
+
+object directive review
+
+object directive age limit
 ```

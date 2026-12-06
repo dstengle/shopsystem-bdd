@@ -908,3 +908,28 @@ shall [x4: thing `every` (parameter), x7: thing `no-noun` (parameter), x8: thing
     use(subject: x12, object: x13)
     keep(e2, subject: x11, object: x12)
 ```
+
+## r50
+From: b737 r50.
+
+```reading
+While a requirement of a requirement group of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the requirement group uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
+shall [x4: thing `no-noun` (parameter), x5: thing `rc-object` (parameter), x6: thing `named` (parameter), x9: agent the person (constant), x11: service the scenarios service (constant)]
+  while [x1: requirement, x2: requirement group, x3: capability, x7: code, x8: requirement]
+    of(x2, x3)
+    of(x1, x2)
+    use(subject: x1, object: x4)
+    use(subject: x1, object: x5)
+    use(subject: x1, object: x6)
+    use(subject: x1, object: x7)
+    distinct(x8, x1)
+    of(x8, x2)
+    use(subject: x8, object: x6)
+    use(subject: x8, object: x7)
+  when [x10: feature]
+    of(x10, x3)
+    request(e1, scenarios.generate, subject: x9, object: x10)
+  response [x12: scenario]
+    of(x12, x2)
+    keep(e2, subject: x11, object: x12)
+```

@@ -480,7 +480,7 @@ a relative clause whose object is the noun
 - Since: b240
 - Form: <noun> that <subject> <verb>
 - Functions: `k_\w+_Gapped_k_\w+|g_\w+|r\d+_\w+_Gap`
-- Cited by: consistency#r24, scenarios#r20, scenarios#r48
+- Cited by: consistency#r24, scenarios#r20, scenarios#r48, scenarios#r50
 - Example and its reading:
 
 ```construct
@@ -676,7 +676,7 @@ there is none
 - Since: b240
 - Form: no <noun>
 - Functions: `DetNo`
-- Cited by: consistency#r28, scenarios#r23, scenarios#r45, scenarios#r48, scenarios#r47, scenarios#r49
+- Cited by: consistency#r28, scenarios#r23, scenarios#r45, scenarios#r48, scenarios#r47, scenarios#r49, scenarios#r50
 - Example and its reading:
 
 ```construct
@@ -985,7 +985,7 @@ a noun named by a code
 - Since: b240
 - Form: the <noun> `<code>`
 - Functions: `k_\w+_Named`
-- Cited by: scenarios#r48
+- Cited by: scenarios#r48, scenarios#r50
 - Example and its reading:
 
 ```construct

@@ -232,3 +232,6 @@ module: tracking
 - **mention** (verb, state) → relation message.mentions. A message holds the id of an item or of a batch. Forms: mentions, mentioned. Frame: <message> mentions <item>.
 - **mention** (verb, state) → relation message.mentions. A message holds the id of a batch. Forms: mentions, mentioned. Frame: <message> mentions <batch>.
 - **chore** (noun) → object chore. What an item with no requirement line names in their place: the files its work changes and the command that shows the work done, when it exits 0 and no `shop` command it runs leaves the outcome refused, failed or broken unread.
+- **the directive review** (proper noun) → object directive review. The review of the skill `shopfloor:reviewing-directives`, which a session offers the person and in which each live directive is promoted to an item, kept or dropped on the person's word.
+- **the directive age limit** (proper noun) → object directive age limit. The number of days since its date past which a live directive is to be reviewed, 7.
+- **outlast** (verb, state) → relation directive.outlasts. A directive outlasts the directive age limit when more than the directive age limit of days have passed since its date. Forms: outlasts, outlasted. Frame: <directive> outlasts <directive age limit>.
