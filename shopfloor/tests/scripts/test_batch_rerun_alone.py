@@ -57,7 +57,7 @@ def test_kept_ids_failing_focused_are_refused_not_run_alone_again(repo, monkeypa
     from plumbing.shop_files import Refused
     batch_rerun.keep(repo, "batch-1", ["tests/x.py::test_a", "tests/x.py::test_b"])
     calls, answers = [], [(1, FAILED), (0, "2 passed\n"), (0, "9 passed\n")]
-    def run_tests(root, tree, strict, workspace, unreached, args=()):
+    def run_tests(root, tree, strict, workspace, unreached, extra=None, args=()):
         calls.append(list(args))
         code, out = answers.pop(0)
         return "pytest", done(code, out)
