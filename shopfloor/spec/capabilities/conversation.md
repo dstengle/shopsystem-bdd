@@ -52,6 +52,11 @@ Moved to `spec/vocabulary/` and `spec/model/` (the domain contract, 0.38.0).
   most 50 of them in the backlog's rank order, and of the batches not merged or abandoned, then, with more open items
   than that, a line naming `python3 <scripts>/shop work names` for the rest; it prints nothing when there is nothing
   to name, and never fails.
+- `work display --message <text>` prints the message with each item's quoted title beside its id and each batch's
+  items' labels in parentheses beside its id; an id no item or batch has, one already followed by a double quote or
+  a parenthesis and one inside a longer word (a branch, a path) stay as written. The MessageDisplay hook runs
+  `scripts/conversation_hook display`, the same as `work display --hook`, which gives the `delta` of its stdin back
+  as `hookSpecificOutput.displayContent`, display only, prints nothing when nothing changes, and never fails.
 - A directive is the file `.shop/directives/<n>.md`, named `directive-<n>`: its frontmatter holds its status, its
   date, the quote it cites and, once promoted, `promoted_to` (`b<n>`, a design-decision's id or `CLAUDE.md`); its body
   the person's words and, once dropped, the reason under `## Why dropped`. `work directive "<words>"` writes the

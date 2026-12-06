@@ -1785,3 +1785,59 @@ shall [x1: agent the person (constant), x5: service the backlog service (constan
     of(x4, x3)
     keep(e4, subject: x5, object: x3)
 ```
+
+## r103
+From: b870 r103.
+
+```reading
+While an item exists, when a session displays a message that mentions the item, the backlog service shall return the message and every title of the item.
+shall [x4: service the backlog service (constant)]
+  while [x1: item]
+    exists(x1)
+  when [x2: session, x3: message]
+    mention#2(subject: x3, object: x1)
+    request(e1, backlog.display, subject: x2, object: x3)
+  response
+    return(e2, subject: x4, object: x3)
+    every [x5: title]
+      of(x5, x1)
+      scope
+        return(e3, subject: x4, object: x5)
+```
+
+## r104
+From: b870 r104.
+
+```reading
+While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and every title of the item.
+shall [x5: service the backlog service (constant)]
+  while [x1: batch, x2: item]
+    in(x2, x1)
+  when [x3: session, x4: message]
+    mention#3(subject: x4, object: x1)
+    request(e1, backlog.display, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x4)
+    every [x6: title]
+      of(x6, x2)
+      scope
+        return(e3, subject: x5, object: x6)
+```
+
+## r105
+From: b870 r105.
+
+```reading
+While an item does not exist, when a session displays a message that mentions the item, the backlog service shall return the message and not change the message.
+shall [x4: service the backlog service (constant)]
+  while [x1: item]
+    not
+      exists(x1)
+  when [x2: session, x3: message]
+    mention#2(subject: x3, object: x1)
+    request(e1, backlog.display, subject: x2, object: x3)
+  response
+    return(e2, subject: x4, object: x3)
+    not
+      change(e3, subject: x4, object: x3)
+```

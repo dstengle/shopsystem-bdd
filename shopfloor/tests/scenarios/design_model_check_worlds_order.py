@@ -100,7 +100,8 @@ def handing(comma):
 SENSED = ("term has sense", "sense has value order")
 ROWS = [
     (SENSED + ("requirement use `value-compare`", "requirement oblige act", "requirement forbid act"),
-     senses(CROSS_AFTER, UNPRINTED), {}),
+     senses(CROSS_AFTER, UNPRINTED), {},
+     ("capability has requirement", "requirement has trigger", "requirement use term")),
     (SENSED + ("requirement use `value-compare`",), senses(CROSS), {"t1": "the senses of version"}),
     (SENSED + ("requirement use `value-same`",), senses(CROSS_SAME), {"t1": "the senses of version"}),
     (("requirement has precondition", "precondition use order"), line(PRECONDITION), NAMED),
@@ -109,8 +110,9 @@ ROWS = [
     (("requirement use `value-compare`", "requirement use term", "term has no value order"), line(UNORDERED),
      {"t1": "status"}),
     (("requirement use `value-compare`", "requirement oblige act", "requirement forbid act"), line(AFTER, UNPRINTED),
-     {}),
-    (("comparison contradict comparison", "requirement oblige act", "requirement forbid act"), line(AFTER, BEFORE), {}),
+     {}, ("capability has requirement", "requirement has trigger")),
+    (("comparison contradict comparison", "requirement oblige act", "requirement forbid act"), line(AFTER, BEFORE), {},
+     ("capability has requirement", "precondition has comparison", "requirement has precondition")),
     (("requirement use `value-compare`",), line(COMPARED), {}),
     (("requirement use `value-same`",), line(SAME), {}),
     (("requirement use order", "order on term", "term has no value order"), line(OUTCOMES), {"t1": "outcome"}),

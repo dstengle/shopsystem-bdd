@@ -4,7 +4,10 @@ kept (design_model_check_handlers_facts): each world of the table is the one a c
 of the kind, and what the output names each other instance by (`ALIASES`: an instance said as another was).
 
 A row's facts must all be among the scenario's; the first row that matches builds the world, so a row comes before
-any row whose facts are a part of its own. A scenario whose facts no row has fails, naming them; a row of `nothing` is the base world's."""
+any row whose facts are a part of its own. A row's fourth element, when it has one, names the facts its world holds
+besides those it needs (b880); a scenario fact the matched row leaves unread, neither of these nor of `HELD` (what
+every world holds), fails it through scenario_unread. A scenario whose facts no row has fails, naming them; a row of
+`nothing` is the base world's."""
 import importlib.util
 import sys
 from pathlib import Path
@@ -36,6 +39,7 @@ ELEMENT = _sibling("design_model_check_worlds_element.py", "shop_design_model_ch
 RESPONSE = _sibling("design_model_check_worlds_response.py", "shop_design_model_check_worlds_response")     # b543
 CHAIN = _sibling("design_model_check_worlds_chain.py", "shop_design_model_check_worlds_chain")     # b545
 REDEFINES = _sibling("design_model_check_worlds_redefines.py", "shop_design_model_check_worlds_redefines")     # b847
+UNREAD = _sibling("scenario_unread.py", "shop_scenario_unread")     # b880
 
 
 class As:
@@ -159,13 +163,14 @@ def nothing(step):
     pass
 
 
+HELD = ()     # the facts every world holds, read by all (b880)
 NONCONFORMING = "When a session ends a stage, `work` shall banana the stage."
 AMBIGUOUS = "every session that follows a stage and the stage"     # the words r1 of "ambiguous" reads two ways
 UNDONE = "While every stage is not `done`, when the person runs `work start`, `work` shall exit successfully."
 TABLE = REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
     # the base world: nothing violates a rule, and it has facts
     (("no thing violate rule",), nothing, {}),
-    (("this bounded context has fact",), nothing, {}),
+    (("this bounded context has fact",), nothing, {}, ("this bounded context not has fact",)),
     # model check: a rule's code
     (("capability violate `v15a`",), capability("unnumbered"), {}),
     (("capability violate `v15b`",), capability("renumbered"), {}),
@@ -189,7 +194,7 @@ TABLE = REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS +
     (("term violate `v_t16`",), term("unmarked"), {}),
     (("pack violate `v_t17`",), lambda step: P.bounded_context(step, "misimporting"), {}),
     (("observation violate `w_uncited_obs`",), nothing, {}),
-    (("capability violate `w_unserved_cap`",), served, {}),
+    (("capability violate `w_unserved_cap`",), served, {}, ("this bounded context has no job",)),
     # model check: a file not of its form
     (("request not conform request form",), request("misformed"), {}),
     (("capability not conform capability id form",), capability("misnamed"), {}),
@@ -199,7 +204,8 @@ TABLE = REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS +
     (("design-decision has no section",), old(C.headless, "design-decision", "d1", "headless"), {}),
     (("term not conform entry form",), term("malformed"), {}),
     (("this bounded context not conform final layout",), unmigrated, {}),
-    (("scenario refer requirement id",), old(C.scenario, "scenario", "s1", "misreferring"), {}),
+    (("scenario refer requirement id",), old(C.scenario, "scenario", "s1", "misreferring"), {},
+     ("capability not holds requirement id", "scenario has capability")),
     (("interpreter not import `clingo`",), clingoless("clingoless"), {}),
     (("interpreter import `clingo`", "this interpreter not import `clingo`"), clingoless("clingoless"), {}),
     # model check: the entries of a verb
@@ -210,54 +216,66 @@ TABLE = REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS +
     (("term is `attribute`", "term has sense"), term("attributed"), {}),     # b538: one attribute word, two kinds
     (("term has sense",), term("polysemous"), {}),
     (("term redefine pack",), term("redefining"), {}),
-    (("this bounded context import pack",), importing, {}),
+    (("this bounded context import pack",), importing, {}, ("pack has term", "pack not has term")),
     # model decisions, model rules, work record
-    (("decisions index not holds index entry",), stale_index, {}),
+    (("decisions index not holds index entry",), stale_index, {}, ("design-decision has index entry",)),
     (("no decisions index lack index entry",), current_index, {}),
-    (("rule catalogue not holds catalogue entry",), stale_catalogue, {}),
+    (("rule catalogue not holds catalogue entry",), stale_catalogue, {}, ("rule has catalogue entry",)),
     (("text not conform node id form",), unattributed, {}),
     (("requirement not conform language reference",), line(NONCONFORMING), {}),
 ] + MEMBER.ROWS + NEGATED.ROWS + FRAMES.ROWS + [
     # model parse: the constructs
     (("capability has requirement", "requirement use `only`", "requirement allow act"), capability("restricting"),
-     {}),
+     {}, ("requirement oblige act",)),
     (("capability has requirement", "requirement use `only`", "requirement use `holds-relation`"),
-     capability("holding"), {}),
+     capability("holding"), {}, ("requirement has translation",)),
     (("capability has requirement", "requirement use `count`", "requirement use `holds-relation`"),
-     capability("capping"), {}),
+     capability("capping"), {}, ("requirement has translation",)),
     (("requirement has logical form", "requirement conform language reference"), nothing, {}),
-    (("this corpus holds logical form",), nothing, {}),
+    (("this corpus holds logical form",), nothing, {}, ("requirement has logical form",)),
     (("requirement has logical form",), requirement("ambiguous"), {"a1": AMBIGUOUS}),
     (("run on fragment",), requirement("unfinished"), {"f1": "thing#r1"}),
-    (("count contradict count",), capability("overcounted"), {}),
+    (("count contradict count",), capability("overcounted"), {}, ("capability holds count",)),
     # model parse: the caches
-    (("parse cache holds parse",), CACHE.held, {}),
-    (("compiled grammar exist",), CACHE.compiled, {}),
-    (("no parse cache holds parse",), CACHE.unheld, {}),
+    (("parse cache holds parse",), CACHE.held, {}, ("requirement has parse",)),
+    (("compiled grammar exist",), CACHE.compiled, {},
+     ("no parse cache holds parse", "requirement has compiled grammar", "requirement has parse")),
+    (("no parse cache holds parse",), CACHE.unheld, {}, ("requirement has parse",)),
     # model logic and model explain
     (("`spec` not unify code",), capability("unpairable"), {"r5": "r1"}),
-    (("specification service not unify code",), capability("unpairable"), {"r5": "r1"}),
-    (("precondition use `every`", "precondition use `not-condition`"), line(UNDONE), {}),     # b310
-    (("requirement use `every`",), capability("exhaustive"), {}),
+    (("specification service not unify code",), capability("unpairable"), {"r5": "r1"},
+     ("capability has requirement", "requirement forbid act", "requirement oblige act", "requirement use code")),
+    (("precondition use `every`", "precondition use `not-condition`"), line(UNDONE), {},
+     ("capability has requirement", "requirement has precondition", "requirement has translation")),     # b310
+    (("requirement use `every`",), capability("exhaustive"), {},
+     ("capability has requirement", "requirement forbid act", "requirement has trigger", "requirement oblige act")),
     (("capability has requirement", "requirement override requirement"), capability("overriding"), {}),
     (("requirement override requirement",), requirement("overridden"), {"r3": "r2"}),
-    (("universal condition forbid act",), capability("contravening"), {}),
-    (("requirement permit act",), capability("forbidding"), {}),
-    (("requirement add no consequence",), requirement("restating"), {}),
+    (("universal condition forbid act",), capability("contravening"), {},
+     ("capability has requirement", "requirement oblige act")),
+    (("requirement permit act",), capability("forbidding"), {},
+     ("capability has requirement", "requirement forbid act")),
+    (("requirement add no consequence",), requirement("restating"), {}, ("requirement has consequence",)),
     (("requirement use refusal",), requirement("refusing"), {}),
     (("capability is `codified-2`",), capability("recodified"), {}),
     (("capability is `codified-1`",), capability("old"), {"c1": "thing"}),
-    (("capability has requirement", "requirement conform language reference"), capability("recodified"), {}),
+    (("capability has requirement", "requirement conform language reference"), capability("recodified"), {},
+     ("requirement has translation",)),
     (("capability has requirement", "requirement has no translation"), capability("unread"), {"r1": "shelf#r1"}),
     (("no capability holds requirement id",), old(C.requirement, "requirement id", "r1", "nonexistent"), {}),
 ] + VALUE.ROWS + PARSING.ROWS
 
 
 def build(step):
-    """The world of the first row whose facts the scenario's Givens all said, and its aliases said."""
+    """The world of the first row whose facts the scenario's Givens all said, and its aliases said; a fact the row
+    leaves unread (neither its facts, those it `reads` besides, nor one every world holds) fails the scenario (b880)."""
     facts = set(step.context.get("facts", ()))
-    for needed, builder, aliases in TABLE:
+    for row in TABLE:
+        needed, builder, aliases = row[:3]
         if facts.issuperset(needed):
+            left = facts - set(needed) - set(row[3] if len(row) > 3 else ()) - set(HELD)
+            if left:
+                UNREAD.unread(step, "the facts %s (its world reads %s)" % (sorted(left), sorted(needed)))
             builder(step)
             for name, said in aliases.items():
                 H.says(step, name, step.context.get("says", {}).get(said, said))

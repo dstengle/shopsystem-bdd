@@ -120,6 +120,8 @@ def prepare(step):
         w["groups"] = 1
     elif COL.kind(w, W.kind):     # every, only, counts and two (b273)
         w["lines"] = COL.kind(w, W.kind)
+        if COL.unread(w, w["lines"]):     # b880: a construct its group does not read
+            unread(step, "the constructs %s" % COL.unread(w, w["lines"]))
         COL.bind(w, W.kind)     # b732
         capability(step.repo, COL.groups(w["lines"]))
         w["groups"] = len(COL.LINES[w["lines"]])

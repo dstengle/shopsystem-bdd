@@ -146,6 +146,8 @@ MEANT = {
     "scripts/test_worlds_response.py::scenario": "pytest",
     "scripts/test_conversation_names.py::hook": HOOK,
     "scripts/test_conversation_prompt.py::hook": HOOK,
+    "scripts/test_conversation_display.py::hook": HOOK,
+    "scripts/test_conversation_display.py::test_the_hook_is_silent_when_nothing_changes": HOOK,
     "scripts/test_directive.py::hook": HOOK,
     "scripts/test_directive.py::test_the_hook_exits_0_when_its_modules_are_missing": HOOK,
     "scripts/test_hooks.py::run": HOOK,

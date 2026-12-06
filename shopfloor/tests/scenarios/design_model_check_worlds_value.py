@@ -35,6 +35,7 @@ def line(*texts):
 
 
 ROWS = [
-    (("requirement use `param-of`", "requirement oblige act", "requirement forbid act"), line(IN_USE, CODED), {}),
+    (("requirement use `param-of`", "requirement oblige act", "requirement forbid act"), line(IN_USE, CODED), {},
+     ("requirement has trigger",)),
     (("requirement use `param-of`",), line(IN_USE), {}),
 ]

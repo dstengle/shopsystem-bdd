@@ -31,6 +31,6 @@ DONE = RUN + "print a stage whose status is `done`."
 NEGATED = ("requirement use `not-relative`", "requirement forbid act", "requirement oblige act",
            "requirement use `rc-whose`")
 ROWS = [
-    (NEGATED + ("requirement not use code",), line(UNDONE, OPEN), {}),
+    (NEGATED + ("requirement not use code",), line(UNDONE, OPEN), {}, ("requirement use code",)),
     (NEGATED + ("requirement use code",), line(UNDONE, DONE), {}),
 ]

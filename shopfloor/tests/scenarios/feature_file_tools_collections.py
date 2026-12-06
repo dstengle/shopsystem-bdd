@@ -96,6 +96,20 @@ LINES = {
 }
 
 
+# the constructs each group's world reads (b880): a Given that says another fails its scenario (`unread`)
+READS = {"denied": ("and-condition", "no-noun", "every"), "excluded": ("no-noun", "every"),
+         "negated": ("every", "not-condition"), "capped": ("count", "holds-relation"), "ordered": ("order-by",),
+         "held": ("holds-relation", "rc-subject"), "owned": ("of-relation",), "owned-this": ("of-relation", "this"),
+         "owned-while": ("of-relation", "while"), "satisfy": ("every",), "noholds": ("no-noun", "holds-relation"),
+         "boundary": (), "two": ("two",), "upper": (), "only": ("only",), "every": ("every",)}
+
+
+def unread(w, name):
+    """The constructs a Given says the requirement or its precondition uses that the group `name` does not read."""
+    used = {o.strip("`") for v, _, o, pos in w["facts"] if v == "use" and pos and str(o).startswith("`")}
+    return sorted(used - set(READS[name]))
+
+
 def kind(w, K):
     """The lines the Givens describe: a precondition that uses every or holds a count, a requirement that uses two,
     every or only with a restriction, or no-noun (b299), or has an upper bound (of a count over a row of a response's
