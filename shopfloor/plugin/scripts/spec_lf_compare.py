@@ -7,6 +7,8 @@ of y", of any attribute. One translation of spec_rgl_np's `T_CmpT` and `T_SameAs
   as the line's refusal;
 - the check (`literal`): `ccmp2(R, X, T, Op, Y, Pol)`, which grammar/check.lp reads over the cells of the points the
   pair names: two lines whose comparisons of the same two values contradict never fire together;
+- under every in a condition (`universal`, b319): "the T of every K is (not) after the T of y", `ucmp(R,U,T,Op,Y,Pol)`,
+  which check.lp reads as `ccmp2` of each instance of K that meets the restrictor;
 - the steps (`values`): a value of each thing that meets every comparison and value the line names, which
   spec_lf_order's Givens give.
 """
@@ -57,6 +59,21 @@ def literal(terms, atom, pos):
     if tid is None:
         raise ValueError("no translation of a comparison of the %s of a %s" % (term, x.kind))
     terms.emit("ccmp2", terms.term(x), tid, op, terms.term(y), "pos" if pos else "neg")
+
+
+def universal(w, u, atom, pol, refs):
+    """`ucmp(R,U,T,Op,Y,Pol)` of a comparison in the scope of every K (u), its other side y outside the box (`refs`),
+    u's side first (op turned around where u is the second); False, nothing emitted, when it is not so."""
+    x, term, op, y = atom.args
+    if u not in (x, y) or (y if x == u else x) in refs:
+        return False
+    if y == u:
+        x, y, op = u, x, {"after": "before", "before": "after"}.get(op, op)
+    tid, _ = spec_lf_order.entry(w.ids, u.kind, term)
+    if tid is None:
+        raise ValueError("no translation of a comparison of the %s of a %s" % (term, u.kind))
+    w.emit("ucmp", u.name, tid, op, w.term(y), pol)
+    return True
 
 
 # --- the steps -----------------------------------------------------------------------------------------------------
