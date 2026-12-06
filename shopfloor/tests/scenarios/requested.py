@@ -66,7 +66,7 @@ def capability(node):
 # groups added since the move whose scenarios an old capability's handlers take, as its moved groups' (b309); a
 # group whose own capability has handlers of its own is not listed
 ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-model-check",     # b418
-         **{"consistency#g%d" % n: "design-model-check" for n in (36, 50)},      # b543: a response's request; b233
+         **{"consistency#g%d" % n: "design-model-check" for n in (36, 50, 51)},  # b543: a response's request; b233; b196
          **{"consistency#g%d" % n: "design-model-check" for n in (37, 38, 39)},  # b545: a request followed
          "consistency#g40": "design-model-check",                                # b571: a request with none
          **{"consistency#g%d" % n: "design-model-check" for n in range(41, 50)},  # b579 b569 b724 b742 b751 b756 b187
@@ -87,7 +87,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          **{"items#g%d" % n: "readiness" for n in (75, 65, 66, 67, 68, 69, 70, 71, 74, 78)},   # b654 (b790), b648, b688, b694, b705, b845, b1061
          **{"items#g%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111)},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29
          **{"checking#g%d" % n: "design-model-check" for n in range(52, 58)},
-         "checking#g63": "design-model-check",                                   # b538: an attribute's senses
+         "checking#g63": "design-model-check", "consistency#g52": "design-model-check",    # b538: senses; b319
          "reviews#g9": "batches", "reviews#g10": "batches",     # b492: a base merge resubmitted; b370: the rule catalogue's checks
          "reviews#g11": "batches", "reviews#g12": "batches",    # b69: a batch reopened with the person's finding
          **{"reviews#g%d" % n: "batches" for n in (13, 14, 15, 17, 18, 19, 20, 21, 22)},  # b600, b703; b874, b983: a rebuild; b72

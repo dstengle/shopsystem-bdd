@@ -508,6 +508,12 @@ Restates: design-model-check#r13@0.29.
 ### [g188] A retired capability with its design-decision and no live requirement passes the check
 - [r188] While the status of a capability is `retired` and a design-decision retires the capability and the capability has no requirement, when the person validates this specification, the specification service shall complete the request.
 
+### [g189] A domain model element that refers to a kind of the base grammar passes the check
+- [r189] While the base grammar has a term and an element refers to the term, when the person validates this specification, the specification service shall complete the request.
+
+### [g190] An element under a domain model object spelled by a kind of the base grammar passes the check
+- [r190] While the base grammar has a term and an element belongs to an element that the term spells and no term means the element, when the person validates this specification, the specification service shall complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

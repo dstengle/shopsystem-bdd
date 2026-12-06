@@ -75,7 +75,7 @@ a line that holds at every moment
 - Since: b240
 - Form: <subject> always|never <verb> <object>.
 - Functions: `Necessary|MAlways|MNever|k_\w+_Nec`
-- Cited by: no line
+- Cited by: consistency#r51
 - Example and its reading:
 
 ```construct
@@ -614,7 +614,7 @@ each one
 - Since: b240
 - Form: every <noun>
 - Functions: `DetEvery`
-- Cited by: consistency#r4, consistency#r26, scenarios#r9, scenarios#r12, scenarios#r24, scenarios#r47, scenarios#r49
+- Cited by: consistency#r4, consistency#r26, consistency#r52, scenarios#r9, scenarios#r12, scenarios#r24, scenarios#r47, scenarios#r49, scenarios#r51
 - Example and its reading:
 
 ```construct
@@ -1526,7 +1526,7 @@ one thing's value compared with another's, of one attribute word with one value 
 - Changed: b287
 - Form: the <attribute> of <np> is after|before the <attribute> of <np>
 - Functions: `t_[a-z0-9_]+_\d+_CmpT(?:_t_[a-z0-9_]+_\d+)?`
-- Cited by: consistency#r20
+- Cited by: consistency#r20, consistency#r52, scenarios#r51
 - Example and its reading:
 
 ```construct

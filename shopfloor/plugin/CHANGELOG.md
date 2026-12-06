@@ -39,6 +39,12 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A domain model names grammar 4's base kinds `thing` and `agent` as it names a pack's kinds** (b206). In a
+  codified-2 context, a relation to `agent` or `thing` is no longer v_m8 and keeps its lexicon row, and an attribute of
+  an `object agent` with no vocabulary entry of its own reads as an attribute of the kind agent, so a line about it parses.
+- **`shop spec logic` names a necessity it reads no premise of** (b196). A line of "always" or "never" was silently
+  left out of the check, so `shop spec logic` said `no findings` over it; it now prints it as an `unread <id>` line naming
+  the necessity, which it reads no premise of, as it names a line it has no translation of.
 - **A capability's frontmatter marks it retired, with why and what replaced it** (b101). `shop work retire capability
   --capability <capability> --item <item> --design-decision <decision>` keeps the retirement on the item, refused
   naming the requirement while the capability holds a live one and naming the capability without a design-decision;
@@ -48,6 +54,9 @@ been renamed or retired since.
 - **"The K of X" after "a K of X" names the same thing when their relation row is one** (b230). In `While a worktree
   of a session holds a file, ... print the worktree of the session` the logical form prints the one worktree, not a
   second; the construct catalogue has its entry, `of-relation-again`.
+- **"The T of every K is not after the T of y" in a While clause is read** (b319). `shop spec logic` translates
+  every over a comparison of two things' values in a precondition, each K compared as one comparison is, and
+  `shop features generate` writes its scenario, the K brought in with a value that meets the comparison.
 - **`shop spec logic` reads a relation of cardinality `many` as relating a thing to any number of things** (b187).
   A model relation `(many)` with a preposition (`with`, `for`, `on`, `of`, `in`) was read as relating a thing to one
   thing, so two lines that oblige and forbid an act on things related to it by two codes were never found to clash;

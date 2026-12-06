@@ -2596,3 +2596,36 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
   response
     complete(e2, subject: x6, object: x7)
 ```
+
+## r189
+From: b206 r189.
+
+```reading
+While the base grammar has a term and an element refers to the term, when the person validates this specification, the specification service shall complete the request.
+shall [x1: base grammar "the base grammar of the plugin" (indexical), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x2: term, x3: element]
+    of(x2, x1)
+    refer#3(subject: x3, to: x2)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    complete(e2, subject: x6, object: x7)
+```
+
+## r190
+From: b206 r190.
+
+```reading
+While the base grammar has a term and an element belongs to an element that the term spells and no term means the element, when the person validates this specification, the specification service shall complete the request.
+shall [x1: base grammar "the base grammar of the plugin" (indexical), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x2: term, x3: element, x4: element]
+    of(x2, x1)
+    spell(subject: x2, object: x4)
+    belong(subject: x3, to: x4)
+    not [x5: term]
+      mean(subject: x5, object: x4)
+  when
+    request(e1, specification.check, subject: x6, object: x7)
+  response
+    complete(e2, subject: x8, object: x9)
+```

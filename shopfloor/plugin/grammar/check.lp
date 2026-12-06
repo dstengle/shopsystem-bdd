@@ -20,7 +20,7 @@
 #defined ccmp/6.  #defined ckey/4.  #defined vkey/3.  #defined dense/1.  #defined uin/4.
 #defined ccount/4. #defined csig/5.  #defined csiga/5.  #defined distinct/3.
 #defined onrel/5.  #defined nobox/4. #defined nbrel/5.  #defined nbattr/6.
-#defined uscope/5. #defined uex/4.
+#defined uscope/5. #defined uex/4. #defined ucmp/6.
 % a universal's restrictor not of a value, or with a K2 of its own; an inner `not` of a "no" box with one (b309)
 #defined unattr/4. #defined urex/5. #defined nbnone/6.
 % "only" and a count over a row or a state on a response's object (b272, spec_lf_quant's `holding`): kept, read by no rule
@@ -420,6 +420,8 @@ out(A,B) :- umatch(A,B,S,U,Z), state(A,B,S,N), uccond(S,U,C,neg), ent(A,B,N,Z,C)
 % "every K <restrictions> Vs the X" (uscope, b240 phase 21): an instance known not in the state with X is out
 out(A,B) :- umatch(A,B,S,U,Z), uscope(S,U,Q,W,pos), at(A,B,S,W,Zw), rw(A,B,Q,Z,Zw,neg).
 out(A,B) :- umatch(A,B,S,U,Z), uscope(S,U,Q,W,neg), at(A,B,S,W,Zw), rw(A,B,Q,Z,Zw,pos).
+% "the T of every K <restrictions> is (P) after the T of Y" (ucmp, b319): each such instance compared as by ccmp2
+c2w(A,B,N,Z,T,O,Zy,P) :- umatch(A,B,S,U,Z), state(A,B,S,N), ucmp(S,U,T0,O,Y,P), tcan(T0,T), at(A,B,S,Y,Zy).
 % "every K <restrictions> Vs a K2" (uex): an instance known in the state with no K2 (rnone) is out
 out(A,B) :- umatch(A,B,S,U,Z), uex(S,U,Q,K), side(A,B,S2), rnone(S2,Q,X,kind(K2)), at(A,B,S2,X,Z), subeq(K,K2).
 % "every K <restrictions> is one of v, w" (uin(R,U,T,V) of each value, b240): each such instance has one of them,

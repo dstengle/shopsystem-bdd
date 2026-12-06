@@ -23,7 +23,8 @@ The shown atoms are the findings:
 `run(root, capability=None, extra=None)` gives the findings (`capability` a capability's name, or a requirement's id
 `<capability>#r<n>`: the findings that name it), `unread` the requirements in the same scope that the check has no
 translation of (spec_context's `refused`, b272), `report(findings, as_json, unread)` their text and exit code: each
-unread requirement printed by its id with what it has no translation of, and never `no findings` while one is unread;
+unread requirement printed by its id with what it has no translation of (`model logic` a necessity too, which it
+reads no premise of), and never `no findings` while one is unread;
 the exit stays the findings'.
 """
 import json
@@ -33,6 +34,7 @@ import clingo
 import spec_context
 import spec_entail
 import spec_findings
+import spec_lf_modal
 import spec_solve_pairs
 from plumbing import plugin_home
 from spec_lf_core import split
@@ -149,10 +151,10 @@ def run(root, capability=None, extra=None, entail=True):
     return sorted(found, key=lambda f: (f.code, _order(f.ids[0]) if f.ids else ()))
 
 
-def unread(root, capability=None, extra=None):
+def unread(root, capability=None, extra=None, necessities=False):
     """[(requirement id, what the check has no translation of)] of the requirements `run` reads in the same scope
     that spec_context could not translate: a capability's, a requirement's, or with neither every one, universal
-    conditions among them."""
+    conditions among them; with `necessities`, each necessity too, which the check reads no premise of (b196)."""
     ctx = spec_context.load(root, extra or ())
     if capability and "#" in capability:
         keep = lambda i: i == capability
@@ -161,6 +163,7 @@ def unread(root, capability=None, extra=None):
     else:
         keep = lambda i: True
     out = [(i, why.removeprefix("refused: ")) for i, why in ctx.refused.items() if keep(i)]
+    out += [(i, spec_lf_modal.UNREAD) for i in spec_lf_modal.necessities(ctx) if necessities and keep(i)]
     return sorted(out, key=lambda iw: _order(iw[0]))
 
 

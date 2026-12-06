@@ -1643,3 +1643,24 @@ Feature: Checking
     And the capability c1 has no requirement
     When the person validates this specification
     Then the specification service completes this request
+
+  @g189 @r189
+  Scenario: A domain model element that refers to a kind of the base grammar passes the check
+    Given a term t1
+    And this base grammar has the term t1
+    And an element e1
+    And the element e1 refers to the term t1
+    When the person validates this specification
+    Then the specification service completes this request
+
+  @g190 @r190
+  Scenario: An element under a domain model object spelled by a kind of the base grammar passes the check
+    Given a term t1
+    And this base grammar has the term t1
+    And an element e2
+    And the term t1 spells the element e2
+    And an element e1
+    And the element e1 belongs to the element e2
+    And no term means the element e2
+    When the person validates this specification
+    Then the specification service completes this request

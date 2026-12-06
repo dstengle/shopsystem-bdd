@@ -18,18 +18,31 @@ from upgrades import migrate_upgrade_scratch
 from upgrades.migrate_upgrade_ids import Changes
 
 NAME = "verb frames"
-LABEL = re.compile(r"^(- \*\*.+?\*\*\s*\()([^)]*)(\)\s*:)")
+LABEL = re.compile(r"^(- \*\*.+?\*\*\s*\()([^)]*)(\)\s*:)", re.DOTALL)
 
 
-def relabelled(text, heading):
-    """`text` with each entry of its `## <heading>` section given its part of speech; other lines as they were."""
+def _entries(text, heading):
+    """`text` in chunks, each a bullet of its `## <heading>` section with its indented continuation lines (as
+    spec_lexicon._bullets joins them) or one other line, with whether it is such a bullet."""
     out, inside = [], False
     for line in text.splitlines(True):
         if line.startswith("## "):
             inside = line[3:].strip() == heading
-        found = LABEL.match(line) if inside else None
+        if inside and out and out[-1][1] and line[:1].isspace() and line.strip():
+            out[-1][0] += line
+        else:
+            out.append([line, inside and line.startswith("- ")])
+    return out
+
+
+def relabelled(text, heading):
+    """`text` with each entry of its `## <heading>` section given its part of speech, its label on the bullet's line
+    or on a continuation line; other lines as they were."""
+    out = []
+    for chunk, bullet in _entries(text, heading):
+        found = LABEL.match(chunk) if bullet else None
         label = found and spec_lexicon.relabel(found.group(2))
-        out.append(line[:found.start(2)] + label + line[found.end(2):] if label else line)
+        out.append(chunk[:found.start(2)] + label + chunk[found.end(2):] if label else chunk)
     return "".join(out)
 
 

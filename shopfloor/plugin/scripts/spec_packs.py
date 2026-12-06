@@ -70,6 +70,21 @@ def kinds(root):
     return out
 
 
+def declared(root):
+    """The kinds a domain model names without declaring them (b206): in a codified-2 context grammar 4's base kinds
+    `thing` and `agent` (spec_rgl_vocab's BASE_KINDS), then the imported packs' kinds (`kinds`); each a declared
+    object for the model and a kind of the lexicon (domain_model, domain_model_check, spec_vocabulary_terms); read
+    once a held state (spec_held)."""
+    import spec_grammar4  # here: both import this module
+    import spec_held
+    import spec_rgl_vocab
+
+    def read():
+        base = tuple(spec_rgl_vocab.BASE_KINDS) if spec_grammar4.marked(root) else ()
+        return base + tuple(k for k in kinds(root) if k not in base)
+    return spec_held.memo(root, ("spec_packs.declared",), read)
+
+
 def missing(root):
     """The imported names no pack is (v_t17)."""
     return [n for n in imports(root) if path_of(root, n) is None]

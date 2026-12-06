@@ -5,7 +5,8 @@ two values contradicts it (none); an order on a collection (`order-by`) and on a
 an attribute with no value order (refused, naming it), printed by `spec parse --form`, and two in opposite directions
 on one trigger (an L1), and on every K that a verb whose one frame names K takes (b300), and after every K in a
 collection (b328); an order before the recipient, ended by a closing comma or not (b301); an order in a precondition,
-in a trigger and in a forbidden act (b285, refused, naming it).
+in a trigger and in a forbidden act (b285, refused, naming it); every over a comparison in a precondition, of the
+capability c1 the When names (b319).
 Each world is codified2_world's, its r1 (r2) the lines here."""
 import importlib.util
 import sys
@@ -63,6 +64,9 @@ TRIGGER = ("When the person runs `work start` on a worktree that holds a file, o
 FORBIDDEN = ("When the person runs `work start`, `work` shall not print a worktree that holds a file, ordered by "
              "version, in descending order.")
 NAMED = {"o1": "ordered by version, in descending order"}
+# b319: every over a comparison of two things' values in a precondition, each file's version against the `a` file's
+EVERY_COMPARED = ("While the version of every file is not after the version of the `a` file, when the person runs "
+                  "`work start`, `work` shall print the `a` file.")
 OUTCOMES = "When the person runs `work start`, `work` shall print every line, ordered by outcome, in ascending order."
 
 # two senses of one attribute word (b287): the version of a worktree beside the fixture's version of a file, of the
@@ -99,6 +103,9 @@ def handing(comma):
 
 SENSED = ("term has sense", "sense has value order")
 ROWS = [
+    (("precondition use `every`", "precondition use `value-compare`"),
+     lambda step: C2.context(step.repo, H.PATH, [EVERY_COMPARED], "c1"), {},
+     ("capability has requirement", "requirement has precondition", "requirement has translation")),     # b319
     (SENSED + ("requirement use `value-compare`", "requirement oblige act", "requirement forbid act"),
      senses(CROSS_AFTER, UNPRINTED), {},
      ("capability has requirement", "requirement has trigger", "requirement use term")),
