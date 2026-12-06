@@ -39,6 +39,12 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A capability's frontmatter marks it retired, with why and what replaced it** (b101). `shop work retire capability
+  --capability <capability> --item <item> --design-decision <decision>` keeps the retirement on the item, refused
+  naming the requirement while the capability holds a live one and naming the capability without a design-decision;
+  its batch keeps the capability's file with `status: retired` and `retired_by: design-decision/<slug>`. `shop spec
+  check` fails on a retired capability whose `retired_by:` names no design-decision, on a live requirement a retired
+  capability holds, and on a `replaced_by:` naming a capability the specification does not hold.
 - **"The K of X" after "a K of X" names the same thing when their relation row is one** (b230). In `While a worktree
   of a session holds a file, ... print the worktree of the session` the logical form prints the one worktree, not a
   second; the construct catalogue has its entry, `of-relation-again`.

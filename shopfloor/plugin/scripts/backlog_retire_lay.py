@@ -4,12 +4,14 @@ lines are laid (backlog_model's `lay`).
 The imports are backlog_import's. A model line's retirement takes the element (its header and members) out of the
 fence of `spec/modules/<module>.md`, with each entry of any layer that means it (backlog_module_move's `means`); a term's
 retirement takes its entry out of its layer, and is met when a model line retirement of the item took the entry
-out with its element (b688); a module's retirement takes the module out (backlog_retire_module's `lay`, b898)."""
+out with its element (b688); a module's retirement takes the module out (backlog_retire_module's `lay`, b898); a
+capability's keeps it with status: retired (backlog_retire_capability's `lay`, b101)."""
 
 import backlog_import
 import backlog_model
 import backlog_module_move
 import backlog_module_move_lay as laid
+import backlog_retire_capability
 import backlog_retire_module
 import spec_modules
 from backlog_items import Refused
@@ -42,6 +44,9 @@ def lay(into, blocks, files):
     for retirement in getattr(blocks, "retirements", ()):
         if retirement.kind == "module":
             backlog_retire_module.lay(into, retirement.what, files)
+            continue
+        if retirement.kind == "capability":
+            backlog_retire_capability.lay(into, retirement, files)
             continue
         if retirement.kind == "model line":
             path, lines, start, end = laid._body(into, retirement.module)
