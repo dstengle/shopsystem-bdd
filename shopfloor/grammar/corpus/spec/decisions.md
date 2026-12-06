@@ -439,3 +439,69 @@ shall [x4: agent the person (constant), x6: service the decisions service (const
     in(x7, x8)
     keep(e2, subject: x6, object: x7)
 ```
+
+## r29
+From: b172 r29.
+
+```reading
+If the person enters a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.
+shall [x1: agent the person (constant), x5: service the decisions service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: design-decision, x3: foundation]
+    not [x4: universal condition]
+      refer#5(subject: x3, to: x4)
+    request(e1, decisions.enter, subject: x1, object: x2)
+    param(e1, foundation, x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r30
+From: b172 r30.
+
+```reading
+If the person amends a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.
+shall [x1: agent the person (constant), x5: service the decisions service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: design-decision, x3: foundation]
+    not [x4: universal condition]
+      refer#5(subject: x3, to: x4)
+    request(e1, decisions.amend, subject: x1, object: x2)
+    param(e1, foundation, x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r31
+From: b172 r31.
+
+```reading
+While a design-decision has a foundation that refers to no universal condition, if the person validates this specification, then the specification service shall fail the check and name the design-decision and the foundation.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: design-decision, x2: foundation]
+    not [x3: universal condition]
+      refer#5(subject: x2, to: x3)
+    of(x2, x1)
+  if
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+    name(e4, subject: x6, object: x2)
+```
+
+## r32
+From: b172 r32.
+
+```reading
+When the person enters a design-decision with a foundation that refers to a universal condition, the decisions service shall keep a design-decision that verifies the universal condition and keep the decisions index.
+shall [x1: agent the person (constant), x5: service the decisions service (constant), x7: decisions index "the decisions index of this bounded context" (indexical)]
+  when [x2: design-decision, x3: foundation, x4: universal condition]
+    refer#5(subject: x3, to: x4)
+    request(e1, decisions.enter, subject: x1, object: x2)
+    param(e1, foundation, x3)
+  response [x6: design-decision]
+    verify(subject: x6, object: x4)
+    keep(e2, subject: x5, object: x6)
+    keep(e3, subject: x5, object: x7)
+```
