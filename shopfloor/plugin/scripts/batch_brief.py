@@ -43,11 +43,10 @@ from plumbing.shop_files import Refused
 
 COMMAND = "work batch brief"
 SIZE = 1000
-# the default checks, each with the code rule it holds: run only where the settings hold the rule (r240, b1206)
-CHECKS = (("size", "python3 {scripts}/shop tools size --limit 300"),
-          ("layout", "python3 {scripts}/shop tools check --base {forked_from}"),
-          (None, "python3 {scripts}/shop features generate --check"),
-          (None, "python3 {scripts}/shop features bindings --unbound"), (None, "python3 {scripts}/shop spec decisions --check"))
+CHECKS = ("python3 {scripts}/shop tools size --limit 300", "python3 {scripts}/shop tools check --base {forked_from}",
+          "python3 {scripts}/shop features generate --check", "python3 {scripts}/shop features bindings --unbound",
+          "python3 {scripts}/shop spec decisions --check")
+RULED = {CHECKS[0]: "size", CHECKS[1]: "layout"}    # a default check run only where the settings hold its code rule (r240)
 TAIL = 40
 
 
@@ -166,7 +165,7 @@ def checks(root, tree, forked_from):
     `[review] checks`, the default checks that hold no code rule the settings do not hold (r240)."""
     data = delivery(root)
     rules = delivery_settings.code_rules(data)
-    given = data.get("review", {}).get("checks", [c for rule, c in CHECKS if rule is None or rule in rules])
+    given = data.get("review", {}).get("checks", [c for c in CHECKS if c not in RULED or RULED[c] in rules])
     if not isinstance(given, list) or not all(isinstance(c, str) for c in given):
         raise Refused("%s: .shop/delivery.toml: [review] checks is not a list of strings" % COMMAND)
     return [batch_command.kept(c.replace("{scripts}", str(SCRIPTS)).replace("{forked_from}", forked_from), tree)
