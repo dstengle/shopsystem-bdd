@@ -180,7 +180,21 @@ def det(st, tree, cn):
                 "DetPl": spec_lf_read.noun(st, kind, True)}.get(d)
         ref = st.ref(kind)
     refs, conds = restrict(st, cn, ref)
+    if quant == "a":
+        again(st, ref, conds)
     return NP(ref, quant, conds, refs, said=said)
+
+
+def again(st, ref, conds):
+    """"a K of X" by a row `K | of | S` of the cardinality one, X one referent: the image of X by the row is K's
+    referent, so that a later "the K of X" names it (`of-relation-again`, b230)."""
+    for c in conds:
+        if isinstance(c, Atom) and c.pred == "rel" and c.args[0] == "of" and c.args[1] is ref:
+            x = c.args[2]
+            row = next((r for r in st.names.rows.values() if r in st.vocab.ones and r[0] == ref.kind
+                        and r[1] == "of" and r[2] in st.vocab.ancestors(x.kind)), None)
+            if row is not None:
+                st.images.setdefault((row, x), ref)
 
 
 def of(st, row, x):

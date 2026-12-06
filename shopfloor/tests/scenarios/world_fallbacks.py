@@ -76,7 +76,7 @@ INTRODUCED = frozenset({
     "channel", "chore", "construct", "contract", "defect", "digression", "element", "enforcer", "foundation", "fragment",
     "heading", "idea", "opening phase", "operation", "pip command", "plural object", "question", "quote", "ratio", "reading rule",
     "replied request", "requester", "review", "review wait", "role", "session time", "session", "test run", "thread", "token",
-    "translation", "turn", "value in use", "wall time"})
+    "shared image", "translation", "turn", "value in use", "wall time"})
 # The verbs of a negative fact ("no commit is for ...", "... does not contain ...") the world holds by lacking it.
 NEGATIVE = {"GivenDoes": frozenset({"touch", "retire", "for"}),
             "GivenDoesNot": frozenset({"allow", "contain"})}

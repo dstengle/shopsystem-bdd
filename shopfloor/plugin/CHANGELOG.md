@@ -39,6 +39,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **"The K of X" after "a K of X" names the same thing when their relation row is one** (b230). In `While a worktree
+  of a session holds a file, ... print the worktree of the session` the logical form prints the one worktree, not a
+  second; the construct catalogue has its entry, `of-relation-again`.
 - **A verb whose entry gives no participle form doubles its final consonant** (b93). `has committed` and `is stopped`
   now read for `commit` and `stop` with only `Forms: commits` or `Forms: stops`, so a perfect parses and a passive is
   refused naming the verb, not `commited` or `stoped`.
