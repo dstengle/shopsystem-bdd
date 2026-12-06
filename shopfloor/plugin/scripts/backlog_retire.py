@@ -2,7 +2,7 @@
 
 The item keeps its retirements in a `### retirements` block of its `## Requirements` (backlog_section reads and writes
 it, after the imports block), one bullet a retirement: `- model line `<element header>` in <module>` and `- term `<word>
-→ <element>` in <layer>`. `work line <item> --into <capability> --retire-model "<element header>"` retires the element
+→ <element>` in <layer>` (`- term `<word>` in <layer>` of an entry with no arrow, b1205). `work line <item> --into <capability> --retire-model "<element header>"` retires the element
 the model file of the capability's module declares (backlog_model_module's `capability_module`), refused naming the model line when
 that file does not declare it; `work line <item> --retire-term "<word>"` (or `"<word> → <element>"`) retires the
 entry of a layer, shared.md among them, refused naming the term when no layer holds it (backlog_module_move's
@@ -94,7 +94,8 @@ def retire_term(root, name, term):
     from backlog_module_move import _entry
     item, blocks = _opened(root, name)
     entry = _entry(root, one_line(term, "term").strip())
-    return _kept(root, item, blocks, Retirement("term", "%s → %s" % (entry.term, " ".join(entry.ref.split())),
+    ref = " ".join((entry.ref or "").split())     # an entry with no arrow means no element: its word alone (b1205)
+    return _kept(root, item, blocks, Retirement("term", "%s → %s" % (entry.term, ref) if ref else entry.term,
                                                 entry.layer))
 
 
