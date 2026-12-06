@@ -2,10 +2,9 @@
 
 `work retire capability --capability <capability> --item <item> --design-decision <decision>` keeps `- capability
 `<capability>` by design-decision/<slug>` in the item's `### retirements` block (backlog_retire), the slug the last
-segment of the decision's id (`design-decision/<slug>` or the full id given); refused naming the capability when the
-specification holds no such capability, naming the requirement `<cap>#r<n>` when the capability holds a live one,
-naming the capability when no design-decision is given and naming the design-decision when the specification holds
-none of it (`retire_capability`). The lay (`lay`) keeps the capability's file and writes `status: retired` and
+segment of the decision's id (`design-decision/<slug>` or the full id given); refused naming the requirement
+`<cap>#r<n>` when the capability holds a live one (drafting r134) and naming the capability when no design-decision is
+given (drafting r135), the only refusals the operation has (`retire_capability`). The lay (`lay`) keeps the capability's file and writes `status: retired` and
 `retired_by: design-decision/<slug>` into its frontmatter, which model_retired's check reads."""
 import re
 
@@ -46,10 +45,7 @@ def retire_capability(root, name, capability, decision):
     item, blocks = _opened(root, name)
     capability = one_line(capability, "capability").strip()
     path = layout.located(root).capability(capability)
-    if not path.is_file():
-        raise Refused("work retire capability: the specification holds no capability %s" % capability,
-                      reason="capability not in the specification", names=["capability:%s" % capability])
-    held = model_retired.live(path)
+    held = model_retired.live(path) if path.is_file() else []
     if held:
         raise Refused("work retire capability: the capability %s holds the requirement %s; it is retired once it "
                       "holds only retired ids" % (capability, held[0]),
@@ -59,9 +55,6 @@ def retire_capability(root, name, capability, decision):
                       "it: --design-decision" % capability,
                       reason="capability with no design-decision", names=["capability:%s" % capability])
     slug = model_retired.slug(one_line(decision, "design-decision"))
-    if slug not in model_retired.decision_slugs(root):
-        raise Refused("work retire capability: the specification holds no design-decision %s" % slug,
-                      reason="design-decision not in the specification", names=["design-decision:%s" % slug])
     return _kept(root, item, blocks, Retirement(KIND, capability, slug))
 
 
