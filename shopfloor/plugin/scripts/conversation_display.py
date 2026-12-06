@@ -1,7 +1,9 @@
 """`work display` (items r105-r107, b870, b1169): a message a session displays given back with the short title of
 each item it mentions beside the item's id at its first mention only (`b861` as `b861 "The laying area is retired"`,
 a title over 60 characters cut to its first 59 and an ellipsis; a later mention left bare) and the number of items of
-each batch it mentions and their ids beside the batch's id (`batch-245 (2 items: b870, b880)`), not their titles; an
+each batch it mentions and their ids beside the batch's id (`batch-245 (2 items: b870, b880)`), not their titles; each
+context request's quoted short title beside its id (`q14 "Requests go through one shared tool"`, items r116, b17); the
+quoted group title of each requirement `<capability>#r<n>` beside it (items r113, b17); an
 id no item or batch has, an id already followed by a title (a double quote or an opening parenthesis after it) or
 inside a batch's label already given (`(2 items: b870, b880)`) and an id inside a longer word (a branch
 `batch-245-b870`, a path `.shop/backlog/b870.md`) left as written. And the MessageDisplay hook's `work display
@@ -14,10 +16,12 @@ import re
 
 import backlog_items
 import batch_plan
+import conversation_requests
 from plumbing import layout, shop_layout
 from plumbing.migrate_write import top_level
 
-ID = re.compile(r"(?<![\w/.\-])([a-z]+(?:-\d+|\d+))(?![\w/\-])")
+ID = re.compile(r"(?<![\w/.\-])([a-z0-9]+(?:-[a-z0-9]+)*#r[1-9]\d*|[a-z]+(?:-\d+|\d+))(?![\w/\-])")
+REQUIREMENT = re.compile(r"([a-z0-9-]+)#(r\d+)")    # `<capability>#r<n>`
 TITLED = re.compile(r"\s?[\"“(]")       # what follows an id already given its title
 LISTED = re.compile(r"\(\d+ items?: [^)]*\)")    # a batch's label already given: its ids left as written
 SHORT = 60                              # the most characters of a short title
@@ -30,10 +34,11 @@ def short(title):
 
 
 def labels(root):
-    """{id: what follows it}: each item's quoted short title; each batch's number of items and their ids, in
-    parentheses."""
+    """{id: what follows it}: each item's and each context request's quoted short title; each batch's number of items
+    and their ids, in parentheses."""
     items = {i.name: i for i in backlog_items.items(root)}
-    found = {name: '"%s"' % short(item.title) for name, item in items.items()}
+    found = {name: '"%s"' % short(title) for name, title in conversation_requests.titles(root).items()}
+    found.update({name: '"%s"' % short(item.title) for name, item in items.items()})
     for batch in batch_plan.batches(root):
         held = [t.item for t in batch.tasks if t.item in items]
         if held:
@@ -46,7 +51,7 @@ def display(root, message):
     mention and every other word as written."""
     if not ID.search(message):
         return message
-    known, seen = labels(root), set()
+    known, seen = _requirements(root, message, labels(root)), set()
     listed = [m.span() for m in LISTED.finditer(message)]
 
     def named(match):
@@ -59,6 +64,15 @@ def display(root, message):
             return ident
         return "%s %s" % (ident, known[ident])
     return ID.sub(named, message)
+
+
+def _requirements(root, message, known):
+    """`known` with the quoted group title of each requirement `<capability>#r<n>` the message mentions."""
+    for capability, line in REQUIREMENT.findall(message):
+        title = conversation_requests.group_title(root, capability, line)
+        if title:
+            known["%s#%s" % (capability, line)] = '"%s"' % title
+    return known
 
 
 def context(cwd):

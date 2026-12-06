@@ -1,7 +1,8 @@
 """`work names` (capability conversation r4; workflow simplification plan 8, D8): one table of every item and every
 batch with its name beside its id, items then batches by number, a batch named by the labels of its tasks' items; and
 the SessionStart hook's `work names --hook` (items r79-r83, b1121): the table of the items not delivered, refused or
-withdrawn, at most the names limit of them in the backlog's rank order, and of the batches not merged or abandoned,
+withdrawn, at most the names limit of them in the backlog's rank order, of the batches not merged or abandoned and of
+the context requests not delivered, refused or withdrawn, each with its title (items r114, b17),
 under one line telling the session to name things by their names, and a line naming the names command for the items
 past the limit; silent when there is nothing to name and never failing a session's start (design goal 10). Standard
 library only."""
@@ -9,12 +10,13 @@ import shlex
 
 import backlog_items
 import batch_plan
+import conversation_requests
 from backlog_view import cell, ordered
 from plumbing import layout, plugin_home, shop_layout
 from plumbing.migrate_write import top_level
 from plumbing.shop_files import Refused
 
-HOOK_LINE = ("The names of this repository's items and batches: tell the person each by its name beside its id "
+HOOK_LINE = ("The names of this repository's items, batches and requests: tell the person each by its name beside its id "
              '(b3 "Fix the parser"), never by its id alone.')
 EMPTY = "there is no item in .shop/backlog/ and no batch in .shop/batches/"
 NAMES_LIMIT = 50        # the items a starting session is told of by name (items r79, r81)
@@ -45,13 +47,14 @@ def rows(root):
 
 def open_rows(root):
     """(rows, past): (id, name, status) of the items not delivered, refused or withdrawn, the first NAMES_LIMIT of
-    them in the backlog's rank order, then of every batch not merged or abandoned; and the number of open items past
-    the limit (items r79-r83)."""
+    them in the backlog's rank order, then of every batch not merged or abandoned, then of every context request not
+    delivered, refused or withdrawn (items r114); and the number of open items past the limit (items r79-r83)."""
     items = backlog_items.items(root)
     by_name = {i.name: i for i in items}
     ranked = [i for _, its in ordered([i for i in items if i.status not in CLOSED_ITEM]) for i in its]
     batches = [b for b in batch_plan.batches(root) if b.status not in CLOSED_BATCH]
     found = [(i.name, i.title, i.status) for i in ranked[:NAMES_LIMIT]] + _batch_rows(by_name, batches)
+    found += conversation_requests.open_rows(root)
     return found, max(0, len(ranked) - NAMES_LIMIT)
 
 

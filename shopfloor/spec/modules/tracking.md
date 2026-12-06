@@ -14,6 +14,9 @@ Work to do: the backlog's items and their lines, the context requests between bo
 object context request kind of text
   attributes: status: open | awaiting-asker | awaiting-upstream | accepted | delivered | refused | withdrawn; side: asker | upstream
   relations: has → request line | thread | turn (many); holds → entry | request line (many); addresses → bounded context (many); originates from → bounded context (many); for → context request (many)
+  relations: has → title (many)
+  relations: has → short title (one)
+  relations: has → first mention (many)
 
 object request line kind of text
   attributes: line outcome: accepted | rewritten | refused | withdrawn | question
@@ -57,6 +60,8 @@ object quote kind of file
 object message
   relations: mentions → item | batch (many)
   relations: holds → first mention (many)
+  relations: mentions → context request (many)
+  relations: mentions → requirement (many)
 
 object dependency kind of text
   relations: on → item (many)
