@@ -3,13 +3,14 @@ by the facts it needs, and a fact of the scenario that row neither needs, reads 
 the scenario through scenario_unread, naming its node id and the unread fact, in place of passing on a broader
 row."""
 import importlib.util
-import pathlib
 import sys
 from types import SimpleNamespace
 
+import plugin_found
 import pytest
+from plumbing import layout
 
-SCENARIOS = pathlib.Path(__file__).resolve().parents[1] / "scenarios"
+SCENARIOS = layout.located(plugin_found.CONTEXT).scenarios
 sys.path.insert(0, str(SCENARIOS))
 BASE = "no thing violate rule"     # the base world's fact: its row builds nothing
 STRAY = "item holds stray fact"     # a fact no row reads
