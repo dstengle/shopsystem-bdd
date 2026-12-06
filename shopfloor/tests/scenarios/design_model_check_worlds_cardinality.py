@@ -3,24 +3,14 @@ first: the domain-model fixture (design_model_check_worlds_element's) with a tag
 note's relation `with → tag` of the cardinality the scenario gives (`many` or `one`), r1 obliging to file a note added
 with a `red` tag and r2 forbidding to file one added with a `blue` tag. Of `many`, a note may have both: r1 and r2
 clash (an L1); of `one`, a note has one tag, which is not both: no finding."""
-import importlib.util
 import shutil
 import sys
-from pathlib import Path
 
-from plumbing import layout
 import spec_modules
+from plumbing import layout
 
+ELEMENT = "shop_design_model_check_worlds_element"     # the module design_model_check_worlds loads before this one
 
-def _sibling(name, module):
-    if module not in sys.modules:
-        spec = importlib.util.spec_from_file_location(module, Path(__file__).with_name(name))
-        sys.modules[module] = loaded = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(loaded)
-    return sys.modules[module]
-
-
-ELEMENT = _sibling("design_model_check_worlds_element.py", "shop_design_model_check_worlds_element")
 
 RELATIONS = "  relations: carries → tag (many)\n"
 WITH = "  relations: carries → tag (many); with → tag (%s)\n"
@@ -41,7 +31,7 @@ def related(cardinality):
     """A builder: the fixture's index, model and vocabulary, the relation `with → tag (<cardinality>)` and the colour
     in them, and r1, r2 in thing.md."""
     def build(step):
-        source, target = layout.located(ELEMENT.FIXTURE), layout.located(step.repo)
+        source, target = layout.located(sys.modules[ELEMENT].FIXTURE), layout.located(step.repo)
         target.spec.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source.index, target.index)
         for folder in (source.spec / spec_modules.NAME, source.vocabulary):
