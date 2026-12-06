@@ -10,7 +10,7 @@ import conversation_display
 import pytest
 import transcript_testing as T
 from backlog_testing import work
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 from test_conversation_names import batch, commit, item
 
 
@@ -34,7 +34,8 @@ def test_each_item_and_batch_is_given_its_title(named):
     assert done.stdout == 'b1 "Fix the parser" is in batch-7 (b1 "Fix the parser", b2 "Exit"); b9 is not.\n'
 
 
-@pytest.mark.parametrize("words", ['b1 "Fix the parser" is done', "the branch batch-7-b1", ".shop/backlog/b1.md",
+@pytest.mark.parametrize("words", ['b1 "Fix the parser" is done', "the branch batch-7-b1",
+                                   layout.default().relative(layout.default().backlog / "b1.md"),
                                    "b12 and ab1 and b1x", 'batch-7 (b1 "Fix the parser") merged'])
 def test_a_titled_id_or_one_inside_a_word_is_left_as_written(named, words):
     assert conversation_display.display(named, words) == words
