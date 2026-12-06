@@ -2014,6 +2014,33 @@ cost               | 13.93                      | 8.45                  | 0.61
 ...
 ```
 
+### `shop measure review batches`
+
+Prints the operational review of the measured batches from one batch on, each batch's newest measurement: the trend
+of each figure batch by batch with how far it moved from the first batch to the last (the cost and agent time of every
+role, the agent time of every agent type, wall time, session time, the duration of a run of each test run kind,
+opening time and each opening phase, the time of each tool run, and the signals: findings per item by grade, fix
+rounds, parked items, refused done runs, defects after merge, changed lines, digressions), then each batch whose figure
+stands apart from its trend as an outlier. Kept as `.shop/records/measurements/<date>-operational-review-<first>-to-<last>.md`,
+its path printed last.\
+Synopsis: `shop measure review batches --batch BATCH`
+
+```console
+$ shop measure review batches --batch batch-240
+trends
+figure               | batch-240 | batch-241 | ... | batch-247 | moved
+---------------------+-----------+-----------+-----+-----------+------
+cost of implementing | 4.82      | 1.05      | ... | 3.08      | -36%
+...
+
+outliers
+figure        | batch     | value | median
+--------------+-----------+-------+-------
+digressions   | batch-246 | 6     | 0.50
+...
+.shop/records/measurements/2026-12-06-operational-review-batch-240-to-batch-247.md
+```
+
 ### `shop measure defect`
 
 Records a fault found after the merge against its delivered item, `.shop/batches/<n>/defect-<k>.md`, and commits it

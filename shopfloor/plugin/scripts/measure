@@ -68,7 +68,15 @@ def compare(args):
     print(measure_show.compare(first, second), end="")
 
 
-COMMANDS = {"batch": batch, "defect": defect, "show": show, "compare": compare}
+def review(args):
+    import measure_review
+    root = layout.context_folder()
+    path, shown = measure_review.review(str(root), args.batch, measure_write.today())
+    print(shown, end="")
+    print(os.path.relpath(path, root))
+
+
+COMMANDS = {"batch": batch, "defect": defect, "show": show, "compare": compare, "review": review}
 
 
 def parser():
@@ -86,12 +94,16 @@ def parser():
     two = sub.add_parser("compare", help="print two measurements' totals side by side with their ratio")
     two.add_argument("a")
     two.add_argument("b")
+    trend = sub.add_parser("review", help="review the measured batches since a batch").add_subparsers(
+        dest="what", required=True).add_parser("batches", help="the trend of each figure of the batches since a batch")
+    trend.add_argument("--batch", required=True, help="the first batch reviewed, batch-<n>")
     return top
 
 
 def main(argv=None):
     args = prepare(parser()).parse_args(argv)
-    return respond("measure %s" % args.command, lambda args: COMMANDS[args.command](args) or 0, args)
+    name = " ".join(filter(None, ("measure", args.command, getattr(args, "what", None))))
+    return respond(name, lambda args: COMMANDS[args.command](args) or 0, args)
 
 
 if __name__ == "__main__":

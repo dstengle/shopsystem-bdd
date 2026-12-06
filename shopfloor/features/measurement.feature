@@ -262,3 +262,95 @@ Feature: Measurement
     Then the measurement service keeps the measurement m1
     And the batch b1 has the measurement m1
     And the measurement service returns the digression d3
+
+  @g16 @r16
+  Scenario: An operational review of the batches since a batch gives the trend of each cost, time and signal and names its outliers
+    Given a batch b1
+    And a role r1
+    And the operational review o1 has the role r1
+    And a role r2
+    And the operational review o1 has the role r2
+    And a role r3
+    And the operational review o1 has the role r3
+    And a role r4
+    And the operational review o1 has the role r4
+    And an agent type a3
+    And the operational review o1 has the agent type a3
+    And an agent type a5
+    And the operational review o1 has the agent type a5
+    And a test run t9
+    And the operational review o1 has the test run t9
+    And a test run t11
+    And the operational review o1 has the test run t11
+    And an opening phase o3
+    And the operational review o1 has the opening phase o3
+    And an opening phase o4
+    And the operational review o1 has the opening phase o4
+    And a tool run t16
+    And the operational review o1 has the tool run t16
+    And a tool run t18
+    And the operational review o1 has the tool run t18
+    And a signal s2
+    And the operational review o1 has the signal s2
+    And a signal s3
+    And the operational review o1 has the signal s3
+    And an outlier o5
+    And the operational review o1 has the outlier o5
+    And an outlier o6
+    And the operational review o1 has the outlier o6
+    And an outlier o7
+    And the operational review o1 does not have the outlier o7
+    When the person reviews the batches since the batch b1
+    Then the measurement service keeps the operational review o1
+    And the role r1 has the cost c1
+    And the measurement service returns the trend t1
+    And the cost c1 has the trend t1
+    And the role r2 has the cost c2
+    And the measurement service returns the trend t2
+    And the cost c2 has the trend t2
+    And the operational review o1 has the wall time w1
+    And the measurement service returns the trend t3
+    And the wall time w1 has the trend t3
+    And the operational review o1 has the session time s1
+    And the measurement service returns the trend t4
+    And the session time s1 has the trend t4
+    And the role r3 has the agent time a1
+    And the measurement service returns the trend t5
+    And the agent time a1 has the trend t5
+    And the role r4 has the agent time a2
+    And the measurement service returns the trend t6
+    And the agent time a2 has the trend t6
+    And the agent type a3 has the agent time a4
+    And the measurement service returns the trend t7
+    And the agent time a4 has the trend t7
+    And the agent type a5 has the agent time a6
+    And the measurement service returns the trend t8
+    And the agent time a6 has the trend t8
+    And the test run t9 has the duration d1
+    And the measurement service returns the trend t10
+    And the duration d1 has the trend t10
+    And the test run t11 has the duration d2
+    And the measurement service returns the trend t12
+    And the duration d2 has the trend t12
+    And the operational review o1 has the opening time o2
+    And the measurement service returns the trend t13
+    And the opening time o2 has the trend t13
+    And the opening phase o3 has the duration d3
+    And the measurement service returns the trend t14
+    And the duration d3 has the trend t14
+    And the opening phase o4 has the duration d4
+    And the measurement service returns the trend t15
+    And the duration d4 has the trend t15
+    And the tool run t16 has the duration d5
+    And the measurement service returns the trend t17
+    And the duration d5 has the trend t17
+    And the tool run t18 has the duration d6
+    And the measurement service returns the trend t19
+    And the duration d6 has the trend t19
+    And the measurement service returns the trend t20
+    And the signal s2 has the trend t20
+    And the measurement service returns the trend t21
+    And the signal s3 has the trend t21
+    And the measurement service returns the outlier o5
+    And the measurement service returns the outlier o6
+    And the measurement service does not return the outlier o7

@@ -10,7 +10,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 LOW = {"value": "low-value", "urgency": "low-urgency"}      # a score below the world's own item's
-OWN = "When the person runs `work check`, `work` shall exit successfully."     # no trigger of the world's own item
+OWN = "When the person runs `work zap`, `work` shall exit successfully."       # a trigger no line of the world shares
 
 
 @four("GivenDoes", "exceed", "batches")

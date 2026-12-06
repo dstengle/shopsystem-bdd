@@ -44,3 +44,11 @@ module: measurement
 - **review wait** (noun) → object review wait. The time from the last round trip of the `pr-reviewer` of a review of a batch to the record of the review in the batch.
 - **digression** (noun) → object digression. The work of a session the person started, inside a batch's window, that is not the start-up of the batch: work on something other than the batch while it runs, counted in no role of the batch.
 - **dispatch description** (noun) → object dispatch description. The short text a session gives a dispatch it starts with its Agent tool, as `batch-229 t1 b1085`, which names the batch for a dispatch of the batch's own work.
+- **operational review** (noun) → object operational review. A record of the trends across the measurements of a range of batches, with each figure's outliers named.
+- **trend** (noun) → object trend. How a figure moved across the batches an operational review covers, batch by batch.
+- **outlier** (noun) → object outlier. A batch whose figure stands apart from its trend, named with the figure and its value.
+- **agent time** (noun) → object agent time. The time the dispatches of a batch spent working, summed by role or by agent type.
+- **agent type** (noun) → object agent type. The kind of agent a dispatch ran as, as `general-purpose` or `pr-reviewer`.
+- **tool run** (noun) → object tool run. One run of a tool a batch waits on outside an agent: a full-suite run, a done run, a review run, a spec check or a publish.
+- **signal** (noun) → object signal. A count that tells how a batch went beyond its cost and time: review findings per item by grade, fix rounds, parked items, refused done runs by reason, defects after the merge, flaky tests, changed lines and stalls.
+- **review** (verb, action) → operation measurement.review batches. The person asks for the trends of the measurements of the batches from one batch to the newest. Forms: reviews, reviewed. Frame: <actor> reviews the batches since <batch>.
