@@ -1683,3 +1683,105 @@ shall [x5: service the backlog service (constant)]
     not
       initiates(e2, subject: x5, status(x2) = `closed`)
 ```
+
+## r97
+From: b1093 r97.
+
+```reading
+While a report is `open` and the report refers to no item, when the person lists the reports, the backlog service shall return the report.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: report]
+    status(x1) = `open`
+    not [x2: item]
+      refer#6(subject: x1, to: x2)
+  when
+    request(e1, backlog.list reports, subject: x3, the reports)
+  response
+    return(e2, subject: x4, object: x1)
+```
+
+## r98
+From: b1093 r98.
+
+```reading
+While a report is `open`, when the person answers the report with an answer, the backlog service shall keep the answer of the report and not set the status of the report to `closed`.
+shall [x2: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: report]
+    status(x1) = `open`
+  when [x3: answer]
+    request(e1, backlog.answer report, subject: x2, object: x1)
+    param(e1, answer, x3)
+  response [x5: answer]
+    of(x5, x1)
+    keep(e2, subject: x4, object: x5)
+    not
+      initiates(e3, subject: x4, status(x1) = `closed`)
+```
+
+## r99
+From: b1093 r99.
+
+```reading
+While a report is `open`, when the person declines the report with a reason, the backlog service shall set the status of the report to `closed` and keep the reason of the report.
+shall [x2: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: report]
+    status(x1) = `open`
+  when [x3: reason]
+    request(e1, backlog.decline report, subject: x2, object: x1)
+    param(e1, reason, x3)
+  response [x5: reason]
+    initiates(e2, subject: x4, status(x1) = `closed`)
+    of(x5, x1)
+    keep(e3, subject: x4, object: x5)
+```
+
+## r100
+From: b1093 r100.
+
+```reading
+While a report is `open`, when the person declines the report with a reason and an original, the backlog service shall set the status of the report to `closed` and keep the report that duplicates the original.
+shall [x2: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: report]
+    status(x1) = `open`
+  when [x3: reason, x4: original]
+    request(e1, backlog.decline report, subject: x2, object: x1)
+    param(e1, reason, x3)
+    param(e1, original, x4)
+  response
+    initiates(e2, subject: x5, status(x1) = `closed`)
+    duplicate(subject: x1, object: x4)
+    keep(e3, subject: x5, object: x1)
+```
+
+## r101
+From: b1093 r101.
+
+```reading
+When the person takes in a report, the backlog service shall keep an item that refers to the report and keep the report that refers to the item.
+shall [x1: agent the person (constant), x3: service the backlog service (constant)]
+  when [x2: report]
+    request(e1, backlog.take in, subject: x1, object: x2)
+  response [x4: item]
+    refer#5(subject: x4, to: x2)
+    keep(e2, subject: x3, object: x4)
+    refer#6(subject: x2, to: x4)
+    keep(e3, subject: x3, object: x2)
+```
+
+## r102
+From: b1093 r102.
+
+```reading
+When the person takes in a report to an item with a shaping note, the backlog service shall keep the item that refers to the report, keep the report that refers to the item and keep the item that has the shaping note.
+shall [x1: agent the person (constant), x5: service the backlog service (constant)]
+  when [x2: report, x3: item, x4: shaping note]
+    request(e1, backlog.take in to, subject: x1, object: x2, to: x3)
+    param(e1, shaping note, x4)
+  response
+    refer#5(subject: x3, to: x2)
+    keep(e2, subject: x5, object: x3)
+    refer#6(subject: x2, to: x3)
+    keep(e3, subject: x5, object: x2)
+    of(x4, x3)
+    keep(e4, subject: x5, object: x3)
+```

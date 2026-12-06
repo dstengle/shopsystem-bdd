@@ -2113,3 +2113,47 @@ requirements = [
 [operations."backlog.unlink".parameters]
 item = { option = "--item", example = "item-1" }
 report = { option = "--report", example = "report-1" }
+
+[operations."backlog.list reports"]
+command = "work list reports"
+requirements = [
+  "items#r97: While a report is `open` and the report refers to no item, when the person lists the reports, the backlog service shall return the report.",
+]
+
+[operations."backlog.answer report"]
+command = "work answer report"
+requirements = [
+  "items#r98: While a report is `open`, when the person answers the report with an answer, the backlog service shall keep the answer of the report and not set the status of the report to `closed`.",
+]
+[operations."backlog.answer report".parameters]
+report = { option = "--report", example = "report-1" }
+answer = { option = "--answer", example = "answer-1" }
+
+[operations."backlog.decline report"]
+command = "work decline report"
+requirements = [
+  "items#r99: While a report is `open`, when the person declines the report with a reason, the backlog service shall set the status of the report to `closed` and keep the reason of the report.",
+  "items#r100: While a report is `open`, when the person declines the report with a reason and an original, the backlog service shall set the status of the report to `closed` and keep the report that duplicates the original.",
+]
+[operations."backlog.decline report".parameters]
+report = { option = "--report", example = "report-1" }
+reason = { option = "--reason", example = "reason-1" }
+original = { option = "--original", example = "original-1" }
+
+[operations."backlog.take in"]
+command = "work take in"
+requirements = [
+  "items#r101: When the person takes in a report, the backlog service shall keep an item that refers to the report and keep the report that refers to the item.",
+]
+[operations."backlog.take in".parameters]
+report = { option = "--report", example = "report-1" }
+
+[operations."backlog.take in to"]
+command = "work take in to"
+requirements = [
+  "items#r102: When the person takes in a report to an item with a shaping note, the backlog service shall keep the item that refers to the report, keep the report that refers to the item and keep the item that has the shaping note.",
+]
+[operations."backlog.take in to".parameters]
+report = { option = "--report", example = "report-1" }
+item = { option = "--item", example = "item-1" }
+"shaping note" = { option = "--shaping-note", example = "shaping note-1" }

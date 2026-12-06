@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12]
-unbuilt: []
+unbuilt: [r97, r98, r99, r100, r101, r102]
 ---
 
 # Items
@@ -313,4 +313,22 @@ declined, withdrawn, answered and listed.
 
 ### [g96] A report stays open while another item it refers to is not delivered or withdrawn
 - [r96] While an item is `in-batch` and the item refers to a report and at least two items that the report refers to are not `delivered` or `withdrawn`, when a session delivers the item, the backlog service shall not set the status of the report to `closed`.
+
+### [g97] The reports listed are every open report that no item refers to
+- [r97] While a report is `open` and the report refers to no item, when the person lists the reports, the backlog service shall return the report.
+
+### [g98] A report answered holds the answer and stays open
+- [r98] While a report is `open`, when the person answers the report with an answer, the backlog service shall keep the answer of the report and not set the status of the report to `closed`.
+
+### [g99] A report declined holds the reason and is closed
+- [r99] While a report is `open`, when the person declines the report with a reason, the backlog service shall set the status of the report to `closed` and keep the reason of the report.
+
+### [g100] A report declined as a duplicate names its original
+- [r100] While a report is `open`, when the person declines the report with a reason and an original, the backlog service shall set the status of the report to `closed` and keep the report that duplicates the original.
+
+### [g101] A report taken in as a new item and the item refer to each other
+- [r101] When the person takes in a report, the backlog service shall keep an item that refers to the report and keep the report that refers to the item.
+
+### [g102] A report taken in to an item with a note and the item refer to each other
+- [r102] When the person takes in a report to an item with a shaping note, the backlog service shall keep the item that refers to the report, keep the report that refers to the item and keep the item that has the shaping note.
 
