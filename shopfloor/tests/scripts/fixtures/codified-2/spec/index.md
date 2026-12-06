@@ -17,7 +17,7 @@ not this repository's spec. Its rows give grammar 4's noun phrases (I8): of, its
 | from | word | to | cardinality |
 |---|---|---|---|
 | worktree | of | session | one |
-| file | in | worktree |  |
+| file | in | worktree | one |
 | layout | of | worktree | one |
 | line | of | stage |  |
 | push | of | command | one |

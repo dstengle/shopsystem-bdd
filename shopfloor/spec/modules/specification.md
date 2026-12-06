@@ -554,4 +554,7 @@ object remedy kind of text
 object participle form kind of text
 
 object shared image kind of text
+
+object relation
+  attributes: cardinality
 ```

@@ -692,3 +692,39 @@ Feature: Consistency
     When the person explains the requirement r2
     Then the language service returns the requirement r2
     And the language service returns the consequence c1
+
+  @g48 @r48
+  Scenario: spec logic reads a relation of cardinality many as relating a thing to any number of things
+    Given a relation r1
+    And the cardinality of the relation r1 is `many`
+    And a requirement r2
+    And the requirement r2 uses the relation r1
+    And a code c1
+    And the requirement r2 uses the code c1
+    And an act a1
+    And the requirement r2 obliges the act a1
+    And a requirement r3
+    And the requirement r3 uses the relation r1
+    And a code c2
+    And the requirement r3 uses the code c2
+    And the requirement r3 forbids the act a1
+    When the person examines this specification
+    Then the specification service returns `L1`
+
+  @g49 @r49
+  Scenario: spec logic reads a relation of cardinality one as relating a thing to one thing
+    Given a relation r1
+    And the cardinality of the relation r1 is `one`
+    And a requirement r2
+    And the requirement r2 uses the relation r1
+    And a code c1
+    And the requirement r2 uses the code c1
+    And an act a1
+    And the requirement r2 obliges the act a1
+    And a requirement r3
+    And the requirement r3 uses the relation r1
+    And a code c2
+    And the requirement r3 uses the code c2
+    And the requirement r3 forbids the act a1
+    When the person examines this specification
+    Then the specification service completes this request

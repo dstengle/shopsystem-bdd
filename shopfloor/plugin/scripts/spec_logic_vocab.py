@@ -16,15 +16,17 @@ import spec_lexicon
 import spec_lf_order
 import spec_relations
 
-# A relation row with no cardinality whose word is one of these prepositions relates a thing to one thing: a stage is
-# for one node and with one result (a call of report-checker-gaps; "one" says it, any other word does not).
+# The prepositions whose blank-cardinality row the old check read as relating a thing to one thing (a stage for one
+# node): the 0.33.0 upgrade names each such row for a session to reword (migrate_upgrade_cnl4_report); the check reads
+# none of them so (`functional`).
 PREPOSITIONS = ("for", "with", "on", "of", "in")
 
 
 def functional(row):
-    """Whether a relation row relates each thing of its first kind to at most one of its second."""
-    card = row.cardinality.strip().lower()
-    return card == "one" or (not card and row.word.strip().lower() in PREPOSITIONS)
+    """Whether a relation row relates each thing of its first kind to at most one of its second: a codified-2 context
+    reads only `one` so, a blank cardinality (a model relation's `many`) as any number, whatever its word (call 14,
+    consistency r48, r49)."""
+    return row.cardinality.strip().lower() == "one"
 
 
 def _bare(text):

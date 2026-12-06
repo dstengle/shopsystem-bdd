@@ -25,7 +25,12 @@ collect_ignore = [] if os.environ.get("SHOPSYSTEM_TEST_GITHUB_REPO") else ["test
 
 # the questions of the live findings (report-S11.md, report-checker-gaps.md); every one was answered
 # (report-answers.md) or went with supervision, retired in 0.31.0 (workflow simplification plan 9)
-EXPECTED: dict[str, str] = {}
+EXPECTED: dict[str, str] = {
+    # b187: a relation of cardinality many relates an entry to any number of context requests (consistency r48), and
+    # the domain model says `entry: on → context request (many)`, so an entry on two requests, held by one of them and
+    # not the other, is both notified (r6) and not (r7); is an entry on one context request (`(one)`)?
+    "L1 request-watch#r6 request-watch#r7": "is an entry on one context request, not any number of them?",
+}
 
 
 
