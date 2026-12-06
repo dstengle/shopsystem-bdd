@@ -224,6 +224,13 @@ def least(count):
     return {"at least": n, "exactly": n, "more than": n + 1}.get(bound, 0)
 
 
+def zero(count):
+    """True for a zero count, one that admits no number of things but zero: "fewer than one", "at most zero",
+    "exactly zero"; never of a parameter's number (a Ref)."""
+    bound, n = count
+    return not isinstance(n, Ref) and (bound == "fewer than" and n == 1 or bound in ("at most", "exactly") and n == 0)
+
+
 def _uniq(items):
     return tuple(dict.fromkeys(items))
 

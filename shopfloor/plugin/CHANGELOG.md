@@ -40,6 +40,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec logic` reads a count of zero and a may line's count** (b192). "shall print fewer than one stage" (or
+  "at most zero", "exactly zero") forbids printing a stage, so it clashes (L1) with a line on the same trigger that
+  obliges printing one; "may print at most two stages" permits printing a stage, so a line that forbids it is an L7.
 - **`shop spec check` warns of a relation no line can say** (b186). In a context with a domain model, a relation whose
   phrase is neither `has`, `holds` nor a preposition, and that no vocabulary entry means, is named by the new warning
   `w_unnamed_relation` as `<module>.<object>.<phrase>`; before, the grammar dropped it silently. Give it a verb entry

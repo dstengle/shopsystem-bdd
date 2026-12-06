@@ -11,7 +11,8 @@ obligation on each thing of its restrictor, so what another line says of that th
 V only Ks that P" obliges no V: it is `only(R,I,E,D,X)` with its restrictor `rattr(R,X,T,V)`, `rrel(R,Q,X,Y)`, which
 clashes only with a V of a thing known to fall outside it. A count ("print at least two stages", call 4, I15) is
 `count(R,I,E,D,X,B,N)` of each act on its counted object X, with its bound B (`least`, `most`, `exactly`, `more`,
-`fewer`) and number N, and a `resp` only when it admits no fewer than one X. Each line is marked `cnl4(R)`, so the
+`fewer`) and number N, and a `resp` only when it admits no fewer than one X (of a "may" line, when it is no zero
+count), a `resp` of `neg` of a zero count ("fewer than one X", b192). Each line is marked `cnl4(R)`, so the
 check reads its pairs as codified-2 lines (the If tag, a universal condition paired with each line). A "may" line and
 a necessity are spec_lf_modal's; every and a count in a condition and a negated restriction spec_lf_quant's. The words are spec_lf_ids', the atoms' terms
 spec_lf_facts_atoms'. An `or` box splits it (`R#n`,
@@ -28,7 +29,7 @@ import spec_lf_option
 import spec_lf_ordered
 import spec_lf_quant
 import spec_lf_set
-from spec_lf_core import Atom, Box, const, least, next_choice
+from spec_lf_core import Atom, Box, const, least, next_choice, zero
 from spec_lf_facts_atoms import TIME, Terms
 
 FORMS = {("response",): "ubiq", ("when", "response"): "when", ("while", "response"): "while",
@@ -222,8 +223,10 @@ class Walk(Terms):
                 raise ValueError("no translation of a count of other than an object")
             self.acts += 1
             k = self.keyed(e, x)
-            if least(box.count):
+            if least(box.count) or self.may and not zero(box.count):     # a may of at most n permits one (b192)
                 self.emit("resp", self.acts, spec_lf_modal.polarity(self, True), k, d, x)
+            elif zero(box.count) and not self.may:     # "shall V fewer than one K" obliges no V of a K (b192)
+                self.emit("resp", self.acts, "neg", k, d, x)
             self.emit("count", self.acts, k, d, x, spec_lf_quant.BOUNDS[box.count[0]], box.count[1])
 
     def keyed(self, e, x):
