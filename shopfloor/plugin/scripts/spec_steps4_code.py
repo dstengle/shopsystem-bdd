@@ -3,7 +3,8 @@ constant or a parameter as its slot's bare code (`S_Code`, "no capability in `re
 may read as a code of several kinds (a row `capability | in | K` of each); features generate keeps a step's bare codes
 while the step parses to one tree under its keyword (`readings`, the trees features_vocab4 reads it by), else writes
 each, one after another, before its referent's kind's noun as the line said it (`K_Named`, "no capability in the
-`registry` module") until it does (`one`); a step that still parses more than one way is a TraceError naming it.
+`registry` module") until it does (`one`), a code whose referents are of two kinds across a group's lines tried with
+each in turn (`kinds`, b737); a step that still parses more than one way is a TraceError naming it.
 """
 import spec_rgl_steps
 from spec_rgl import kid
@@ -21,13 +22,14 @@ def readings(root, keyword, text):
 
 
 def kinds(forms):
-    """{code: its referent's kind} of the constants and parameters of the forms, a code of two kinds left out."""
+    """{code: the kinds of its referents, in form order} of the constants and parameters of the forms: a code that
+    names things of two kinds across a group's lines keeps both (b737)."""
     out = {}
     for _, form in forms:
         for ref in form.fixed:
-            if ref.origin in ("constant", "parameter") and ref.value:
-                out[ref.value] = ref.kind if out.get(ref.value, ref.kind) == ref.kind else None
-    return {v: k for v, k in out.items() if k}
+            if ref.origin in ("constant", "parameter") and ref.value and ref.kind not in out.get(ref.value, []):
+                out.setdefault(ref.value, []).append(ref.kind)
+    return out
 
 
 def _bare(tree, found):
@@ -60,18 +62,23 @@ def _swap(tree, old, new):
 
 
 def one(root, vocab, gram, keyword, tree, codes):
-    """The text of a step tree that reads one way: its bare codes kept while it does, else named one by one by
-    `codes` ({code: kind}); TraceError naming the step when it still reads more than one way."""
+    """The text of a step tree that reads one way: its bare codes kept while it does, else named one by one, each by
+    the kinds `codes` gives it ({code: [kinds]}) in turn, the first naming that reads one way kept (b737), else the
+    first the node's slot takes; TraceError naming the step when it still reads more than one way."""
     text = spec_rgl_steps.text(gram, tree)
     bare = _bare(tree, [])
     if not bare or len(readings(root, keyword, text)) <= 1:
         return text
     for node in bare:
-        new = _named(node, codes[node[1][1]], vocab) if node[1][1] in codes else None
-        if new is None:
-            continue
-        tree = _swap(tree, node, new)
-        text = spec_rgl_steps.text(gram, tree)
-        if len(readings(root, keyword, text)) <= 1:
-            return text
-    raise TraceError("the step %r reads more than one way" % text)
+        first = None
+        for kind in codes.get(node[1][1], []):
+            new = _named(node, kind, vocab)
+            if new is None:
+                continue
+            tried = _swap(tree, node, new)
+            text = spec_rgl_steps.text(gram, tried)
+            if len(readings(root, keyword, text)) <= 1:
+                return text
+            first = first or tried
+        tree = first or tree
+    raise TraceError("the step %r reads more than one way" % spec_rgl_steps.text(gram, tree))
