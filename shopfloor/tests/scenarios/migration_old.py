@@ -19,24 +19,35 @@ def number(version):
     return tuple(int(p) for p in version.split("."))
 
 
-def plugin(version=None):
+def plugin(version=None, last=None):
     """(root, version) of the plugin the scenarios run: a copy of this one's scripts and hooks whose plugin.json says
     `version` (the release of `migrate` a Given gave), made once a version; with none, this one, or, while its
-    version is below TARGET, such a copy of TARGET."""
+    version is below TARGET, such a copy of TARGET. With `last`, a release, the copy holds no upgrade step after it:
+    the world of a scenario whose every upgrade step is not after a release (upgrades#r67)."""
     data = json.loads(plugin_home.MANIFEST.read_text())
     if version is None:
-        if number(data["version"]) >= number(TARGET):
+        if number(data["version"]) >= number(TARGET) and last is None:
             return PLUGIN, data["version"]
-        version = TARGET
-    if version not in _copy:
+        version = data["version"] if last is not None and number(data["version"]) >= number(TARGET) else TARGET
+    if (version, last) not in _copy:
         root = pathlib.Path(tempfile.mkdtemp())
         atexit.register(shutil.rmtree, root, True)
         for part in ("scripts", "hooks", "grammar"):     # the grammar a step that parses or checks reads (b851)
             shutil.copytree(PLUGIN / part, root / part, ignore=shutil.ignore_patterns("__pycache__"))
         (root / ".claude-plugin").mkdir()
         (root / ".claude-plugin/plugin.json").write_text(json.dumps(dict(data, version=version), indent=2) + "\n")
-        _copy[version] = root
-    return _copy[version], version
+        if last is not None:
+            steps_up_to(root, last)
+        _copy[(version, last)] = root
+    return _copy[(version, last)], version
+
+
+def steps_up_to(root, last):
+    """Cut the copy's upgrade steps to those whose release is not after `last`."""
+    from upgrades import migrate_upgrade
+    scripts = root / plugin_home.SCRIPTS.relative_to(PLUGIN)
+    module = scripts / pathlib.Path(*migrate_upgrade.__name__.split(".")).with_suffix(".py")
+    module.write_text(module.read_text() + "\nSTEPS = [s for s in STEPS if number(s[0]) <= number(%r)]\n" % last)
 
 
 class Old:
