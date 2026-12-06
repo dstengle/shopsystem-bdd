@@ -139,10 +139,21 @@ def prints(step):
     for np in step.nps:
         if np.startswith("the scenario title ") and W.ref(np) not in w["values"] and not any(
                 t == W.ref(np) for _, t in W.facts(w, "has", W.SCENARIOS, ("scenario title",))):
-            shown = [W.title(w, s) for s, k in w["kinds"].items() if k in W.SCENARIOS and W.title(w, s) in out]
-            assert shown, (np, out)      # first named here: the title of a scenario it printed
-            w["values"][W.ref(np)] = shown[0]
+            shown = sorted({W.title(w, s) for s, k in w["kinds"].items() if k in W.SCENARIOS and W.title(w, s) in out})
+            assert shown, (np, out)      # first named here: the title of a scenario it printed, or one of several
+            if len(shown) > 1:           # each printed; a later Then says which (`waiting`)
+                w.setdefault("one_of", {})[W.ref(np)] = shown
+                continue
+            (w["values"][W.ref(np)],) = shown     # the one printed
         assert said(step, np) in out, (said(step, np), out)
+
+
+@sys.modules["vocab"].at_end
+def waiting(context):
+    """A scenario title a Then left to one of several printed and no later Then said which."""
+    w = context.get("ff", {})
+    return ["%s is one of %s printed and no Then says which" % (name, ", ".join(found))
+            for name, found in w.get("one_of", {}).items() if name not in w.get("values", {})]
 
 
 @W.own("ThenPrintsNot", "`features`")

@@ -35,6 +35,13 @@ def ours(step):
     return Q.feature(step) == "requests"
 
 
+def rewrite(path, old, new):
+    """The request file at `path` with its template's text `old` (there, else a failure) once replaced by `new`."""
+    text = path.read_text()
+    assert old in text, ("not in the request's template", old, text)
+    path.write_text(text.replace(old, new, 1))
+
+
 def request(step, name, status="open"):
     """The request `name`, written as the next `q<k>.md` on the issue `ex/ctx#<k>` where no Given wrote it yet."""
     nodes = step.context.setdefault("nodes", {})
@@ -54,9 +61,9 @@ def set_field(path, key, value):
     text = path.read_text()
     if re.search(r"^%s: " % key, text, re.MULTILINE):
         text = re.sub(r"^%s: .*$" % key, "%s: %s" % (key, value), text, count=1, flags=re.MULTILINE)
+        path.write_text(text)
     else:
-        text = text.replace("\nkind: request\n", "\nkind: request\n%s: %s\n" % (key, value), 1)
-    path.write_text(text)
+        rewrite(path, "\nkind: request\n", "\nkind: request\n%s: %s\n" % (key, value))
 
 
 def upstream(step, hosted=True):
@@ -78,7 +85,7 @@ def propose(step, line, name):
     line_of[line] = (name, k)
     step.context.setdefault("lines", {}).setdefault(line, None)
     if k > 1:
-        path.write_text(path.read_text().replace("\n\n## Outcomes", "\n%d. line %d\n\n## Outcomes" % (k, k), 1))
+        rewrite(path, "\n\n## Outcomes", "\n%d. line %d\n\n## Outcomes" % (k, k))
     says(step, line, "line %d" % k)
 
 
@@ -240,11 +247,11 @@ def given_does_not(step):
         says(step, step.names[0], BAD)
     elif term == "proposed in":                         # a counter-example's (b273): a line of another request
         path = request(step, "%s-elsewhere" % step.names[0])
-        path.write_text(path.read_text().replace("\n1. line 1\n", "\n1. %s\n" % ELSEWHERE, 1))
+        rewrite(path, "\n1. line 1\n", "\n1. %s\n" % ELSEWHERE)
         says(step, step.names[0], ELSEWHERE)
     elif term == "holds" and step.nps[-1].startswith("the request line"):    # a line of another request (reword)
         path = request(step, "%s-elsewhere" % step.names[1])
-        path.write_text(path.read_text().replace("\n1. line 1\n", "\n1. %s\n" % ELSEWHERE, 1))
+        rewrite(path, "\n1. line 1\n", "\n1. %s\n" % ELSEWHERE)
         says(step, step.names[1], ELSEWHERE)
     elif term != "holds":                               # a request that does not hold a comment: as written
         return False

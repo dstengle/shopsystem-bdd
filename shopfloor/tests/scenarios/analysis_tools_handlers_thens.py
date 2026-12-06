@@ -12,7 +12,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 if str(HERE.parent) not in sys.path:
     sys.path.insert(0, str(HERE.parent))
 
-from vocab import handler
+from vocab import at_end, handler
 
 four = sys.modules["shop_world_four"].four   # loaded before the handlers, by the glob of world_*.py
 
@@ -157,6 +157,14 @@ def observe(step, np, found):
     one_of(step)[name] = sorted(set(found))
     if len(one_of(step)[name]) == 1:
         h.named(step)[name] = one_of(step)[name][0]
+
+
+@at_end
+def waiting(context):
+    """A name an earlier Then left to one of several and no later Then said which: a failure at the scenario's end."""
+    named = context.get("named", {})
+    return ["%s is one of %s printed and no Then says which" % (name, ", ".join(found))
+            for name, found in context.get("one_of", {}).items() if len(found) > 1 and name not in named]
 
 
 def bind(step, name, value):
