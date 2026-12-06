@@ -1219,7 +1219,7 @@ identifier = { positional = 1 }
 
 [operations."code analysis.lint"]
 command = "tools check"
-cli-only = { options = ["--base", "--python"] }
+cli-only = { options = ["--python"] }
 requirements = [
   "code-analysis#r11: While a file holds a finding of an analysis tool, when the person lints the file, the code analysis service shall return the heading of the analysis tool and the finding, fail the check and name the finding.",
   "code-analysis#r15: While a Python file differs from the base branch and the Python file holds a finding of an analysis tool, when the person lints this repository, the code analysis service shall return the finding and fail the check.",
@@ -1235,6 +1235,7 @@ requirements = [
 ]
 [operations."code analysis.lint".parameters]
 file = { positional = 1 }
+"base revision" = { option = "--base" }
 
 [operations."code analysis.size"]
 command = "tools size"

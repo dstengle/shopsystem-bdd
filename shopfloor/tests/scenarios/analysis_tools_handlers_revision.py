@@ -1,4 +1,5 @@
-"""analysis-tools' coverage map with no revision file (code-analysis r24, r25), beside analysis_tools_handlers.py:
+"""analysis-tools' revisions, beside analysis_tools_handlers.py: a base revision (code-analysis r26) is `HEAD`, which
+the lint request gives as `--base`; the coverage map with no revision file (code-analysis r24, r25):
 `the coverage map c1 has no revision file` makes the map before the run and takes out the revision file `tools map`
 wrote beside it (analysis_tools_world.mapped); `the revision file r1` a Then names is that file, as `tools` prints it
 relative to the context folder, bound before analysis_tools_handlers_thens' name runs on it (its handler, after this
@@ -11,6 +12,12 @@ from scenarios import analysis_tools_handlers as h
 from scenarios import analysis_tools_world as w
 
 REVISION = w.MAP + ".at"
+BASE = "HEAD"
+
+
+@four("GivenK", "base revision", "analysis-tools")
+def given_base(step):
+    h.named(step)[step.names[0]] = BASE
 
 
 @four("GivenDoes", "has", "analysis-tools")
