@@ -759,7 +759,7 @@
    "line": "When a session promotes a directive whose status is `live` to an item, the conversation service shall set the status of the directive to `promoted` and keep the directive."
   },
   "directives#r4": {
-   "form": "shall [x3: service the conversation service (constant)]\n  when [x1: session, x2: directive]\n    status(x2) = `live`\n    request(e1, conversation.drop, subject: x1, object: x2)\n    param(e1, reason, some)\n  response\n    initiates(e2, subject: x3, status(x2) = `dropped`)\n    keep(e3, subject: x3, object: x2)",
+   "form": "shall [x4: service the conversation service (constant)]\n  when [x1: session, x2: directive, x3: reason]\n    status(x2) = `live`\n    request(e1, conversation.drop, subject: x1, object: x2)\n    param(e1, reason, x3)\n  response\n    initiates(e2, subject: x4, status(x2) = `dropped`)\n    keep(e3, subject: x4, object: x2)",
    "line": "When a session drops a directive whose status is `live` with a reason, the conversation service shall set the status of the directive to `dropped` and keep the directive."
   },
   "directives#r5": {
@@ -771,7 +771,7 @@
    "line": "When a session promotes a directive to an item that does not exist, the conversation service shall refuse the request and name the item."
   },
   "directives#r7": {
-   "form": "shall [x3: service the conversation service (constant), x4: request \"the request the trigger makes\" (indexical)]\n  when [x1: session, x2: directive]\n    not\n      status(x2) = `live`\n    request(e1, conversation.drop, subject: x1, object: x2)\n    param(e1, reason, some)\n  response\n    refuse(e2, subject: x3, object: x4)\n    name(e3, subject: x3, object: x2)",
+   "form": "shall [x4: service the conversation service (constant), x5: request \"the request the trigger makes\" (indexical)]\n  when [x1: session, x2: directive, x3: reason]\n    not\n      status(x2) = `live`\n    request(e1, conversation.drop, subject: x1, object: x2)\n    param(e1, reason, x3)\n  response\n    refuse(e2, subject: x4, object: x5)\n    name(e3, subject: x4, object: x2)",
    "line": "When a session drops a directive whose status is not `live` with a reason, the conversation service shall refuse the request and name the directive."
   },
   "drafting#r1": {
