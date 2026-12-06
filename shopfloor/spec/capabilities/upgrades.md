@@ -7,8 +7,8 @@ group: service
 module: upgrades
 specifies: service upgrades
 language: codified-2
-retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18]
-unbuilt: []
+retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17]
+unbuilt: [r66]
 ---
 
 # Upgrades
@@ -344,14 +344,6 @@ the tracked file `.shop/work/i1/w2.md` holds:
   accepts: [cart#r1]
   ---
   # w2
-```
-
-### [g17] A session that starts before 0.24.0 is told the release and the upgrade steps
-Restates: migration-tools#r22@0.29.
-- [r17] While the release of this repository is before `0.24.0`, when a session starts, the upgrades service shall
-  notify the session of the release of this repository, every upgrade step and `only on the person's yes`.
-```given
-the tracked file `.shop/plugin-version` holds "0.23.1"
 ```
 
 ### [g19] A session that starts with a plugin version file of no version is told so
@@ -1097,5 +1089,13 @@ the tracked file `.github/workflows/check.yml` holds:
         - run: shop spec check && echo checked
 ```
 
+### [g66] A session offered an upgrade is told the steps and that the upgrade commits and pushes
+- [r66] While the release of this repository is before `0.24.0`, when a session starts, the upgrades service shall notify the session of the release of this repository, every upgrade step, `only on the person's yes`, `commits` and `pushes`.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.23.1"
+```
+
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.
+- migration-tools#r22@0.29: retired with upgrades#r17 by b110.
