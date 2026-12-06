@@ -2206,6 +2206,8 @@ requirements = [
   "items#r107: While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.",
   "items#r113: While a requirement group has a requirement, when a session displays a message that mentions the requirement, the backlog service shall return the message and the group title of the requirement group.",
   "items#r116: While a context request exists and a message holds a first mention of the context request, when a session displays the message, the backlog service shall return the message and one short title of the context request that follows the first mention.",
+  "items#r118: When a session displays a message that holds a code block, the backlog service shall return the message and not change the code block.",
+  "items#r119: When a session displays a message that holds a code span, the backlog service shall return the message and not change the code span.",
 ]
 [operations."backlog.display".parameters]
 message = { option = "--message", example = "message-1" }
