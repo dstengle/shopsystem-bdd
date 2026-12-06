@@ -410,3 +410,16 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the verb v1
     And the language service names the preposition p1
+
+  @g39 @r39
+  Scenario: A requirement whose verb does not agree in number with its subject is refused naming the verb, a relation's has and holds among them
+    Given the requirement `r1` holds "While batches holds an item, when the person shapes the item, the backlog service shall complete the request."
+    And a requirement r1
+    And a verb v1
+    And the requirement r1 uses the verb v1
+    And a subject s1
+    And the requirement r1 has the subject s1
+    And the verb v1 does not agree with the subject s1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the verb v1
