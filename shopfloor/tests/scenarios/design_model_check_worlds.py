@@ -40,6 +40,7 @@ RESPONSE = _sibling("design_model_check_worlds_response.py", "shop_design_model_
 CHAIN = _sibling("design_model_check_worlds_chain.py", "shop_design_model_check_worlds_chain")     # b545
 REDEFINES = _sibling("design_model_check_worlds_redefines.py", "shop_design_model_check_worlds_redefines")     # b847
 CARDINALITY = _sibling("design_model_check_worlds_cardinality.py", "shop_design_model_check_worlds_cardinality")     # b187
+ZERO = _sibling("design_model_check_worlds_zero.py", "shop_design_model_check_worlds_zero")     # b192
 UNREAD = _sibling("scenario_unread.py", "shop_scenario_unread")     # b880
 
 
@@ -170,7 +171,7 @@ AMBIGUOUS = "every session that follows a stage and the stage"     # the words r
 AT_MOST = "While at most one stage is `done`, when the person runs `work start`, `work` shall print a file."
 AT_LEAST = "While at least three stages are `done`, when the person runs `work start`, `work` shall not print a file."
 UNDONE = "While every stage is not `done`, when the person runs `work start`, `work` shall exit successfully."
-TABLE = CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
+TABLE = ZERO.ROWS + CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
     # the base world: nothing violates a rule, and it has facts
     (("no thing violate rule",), nothing, {}),
     (("this bounded context has fact",), nothing, {}, ("this bounded context not has fact",)),

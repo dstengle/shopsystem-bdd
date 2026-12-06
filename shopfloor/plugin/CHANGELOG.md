@@ -40,6 +40,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec logic` reads a count of zero and a may line's count** (b192). "shall print fewer than one stage" (or
+  "at most zero", "exactly zero") forbids printing a stage, so it clashes (L1) with a line on the same trigger that
+  obliges printing one; "may print at most two stages" permits printing a stage, so a line that forbids it is an L7.
 - **A command copied from the session still runs** (b1176). The session's display gives an id no title inside a code
   span (between backticks) or a code block (between fence lines of three backticks or tildes), so `shop work show
   b861` is shown as written; an id in the prose around it is still given its title.
