@@ -157,6 +157,7 @@ requirements = [
   "consistency#r48: While the cardinality of a relation is `many` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall return `L1`.",
   "consistency#r49: While the cardinality of a relation is `one` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall complete the request.",
   "consistency#r50: While a requirement of a capability obliges an act and a count in the precondition of the requirement contradicts a count in the precondition of another requirement of the capability and the requirement forbids the act, when the person examines this specification, the specification service shall complete the request.",
+  "consistency#r52: While the precondition of a requirement of a capability uses `every` and `value-compare`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.",
 ]
 [operations."specification.examine".parameters]
 capability = { positional = 1 }
@@ -324,6 +325,7 @@ requirements = [
   "scenarios#r48: While a requirement of a requirement group of a capability uses `no-noun`, `rc-object` and `named`, when the person generates the feature of the capability, the scenarios service shall not keep a step that has an ambiguous text.",
   "scenarios#r49: While a requirement of a requirement group of a capability uses `every` and the requirement has a restriction and the precondition of the requirement uses `no-noun` and `and-condition`, when the person generates the feature of the capability, the scenarios service shall keep a counter-example that uses `has-no-value`.",
   "scenarios#r50: While a requirement of a requirement group of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the requirement group uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.",
+  "scenarios#r51: While the precondition of a requirement of a requirement group of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.",
 ]
 [operations."scenarios.generate".parameters]
 capability = { positional = 1 }

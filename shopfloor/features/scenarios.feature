@@ -856,3 +856,21 @@ Feature: Scenarios
     When the person generates the feature f1
     Then the scenarios service keeps the scenario s1
     And the requirement group r2 has the scenario s1
+
+  @g51 @r51
+  Scenario: generation satisfies every over a comparison of two things' values in a precondition
+    Given a requirement group r2
+    And a capability c1
+    And the capability c1 has the requirement group r2
+    And a requirement r1
+    And the requirement group r2 has the requirement r1
+    And a precondition p1
+    And the requirement r1 has the precondition p1
+    And the precondition p1 uses `every`
+    And the precondition p1 uses `value-compare`
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the scenarios service keeps the scenario s1
+    And the requirement group r2 has the scenario s1
+    And the scenario s1 satisfies the precondition p1

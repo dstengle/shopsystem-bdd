@@ -750,3 +750,17 @@ Feature: Consistency
     And the requirement r2 forbids the act a1
     When the person examines this specification
     Then the specification service completes this request
+
+  @g52 @r52
+  Scenario: `model logic` translates every over a comparison of two things' values in a precondition
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a precondition p1
+    And the requirement r1 has the precondition p1
+    And the precondition p1 uses `every`
+    And the precondition p1 uses `value-compare`
+    And a translation t1
+    And the requirement r1 has the translation t1
+    When the person examines this specification with the capability c1
+    Then the specification service returns the translation t1

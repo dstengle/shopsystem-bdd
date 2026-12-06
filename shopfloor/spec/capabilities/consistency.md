@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r52]
 ---
 
 # Consistency
@@ -217,4 +217,7 @@ The requirements examined together: contradictions, what a line adds over the ot
 
 ### [g50] spec logic finds no clash between two lines whose While counts contradict, as at most one and at least three
 - [r50] While a requirement of a capability obliges an act and a count in the precondition of the requirement contradicts a count in the precondition of another requirement of the capability and the requirement forbids the act, when the person examines this specification, the specification service shall complete the request.
+
+### [g52] `model logic` translates every over a comparison of two things' values in a precondition
+- [r52] While the precondition of a requirement of a capability uses `every` and `value-compare`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
 
