@@ -1964,6 +1964,10 @@ requirements = [
   "checking#r182: While an adapter spec holds a contract that does not conform to the contract form, if the person validates the adapter spec, then the specification service shall fail the check and name the contract.",
   "checking#r183: While this specification has an old modules folder that holds a model file, if the person validates this specification, then the specification service shall fail the check and name the old modules folder.",
   "checking#r184: While a capability violates a rule whose severity is `warning` and the rule has a remedy, when the person validates this specification, the specification service shall name the rule and the remedy of the rule and complete the request.",
+  "checking#r185: While the status of a capability is `retired` and no design-decision retires the capability, if the person validates this specification, then the specification service shall fail the check and name the capability.",
+  "checking#r186: While the status of a capability is `retired` and the capability has a requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement.",
+  "checking#r187: While a capability that this specification does not hold replaces a capability, if the person validates this specification, then the specification service shall fail the check and name the capability.",
+  "checking#r188: While the status of a capability is `retired` and a design-decision retires the capability and the capability has no requirement, when the person validates this specification, the specification service shall complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",
@@ -2210,3 +2214,15 @@ requirements = [
 item = { positional = 1 }
 term = { option = "--term" }
 "shared vocabulary" = { option = "--shared", flag = true }
+
+[operations."drafting.retire capability"]
+command = "work retire capability"
+requirements = [
+  "drafting#r133: When the person retires a capability in an item with a design-decision, the drafting service shall keep an item that retires the capability.",
+  "drafting#r134: If the person retires a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.",
+  "drafting#r135: If the person retires a capability in an item without a design-decision, then the drafting service shall refuse the request and name the capability.",
+]
+[operations."drafting.retire capability".parameters]
+capability = { option = "--capability", example = "capability-1" }
+item = { option = "--item", example = "item-1" }
+design-decision = { option = "--design-decision", example = "design-decision-1" }

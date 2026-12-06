@@ -1388,3 +1388,30 @@ Feature: Drafting
     When the person writes the term t1 into this shared vocabulary with the item i1
     Then the item i1 holds the term t1
     And the drafting service keeps the term t1
+
+  @g133 @r133
+  Scenario: work line retires a capability in an item
+    Given a capability c1
+    And an item i1
+    And a design-decision d1
+    When the person retires the capability c1 in the item i1 with the design-decision d1
+    Then the drafting service keeps the item i2
+    And the item i2 retires the capability c1
+
+  @g134 @r134
+  Scenario: work line refuses to retire a capability with a live requirement
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And an item i1
+    When the person retires the capability c1 in the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the requirement r1
+
+  @g135 @r135
+  Scenario: work line refuses to retire a capability without a design-decision
+    Given a capability c1
+    And an item i1
+    When the person retires the capability c1 in the item i1 without a design-decision
+    Then the drafting service refuses this request
+    And the drafting service names the capability c1
