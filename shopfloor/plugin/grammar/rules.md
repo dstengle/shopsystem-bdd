@@ -2033,6 +2033,7 @@ a capability serves no job
 - Purpose: Every capability serves some job, so the system holds no behaviour without a reason.
 - Since: b123
 - Changed: b643
+- Remedy: expected in a new bounded context until a requirement group of the capability serves a job of the product (`shop work line <item> --serves <cap>#g<n> <job>`)
 - Severity: warning
 - Implemented in: `scripts/model.lp`
 - Cited by: checking#r110, checking#r120, checking#r121, checking#r122
@@ -2059,6 +2060,7 @@ a job nothing serves
 - Purpose: Every job someone needs done is served by some capability, so no need is left unmet.
 - Since: b123
 - Changed: b643
+- Remedy: expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)
 - Severity: warning
 - Implemented in: `scripts/model.lp`
 - Cited by: checking#r152
@@ -2175,6 +2177,7 @@ a product actor of a job held here whose actor here triggers no line of the job'
 
 - Purpose: Each actor of a job starts a line of the job's trace in the bounded context that holds it, so no actor of the job is left out.
 - Since: b643
+- Remedy: expected in a new bounded context until a line the actor here triggers serves the job, once that line is merged
 - Severity: warning
 - Implemented in: `scripts/model.lp`
 - Cited by: no line
@@ -2204,6 +2207,7 @@ a product actor of a job held here that no actor of this bounded context plays
 
 - Purpose: Each product actor of a job a bounded context holds is played by an actor of it, so a mapping is never silently forgotten.
 - Since: b849
+- Remedy: expected in a new bounded context until an actor of it plays the product actor (`shop spec plays <product actor> --in <bounded context> --as <actor>`), once its first lines are merged
 - Severity: warning
 - Implemented in: `scripts/model.lp`
 - Cited by: no line
@@ -2298,6 +2302,7 @@ a subdomain of a job held here whose trace reaches no bounded context that addre
 
 - Purpose: A job's trace reaches a bounded context that addresses each subdomain serving the job.
 - Since: b643
+- Remedy: expected in a new bounded context until the job's trace reaches a bounded context that addresses the subdomain, once the lines serving the job are merged
 - Severity: warning
 - Implemented in: `scripts/model.lp`
 - Cited by: no line
