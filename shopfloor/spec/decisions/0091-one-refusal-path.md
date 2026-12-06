@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/one-refusal-path
 kind: design-decision
 summary: "Every refusal of every command reaches one base exception, shop_refused.Refused, and leaves through one catch a tool that exits 1 naming the reason and changes nothing."
 date: 2026-11-10
-status: accepted
+status: superseded
 tier: check
 enforced_by: [tests/scripts/test_refusal_path.py::test_every_refusal_class_reaches_the_one_base, tests/scripts/test_refusal_path.py::test_a_refused_command_exits_1_naming_the_reason_and_changes_nothing]
 verified_by: [check]
