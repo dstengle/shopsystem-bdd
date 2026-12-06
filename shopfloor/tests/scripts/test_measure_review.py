@@ -55,3 +55,11 @@ def test_an_outlier_stands_apart_and_an_alternating_figure_has_none():
     standing = measure_review.outliers([{"figure": "cost", "values": values}, {"figure": "fix rounds", "values": flips},
                                         {"figure": "few", "values": {"batch-1": 1, "batch-2": 50}}])
     assert [(o["figure"], o["batch"]) for o in standing] == [("cost", "batch-5")], standing
+
+
+def test_each_tool_run_is_one_kind_of_run_none_a_sum_of_others():
+    import measure_review_figures
+    runs = [{"kind": "done", "seconds": 30, "passed": True}, {"kind": "review", "seconds": 50, "passed": True}]
+    found = measure_review_figures.figures(dict(FIGURES, test_runs=runs, test_time_seconds=80))
+    tools = [(name, value) for kind, name, value in found if kind == "tool run"]
+    assert tools == [("done runs", 30), ("review runs", 50)], tools
