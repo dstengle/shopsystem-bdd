@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r50]
 ---
 
 # Consistency
@@ -208,4 +208,7 @@ The requirements examined together: contradictions, what a line adds over the ot
 
 ### [g47] spec explain says a request's recipient with the preposition its verb's frames share when no frame fits the kinds of the request
 - [r47] While a requirement has a trigger and the requirement has a consequence and another requirement that has the trigger uses `response-request` and `oblique-role` and a term has a frame that has a preposition and the term has another frame that has the preposition, when the person explains the requirement, the language service shall return the requirement and the consequence.
+
+### [g50] spec logic finds no clash between two lines whose While counts contradict, as at most one and at least three
+- [r50] While a requirement of a capability obliges an act and a count in the precondition of the requirement contradicts a count in the precondition of another requirement of the capability and the requirement forbids the act, when the person examines this specification, the specification service shall complete the request.
 
