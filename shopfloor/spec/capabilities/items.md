@@ -362,3 +362,6 @@ declined, withdrawn, answered and listed.
 ### [g113] A message a session displays gives the group title of each requirement it mentions
 - [r113] While a requirement group has a requirement, when a session displays a message that mentions the requirement, the backlog service shall return the message and the group title of the requirement group.
 
+### [g117] No idea is noted while this repository has no git identity
+- [r117] While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.
+

@@ -2,21 +2,6 @@
 Feature: Context requests
   Narrator: the person
 
-  @g1 @r1
-  Scenario: A counter-proposal passes the turn to the asker
-    Given a request line r1
-    And a context request c1
-    And the context request c1 has the request line r1
-    And a session s1
-    When the session s1 settles the request line r1 with the line outcome `rewritten`
-    Then the context requests service sets the line outcome of the request line r1 to `rewritten`
-    And the context requests service keeps the request line r2
-    And the context request c1 has the request line r2
-    And the request line r2 counters the request line r1
-    And the context requests service sets the side of the context request c1 to `asker`
-    And the context requests service keeps the entry e1
-    And the entry e1 is on the context request c1
-
   @g2 @r2
   Scenario: A refused request line keeps its reason
     Given a request line r1
@@ -755,3 +740,17 @@ Feature: Context requests
     When the person suggests the term proposal t1
     Then the context requests service refuses this request
     And the context requests service names the term proposal t1
+
+  @g60 @r61
+  Scenario: A counter-proposal keeps the turn with the upstream
+    Given a request line r1
+    And a context request c1
+    And the context request c1 has the request line r1
+    And a session s1
+    When the session s1 settles the request line r1 with the line outcome `rewritten`
+    Then the context requests service sets the line outcome of the request line r1 to `rewritten`
+    And the context requests service keeps the request line r2
+    And the context request c1 has the request line r2
+    And the request line r2 counters the request line r1
+    And the context requests service keeps the context request c1
+    And the context requests service keeps the side of the context request c1

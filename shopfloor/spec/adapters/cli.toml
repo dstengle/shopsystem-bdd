@@ -70,6 +70,7 @@ requirements = [
   "parsing#r36: While a verb has no participle form, if the person parses a requirement that uses a passive form of the verb, then the language service shall refuse the request and name the verb.",
   "parsing#r37: When the person parses a requirement that uses `of-relation-again` with the logical form, the language service shall return a logical form that holds a shared image.",
   "parsing#r38: While a frame of a verb has a preposition and a requirement uses the verb and the requirement omits the preposition, if the person parses the requirement, then the language service shall refuse the request and name the verb and the preposition.",
+  "parsing#r39: While a requirement uses a verb and the verb does not agree with the subject of the requirement, if the person parses the requirement, then the language service shall refuse the request and name the verb.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
@@ -395,6 +396,7 @@ requirements = [
   "items#r24: While this repository is in the workspace of a task, if the person notes an idea, then the backlog service shall refuse the request and name the task.",
   "items#r25: While this repository is in a workspace that has a workspace name and the shared workspace of the workspace has a different workspace name, when the person notes an idea, the backlog service shall keep an item whose status is `idea` and keep the shared workspace.",
   "items#r77: While a context folder holds a layout file that has a shop directory, when the person notes an idea, the backlog service shall keep an item in the shop directory of the layout file.",
+  "items#r117: While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.",
 ]
 [operations."backlog.note idea".parameters]
 title = { positional = 1 }
@@ -813,13 +815,13 @@ requirements = [
 command = "work outcome"
 cli-only = { options = ["--group", "--into", "--line"] }
 requirements = [
-  "context-requests#r1: When a session settles a request line of a context request with the line outcome `rewritten`, the context requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context request that counters the request line, set the side of the context request to `asker` and keep an entry on the context request.",
   "context-requests#r2: When a session settles a request line of a context request with the line outcome `refused`, the context requests service shall set the line outcome of the request line to `refused`, keep a line reason of the request line and keep the context request.",
   "context-requests#r3: If a session settles a request line with the line outcome `refused` and without a line reason, then the context requests service shall refuse the request and name the line reason.",
   "context-requests#r8: While a context request is `open`, when the person settles a request line in the context request with the line outcome `accepted`, the context requests service shall set the line outcome of the request line to `accepted` and keep the context request.",
   "context-requests#r9: While a context request is `awaiting-asker`, if the person settles a request line in the context request, then the context requests service shall refuse the request and name the context request.",
   "context-requests#r10: While a context request is `open` and the context request does not address this bounded context, if the person settles a request line in the context request, then the context requests service shall refuse the request and name the context request.",
   "context-requests#r26: While a request line does not conform to the requirement grammar of this bounded context, if a session settles the request line with the line outcome `accepted`, then the context requests service shall refuse the request and name the request line.",
+  "context-requests#r61: When a session settles a request line of a context request with the line outcome `rewritten`, the context requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context request that counters the request line, keep the context request and keep the side of the context request.",
 ]
 [operations."context requests.settle".parameters]
 "request line" = { positional = 2 }
@@ -1188,6 +1190,7 @@ requirements = [
   "code-analysis#r5: While a coverage map exists, when the person traces a function that no test executes, the code analysis service shall return the revision of the coverage map and complete the request.",
   "code-analysis#r6: While a coverage map exists, if the person traces an identifier that no Python file defines, then the code analysis service shall refuse the request and name the identifier.",
   "code-analysis#r7: While no coverage map exists, if the person traces a function, then the code analysis service shall refuse the request and name the coverage map.",
+  "code-analysis#r24: While a coverage map has no revision file, if the person traces a function, then the code analysis service shall refuse the request and name the revision file.",
   "toolchain#r14: While `coverage` is `missing`, if the person traces a function, then the code analysis service shall refuse the request and name `coverage`.",
 ]
 [operations."code analysis.trace".parameters]
@@ -1199,6 +1202,7 @@ command = "tools untested"
 cli-only = { options = ["--python"] }
 requirements = [
   "code-analysis#r8: While a coverage map exists, when the person screens a Python file, the code analysis service shall return every function of the Python file that no test executes and the revision of the coverage map and complete the request.",
+  "code-analysis#r25: While a coverage map has no revision file, if the person screens a Python file, then the code analysis service shall refuse the request and name the revision file.",
 ]
 [operations."code analysis.screen".parameters]
 "Python file" = { positional = 1 }
@@ -1228,6 +1232,7 @@ requirements = [
   "code-analysis#r21: While a Python file holds a layout path and the Python file adds no layout path, when the person lints this repository, the code analysis service shall complete the request.",
   "code-analysis#r22: While this session works in a project folder and a Python file differs from the base branch and the Python file holds a finding of an analysis tool, when the person lints this repository, the code analysis service shall return the finding and fail the check.",
   "code-analysis#r23: While no Python file differs from the base branch, if the person lints this repository, then the code analysis service shall refuse the request and name the base branch.",
+  "code-analysis#r26: If the person lints a file with a base revision, then the code analysis service shall refuse the request and name the base revision.",
 ]
 [operations."code analysis.lint".parameters]
 file = { positional = 1 }

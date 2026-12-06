@@ -2004,3 +2004,19 @@ shall [x5: service the backlog service (constant)]
       scope
         return(e3, subject: x5, object: x6)
 ```
+
+## r117
+From: b18 r117.
+
+```reading
+While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.
+shall [x1: git identity "the git identity of this repository" (indexical), x2: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  while
+    not
+      exists(x1)
+  if [x3: idea]
+    request(e1, backlog.note idea, subject: x2, object: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+```
