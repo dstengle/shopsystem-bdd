@@ -34,6 +34,7 @@ import spec_catalogued
 import spec_held
 import spec_language
 import spec_lexicon
+import spec_lexicon_problems
 import spec_prefetch
 import spec_read
 import spec_rgl_vocab
@@ -233,7 +234,8 @@ def _laid(copy, item, blocks, mine):
 
     def unlaid():
         spec_prefetch.prefetch(copy, spec_prefetch.texts(copy))
-        problems, violations = set(spec_lexicon.problems(spec_lexicon.read(copy), outer)), _violations(copy)[0]
+        problems = spec_lexicon_problems.counted(spec_lexicon.read(copy), outer)     # a multiset (b168)
+        violations = _violations(copy)[0]
         _FACTS.pop(str(copy), None)         # the facts before the lay are no item's
         return problems, violations
     before, before_lay = readiness_before.before(copy, unlaid)
@@ -243,8 +245,8 @@ def _laid(copy, item, blocks, mine):
                for p in spec_read.capability(backlog_lines.capability_file(copy, b.capability)).problems]
     reasons += ["universal.md: %s" % p for p in spec_read.read_universal(copy).problems] if blocks.universal else []
     laid = spec_rgl_vocab.outer(copy)          # the kinds of a pack the item imports (b694)
-    reasons += ["the lexicon: %s %s: %s" % found for found in spec_lexicon.problems(spec_lexicon.read(copy), laid)
-                if found not in before]                                                             # r15
+    reasons += ["the lexicon: %s %s: %s" % found for found in spec_lexicon_problems.added(
+        before, spec_lexicon_problems.counted(spec_lexicon.read(copy), laid))]                     # r15, b168
     if reasons:                  # a broken lexicon breaks grammar 4's compile: no stage after it runs
         return doubled + reasons, []
     spec_prefetch.prefetch(copy, spec_prefetch.texts(copy))     # the lay's misses side by side, after the lexicon

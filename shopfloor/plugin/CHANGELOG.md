@@ -38,6 +38,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop work ready` names a term's lexicon problem though one alike is already in the specification** (b168). The
+  readiness bar counted the lexicon's problems as a set, so an item's term whose problem read the same as one a module's
+  term already had (another term of the same word in the same layer, its gloss two sentences) passed; it counts them
+  now, and refuses the item naming the term and the rule.
+
 - **`shop spec check` says what clears a warning a new context expects** (b1170). The warnings a fresh context shows
   before its first lines are merged (`w_unserved_job`, `w_unserved_cap`, `w_unplayed_actor`, `w_untriggered_actor`,
   `w_unreached_sub`) each have a `remedy:` line under their heading, saying they are expected at that stage and the
