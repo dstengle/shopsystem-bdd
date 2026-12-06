@@ -1458,26 +1458,6 @@ Feature: Batches
     When the session s1 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
 
-  @g228 @r228
-  Scenario: A task whose kept change adds a layout path to a Python file is not finished
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the workspace w1 holds the kept change k1
-    And a Python file p1
-    And the kept change k1 touches the Python file p1
-    And a layout path l1
-    And the Python file p1 adds the layout path l1
-    And a session s1
-    When the session s1 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the layout path l1
-    And the batches service names the Python file p1
-
   @g229 @r229
   Scenario: A batch is not opened where no shared store exists to share its change
     Given no shared store exists
@@ -1663,3 +1643,56 @@ Feature: Batches
     Then the batches service keeps the test run t1
     And the batch b1 has the test run t1
     And the parallelism of the test run t1 is `serial`
+
+  @g238 @r238
+  Scenario: A task whose kept change adds a layout path to a Python file is not finished where the context holds the layout rule
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And a layout path l1
+    And the Python file p1 adds the layout path l1
+    And a layout rule l2
+    And a settings file s1
+    And the settings file s1 holds the layout rule l2
+    And the workspace w1 holds the settings file s1
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the layout path l1
+    And the batches service names the Python file p1
+
+  @g239 @r239
+  Scenario: A task whose kept change adds a layout path to a Python file finishes where the context holds no layout rule
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And a layout path l1
+    And the Python file p1 adds the layout path l1
+    And no settings file holds a layout rule
+    And no scenario breaks in the workspace w1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g240 @r240
+  Scenario: A review brief holds no code rule the context does not hold
+    Given no settings file holds a review check
+    And a review brief r1
+    And a code rule c1
+    And no settings file holds the code rule c1
+    And the review brief r1 holds the code rule c1
+    Then the batches service does not keep the review brief r1

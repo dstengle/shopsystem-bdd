@@ -122,3 +122,7 @@ module: execution
 - **access** (attribute) → attribute issue host.access. Whether the issue host takes this repository's proposed changes from the session: granted when the host is reached with this repository's credentials, denied when no credentials or no tool to reach it are at hand.
 - **granted** (noun) → value issue host.access granted.
 - **denied** (noun) → value issue host.access denied.
+- **code rule** (noun) → object code rule. A rule of how a bounded context's own code is written, which the plugin applies to the code of a context only where the settings file of the context holds it, as one entry of the setting `[code] rules`. Plural: code rules.
+- **layout rule** (noun) → object layout rule. The code rule `layout`: every path of a file of the context is got from its layout module, and no other Python file adds a layout path. Plural: layout rules.
+- **size rule** (noun) → object size rule. The code rule `size`: no Python file of the context exceeds the `300` size limit. Plural: size rules.
+- **review check** (noun) → object review check. One command of the setting `[review] checks` of a settings file, which a review brief gives the pr-reviewer to run in place of the plugin's default checks. Plural: review checks.
