@@ -1,7 +1,8 @@
 """A directive (capability conversation, b20): a short-term direction of the person, kept in the repository and never in
 a session's memory, as `.shop/directives/<n>.md`, named `directive-<n>`. It cites the quote holding the person's
 words and is `live` until it is reviewed: promoted to what it became (an item `b<n>`, a design-decision or
-`CLAUDE.md`), or dropped with the reason. The SessionStart hook shows each live one (`hook_text`). The file reads back
+`CLAUDE.md`), or dropped with the reason. The SessionStart hook shows each live one (`hook_text`), their number
+for the person and, when due, the directive review (`review_lines`). The file reads back
 as it was written (`parse(render(d), rel) == d`). Standard library and the conversation's modules only, so the hook
 runs under any `python3`."""
 import datetime
@@ -16,6 +17,9 @@ from plumbing.shop_files import Refused
 
 STATUSES = ("live", "promoted", "dropped")
 LABEL = 60
+LIVE_LIMIT = 10     # more live directives than this: the session offers the person the directive review (r11)
+AGE_LIMIT = 7       # the directive age limit, in days since a directive's date (r12)
+REVIEW = "the directive review, the skill `shopfloor:reviewing-directives`"
 HOOK_LINE = ("The person's live directives: follow each of them, and pass them on in every brief you give an agent "
              "(an agent sees no SessionStart output).")
 
@@ -211,10 +215,15 @@ def drop(root, name, why):
     return found
 
 
-def age(found, today=None):
+def days(found, today=None):
+    """The days since the directive's date."""
     today = today or datetime.datetime.now(datetime.UTC).date()
-    days = (today - datetime.date.fromisoformat(found.date)).days
-    return "%d day%s" % (days, "" if days == 1 else "s")
+    return (today - datetime.date.fromisoformat(found.date)).days
+
+
+def age(found, today=None):
+    days_ = days(found, today)
+    return "%d day%s" % (days_, "" if days_ == 1 else "s")
 
 
 def hook_text(cwd):
@@ -235,4 +244,19 @@ def hook_text(cwd):
     out = [HOOK_LINE]
     for d in live:
         out.append("- %s (%s, %s): %s" % (d.name, d.quote, d.date, d.words.replace("\n", "\n  ")))
-    return "\n".join(out)
+    return "\n".join(out + review_lines(live))
+
+
+def review_lines(live, today=None):
+    """The person told the number of live directives; the directive review offered when more than LIVE_LIMIT are
+    live (r11), and for each live past the directive age limit, named (r12)."""
+    out = ["%d directive%s live: tell the person this number in your first reply." % (
+        len(live), " is" if len(live) == 1 else "s are")]
+    if len(live) > LIVE_LIMIT:
+        out.append("More than ten directives are live: offer the person %s, to promote, keep or drop each." % REVIEW)
+    old = [d.name for d in live if days(d, today) > AGE_LIMIT]
+    if old:
+        out.append("%s %s live more than %d days: offer the person %s for %s." % (
+            ", ".join(old), "has been" if len(old) == 1 else "have been", AGE_LIMIT, REVIEW,
+            "it" if len(old) == 1 else "them"))
+    return out
