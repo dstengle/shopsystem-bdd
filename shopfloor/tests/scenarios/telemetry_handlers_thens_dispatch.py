@@ -1,27 +1,15 @@
 """The dispatches of a measured batch (b1156, measurement r15): what the Givens say of a dispatch (a subagent a
 session started with its Agent tool), of its dispatch description and of the digression it is, kept in
 `step.context["given"]` for telemetry_sessions_world to write the dispatch's transcript with that description."""
-import importlib.util
 import sys
-from pathlib import Path
 
 from vocab import handler
 
-
-def _shared(name, file):
-    """A world module loaded once by path, the one the other handler modules load under the same name."""
-    if name not in sys.modules:
-        spec = importlib.util.spec_from_file_location(name, Path(__file__).parent / file)
-        sys.modules[name] = module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-    return sys.modules[name]
-
-
-W = _shared("shop_work_queue_world", "work_queue_world.py")
+W = sys.modules["shop_work_queue_world"]
 
 
 def _world():
-    return _shared("shop_batches_world", "batches_world.py"), W
+    return sys.modules["shop_batches_world"], W
 
 
 def _telemetry(step):
@@ -80,7 +68,7 @@ def returns_digression(step):
     done = step.context["world"]
     assert done.code == 0, done.err
     figures, (agent, count) = done.figures(), kept[step.names[-1]]
-    cost = _shared("shop_telemetry_sessions_world", "telemetry_sessions_world.py").request_cost(step, count)
+    cost = sys.modules["shop_telemetry_sessions_world"].request_cost(step, count)
     found = [(d["requests"], d["cost"], d["role"]) for d in figures["digressions"] if d["agent"] == agent]
     assert found == [(count, cost, "digression")], (step.text, figures["digressions"])
     assert agent not in [s["agent"] for s in figures["sessions"]], (step.text, figures["sessions"])
