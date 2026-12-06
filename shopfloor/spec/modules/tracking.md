@@ -51,6 +51,7 @@ object quote kind of file
   relations: from → session (many)
 
 object message
+  relations: mentions → item | batch (many)
 
 object dependency kind of text
   relations: on → item (many)
@@ -146,6 +147,7 @@ service backlog
   operation decline report(report, reason, original)  outcomes: done
   operation take in(report)  outcomes: done → the item
   operation take in to(report, item, shaping note)  outcomes: done
+  operation display(message)  outcomes: returned → the message
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
