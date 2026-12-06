@@ -39,6 +39,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A verb whose entry gives no participle form doubles its final consonant** (b93). `has committed` and `is stopped`
+  now read for `commit` and `stop` with only `Forms: commits` or `Forms: stops`, so a perfect parses and a passive is
+  refused naming the verb, not `commited` or `stoped`.
+
 ## 0.54.0: live directives counted and reviewed, and an operational review of batches
 
 - **A session's start counts your live directives and asks you to review them** (b1107). You are told how

@@ -7,7 +7,7 @@ naming the word and the vocabulary-entry form that would declare it, not a frame
 A frame's object is its first piece with no fixed words before its kind; its recipient a piece after "to"."""
 import re
 
-from spec_frames import s3
+from spec_frames import participle, s3
 
 # the words a noun phrase may start with before its noun: a verb's form after one of them is a noun
 DETS = {"a", "an", "the", "every", "no", "its", "only"}
@@ -18,15 +18,6 @@ MODALS = {"shall", "may"}
 ENTRY = ("refused: the subject's word %s is no term's: declare it with a vocabulary entry, in the form "
          "- **%s** (<part of speech>) → <model element>. <definition>; an actor's as "
          "- **the %s** (proper noun) → actor the %s. <definition>")
-
-
-def participle(term):
-    """The past participle of a verb's term: its second `Forms:`, else its first word with -ed."""
-    if len(term.forms) == 2:
-        return term.forms[1]
-    head, _, rest = term.term.partition(" ")
-    head = head + "d" if head.endswith("e") else head[:-1] + "ied" if re.search(r"[^aeiou]y$", head) else head + "ed"
-    return (head + " " + rest).strip()
 
 
 def _forms(vocab):

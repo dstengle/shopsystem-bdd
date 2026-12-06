@@ -11,6 +11,7 @@ reading of them yet: spec_lf_facts refuses a line holding a comparison or a hist
 """
 from dataclasses import dataclass
 
+import spec_frames
 import spec_lf_clause
 import spec_lf_np as nps
 import spec_lf_read
@@ -65,7 +66,7 @@ def perfect(st, note, vptree):
     """R4's refusal of a negated history said in the perfect: "has not ended a stage", "has ended no stage"."""
     base, s3 = spec_lf_read.verb(st, vptree)
     term = st.names.verbs[int(nps.fun(vptree).rsplit("_", 2)[1])].term
-    pp = term.forms[1].split()[0] if len(term.forms) > 1 else (base + "d" if base.endswith("e") else base + "ed")
+    pp = spec_frames.participle(term).split()[0]
     return (note.replace('"does not %s ' % base, '"has not %s ' % pp).replace('"%s no ' % s3, '"has %s no ' % pp)
             .replace(' does not %s"' % base, ' has not %s"' % pp))
 
