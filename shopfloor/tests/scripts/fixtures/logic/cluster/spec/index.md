@@ -36,8 +36,8 @@ for the tests of `model logic` (`scripts/spec_solve.py`). It is not this reposit
 
 ## Relations
 
-| from | word | to |
-|---|---|---|
-| stage | for | initiative |
-| result | of | stage |
-| question | on | result |
+| from | word | to | cardinality |
+|---|---|---|---|
+| stage | for | initiative | one |
+| result | of | stage | one |
+| question | on | result | one |

@@ -39,6 +39,7 @@ ELEMENT = _sibling("design_model_check_worlds_element.py", "shop_design_model_ch
 RESPONSE = _sibling("design_model_check_worlds_response.py", "shop_design_model_check_worlds_response")     # b543
 CHAIN = _sibling("design_model_check_worlds_chain.py", "shop_design_model_check_worlds_chain")     # b545
 REDEFINES = _sibling("design_model_check_worlds_redefines.py", "shop_design_model_check_worlds_redefines")     # b847
+CARDINALITY = _sibling("design_model_check_worlds_cardinality.py", "shop_design_model_check_worlds_cardinality")     # b187
 UNREAD = _sibling("scenario_unread.py", "shop_scenario_unread")     # b880
 
 
@@ -167,7 +168,7 @@ HELD = ()     # the facts every world holds, read by all (b880)
 NONCONFORMING = "When a session ends a stage, `work` shall banana the stage."
 AMBIGUOUS = "every session that follows a stage and the stage"     # the words r1 of "ambiguous" reads two ways
 UNDONE = "While every stage is not `done`, when the person runs `work start`, `work` shall exit successfully."
-TABLE = REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
+TABLE = CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
     # the base world: nothing violates a rule, and it has facts
     (("no thing violate rule",), nothing, {}),
     (("this bounded context has fact",), nothing, {}, ("this bounded context not has fact",)),

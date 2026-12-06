@@ -52,7 +52,7 @@ def remember(step, fact):
 # The kinds only this feature's Givens bring in: nothing is written of one, the world its facts pick writes it.
 KINDS = ("act", "catalogue entry", "code", "comparison", "compiled grammar", "consequence", "count", "fact", "file form",
          "frame", "index entry", "logical form", "order", "pack", "parse", "parse cache", "precondition", "preposition",
-         "refusal", "sense", "trigger", "value order", "verb")
+         "refusal", "relation", "sense", "trigger", "value order", "verb")
 SHARED = ("rule", "requirement id", "subject", "text", "universal condition", "word")
 
 
@@ -134,6 +134,7 @@ def section_value(step):
 
 
 @handler("GivenK_A", "capability")
+@handler("GivenK_A", "relation")
 @handler("GivenK_A", "rule")
 @handler("GivenK_A", "term")
 def value(step):
