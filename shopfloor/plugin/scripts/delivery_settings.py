@@ -1,9 +1,10 @@
 """`work settings set <setting> <value>` (b462, batches r84-r86): one setting of `.shop/delivery.toml` set in its own
 table (toml_edit: every comment and other key kept) and committed. The delivery settings form is the settings the
 plugin reads there, each under its table and of its type (`FORM`): `base`, `batch_size`, `batch.push`, `batch.tests`,
-`batch.worktrees`, `batch.rules`, `review.size`, `review.checks` and `prices.<model>`; a setting named otherwise is
+`batch.worktrees`, `batch.rules`, `review.size`, `review.checks`, `code.rules` and `prices.<model>`; a setting named otherwise is
 refused naming the setting, and a value not of its type naming the value (`setting`, `value`). `problems`, the keys of
-a settings file's text outside the form."""
+a settings file's text outside the form; `code_rules`, the code rules a settings file holds (b1206): `layout` and
+`size`, the plugin's rules for its own code, which it applies to a context only where its settings name them."""
 import math
 import tomllib
 from pathlib import Path
@@ -37,10 +38,19 @@ FORM = {((), "base"): ("a text", _text), ((), "batch_size"): ("a whole number of
         (("batch",), "push"): ("a text", _text), (("batch",), "tests"): ("a text", _text),
         (("batch",), "worktrees"): ("a text", _text), (("batch",), "rules"): ("a list of texts", _texts),
         (("review",), "size"): ("a whole number of 1 or more", _count),
-        (("review",), "checks"): ("a list of texts", _texts)}
+        (("review",), "checks"): ("a list of texts", _texts), (("code",), "rules"): ("a list of texts", _texts)}
 PRICE = ("a table of %s, finite numbers of 0 or more" % ", ".join(FIELDS), _price)
 NAMES = ["base", "batch_size", "batch.push", "batch.tests", "batch.worktrees", "batch.rules", "review.size",
-         "review.checks", "prices.<model>"]
+         "review.checks", "code.rules", "prices.<model>"]
+TABLES = ("batch", "review", "code", "prices")
+
+
+def code_rules(data):
+    """The code rules of a settings file's data (`batch_git.delivery`): its `[code] rules`, each a text; none when it
+    names none (b1206)."""
+    code = data.get("code")
+    found = code.get("rules", []) if isinstance(code, dict) else []
+    return [r for r in found if isinstance(r, str)] if isinstance(found, list) else []
 
 
 def rel(root):
@@ -82,7 +92,7 @@ def problems(text):
     data = tomllib.loads(text)
     out = []
     for key, v in data.items():
-        if isinstance(v, dict) and key in ("batch", "review", "prices"):
+        if isinstance(v, dict) and key in TABLES:
             for sub, w in v.items():
                 form = PRICE if key == "prices" else FORM.get(((key,), sub))
                 if form is None or not form[1](w):

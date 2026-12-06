@@ -729,6 +729,9 @@ tests = "python3 -m pytest -q -p work_items tests/"
 push = "env -u GH_TOKEN"
 rules = ["Don't chain `cp` and `rm` in one shell command."]
 
+[code]
+rules = ["layout", "size"]
+
 [review]
 size = 1500
 checks = [
@@ -749,8 +752,9 @@ cache_read = 0.20
 | `[batch] push` | a prefix the batch's agent puts before every `git push` and `gh` call | none |
 | `[batch] worktrees` | where a batch's worktrees go | `.shop/worktrees/` |
 | `[batch] rules` | the batch rules of this context's own setup, each written into the batch brief after the plugin's rules, for every agent that runs a batch | none |
+| `[code] rules` | the plugin's rules for its own code this context holds too: `layout` (`shop work batch done` refuses a change that adds a layout path to a Python file, and the review runs `shop tools check`), `size` (the review runs `shop tools size --limit 300`) | none |
 | `[review] size` | the changed lines over which the reviewer's brief says "over the limit", and past which `shop work batch start` picks no more items by their estimates | 1000 |
-| `[review] checks` | the commands the reviewer's brief runs, with `{scripts}` and `{forked_from}` filled in | `shop tools size --limit 300`, `shop tools check`, `shop features generate --check`, `shop features bindings --unbound`, `shop spec decisions --check` |
+| `[review] checks` | the commands the reviewer's brief runs, with `{scripts}` and `{forked_from}` filled in | `shop tools size --limit 300` (with the `size` code rule), `shop tools check` (with the `layout` code rule), `shop features generate --check`, `shop features bindings --unbound`, `shop spec decisions --check` |
 | `[prices."<model>"]` | dollars per million tokens: `input`, `output`, `cache_read`, all three | a dated table in `scripts/measure_cost.py` |
 
 `[review] checks` replaces the default list, so copy in the defaults you want to keep. A price is used by

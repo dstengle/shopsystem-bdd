@@ -4,7 +4,8 @@ worktrees directory, with nothing committed.
 
 The first review (the pull request is unreviewed) reads the range `forked_from..head`: every commit of the batch and
 no other, every requirement line of its in-batch items, the `tier: judgement` design-decisions in force, the rules
-(the nearest `CLAUDE.md` from the context folder up to the git top), the size of the change and the runs of `[review] checks` (a script of the plugin's named where the
+(the nearest `CLAUDE.md` from the context folder up to the git top), the size of the change and the runs of `[review] checks`, else of the default checks whose code rule the settings
+hold (`[code] rules`, b1206) (a script of the plugin's named where the
 context keeps it, b1076), each with its command, its outcome
 (outcome_read's, of one that says it; else its exit code) and output. A re-review reads the range from the last review's head: the open findings, each with the commits for it, in place of
 the items (r3 binds the first review only). Each check is also run once a batch at `forked_from`, and its outcome or
@@ -23,6 +24,7 @@ import batch_command
 import batch_findings
 import batch_fix
 import batch_plan
+import delivery_settings
 import outcome_read
 from batch_git import (
     SCRIPTS,
@@ -41,9 +43,11 @@ from plumbing.shop_files import Refused
 
 COMMAND = "work batch brief"
 SIZE = 1000
-CHECKS = ("python3 {scripts}/shop tools size --limit 300", "python3 {scripts}/shop tools check --base {forked_from}",
-          "python3 {scripts}/shop features generate --check", "python3 {scripts}/shop features bindings --unbound",
-          "python3 {scripts}/shop spec decisions --check")
+# the default checks, each with the code rule it holds: run only where the settings hold the rule (r240, b1206)
+CHECKS = (("size", "python3 {scripts}/shop tools size --limit 300"),
+          ("layout", "python3 {scripts}/shop tools check --base {forked_from}"),
+          (None, "python3 {scripts}/shop features generate --check"),
+          (None, "python3 {scripts}/shop features bindings --unbound"), (None, "python3 {scripts}/shop spec decisions --check"))
 TAIL = 40
 
 
@@ -158,8 +162,11 @@ def _compared(here, base):
 
 def checks(root, tree, forked_from):
     """The commands of `[review] checks` as the brief runs them in the context folder `tree`: `{scripts}` the plugin's
-    scripts, `{forked_from}` the batch's fork, a script of the plugin's named where the tree keeps it (b1076)."""
-    given = delivery(root).get("review", {}).get("checks", list(CHECKS))
+    scripts, `{forked_from}` the batch's fork, a script of the plugin's named where the tree keeps it (b1076); with no
+    `[review] checks`, the default checks that hold no code rule the settings do not hold (r240)."""
+    data = delivery(root)
+    rules = delivery_settings.code_rules(data)
+    given = data.get("review", {}).get("checks", [c for rule, c in CHECKS if rule is None or rule in rules])
     if not isinstance(given, list) or not all(isinstance(c, str) for c in given):
         raise Refused("%s: .shop/delivery.toml: [review] checks is not a list of strings" % COMMAND)
     return [batch_command.kept(c.replace("{scripts}", str(SCRIPTS)).replace("{forked_from}", forked_from), tree)

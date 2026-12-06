@@ -1,10 +1,12 @@
-"""Handlers of batches' scenario of a task whose kept change adds a layout path to a Python file (r228, b1055), each
-taking only a step of a scenario of its group (`mine`), first in its key's chain.
+"""Handlers of batches' scenarios of a task whose kept change adds a layout path to a Python file (r238, r239, b1206),
+each taking only a step of a scenario of its groups (`mine`), first in its key's chain.
 
 Over batches_world's batch, the running task's branch is given one more commit after the world's, citing its item,
 that adds a Python file of the code (`layout.DEFAULT["code"]`) holding the index file of the default layout as a path
 text (the layout path); `work batch done` is run on the task (batches_handlers_parked's When) and the Thens read the
-layout path and the Python file in what it printed."""
+layout path and the Python file in what it printed. The settings file that holds the layout rule is the world's
+`.shop/delivery.toml` with `[code] rules = ["layout"]`, committed on the base before the batch is made; with no such
+Given it holds no `[code]` table, and the task's tests pass (the world's `[batch] tests`)."""
 import sys
 from pathlib import Path
 
@@ -13,7 +15,7 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g228"}
+GROUPS = {"g238", "g239"}
 
 
 def mine(step):
@@ -37,8 +39,10 @@ def _named(step):
 
 @first("GivenK", "Python file")
 @first("GivenK", "layout path")
+@first("GivenK", "layout rule")
+@first("GivenK", "settings file")
 def given_thing(step):
-    """A Python file or a layout path: made by what the Givens say of it."""
+    """A Python file, a layout path, a layout rule or a settings file: made by what the Givens say of it."""
     if not mine(step):
         return False
 
@@ -69,11 +73,26 @@ def given_adds(step):
 
 @first("GivenDoes", "holds")
 def given_holds(step):
-    """`the workspace w1 holds the kept change k1`: the commit is on the branch of the task's worktree."""
+    """`the settings file s1 holds the layout rule l2`: its `[code] rules` holds `layout`; `the workspace w1 holds
+    the settings file s1`: the task's worktree holds it from the base; `no settings file holds a layout rule`: no
+    `[code]` table, as the world's settings file has none."""
     if not mine(step):
         return False
+    if step.text == "no settings file holds a layout rule":
+        assert "[code]" not in step.context.get("delivery", T.DELIVERY)
+        return None
     (k1, _), (k2, _) = parts(step)
-    if (k1, k2) != ("worktree", "commit"):
+    if (k1, k2) == ("settings file", "layout rule"):
+        step.context["delivery"] = step.context.get("delivery", T.DELIVERY) + '\n[code]\nrules = ["layout"]\n'
+        return None
+    if (k1, k2) not in (("worktree", "commit"), ("worktree", "settings file")):
+        return False
+
+
+@first("GivenDoes", "fail")
+def given_none_breaks(step):
+    """`no scenario breaks in the workspace w1`: the world's `[batch] tests` pass."""
+    if not (mine(step) and step.text.startswith("no scenario breaks")):
         return False
 
 

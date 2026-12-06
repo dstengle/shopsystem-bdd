@@ -42,6 +42,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The plugin's rules for its own code apply to a context only where it names them** (b1206, dstengle/shopfloor#2).
+  `[code] rules` of `.shop/delivery.toml` (`shop work settings set code.rules '["layout", "size"]'`) names them:
+  `shop work batch done` refuses a change that adds a layout path to a Python file only with `layout`, and a review
+  with no `[review] checks` runs `shop tools check` only with `layout` and `shop tools size --limit 300` only with
+  `size`. A context's tests may now locate its program by `__file__`.
 - **`features generate --check` takes about half the CPU time** (b1189), 2.7 s rather than 4.9 s on a quiet machine,
   so its timing test holds under load with its budget unchanged. The entailment check grounds a premise's body once
   for all its heads, and the generator asks only the queries whose answer can name a universal condition; the
