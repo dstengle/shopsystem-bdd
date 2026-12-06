@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.53 | [0.53.0](#0530-every-command-of-shop-exits-0-but-on-a-crash) |
 | 0.52 | [0.52.4](#0524-a-batch-runs-as-a-workflow-not-a-driver-agent) · [0.52.3](#0523-you-type-the-session-replies) · [0.52.2](#0522-reviewing-users-reports-and-the-first-run-story-in-every-doc) · [0.52.1](#0521-the-launch-polish-and-reports-linked-to-items) · [0.52.0](#0520-the-launch-for-new-users-setup-is-one-ask-and-the-docs-are-a-conversation) |
 | 0.51 | [0.51.0](#0510-the-plugin-is-named-shopfloor-and-published-from-its-own-repository) |
 | 0.50 | [0.50.0](#0500-the-plugin-installs-only-what-it-runs-and-a-context-below-the-top-of-its-repository) |
@@ -37,15 +38,35 @@ been renamed or retired since.
 
 ## Unreleased
 
-**Every command of shop exits 0 but on a crash** (decision 0156, b3). A command that ran to its response exits 0,
-whatever its outcome: done, returned, passed, refused, failed and bad usage alike; it exits 1 only when it crashed
-(broken). Before, a refusal and a failed check exited 1 and bad usage 2. What a command did is its outcome, the last
-line on stderr (`outcome: <word>`) or the envelope's under `--json`: a gate reads
-`shop spec check 2>&1 | grep -qx 'outcome: passed'`. `tutorial_hook check` says whether the step is done and exits 0;
-a `--hook` command answers Claude Code as before. The upgrade step 0.53.0 "status gates" changes no file and names,
-by path and line, each line of a tracked file that reads the exit of a `shop` command (a CI workflow, a Makefile, a
-shell script's `&&`, `||` or `if`, `.shop/delivery.toml`'s `[batch] tests` and `[review] checks`, a live chore's
-check), with the gate on its outcome in its place.
+## 0.53.0: every command of shop exits 0 but on a crash
+
+- **Every command of shop exits 0 but on a crash** (decision 0156, b3). A command that ran to its response exits 0,
+  whatever its outcome: done, returned, passed, refused, failed and bad usage alike; it exits 1 only when it crashed
+  (broken). Before, a refusal and a failed check exited 1 and bad usage 2. What a command did is its outcome, the last
+  line on stderr (`outcome: <word>`) or the envelope's under `--json`: a gate reads
+  `shop spec check 2>&1 | grep -qx 'outcome: passed'`. `tutorial_hook check` says whether the step is done and exits 0;
+  a `--hook` command answers Claude Code as before.
+- **If your CI or a script reads shop's exit, it no longer fails on a refusal or a failed check.** A line such as
+  `shop spec check && echo ok`, `if shop tools check` or a CI step `run: shop spec check` now passes when the check
+  fails. The upgrade step 0.53.0 "status gates" changes no file and names, by path and line, each line of a tracked
+  file that reads the exit of a `shop` command (a CI workflow, a Makefile, a shell script's `&&`, `||` or `if`,
+  `.shop/delivery.toml`'s `[batch] tests` and `[review] checks`, a live chore's check), with the gate on its outcome
+  to write in its place. Rewrite each line it names, then commit.
+- **A displayed message names each item and batch with its title** (b870): a MessageDisplay hook writes the title
+  beside each `b<n>` and `batch-<n>` id in what the session shows; the transcript keeps the original, and an unknown
+  id is left as written.
+- **A batch opens with what fits after an item is given back** (b883): an item given back at opening, as its scenarios
+  already pass, frees its share of the review limit for the items it had pushed out, so the batch no longer fails to
+  open.
+- **A first task's fix settles a conflict with a later item in the batch** (b72): the later item's branch merges the
+  fix and review merges that branch, with no merge by hand.
+- **measure batch counts as planning only the batch's own agents** (b1156): an agent whose description does not name
+  the batch is a digression, no longer the batch's planning cost.
+- **The batch-implementer takes a Python file's paths from plumbing/layout** (b1162), so `work batch done` no longer
+  refuses a task once for a literal path.
+- Test-suite and fixture fixes: a scenario fails when its world leaves one of its Givens unread (b880); the fixtures
+  for a current repository keep the model form (b936); the batch_timings code-map row and test_phases' sleep bounds
+  are put right (b881).
 
 ## 0.52.4: a batch runs as a workflow, not a driver agent
 

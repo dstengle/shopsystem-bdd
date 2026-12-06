@@ -65,6 +65,13 @@ shop spec check 2>&1 | grep -qx 'outcome: passed'
 `outcome: done` is the word of a command that is no check, and `outcome: refused` of a refusal a check expects. Rewrite
 each line named, then commit.
 
+**If your CI reads shop's exit, rewrite it before you rely on it again.** Until each named line reads the outcome, a
+CI job that ran `shop spec check` or `shop tools check` stays green when the check fails. Update the plugin
+(`/plugin`), restart the session and type "Upgrade this repository to the new plugin."; the upgrade lists the lines.
+
+**Titles beside ids (0.53.0).** A message the session shows names each item and batch id with its title, by a hook of
+the plugin; there is nothing to do.
+
 ## From 0.51 to 0.52
 
 **No upgrade step.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository to the new
