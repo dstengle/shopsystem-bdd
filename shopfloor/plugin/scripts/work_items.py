@@ -16,7 +16,7 @@ harmless. A context founded by `migrate init` loads this plugin from its tests/s
 
 Under `work batch done`, each test file `$SHOPSYSTEM_UNREACHED` names (one path a line, relative to where pytest was
 started: the tests the task's change does not reach, batch_reach, b456) is left out of collection, and a run that
-then collects nothing passes.
+then collects nothing passes; the set is read and resolved once a session (b1194).
 
 Under `work batch start` (batch_laid, b488), `$SHOPSYSTEM_LAID` names the laid lines' requirement ids
 (`<capability>#r<n>`, one a line): every scenario but an unbuilt one of those ids is deselected, and each that passes
@@ -28,9 +28,12 @@ import os
 import pathlib
 import re
 
+import pytest
+
 UNREACHED = "SHOPSYSTEM_UNREACHED"      # batch_reach.ENV
 LAID, LAID_REPORT = "SHOPSYSTEM_LAID", "SHOPSYSTEM_LAID_REPORT"     # batch_laid's
 _WORKER = False
+_UNREACHED_SET = pytest.StashKey()     # the unreached set, kept on a session's config
 
 TAG = re.compile(r"(?<![\w@])@([rg][1-9]\d*)(?![\w-])")
 
@@ -123,8 +126,14 @@ def pytest_runtest_logreport(report):
 
 
 def _unreached(config):
-    start = pathlib.Path(config.invocation_params.dir).resolve()
-    return {(start / p).resolve() for p in os.environ.get(UNREACHED, "").splitlines() if p.strip()}
+    """The resolved test files `$SHOPSYSTEM_UNREACHED` names, read once a session and kept on its config (b1194):
+    pytest_ignore_collect is given every path pytest visits."""
+    found = config.stash.get(_UNREACHED_SET, None)
+    if found is None:
+        start = pathlib.Path(config.invocation_params.dir).resolve()
+        found = frozenset((start / p).resolve() for p in os.environ.get(UNREACHED, "").splitlines() if p.strip())
+        config.stash[_UNREACHED_SET] = found
+    return found
 
 
 def pytest_ignore_collect(collection_path, config):

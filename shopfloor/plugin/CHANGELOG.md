@@ -42,6 +42,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`work batch done` and the laid-lines check collect faster** (b1194). The `work_items` plugin reads and resolves
+  the test files `$SHOPSYSTEM_UNREACHED` names once a session, not once for every path pytest visits, so a done of a
+  few tests no longer spends about 13 s collecting.
+
 ## 0.57.0: shop-ci gates a CI step on its exit
 
 - **`shop-ci` gates a CI step on its exit** (b1166, decision 0181). `scripts/shop-ci <any shop arguments>` runs the
