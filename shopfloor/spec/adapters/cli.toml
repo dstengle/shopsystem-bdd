@@ -813,13 +813,13 @@ requirements = [
 command = "work outcome"
 cli-only = { options = ["--group", "--into", "--line"] }
 requirements = [
-  "context-requests#r1: When a session settles a request line of a context request with the line outcome `rewritten`, the context requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context request that counters the request line, set the side of the context request to `asker` and keep an entry on the context request.",
   "context-requests#r2: When a session settles a request line of a context request with the line outcome `refused`, the context requests service shall set the line outcome of the request line to `refused`, keep a line reason of the request line and keep the context request.",
   "context-requests#r3: If a session settles a request line with the line outcome `refused` and without a line reason, then the context requests service shall refuse the request and name the line reason.",
   "context-requests#r8: While a context request is `open`, when the person settles a request line in the context request with the line outcome `accepted`, the context requests service shall set the line outcome of the request line to `accepted` and keep the context request.",
   "context-requests#r9: While a context request is `awaiting-asker`, if the person settles a request line in the context request, then the context requests service shall refuse the request and name the context request.",
   "context-requests#r10: While a context request is `open` and the context request does not address this bounded context, if the person settles a request line in the context request, then the context requests service shall refuse the request and name the context request.",
   "context-requests#r26: While a request line does not conform to the requirement grammar of this bounded context, if a session settles the request line with the line outcome `accepted`, then the context requests service shall refuse the request and name the request line.",
+  "context-requests#r61: When a session settles a request line of a context request with the line outcome `rewritten`, the context requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context request that counters the request line, keep the context request and keep the side of the context request.",
 ]
 [operations."context requests.settle".parameters]
 "request line" = { positional = 2 }
