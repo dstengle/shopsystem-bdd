@@ -40,6 +40,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec check` warns of a relation no line can say** (b186). In a context with a domain model, a relation whose
+  phrase is neither `has`, `holds` nor a preposition, and that no vocabulary entry means, is named by the new warning
+  `w_unnamed_relation` as `<module>.<object>.<phrase>`; before, the grammar dropped it silently. Give it a verb entry
+  (`→ relation <object>.<phrase>`) to clear it.
 - **A command copied from the session still runs** (b1176). The session's display gives an id no title inside a code
   span (between backticks) or a code block (between fence lines of three backticks or tildes), so `shop work show
   b861` is shown as written; an id in the prose around it is still given its title.

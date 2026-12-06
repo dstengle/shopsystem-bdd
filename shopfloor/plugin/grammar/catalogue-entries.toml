@@ -942,3 +942,8 @@ changed = []
 purpose = "A word's part of speech fits the element it names, so a line that uses it reads as the model means."
 since = "b825"
 changed = []
+
+[rules.w_unnamed_relation]
+purpose = "Each relation of the domain model is one a line can say, by a preposition or a verb a vocabulary entry gives it, so no relation is left that no requirement can name."
+since = "b186"
+changed = []
