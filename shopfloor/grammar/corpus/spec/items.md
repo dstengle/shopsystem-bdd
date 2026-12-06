@@ -1786,44 +1786,6 @@ shall [x1: agent the person (constant), x5: service the backlog service (constan
     keep(e4, subject: x5, object: x3)
 ```
 
-## r103
-From: b870 r103.
-
-```reading
-While an item exists, when a session displays a message that mentions the item, the backlog service shall return the message and every title of the item.
-shall [x4: service the backlog service (constant)]
-  while [x1: item]
-    exists(x1)
-  when [x2: session, x3: message]
-    mention#2(subject: x3, object: x1)
-    request(e1, backlog.display, subject: x2, object: x3)
-  response
-    return(e2, subject: x4, object: x3)
-    every [x5: title]
-      of(x5, x1)
-      scope
-        return(e3, subject: x4, object: x5)
-```
-
-## r104
-From: b870 r104.
-
-```reading
-While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and every title of the item.
-shall [x5: service the backlog service (constant)]
-  while [x1: batch, x2: item]
-    in(x2, x1)
-  when [x3: session, x4: message]
-    mention#3(subject: x4, object: x1)
-    request(e1, backlog.display, subject: x3, object: x4)
-  response
-    return(e2, subject: x5, object: x4)
-    every [x6: title]
-      of(x6, x2)
-      scope
-        return(e3, subject: x5, object: x6)
-```
-
 ## r105
 From: b870 r105.
 
@@ -1840,4 +1802,48 @@ shall [x4: service the backlog service (constant)]
     return(e2, subject: x4, object: x3)
     not
       change(e3, subject: x4, object: x3)
+```
+
+## r106
+Retires: r103. From: b1169 r106.
+
+```reading
+While an item exists and a message holds a first mention of the item, when a session displays the message, the backlog service shall return the message and one short title of the item that follows the first mention.
+shall [x5: service the backlog service (constant)]
+  while [x1: item, x2: message, x3: first mention]
+    exists(x1)
+    of(x3, x1)
+    in(x3, x2)
+  when [x4: session]
+    request(e1, backlog.display, subject: x4, object: x2)
+  response
+    return(e2, subject: x5, object: x2)
+    count exactly 1 [x6: short title]
+      of(x6, x1)
+      follow#3(subject: x6, object: x3)
+      scope
+        return(e3, subject: x5, object: x6)
+```
+
+## r107
+Retires: r104. From: b1169 r107.
+
+```reading
+While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.
+shall [x5: service the backlog service (constant)]
+  while [x1: batch, x2: item]
+    in(x2, x1)
+  when [x3: session, x4: message]
+    mention#3(subject: x4, object: x1)
+    request(e1, backlog.display, subject: x3, object: x4)
+  response [x6: item id, x8: number]
+    return(e2, subject: x5, object: x4)
+    of(x6, x2)
+    return(e3, subject: x5, object: x6)
+    not [x7: title]
+      of(x7, x2)
+      return(e4, subject: x5, object: x7)
+    number x8 of [x9: item]
+      in(x9, x1)
+    return(e5, subject: x5, object: x8)
 ```

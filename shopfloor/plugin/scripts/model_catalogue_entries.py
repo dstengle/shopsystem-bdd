@@ -1,7 +1,9 @@
 """What each entry of the rule and the construct catalogues says beside what the grammar and model.lp give it (b370):
 its purpose and the items it came by and was changed by, kept in the plugin's `grammar/catalogue-entries.toml` (one
-table `[rules.<code>]` or `[constructs.<code>]`: `purpose`, `since`, `changed`), which `spec rules --write` and `spec
-constructs --write` write into each entry as `- Purpose:`, `- Since:` and `- Changed:`, and the header line naming
+table `[rules.<code>]` or `[constructs.<code>]`: `purpose`, `since`, `changed`, and of a warning a new bounded context
+expects at its stage its `remedy`, what clears it, which `spec check` prints beside the warning's row: b1170, checking
+r184), which `spec rules --write` and `spec constructs --write` write into each entry as `- Purpose:`, `- Since:`,
+`- Changed:` and `- Remedy:`, and the header line naming
 whose items they are (the plugin's context, from its `spec/index.md`). An entry the file has no table of is written
 with none of these lines, which `spec check` fails (model_catalogue: v_c2, v_c3)."""
 import re
@@ -25,16 +27,22 @@ def data():
 
 
 def lines(catalogue, code):
-    """The entry's `- Purpose:`, `- Since:` and `- Changed:` lines (catalogue "rules" or "constructs")."""
+    """The entry's `- Purpose:`, `- Since:`, `- Changed:` and `- Remedy:` lines (catalogue "rules" or "constructs")."""
     return said(data().get(catalogue, {}).get(code, {}))
 
 
 def said(found):
-    """The `- Purpose:`, `- Since:` and `- Changed:` lines of one entry's table."""
+    """The `- Purpose:`, `- Since:`, `- Changed:` and `- Remedy:` lines of one entry's table."""
     out = ["- Purpose: %s" % found["purpose"]] if found.get("purpose") else []
     out += ["- Since: %s" % found["since"]] if found.get("since") else []
     out += ["- Changed: %s" % ", ".join(found["changed"])] if found.get("changed") else []
+    out += ["- Remedy: %s" % found["remedy"]] if found.get("remedy") else []
     return out
+
+
+def remedies():
+    """{code: remedy} of each rule the file gives a remedy."""
+    return {code: found["remedy"] for code, found in data().get("rules", {}).items() if found.get("remedy")}
 
 
 def owner(root=None):

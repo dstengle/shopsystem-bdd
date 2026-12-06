@@ -1,6 +1,6 @@
 ---
 name: reviewing-directives
-description: Use when the person asks to review, tidy or go through their directives, the short-term directions they gave earlier sessions. Also when the session's start tells them the live directives have passed the threshold for a review. It lists each live directive, groups the ones that say the same or that a later one supersedes, and proposes for each to promote it to a backlog item, a design-decision or CLAUDE.md, keep it live, or drop it with a reason, acting only on the person's word. Not for writing a new directive (work directive).
+description: Use when the person asks to review, tidy or go through their directives, the short-term directions they gave earlier sessions. Also when the session's start tells them the live directives have passed the threshold for a review. It lists each live directive, groups the ones that say the same or that a later one supersedes, and proposes for each to promote it to a backlog item, a design-decision or CLAUDE.md, keep it live, or drop it with a reason, acting only on the person's word. Not for writing a new directive (writing-a-directive).
 ---
 
 # Reviewing Directives
@@ -36,4 +36,4 @@ Scripts (`<scripts>`): `<this skill's base directory>/../../scripts/`, run with 
 | "I'll remember this direction for later" | A direction is a directive or an item, never Claude Code's memory |
 | "I'll promote it to an item I'll write later" | Write the item with `work idea` first, then promote to it |
 | "These two say much the same, I'll drop one quietly" | Propose them as a group; each drop carries its reason |
-| "The person is reviewing, I'll write a new directive too" | A new directive is `work directive`, not this review |
+| "The person is reviewing, I'll write a new directive too" | A new directive is the skill `shopfloor:writing-a-directive` (`work directive`), not this review |

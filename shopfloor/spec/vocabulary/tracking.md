@@ -235,3 +235,7 @@ module: tracking
 - **the directive review** (proper noun) → object directive review. The review of the skill `shopfloor:reviewing-directives`, which a session offers the person and in which each live directive is promoted to an item, kept or dropped on the person's word.
 - **the directive age limit** (proper noun) → object directive age limit. The number of days since its date past which a live directive is to be reviewed, 7.
 - **outlast** (verb, state) → relation directive.outlasts. A directive outlasts the directive age limit when more than the directive age limit of days have passed since its date. Forms: outlasts, outlasted. Frame: <directive> outlasts <directive age limit>.
+- **short title** (noun) → object short title. The title of an item as a session displays it beside the item's id: the whole title when it has 60 characters or fewer, else its first 59 characters and an ellipsis.
+- **first mention** (noun) → object first mention. The place in a message where the id of an item stands for the first time in that message.
+- **item id** (noun) → object item id. The id `b<n>` that names an item in the backlog and in a message, as against the `id` field of its frontmatter.
+- **follow** (verb, state) → relation short title.follows. A short title stands right after the id at a first mention in a message. Forms: follows, followed. Frame: <short title> follows <first mention>.

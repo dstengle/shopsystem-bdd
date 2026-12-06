@@ -357,3 +357,4 @@ module: specification
 - **holder** (noun) → object holder. The bounded context that holds a job of the product. Plural: holders.
 - **earlier assignment** (noun) → object earlier assignment. A bounded context that held a job before the job was reassigned, kept with the job as its history. Plural: earlier assignments.
 - **the job id form** (proper noun) → object job id form. Lower-case words joined by hyphens, as `keep-notes`, the id a job is declared with.
+- **remedy** (noun) → object remedy. What a warning that a new bounded context expects at its stage is cleared by, printed beside the rule's row, as "expected until a requirement group serves the job". Plural: remedies.

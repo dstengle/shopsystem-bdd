@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import adapter_cli_respond
+import model_catalogue_entries
 import spec_modules
 from model_facts import Model
 from plumbing import plugin_home
@@ -114,13 +115,16 @@ def rules(as_json=False):
     return 0
 
 
-def rows(found, labels, head, limit):
-    """Each relation with its label and count, then its rows up to the limit (a warning's too: decision-tiers r11)."""
-    by = {}
+def rows(found, labels, head, limit, remedies=None):
+    """Each relation with its label and count, then its rows up to the limit (a warning's too: decision-tiers r11); a
+    rule `remedies` gives a remedy has it on the line below its heading (b1170, checking r184)."""
+    by, remedies = {}, remedies or {}
     for name, a in found:
         by.setdefault(name, []).append(a)
     for name in sorted(by):
         print(f"{head}{name}  {labels[name]}  ({len(by[name])})")
+        if name in remedies:
+            print(f"  remedy: {remedies[name]}")
         for a in by[name][:limit]:
             print("    " + ", ".join(str(x) for x in a))
         if len(by[name]) > limit:
@@ -164,15 +168,18 @@ def check(args):
 
 
 def _printed(args, violations, warnings, labels, reasons, dangling, problems, notices=()):
-    """The findings printed, and the check's exit; a notice (a record of an example's context, b1132) fails nothing."""
+    """The findings printed, and the check's exit; a notice (a record of an example's context, b1132) fails nothing; a
+    warning a new bounded context expects is given its remedy (b1170)."""
+    remedies = {code: text for code, text in model_catalogue_entries.remedies().items()
+                if any(name == code for name, _ in warnings)}
     if args.json:
         printed = sorted({name for name, _ in violations + warnings}, key=rule_order(labels).index)
         print(json.dumps({"violations": violations, "warnings": warnings,
                           "unresolved": dangling, "problems": problems, "item": reasons, "notices": list(notices),
-                          "labels": {code: labels[code] for code in printed}}, indent=1))
+                          "labels": {code: labels[code] for code in printed}, "remedies": remedies}, indent=1))
     else:
         rows(violations, labels, "", args.limit)
-        rows(warnings, labels, "warning ", args.limit)
+        rows(warnings, labels, "warning ", args.limit, remedies)
         for reason in reasons:
             print(f"item: {reason}")
         for d in dangling:

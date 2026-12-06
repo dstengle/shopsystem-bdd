@@ -38,6 +38,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec check` says what clears a warning a new context expects** (b1170). The warnings a fresh context shows
+  before its first lines are merged (`w_unserved_job`, `w_unserved_cap`, `w_unplayed_actor`, `w_untriggered_actor`,
+  `w_unreached_sub`) each have a `remedy:` line under their heading, saying they are expected at that stage and the
+  step that clears them; `--json` gives them under `remedies`, and the rule catalogue as `- Remedy:`.
+
 ## 0.53.0: every command of shop exits 0 but on a crash
 
 - **Every command of shop exits 0 but on a crash** (decision 0156, b3). A command that ran to its response exits 0,

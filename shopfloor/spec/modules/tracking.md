@@ -44,6 +44,9 @@ object item kind of file
   relations: overflows → names limit (many)
   relations: refers to → report (many)
   relations: displaces → item (many)
+  relations: has → short title (one)
+  relations: has → first mention (many)
+  relations: has → item id (one)
 
 object backlog
 
@@ -52,6 +55,7 @@ object quote kind of file
 
 object message
   relations: mentions → item | batch (many)
+  relations: holds → first mention (many)
 
 object dependency kind of text
   relations: on → item (many)
@@ -255,4 +259,11 @@ object original
 object directive review
 
 object directive age limit
+
+object short title kind of text
+  relations: follows → first mention (one)
+
+object first mention kind of text
+
+object item id kind of text
 ```

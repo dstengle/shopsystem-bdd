@@ -26,6 +26,7 @@ C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_han
 four = sys.modules["shop_world_four"].four
 B, W = C.B, C.W
 OTHER = "A title of no item"
+LONG = "Title of %s, long enough that a session displays it cut short beside the id of its item"
 
 
 def shown(step):
@@ -49,39 +50,62 @@ def mentions(step):
     return None
 
 
+@four("GivenK", "first mention", "items")
+@four("GivenK", "short title", "items")
+@four("GivenK", "item id", "items")
+def made(step):
+    """`a first mention f1`, `a short title s2`, `an item id i2`: made by what the Givens say of it."""
+    return None if _ours(step) else False
+
+
 @four("GivenDoes", "has", "items")
 @four("GivenDoesNot", "has", "items")
 def has_title(step):
-    """`the item i1 has the title t1` (does not have the title t3): t1 is its title, t3 another."""
-    if not _ours(step) or " the title " not in step.text:
+    """`the item i1 has the title t1` (does not have the title t3): t1 is its title, t3 another; `the item i1 has the
+    first mention f1` (the short title s2, the item id i2): the item the first mention, short title or id is of."""
+    if not _ours(step):
         return False
-    shown(step).setdefault("titles", {})[step.names[-1]] = OTHER if " not " in step.text else "Title of i1"
+    if " the title " in step.text:
+        shown(step).setdefault("titles", {})[step.names[-1]] = OTHER if " not " in step.text else "Title of i1"
+        return None
+    if not re.search(r" has the (first mention|short title|item id) ", step.text):
+        return False
+    shown(step).setdefault("of", {})[step.names[-1]] = step.names[0]
     return None
 
 
 @four("GivenDoes", "holds", "items")
+@four("GivenDoes", "follow", "items")
 @four("GivenDoes", "exist", "items")
 @four("GivenDoesNot", "exist", "items")
 def held(step):
-    """`the batch b1 holds the item i1`, `the item i1 exists` (does not exist): the display's When writes them."""
+    """`the batch b1 holds the item i1`, `the item i1 exists` (does not exist), `the short title s2 follows the first
+    mention f1`: the display's When writes them; `the message m1 holds the first mention f1`: the message mentions the
+    item the first mention is of (`the item i1 has the first mention f1`), twice."""
     if not _ours(step):
         return False
+    if " holds the first mention " in step.text:
+        shown(step)["mentions"][step.names[0]] = "the item %s" % shown(step)["of"][step.names[1]]
+        shown(step)["twice"] = True
     return None
 
 
 def message(step, name):
-    """The message's text: `See <id> for it.`, the id of the item or the batch it mentions."""
+    """The message's text: `See <id> for it.`, the id of the item or the batch it mentions; ` Then <id> again.` after
+    it when the message holds a first mention of the item."""
     thing = shown(step)["mentions"][name]
     number = int(re.sub(r"^\D+", "", thing.split()[-1]))
-    return "See %s for it." % ("batch-%d" % number if "batch" in thing else B.ident(thing.split()[-1]))
+    ident = "batch-%d" % number if "batch" in thing else B.ident(thing.split()[-1])
+    return "See %s for it.%s" % (ident, " Then %s again." % ident if shown(step).get("twice") else "")
 
 
-def _batch(step, name, item):
+def _batch(step, name, items):
     batch_plan = C.batch_plan
     number = int(re.sub(r"^\D+", "", name))
-    task = batch_plan.Task("t1", B.ident(item), "pending", "batch-%d-%s" % (number, B.ident(item)))
+    tasks = [batch_plan.Task("t%d" % at, B.ident(item), "pending", "batch-%d-%s" % (number, B.ident(item)))
+             for at, item in enumerate(items, 1)]
     found = batch_plan.Batch("batch-%d" % number, "batch/ex.com/prod/ctx/batch-%d" % number, "building", "main",
-                             "0" * 40, "batch-%d" % number, None, [task])
+                             "0" * 40, "batch-%d" % number, None, tasks)
     path = step.repo / batch_plan.rel_of(step.repo, found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(batch_plan.render(found))
@@ -89,8 +113,9 @@ def _batch(step, name, item):
 
 @four("WhenRuns", "`work display`", "items")
 def display(step):
-    """The session displays the message: every item the scenario names written (titled `Title of i1`) unless a Given
-    says it does not exist, each batch holding the first, then `work display --message <text>`."""
+    """The session displays the message: every item the scenario names written (titled `Title of i1`, or LONG when the
+    scenario speaks of a short title) unless a Given says it does not exist, each batch holding the items the Givens
+    say it holds, then `work display --message <text>`."""
     if not _ours(step):
         return False
     texts = W.scenario_texts(step)
@@ -98,12 +123,15 @@ def display(step):
     gone = {n for t in texts for n in re.findall(r"\bthe item (i\d+) does not exist\b", t)}
     for name in items:
         if name not in gone:
-            B.write_item(step, name, title="Title of %s" % name, status="shaped")
+            title = LONG % name if any("short title" in t for t in texts) else "Title of %s" % name
+            B.write_item(step, name, title=title, status="shaped")
         elif B.item_rel(step.context, name):        # an item an earlier Given wrote: taken out again
             (step.repo / B.item_rel(step.context, name)).unlink(missing_ok=True)
             step.context["items"].pop(name)
     for name in sorted({n for t in texts for n in re.findall(r"\bthe batch (b\d+)\b", t)}):
-        _batch(step, name, items[0])
+        held = [n for t in texts for n in re.findall(r"\bthe batch %s holds the item (i\d+)\b" % name, t)]
+        shown(step).setdefault("held", {})[name] = held
+        _batch(step, name, held)
     said = next(n for n in step.names if n in shown(step)["mentions"])
     shown(step)["said"] = message(step, said)
     B.index(step)       # run as backlog_world's run_work, without its writing every item the scenario names
@@ -125,6 +153,8 @@ def printed(step):
     if not _ours(step) or "said" not in shown(step):
         return False
     out, name = _printed(step), step.names[-1]
+    if " short title of the item " in step.text or " the item id " in step.text or " number of items " in step.text:
+        return _counted(step, out, name)
     if name in shown(step)["mentions"]:
         want = shown(step)["said"].split(" for it.")[0]
         assert out.startswith(want) and "for it." in out, (step.text, out)
@@ -132,6 +162,24 @@ def printed(step):
     title = shown(step)["titles"][name]
     assert (title in out) == (step.template == "ThenPrints"), (step.text, out)
     return None
+
+
+def _counted(step, out, name):
+    """`work` prints one short title of the item i1 that follows the first mention f1 (LONG cut to 59 characters and
+    an ellipsis, right after the item's id at its first mention, its later mention bare), the item id i2 (the id of the
+    item i1 has it, beside the batch's id), the number of items in the batch b1 (`3 items`)."""
+    if " number of items " in step.text:
+        assert "%d items" % len(shown(step)["held"][name]) in out, (step.text, out)
+        return
+    if " the item id " in step.text:
+        assert re.search(r"\(.*\b%s\b.*\)" % B.ident(shown(step)["of"][name]), out), (step.text, out)
+        return
+    item = step.names[0]
+    short = (LONG % item)[:59] + "\u2026"
+    ident = B.ident(item)
+    assert out.count(short) == 1 and LONG % item not in out, (step.text, out)
+    assert out.startswith('See %s "%s" for it.' % (ident, short)), (step.text, out)
+    assert "Then %s again." % ident in out, (step.text, out)
 
 
 @four("ThenDoesNot", "change", "items")
