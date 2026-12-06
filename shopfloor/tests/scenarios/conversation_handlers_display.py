@@ -170,17 +170,16 @@ def _counted(step, out, name):
     item i1 has it, beside the batch's id), the number of items in the batch b1 (`3 items`)."""
     if " number of items " in step.text:
         assert "%d items" % len(shown(step)["held"][name]) in out, (step.text, out)
-        return None
+        return
     if " the item id " in step.text:
         assert re.search(r"\(.*\b%s\b.*\)" % B.ident(shown(step)["of"][name]), out), (step.text, out)
-        return None
+        return
     item = step.names[0]
     short = (LONG % item)[:59] + "\u2026"
     ident = B.ident(item)
     assert out.count(short) == 1 and LONG % item not in out, (step.text, out)
     assert out.startswith('See %s "%s" for it.' % (ident, short)), (step.text, out)
     assert "Then %s again." % ident in out, (step.text, out)
-    return None
 
 
 @four("ThenDoesNot", "change", "items")
