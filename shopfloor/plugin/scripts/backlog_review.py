@@ -11,7 +11,7 @@ import argparse
 import sys
 
 import request_gh
-from backlog_items import Refused, items, label
+from backlog_items import Refused, commit, find, items, label
 from backlog_report_news import referred
 from backlog_reports import link, plugin_repo, reference
 from plumbing import shop_files
@@ -81,12 +81,15 @@ def take_in(root, report):
 
 def take_in_to(root, report, name, note):
     """The report taken in to the item `name` as a shaping note under its ## Notes, and item and report linked
-    (r102); an item that is not open refused, as `work annotate` refuses it."""
-    import backlog_note
+    (r102), whatever the item's status; an item that does not exist refused, naming it."""
+    from backlog_moves import text_line
+    from backlog_note import with_note
     command = "work take in to"
-    url = reference(report, command)
+    url, note = reference(report, command), _text(note, "shaping note", command)
+    item = find(root, name)
     shop_files.refuse_task_branch(root)
-    backlog_note.note(root, name, _text(note, "shaping note", command))
+    with_note(item, text_line(note, "shaping note"))
+    commit(root, item, "work take in to: %s, a shaping note from %s" % (label(item), url))
     return link(root, name, url)
 
 
@@ -112,6 +115,8 @@ def add_parsers(sub, listing):
     p = sub.add_parser("answer", help="answer the question of an item b<n> that is needs-input; `work answer report`: "
                        "answer a report, which stays open")
     p.__class__ = _AnswerParser
+    p.usage = ("shop work answer [-h] name answer\n       shop work answer report [-h] --report REPORT --answer "
+               "ANSWER")
     p.item_form = form = argparse.ArgumentParser(prog="shop work answer")
     form.add_argument("name", help="the item, b<n>")
     form.add_argument("answer")

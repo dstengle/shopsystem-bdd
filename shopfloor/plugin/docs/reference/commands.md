@@ -449,9 +449,9 @@ b254 "work show crashes on an empty backlog" refers to the report https://github
 
 #### `shop work take in to`
 
-Takes a report into the backlog to an item that is `idea`, `shaped`, `ready` or `needs-input`: the shaping note goes
-under the item's `## Notes`, in one commit, and the item and the report are then linked as `shop work link report`
-links them. An item in another state is refused, named.\
+Takes a report into the backlog to an item, whatever its status: the shaping note goes under the item's `## Notes`, in
+one commit, and the item and the report are then linked as `shop work link report` links them. An item that does not
+exist is refused, named.\
 Synopsis: `shop work take in to --report REPORT --item ITEM --shaping-note NOTE`
 
 ```console
