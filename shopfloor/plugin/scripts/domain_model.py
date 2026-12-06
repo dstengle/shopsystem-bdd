@@ -177,7 +177,7 @@ def read(root):
     wanted = names & _named(model) - set(model.objects)
     if wanted:      # only then the index read, so that a model of none stats no more (b430)
         import spec_packs  # here: spec_packs reads the lexicon, which reads this module
-        model.asked, wanted = True, wanted & set(spec_packs.kinds(root))
+        model.asked, wanted = True, wanted & set(spec_packs.declared(root))
     _resolve(model, wanted)
     return model
 

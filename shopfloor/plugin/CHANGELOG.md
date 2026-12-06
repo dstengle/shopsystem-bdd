@@ -39,6 +39,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A domain model names grammar 4's base kinds `thing` and `agent` as it names a pack's kinds** (b206). In a
+  codified-2 context, a relation to `agent` or `thing` is no longer v_m8 and keeps its lexicon row, and an attribute of
+  an `object agent` with no vocabulary entry of its own reads as an attribute of the kind agent, so a line about it parses.
 - **A capability's frontmatter marks it retired, with why and what replaced it** (b101). `shop work retire capability
   --capability <capability> --item <item> --design-decision <decision>` keeps the retirement on the item, refused
   naming the requirement while the capability holds a live one and naming the capability without a design-decision;
