@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.55 | [0.55.0](#0550-retired-capabilities-taken-in-items-ranked-first-and-request-titles-beside-their-ids) |
 | 0.54 | [0.54.0](#0540-live-directives-counted-and-reviewed-and-an-operational-review-of-batches) |
 | 0.53 | [0.53.0](#0530-every-command-of-shop-exits-0-but-on-a-crash) |
 | 0.52 | [0.52.4](#0524-a-batch-runs-as-a-workflow-not-a-driver-agent) · [0.52.3](#0523-you-type-the-session-replies) · [0.52.2](#0522-reviewing-users-reports-and-the-first-run-story-in-every-doc) · [0.52.1](#0521-the-launch-polish-and-reports-linked-to-items) · [0.52.0](#0520-the-launch-for-new-users-setup-is-one-ask-and-the-docs-are-a-conversation) |
@@ -39,6 +40,24 @@ been renamed or retired since.
 
 ## Unreleased
 
+## 0.55.0: retired capabilities, taken-in items ranked first and request titles beside their ids
+
+- **A capability's frontmatter marks it retired, with why and what replaced it** (b101). `shop work retire capability
+  --capability <capability> --item <item> --design-decision <decision>` keeps the retirement on the item, refused
+  naming the requirement while the capability holds a live one and naming the capability without a design-decision;
+  its batch keeps the capability's file with `status: retired` and `retired_by: design-decision/<slug>`. `shop spec
+  check` fails on a retired capability whose `retired_by:` names no design-decision, on a live requirement a retired
+  capability holds, and on a `replaced_by:` naming a capability the specification does not hold.
+- **An item taken in from another context ranks ahead of this context's own** (b29). `shop work backlog` ranks an
+  item of provenance `peer` or `product` that is not fully rated just ahead of its state's own items, while a rated
+  item of any provenance ranks by its score; `shop work rate` gives such an item `high-urgency` when it is rated
+  without an urgency.
+- **A session that starts is told the context requests still open by name** (b17). The SessionStart names table lists
+  each request under `.shop/requests/` that is not `delivered`, `refused` or `withdrawn`, with its title and status,
+  after the items and batches.
+- **A message a session displays gives a context request's short title and a requirement's group title** (b17).
+  `q14` is shown as `q14 "<its title>"` at its first mention, as an item is, and `items#r113` with the title of the
+  group that holds it.
 - **A term of no part of speech is refused naming `(verb, state)` and `(verb, action)`, never a bare `(verb)`**
   (b171). `shop features generate` listed `(verb)` among the parts of speech to write and hinted a plugin 0.31
   `(event)` term as `(verb)`, a label v_t14 then refuses; it names the two verb parts of speech now, and the hint is
@@ -53,12 +72,6 @@ been renamed or retired since.
 - **`shop spec logic` names a necessity it reads no premise of** (b196). A line of "always" or "never" was silently
   left out of the check, so `shop spec logic` said `no findings` over it; it now prints it as an `unread <id>` line naming
   the necessity, which it reads no premise of, as it names a line it has no translation of.
-- **A capability's frontmatter marks it retired, with why and what replaced it** (b101). `shop work retire capability
-  --capability <capability> --item <item> --design-decision <decision>` keeps the retirement on the item, refused
-  naming the requirement while the capability holds a live one and naming the capability without a design-decision;
-  its batch keeps the capability's file with `status: retired` and `retired_by: design-decision/<slug>`. `shop spec
-  check` fails on a retired capability whose `retired_by:` names no design-decision, on a live requirement a retired
-  capability holds, and on a `replaced_by:` naming a capability the specification does not hold.
 - **"The K of X" after "a K of X" names the same thing when their relation row is one** (b230). In `While a worktree
   of a session holds a file, ... print the worktree of the session` the logical form prints the one worktree, not a
   second; the construct catalogue has its entry, `of-relation-again`.
@@ -72,17 +85,15 @@ been renamed or retired since.
 - **A verb whose entry gives no participle form doubles its final consonant** (b93). `has committed` and `is stopped`
   now read for `commit` and `stop` with only `Forms: commits` or `Forms: stops`, so a perfect parses and a passive is
   refused naming the verb, not `commited` or `stoped`.
-- `shop work backlog` ranks an item taken in from another context (provenance `peer` or `product`) that is not fully rated just ahead of its state's own items, while a rated item of any provenance ranks by its score, and `shop work rate` gives such an item with no urgency `high-urgency` when it is rated without one (b29).
 - **`shop spec logic` keeps a While count that admits none as a condition** (b233). "While at most one stage is
   done" read as if the line had no condition, so it gave an L1 against a line on "While at least three stages are
   done" though no state meets both; the count is now kept, and two counts of one set of things that no number meets
   both never clash.
-- **A session that starts is told the context requests still open by name** (b17). The SessionStart names table lists
-  each request under `.shop/requests/` that is not `delivered`, `refused` or `withdrawn`, with its title and status,
-  after the items and batches.
-- **A message a session displays gives a context request's short title and a requirement's group title** (b17).
-  `q14` is shown as `q14 "<its title>"` at its first mention, as an item is, and `items#r113` with the title of the
-  group that holds it.
+- **`shop migrate` refuses through the one refusal base** (b204). A change `shop migrate run` or `migrate upgrade`
+  could not make, the repository put back as it was, is answered by `outcome: refused` as every other refusal is.
+- **The 0.32.0 "verb frames" upgrade step relabels a term whose bullet wraps before its label** (b99), so a
+  repository upgrading from before 0.32 no longer keeps a 2.x category on such a term.
+- No upgrade step; update the plugin and restart the session.
 
 ## 0.54.0: live directives counted and reviewed, and an operational review of batches
 

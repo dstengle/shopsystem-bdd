@@ -48,6 +48,26 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.54 to 0.55
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is. A repository still on 0.52
+runs the 0.53.0 "status gates" step first (below): if your CI or a script reads the exit of a `shop` command, it
+passes on a failed check until you rewrite each line that step names.
+
+**A capability can be retired (0.55.0).** `shop work retire capability` keeps a capability's retirement on an item,
+and its batch marks the capability's file `status: retired` with the design-decision that retired it; `shop spec
+check` now fails on a retired capability that names no design-decision or still holds a live requirement. Nothing to
+change in a specification that retires no capability.
+
+**Taken-in items rank first, and requests show their titles (0.55.0).** An item taken in from another context that is
+not fully rated ranks ahead of your own in `shop work backlog`; a session names open context requests at its start,
+and a request or requirement id shows its title at its first mention. Nothing to change.
+
+**`shop spec logic` may say more (0.55.0).** It now names a line of "always" or "never" it reads no premise of
+(`unread <id>`), reads a `many` relation as relating a thing to any number of things and keeps an "at most" count in a
+While clause, so it can find a clash, or an unread line, it passed over before.
+
 ## From 0.53 to 0.54
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
