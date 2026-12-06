@@ -42,6 +42,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A vocabulary entry with no arrow is retired or reworded on an item** (b1205, dstengle/shopfloor#1). `work line
+  --retire-term <word>` of an entry with no `→ <element>` (as the 0.38.0 upgrade leaves a verb's) keeps ``- term
+  `<word>` in <layer>`` and the apply takes the entry out by its word; `--reword-term <word> "<entry>" --into
+  <capability>` of such an entry the item holds no term of keeps its retirement and the new entry.
 - **A test run of a few tests starts no pytest worker** (b1195). A `shop work batch done` run that selects at most ten
   tests, and an opening's laid run of an item with at most ten requirement ids, run in one process
   (`PYTEST_XDIST_AUTO_NUM_WORKERS=0` for `-n auto`), saving about 5 s and 20 CPU-s a run; each keeps its parallelism.

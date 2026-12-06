@@ -11,6 +11,8 @@ import shutil
 import sys
 from pathlib import Path
 
+from plumbing import layout
+
 
 def shared(name, file):
     """A world module loaded once by path, the one the other handler modules load under the same name."""
@@ -24,7 +26,7 @@ def shared(name, file):
 W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
 local = W.local
-TAGS = {"r43", "r44", "r45", "r46", "r47", "r48", "r105", "r50", "r95"}
+TAGS = {"r43", "r44", "r45", "r46", "r47", "r48", "r105", "r50", "r95", "r136"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 M1, OTHER = "object folder\n  attributes: name (text)", "object shelf\n  attributes: label (text)"
 M2 = "object folder\n  attributes: title (text)"
@@ -32,6 +34,11 @@ T1 = "- **folder** (noun) → object folder. A place notes are kept in."
 OTHER_TERM = "- **shelf** (noun) → object shelf. A place folders stand on."
 T2 = "- **folder** (noun) → object folder. A box notes are kept in."
 TEXTS = {"m1": M1, "m2": M2, "t1": T1, "t2": T2}
+# the terms t1, t2 when t1 means no element (r136, b1205): t1 an entry of notes' layer with no arrow, as the 0.38.0
+# upgrade leaves a verb's, which the item does not hold; t2 the entry naming an operation the reword gives it
+BARE = {"t1": "- **sort** (verb, action): the person orders the notes. Forms: sorts, sorted.",
+        "t2": "- **sort** (verb, action) → operation notes.list. Forms: sorts, sorted. Frame: <actor> sorts <note>."}
+BARE_RETIRED = "- term `sort` in notes"
 OPTIONS = ("--remove-model", "--reword-model", "--remove-term", "--reword-term")
 
 
@@ -51,9 +58,13 @@ def _world(step):
     return world
 
 
+def _texts(world):
+    return {**TEXTS, **BARE} if world.get("bare") else TEXTS
+
+
 def _block(world):
     lines = [x for x in (M1, OTHER) if not ("m1" in world["absent"] and x == M1)]
-    terms = [x for x in (T1, OTHER_TERM) if not ("t1" in world["absent"] and x == T1)]
+    terms = [x for x in (T1, OTHER_TERM) if x != T1 or not ("t1" in world["absent"] or world.get("bare"))]
     return "### notes model\n\n```model\n%s\n```\n\n%s" % ("\n\n".join(lines), "\n".join(terms))
 
 
@@ -63,6 +74,17 @@ def given_named(step):
     if not mine(step) or step.kind not in ("model line", "term"):
         return False
     _world(step)
+    return None
+
+
+@local("GivenDoes")
+def given_bare(step):
+    """the term t1 means no element: t1 BARE's, in notes' layer and not in the item, and t2 its reword."""
+    if not mine(step) or step.term != "mean" or "means no element" not in step.text:
+        return False
+    _world(step)["bare"] = True
+    vocabulary = layout.located(step.repo).vocabulary / "notes.md"
+    vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n" + BARE["t1"] + "\n")
     return None
 
 
@@ -89,8 +111,9 @@ def change(step):
     step.context["declared"] = item
     B.write_item(step, item, status="shaped", sections={"Requirements": _block(world)})
     world["before"] = (step.repo / step.context["items"][item]).read_text()
+    word = "sort" if world.get("bare") else "folder"
     args = {"--remove-model": [M1.split("\n")[0]], "--reword-model": [M1.split("\n")[0], M2],
-            "--remove-term": ["folder"], "--reword-term": ["folder", T2]}[flag]
+            "--remove-term": [word], "--reword-term": [word, _texts(world)["t2"]]}[flag]
     into = ["--into", "notebook"] if "--into" in options else []
     B.run_work(step, "line", B.ident(item), flag, *args, *into)
     return None
@@ -108,11 +131,11 @@ def _done(step):
     return W.git(step.repo, "show", "HEAD:%s" % rel)
 
 
-def _held(text, name):
+def _held(text, name, texts=TEXTS):
     """Whether the item's text holds the model line or term `name`: its whole text, the other element and entry
     kept beside it."""
     assert OTHER in text and OTHER_TERM in text, text
-    return TEXTS[name] in text
+    return texts[name] in text
 
 
 @local("ThenDoes")
@@ -136,7 +159,9 @@ def kept(step):
         return None
     text = _done(step) if step.term not in ("holds", "hold") else _item_text(step)
     old = {"m2": "m1", "t2": "t1"}[name]
-    assert _held(text, name) and (name == "m2" or not _held(text, old)), (step.text, text)
+    texts = _texts(world)
+    assert _held(text, name, texts) and (name == "m2" or not _held(text, old, texts)), (step.text, text)
+    assert not world.get("bare") or BARE_RETIRED in text.split("\n"), text     # the layer's entry retired
     assert name != "m2" or text.count("object folder\n") == 1, text
     return None
 

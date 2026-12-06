@@ -168,7 +168,8 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   committed, when the item holds that entry already); a term is named by its word, by `<word> → <element>` when two
   entries share the word, or by its whole bullet. A model block left empty goes. Each refuses a model line or a term
   the item does not hold, naming it, and `--into <capability>` picks the module of a model line two modules hold, or of
-  a term, as `--term` takes it, the capability's module or its own block.
+  a term, as `--term` takes it, the capability's module or its own block. A word the item holds no term of, which a layer holds as an entry
+  with no arrow, is reworded with `--into`: the item keeps the entry's retirement and the new entry.
 - `--remove-universal U<n>`, `--remove-upstream <bounded-context id>`, `--remove-given <cap>#g<n>`: the item's own
   universal condition, upstream entry or given block of its group taken out. `--replace-universal U<n> "<statement>"`,
   `--replace-upstream <id> "<entry>"` and `--replace-given <cap>#g<n> "<block>"` put the one given (checked as
@@ -204,7 +205,7 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
 - `--move-model "<header>"` and `--move-term <term>`: an element another module declares, with its members and
   vocabulary entries, moved into the module of the capability `--into` names, or one vocabulary entry moved into the
   layer of the module that declares its element. `--retire-model "<header>"` and `--retire-term <term>` take an
-  element (with the entries that mean it) or an entry out once the item is applied, and `--import <pack>` adds a pack
+  element (with the entries that mean it) or an entry (one with no arrow by its word) out once the item is applied, and `--import <pack>` adds a pack
   of the plugin to `spec/index.md`'s `imports:`. `--reinstate-model`, `--reinstate-term` and `--remove-import` take
   the item's retirement or import back out. Each refuses an element, a term or a pack it cannot find, naming it.
 - `--relied-on-by <cap>#r<n>[,...]`: the core requirements a port line supports, kept as the line's

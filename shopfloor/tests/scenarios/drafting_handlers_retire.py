@@ -11,10 +11,12 @@ import shutil
 import sys
 from pathlib import Path
 
+from plumbing import layout
+
 W = sys.modules["shop_work_queue_world"]
 B = sys.modules["shop_backlog_world"]
 local = W.local
-TAGS = {"r73", "r74", "r75", "r76", "r77", "r121"}
+TAGS = {"r73", "r74", "r75", "r76", "r77", "r121", "r137"}
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
 BLOCK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the person "
          "archives the note, the notes service shall keep the note.")
@@ -22,6 +24,8 @@ HELD = {"p1": "time", "m1": "object tag", "t1": "the person"}
 ABSENT = {"p1": "calendar", "m1": "object folder", "t1": "shelf"}
 KEPT = {"p1": ("### imports", "- pack `time`"), "m1": ("### retirements", "- model line `object tag` in notes"),
         "t1": ("### retirements", "- term `the person → actor the person` in shared")}
+# a term that means no element (r137, b1205): an entry of notes with no arrow, as the 0.38.0 upgrade leaves a verb's
+BARE = "- **sort** (verb, action): the person orders the notes. Forms: sorts, sorted. Frame: <actor> sorts the notes."
 FLAGS = {"--import": [], "--retire-model": ["--into", "notebook"], "--retire-term": []}
 NAMED = re.compile(r"\b(?:pack|model line|term) ([pmt]\d+)")
 
@@ -51,6 +55,18 @@ def given_named(step):
     return None
 
 
+@local("GivenDoes")
+def given_bare(step):
+    """the term t1 means no element: `sort`, an entry of notes with no arrow, in its place."""
+    if not mine(step) or step.term != "mean" or "means no element" not in step.text:
+        return False
+    world = _world(step)
+    world["bare"] = True
+    vocabulary = layout.located(step.repo).vocabulary / "notes.md"
+    vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n" + BARE + "\n")
+    return None
+
+
 @local("GivenDoesNot")
 @local("GivenDoes")
 def given_absent(step):
@@ -63,7 +79,14 @@ def given_absent(step):
 
 
 def _named(world, name):
+    if name == "t1" and world.get("bare"):
+        return "sort"
     return (ABSENT if name in world["absent"] else HELD)[name]
+
+
+def _kept_line(world, name):
+    """(the block's head, the item's line) of the retirement of `name`: of the bare term, its word alone."""
+    return ("### retirements", "- term `sort` in notes") if name == "t1" and world.get("bare") else KEPT[name]
 
 
 @local("WhenRuns")
@@ -110,10 +133,10 @@ def kept(step):
     text = _item_text(step) if step.term in ("holds", "hold", "imports", "import") else \
         W.git(step.repo, "show", "HEAD:%s" % rel)
     assert not W.git(step.repo, "status", "--porcelain", "--", rel).strip(), step.text
-    head, line = KEPT[name]
+    head, line = _kept_line(world, name)
     assert head in text.split("\n") and line in text.split("\n"), (step.text, text)
     return None
 
 
 def _held(step, name):
-    return KEPT[name][1] in _item_text(step).split("\n")
+    return _kept_line(_world(step), name)[1] in _item_text(step).split("\n")
