@@ -133,6 +133,7 @@ Claude picks these up from what you type. You never have to name one.
 | agent | what it does |
 |---|---|
 | `shopfloor:batch-implementer` | Builds one task of a batch, one item, in its own worktree; dispatched by a batch, not for general use. |
+| `shopfloor:item-shaper` | Shapes one item of a wave, its lines and its readiness; dispatched by the shaping workflow, not for general use. |
 | `shopfloor:pr-reviewer` | Reviews a batch's pull request once, and replies with graded findings; it changes nothing. |
 | `shopfloor:architecture-reviewer` | Reviews the shape of the code, only when you ask for it; it changes nothing. |
 | `shopfloor:trial-runner` | Runs one trial of a plugin command on a target and records what it measured. |

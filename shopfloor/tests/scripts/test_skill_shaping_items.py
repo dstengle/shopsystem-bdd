@@ -99,12 +99,16 @@ def test_a_bug_in_delivered_work_is_a_defect_first():
     assert "measure defect <item>" in SHAPING.read_text()
 
 
-def test_several_items_are_shaped_in_parallel_from_the_shipped_brief():
-    """b346: one agent per item, in parallel, from parallel-brief.md, whose rules the wave shares and which carries the
-    live directives verbatim."""
+def test_several_items_are_shaped_in_parallel_by_the_shaping_workflow():
+    """b346, b1160: one item-shaper per item, in parallel, by workflows/shape.js; the agent type's definition keeps
+    the rules the wave shares, and parallel-brief.md, the wave's part, carries the live directives verbatim."""
     text = SHAPING.read_text()
     assert "## Shaping several items at once" in text and "in parallel" in text and "parallel-brief.md" in text
-    brief = (SKILLS / "shaping-items" / "parallel-brief.md").read_text()
+    assert "workflows/shape.js" in text and "shopfloor:item-shaper" in text
+    shaper = (plugin_home.AGENTS / "item-shaper.md").read_text()
     for rule in ("own item only", "term bullets", "few minutes", "No push", "work batch", "git stash",
-                 "Claude Code's memory", "work directives", "verbatim"):
-        assert rule in brief, rule
+                 "Claude Code's memory", "verbatim"):
+        assert rule in shaper, rule
+    brief = (SKILLS / "shaping-items" / "parallel-brief.md").read_text()
+    for part in ("Your item", "shopfloor:item-shaper", "work directives", "verbatim"):
+        assert part in brief, part
