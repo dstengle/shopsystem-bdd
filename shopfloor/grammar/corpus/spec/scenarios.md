@@ -954,3 +954,21 @@ shall [x5: thing `every` (parameter), x6: thing `value-compare` (parameter), x7:
     satisfy(subject: x10, object: x4)
     keep(e2, subject: x9, object: x10)
 ```
+
+## r52
+From: b171 r52.
+
+```reading
+While a term has no part of speech, if the person generates the feature of a capability, then the scenarios service shall refuse the request and name the term, `(verb, state)` and `(verb, action)`.
+shall [x2: agent the person (constant), x5: service the scenarios service (constant), x6: request "the request the trigger makes" (indexical), x7: thing `(verb, state)` (parameter), x8: thing `(verb, action)` (parameter)]
+  while [x1: term]
+    part of speech(x1) = none
+  if [x3: capability, x4: feature]
+    of(x4, x3)
+    request(e1, scenarios.generate, subject: x2, object: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+    name(e4, subject: x5, object: x7)
+    name(e5, subject: x5, object: x8)
+```

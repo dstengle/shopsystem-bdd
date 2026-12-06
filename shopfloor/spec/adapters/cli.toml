@@ -327,6 +327,7 @@ requirements = [
   "scenarios#r49: While a requirement of a requirement group of a capability uses `every` and the requirement has a restriction and the precondition of the requirement uses `no-noun` and `and-condition`, when the person generates the feature of the capability, the scenarios service shall keep a counter-example that uses `has-no-value`.",
   "scenarios#r50: While a requirement of a requirement group of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the requirement group uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.",
   "scenarios#r51: While the precondition of a requirement of a requirement group of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.",
+  "scenarios#r52: While a term has no part of speech, if the person generates the feature of a capability, then the scenarios service shall refuse the request and name the term, `(verb, state)` and `(verb, action)`.",
 ]
 [operations."scenarios.generate".parameters]
 capability = { positional = 1 }
@@ -1972,7 +1973,7 @@ requirements = [
   "checking#r187: While a capability that this specification does not hold replaces a capability, if the person validates this specification, then the specification service shall fail the check and name the capability.",
   "checking#r188: While the status of a capability is `retired` and a design-decision retires the capability and the capability has no requirement, when the person validates this specification, the specification service shall complete the request.",
   "checking#r189: While the base grammar has a term and an element refers to the term, when the person validates this specification, the specification service shall complete the request.",
-  "checking#r190: While the base grammar has a term and the term spells an element and no term means the element and another element belongs to the element, when the person validates this specification, the specification service shall complete the request.",
+  "checking#r190: While the base grammar has a term and an element belongs to an element that the term spells and no term means the element, when the person validates this specification, the specification service shall complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

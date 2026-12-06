@@ -8,7 +8,7 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35]
-unbuilt: []
+unbuilt: [r52]
 ---
 
 # Scenarios
@@ -292,4 +292,7 @@ the capability `shelf` holds:
 
 ### [g51] generation satisfies every over a comparison of two things' values in a precondition
 - [r51] While the precondition of a requirement of a requirement group of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.
+
+### [g52] Generating a feature with a term of no part of speech names the two verb parts of speech
+- [r52] While a term has no part of speech, if the person generates the feature of a capability, then the scenarios service shall refuse the request and name the term, `(verb, state)` and `(verb, action)`.
 
