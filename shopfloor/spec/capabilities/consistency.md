@@ -218,3 +218,6 @@ The requirements examined together: contradictions, what a line adds over the ot
 ### [g50] spec logic finds no clash between two lines whose While counts contradict, as at most one and at least three
 - [r50] While a requirement of a capability obliges an act and a count in the precondition of the requirement contradicts a count in the precondition of another requirement of the capability and the requirement forbids the act, when the person examines this specification, the specification service shall complete the request.
 
+### [g51] `model logic` names a necessity, which it reads no premise of
+- [r51] While a requirement of a capability uses `always-never`, when the person examines this specification with the capability, the specification service shall return the requirement and not return `no findings`.
+
