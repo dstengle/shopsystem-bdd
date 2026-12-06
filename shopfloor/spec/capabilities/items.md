@@ -290,3 +290,27 @@ declined, withdrawn, answered and listed.
 ### [g88] An item unlinked from a report no longer names the report
 - [r88] While an item refers to a report, when the person unlinks the item from the report, the backlog service shall keep an item that does not refer to the report.
 
+### [g89] A report is told when an item it refers to is shaped
+- [r89] While an item refers to a report and the status of the item is `idea`, when the person shapes the item, the backlog service shall keep an entry on the report.
+
+### [g90] A report is told when an item it refers to is readied
+- [r90] While an item refers to a report and the item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall keep an entry on the report.
+
+### [g91] A report is told when an item it refers to goes into a batch
+- [r91] While an item refers to a report and the item is `ready`, when a session allocates the item, the backlog service shall keep an entry on the report.
+
+### [g92] A report is told when an item it refers to is delivered
+- [r92] While an item refers to a report and the item is `in-batch`, when a session delivers the item, the backlog service shall keep an entry on the report.
+
+### [g93] A report is told when an item it refers to is withdrawn, and why
+- [r93] While an item refers to a report and the status of the item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall keep an entry on the report that holds the reason.
+
+### [g94] A report is closed when the last item it waits on is delivered
+- [r94] While an item is `in-batch` and the item refers to a report and one item that the report refers to is not `delivered` or `withdrawn`, when a session delivers the item, the backlog service shall set the status of the report to `closed`.
+
+### [g95] A report is closed when the last item it waits on is withdrawn
+- [r95] While the status of an item is one of `idea`, `shaped`, `ready` or `needs-input` and the item refers to a report and one item that the report refers to is not `delivered` or `withdrawn`, when the person withdraws the item with a reason, the backlog service shall set the status of the report to `closed`.
+
+### [g96] A report stays open while another item it refers to is not delivered or withdrawn
+- [r96] While an item is `in-batch` and the item refers to a report and at least two items that the report refers to are not `delivered` or `withdrawn`, when a session delivers the item, the backlog service shall not set the status of the report to `closed`.
+

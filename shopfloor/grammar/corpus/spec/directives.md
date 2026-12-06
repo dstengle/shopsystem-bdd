@@ -49,14 +49,14 @@ From: conversation#r14, reworded in request words (0.38.0).
 
 ```reading
 When a session drops a directive whose status is `live` with a reason, the conversation service shall set the status of the directive to `dropped` and keep the directive.
-shall [x3: service the conversation service (constant)]
-  when [x1: session, x2: directive]
+shall [x4: service the conversation service (constant)]
+  when [x1: session, x2: directive, x3: reason]
     status(x2) = `live`
     request(e1, conversation.drop, subject: x1, object: x2)
-    param(e1, reason, some)
+    param(e1, reason, x3)
   response
-    initiates(e2, subject: x3, status(x2) = `dropped`)
-    keep(e3, subject: x3, object: x2)
+    initiates(e2, subject: x4, status(x2) = `dropped`)
+    keep(e3, subject: x4, object: x2)
 ```
 
 ## r5
@@ -94,15 +94,15 @@ From: conversation#r15, reworded in request words (0.38.0).
 
 ```reading
 When a session drops a directive whose status is not `live` with a reason, the conversation service shall refuse the request and name the directive.
-shall [x3: service the conversation service (constant), x4: request "the request the trigger makes" (indexical)]
-  when [x1: session, x2: directive]
+shall [x4: service the conversation service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x1: session, x2: directive, x3: reason]
     not
       status(x2) = `live`
     request(e1, conversation.drop, subject: x1, object: x2)
-    param(e1, reason, some)
+    param(e1, reason, x3)
   response
-    refuse(e2, subject: x3, object: x4)
-    name(e3, subject: x3, object: x2)
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
 ```
 
 ## r8
