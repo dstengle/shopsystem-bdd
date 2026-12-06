@@ -522,3 +522,38 @@ shall [x1: agent the person (constant), x7: service the language service (consta
     name(e3, subject: x7, object: x4)
     name(e4, subject: x7, object: x9)
 ```
+
+## r35
+From: b93 r35.
+
+```reading
+While a verb has no participle form, when the person parses a requirement that uses a perfect of the verb, the language service shall complete the request.
+shall [x3: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: verb]
+    not [x2: participle form]
+      of(x2, x1)
+  when [x4: requirement, x5: perfect]
+    of(x5, x1)
+    use(subject: x4, object: x5)
+    request(e1, language.parse, subject: x3, object: x4)
+  response
+    complete(e2, subject: x6, object: x7)
+```
+
+## r36
+From: b93 r36.
+
+```reading
+While a verb has no participle form, if the person parses a requirement that uses a passive form of the verb, then the language service shall refuse the request and name the verb.
+shall [x3: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: verb]
+    not [x2: participle form]
+      of(x2, x1)
+  if [x4: requirement, x5: passive form]
+    of(x5, x1)
+    use(subject: x4, object: x5)
+    request(e1, language.parse, subject: x3, object: x4)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+```
