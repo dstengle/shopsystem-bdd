@@ -8,7 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
-unbuilt: []
+unbuilt: [r38]
 ---
 
 # Parsing
@@ -133,4 +133,7 @@ the requirement `r1` holds "If the person stops a batch that is stopped, then th
 
 ### [g37] The logical form reads the K of X as the earlier K of X when their relation row is one
 - [r37] When the person parses a requirement that uses `of-relation-again` with the logical form, the language service shall return a logical form that holds a shared image.
+
+### [g38] A requirement that leaves out the preposition of its verb's frame is refused naming the verb and the preposition
+- [r38] While a frame of a verb has a preposition and a requirement uses the verb and the requirement omits the preposition, if the person parses the requirement, then the language service shall refuse the request and name the verb and the preposition.
 

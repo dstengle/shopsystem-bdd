@@ -2629,3 +2629,21 @@ shall [x1: base grammar "the base grammar of the plugin" (indexical), x6: agent 
   response
     complete(e2, subject: x8, object: x9)
 ```
+
+## r191
+From: b111 r191.
+
+```reading
+While a frame of a term has a slot that refers to a term whose word begins with a preposition, when the person validates this specification, the specification service shall complete the request.
+shall [x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: frame, x2: term, x3: slot, x4: term, x5: word, x6: preposition]
+    of(x1, x2)
+    of(x5, x4)
+    begin with(subject: x5, object: x6)
+    refer#4(subject: x3, to: x4)
+    of(x3, x1)
+  when
+    request(e1, specification.check, subject: x7, object: x8)
+  response
+    complete(e2, subject: x9, object: x10)
+```
