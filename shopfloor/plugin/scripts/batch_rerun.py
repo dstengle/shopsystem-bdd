@@ -48,20 +48,25 @@ def keep(root, key, ids):
 def tests(root, key, run):
     """(command, completed process) of the task's tests: `run(args)` runs `[batch] tests` with `args` after it; the
     kept ids first, then, once they pass, the whole run, whose failures are kept."""
+    return ran(root, key, run)[:2]
+
+
+def ran(root, key, run):
+    """(command, completed process, whether it is the whole run) of `tests`: false when the kept ids failed again."""
     ids = kept(root, key)
     if ids:
         command, done = run(ids)
         again = failed(done.stdout + done.stderr)
         if not outcome_read.holds(done) and again:
             keep(root, key, again)
-            return command, done
+            return command, done, False
     command, done = run(())
     keep(root, key, failed(done.stdout + done.stderr) if not outcome_read.holds(done) else [])
-    return command, done
+    return command, done, True
 
 
 def alone(root, key, run, done):
-    """The ids the failed run `done` named, when they pass run again alone (`run(ids)`), now forgotten; else none."""
+    """The ids the failed whole run `done` named (never a focused run of kept ids, review-1 f1), when they pass run again alone (`run(ids)`), now forgotten; else none."""
     ids = failed(done.stdout + done.stderr)
     if outcome_read.holds(done) or not ids or not outcome_read.holds(run(ids)[1]):
         return []
