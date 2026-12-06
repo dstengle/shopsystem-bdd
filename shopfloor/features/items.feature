@@ -1436,3 +1436,63 @@ Feature: Items
     And a session s1
     When the session s1 delivers the item i1
     Then the backlog service does not set the status of the report r1 to `closed`
+
+  @g97 @r97
+  Scenario: The reports listed are every open report that no item refers to
+    Given a report r1
+    And the status of the report r1 is `open`
+    And the report r1 refers to no item
+    When the person lists the reports
+    Then the backlog service returns the report r1
+
+  @g98 @r98
+  Scenario: A report answered holds the answer and stays open
+    Given a report r1
+    And the status of the report r1 is `open`
+    And an answer a1
+    When the person answers the report r1 with the answer a1
+    Then the backlog service keeps the answer a2
+    And the report r1 has the answer a2
+    And the backlog service does not set the status of the report r1 to `closed`
+
+  @g99 @r99
+  Scenario: A report declined holds the reason and is closed
+    Given a report r1
+    And the status of the report r1 is `open`
+    And a reason r2
+    When the person declines the report r1 with the reason r2
+    Then the backlog service sets the status of the report r1 to `closed`
+    And the backlog service keeps the reason r3
+    And the report r1 has the reason r3
+
+  @g100 @r100
+  Scenario: A report declined as a duplicate names its original
+    Given a report r1
+    And the status of the report r1 is `open`
+    And a reason r2
+    And an original o1
+    When the person declines the report r1 with the reason r2 and the original o1
+    Then the backlog service sets the status of the report r1 to `closed`
+    And the report r1 duplicates the original o1
+    And the backlog service keeps the report r1
+
+  @g101 @r101
+  Scenario: A report taken in as a new item and the item refer to each other
+    Given a report r1
+    When the person takes in the report r1
+    Then the backlog service keeps the item i1
+    And the item i1 refers to the report r1
+    And the report r1 refers to the item i1
+    And the backlog service keeps the report r1
+
+  @g102 @r102
+  Scenario: A report taken in to an item with a note and the item refer to each other
+    Given a report r1
+    And an item i1
+    And a shaping note s1
+    When the person takes in the report r1 to the item i1 with the shaping note s1
+    Then the item i1 refers to the report r1
+    And the backlog service keeps the item i1
+    And the report r1 refers to the item i1
+    And the backlog service keeps the report r1
+    And the item i1 has the shaping note s1

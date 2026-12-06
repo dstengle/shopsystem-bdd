@@ -140,6 +140,11 @@ service backlog
   operation suspend(item, question)  outcomes: done | refused: item not in-batch
   operation link report(item, report)  outcomes: done | refused: item that does not exist
   operation unlink(item, report)  outcomes: done
+  operation list reports()  outcomes: returned → every report
+  operation answer report(report, answer)  outcomes: done
+  operation decline report(report, reason, original)  outcomes: done
+  operation take in(report)  outcomes: done → the item
+  operation take in to(report, item, shaping note)  outcomes: done
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
@@ -238,4 +243,8 @@ object names command kind of text
 object report kind of text
   attributes: status: open | closed
   relations: refers to → item (many)
+  relations: has → answer | reason (many)
+  relations: duplicates → original (many)
+
+object original
 ```
