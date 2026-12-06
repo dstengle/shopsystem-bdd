@@ -6,8 +6,7 @@ date: 2026-11-30
 status: accepted
 tier: judgement
 verified_by: [judgement]
-rests_on: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-cli-is-an-adapter]
-source: [quote-135, quote-37]
+source: [quote-135, quote-37, design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-cli-is-an-adapter]
 by: "person"
 ---
 

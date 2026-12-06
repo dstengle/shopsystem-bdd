@@ -3,7 +3,8 @@ design-decision given more enforcers (`--enforced-by`, its `enforced_by`) and fo
 `rests_on`), each added once after those it names already, nothing else of it changed, and the decisions index
 rewritten, the two committed together; an amendment whose every id the decision names already completes and changes
 no file (b481, r24, r25); a decision whose status is not accepted refused naming it, before anything
-is written."""
+is written. A foundation is a universal condition, `U<n>` or its universal-condition id, a live condition of
+spec/universal.md: any other refused naming it, here and by `work decision` (`founded`, b172, r29, r30)."""
 import re
 from pathlib import Path
 
@@ -35,6 +36,24 @@ def in_force(rel, data, what):
         raise shop_files.Refused("%s (%s) is %s, not accepted: only a design-decision in force is %s"
                                  % (rel, data.get("id"), data.get("status") or "of no status", what),
                                  reason="not accepted", names=["design-decision:%s" % data.get("id")])
+
+
+def founded(root, foundations):
+    """Each foundation refused, naming it, unless it refers to a live universal condition of the context: `U<n>`,
+    `universal-condition/u<n>` or the condition's full id (decisions r29, r30)."""
+    if not foundations:
+        return
+    import spec_read
+    live = {u.id.lower() for u in spec_read.universal(root)}
+    path = shop_files.context_path(root)
+    for value in foundations:
+        ref = value.strip()
+        for prefix in ("universal-condition/%s/" % path, "universal-condition/"):
+            ref = ref[len(prefix):] if ref.startswith(prefix) else ref
+        if not re.fullmatch(r"[Uu]\d+", ref) or ref.lower() not in live:
+            raise shop_files.Refused("{names} refers to no universal condition: a decision rests only on a universal "
+                                     "condition (U<n>); name where it came from with --source",
+                                     reason="no universal condition", names=["foundation:%s" % value])
 
 
 def listed(line):
@@ -72,6 +91,7 @@ def amend(root, decision, enforcers=(), foundations=()):
         if not value.strip() or re.search(r"[\[\],\n\r]", value):
             raise shop_files.Refused("%r is no id: an enforcer or a foundation is one id" % value, reason="not an id",
                                      names=["parameter:enforcer" if value in enforcers else "parameter:foundation"])
+    founded(root, foundations)
     before = path.read_text(encoding="utf-8")
     text = amended(before, {"enforced_by": list(enforcers), "rests_on": list(foundations)})
     if text == before:      # every id named already: the amendment completes and changes nothing (decisions r24, r25)

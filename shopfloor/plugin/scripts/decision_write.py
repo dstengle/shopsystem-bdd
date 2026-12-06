@@ -1,7 +1,7 @@
 """`work decision` (capability decision-tiers r7, r8): a design-decision written whole from its arguments as
 `spec/decisions/<nnnn>-<slug>.md`, the next number after the highest there, the decisions index rewritten as
 `model decisions` writes it, and the two committed together; its verification routes (`--verified-by`, r10) and the
-ids it rests on (`--rests-on`, a universal condition among them) written beside `enforced_by`. A decision missing --summary, --decision or --tier is
+universal conditions it rests on (`--rests-on`, any other id refused, b172) written beside `enforced_by`. A decision missing --summary, --decision or --tier is
 refused before anything is written, every one absent named in one error (r20, r24, r25). A decision that supersedes
 another (`--supersedes`, r31, r32) names it under `supersedes:`, and the one superseded, accepted until then, is set
 `superseded` in the same commit; one that is not accepted, or an id that names no decision, refused, naming it."""
@@ -46,7 +46,8 @@ The file written:
 --context, --decision and --alternatives take the text, or @<file> for the text of a file. A check decision names
 the tests that enforce it (--enforced-by <path>.py::<test>), a requirement decision the requirements
 (--enforced-by <capability>#r<n>), a judgement decision none (design-decision/decision-tiers). A decision that
-routes a universal condition rests on it (--rests-on universal-condition/u<n>) and names how it is verified
+routes a universal condition rests on it (--rests-on U<n>, or universal-condition/u<n>; an id of anything else is
+refused, naming it: name where a decision came from with --source) and names how it is verified
 (--verified-by scenario, check, judgement or monitor). A decision that replaces one in force names it
 (--supersedes <id>, its id, its path or its number): that decision's status is set to superseded and committed with
 the new one; one whose status is not accepted, or an id that names no decision, is refused and nothing is written. With any of --summary,
@@ -54,8 +55,8 @@ the new one; one whose status is not accepted, or an id that names no decision, 
 written.
 
 work decision --amend <decision> [--enforced-by <id>]... [--rests-on <id>]... adds to an accepted decision (its id,
-path or number) each enforcer under enforced_by and each foundation under rests_on it does not name yet, nothing else
-of it changed, rewrites the index and commits both; when it names every one already, it completes and changes no
+path or number) each enforcer under enforced_by and each foundation (a universal condition, any other id refused)
+under rests_on it does not name yet, nothing else of it changed, rewrites the index and commits both; when it names every one already, it completes and changes no
 file; a decision whose status is not accepted is refused, naming it,
 and nothing is written. It prints the path amended."""
 
@@ -80,11 +81,13 @@ def add_parser(sub):
     p.add_argument("--verified-by", dest="verified_by", action="append", default=[], choices=ROUTES,
                    help="how what it decides is verified: scenario, check, judgement or monitor; repeatable")
     p.add_argument("--rests-on", dest="rests_on", action="append", default=[],
-                   help="an id the decision rests on, such as the universal condition it routes; repeatable")
+                   help="a universal condition the decision rests on (U<n> or its id), such as the one it routes; any "
+                        "other id is refused; repeatable")
     p.add_argument("--supersedes", action="append", default=[],
                    help="an accepted design-decision this one replaces (its id, path or number), set superseded; "
                         "repeatable")
-    p.add_argument("--source", action="append", default=[], help="an id the decision rests on; repeatable")
+    p.add_argument("--source", action="append", default=[],
+                   help="where the decision came from (a quote, a request, a decision); repeatable")
     p.add_argument("--by", help="who decided, and when")
     p.add_argument("--slug", help="the file's and id's name after its number (default: from the title)")
     p.add_argument("--date", help="the decision's date, YYYY-MM-DD (default: today)")
@@ -182,6 +185,7 @@ def write(root, title, summary=None, tier=None, wording=None, *, context=None, a
         if data.get("id") == ident or path.name.split("-", 1)[-1] == slug + ".md":
             raise shop_files.Refused("%s already has the id %s: give another {names}" % (path.relative_to(root), ident),
                                      reason="id taken", names=["parameter:slug"])
+    decision_amend.founded(root, rests_on)
     olds = superseded(root, supersedes or [])
     sections = [("Context", text_of(context, root, "the context")),
                 ("Decision", text_of(wording, root, "the wording")),

@@ -221,7 +221,7 @@ item = { option = "--item" }
 
 [operations."decisions.enter"]
 command = "work decision"
-cli-only = { options = ["--alternatives", "--by", "--context", "--date", "--enforced-by", "--rests-on", "--slug", "--source"] }
+cli-only = { options = ["--alternatives", "--by", "--context", "--date", "--enforced-by", "--slug", "--source"] }
 requirements = [
   "decisions#r8: If the person enters a design-decision without a tier, then the decisions service shall refuse the request and name the tier.",
   "decisions#r9: If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary.",
@@ -241,6 +241,7 @@ tier = { option = "--tier" }
 wording = { option = "--decision" }
 route = { option = "--verified-by", repeat = true }
 supersedes = { option = "--supersedes", repeat = true }
+foundation = { option = "--rests-on", repeat = true }
 
 [operations."decisions.amend"]
 command = "work decision"
