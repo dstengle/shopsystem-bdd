@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
-unbuilt: []
+unbuilt: [r136, r137]
 ---
 
 # Drafting
@@ -402,4 +402,10 @@ capabilities, retirements, rewordings and chores.
 
 ### [g135] work line refuses to retire a capability without a design-decision
 - [r135] If the person retires a capability in an item without a design-decision, then the drafting service shall refuse the request and name the capability.
+
+### [g136] Rewording a term meaning no element of an item in a capability keeps the new term
+- [r136] When the person rewords a term that means no element in an item with a capability, the drafting service shall keep a different term in the item.
+
+### [g137] A term meaning no element retired in an item is kept
+- [r137] When the person retires a term that means no element in an item, the drafting service shall keep the term in the item.
 

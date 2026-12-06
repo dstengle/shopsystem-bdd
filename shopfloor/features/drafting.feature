@@ -1415,3 +1415,23 @@ Feature: Drafting
     When the person retires the capability c1 in the item i1 without a design-decision
     Then the drafting service refuses this request
     And the drafting service names the capability c1
+
+  @g136 @r136
+  Scenario: Rewording a term meaning no element of an item in a capability keeps the new term
+    Given a term t1
+    And the term t1 means no element
+    And an item i1
+    And a capability c1
+    And a term t2
+    When the person rewords the term t1 in the item i1 with the capability c1
+    Then the drafting service keeps the term t2
+    And the item i1 holds the term t2
+
+  @g137 @r137
+  Scenario: A term meaning no element retired in an item is kept
+    Given a term t1
+    And the term t1 means no element
+    And an item i1
+    When the person retires the term t1 in the item i1
+    Then the item i1 holds the term t1
+    And the drafting service keeps the term t1

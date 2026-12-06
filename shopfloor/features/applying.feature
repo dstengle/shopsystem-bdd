@@ -582,3 +582,14 @@ Feature: Applying
     Then the specification s1 holds the capability c1
     And the specification service keeps the capability c1
     And the specification service sets the status of the capability c1 to `retired`
+
+  @g72 @r72
+  Scenario: An item applied that retires a term meaning no element keeps a module without it
+    Given a term t1
+    And the term t1 means no element
+    And an item i1
+    And the item i1 retires the term t1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification service keeps the module m1
+    And the module m1 does not hold the term t1
