@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The conversation's three hooks (capability conversation; plan 8's review, S2), apart from `work` so that they import
+"""The conversation's four hooks (capability conversation; plan 8's review, S2), apart from `work` so that they import
 only what they need, the standard library and the conversation's own modules, and so run under any `python3`, site
 packages or none:
 - `conversation_hook quote`, the UserPromptSubmit hook: keep the session and transcript its stdin gives for
@@ -7,17 +7,20 @@ packages or none:
 - `conversation_hook names`, the SessionStart hook: the names table under one line, nothing when there is nothing to
   name (`work names --hook` does the same);
 - `conversation_hook directives`, the SessionStart hook: the live directives' words under one line, nothing when none
-  is live (`work directives --hook` does the same).
-Whatever goes wrong, an import included, the hook prints nothing more and exits 0: a hook never fails a prompt or a
-session's start."""
+  is live (`work directives --hook` does the same);
+- `conversation_hook display`, the MessageDisplay hook: the delta its stdin gives, with each item's title and each
+  batch's items beside their ids, as the hook's displayContent, nothing when nothing changes (`work display --hook`
+  does the same, b870).
+Whatever goes wrong, an import included, the hook prints nothing more and exits 0: a hook never fails a prompt, a
+session's start or a message."""
 import os
 import sys
 
-USAGE = "usage: conversation_hook quote|names|directives"
+USAGE = "usage: conversation_hook quote|names|directives|display"
 
 
 def main(argv):
-    if argv not in (["quote"], ["names"], ["directives"]):
+    if argv not in (["quote"], ["names"], ["directives"], ["display"]):
         print(USAGE, file=sys.stderr)
         return 2
     try:
@@ -28,7 +31,10 @@ def main(argv):
             import conversation_prompt
             conversation_prompt.keep(folder, sys.stdin.read())
             return 0
-        if argv == ["directives"]:
+        if argv == ["display"]:
+            import conversation_display
+            text = conversation_display.hook_text(folder, sys.stdin.read())
+        elif argv == ["directives"]:
             import directive
             text = directive.hook_text(folder)
         else:

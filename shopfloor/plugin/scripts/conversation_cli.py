@@ -5,6 +5,7 @@ named by its label, `quote-1 "<its words>"` (design goal 10). The directives' co
 import json
 import sys
 
+import conversation_display
 import conversation_names
 import conversation_prompt
 import conversation_quote
@@ -29,6 +30,11 @@ def add_parsers(sub):
     p = sub.add_parser("names", help="every item and batch with its name beside its id, one table")
     p.add_argument("--hook", action="store_true", help="the SessionStart hook: the table under one line, nothing when "
                                                        "there is nothing to name, never failing")
+    p = sub.add_parser("display", help="a message given back with the title of each item and the items of each batch "
+                                       "it mentions beside its id")
+    p.add_argument("--message", help="the message, as the session would display it")
+    p.add_argument("--hook", action="store_true", help="the MessageDisplay hook: the stdin JSON's delta given back as "
+                                                       "displayContent, nothing when unchanged, never failing")
     directive_cli.add_parsers(sub)
 
 
@@ -87,4 +93,20 @@ def names(args):
     return 0
 
 
-COMMANDS = {"quote": quote, "names": names, **directive_cli.COMMANDS}
+def display(args):
+    """`work display --message <text>` prints the message displayed; `--hook` answers the MessageDisplay hook."""
+    if args.hook:
+        text = conversation_display.hook_text(layout.context_folder(), sys.stdin.read())
+        if text:
+            print(text)
+        return 0
+    if args.message is None:
+        return refused("display", "give the message with --message")
+    try:
+        print(conversation_display.display(shop_layout.recorded(args.root), args.message))
+    except Refused as why:
+        return refused("display", why)
+    return 0
+
+
+COMMANDS = {"quote": quote, "names": names, "display": display, **directive_cli.COMMANDS}
