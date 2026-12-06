@@ -2,13 +2,15 @@
 exists, and each item it names is in the plugin's backlog."""
 import json
 import re
+import subprocess
+import tomllib
 
 import model_forms
 import pytest
 import shop_run
 import spec_modules
-from backlog_testing import REPO, SCRIPTS
-from plumbing import plugin_home
+from backlog_testing import REPO, SCRIPTS, git, write_item
+from plumbing import layout, plugin_home
 from plumbing.frontmatter import frontmatter
 
 
@@ -34,13 +36,61 @@ def test_each_form_without_a_command_names_an_item_or_the_hand():
         assert not found or (REPO / ".shop" / "backlog" / ("%s.md" % found.group(1))).is_file(), form
 
 
+def base_branch(lay):
+    """The base branch: the `base` of the delivery settings, else `main`."""
+    named = tomllib.loads(lay.delivery.read_text()).get("base") if lay.delivery.is_file() else None
+    return named if isinstance(named, str) and named else "main"
+
+
+def in_the_batch_of_the_branch(lay, item):
+    """Whether the checkout of `lay` is on a batch's branch, or a task's, whose plan on the base branch (through the
+    shared refs) names `item` in its tasks (b1171)."""
+    branch = subprocess.run(["git", "branch", "--show-current"], cwd=lay.folder, capture_output=True, text=True)
+    batch = re.fullmatch(r"batch-(\d+)(?:-b\d+)?", branch.stdout.strip())
+    if not batch:
+        return False
+    rel = lay.relative(lay.batches / batch.group(1) / "plan.md")
+    plan = subprocess.run(["git", "show", "%s:./%s" % (base_branch(lay), rel)], cwd=lay.folder, capture_output=True,
+                          text=True)
+    return plan.returncode == 0 and bool(re.search(r"^\| t\d+ \| %s \|" % item, plan.stdout, re.MULTILINE))
+
+
+def closed(lay, item):
+    """Whether the item `item` of the context laid out as `lay` is closed: its status says so, or the batch of the
+    branch checked out delivers it, as main will say once the batch is merged."""
+    text = (lay.backlog / ("%s.md" % item)).read_text()
+    return (bool(re.search(r"^status: (delivered|withdrawn|refused)$", text, re.MULTILINE))
+            or in_the_batch_of_the_branch(lay, item))
+
+
 def test_each_item_it_names_is_open():
     """A form names an item that will give it a command only while that item is open (b451)."""
+    lay = layout.of(REPO)
     for form in model_forms.FORMS:
         found = re.fullmatch(r"plugin item (b\d+) \(no command yet\)", form.writer)
-        if found:
-            text = (REPO / ".shop" / "backlog" / ("%s.md" % found.group(1))).read_text()
-            assert not re.search(r"^status: (delivered|withdrawn|refused)$", text, re.MULTILINE), form
+        assert not found or not closed(lay, found.group(1)), form
+
+
+def test_an_item_of_the_batch_its_branch_builds_counts_as_closed(tmp_path):
+    """On a batch's branch, or a task's, an item the batch's plan on its base branch names is closed as the merge will
+    make it (b1171): the batch's tree, forked before the batch started, still says it is ready."""
+    lay = layout.default(tmp_path)
+    git(tmp_path, "init", "-q", "-b", "main")
+    plan = lay.batches / "7" / "plan.md"
+    plan.parent.mkdir(parents=True)
+    plan.write_text("---\nstatus: building\nbase: main\n---\n\n| task | item | status | branch |\n"
+                    "|---|---|---|---|\n| t1 | b5 | running | batch-7-b5 |\n")
+    write_item(tmp_path, "b5", commit=False, status="ready")
+    write_item(tmp_path, "b6", commit=False, status="ready")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base")
+    git(tmp_path, "checkout", "-q", "-b", "batch-7-b5")
+    plan.unlink()
+    assert (closed(lay, "b5"), closed(lay, "b6")) == (True, False)
+    git(tmp_path, "checkout", "-q", "-b", "batch-7")
+    assert (closed(lay, "b5"), closed(lay, "b6")) == (True, False)
+    git(tmp_path, "checkout", "-q", "-b", "other")
+    assert not closed(lay, "b5")
 
 
 def test_it_lists_the_catalogues_the_corpus_and_the_packs():
