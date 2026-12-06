@@ -90,6 +90,7 @@ object route kind of text
 object rule
   relations: has → catalogue entry (many)
   attributes: severity: error | warning
+  relations: has → remedy (one)
 
 object decisions index kind of file
   relations: holds → index entry (many); lacks → index entry (many)
@@ -542,4 +543,6 @@ object earlier assignment
   relations: holds → bounded context (one)
 
 object job id form kind of artifact
+
+object remedy kind of text
 ```

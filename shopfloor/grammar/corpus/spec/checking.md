@@ -2510,3 +2510,22 @@ shall [x1: specification "the specification of this bounded context" (indexical)
     fail(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x2)
 ```
+
+## r184
+From: b1170 r184.
+
+```reading
+While a capability violates a rule whose severity is `warning` and the rule has a remedy, when the person validates this specification, the specification service shall name the rule and the remedy of the rule and complete the request.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: capability, x2: rule, x3: remedy]
+    severity(x2) = `warning`
+    violate(subject: x1, object: x2)
+    of(x3, x2)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response [x7: remedy]
+    name(e2, subject: x6, object: x2)
+    of(x7, x2)
+    name(e3, subject: x6, object: x7)
+    complete(e4, subject: x6, object: x8)
+```
