@@ -9,7 +9,10 @@ or a term bullet of a capability block); `--reword-term <term> "<entry>"` puts t
 named by its word, by `<word> → <element>` when two entries share the word, or by its whole bullet. A model block
 left with no line and no entry goes. A model line or a term the item does not hold is refused, naming it; `--into
 <capability>` narrows a model line to its capability's module, and a term, as `--term` takes it, to the model block of
-its module or the capability's own block (b800)."""
+its module or the capability's own block (b800). `--reword-term <word> "<entry>" --into <capability>` of a word the
+item holds no term of, which a layer holds as an entry with no arrow (it means no element, as the 0.38.0 upgrade
+leaves a verb's), keeps the entry's retirement and the new entry in the model block of the capability's module
+(b1205)."""
 import re
 
 import backlog_model
@@ -192,6 +195,9 @@ def reword_term(root, name, term, entry, into=None):
     term = one_line(term, "term").strip()
     if not entry:
         raise Refused("work line: --reword-term %s takes the entry that replaces it" % term)
+    bare = _bare(root, blocks, term, into)
+    if bare is not None:
+        return _reword_bare(root, item, blocks, bare, entry, into)
     kind, _, bullet = _term_at(blocks, term, root, into)
     new = backlog_model._entries([entry])[0] if kind == "model" else one_line(entry, "term")
     if new == bullet:
@@ -200,6 +206,37 @@ def reword_term(root, name, term, entry, into=None):
     import backlog_term_rules
     backlog_term_rules.refuse(root, item, [new])        # a term that breaks a lexicon rule (b810, b826, drafting r102)
     commit(root, item, "work line: %s rewords the term %s" % (label(item), term))
+    return item, new, True
+
+
+def _bare(root, blocks, term, into):
+    """The entry of a layer with no arrow (it means no element) the word `term` names, of a reword with `into` the
+    item holds no term of; None otherwise (b1205)."""
+    import spec_vocabulary
+    if not into or not __import__("domain_model").exists(root) or _holds(blocks, term):
+        return None
+    found = [e for e in spec_vocabulary.entries(root) if e.term == term and not e.ref]
+    return found[0] if len(found) == 1 else None
+
+
+def _holds(blocks, term):
+    return any(_matches(b, term) for block in blocks.models for b in block.terms) or \
+        any(_matches(b, term) for block in blocks for b in block.terms)
+
+
+def _reword_bare(root, item, blocks, bare, entry, into):
+    """The reword of a layer's entry with no arrow on an item: its retirement (`- term `<word>` in <layer>`) and the
+    new entry, checked as `--term`'s, in the model block of `into`'s module; committed."""
+    from backlog_retire import Retirement
+    from backlog_section import SECTION, render
+    new = backlog_model._entries([entry])[0]
+    if not any(r[:2] == ("term", bare.term) for r in blocks.retirements):
+        blocks.retirements.append(Retirement("term", bare.term, bare.layer))
+    at = backlog_model.block_of(blocks, backlog_model.capability_module(root, into, blocks))
+    blocks.models[at] = blocks.models[at]._replace(terms=blocks.models[at].terms + (new,))
+    item.sections[SECTION] = render(blocks)
+    __import__("backlog_term_rules").refuse(root, item, [new])
+    commit(root, item, "work line: %s rewords the term %s" % (label(item), bare.term))
     return item, new, True
 
 

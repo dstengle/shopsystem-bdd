@@ -1938,3 +1938,35 @@ shall [x1: agent the person (constant), x4: service the drafting service (consta
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
 ```
+
+## r136
+From: b1205 r136.
+
+```reading
+When the person rewords a term that means no element in an item with a capability, the drafting service shall keep a different term in the item.
+shall [x1: agent the person (constant), x6: service the drafting service (constant)]
+  when [x2: term, x4: item, x5: capability]
+    not [x3: element]
+      mean(subject: x2, object: x3)
+    request(e1, drafting.reword term, subject: x1, object: x2, in: x4)
+    param(e1, capability, x5)
+  response [x7: term]
+    distinct(x7, x2)
+    in(x7, x4)
+    keep(e2, subject: x6, object: x7)
+```
+
+## r137
+From: b1205 r137.
+
+```reading
+When the person retires a term that means no element in an item, the drafting service shall keep the term in the item.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: term, x4: item]
+    not [x3: element]
+      mean(subject: x2, object: x3)
+    request(e1, drafting.retire term, subject: x1, object: x2, in: x4)
+  response
+    in(x2, x4)
+    keep(e2, subject: x5, object: x2)
+```

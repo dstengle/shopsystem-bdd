@@ -33,6 +33,9 @@ ENTAIL = plugin_home.GRAMMAR / "entail.lp"
 CHUNK = 200
 REFUSALS = (["does", "e_refuse"], ["does", "refused"])     # a trigger on a refusal: the CLI pack's, the request pack's
 REFUSE = re.compile(r"^- A tool refuses a command when it exits with an error on it\.$", re.MULTILINE)
+RULE = re.compile(r"^(.*?) :- (.*)\.$")
+VARIABLE = re.compile(r"(?<![A-Za-z0-9_])_?[A-Z][A-Za-z0-9_]*")
+STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
 
 
 def _gives(f):
@@ -84,11 +87,57 @@ def index(P):
     return out
 
 
-def programs(facts, bridge=True, chunk=CHUNK):
-    """(the program text of each part of `chunk` queries, the Premises read)."""
+def naming(P, idx, among):
+    """The queries of `idx` whose premises may name a line of `among` (M below), each with the chain it needs.
+
+    M is named when it gives the response asked (a refusal's change nothing gives no change), from the strata A and B
+    (`use`) or the chain (`useC`), or, through `via`, when its request starts a chain or it is a chain line whose act
+    fires another chain line. A query M can be named in only as a premise of A or B keeps no chain: their rules read
+    no fact of the chain, unless the response asked is a made thing, whose restrictions may (grammar/entail.lp)."""
+    gives = {M: _gives(P.reqs[M]) for M in among if M in P.reqs}
+    out = {}
+    for (L, I), (ms, cs) in idx.items():
+        p, e, x = next((p, e, x) for j, p, e, _, x in P.reqs[L]["resp"] if j == I)
+        want = {(p, e), ("pos", "change_nothing")} if (p, e) == ("neg", "e_change") else {(p, e)}
+        direct = any(gives[M] & want for M in gives if M in ms)
+        chain = cs and any(spec_entail_chain.requesting(gives, M) for M in gives if M in ms or M in cs) or any(
+            gives[M] & want or any(g[0] == "pos" and _fires(P, g[1], cs) for g in gives[M])
+            for M in gives if M in cs)
+        if chain or direct and p == "pos" and x in P.existentials(L):
+            out[(L, I)] = (ms, cs)
+        elif direct:
+            out[(L, I)] = (ms, [])
+    return out
+
+
+def _fires(P, e, lines):
+    """Whether a line of `lines` is triggered on the act `e`."""
+    return any(P.trig.get(M, [None, None])[:2] == ["does", e] for M in lines)
+
+
+def shared(rules, name):
+    """`rules` with the heads of one body read off one rule of it, `<name>_<n>(Q, its variables)` (the grounder grounds
+    a premise's body once, not once a head: its rules are many heads of one body, the chain's three times over)."""
+    heads = defaultdict(list)
+    for rule in rules:
+        heads[RULE.match(rule).group(2)].append(RULE.match(rule).group(1))
+    out = []
+    for n, (body, hs) in enumerate(heads.items()):
+        if len(hs) == 1:
+            out.append("%s :- %s." % (hs[0], body))
+            continue
+        names = ["Q"] + sorted(set(VARIABLE.findall(STRING.sub('""', body))) - {"Q"})
+        fired = "%s_%d(%s)" % (name, n, ",".join(names))
+        out += ["%s :- %s." % (fired, body)] + ["%s :- %s." % (h, fired) for h in hs]
+    return out
+
+
+def programs(facts, bridge=True, chunk=CHUNK, among=None):
+    """(the program text of each part of `chunk` queries, the Premises read); only the queries whose answer may name a
+    line of `among` (`naming`) when it is given."""
     reqs, dom = parse(facts)
     P = Premises(reqs, dom)
-    idx = index(P)
+    idx = index(P) if among is None else naming(P, index(P), among)
     domain = [f for f in facts if f.split("(")[0] in ("kind", "sub", "val", "dalt", "dlit")]
     keys, rules, out = sorted(idx, key=lambda k: (not idx[k][1], k)), {}, []      # the chained queries together
     chained = {}
@@ -106,22 +155,23 @@ def programs(facts, bridge=True, chunk=CHUNK):
             chain |= set(cs)
         for M in sorted(used):
             if M not in rules:
-                rules[M] = P.rule(M)
+                rules[M] = shared(P.rule(M), "fire%d" % len(rules))
             parts += rules[M]
         for M in sorted(chain):
             if M not in chained:
-                chained[M] = spec_entail_chain.rules(P, M)
+                chained[M] = shared(spec_entail_chain.rules(P, M), "chain%d" % len(chained))
             parts += chained[M]
         parts += spec_entail_chain.cover_facts(P, chain)
         out.append("\n".join(parts + [background]))
     return out, P
 
 
-def entailed(facts, bridge=True, chunk=CHUNK):
+def entailed(facts, bridge=True, chunk=CHUNK, among=None):
     """{(L, I): {M}}: each response I of L that other requirements M entail (I a string, as the facts number it), with
-    the lines of each premise's chain (spec_entail_chain's `premises`)."""
+    the lines of each premise's chain (spec_entail_chain's `premises`); with `among`, at least each one whose premises
+    name a line of it (`naming`)."""
     found, via = defaultdict(set), defaultdict(set)
-    for prog in programs(facts, bridge, chunk)[0]:
+    for prog in programs(facts, bridge, chunk, among)[0]:
         ctl = clingo.Control(["--warn=none", "-t", "1"])
         ctl.add("base", [], prog)
         ctl.ground([("base", [])])
