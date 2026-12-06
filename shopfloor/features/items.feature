@@ -1497,45 +1497,6 @@ Feature: Items
     And the backlog service keeps the report r1
     And the item i1 has the shaping note s1
 
-  @g103 @r103
-  Scenario: A message a session displays gives the title of each item it mentions
-    Given an item i1
-    And the item i1 exists
-    And a message m1
-    And the message m1 mentions the item i1
-    And a session s1
-    And a title t1
-    And the item i1 has the title t1
-    And a title t2
-    And the item i1 has the title t2
-    And a title t3
-    And the item i1 does not have the title t3
-    When the session s1 displays the message m1
-    Then the backlog service returns the message m1
-    And the backlog service returns the title t1
-    And the backlog service returns the title t2
-    And the backlog service does not return the title t3
-
-  @g104 @r104
-  Scenario: A message a session displays gives the titles of the items of each batch it mentions
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And a message m1
-    And the message m1 mentions the batch b1
-    And a session s1
-    And a title t1
-    And the item i1 has the title t1
-    And a title t2
-    And the item i1 has the title t2
-    And a title t3
-    And the item i1 does not have the title t3
-    When the session s1 displays the message m1
-    Then the backlog service returns the message m1
-    And the backlog service returns the title t1
-    And the backlog service returns the title t2
-    And the backlog service does not return the title t3
-
   @g105 @r105
   Scenario: A message a session displays is unchanged for an item that does not exist
     Given an item i1
@@ -1546,3 +1507,44 @@ Feature: Items
     When the session s1 displays the message m1
     Then the backlog service returns the message m1
     And the backlog service does not change the message m1
+
+  @g106 @r106
+  Scenario: A message a session displays gives the short title of each item it mentions after its first mention only
+    Given an item i1
+    And the item i1 exists
+    And a first mention f1
+    And the item i1 has the first mention f1
+    And a message m1
+    And the message m1 holds the first mention f1
+    And a session s1
+    And a short title s2
+    And the item i1 has the short title s2
+    And the short title s2 follows the first mention f1
+    And a short title s3
+    And the item i1 has the short title s3
+    And the short title s3 follows the first mention f1
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service returns one short title of the item i1 that follows the first mention f1
+
+  @g107 @r107
+  Scenario: A message a session displays gives the number of items and the item id of each item of a batch it mentions, not their titles
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a message m1
+    And the message m1 mentions the batch b1
+    And a session s1
+    And an item id i2
+    And the item i1 has the item id i2
+    And a title t1
+    And the item i1 has the title t1
+    And an item i3
+    And the batch b1 holds the item i3
+    And an item i4
+    And the batch b1 holds the item i4
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service returns the item id i2
+    And the backlog service does not return the title t1
+    And the backlog service returns the number of items in the batch b1
