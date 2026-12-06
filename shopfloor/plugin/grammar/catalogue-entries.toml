@@ -735,6 +735,11 @@ purpose = "Reaches a thing through a relation, such as the worktree of a session
 since = "b240"
 changed = []
 
+[constructs.of-relation-again]
+purpose = "Names again a thing a line has reached through a relation of one, such as the worktree of the session after a worktree of a session, as the same thing."
+since = "b230"
+changed = []
+
 [constructs.compound]
 purpose = "Reaches a related thing by a short noun-before-noun phrase, such as \"the session worktree\"."
 since = "b240"

@@ -3,7 +3,7 @@ a requirement that conforms to the language reference (the base world's r1), one
 "the" with no antecedent, the rule named as the language reference names it) and one that uses a construct the
 context's construct catalogue has no entry of (the plugin's catalogue written into the context with the entry of
 `rc-object` left out), and one whose subject is a word no term has (b1143), whose refusal names the word and the
-vocabulary-entry form. Each world but the base one is codified2_world's, its r1 the line here."""
+vocabulary-entry form, and one that says the K of X after a K of X of a row of the cardinality one (b230). Each world but the base one is codified2_world's, its r1 the line here."""
 import importlib.util
 import re
 import sys
@@ -26,6 +26,8 @@ CATALOGUE = plugin_home.GRAMMAR / "constructs.md"
 UNCATALOGUED = "rc-object"
 UNKNOWN = "visitor"     # a word no term has, the subject of r1 (b1143)
 ENTRY = "- **%s** (<part of speech>) →" % UNKNOWN
+AGAIN = ("While a worktree of a session holds a file, when the session writes the file, `work` shall print the "
+         "worktree of the session.")     # `of-relation-again` (b230): the row `worktree | of | session | one`
 
 
 def line(text):
@@ -48,4 +50,5 @@ ROWS = [
     (("no term has word", "requirement has subject", "subject has word"),
      line("When the %s ends a stage, `work` shall write a file." % UNKNOWN),
      {"w1": UNKNOWN, "the vocabulary-entry form": ENTRY}),
+    (("requirement use `of-relation-again`",), line(AGAIN), {}),
 ]

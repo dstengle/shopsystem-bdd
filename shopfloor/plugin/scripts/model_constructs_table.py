@@ -182,6 +182,10 @@ CONSTRUCTS = [
     # relations
     c("of-relation", "a noun of another by a relation row", "<noun> of|in <np>", r"r\d+_\w+_Mod",
       "When a session ends a stage, `work` shall print the worktree of the session."),
+    c("of-relation-again", "the K of X after a K of X of the same X, by a relation row \"of\" of the cardinality one: "
+      "the one referent of both, a shared image (b230)", "a <noun> of <np> ... the <noun> of <np>", r"r\d+_\w+_Mod",
+      "While a worktree of a session holds a file, when the session writes the file, `work` shall print the worktree "
+      "of the session.", r"DetA \(r(\d+)_of_Mod .*DetThe \(r\1_of_Mod"),
     c("compound", "a noun before another, by a relation row \"of\"", "<noun2> <noun>", r"r\d+_\w+_Cpd",
       "When a session writes a file, `work` shall print the session worktree."),
     c("has-relation", "a state: the other noun of a relation row \"of\"", "<np> has <np>", r"r\d+_\w+_Has",
