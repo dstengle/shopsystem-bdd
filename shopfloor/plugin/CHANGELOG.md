@@ -10,7 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
-| 0.52 | [0.52.3](#0523-you-type-the-session-replies) · [0.52.2](#0522-reviewing-users-reports-and-the-first-run-story-in-every-doc) · [0.52.1](#0521-the-launch-polish-and-reports-linked-to-items) · [0.52.0](#0520-the-launch-for-new-users-setup-is-one-ask-and-the-docs-are-a-conversation) |
+| 0.52 | [0.52.4](#0524-a-batch-runs-as-a-workflow-not-a-driver-agent) · [0.52.3](#0523-you-type-the-session-replies) · [0.52.2](#0522-reviewing-users-reports-and-the-first-run-story-in-every-doc) · [0.52.1](#0521-the-launch-polish-and-reports-linked-to-items) · [0.52.0](#0520-the-launch-for-new-users-setup-is-one-ask-and-the-docs-are-a-conversation) |
 | 0.51 | [0.51.0](#0510-the-plugin-is-named-shopfloor-and-published-from-its-own-repository) |
 | 0.50 | [0.50.0](#0500-the-plugin-installs-only-what-it-runs-and-a-context-below-the-top-of-its-repository) |
 | 0.49 | [0.49.0](#0490-a-contexts-layout-file-a-shop-of-several-contexts-and-the-batch-carried-on-by-one-command) |
@@ -36,6 +36,20 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.52.4: a batch runs as a workflow, not a driver agent
+
+- **Batches cost less and do not stall** (b1158, b1159, decision 0177): when you ask the session to build a batch, it
+  now runs the batch as a workflow, the plugin's `workflows/batch.js`, with Claude Code's Workflow tool, in place of a
+  driver agent. A cheap runner takes each step, a fresh implementer builds each task and a fresh reviewer reviews the
+  pull request; nothing waits on a driver to notice an agent has finished. In the trial, steering a batch cost about
+  $0.01 against the driver agent's $0.66 to $1.59, and a one-item batch cost $0.99 in 5 minutes 35 seconds against
+  $2.39 in about 9 minutes.
+- **The review is concluded from the reviewer's own transcript**: the reviewer's reply is read from its transcript,
+  found by the run's tag, so no findings file has to be written by an agent.
+- **Needs the Workflow tool**: where your Claude Code has no Workflow tool, the session drives the batch with a driver
+  agent as before.
+- No upgrade step; update the plugin and restart the session to get the workflow.
 
 ## 0.52.3: you type, the session replies
 

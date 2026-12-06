@@ -53,6 +53,10 @@ anything.
 **No upgrade step.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository to the new
 plugin." The upgrade records the release; your repository is read as it is.
 
+**A batch runs as a workflow (0.52.4).** Once the plugin is updated and the session restarted, a batch you ask for
+runs as a workflow with Claude Code's Workflow tool instead of a driver agent: it costs less and does not stall
+waiting on a driver. There is nothing else to do; without the Workflow tool, the session uses a driver agent as before.
+
 **The session sets itself up.** When a session starts with a grammar tool missing or off its pin, it installs or mends
 the tool itself, without asking you; on a platform the tools do not support, it tells you so once. You no longer
 install GF or run a command yourself.
