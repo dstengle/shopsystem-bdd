@@ -72,7 +72,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          **{"consistency#g%d" % n: "design-model-check" for n in range(41, 48)},  # b579 b569 b724 b742 b751 b756
          "drafting#g25": "readiness", "reviews#g6": "batches",   # b354: a term of a new capability; b449
          "reviews#g7": "batches", "reviews#g8": "batches",      # b491: task branches merged in task order
-         "drafting#g28": "readiness",                            # b458: the decisions a retired requirement enforces
+         "drafting#g28": "readiness", "drafting#g130": "readiness",  # b458: a retired one's decisions; b1165
          "measurement#g10": "telemetry", "measurement#g11": "batch-measurement",    # b420: compare's frames of two
          **{"measurement#g%d" % n: "telemetry" for n in (13, 14, 15, 16)},    # b73, b876, b1003, b1156: timings, sessions; b1157: a review
          "items#g31": "backlog", "items#g32": "backlog",                         # b431: work reopen
