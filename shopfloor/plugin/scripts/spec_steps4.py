@@ -54,7 +54,7 @@ class Reader:
         self.arguments, self.asks = {}, dict(asks or {})     # an option's argument (b240); a request's asker (b728)
         self.choices, self.taken, self.options = list(choices), [], []      # the case of each `or` box
         self.pre = []           # the first line's While, Where and trigger parts: what a value Given meets
-        self.actors = {t: ("a_%s_%d" % (spec_rgl.slug(t), n + 1), k) for n, (t, k) in enumerate(vocab.actors)}
+        self.actors = vocab.funs()
 
     # --- referents ---------------------------------------------------------------------------------------------
     def bind(self, refs, n):
@@ -184,11 +184,11 @@ class Reader:
         """The `Cond` tree of a row's atom (word, y, x): "x has y" of a row `K | of | S`, "x holds y" of `K | in | S`,
         "y is <word> x" of any other word (spec_rgl_steps' `r<n>_<word>_Is`, b197)."""
         word, y, x = args
-        up = self.vocab.ancestors
-        for n, (k1, w, k2) in enumerate(self.vocab.rows, 1):
-            if w == word and k1 in up(y.kind) and k2 in up(x.kind) and word not in ("of", "in"):
+        ys, xs = set(self.vocab.ancestors(y.kind)), set(self.vocab.ancestors(x.kind))
+        for n, (k1, w, k2) in ((n, r) for n, r in enumerate(self.vocab.rows, 1) if r[1] == word):
+            if k1 in ys and k2 in xs and word not in ("of", "in"):
                 return ("r%d_%s_Is" % (n, spec_rgl.slug(word)), pol, self.arg(y, k1), self.arg(x, k2))
-            if w == word and k1 in up(y.kind) and k2 in up(x.kind):
+            if k1 in ys and k2 in xs:
                 frame = "r%d_%s_%s" % (n, spec_rgl.slug(word), "Has" if word == "of" else "Holds")
                 return (kid(k2) + "_Holds", pol, self.arg(x, k2), (frame, self.arg(y, k1)))
         raise TraceError("no step of %s(%s, %s)" % (word, y.name, x.name))

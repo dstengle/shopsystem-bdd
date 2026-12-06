@@ -42,6 +42,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`features generate --check` takes about half the CPU time** (b1189), 2.7 s rather than 4.9 s on a quiet machine,
+  so its timing test holds under load with its budget unchanged. The entailment check grounds a premise's body once
+  for all its heads, and the generator asks only the queries whose answer can name a universal condition; the
+  scenarios written are the same.
 - **A vocabulary entry with no arrow is retired or reworded on an item** (b1205, dstengle/shopfloor#1). `work line
   --retire-term <word>` of an entry with no `→ <element>` (as the 0.38.0 upgrade leaves a verb's) keeps ``- term
   `<word>` in <layer>`` and the apply takes the entry out by its word; `--reword-term <word> "<entry>" --into

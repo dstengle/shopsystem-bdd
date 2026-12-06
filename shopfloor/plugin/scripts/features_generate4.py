@@ -37,7 +37,7 @@ def entailed(root, ctx):
     refusers = {s.id for s in ctx.statements if any(",does,e_refuse," in f for f in ctx.facts[s.id]
                                                     if f.startswith("trig("))}
     out = {}
-    for (line, act), premises in spec_entail.entailed(facts, bridge).items():
+    for (line, act), premises in spec_entail.entailed(facts, bridge, among=universal).items():
         said = [u + (" through the definition of refuse" if bridge and u in refusers and line not in refusers else "")
                 for u in sorted(set(premises) & universal, key=order)]
         if said:
