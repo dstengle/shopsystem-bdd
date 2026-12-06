@@ -43,6 +43,11 @@ been renamed or retired since.
 - **`shop spec parse` names a relation's has or holds that does not agree with its subject** (b176). "While
   batches holds an item" was refused as `does not parse at holds`; it is refused as `the verb hold does not agree in
   number with its subject`, as a vocabulary verb's disagreement is.
+- **Small CLI hygiene** (b18). `shop tools tests-of` and `shop tools untested` refuse a coverage map that has no
+  revision file, naming `coverage.at`, where they ended in a traceback; `shop tools check --base <revision>` given
+  paths too is refused, naming the base revision, where it dropped the paths silently; and every `shop work` command
+  that commits refuses while git has no identity, naming the git identity and how to set it, before it writes
+  anything, where it printed git's own complaint.
 
 ## 0.55.0: retired capabilities, taken-in items ranked first and request titles beside their ids
 

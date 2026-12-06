@@ -80,6 +80,7 @@ def committed(root, rels, message, write, empty=False):
     refused before anything is written, and a commit that fails puts the files back as they were."""
     git(root, "rev-parse", "--is-inside-work-tree")
     refuse_task_branch(root)
+    refuse_no_identity(root)
     paths = [Path(root) / rel for rel in rels]
     before = [p.read_bytes() if p.exists() else None for p in paths]
     write()
@@ -92,6 +93,16 @@ def committed(root, rels, message, write, empty=False):
         subprocess.run(["git", "reset", "-q", "--", *rels], cwd=root, capture_output=True)
         raise
     pushed(root)
+
+
+def refuse_no_identity(root):
+    """Refused, naming the git identity, when git has no author or committer to commit with in `root` (items r117):
+    nothing is written, and the person is told how to set one, not git's own complaint."""
+    if not all(subprocess.run(["git", "var", var], cwd=root, capture_output=True).returncode == 0
+               for var in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT")):
+        raise Refused('the git identity is missing: git has no author to commit with; set one with git config '
+                      'user.name "..." and git config user.email "..."; nothing written',
+                      reason="git identity missing", names=["git identity"])
 
 
 def remote(root, branch):
