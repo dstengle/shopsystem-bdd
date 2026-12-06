@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/python-files-stay-a
 kind: design-decision
 summary: "Every tracked Python file stays at 300 lines or fewer, and the suite fails on one over it."
 date: 2026-11-05
-status: accepted
+status: superseded
 tier: check
 enforced_by: [tests/scripts/test_decision_checks.py::test_every_tracked_python_file_is_300_lines_or_fewer]
 source: [record/missingmass.io/shopsystem/shopsystem-bdd/2026-11-04-workflow-simplification-design]
