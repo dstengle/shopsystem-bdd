@@ -76,7 +76,7 @@ def test_the_hook_says_why_before_the_table(named):
     done = hook(named)
     assert done.returncode == 0 and done.stderr == "", done.stderr
     lines = done.stdout.splitlines()
-    assert lines[0] == ("The names of this repository's items and batches: tell the person each by its name beside "
+    assert lines[0] == ("The names of this repository's items, batches and requests: tell the person each by its name beside "
                         'its id (b3 "Fix the parser"), never by its id alone.')
     assert lines[1:] == work(named, "names").stdout.splitlines()
 

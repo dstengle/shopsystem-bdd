@@ -43,6 +43,12 @@ been renamed or retired since.
   now read for `commit` and `stop` with only `Forms: commits` or `Forms: stops`, so a perfect parses and a passive is
   refused naming the verb, not `commited` or `stoped`.
 - `shop work backlog` ranks an item taken in from another context (provenance `peer` or `product`) that is not fully rated just ahead of its state's own items, while a rated item of any provenance ranks by its score, and `shop work rate` gives such an item with no urgency `high-urgency` when it is rated without one (b29).
+- **A session that starts is told the context requests still open by name** (b17). The SessionStart names table lists
+  each request under `.shop/requests/` that is not `delivered`, `refused` or `withdrawn`, with its title and status,
+  after the items and batches.
+- **A message a session displays gives a context request's short title and a requirement's group title** (b17).
+  `q14` is shown as `q14 "<its title>"` at its first mention, as an item is, and `items#r113` with the title of the
+  group that holds it.
 
 ## 0.54.0: live directives counted and reviewed, and an operational review of batches
 
