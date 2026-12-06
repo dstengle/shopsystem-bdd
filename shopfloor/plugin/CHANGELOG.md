@@ -41,6 +41,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop-ci` gates a CI step on its exit** (b1166, decision 0181). `scripts/shop-ci <any shop arguments>` runs the
+  `shop` command with its output unchanged and exits 0 on done, returned or passed, 1 on refused or failed and 2 on
+  broken or no outcome said; [Run the checks in CI](docs/recipes.md#run-the-checks-in-ci) runs each `shop` step
+  through it in place of the grep on its `outcome: passed` line. `shop`'s own exit is unchanged.
+
 ## 0.56.0: a copyable CI job, a refused push that says why and decisions resting on universal conditions only
 
 - **The recipes give a copyable CI job** (b1178). [Run the checks in CI](docs/recipes.md#run-the-checks-in-ci) is a

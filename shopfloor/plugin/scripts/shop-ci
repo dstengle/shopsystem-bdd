@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""`shop-ci`, shop for a CI step (b1166, decision 0181): `shop-ci <any shop arguments>` runs the shop beside it with
+those arguments and the same Python, its stdout and stderr passed through unchanged, and exits by the outcome shop
+said: the last whole line `outcome: <word>` on its stderr, or, when stderr has none, the `--json` envelope's outcome
+on its stdout. It exits 0 on done, returned or passed; 1 on refused or failed; 2 on broken, on no outcome said (a
+`--hook` command) and when shop could not be run. shop's own exit keeps decision 0156. Standard library only."""
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+
+EXITS = {"done": 0, "returned": 0, "passed": 0, "refused": 1, "failed": 1}
+UNSAID = 2
+LINE = re.compile(rb"^outcome: (\w+)\r?$", re.MULTILINE)
+
+
+def relay(source, sink, kept):
+    """Copy what `source` gives to `sink` as it comes, each chunk kept in `kept`."""
+    for chunk in iter(lambda: source.read1(65536), b""):
+        kept.append(chunk)
+        sink.write(chunk)
+        sink.flush()
+
+
+def outcome(stdout, stderr):
+    """The outcome word shop said, or None."""
+    said = LINE.findall(stderr)
+    if said:
+        return said[-1].decode("ascii")
+    try:
+        envelope = json.loads(stdout.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None
+    word = envelope.get("outcome") if isinstance(envelope, dict) else None
+    return word if isinstance(word, str) else None
+
+
+def main(argv):
+    shop = os.path.join(os.path.dirname(os.path.abspath(__file__)), "shop")
+    if not os.path.isfile(shop):
+        sys.stderr.write("shop-ci: shop could not be run: no %s\n" % shop)
+        return UNSAID
+    try:
+        child = subprocess.Popen([sys.executable, shop, *argv], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    except OSError as err:
+        sys.stderr.write("shop-ci: shop could not be run: %s\n" % err)
+        return UNSAID
+    out, err = [], []
+    threads = [threading.Thread(target=relay, args=(child.stdout, sys.stdout.buffer, out)),
+               threading.Thread(target=relay, args=(child.stderr, sys.stderr.buffer, err))]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    child.wait()
+    return EXITS.get(outcome(b"".join(out), b"".join(err)), UNSAID)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

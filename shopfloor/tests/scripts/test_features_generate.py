@@ -240,16 +240,16 @@ def test_generation_imports_no_solver():
 
 
 def test_check_on_the_live_repo_is_fast_and_clean():
-    """Every live service capability is read off its requirements' facts without a crash, within 5 s of the
-    command's own CPU time on a quiet machine with the parse cache warm (a run over it is taken again, once, since it
+    """Every live service capability is read off its requirements' facts without a crash, within 5.5 s of the
+    command's own CPU time on a quiet machine (5 s until the live spec's growth by batch-264 left no margin) with the parse cache warm (a run over it is taken again, once, since it
     may have warmed the cache); CPU time measured against cpu_budget's reference workload run beside it, so the full
     suite's parallel load, which inflates both alike, does not count against it (b420, b574); the checked-in
     features may differ until layer 4 regenerates them."""
     toolchain.require()
-    done, used = cpu_budget.holds(lambda: features(REPO, "generate", "--check"), 5)
+    done, used = cpu_budget.holds(lambda: features(REPO, "generate", "--check"), 5.5)
     assert done.returncode == 0 or "differs: " in done.stdout, done.stdout + done.stderr
     assert "Traceback" not in done.stderr
-    assert used.within(cpu_budget.limit(5)), "features generate --check " + used.said(5)
+    assert used.within(cpu_budget.limit(5.5)), "features generate --check " + used.said(5.5)
 
 
 def test_byte_stable(tmp_path):
