@@ -764,11 +764,11 @@ Feature: Checking
   Scenario: The base pack shows its terms
     Given this bounded context imports `base`
     And a term t1
-    And `base` has the term t1
+    And the `base` pack has the term t1
     And a term t2
-    And `base` has the term t2
+    And the `base` pack has the term t2
     And a term t3
-    And `base` does not have the term t3
+    And the `base` pack does not have the term t3
     When the person looks up `base`
     Then the language service returns the term t1
     And the language service returns the term t2

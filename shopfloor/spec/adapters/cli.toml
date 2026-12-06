@@ -458,6 +458,7 @@ requirements = [
   "items#r78: While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r90: While an item refers to a report and the item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall keep an entry on the report.",
   "items#r108: While an item is `shaped` and a term in the item violates a rule and a module holds a different term that violates the rule, if the person readies the item, then the backlog service shall refuse the request and name the term and the rule.",
+  "items#r109: While an item is `shaped` and the item holds a term of the shared vocabulary and the item holds a requirement that uses the term and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]
@@ -2188,3 +2189,14 @@ requirements = [
 ]
 [operations."measurement.review batches".parameters]
 batch = { option = "--batch", example = "batch-1" }
+
+[operations."drafting.write into shared vocabulary"]
+command = "work write into shared vocabulary"
+requirements = [
+  "drafting#r131: While the shared vocabulary has a term, if the person writes the term into the shared vocabulary with an item, then the drafting service shall refuse the request and name the term.",
+  "drafting#r132: When the person writes a term into the shared vocabulary with an item, the drafting service shall keep the term in the item.",
+]
+[operations."drafting.write into shared vocabulary".parameters]
+term = { option = "--term", example = "term-1" }
+"shared vocabulary" = { option = "--shared-vocabulary", example = "shared vocabulary-1" }
+item = { option = "--item", example = "item-1" }

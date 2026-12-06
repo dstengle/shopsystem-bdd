@@ -1565,3 +1565,17 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the term t2
     And the backlog service names the rule r1
+
+  @g109 @r109
+  Scenario: A shaped item whose requirement uses a term of the shared vocabulary that it holds is readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a term t1
+    And this shared vocabulary has the term t1
+    And the item i1 holds the term t1
+    And a requirement r1
+    And the requirement r1 uses the term t1
+    And the item i1 holds the requirement r1
+    And the item i1 meets this readiness bar
+    When the person readies the item i1
+    Then the backlog service sets the status of the item i1 to `ready`

@@ -1866,3 +1866,33 @@ shall [x3: agent the person (constant), x5: service the drafting service (consta
     in(x4, x1)
     keep(e2, subject: x5, object: x4)
 ```
+
+## r131
+From: b398 r131.
+
+```reading
+While the shared vocabulary has a term, if the person writes the term into the shared vocabulary with an item, then the drafting service shall refuse the request and name the term.
+shall [x1: shared vocabulary "the shared vocabulary of this bounded context" (indexical), x3: agent the person (constant), x5: service the drafting service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x2: term]
+    of(x2, x1)
+  if [x4: item]
+    request(e1, drafting.write into shared vocabulary, subject: x3, object: x2, into: x1)
+    param(e1, item, x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```
+
+## r132
+From: b398 r132.
+
+```reading
+When the person writes a term into the shared vocabulary with an item, the drafting service shall keep the term in the item.
+shall [x1: agent the person (constant), x3: shared vocabulary "the shared vocabulary of this bounded context" (indexical), x5: service the drafting service (constant)]
+  when [x2: term, x4: item]
+    request(e1, drafting.write into shared vocabulary, subject: x1, object: x2, into: x3)
+    param(e1, item, x4)
+  response
+    in(x2, x4)
+    keep(e2, subject: x5, object: x2)
+```

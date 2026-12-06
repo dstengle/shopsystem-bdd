@@ -1868,3 +1868,22 @@ shall [x6: agent the person (constant), x7: service the backlog service (constan
     name(e3, subject: x7, object: x5)
     name(e4, subject: x7, object: x3)
 ```
+
+## r109
+From: b398 r109.
+
+```reading
+While an item is `shaped` and the item holds a term of the shared vocabulary and the item holds a requirement that uses the term and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+shall [x3: shared vocabulary "the shared vocabulary of this bounded context" (indexical), x5: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the person (constant), x7: service the backlog service (constant)]
+  while [x1: item, x2: term, x4: requirement]
+    status(x1) = `shaped`
+    of(x2, x3)
+    in(x2, x1)
+    use(subject: x4, object: x2)
+    in(x4, x1)
+    meet(subject: x1, object: x5)
+  when
+    request(e1, backlog.ready, subject: x6, object: x1)
+  response
+    initiates(e2, subject: x7, status(x1) = `ready`)
+```
