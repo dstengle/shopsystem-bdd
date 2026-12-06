@@ -40,6 +40,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec parse` names a relation's has or holds that does not agree with its subject** (b176). "While
+  batches holds an item" was refused as `does not parse at holds`; it is refused as `the verb hold does not agree in
+  number with its subject`, as a vocabulary verb's disagreement is.
+
 ## 0.55.0: retired capabilities, taken-in items ranked first and request titles beside their ids
 
 - **A capability's frontmatter marks it retired, with why and what replaced it** (b101). `shop work retire capability
