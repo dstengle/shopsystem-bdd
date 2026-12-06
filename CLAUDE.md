@@ -44,6 +44,11 @@ folder out, pushes it to that repository's `main` with the tag and makes the rel
   for it; this repository's `main` is the only reference, never a leftover worktree of earlier work.
 - A short-term direction of the person is a directive (`shop work directive`), never Claude Code's memory; the live ones
   are shown at SessionStart and passed on in every brief to an agent.
+- A session merges, releases and makes the calls itself, and keeps working while the person is away; it stops to ask
+  only for a decision that is really the person's.
+- CLAUDE.md is edited between batches, never while a batch is open.
+- Shell commands are plain, so execution is not stopped for a permission check: one command a call where it can be,
+  no inline variables a scanner cannot read, and never `cp` chained with `rm`.
 
 ## Size limit
 
