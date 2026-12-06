@@ -271,31 +271,16 @@ b1 "A command-line notes tool": 10 vocabulary entries of notes-cli:
 ...
 ```
 
-The person is a word every module reads, so it goes into the shared layer. No command writes that layer yet, so the
-session writes its file, `spec/vocabulary/shared.md`, and commits it:
-
-<!-- tutorial: file spec/vocabulary/shared.md -->
-```markdown
----
-id: vocabulary/example.org/notes/notes-cli/shared
-kind: vocabulary
----
-
-# Shared words
-
-## Terms
-
-- **the person** (proper noun) → actor the person. The human at the terminal.
-```
+The person is a word every module reads, so it goes into the shared vocabulary, `spec/vocabulary/shared.md`. It is
+kept on the item too, and its batch writes it there with the rest:
 
 ```console
-$ git add spec/vocabulary/shared.md
-$ git commit -q -m "The shared words: the person"
-$ git push -q origin main
+$ shop work line b1 --shared --term="- **the person** (proper noun) → actor the person. The human at the terminal."
+b1 "A command-line notes tool": a vocabulary entry of the shared vocabulary
 ```
 
-**The files:** the item's `### notes-cli model` block and its vocabulary entries in `.shop/backlog/b1.md`;
-`spec/vocabulary/shared.md`. [The domain model](reference/domain-model.md) has the syntax of both.
+**The files:** the item's `### notes-cli model` block with its vocabulary entries, and its `### shared model` block
+with the person's, in `.shop/backlog/b1.md`. [The domain model](reference/domain-model.md) has the syntax of both.
 
 ## 6. The lines
 
