@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/every-file-path-of-
 kind: design-decision
 summary: "Any code of a context that reads or writes a file gets its path from the layout module or the plugin's home module; tools check refuses a change that adds a hard-coded layout path outside them (b1022)."
 date: 2026-12-03
-status: accepted
+status: superseded
 tier: requirement
 enforced_by: [code-analysis#r19, code-analysis#r20, code-analysis#r21]
 verified_by: [scenario]
