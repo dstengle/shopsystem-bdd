@@ -2,7 +2,9 @@
 batch (`See batch-1 for it.`), the item written titled `Title of i1` when it exists and the batch holding it, displayed
 with `work display --message`; and the Thens on what it printed: the message as written with each title beside its
 id, a title no item has (`A title of no item`) not printed, and the message unchanged. The titles t1 and t2 a Given
-gives the item are its one title, whichever names it."""
+gives the item are its one title, whichever names it. Items r113 and r116 (b17): a context request (`See q1 for it.`,
+written by conversation_handlers_requests) and a requirement (`See widgets#r2 for it.`, its group written into the
+capability file `widgets` titled with its group title)."""
 import hashlib
 import importlib.util
 import re
@@ -26,6 +28,7 @@ C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_han
 four = sys.modules["shop_world_four"].four
 B, W = C.B, C.W
 OTHER = "A title of no item"
+CAPABILITY = "widgets"      # the capability file a requirement group is written into
 LONG = "Title of %s, long enough that a session displays it cut short beside the id of its item"
 
 
@@ -50,6 +53,9 @@ def mentions(step):
     return None
 
 
+@four("GivenK", "requirement", "items")
+@four("GivenK", "requirement group", "items")
+@four("GivenK", "group title", "items")
 @four("GivenK", "first mention", "items")
 @four("GivenK", "short title", "items")
 @four("GivenK", "item id", "items")
@@ -65,6 +71,12 @@ def has_title(step):
     first mention f1` (the short title s2, the item id i2): the item the first mention, short title or id is of."""
     if not _ours(step):
         return False
+    if re.search(r" has the (requirement|group title) ", step.text):
+        group = shown(step).setdefault("groups", {}).setdefault(step.names[0], {})
+        group["title" if " group title " in step.text else "line"] = step.names[-1]
+        if " group title " in step.text:
+            shown(step).setdefault("titles", {})[step.names[-1]] = "Title of %s" % step.names[-1]
+        return None
     if " the title " in step.text:
         shown(step).setdefault("titles", {})[step.names[-1]] = OTHER if " not " in step.text else "Title of i1"
         return None
@@ -97,6 +109,8 @@ def message(step, name):
     thing = shown(step)["mentions"][name]
     number = int(re.sub(r"^\D+", "", thing.split()[-1]))
     ident = "batch-%d" % number if "batch" in thing else _ident(thing)
+    if thing.startswith("the requirement "):
+        ident = "%s#r%d" % (CAPABILITY, number)
     return "See %s for it.%s" % (ident, " Then %s again." % ident if shown(step).get("twice") else "")
 
 
@@ -122,6 +136,21 @@ def _batch(step, name, items):
     path.write_text(batch_plan.render(found))
 
 
+def _capability(step):
+    """The capability file of each requirement group the Givens give: its group `### [g<n>] Title of <group title>`
+    holding its requirement `- [r<n>] ...`, the requirement's number the scenario's."""
+    groups = shown(step).get("groups", {})
+    if not groups:
+        return
+    text = ["---", "kind: capability", "---", "", "# Widgets", ""]
+    for at, (name, group) in enumerate(sorted(groups.items()), 1):
+        text += ["### [g%d] %s" % (at, shown(step)["titles"].get(group.get("title"), "A group of %s" % name)),
+                 "- [r%s] The widget service shall return a widget." % re.sub(r"^\D+", "", group["line"]), ""]
+    path = _own("layout").located(step.repo).capability(CAPABILITY)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(text))
+
+
 @four("WhenRuns", "`work display`", "items")
 def display(step):
     """The session displays the message: every item the scenario names written (titled `Title of i1`, or LONG when the
@@ -145,6 +174,7 @@ def display(step):
         held = [n for t in texts for n in re.findall(r"\bthe batch %s holds the item (i\d+)\b" % name, t)]
         shown(step).setdefault("held", {})[name] = held
         _batch(step, name, held)
+    _capability(step)
     said = next(n for n in step.names if n in shown(step)["mentions"])
     shown(step)["said"] = message(step, said)
     B.index(step)       # run as backlog_world's run_work, without its writing every item the scenario names
