@@ -100,3 +100,13 @@ def test_the_driver_ends_its_turn_until_a_completion_notice(tmp_path, monkeypatc
     assert "end your turn" in text and "completion notice wakes you" in text
     assert "Monitor tool" in text and "foreground wait" in text and "forbidden" in text
     assert "Never end your turn while a subagent is still running" not in text
+
+
+def test_the_xpass_rule_allows_a_reworded_line_whose_behaviour_exists(tmp_path, monkeypatch):
+    """b248: an XPASS of a new id of an item with `retired:` ids is a reworded line whose behaviour exists, as
+    building-a-batch says; only an XPASS of a line that is no reword means a step too loose."""
+    _built(tmp_path)
+    text = _brief(tmp_path, monkeypatch)
+    assert "means a test step is too loose" not in text
+    assert "`retired:` ids" in text and "reworded line whose behaviour exists" in text
+    assert "taken out of `unbuilt:`" in text and "no reword" in text and "too loose" in text
