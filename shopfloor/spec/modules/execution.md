@@ -65,7 +65,7 @@ object pr-reviewer kind of dispatch
 object shared workspace kind of workspace
 
 service batches
-  operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access
+  operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access, shared store unreachable
   operation resume(batch)  outcomes: done
   operation finish(task)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path
   operation park(item)  outcomes: done

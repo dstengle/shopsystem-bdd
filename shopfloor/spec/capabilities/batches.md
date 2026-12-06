@@ -296,3 +296,6 @@ when the change is merged.
 ### [g234] A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces
 - [r234] While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens a batch, then the batches service shall allocate the item.
 
+### [g235] A batch is not opened while the shared store does not answer
+- [r235] While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.
+

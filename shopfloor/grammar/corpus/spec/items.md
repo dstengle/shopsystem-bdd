@@ -318,23 +318,6 @@ shall [x2: agent the person (constant), x3: backlog "the backlog of this bounded
         return(e3, subject: x4, object: x5)
 ```
 
-## r22
-From: backlog#r32, reworded in request words (0.38.0).
-
-```reading
-While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and complete the request.
-shall [x1: shared store "the shared store of this repository" (indexical), x2: agent the person (constant), x4: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
-  while
-    availability(x1) = `rejecting`
-  when [x3: idea]
-    request(e1, backlog.note idea, subject: x2, object: x3)
-  response [x5: item]
-    status(x5) = `idea`
-    keep(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
-    complete(e4, subject: x4, object: x6)
-```
-
 ## r23
 From: backlog#r33, reworded in request words (0.38.0).
 
@@ -2019,4 +2002,76 @@ shall [x1: git identity "the git identity of this repository" (indexical), x2: a
   response
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x1)
+```
+
+## r118
+From: b1176 r118.
+
+```reading
+When a session displays a message that holds a code block, the backlog service shall return the message and not change the code block.
+shall [x4: service the backlog service (constant)]
+  when [x1: session, x2: message, x3: code block]
+    in(x3, x2)
+    request(e1, backlog.display, subject: x1, object: x2)
+  response
+    return(e2, subject: x4, object: x2)
+    not
+      change(e3, subject: x4, object: x3)
+```
+
+## r119
+From: b1176 r119.
+
+```reading
+When a session displays a message that holds a code span, the backlog service shall return the message and not change the code span.
+shall [x4: service the backlog service (constant)]
+  when [x1: session, x2: message, x3: code span]
+    in(x3, x2)
+    request(e1, backlog.display, subject: x1, object: x2)
+  response
+    return(e2, subject: x4, object: x2)
+    not
+      change(e3, subject: x4, object: x3)
+```
+
+## r120
+Retires: r22. From: b1177 r120.
+
+```reading
+While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.
+shall [x1: shared store "the shared store of this repository" (indexical), x2: agent the person (constant), x4: service the backlog service (constant), x7: request "the request the trigger makes" (indexical)]
+  while
+    availability(x1) = `rejecting`
+  when [x3: idea]
+    request(e1, backlog.note idea, subject: x2, object: x3)
+  response [x5: item, x6: rejection]
+    status(x5) = `idea`
+    keep(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+    of(x6, x1)
+    name(e4, subject: x4, object: x6)
+    complete(e5, subject: x4, object: x7)
+```
+
+## r121
+From: b1177 r121.
+
+```reading
+While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.
+shall [x1: shared store "the shared store of this repository" (indexical), x3: repository "the repository the request is made in" (indexical), x4: agent the person (constant), x6: service the backlog service (constant), x9: remedy `pull first` (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x2: kept change]
+    availability(x1) = `rejecting`
+    not
+      in(x2, x3)
+    in(x2, x1)
+  when [x5: idea]
+    request(e1, backlog.note idea, subject: x4, object: x5)
+  response [x7: item, x8: rejection]
+    status(x7) = `idea`
+    keep(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+    of(x8, x1)
+    name(e4, subject: x6, object: x8)
+    name(e5, subject: x6, object: x9)
+    complete(e6, subject: x6, object: x10)
 ```

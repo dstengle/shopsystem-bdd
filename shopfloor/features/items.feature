@@ -215,16 +215,6 @@ Feature: Items
     And the backlog service returns the question q2
     And the backlog service does not return the question q3
 
-  @g22 @r22
-  Scenario: An idea is kept while the shared store rejects a change
-    Given the availability of this shared store is `rejecting`
-    And an idea i1
-    When the person notes the idea i1
-    Then the backlog service keeps the item i2
-    And the status of the item i2 is `idea`
-    And the backlog service names this shared store
-    And the backlog service completes this request
-
   @g23 @r23
   Scenario: An idea is kept while the shared store does not answer
     Given the availability of this shared store is `unreachable`
@@ -1771,3 +1761,51 @@ Feature: Items
     When the person notes the idea i1
     Then the backlog service refuses this request
     And the backlog service names this git identity
+
+  @g118 @r118
+  Scenario: A message a session displays keeps each code block it holds as written, with no title added
+    Given a code block c1
+    And a message m1
+    And the message m1 holds the code block c1
+    And a session s1
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service does not change the code block c1
+
+  @g119 @r119
+  Scenario: A message a session displays keeps each code span it holds as written, with no title added
+    Given a code span c1
+    And a message m1
+    And the message m1 holds the code span c1
+    And a session s1
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service does not change the code span c1
+
+  @g120 @r120
+  Scenario: An idea is kept while the shared store rejects a change, naming the store's rejection
+    Given the availability of this shared store is `rejecting`
+    And an idea i1
+    When the person notes the idea i1
+    Then the backlog service keeps the item i2
+    And the status of the item i2 is `idea`
+    And the backlog service names this shared store
+    And the backlog service names the rejection r1
+    And this shared store has the rejection r1
+    And the backlog service completes this request
+
+  @g121 @r121
+  Scenario: An idea kept while the shared store holds a change this repository lacks names pull first
+    Given the availability of this shared store is `rejecting`
+    And a kept change k1
+    And this repository does not hold the kept change k1
+    And this shared store holds the kept change k1
+    And an idea i1
+    When the person notes the idea i1
+    Then the backlog service keeps the item i2
+    And the status of the item i2 is `idea`
+    And the backlog service names this shared store
+    And the backlog service names the rejection r1
+    And this shared store has the rejection r1
+    And the backlog service names `pull first`
+    And the backlog service completes this request

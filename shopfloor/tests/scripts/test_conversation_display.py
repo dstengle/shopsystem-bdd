@@ -1,7 +1,8 @@
 """`work display` and the MessageDisplay hook (items r105-r107, b870, b1169): each item id a message mentions given its
 short title and each batch id its number of items and their ids, at its first mention only; a later mention, an
 unknown id, a titled one and one inside a longer word left as written; the hook silent when nothing changes, never
-failing and fast on a large backlog."""
+failing and fast on a large backlog; an id inside a code span or a code block left as written (items r118, r119,
+b1176)."""
 import json
 import statistics
 import subprocess
@@ -33,6 +34,21 @@ def test_each_item_and_batch_is_given_its_label_at_its_first_mention(named):
     done = work(named, "display", "--message", "b1 is in batch-7; b9 is not; b1 and batch-7 again.")
     assert done.returncode == 0, done.stderr
     assert done.stdout == 'b1 "Fix the parser" is in batch-7 (2 items: b1, b2); b9 is not; b1 and batch-7 again.\n'
+
+
+@pytest.mark.parametrize("message", ["Run `shop work show b1` now.", "Run ``a `b1` b`` now.",
+                                     "Run:\n```\nshop work show b1\n```\n", "Run:\n~~~~ sh\nb1\n~~~\nb1\n",
+                                     "Run:\n```\nshop work show b1\n"])
+def test_an_id_inside_code_is_left_as_written(named, message):
+    done = work(named, "display", "--message", message)
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == message + "\n"
+
+
+def test_an_id_after_code_is_given_its_label_at_its_first_mention_outside_it(named):
+    done = work(named, "display", "--message", "Run `shop work show b1`; b1 is\n```\nb1\n```\nb1")
+    assert done.returncode == 0, done.stderr
+    assert done.stdout == 'Run `shop work show b1`; b1 "Fix the parser" is\n```\nb1\n```\nb1\n'
 
 
 @pytest.mark.parametrize("title, shown", [("x" * 60, "x" * 60), ("x" * 61, "x" * 59 + "\u2026")])

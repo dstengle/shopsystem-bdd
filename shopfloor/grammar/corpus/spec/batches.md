@@ -1978,3 +1978,19 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   response
     allocate(e2, subject: x12, object: x7)
 ```
+
+## r235
+From: b1177 r235.
+
+```reading
+While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.
+shall [x1: shared store "the shared store of this repository" (indexical), x2: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x6: reason `shared store unreachable` (parameter)]
+  while
+    availability(x1) = `unreachable`
+  if [x3: batch]
+    request(e1, batches.open, subject: x2, object: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+    name(e4, subject: x4, object: x6)
+```

@@ -254,6 +254,7 @@ object repository
   relations: has → instructions file (many)
   relations: holds → index file | layout file (many)
   relations: has → context folder (one)
+  relations: holds → kept change (many)
 
 object construct
   relations: has → catalogue entry (many)
