@@ -60,8 +60,6 @@ def _runs(figures):
     counts = _sum((r.get("kind"), 1) for r in runs)
     test = [("test run", "duration of a %s run" % k, round(totals[k] / counts[k], 1)) for k in totals]
     tool = [("tool run", "%s runs" % k, round(v)) for k, v in totals.items()]
-    if runs:
-        tool.append(("tool run", "full-suite runs", figures.get("test_time_seconds")))
     return test, tool
 
 
