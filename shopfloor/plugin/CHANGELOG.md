@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.56 | [0.56.0](#0560-a-copyable-ci-job-a-refused-push-that-says-why-and-decisions-resting-on-universal-conditions-only) |
 | 0.55 | [0.55.0](#0550-retired-capabilities-taken-in-items-ranked-first-and-request-titles-beside-their-ids) |
 | 0.54 | [0.54.0](#0540-live-directives-counted-and-reviewed-and-an-operational-review-of-batches) |
 | 0.53 | [0.53.0](#0530-every-command-of-shop-exits-0-but-on-a-crash) |
@@ -40,6 +41,16 @@ been renamed or retired since.
 
 ## Unreleased
 
+## 0.56.0: a copyable CI job, a refused push that says why and decisions resting on universal conditions only
+
+- **The recipes give a copyable CI job** (b1178). [Run the checks in CI](docs/recipes.md#run-the-checks-in-ci) is a
+  GitHub Actions job that fetches the plugin at the release `.shop/plugin-version` names, installs pytest, pytest-bdd
+  and the grammar tools, and runs `shop spec check`, `shop features generate --check` and the scenarios, each `shop`
+  step gated on its `outcome: passed` line, not its exit.
+- **The glossary has the words a tutorial reader meets before the first batch** (b1179). Outcome, actor, capability,
+  model, service, spec, vocabulary, job, core, subdomain, pack, quote, module, narrator, operation, lifecycle, frame
+  and scenario, then directive, design-decision, record and retired (a requirement's id, and a capability), each in
+  plain words.
 - **`shop work decision --item <item>` cites the item in its commit** (b207). The commit of the design-decision
   ends with the paragraph `Item: <item>`, so a decision written for an item is told apart as that item's change.
 - **`shop spec logic` reads a count of zero and a may line's count** (b192). "shall print fewer than one stage" (or
@@ -71,6 +82,8 @@ been renamed or retired since.
   paths too is refused, naming the base revision, where it dropped the paths silently; and every `shop work` command
   that commits refuses while git has no identity, naming the git identity and how to set it, before it writes
   anything, where it printed git's own complaint.
+- No upgrade step; update the plugin and restart the session. A decision whose `rests_on:` names anything but a
+  universal condition now fails `shop spec check` (`v_d10`): move that name to its `source:`.
 
 ## 0.55.0: retired capabilities, taken-in items ranked first and request titles beside their ids
 

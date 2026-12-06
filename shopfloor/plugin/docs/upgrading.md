@@ -48,6 +48,29 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.55 to 0.56
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is. A repository still on 0.52
+runs the 0.53.0 "status gates" step first (below): if your CI or a script reads the exit of a `shop` command, it
+passes on a failed check until you rewrite each line that step names.
+
+**A decision rests only on universal conditions (0.56.0).** `shop spec check` now fails a design-decision whose
+`rests_on:` names anything but a live universal condition (`U<n>` or its id), naming the decision and the name
+(`v_d10`); `shop work decision --rests-on` refuses one. If it names one of your decisions, move that name (another
+decision, a record, a request) to the decision's `source:`, which says where it came from.
+
+**`shop spec check` may warn of a relation no line can say (0.56.0).** In a context with a domain model, a relation
+whose phrase is neither `has`, `holds` nor a preposition and that no vocabulary entry means is named by the warning
+`w_unnamed_relation`; give it a verb entry (`→ relation <object>.<phrase>`) to clear it. `shop spec logic` now reads a
+count of zero and a may line's count, so it can find a clash it passed over before.
+
+**CI, pushes and copied commands (0.56.0).** The [recipes](recipes.md#run-the-checks-in-ci) give a copyable CI job
+that runs the checks with the plugin at your pinned release, gated on `outcome: passed`. A refused push gives git's
+own reason, and `shop work batch start` refuses a remote it cannot reach. A command shown in a code span or block is
+given no titles, so it runs as copied. A counter-proposal keeps the turn with the upstream until `shop work turn`.
+Nothing to change.
+
 ## From 0.54 to 0.55
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
