@@ -1,6 +1,7 @@
 """The refusal of a line grammar 4 stopped in, by the frames of the verb of its clause (the CNL 4 design, I10;
 on spec_rgl_vocab's frames): a verb short of the object or the recipient its frames take,
-a noun of a kind no frame of it takes in its subject, object or recipient slot, and a passive, which grammar 4 does not
+a noun of a kind no frame of it takes in its subject, object or recipient slot, a preposition its frames take before
+their object left out (b111), and a passive, which grammar 4 does not
 have, naming the verb whose subject it leaves out; and first, a subject whose noun is a word no term has (b1143),
 naming the word and the vocabulary-entry form that would declare it, not a frame its verb's object happens to fit.
 
@@ -80,6 +81,9 @@ def refusal(vocab, tokens, at):
     takes = "refused: the verb %s takes %%s: %s" % (v.term.term, _said(v))
     objects = [k for k in (_slot(f, ()) for f in v.frames) if k]
     recipients = [k for k in (_slot(f, ("to",)) for f in v.frames) if k]
+    preps = omitted(v, tokens, end) if at == end else None
+    if preps:
+        return "refused: the verb %s takes its object after %s: %s" % (v.term.term, " or ".join(preps), _said(v))
     if at == end and tokens[at] in ENDS:
         return takes % "an object" if objects and all(_slot(f, ()) for f in v.frames) else None
     to = [j for j in range(end, at + 1) if tokens[j] == "to"] if recipients else []
@@ -93,6 +97,17 @@ def refusal(vocab, tokens, at):
     if tokens[at] in ENDS and recipients and all(_slot(f, ("to",)) for f in v.frames):
         return takes % "a recipient"
     return passive(vocab, tokens, at)
+
+
+def omitted(v, tokens, end):
+    """The prepositions the frames of the verb `v` each take before their object, when the line leaves them out at
+    token `end`, right after the verb ("the person replies the item" of `<actor> replies to <item>.`, b111); None
+    when a frame takes its object with no preposition or the line gives one of them."""
+    first = [f[1][0][0] if f[1] else () for f in v.frames]
+    if not first or any(len(words) != 1 for words in first):
+        return None
+    preps = sorted({words[0] for words in first})
+    return None if tokens[end] in preps else preps
 
 
 def untermed(vocab, tokens, at):

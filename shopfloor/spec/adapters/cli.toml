@@ -69,6 +69,7 @@ requirements = [
   "parsing#r35: While a verb has no participle form, when the person parses a requirement that uses a perfect of the verb, the language service shall complete the request.",
   "parsing#r36: While a verb has no participle form, if the person parses a requirement that uses a passive form of the verb, then the language service shall refuse the request and name the verb.",
   "parsing#r37: When the person parses a requirement that uses `of-relation-again` with the logical form, the language service shall return a logical form that holds a shared image.",
+  "parsing#r38: While a frame of a verb has a preposition and a requirement uses the verb and the requirement omits the preposition, if the person parses the requirement, then the language service shall refuse the request and name the verb and the preposition.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
@@ -1974,6 +1975,7 @@ requirements = [
   "checking#r188: While the status of a capability is `retired` and a design-decision retires the capability and the capability has no requirement, when the person validates this specification, the specification service shall complete the request.",
   "checking#r189: While the base grammar has a term and an element refers to the term, when the person validates this specification, the specification service shall complete the request.",
   "checking#r190: While the base grammar has a term and an element belongs to an element that the term spells and no term means the element, when the person validates this specification, the specification service shall complete the request.",
+  "checking#r191: While a frame of a term has a slot that refers to a term whose word begins with a preposition, when the person validates this specification, the specification service shall complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

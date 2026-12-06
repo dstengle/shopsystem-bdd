@@ -1664,3 +1664,19 @@ Feature: Checking
     And no term means the element e2
     When the person validates this specification
     Then the specification service completes this request
+
+  @g191 @r191
+  Scenario: the check reads a frame whose slot names a term whose word begins with a preposition as that term
+    Given a frame f1
+    And a term t1
+    And the term t1 has the frame f1
+    And a word w1
+    And a term t2
+    And the term t2 has the word w1
+    And a preposition p1
+    And the word w1 begins with the preposition p1
+    And a slot s1
+    And the slot s1 refers to the term t2
+    And the frame f1 has the slot s1
+    When the person validates this specification
+    Then the specification service completes this request

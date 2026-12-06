@@ -514,6 +514,9 @@ Restates: design-model-check#r13@0.29.
 ### [g190] An element under a domain model object spelled by a kind of the base grammar passes the check
 - [r190] While the base grammar has a term and an element belongs to an element that the term spells and no term means the element, when the person validates this specification, the specification service shall complete the request.
 
+### [g191] the check reads a frame whose slot names a term whose word begins with a preposition as that term
+- [r191] While a frame of a term has a slot that refers to a term whose word begins with a preposition, when the person validates this specification, the specification service shall complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

@@ -572,3 +572,22 @@ shall [x1: agent the person (constant), x3: thing `of-relation-again` (parameter
     in(x6, x5)
     return(e2, subject: x4, object: x5)
 ```
+
+## r38
+From: b111 r38.
+
+```reading
+While a frame of a verb has a preposition and a requirement uses the verb and the requirement omits the preposition, if the person parses the requirement, then the language service shall refuse the request and name the verb and the preposition.
+shall [x5: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: frame, x2: verb, x3: preposition, x4: requirement]
+    of(x1, x2)
+    of(x3, x1)
+    use(subject: x4, object: x2)
+    omit(subject: x4, object: x3)
+  if
+    request(e1, language.parse, subject: x5, object: x4)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+    name(e4, subject: x6, object: x3)
+```
