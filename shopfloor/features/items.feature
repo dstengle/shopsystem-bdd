@@ -1548,3 +1548,20 @@ Feature: Items
     And the backlog service returns the item id i2
     And the backlog service does not return the title t1
     And the backlog service returns the number of items in the batch b1
+
+  @g108 @r108
+  Scenario: An item's term that violates a rule is named though a term already in the specification violates the rule alike
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a term t1
+    And the item i1 holds the term t1
+    And a rule r1
+    And the term t1 violates the rule r1
+    And a term t2
+    And the term t2 violates the rule r1
+    And a module m1
+    And the module m1 holds the term t2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the term t2
+    And the backlog service names the rule r1

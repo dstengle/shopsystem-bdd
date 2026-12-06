@@ -65,6 +65,7 @@ requirements = [
   "parsing#r30: While a term redefines the `request` pack, when the person parses a requirement that uses the term, the language service shall return one logical form of the requirement and complete the request.",
   "parsing#r31: While a term redefines the `request` pack, when the person parses a requirement that uses a term that the pack has, the language service shall return one logical form of the requirement and complete the request.",
   "parsing#r32: While this specification has an old modules folder that holds a model file, if the person parses a requirement, then the language service shall refuse the request and name the old modules folder.",
+  "parsing#r33: If the person parses a requirement whose subject has a word that no term has, then the language service shall refuse the request and name the word and the vocabulary-entry form.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
@@ -78,6 +79,7 @@ requirements = [
   "parsing#r19: While an item holds a term, when the person previews a requirement that uses the term for the item, the language service shall complete the request.",
   "parsing#r20: While an item holds a term, when the person previews a requirement that uses the term for the item with the logical form, the language service shall return one logical form of the requirement and complete the request.",
   "parsing#r22: If the person previews a requirement that does not conform to the language reference for an item, then the language service shall refuse the request and name the requirement.",
+  "parsing#r34: If the person previews a requirement whose subject has a word that no term has for an item, then the language service shall refuse the request and name the word and the vocabulary-entry form.",
 ]
 [operations."language.preview".parameters]
 text = { positional = 1 }
@@ -455,6 +457,7 @@ requirements = [
   "items#r76: While an item is `shaped` and a module holds a lifecycle and the lifecycle has a transition and another module holds an operation that performs the transition and the item holds a core line that uses the operation, if the person readies the item, then the backlog service shall refuse the request and name the core line and `v_m9`.",
   "items#r78: While an item is `shaped` and the item imports a module and the module holds a term and the item holds a requirement that uses the term, when the person readies the item, the backlog service shall set the status of the item to `ready`.",
   "items#r90: While an item refers to a report and the item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall keep an entry on the report.",
+  "items#r108: While an item is `shaped` and a term in the item violates a rule and a module holds a different term that violates the rule, if the person readies the item, then the backlog service shall refuse the request and name the term and the rule.",
   "shaping-guarantees#r1: When the brainstorming session readies an item, the brainstorming session shall not ask a question.",
 ]
 [operations."backlog.ready".parameters]

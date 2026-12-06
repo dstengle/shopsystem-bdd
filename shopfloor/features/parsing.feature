@@ -325,3 +325,30 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service refuses this request
     And the language service names the old modules folder o1
+
+  @g33 @r33
+  Scenario: A requirement whose subject is a word of no term is refused naming the word and the entry that would declare it
+    Given a subject s1
+    And a requirement r1
+    And the requirement r1 has the subject s1
+    And a word w1
+    And no term has the word w1
+    And the subject s1 has the word w1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the word w1
+    And the language service names the vocabulary-entry form
+
+  @g34 @r34
+  Scenario: A requirement previewed for an item whose subject is a word of no term is refused naming the word and the entry that would declare it
+    Given a subject s1
+    And a requirement r1
+    And the requirement r1 has the subject s1
+    And a word w1
+    And no term has the word w1
+    And the subject s1 has the word w1
+    And an item i1
+    When the person previews the requirement r1 for the item i1
+    Then the language service refuses this request
+    And the language service names the word w1
+    And the language service names the vocabulary-entry form
