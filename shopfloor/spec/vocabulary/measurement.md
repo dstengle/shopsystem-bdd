@@ -52,3 +52,7 @@ module: measurement
 - **tool run** (noun) → object tool run. One run of a tool a batch waits on outside an agent: a full-suite run, a done run, a review run, a spec check or a publish.
 - **signal** (noun) → object signal. A count that tells how a batch went beyond its cost and time: review findings per item by grade, fix rounds, parked items, refused done runs by reason, defects after the merge, flaky tests, changed lines and stalls.
 - **review** (verb, action) → operation measurement.review batches. The person asks for the trends of the measurements of the batches from one batch to the newest. Forms: reviews, reviewed. Frame: <actor> reviews the batches since <batch>.
+- **parallelism** (attribute) → attribute test run.parallelism. Whether a test run runs its tests in the one process that collects them or spreads them over pytest-xdist workers.
+- **serial** (adjective) → value test run.parallelism serial. A test run runs its tests in the one process that collects them, starting no pytest-xdist worker.
+- **parallel** (adjective) → value test run.parallelism parallel. A test run spreads its tests over pytest-xdist workers.
+- **select** (verb, state) → relation test run.selects. A test run collects a test to run it: a test that a task's change reaches when a session finishes the task, or a scenario of a laid line when the person opens a batch. Forms: selects, selected. Frame: <test run> selects <test>.

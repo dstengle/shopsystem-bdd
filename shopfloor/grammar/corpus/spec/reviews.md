@@ -443,3 +443,33 @@ shall [x12: agent the person (constant), x13: service the batches service (const
     keep(e2, subject: x13, object: x14)
     initiates(e3, subject: x13, status(x1) = `in-review`)
 ```
+
+## r23
+From: b1188 r23.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and every scenario that breaks in the workspace of the batch succeeds alone in the workspace of the batch, when the person submits the batch, the batches service shall keep a proposed change of the batch, set the status of the batch to `in-review` and name every scenario that succeeds alone in the workspace of the batch.
+shall [x6: agent the person (constant), x7: service the batches service (constant)]
+  while [x1: batch, x3: scenario, x4: workspace]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x4, x1)
+    break(subject: x3, in: x4)
+    every [x5: scenario]
+      break(subject: x5, in: x4)
+      scope
+        succeed alone(subject: x5, in: x4)
+  when
+    request(e1, batches.submit, subject: x6, object: x1)
+  response [x8: proposed change]
+    of(x8, x1)
+    keep(e2, subject: x7, object: x8)
+    initiates(e3, subject: x7, status(x1) = `in-review`)
+    every [x9: scenario]
+      succeed alone(subject: x9, in: x4)
+      scope
+        name(e4, subject: x7, object: x9)
+```

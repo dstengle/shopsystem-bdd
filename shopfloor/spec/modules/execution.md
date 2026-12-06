@@ -40,12 +40,14 @@ object batch kind of file
   relations: has → digression (many)
   relations: has → head (one)
   relations: has → dispatch (many)
+  relations: has → test run (many)
 
 object batch plan kind of file
 
 object task
   attributes: status: pending | running | done | failed
   relations: has → workspace (many)
+  relations: has → test run (many)
 
 object proposed change
   relations: holds → kept change (many); has → review (many)

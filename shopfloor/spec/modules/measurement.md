@@ -78,6 +78,8 @@ service measurement
 
 object test run
   relations: has → duration (many)
+  attributes: parallelism: serial | parallel
+  relations: selects → test (many)
 
 object opening time
   relations: has → trend (one)

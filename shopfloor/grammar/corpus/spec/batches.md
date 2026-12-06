@@ -1994,3 +1994,49 @@ shall [x1: shared store "the shared store of this repository" (indexical), x2: a
     name(e3, subject: x4, object: x1)
     name(e4, subject: x4, object: x6)
 ```
+
+## r236
+From: b1195 r236.
+
+```reading
+While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and a test run of the task selects at most ten tests, when a session finishes the task, the batches service shall set the status of the task to `done` and keep a test run of the task whose parallelism is `serial`.
+shall [x8: service the batches service (constant)]
+  while [x1: task, x2: item, x3: scenario, x4: workspace, x5: test run]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x2)
+    of(x4, x1)
+    succeed(subject: x3, in: x4)
+    of(x5, x1)
+    count at most 10 [x6: test]
+      scope
+        select(subject: x5, object: x6)
+  when [x7: session]
+    request(e1, batches.finish, subject: x7, object: x1)
+  response [x9: test run]
+    initiates(e2, subject: x8, status(x1) = `done`)
+    of(x9, x1)
+    parallelism(x9) = `serial`
+    keep(e3, subject: x8, object: x9)
+```
+
+## r237
+From: b1195 r237.
+
+```reading
+While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the item holds at most ten requirements, when the person opens a batch, the batches service shall keep a test run of the batch whose parallelism is `serial`.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x7: service the batches service (constant)]
+  while [x1: item, x2: requirement]
+    status(x1) = `ready`
+    in(x2, x1)
+    meet(subject: x1, object: x3)
+    count at most 10 [x4: requirement]
+      scope
+        in(x4, x1)
+  when [x6: batch]
+    request(e1, batches.open, subject: x5, object: x6)
+  response [x8: test run]
+    of(x8, x6)
+    parallelism(x8) = `serial`
+    keep(e2, subject: x7, object: x8)
+```

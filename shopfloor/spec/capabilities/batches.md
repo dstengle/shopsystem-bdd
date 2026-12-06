@@ -299,3 +299,9 @@ when the change is merged.
 ### [g235] A batch is not opened while the shared store does not answer
 - [r235] While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.
 
+### [g236] A task whose test run selects a few tests finishes with no test worker
+- [r236] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and a test run of the task selects at most ten tests, when a session finishes the task, the batches service shall set the status of the task to `done` and keep a test run of the task whose parallelism is `serial`.
+
+### [g237] A batch whose items hold a few requirements opens with no test worker
+- [r237] While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the item holds at most ten requirements, when the person opens a batch, the batches service shall keep a test run of the batch whose parallelism is `serial`.
+
