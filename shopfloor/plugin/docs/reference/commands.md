@@ -726,6 +726,9 @@ The worktree holds no virtual environment, so `python3` is the `.venv/bin/python
 worktree, else of the base checkout; a path under `.venv/` or `venv/` is the base checkout's, and a leading
 `NAME=value` goes into the tests' environment. A chore's check and a check of `[review] checks` are read the same way
 (`python3` left as it is before a script of the plugin's own in a review's check).
+Where `.shop/delivery.toml` holds the code rule `layout` (`[code] rules`), it refuses a change of the task that adds a
+layout path to a Python file, naming it as `<path>:<line>: layout path <text>`; a context that holds no such rule may
+locate its files as it likes.
 For an item that holds a chore, it then runs the chore's check there and refuses while it exits non-zero or leaves a `refused`, `failed` or `broken`
 [outcome](#things-every-command-shares) unread (the tests are read the same way), and refuses a commit of the task that touches a path the chore does not name. A refusal names what is
 missing:
@@ -784,7 +787,8 @@ https://github.com/ex/ctx/pull/1
 #### `shop work batch brief`
 
 Writes the brief of the next review of a batch's pull request, for the `pr-reviewer` agent: the range, the items'
-lines, the judgement decisions, the rules and the `[review] checks` runs, each with its outcome beside the one at the batch's
+lines, the judgement decisions, the rules and the `[review] checks` runs (with none given, the default checks, `shop tools size` only with the code
+rule `size` and `shop tools check` only with `layout`), each with its outcome beside the one at the batch's
 base (`Outcome: failed (base: passed)`), or its exit code when it says no outcome. Nothing is committed.\
 Synopsis: `shop work batch brief batch`
 
@@ -849,7 +853,7 @@ batch-35 abandoned
 
 Sets one setting of `.shop/delivery.toml` in its own table, every comment and other key kept, and commits it. The
 settings are `base`, `batch_size`, `batch.push`, `batch.tests`, `batch.worktrees`, `batch.rules`, `review.size`,
-`review.checks` and `prices.<model>`; a setting the plugin does not read, or a value not of its type, is refused, naming it.\
+`review.checks`, `code.rules` and `prices.<model>`; a setting the plugin does not read, or a value not of its type, is refused, naming it.\
 Synopsis: `shop work settings set setting value`
 
 - `value`: a TOML value (`7`, `["a", "b"]`, `{ input = 3.0, output = 15.0, cache_read = 0.3 }`); a text setting's may

@@ -27,6 +27,7 @@ import batch_reach
 import batch_rerun
 import batch_serial
 import batch_timings
+import delivery_settings
 import outcome_read
 import spec_unbuilt
 import tools_layout
@@ -195,7 +196,8 @@ def checked(root, batch, task):
                       "writes (the batch's are rebuilt from the base at submit): %s" % (
                           command, label, task.branch, "; ".join(touching)),
                       reason="kept change touching a feature", names=["kept change:%s" % touching[0].split()[0]])
-    laid = tools_layout.adding(tree, since)        # the layout rule of `tools check` alone (r228, b1055)
+    laid = (tools_layout.adding(tree, since)       # the layout rule, where the task's settings hold it (r238, r239)
+            if "layout" in delivery_settings.code_rules(delivery(tree)) else [])
     if laid:
         raise Refused("%s: %s: a kept change on %s adds a layout path to a Python file, which takes its paths from "
                       "plumbing/layout: %s" % (command, label, task.branch, "; ".join(
