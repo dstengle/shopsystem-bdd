@@ -44,9 +44,13 @@ def _bullets(text):
 
 
 def _entry_ref(bullet):
+    """(word, element) of a vocabulary entry; (word, "") of one with no arrow, which means no element (b1205); (None,
+    None) of a bullet that is no entry."""
     import spec_vocabulary
     found = spec_vocabulary.ENTRY.match(" ".join(bullet.split()))
-    ref = spec_vocabulary.REF.match(found.group("text").strip()) if found and found.group("arrow") else None
+    if found and not found.group("arrow"):
+        return found.group("term").strip(), ""
+    ref = spec_vocabulary.REF.match(found.group("text").strip()) if found else None
     return (found.group("term").strip(), " ".join(ref.group("ref").split())) if ref else (None, None)
 
 
