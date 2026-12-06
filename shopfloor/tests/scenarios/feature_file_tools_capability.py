@@ -87,7 +87,7 @@ def unlabelled(repo, term):
     label that is no part of speech and no category of plugin 0.31 (so no relabel hint names a part of speech)."""
     code, line = examples()[0]
     capability(repo, "### [g1] %s\n- [r1] %s\n" % (code, line))
-    index = repo / "spec" / "index.md"
+    index = layout.located(repo).index
     W._write(index, index.read_text().rstrip("\n") + "\n- **%s** (thing): a thing.\n" % term)
 
 
