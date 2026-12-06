@@ -502,19 +502,6 @@ Feature: Upgrades
     And the upgrades service changes the feature f2
     And the upgrades service does not change the feature f3
 
-  @g17 @r17
-  Scenario: A session that starts before 0.24.0 is told the release and the upgrade steps
-    Given the tracked file `.shop/plugin-version` holds "0.23.1"
-    And the release of this repository is `0.23.1`
-    And a session s1
-    And an upgrade step u1
-    And an upgrade step u2
-    When the session s1 starts
-    Then the upgrades service notifies the session s1 of the release of this repository
-    And the upgrades service notifies the session s1 of the upgrade step u1
-    And the upgrades service notifies the session s1 of the upgrade step u2
-    And the upgrades service notifies the session s1 of `only on the person's yes`
-
   @g19 @r19
   Scenario: A session that starts with a plugin version file of no version is told so
     Given the tracked file `.shop/plugin-version` holds "banana"
@@ -1771,3 +1758,18 @@ Feature: Upgrades
     Then the upgrades service notifies the session s1 of `Set up this repository for the plugin`
     And the upgrades service notifies the session s1 of `/tutorial`
     And the upgrades service does not change a file
+
+  @g66 @r66
+  Scenario: A session offered an upgrade is told the steps and that the upgrade commits and pushes
+    Given the tracked file `.shop/plugin-version` holds "0.23.1"
+    And the release of this repository is `0.23.1`
+    And a session s1
+    And an upgrade step u1
+    And an upgrade step u2
+    When the session s1 starts
+    Then the upgrades service notifies the session s1 of the release of this repository
+    And the upgrades service notifies the session s1 of the upgrade step u1
+    And the upgrades service notifies the session s1 of the upgrade step u2
+    And the upgrades service notifies the session s1 of `only on the person's yes`
+    And the upgrades service notifies the session s1 of `commits`
+    And the upgrades service notifies the session s1 of `pushes`

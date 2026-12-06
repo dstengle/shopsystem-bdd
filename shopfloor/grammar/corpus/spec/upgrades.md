@@ -301,25 +301,6 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: a
         change(e3, subject: x3, object: x6)
 ```
 
-## r17
-From: migration-tools#r47, reworded in request words (0.38.0).
-
-```reading
-While the release of this repository is before `0.24.0`, when a session starts, the upgrades service shall notify the session of the release of this repository, every upgrade step and `only on the person's yes`.
-shall [x1: repository "the repository the request is made in" (indexical), x3: service the upgrades service (constant), x6: text `only on the person's yes` (constant)]
-  while
-    cmp(release(x1)) before `0.24.0`
-  when [x2: session]
-    start(e1, subject: x2)
-  response [x4: release]
-    release(x1) = x4
-    notify(e2, subject: x3, object: x2, of: x4)
-    every [x5: upgrade step]
-      scope
-        notify(e3, subject: x3, object: x2, of: x5)
-    notify(e4, subject: x3, object: x2, of: x6)
-```
-
 ## r19
 From: migration-tools#r51, reworded in request words (0.38.0).
 
@@ -1158,4 +1139,25 @@ shall [x1: repository "the repository the request is made in" (indexical), x4: s
     notify(e3, subject: x4, object: x3, of: x6)
     not [x7: file]
       change(e4, subject: x4, object: x7)
+```
+
+## r66
+Retires: r17. From: b110 r66.
+
+```reading
+While the release of this repository is before `0.24.0`, when a session starts, the upgrades service shall notify the session of the release of this repository, every upgrade step, `only on the person's yes`, `commits` and `pushes`.
+shall [x1: repository "the repository the request is made in" (indexical), x3: service the upgrades service (constant), x6: text `only on the person's yes` (constant), x7: thing `commits` (parameter), x8: thing `pushes` (parameter)]
+  while
+    cmp(release(x1)) before `0.24.0`
+  when [x2: session]
+    start(e1, subject: x2)
+  response [x4: release]
+    release(x1) = x4
+    notify(e2, subject: x3, object: x2, of: x4)
+    every [x5: upgrade step]
+      scope
+        notify(e3, subject: x3, object: x2, of: x5)
+    notify(e4, subject: x3, object: x2, of: x6)
+    notify(e5, subject: x3, object: x2, of: x7)
+    notify(e6, subject: x3, object: x2, of: x8)
 ```

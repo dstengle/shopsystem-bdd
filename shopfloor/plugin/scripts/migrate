@@ -8,7 +8,8 @@
 
 It works on the top level of the git repository it is run in. Every change is computed first (moves, new texts,
 removals), checked, and only then written; a write that fails part way puts the repository back at its commit. A
-symbolic link is never read or written through. Moves are `git mv`; nothing is committed.
+symbolic link is never read or written through. `migrate run` moves with `git mv` and commits nothing; `migrate
+upgrade` commits every upgrade step in one commit and pushes it to the branch's remote, saying so before its first step.
 """
 import argparse
 import sys
@@ -64,11 +65,11 @@ def cmd_run(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="shop migrate", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("run", help="make every mechanical change, or none")
+    r = sub.add_parser("run", help="make every mechanical change, or none, and commit nothing")
     r.add_argument("--context", required=True, help="<owner/product/context>")
     s = sub.add_parser("status", help="print the plugin versions and each pending upgrade step")
     s.add_argument("--hook", action="store_true", help="print what a session is told at its start, and exit 0")
-    sub.add_parser("upgrade", help="apply each pending upgrade step and commit it all")
+    sub.add_parser("upgrade", help="apply each pending upgrade step, commit them in one commit and push it")
     i = sub.add_parser("init", help="found a new bounded context here: write its spec/, .shop/, features/ and "
                        "tests/scenarios/ scaffold and commit it")
     i.add_argument("--id", help="the context id: bounded-context/<domain>/<path>, its <domain> with a dot "
