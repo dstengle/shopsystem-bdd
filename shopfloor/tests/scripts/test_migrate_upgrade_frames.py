@@ -51,3 +51,10 @@ def test_a_spec_in_its_parts_of_speech_is_left_alone(tmp_path):
     (tmp_path / "spec").mkdir()
     (tmp_path / "spec/index.md").write_text(SPOKEN)
     assert step.plan(tmp_path).texts == {}
+
+
+def test_a_bullet_whose_label_sits_on_its_continuation_line_is_relabelled():
+    wrapped = ("## Glossary\n- **pick**\n  (event): a shopper puts goods in a cart. Forms: picks, picked.\n"
+               "- **cart** (kind): the goods\n  a shopper picks.\n## Other\n- **x**\n  (kind): y.\n")
+    assert step.relabelled(wrapped, "Glossary") == (wrapped.replace("(event)", "(verb)")
+                                                    .replace("(kind): the", "(noun): the"))
