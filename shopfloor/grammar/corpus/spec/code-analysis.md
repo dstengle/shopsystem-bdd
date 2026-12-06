@@ -367,3 +367,19 @@ shall [x1: session "the session that runs the command" (indexical), x4: base bra
     return(e2, subject: x9, object: x5)
     fail(e3, subject: x9, object: x10)
 ```
+
+## r23
+From: b293 r23.
+
+```reading
+While no Python file differs from the base branch, if the person lints this repository, then the code analysis service shall refuse the request and name the base branch.
+shall [x2: base branch "the base branch of the repository the request is made in" (indexical), x3: agent the person (constant), x4: repository "the repository the request is made in" (indexical), x5: service the code analysis service (constant), x6: request "the request the trigger makes" (indexical)]
+  while
+    not [x1: Python file]
+      differ(subject: x1, from: x2)
+  if
+    request(e1, code analysis.lint, subject: x3, object: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```

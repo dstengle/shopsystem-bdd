@@ -108,5 +108,8 @@ Restates: analysis-tools#r52@0.29.
 ### [g22] A Python file of a project folder that differs from the base branch is linted
 - [r22] While this session works in a project folder and a Python file differs from the base branch and the Python file holds a finding of an analysis tool, when the person lints this repository, the code analysis service shall return the finding and fail the check.
 
+### [g23] Linting this repository when no Python file differs from the base branch refuses, naming the base branch
+- [r23] While no Python file differs from the base branch, if the person lints this repository, then the code analysis service shall refuse the request and name the base branch.
+
 ## Dropped
 - analysis-tools#r17@0.29: retired with code-analysis#r12 by b942.
