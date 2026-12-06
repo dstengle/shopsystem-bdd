@@ -67,7 +67,7 @@ def a_report(step):
 def refers_given(step):
     """The item names the report (or does not), or the report names the item: written before the run."""
     (k1, n1), (_, n2) = parts(step)
-    if step.template == "GivenDoesNot":
+    if step.template == "GivenDoesNot" or n2 is None:     # `the report r1 refers to no item` (b1093): none written
         url_of(step, n2 if k1 == "item" else n1)
         return
     if k1 == "item":

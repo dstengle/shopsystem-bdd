@@ -21,11 +21,12 @@ def _caught(self, *_args, **_kwargs):
 
 
 def commands(parser, words=()):
-    """{command words: leaf parser} of every runnable command under `parser`."""
+    """{command words: leaf parser} of every runnable command under `parser`: a parser whose subcommand is optional
+    (`work list` beside `work list reports`) runnable on its own too."""
     subs = [a for a in parser._actions if isinstance(a, argparse._SubParsersAction)]
     if not subs:
         return {" ".join(words): parser}
-    out = {}
+    out = {} if subs[0].required else {" ".join(words): parser}
     for name, child in subs[0].choices.items():
         out.update(commands(child, tuple(words) + (name,)))
     return out

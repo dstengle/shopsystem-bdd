@@ -67,8 +67,9 @@ def comment(root, url, body, command):
                      "issue comment")
 
 
-def close(root, url, command):
-    batch_gh.gh(root, "issue", "close", url, command=command)
+def close(root, url, command, reason=None):
+    """The issue `url` closed; `reason` the host's own word for why (`not planned`), when given."""
+    batch_gh.gh(root, "issue", "close", url, *(("--reason", reason) if reason else ()), command=command)
 
 
 def _json(out, command, what):
@@ -99,3 +100,18 @@ def listed(root, repo, command):
     data = _json(batch_gh.gh(root, "issue", "list", "--repo", repo, "--state", "open", "--limit", "200", "--json",
                              "url,title,body", command=command), command, "issue list")
     return [(i.get("url"), i.get("title") or "", i.get("body") or "") for i in data if i.get("url")]
+
+
+def titled(root, url, command):
+    """(title, body, state) of the issue `url`."""
+    data = _json(batch_gh.gh(root, "issue", "view", url, "--json", "title,body,state", command=command), command,
+                 "issue view")
+    return data.get("title") or "", data.get("body") or "", data.get("state")
+
+
+def listed_with_comments(root, repo, command):
+    """[(URL, title, [(comment URL, body)])] of the open issues of `repo`."""
+    data = _json(batch_gh.gh(root, "issue", "list", "--repo", repo, "--state", "open", "--limit", "200", "--json",
+                             "url,title,comments", command=command), command, "issue list")
+    return [(i.get("url"), i.get("title") or "", [(c.get("url"), c.get("body") or "") for c in i.get("comments") or []])
+            for i in data if i.get("url")]
