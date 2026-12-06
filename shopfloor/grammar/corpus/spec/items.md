@@ -1430,9 +1430,9 @@ shall [x1: agent the person (constant), x4: service the backlog service (constan
   when [x2: item, x3: report]
     request(e1, backlog.link report, subject: x1, object: x2, to: x3)
   response
-    refer#5(subject: x2, to: x3)
+    refer#6(subject: x2, to: x3)
     keep(e2, subject: x4, object: x2)
-    refer#6(subject: x3, to: x2)
+    refer#7(subject: x3, to: x2)
     keep(e3, subject: x4, object: x3)
 ```
 
@@ -1463,7 +1463,7 @@ shall [x1: agent the person (constant), x3: service the backlog service (constan
     of(x4, x2)
     return(e2, subject: x3, object: x4)
     every [x5: report]
-      refer#5(subject: x2, to: x5)
+      refer#6(subject: x2, to: x5)
       scope
         return(e3, subject: x3, object: x5)
 ```
@@ -1475,12 +1475,12 @@ From: b1094 r87.
 While a report refers to an item, when the person unlinks the item from the report, the backlog service shall keep a report that does not refer to the item.
 shall [x3: agent the person (constant), x4: service the backlog service (constant)]
   while [x1: report, x2: item]
-    refer#6(subject: x1, to: x2)
+    refer#7(subject: x1, to: x2)
   when
     request(e1, backlog.unlink, subject: x3, object: x2, from: x1)
   response [x5: report]
     not
-      refer#6(subject: x5, to: x2)
+      refer#7(subject: x5, to: x2)
     keep(e2, subject: x4, object: x5)
 ```
 
@@ -1491,12 +1491,12 @@ From: b1094 r88.
 While an item refers to a report, when the person unlinks the item from the report, the backlog service shall keep an item that does not refer to the report.
 shall [x3: agent the person (constant), x4: service the backlog service (constant)]
   while [x1: item, x2: report]
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
   when
     request(e1, backlog.unlink, subject: x3, object: x1, from: x2)
   response [x5: item]
     not
-      refer#5(subject: x5, to: x2)
+      refer#6(subject: x5, to: x2)
     keep(e2, subject: x4, object: x5)
 ```
 
@@ -1507,7 +1507,7 @@ From: b1095 r89.
 While an item refers to a report and the status of the item is `idea`, when the person shapes the item, the backlog service shall keep an entry on the report.
 shall [x3: agent the person (constant), x4: service the backlog service (constant)]
   while [x1: item, x2: report]
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
     status(x1) = `idea`
   when
     request(e1, backlog.shape, subject: x3, object: x1)
@@ -1523,7 +1523,7 @@ From: b1095 r90.
 While an item refers to a report and the item is `shaped` and the item meets the readiness bar, when the person readies the item, the backlog service shall keep an entry on the report.
 shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x5: service the backlog service (constant)]
   while [x1: item, x2: report]
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
     status(x1) = `shaped`
     meet(subject: x1, object: x3)
   when
@@ -1540,7 +1540,7 @@ From: b1095 r91.
 While an item refers to a report and the item is `ready`, when a session allocates the item, the backlog service shall keep an entry on the report.
 shall [x4: service the backlog service (constant)]
   while [x1: item, x2: report]
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
     status(x1) = `ready`
   when [x3: session]
     request(e1, backlog.allocate, subject: x3, object: x1)
@@ -1556,7 +1556,7 @@ From: b1095 r92.
 While an item refers to a report and the item is `in-batch`, when a session delivers the item, the backlog service shall keep an entry on the report.
 shall [x4: service the backlog service (constant)]
   while [x1: item, x2: report]
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
     status(x1) = `in-batch`
   when [x3: session]
     request(e1, backlog.deliver, subject: x3, object: x1)
@@ -1572,7 +1572,7 @@ From: b1095 r93.
 While an item refers to a report and the status of the item is one of `idea`, `shaped`, `ready` or `needs-input`, when the person withdraws the item with a reason, the backlog service shall keep an entry on the report that holds the reason.
 shall [x3: agent the person (constant), x5: service the backlog service (constant)]
   while [x1: item, x2: report]
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
     or
       case
         status(x1) = `idea`
@@ -1599,9 +1599,9 @@ While an item is `in-batch` and the item refers to a report and one item that th
 shall [x5: service the backlog service (constant)]
   while [x1: item, x2: report]
     status(x1) = `in-batch`
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
     count exactly 1 [x3: item]
-      refer#6(subject: x2, to: x3)
+      refer#7(subject: x2, to: x3)
       scope
         not
           status(x3) = `delivered`
@@ -1629,9 +1629,9 @@ shall [x4: agent the person (constant), x6: service the backlog service (constan
         status(x1) = `ready`
       case
         status(x1) = `needs-input`
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
     count exactly 1 [x3: item]
-      refer#6(subject: x2, to: x3)
+      refer#7(subject: x2, to: x3)
       scope
         not
           status(x3) = `delivered`
@@ -1652,9 +1652,9 @@ While an item is `in-batch` and the item refers to a report and at least two ite
 shall [x5: service the backlog service (constant)]
   while [x1: item, x2: report]
     status(x1) = `in-batch`
-    refer#5(subject: x1, to: x2)
+    refer#6(subject: x1, to: x2)
     count at least 2 [x3: item]
-      refer#6(subject: x2, to: x3)
+      refer#7(subject: x2, to: x3)
       scope
         not
           status(x3) = `delivered`
@@ -1676,7 +1676,7 @@ shall [x3: agent the person (constant), x4: service the backlog service (constan
   while [x1: report]
     status(x1) = `open`
     not [x2: item]
-      refer#6(subject: x1, to: x2)
+      refer#7(subject: x1, to: x2)
   when
     request(e1, backlog.list reports, subject: x3, the reports)
   response
@@ -1745,9 +1745,9 @@ shall [x1: agent the person (constant), x3: service the backlog service (constan
   when [x2: report]
     request(e1, backlog.take in, subject: x1, object: x2)
   response [x4: item]
-    refer#5(subject: x4, to: x2)
+    refer#6(subject: x4, to: x2)
     keep(e2, subject: x3, object: x4)
-    refer#6(subject: x2, to: x4)
+    refer#7(subject: x2, to: x4)
     keep(e3, subject: x3, object: x2)
 ```
 
@@ -1761,9 +1761,9 @@ shall [x1: agent the person (constant), x5: service the backlog service (constan
     request(e1, backlog.take in to, subject: x1, object: x2, to: x3)
     param(e1, shaping note, x4)
   response
-    refer#5(subject: x3, to: x2)
+    refer#6(subject: x3, to: x2)
     keep(e2, subject: x5, object: x3)
-    refer#6(subject: x2, to: x3)
+    refer#7(subject: x2, to: x3)
     keep(e3, subject: x5, object: x2)
     of(x4, x3)
     keep(e4, subject: x5, object: x3)

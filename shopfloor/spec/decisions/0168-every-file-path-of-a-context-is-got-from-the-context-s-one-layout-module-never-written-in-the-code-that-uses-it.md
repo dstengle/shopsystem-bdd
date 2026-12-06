@@ -5,8 +5,7 @@ summary: "Any code of a context (scripts, hooks, tests, tools) that reads or wri
 date: 2026-12-02
 status: superseded
 tier: judgement
-rests_on: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/each-bounded-context-of-a-shop-is-a-project-of-its-own-with-its-own-backlog-and-batches-and-no-context-sits-at-the-shop-s-root]
-source: [quote-156]
+source: [quote-156, design-decision/missingmass.io/shopsystem/shopsystem-bdd/each-bounded-context-of-a-shop-is-a-project-of-its-own-with-its-own-backlog-and-batches-and-no-context-sits-at-the-shop-s-root]
 ---
 
 # 0168. Every file path of a context is got from the context's one layout module, never written in the code that uses it

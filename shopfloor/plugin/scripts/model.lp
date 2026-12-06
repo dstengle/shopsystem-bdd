@@ -330,6 +330,11 @@ label("v_d9", "a decision names a verification route outside the four").
 % pass v_d9: route("d","check").
 v_d9(D, R) :- route(D, R), not route_name(R).
 routed(U) :- decision_rests_on(D, U), route(D, R), route_name(R), not status(D, "superseded"), not status(D, "rejected").
+% a decision rests only on universal conditions (decisions r31, b172): an id of a node of another kind under rests_on
+label("v_d10", "a decision rests on what is no universal condition").
+% fail v_d10: decision_rests_on("d","e"). node("e","design-decision").
+% pass v_d10: decision_rests_on("d","u"). node("u","universal-condition").
+v_d10(D, F) :- decision_rests_on(D, F), node(F, K), K != "universal-condition".
 
 % 16-18. requests (r113, r115, r117, r121).
 label("v17", "a request that is part of no job-thread, cites no origin and is raised for no request").
@@ -431,6 +436,10 @@ label("v_t22", "a vocabulary entry's part of speech does not fit the element it 
 % fail v_t22: misfit("personal","spec/vocabulary/notes.md: the entry is an adjective, which names a value, not actor the person").
 % pass v_t22: category("personal","condition").
 v_t22(T, Why) :- misfit(T, Why).
+label("w_unnamed_relation", "a relation of the domain model whose phrase stands for no preposition and that no vocabulary entry means").
+% fail w_unnamed_relation: unnamed_relation("notes.note.counters","spec/modules/notes.md: the relation counters of note stands for no preposition and no vocabulary entry means it").
+% pass w_unnamed_relation: category("counters","event").
+w_unnamed_relation(R, Why) :- unnamed_relation(R, Why).
 
 % ---------------------------------------------------------------- the domain model (the domain contract, §5.5)
 label("v_m1", "a requirement uses a word that names no element through the vocabulary its capability's module reads").
@@ -691,10 +700,10 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v15l/1. #show v15m/2. #show v15n/2.
 #show v_s1/1. #show v_s2/1. #show v_s3/1. #show v_s4/1.
 #show v_d2/1. #show v_d4/2.
-#show v_d6/1. #show v_d7/1. #show v_d8/2. #show v_d9/2.
+#show v_d6/1. #show v_d7/1. #show v_d8/2. #show v_d9/2. #show v_d10/2.
 #show v17/1. #show v18d/1.
 #show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
-#show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2.
+#show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2. #show w_unnamed_relation/2.
 #show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
 #show v_p0/1. #show v_p1/2. #show v_p2/1. #show v_p3/2.
 #show v_job_elsewhere/2. #show v_need_cycle/2. #show w_unheld_job/1. #show w_unformed_product/2. #show w_untriggered_actor/2. #show w_unplayed_actor/2.

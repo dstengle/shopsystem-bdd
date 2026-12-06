@@ -37,6 +37,7 @@ object requirement kind of text
   relations: handles → operation outcome (many); excludes → operation outcome (many); relies on → requirement (many)
   relations: has → subject (many)
   relations: uses → perfect | passive form (many)
+  relations: has → zero count (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -315,11 +316,11 @@ service specification
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
 
 service decisions
-  operation enter(design-decision, title, summary, tier, wording, route, supersedes)
-    outcomes: done → the design-decision | refused: no tier, no summary, no wording, design-decision not in force
+  operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation)
+    outcomes: done → the design-decision | refused: no tier, no summary, no wording, design-decision not in force, foundation that refers to no universal condition
   operation rebuild(decisions index, audit (flag))  outcomes: done | failed → each failing design-decision
   operation amend(design-decision, enforcer, foundation)
-    outcomes: done → the design-decision | refused: design-decision not in force
+    outcomes: done → the design-decision | refused: design-decision not in force, foundation that refers to no universal condition
 
 service records
   operation file(record, title, summary, text)  outcomes: done → the record | refused: text not a node id
@@ -367,6 +368,7 @@ object value in use kind of text
 object enforcer kind of text
 
 object foundation kind of text
+  relations: refers to → universal condition (one)
 
 object operation table kind of text
   relations: names → operation (one)
@@ -559,11 +561,17 @@ object remedy kind of text
 
 object participle form kind of text
 
-object relation
+object relation kind of element
   attributes: cardinality
+  relations: has → relation phrase (one)
 
 object shared image kind of text
 
 object base grammar kind of file
   relations: has → term (many)
+
+object relation phrase kind of text
+  relations: stands for → preposition (one)
+
+object zero count kind of count
 ```
