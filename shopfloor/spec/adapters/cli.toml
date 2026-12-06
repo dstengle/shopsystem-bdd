@@ -224,7 +224,7 @@ item = { option = "--item" }
 
 [operations."decisions.enter"]
 command = "work decision"
-cli-only = { options = ["--alternatives", "--by", "--context", "--date", "--enforced-by", "--rests-on", "--slug", "--source"] }
+cli-only = { options = ["--alternatives", "--by", "--context", "--date", "--enforced-by", "--slug", "--source"] }
 requirements = [
   "decisions#r8: If the person enters a design-decision without a tier, then the decisions service shall refuse the request and name the tier.",
   "decisions#r9: If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary.",
@@ -234,6 +234,8 @@ requirements = [
   "decisions#r15: If the person enters a design-decision over a design-decision whose status is not `accepted`, then the decisions service shall refuse the request and name the design-decision.",
   "decisions#r27: When the person enters a design-decision, the decisions service shall keep a design-decision that conforms to the kind form and keep the decisions index.",
   "decisions#r28: While a context folder holds a layout file that has a spec folder, when the person enters a design-decision, the decisions service shall keep a design-decision in the spec folder of the layout file.",
+  "decisions#r29: If the person enters a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.",
+  "decisions#r32: When the person enters a design-decision with a foundation that refers to a universal condition, the decisions service shall keep a design-decision that verifies the universal condition and keep the decisions index.",
 ]
 [operations."decisions.enter".parameters]
 title = { positional = 1 }
@@ -242,6 +244,7 @@ tier = { option = "--tier" }
 wording = { option = "--decision" }
 route = { option = "--verified-by", repeat = true }
 supersedes = { option = "--supersedes", repeat = true }
+foundation = { option = "--rests-on", repeat = true }
 
 [operations."decisions.amend"]
 command = "work decision"
@@ -251,6 +254,7 @@ requirements = [
   "decisions#r23: If the person amends a design-decision whose status is not `accepted`, then the decisions service shall refuse the request and name the design-decision.",
   "decisions#r24: While a design-decision whose status is `accepted` has an enforcer, when the person amends the design-decision with the enforcer, the decisions service shall complete the request and change no file.",
   "decisions#r25: While a design-decision whose status is `accepted` has a foundation, when the person amends the design-decision with the foundation, the decisions service shall complete the request and change no file.",
+  "decisions#r30: If the person amends a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.",
 ]
 [operations."decisions.amend".parameters]
 "design-decision" = { option = "--amend" }
@@ -1987,6 +1991,7 @@ requirements = [
   "checking#r189: While the base grammar has a term and an element refers to the term, when the person validates this specification, the specification service shall complete the request.",
   "checking#r190: While the base grammar has a term and an element belongs to an element that the term spells and no term means the element, when the person validates this specification, the specification service shall complete the request.",
   "checking#r191: While a frame of a term has a slot that refers to a term whose word begins with a preposition, when the person validates this specification, the specification service shall complete the request.",
+  "checking#r192: While a relation has a relation phrase that stands for no preposition and no term means the relation, when the person validates this specification, the specification service shall name the relation and complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",
@@ -1996,6 +2001,7 @@ requirements = [
   "decisions#r17: While a design-decision has no id, if the person validates this specification, then the specification service shall fail the check and name the design-decision.",
   "decisions#r20: While a design-decision has no section whose heading is `Decision`, if the person validates this specification, then the specification service shall fail the check and name the design-decision.",
   "decisions#r26: While a requirement retires the requirement id of a requirement that enforces a design-decision whose status is `superseded`, when the person validates this specification, the specification service shall complete the request.",
+  "decisions#r31: While a design-decision has a foundation that refers to no universal condition, if the person validates this specification, then the specification service shall fail the check and name the design-decision and the foundation.",
 ]
 [operations."specification.check".parameters]
 item = { option = "--item" }

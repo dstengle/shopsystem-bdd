@@ -43,6 +43,13 @@ been renamed or retired since.
 - **`shop spec logic` reads a count of zero and a may line's count** (b192). "shall print fewer than one stage" (or
   "at most zero", "exactly zero") forbids printing a stage, so it clashes (L1) with a line on the same trigger that
   obliges printing one; "may print at most two stages" permits printing a stage, so a line that forbids it is an L7.
+- **`shop spec check` warns of a relation no line can say** (b186). In a context with a domain model, a relation whose
+  phrase is neither `has`, `holds` nor a preposition, and that no vocabulary entry means, is named by the new warning
+  `w_unnamed_relation` as `<module>.<object>.<phrase>`; before, the grammar dropped it silently. Give it a verb entry
+  (`→ relation <object>.<phrase>`) to clear it.
+- **A decision rests only on universal conditions** (b172). `shop work decision --rests-on` and `--amend --rests-on`
+  refuse, naming it, a foundation that is no live universal condition (`U<n>` or its id); where a decision came from
+  goes under `--source`. `shop spec check` fails a decision whose `rests_on:` names anything else (`v_d10`).
 - **A command copied from the session still runs** (b1176). The session's display gives an id no title inside a code
   span (between backticks) or a code block (between fence lines of three backticks or tildes), so `shop work show
   b861` is shown as written; an id in the prose around it is still given its title.

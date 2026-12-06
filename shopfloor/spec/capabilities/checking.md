@@ -517,6 +517,15 @@ Restates: design-model-check#r13@0.29.
 ### [g191] the check reads a frame whose slot names a term whose word begins with a preposition as that term
 - [r191] While a frame of a term has a slot that refers to a term whose word begins with a preposition, when the person validates this specification, the specification service shall complete the request.
 
+### [g192] The check names a relation whose phrase is no preposition and that no term means
+- [r192] While a relation has a relation phrase that stands for no preposition and no term means the relation, when the person validates this specification, the specification service shall name the relation and complete the request.
+
+```given
+the domain model `spec/modules/specification.md` holds:
+  object note
+    relations: counters → note (many)
+```
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

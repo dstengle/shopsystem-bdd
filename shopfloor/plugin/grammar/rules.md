@@ -878,6 +878,29 @@ a decision names a verification route outside the four
   route("d","check").
   ```
 
+## v_d10
+
+a decision rests on what is no universal condition
+
+- Purpose: A decision rests only on universal conditions, so where it came from is kept apart, under its source.
+- Since: b172
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  decision_rests_on("d","e").
+  node("e","design-decision").
+  ```
+
+- Passes on:
+
+  ```prolog
+  decision_rests_on("d","u").
+  node("u","universal-condition").
+  ```
+
 ## v17
 
 a request that is part of no job-thread, cites no origin and is raised for no request
@@ -1356,6 +1379,27 @@ a vocabulary entry's part of speech does not fit the element it names
 
   ```prolog
   category("personal","condition").
+  ```
+
+## w_unnamed_relation
+
+a relation of the domain model whose phrase stands for no preposition and that no vocabulary entry means
+
+- Purpose: Each relation of the domain model is one a line can say, by a preposition or a verb a vocabulary entry gives it, so no relation is left that no requirement can name.
+- Since: b186
+- Severity: warning
+- Implemented in: `scripts/model.lp`, `scripts/spec_relation_phrases.py`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  unnamed_relation("notes.note.counters","spec/modules/notes.md: the relation counters of note stands for no preposition and no vocabulary entry means it").
+  ```
+
+- Passes on:
+
+  ```prolog
+  category("counters","event").
   ```
 
 ## v_m1

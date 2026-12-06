@@ -250,3 +250,43 @@ Feature: Decisions
     Then the layout file l1 has the spec folder s2
     And the decisions service keeps the design-decision d2
     And the spec folder s2 holds the design-decision d2
+
+  @g29 @r29
+  Scenario: `work decision` refuses a foundation that is no universal condition
+    Given a foundation f1
+    And the foundation f1 refers to no universal condition
+    And a design-decision d1
+    When the person enters the design-decision d1 with the foundation f1
+    Then the decisions service refuses this request
+    And the decisions service names the foundation f1
+
+  @g30 @r30
+  Scenario: `work decision --amend` refuses a foundation that is no universal condition
+    Given a foundation f1
+    And the foundation f1 refers to no universal condition
+    And a design-decision d1
+    When the person amends the design-decision d1 with the foundation f1
+    Then the decisions service refuses this request
+    And the decisions service names the foundation f1
+
+  @g31 @r31
+  Scenario: The check fails a decision that rests on what is no universal condition
+    Given a foundation f1
+    And the foundation f1 refers to no universal condition
+    And a design-decision d1
+    And the design-decision d1 has the foundation f1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the design-decision d1
+    And the specification service names the foundation f1
+
+  @g32 @r32
+  Scenario: `work decision` keeps a foundation that is a universal condition
+    Given a foundation f1
+    And a universal condition u1
+    And the foundation f1 refers to the universal condition u1
+    And a design-decision d1
+    When the person enters the design-decision d1 with the foundation f1
+    Then the decisions service keeps the design-decision d2
+    And the design-decision d2 verifies the universal condition u1
+    And the decisions service keeps this decisions index

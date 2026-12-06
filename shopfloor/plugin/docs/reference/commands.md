@@ -1213,7 +1213,9 @@ Synopsis: `shop work decision [--amend DECISION] [--summary SUMMARY] [--tier {ch
 - `--summary`, `--tier`, `--decision`: required; it is refused, naming each one missing.
 - `--context`, `--alternatives`: the other sections. These three take text, or `@<file>`.
 - `--enforced-by`: a test (`check` tier) or a requirement (`requirement` tier); repeatable.
-- `--rests-on`, `--verified-by`: for a decision that routes a universal condition.
+- `--rests-on`, `--verified-by`: for a decision that routes a universal condition. `--rests-on` names only a
+  universal condition (`U<n>` or its id, a live condition of `spec/universal.md`); any other id is refused, naming it.
+- `--source`: where the decision came from (a quote, a request, another decision); repeatable.
 - `--supersedes <id>`: an accepted decision this one replaces (its id, path or number); it is set `superseded`
   and committed with the new one. A decision not accepted, or an id that names none, is refused, naming it; repeatable.
 - `--amend <id>`: in place of a title, adds each `--enforced-by` and `--rests-on` an accepted decision (its id, path

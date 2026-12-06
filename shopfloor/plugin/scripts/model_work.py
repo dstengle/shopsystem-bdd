@@ -77,7 +77,7 @@ class WorkReading:
 
     def read_routes(self, d, data, where):
         """route/2, a decision's `verified_by` (v_d9 names one outside the four), and decision_rests_on/2, each id it rests on;
-        a bare `U<n>` is the universal condition (b129)."""
+        a bare name is read as a universal condition (b129; model.lp's v_d10 an id of another kind, b172)."""
         for r in as_list(data.get("verified_by")):
             self.fact("route", d, str(r).strip())
         for ref in as_list(data.get("rests_on")):
