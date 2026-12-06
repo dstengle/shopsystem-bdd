@@ -1314,7 +1314,9 @@ which also means:
 ### `shop spec check`
 
 Solves the facts of the repository against the design model's rules and prints every violation (`v_...`), then
-warnings (`w_...`), unresolved references and file problems. Its outcome is `failed` on any violation. Without clingo, gf, gf-rgl or
+warnings (`w_...`), unresolved references and file problems. Its outcome is `failed` on any violation. A warning a
+new bounded context expects at its stage (a job nothing serves yet, a product actor no actor plays yet) has a
+`remedy:` line under its heading saying what clears it, and `--json` gives each under `remedies`. Without clingo, gf, gf-rgl or
 pgf it could not run: it is refused, naming the missing one.\
 Synopsis: `shop spec check [--json] [--limit LIMIT] [--item b<n>]`
 
