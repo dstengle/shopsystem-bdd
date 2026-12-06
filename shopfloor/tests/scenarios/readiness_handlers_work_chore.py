@@ -25,7 +25,7 @@ FILES = ("scripts/tidy.py", "docs/guide/")
 CHECK = "python3 -c 'import sys; sys.exit(0)'"
 SECTION = "Files:\n%s\n\nCheck: `%s`" % ("\n".join("- %s" % f for f in FILES), CHECK)
 # the chore assigned in place of one the item holds (r130): other files and another check, so the Then tells them apart
-OTHER = ("scripts/other.py",)
+OTHER = ("docs/other.md",)
 OTHER_CHECK = "python3 -c 'import sys; sys.exit(0)' && true"
 OTHER_SECTION = "Files:\n%s\n\nCheck: `%s`" % ("\n".join("- %s" % f for f in OTHER), OTHER_CHECK)
 
