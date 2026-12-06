@@ -22,7 +22,7 @@ import readiness_bar
 from batch_git import delivery
 
 SIZE = 4
-Pick = namedtuple("Pick", "picked returned left_out renumbered superseded unrun", defaults=({}, (), ()))
+Pick = namedtuple("Pick", "picked returned left_out renumbered superseded unrun over", defaults=({}, (), (), ()))
 # superseded: batch_start's (b741); unrun: batch_start's, of a kept item whose laid scenarios' run stopped (b507)
 
 
@@ -48,48 +48,91 @@ def _alone(root, item):
     return readiness_bar.check(root, alone)[0], alone, pairs, taken
 
 
+class _State:
+    """What a pick has taken so far: the items picked (renumbered), the ids they took, their estimates' sum, and the
+    items it returned, left out and renumbered."""
+
+    def __init__(self, root, picked=()):
+        self.picked, self.taken, self.spent = [], {}, 0
+        self.returned, self.left_out, self.renumbered, self.over = [], [], {}, []
+        for item in picked:         # ids already apart: renumbered again, they keep them and fill `taken`
+            backlog_lines.renumber(root, copy.deepcopy(item), self.taken)
+            self.picked.append(item)
+            self.spent += batch_estimate.estimate(item)
+
+    def result(self, picked):
+        return Pick(picked, self.returned, self.left_out, self.renumbered, over=tuple(self.over))
+
+
+def _tried(root, item, state, review_limit, first):
+    """The item picked into `state`, left out or returned. `first`: whether the pick took nothing before it."""
+    if batch_estimate.exceeds(state.spent, item, 0 if first else 1, review_limit):   # before the bar (b640)
+        state.left_out.append((item, [batch_estimate.reason(state.spent, item, review_limit)]))
+        state.over.append(item.name)
+        return
+    reasons, alone, alone_pairs, alone_taken = _alone(root, item)
+    if reasons:
+        backlog_lifecycle.reopen(item, "returned by work batch start: %s" % "; ".join(reasons))
+        state.returned.append((item, reasons))
+        return
+    if not first:
+        trial, trial_taken = copy.deepcopy(item), copy.deepcopy(state.taken)
+        pairs = backlog_lines.renumber(root, trial, trial_taken)
+        reasons = readiness_bar.check(root, trial, state.picked)[0]
+    else:           # laid over no item: the check alone, done once (b588)
+        trial, trial_taken, pairs = alone, alone_taken, alone_pairs
+    if reasons:
+        state.left_out.append((item, reasons))
+        return
+    if pairs:
+        state.renumbered[trial.name] = pairs
+        backlog_moves.add_note(trial, "renumbered by work batch start: %s" % ", ".join(
+            "%s -> %s" % pair for pair in pairs))
+    state.taken = trial_taken
+    state.picked.append(trial)
+    state.spent += batch_estimate.estimate(trial)
+
+
 def pick(root, size=None):
     """The Pick (D7): `picked` in pick order, renumbered (each with its `## Notes` line, and the pairs of this pick
     under its name in `renumbered`, plan 4 review M1); `returned` and `left_out` as (item, reasons), the returned set
-    `shaped` with the note."""
+    `shaped` with the note; `over` the names of the items left out for the review limit."""
     size = batch_size(root) if size is None else size
     everything = backlog_items.items(root)
     by_name = {i.name: i for i in everything}
     ready = next((its for state, its in backlog_view.ordered(everything) if state == "ready"), [])
-    picked, returned, left_out, taken, done, renumbered = [], [], [], {}, set(), {}
-    review_limit, spent = batch_estimate.limit(root), 0
-    while len(picked) < size:
+    state, done, review_limit = _State(root), set(), batch_estimate.limit(root)
+    while len(state.picked) < size:
         before = len(done)
         for item in ready:
-            if len(picked) >= size:
+            if len(state.picked) >= size:
                 break
-            if item.name in done or _blocked(item, by_name, picked):
+            if item.name in done or _blocked(item, by_name, state.picked):
                 continue
             done.add(item.name)
-            if batch_estimate.exceeds(spent, item, len(picked), review_limit):   # before the bar (b640)
-                left_out.append((item, [batch_estimate.reason(spent, item, review_limit)]))
-                continue
-            reasons, alone, alone_pairs, alone_taken = _alone(root, item)
-            if reasons:
-                backlog_lifecycle.reopen(item, "returned by work batch start: %s" % "; ".join(reasons))
-                returned.append((item, reasons))
-                continue
-            if picked:
-                trial, trial_taken = copy.deepcopy(item), copy.deepcopy(taken)
-                pairs = backlog_lines.renumber(root, trial, trial_taken)
-                reasons = readiness_bar.check(root, trial, picked)[0]
-            else:           # laid over no item: the check alone, done once (b588)
-                trial, trial_taken, pairs = alone, alone_taken, alone_pairs
-            if reasons:
-                left_out.append((item, reasons))
-                continue
-            if pairs:
-                renumbered[trial.name] = pairs
-                backlog_moves.add_note(trial, "renumbered by work batch start: %s" % ", ".join(
-                    "%s -> %s" % pair for pair in pairs))
-            taken = trial_taken
-            picked.append(trial)
-            spent += batch_estimate.estimate(trial)
+            _tried(root, item, state, review_limit, not state.picked)
         if len(done) == before:
             break
-    return Pick(picked, returned, left_out, renumbered)
+    return state.result(state.picked)
+
+
+def again(root, kept, over, size=None):
+    """The Pick of the items left out for the review limit (`over`, in rank order) tried again after the items kept
+    (`kept`, renumbered) once an item picked before them was given back at opening (b883, batches r232): each picked
+    whose estimate, added to the kept items' and those picked before it here, is within the limit and which the bar
+    passes laid over them, up to `batch_size` with the kept. An item that depends on one not `delivered` is not
+    picked: its workspace would be made from that item's task branch, which this pick does not lay. `picked` holds the
+    new items only."""
+    size = batch_size(root) if size is None else size
+    state, review_limit = _State(root, kept), batch_estimate.limit(root)
+    by_name = {i.name: i for i in backlog_items.items(root)}
+    for item in over:
+        if len(state.picked) >= size:
+            state.left_out.append((item, ["the batch is full: %d items" % size]))
+            continue
+        if _blocked(item, by_name, []):
+            state.left_out.append((item, ["it depends on an item not delivered, which this second pick does not lay"]))
+            continue
+        _tried(root, item, state, review_limit, not state.picked)
+    return state.result(state.picked[len(kept):])
+

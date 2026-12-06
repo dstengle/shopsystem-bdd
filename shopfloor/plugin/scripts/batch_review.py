@@ -7,7 +7,8 @@ batch's worktree, the specification is rebuilt from the batch's base with every 
 in one commit citing them (batch_rebuild, reviews r17-r20, b874: a parked item applied nowhere), each in-batch item's
 branch is merged into `batch-<n>` with `--no-ff` in task order, each after the ones before, the paths the apply writes
 kept as the rebuild holds them with what the task changed there after its last apply, a change that does not merge
-refused naming the path (batch_merge) (a parked item's branch never is, so its commits stay out), the
+refused naming the path (batch_merge) (a parked item's branch never is, so its commits stay out; one that does not
+merge but that a later item's branch holds is merged through it: `_merge_all`, reviews r22, b72), the
 tests run there (the ids a failed run names kept under the batch's name, batch_rerun, for the poll's `fix task`:
 batch_broken, b696, with each task branch's head as submitted, so that a later commit reads as a fix, b713), the branch is pushed to the base's remote, and a draft pull request is created through gh unless the
 batch has one already (plan 5's fix loop pushes only, once each commit since the last review cites an open finding
@@ -105,6 +106,30 @@ def _merge(root, tree, batch, task, item, mine, owned):
         raise Refused("%s: %s: %s into %s" % (COMMAND, task_label(root, task), refused, batch.branch)) from None
 
 
+def _holds(tree, branch, other):
+    return subprocess.run(["git", "merge-base", "--is-ancestor", branch, other], cwd=tree).returncode == 0
+
+
+def _merge_all(root, tree, batch, mine, owned):
+    """Each in-batch item's branch merged in task order; one that does not merge but that a later item's branch holds
+    (its fix's conflict settled there, reviews r22, b72) merged through that branch, then once more for what it changed
+    on the paths the apply writes and the ids it built."""
+    waiting = []
+    for k, (task, item) in enumerate(mine):
+        try:
+            _merge(root, tree, batch, task, item, mine, owned)
+        except Refused:
+            if not any(_holds(tree, task.branch, t.branch) for t, _ in mine[k + 1:]):
+                raise
+            waiting.append((task, item))
+        for held in [w for w in waiting if _holds(tree, w[0].branch, "HEAD")]:
+            waiting.remove(held)
+            _merge(root, tree, batch, *held, mine, owned)
+            if batch_merge.built_on(tree, held[0].branch, item_ids(root, held[1])):
+                git(tree, "commit", "-q", "-m", "%s: %s built\n\nItem: %s" % (
+                    batch.name, backlog_items.label(held[1]), held[1].name))
+
+
 def _put_back(root, tree, before, name, branch, remote_before, pushed):
     git(tree, "reset", "-q", "--hard", before)
     if pushed:
@@ -134,8 +159,7 @@ def review(root, name):
         try:
             owned = batch_rebuild.rebuild(root, tree, batch, list({i.name: i for _, i in mine}.values()),
                                           [(t.branch, item_ids(root, i)) for t, i in mine], COMMAND)   # r17-r20
-            for task, item in mine:
-                _merge(root, tree, batch, task, item, mine, owned)
+            _merge_all(root, tree, batch, mine, owned)
             batch_broken.submitted(root, batch, [t for t, _ in mine])      # a later commit a fix (b713)
             with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
                 tests_pass(root, tree, "%s: %s" % (COMMAND, batch.name), key=batch.name)   # its failures kept (b696)

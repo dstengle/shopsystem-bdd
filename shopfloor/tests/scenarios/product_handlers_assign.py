@@ -22,7 +22,7 @@ P = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "product_handlers
 W = sys.modules["shop_work_queue_world"]
 COMMANDS = ("`spec assign`", "`spec plays`")
 HERE_ID = "bounded-context/example.org/here"
-MODEL = "---\nid: model/example.org/here/people\nmodule: people\nkind: core\nimports: []\n---\n\n# People\n\n" \
+MODEL = "---\nid: module/example.org/here/people\nkind: module\nimports: []\n---\n\n# People\n\n" \
         "```model\nactor the person kind of agent\n```\n"
 
 

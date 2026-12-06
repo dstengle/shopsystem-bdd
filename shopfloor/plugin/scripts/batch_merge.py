@@ -130,11 +130,19 @@ def _three_way(ours, base, theirs):
     return done.stdout if done.returncode == 0 else CONFLICT
 
 
+def own_paths(tree, since, branch):
+    """The paths the branch's own commits after `since` changed: of its first parents, not a merge, so what it took in
+    merging another item's branch is that branch's, which the batch's rebuild holds (reviews r22, b72)."""
+    out = git(tree, "log", "--first-parent", "--no-merges", "--no-renames", "--format=", "--name-only",
+              "%s..%s" % (since, branch)).stdout
+    return list(dict.fromkeys(p for p in out.splitlines() if p.strip()))
+
+
 def _kept(tree, branch, since, owned):
     """Each path the apply writes that `branch` changed after `since` (its last apply's commit) merged onto the
     worktree's side and staged; the paths that do not merge."""
     there = top(tree)
-    paths = git(tree, "diff", "--name-only", "--no-renames", since, branch).stdout.splitlines()
+    paths = own_paths(tree, since, branch)
     left = []
     for path in [p for p in paths if is_owned(tree, p, owned)]:
         file = there / path

@@ -22,7 +22,7 @@ NAMES = {"module": MODULE, "model line": "object shelf", "term": "shelf", "requi
 KEPT = "- module `%s`" % MODULE
 KINDS = ("module", "model line", "term", "capability", "requirement")
 NAMED = re.compile(r"\b(module|model line|term|requirement) [mtr]\d+")
-MODEL = ("---\nid: model/example.org/fixture/shelving\nmodule: shelving\nkind: port\nimports: []\n---\n\n# Shelving\n\n"
+MODEL = ("---\nid: module/example.org/fixture/shelving\nkind: port\nimports: []\n---\n\n# Shelving\n\n"
          "## Purpose\n\nThe shelves notes stand on.\n\n```model\n%s```\n")
 LAYER = "---\nid: vocabulary/example.org/fixture/shelving\nmodule: shelving\n---\n\n# The words of shelving\n\n## Terms\n%s"
 CAPABILITY = ("---\nid: capability/example.org/fixture/shelves\ntitle: Shelves\nnarrator: the person\ngroup: service\n"

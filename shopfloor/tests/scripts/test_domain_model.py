@@ -4,15 +4,15 @@ import textwrap
 
 import domain_model
 import pytest
+import spec_modules
 from plumbing.shop_refused import Refused
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 
 DECISIONS = textwrap.dedent("""\
     ---
-    id: model/example/specification
-    module: specification
-    kind: core
+    id: module/example/specification
+    kind: module
     imports: []
     ---
 
@@ -58,7 +58,7 @@ def _module(tmp_path, text=DECISIONS, name="specification"):
 def test_the_design_decision_example_reads_whole(tmp_path):
     model = _module(tmp_path)
     module = model.modules["specification"]
-    assert (module.kind, module.imports, module.id) == ("core", (), "model/example/specification")
+    assert (module.kind, module.imports, module.id) == ("module", (), "module/example/specification")
     dd = model.objects["design-decision"]
     assert [a.name for a in dd.attributes] == ["title", "summary", "wording", "date", "tier", "status"]
     assert dd.attribute("tier").values == ("check", "requirement", "judgement")
@@ -140,7 +140,7 @@ def test_an_operation_names_the_actors_that_may_request_it_with_by(tmp_path):
 
 def test_an_object_kind_of_another_and_values_written_in_order(tmp_path):
     (tmp_path / "spec" / "modules").mkdir(parents=True)
-    (tmp_path / "spec" / "modules" / "a.md").write_text("---\nmodule: a\n---\n\n```model\nobject session kind of agent\n"
+    spec_modules.path(tmp_path, "a").write_text("---\nkind: module\n---\n\n```model\nobject session kind of agent\n"
                                                      "  attributes: rank: low < high; colour: red | blue\n```\n")
     obj = domain_model.load(tmp_path).objects["session"]
     assert obj.kind_of == "agent"
@@ -175,7 +175,7 @@ def test_elements_resolve_by_their_qualified_id(tmp_path):
     ("thing x\n", 1),
 ])
 def test_a_line_that_does_not_read_is_refused_naming_file_and_line(tmp_path, bad, line):
-    text = "---\nmodule: a\nkind: core\n---\n\n```model\n" + bad + "```\n"
+    text = "---\nid: module/x/a\nkind: module\n---\n\n```model\n" + bad + "```\n"
     with pytest.raises(Refused) as found:
         _module(tmp_path, text, "a")
     assert "spec/modules/a.md:%d" % (line + 6) in str(found.value)

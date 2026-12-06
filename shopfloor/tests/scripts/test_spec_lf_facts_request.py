@@ -62,7 +62,7 @@ def two_modules(tmp_path):
     root = tmp_path / "ctx"
     shutil.copytree(FIXTURE, root)
     (root / "spec" / "modules" / "shelves.md").write_text(
-        "---\nid: model/x/shelves\nmodule: shelves\nkind: core\nimports: []\n---\n\n# Shelves\n\n```model\n"
+        "---\nid: module/x/shelves\nkind: module\nimports: []\n---\n\n# Shelves\n\n```model\n"
         "object shelf note\n  attributes: text (text)\n\nservice shelves\n  operation pin(shelf note)  outcomes: done\n"
         "```\n")
     (root / "spec" / "vocabulary" / "shelves.md").write_text(

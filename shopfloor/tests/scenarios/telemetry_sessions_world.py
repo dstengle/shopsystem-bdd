@@ -60,6 +60,8 @@ def write(step, T, W, name):
                         "general-purpose", "%s driver" % batch)
     for k, part in enumerate(sorted(given.get("digression", {})), 1):
         count = 2 + k
+        if dispatched(step, project, batch, part, count):
+            continue
         if k == 1:
             starter += [50 + 10 * n for n in range(count)]
             kept["digression"][part] = (STARTER, count)
@@ -81,6 +83,24 @@ def write(step, T, W, name):
         with committed_at(step, recorded):
             W.init(step.repo)
         kept["review wait"][part] = (k, wait)
+
+
+def dispatched(step, project, batch, part, count):
+    """b1156: a digression a dispatch has is that dispatch, a subagent of the starting session after the driver's
+    dispatch, of `count` requests, described as its dispatch description is: with no word of the batch's name when
+    the Givens say it does not mention the batch, else `<batch> t1 b1`; kept in the world's `dispatch`."""
+    given = step.context["given"]
+    dispatch = given.get("digression", {}).get(part, {}).get("dispatch")
+    if dispatch is None:
+        return False
+    found = given.get("dispatch", {}).get(dispatch, {})
+    description = given.get("dispatch description", {}).get(found.get("description"), {})
+    text = "review the backlog" if description.get("not mentioning") else "%s t1 b1" % batch
+    agent = "dispatch-%s" % dispatch
+    rows = _testing().store_rows(STARTER, [_iso(60 + 10 * n) for n in range(count)], agent=agent)
+    _testing().write_agent(project, STARTER, agent, rows, "general-purpose", text)
+    step.context["sessions world"].setdefault("dispatch", {})[part] = (agent, count)
+    return True
 
 
 def request_cost(step, count):

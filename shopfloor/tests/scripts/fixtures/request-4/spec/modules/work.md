@@ -1,7 +1,6 @@
 ---
-id: model/example.org/fixture/request-4/work
-module: work
-kind: core
+id: module/example.org/fixture/request-4/work
+kind: module
 imports: []
 ---
 

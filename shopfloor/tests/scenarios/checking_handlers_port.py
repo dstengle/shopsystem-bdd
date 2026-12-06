@@ -25,7 +25,6 @@ SAYS = {"driven port": "stock", "operation": "stock.reserve", "requirement": "st
 
 MODEL = """---
 id: module/example.org/fixture/stock
-module: stock
 kind: %s
 imports: [notes]
 ---

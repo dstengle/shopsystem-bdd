@@ -26,7 +26,6 @@ SAYS = {"lifecycle": "note, status", "module": None, "transition": "note, status
 
 MODEL = """---
 id: module/example.org/fixture/desk
-module: desk
 kind: module
 imports: [notes]
 ---

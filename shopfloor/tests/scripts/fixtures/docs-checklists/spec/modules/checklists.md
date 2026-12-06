@@ -1,6 +1,5 @@
 ---
 id: module/example.org/acme/checklists/checklists
-module: checklists
 kind: module
 imports: []
 ---

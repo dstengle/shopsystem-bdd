@@ -8,8 +8,7 @@ import model_facts
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 ARCHIVE = """---
-module: archive
-kind: supporting
+kind: module
 ---
 
 ```model
