@@ -32,14 +32,15 @@ true.
 
 A few things to know about the output:
 
-- **`v_` codes are violations.** Any one of them makes `shop spec check` exit 1.
-- **`w_` codes are warnings.** They are printed, but the exit code stays 0. This repository lives with 57 of them.
+- **`v_` codes are violations.** Any one of them makes `shop spec check` fail: its outcome is `failed` (it still
+  exits 0, as every command that ran to its response does).
+- **`w_` codes are warnings.** They are printed, but the check still passes. This repository lives with 57 of them.
 - **Unresolved references** are ids that name nothing, such as a `rests_on:` naming a decision that does not exist.
-  Each one also exits 1.
+  Each one also fails the check.
 - **File problems** are files `shop spec` cannot read: a missing id, a status outside its lifecycle, a block it cannot
   parse. A file is one too when its `kind:`, its id's type or a required field of its frontmatter is not as its form
   says (`shop spec forms --json`): an item, a batch's files, a request, a quote, a directive and every spec file but a
-  record. A design-decision's `tier:` is `w_untiered`'s. Each one exits 1 too.
+  record. A design-decision's `tier:` is `w_untiered`'s. Each one fails the check too.
 - `--limit` sets how many rows each rule shows; `--json` gives the same report as one object.
 
 ## What a context keeps

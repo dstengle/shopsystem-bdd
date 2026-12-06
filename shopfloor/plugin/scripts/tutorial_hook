@@ -6,7 +6,8 @@ any `python3`, site packages or none. The steps are docs/tutorial-steps.json's, 
   to go on (/tutorial); nothing elsewhere;
 - `tutorial_hook start`, run by /tutorial: the state at the first step, unless there is one already;
 - `tutorial_hook check`, run by /tutorial: the next step's check run in the folder (a `shop` command through this
-  plugin's scripts/shop, a `git` command as git), the state advanced when it passes; exits 1 when it fails. A `shop`
+  plugin's scripts/shop, a `git` command as git), the state advanced when it passes; it says
+  whether the step is done in its text and exits 0 either way (decision 0156). A `shop`
   command passes by the outcome the step expects, a `git` command by its exit (outcome_read, b943).
 Whatever goes wrong, an import included, the hook prints nothing more and exits 0: a hook never fails a session's
 start."""
@@ -85,7 +86,7 @@ def check(folder, steps, page):
         print("--- expected, %s:" % ("outcome " + step["check"]["outcome"] if step["check"].get("outcome")
                                     else "exiting 0"))
         print("\n".join(step["check"]["expect"]))
-        return 1
+        return 0
     write_state(folder, k + 1)
     print("Step %d, \"%s\", is done: %s." % (k + 1, step["heading"], step["check"]["means"]))
     print(where(steps, k + 1, page))

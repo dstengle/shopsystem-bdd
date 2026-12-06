@@ -1,5 +1,5 @@
-"""One refusal path (b145, design-decision one-refusal-path): every command's refusal is a shop_refused.Refused, and
-each tool catches that base once, prints `<tool>: <reason>`, exits 1 and changes nothing."""
+"""One refusal path (b145, decision 0178): every command's refusal is a shop_refused.Refused, and each tool catches
+that base once, prints `<tool>: <reason>`, says the outcome refused, exits 0 (decision 0156, b3) and changes nothing."""
 import importlib.machinery
 import importlib.util
 import subprocess
@@ -55,7 +55,7 @@ CASES = {
 
 
 @pytest.mark.parametrize("tool", sorted(CASES))
-def test_a_refused_command_exits_1_naming_the_reason_and_changes_nothing(tmp_path, tool):
+def test_a_refused_command_exits_0_naming_the_reason_and_changes_nothing(tmp_path, tool):
     argv, said, files = CASES[tool]
     _git(tmp_path, "init", "-q")
     for rel, text in files.items():
@@ -65,7 +65,7 @@ def test_a_refused_command_exits_1_naming_the_reason_and_changes_nothing(tmp_pat
     _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "start")
     before = _state(tmp_path)
     done = shop_run.run(argv[0], *argv[1:], cwd=tmp_path)
-    assert done.returncode == 1 and done.exit == 1, done.stdout + done.stderr
+    assert done.gave("refused") and done.exit == 0, done.stdout + done.stderr
     for text in said:
         assert text in done.stderr, done.stderr
     assert "Traceback" not in done.stderr
@@ -101,6 +101,7 @@ def test_a_refusal_of_another_modules_class_is_caught_by_each_tool(tool, cls, mo
     else:
         monkeypatch.setitem(module.COMMANDS, "show", refuse)
         code = module.main(["show", "nothing"])
-    assert code == 1
+    assert code == 0
     printed = capsys.readouterr()
-    assert shop_run.of([tool], code, printed.out, printed.err).stderr.endswith(": x\n")
+    ran = shop_run.of([tool], code, printed.out, printed.err)
+    assert ran.gave("refused") and ran.stderr.endswith(": x\n")

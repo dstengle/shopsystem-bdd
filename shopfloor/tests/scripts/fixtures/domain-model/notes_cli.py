@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "scripts"))
 from adapter_cli_respond import prepare, respond
-from plumbing.domain_envelope import Response
+from plumbing.domain_envelope import ERRING, Response
 from plumbing.shop_refused import Refused
 
 
@@ -88,7 +88,18 @@ def main(argv=None):
     sub.add_parser("list")
     args = prepare(ap).parse_args(argv)
     handler = {"add": add, "file": file, "archive": archive, "label": label, "list": listing}[args.cmd]
-    return respond("notes", handler, args)
+    told = []
+
+    def answered(args):
+        try:
+            result = handler(args)
+        except Refused:
+            told.append("refused")
+            raise
+        told.append(getattr(result, "outcome", "done"))
+        return result
+    # its contract's exits, 1 on a refusal: decision 0156's exit 0 binds shop's own commands, not a program built on them
+    return respond("notes", answered, args) or int(bool(told) and told[0] in ERRING)
 
 
 if __name__ == "__main__":

@@ -320,7 +320,7 @@ excludes (g6 of `measurement.md`):
 ```
 
 The output is byte-stable: generate twice and you get the same file. `shop features generate --check` prints nothing and
-exits 0 when every feature is current:
+passes when every feature is current:
 
 ```console
 $ shop features generate --check items
