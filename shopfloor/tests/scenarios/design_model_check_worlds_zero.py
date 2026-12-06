@@ -3,21 +3,10 @@ TABLE takes first: r1 obliges printing a stage and r2, on the same trigger, prin
 an L1); r1 may print at most two stages, a count with no zero count, and r2 forbids printing a stage (an L7); r1
 prints one stage, read as exactly one, and r2 at least two, a count that contradicts it (an L1). Each world is
 codified2_world's, its r1 and r2 the lines here."""
-import importlib.util
 import sys
-from pathlib import Path
 
-
-def _sibling(name, module):
-    if module not in sys.modules:
-        spec = importlib.util.spec_from_file_location(module, Path(__file__).with_name(name))
-        sys.modules[module] = loaded = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(loaded)
-    return sys.modules[module]
-
-
-H = _sibling("design_model_check_handlers.py", "shop_design_model_check_handlers")
-C2 = _sibling("codified2_world.py", "shop_codified2_world")
+H = sys.modules["shop_design_model_check_handlers"]     # loaded by design_model_check_worlds before this module
+C2 = sys.modules["shop_codified2_world"]
 
 
 def line(*texts):
