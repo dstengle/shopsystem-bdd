@@ -367,7 +367,6 @@ declined, withdrawn, answered and listed.
 ### [g118] A message a session displays keeps each code block it holds as written, with no title added
 - [r118] When a session displays a message that holds a code block, the backlog service shall return the message and not change the code block.
 
-
 ### [g120] An idea is kept while the shared store rejects a change, naming the store's rejection
 - [r120] While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.
 
