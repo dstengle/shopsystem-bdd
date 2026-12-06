@@ -40,6 +40,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec check` warns of a relation no line can say** (b186). In a context with a domain model, a relation whose
+  phrase is neither `has`, `holds` nor a preposition, and that no vocabulary entry means, is named by the new warning
+  `w_unnamed_relation` as `<module>.<object>.<phrase>`; before, the grammar dropped it silently. Give it a verb entry
+  (`→ relation <object>.<phrase>`) to clear it.
 - **A decision rests only on universal conditions** (b172). `shop work decision --rests-on` and `--amend --rests-on`
   refuse, naming it, a foundation that is no live universal condition (`U<n>` or its id); where a decision came from
   goes under `--source`. `shop spec check` fails a decision whose `rests_on:` names anything else (`v_d10`).

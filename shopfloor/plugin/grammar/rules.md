@@ -1381,6 +1381,27 @@ a vocabulary entry's part of speech does not fit the element it names
   category("personal","condition").
   ```
 
+## w_unnamed_relation
+
+a relation of the domain model whose phrase stands for no preposition and that no vocabulary entry means
+
+- Purpose: Each relation of the domain model is one a line can say, by a preposition or a verb a vocabulary entry gives it, so no relation is left that no requirement can name.
+- Since: b186
+- Severity: warning
+- Implemented in: `scripts/model.lp`, `scripts/spec_relation_phrases.py`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  unnamed_relation("notes.note.counters","spec/modules/notes.md: the relation counters of note stands for no preposition and no vocabulary entry means it").
+  ```
+
+- Passes on:
+
+  ```prolog
+  category("counters","event").
+  ```
+
 ## v_m1
 
 a requirement uses a word that names no element through the vocabulary its capability's module reads
