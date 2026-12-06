@@ -127,7 +127,7 @@ def given_manifest(step):
 
 # --- what holds ---
 
-ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version", "the platform")
+ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version", "the platform", "no revision file")
 INTERPRETERS = {"`.venv/bin/python`": ".venv", "`venv/bin/python`": "venv", "`$VIRTUAL_ENV/bin/python`": "$VIRTUAL_ENV"}
 
 

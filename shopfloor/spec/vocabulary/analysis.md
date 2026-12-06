@@ -91,3 +91,5 @@ module: analysis
 - **supported** (adjective) → value platform.support supported. A platform the grammar tools are installed for: Linux x86_64.
 - **unsupported** (adjective) → value platform.support unsupported. A platform the grammar tools are not installed for, where the install of the toolchain is refused.
 - **platform note** (noun) → object platform note. The note of the SessionStart hook that the grammar tools are installed on Linux x86_64 only, and that a devcontainer or a GF built by hand and named by `$SHOPSYSTEM_GF` stands in for it, in place of the install command.
+- **revision file** (noun) → object revision file. The file `coverage.at` that `tools map` writes beside a coverage map, holding the revision the coverage map was made at.
+- **base revision** (noun) → object base revision. A commit a lint request names, the Python files that differ from it being the ones linted.

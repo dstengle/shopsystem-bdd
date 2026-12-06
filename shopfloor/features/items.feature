@@ -1763,3 +1763,11 @@ Feature: Items
     When the session s1 displays the message m1
     Then the backlog service returns the message m1
     And the backlog service returns one short title of the context request c1 that follows the first mention f1
+
+  @g117 @r117
+  Scenario: No idea is noted while this repository has no git identity
+    Given this git identity does not exist
+    And an idea i1
+    When the person notes the idea i1
+    Then the backlog service refuses this request
+    And the backlog service names this git identity

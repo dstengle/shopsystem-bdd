@@ -132,7 +132,7 @@ object shared store
 object brainstorming session kind of session
 
 service backlog
-  operation note idea(title, note)  outcomes: done → the item
+  operation note idea(title, note)  outcomes: done → the item | refused: git identity missing
   operation shape(item, note)  outcomes: done | refused: item not an idea, no note
   operation rate(item, value, urgency, size)  outcomes: done
   operation link(item, prerequisite)  outcomes: done
@@ -278,4 +278,6 @@ object item id kind of text
 
 object shared vocabulary kind of vocabulary file
   relations: has → term (many)
+
+object git identity
 ```
