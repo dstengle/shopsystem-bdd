@@ -5,7 +5,7 @@ summary: "Every refusal of every command reaches one base exception, shop_refuse
 date: 2026-12-06
 status: accepted
 tier: check
-enforced_by: [tests/scripts/test_refusal_path.py::test_every_refusal_class_reaches_the_one_base]
+enforced_by: [tests/scripts/test_refusal_path.py::test_every_refusal_class_reaches_the_one_base, tests/scripts/test_refusal_path.py::test_a_refused_command_exits_0_naming_the_reason_and_changes_nothing]
 verified_by: [check]
 rests_on: [U17]
 supersedes: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/one-refusal-path]
