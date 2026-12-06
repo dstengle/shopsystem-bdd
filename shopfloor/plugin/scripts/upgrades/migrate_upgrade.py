@@ -26,6 +26,7 @@ from upgrades import (
     migrate_upgrade_kinds,
     migrate_upgrade_modules,
     migrate_upgrade_modules_folder,
+    migrate_upgrade_notice,
     migrate_upgrade_simplified,
     migrate_upgrade_stricter,
     migrate_upgrade_values,
@@ -131,7 +132,7 @@ def status(root):
 
 
 def session_text(root):
-    """What a session is told at its start (r22-r24, r28, r65): with no .shop/, the next step; else whether behind or ahead."""
+    """What a session is told at its start (r22-r24, r28, r65, r66): with no .shop/, the next step; else behind or ahead."""
     if not layout.located(root).shop.is_dir():
         return ("This repository is not set up for the shopfloor plugin. Tell the person the next step: say \"Set up "
                 "this repository for the plugin\" to have this session set it up, or type /tutorial for the tutorial.\n")
@@ -145,9 +146,7 @@ def session_text(root):
     steps = pending(root)
     if not steps:
         return ""
-    return ("This repository is on plugin version %s and the plugin is on %s. Offer the person the upgrade from %s to %s, "
-            "which applies:\n%s\nRun `shop migrate upgrade` (python3 %s migrate upgrade) only on the person's yes.\n"
-            % (here, there, here, there, "\n".join("  " + step_line(s) for s in steps), SCRIPTS / "shop"))
+    return migrate_upgrade_notice.offer(here, there, [step_line(s) for s in steps], SCRIPTS / "shop")
 
 
 def apply(root, changes):
@@ -235,8 +234,8 @@ def upgrade(root):
         print('migrate changed nothing; git has no identity to commit with: set one with git config user.name "…" '
               'and git config user.email "…"', file=sys.stderr)
         return 1
-    before = repository_version(root)
-    refused, notes = [], []
+    before, refused, notes = repository_version(root), [], []
+    print(migrate_upgrade_notice.notice(root), flush=True)   # before it commits and pushes (r66, b110)
     try:
         for step in steps:  # oldest first, each planned from the tree the steps before it left (r20)
             changes = step[3].plan(root)
