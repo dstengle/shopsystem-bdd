@@ -33,6 +33,7 @@ object requirement kind of text
   relations: supports → requirement id (many)
   relations: has → requester (many)
   relations: handles → operation outcome (many); excludes → operation outcome (many); relies on → requirement (many)
+  relations: has → subject (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -119,6 +120,7 @@ object frame kind of text
   relations: has → slot (many); ends → term (one)
 
 object subject
+  relations: has → word (one)
 
 object object
 

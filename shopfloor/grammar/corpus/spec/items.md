@@ -1847,3 +1847,24 @@ shall [x5: service the backlog service (constant)]
       in(x9, x1)
     return(e5, subject: x5, object: x8)
 ```
+
+## r108
+From: b168 r108.
+
+```reading
+While an item is `shaped` and a term in the item violates a rule and a module holds a different term that violates the rule, if the person readies the item, then the backlog service shall refuse the request and name the term and the rule.
+shall [x6: agent the person (constant), x7: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: term, x3: rule, x4: module, x5: term]
+    status(x1) = `shaped`
+    in(x2, x1)
+    violate(subject: x2, object: x3)
+    distinct(x5, x2)
+    violate(subject: x5, object: x3)
+    in(x5, x4)
+  if
+    request(e1, backlog.ready, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x5)
+    name(e4, subject: x7, object: x3)
+```

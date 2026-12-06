@@ -128,6 +128,7 @@ Claude picks these up from what you type. You never have to name one.
 | `shopfloor:reviewing-reports` | Goes through the reports users filed on the plugin that no item takes in yet, and takes each into the backlog, answers it or declines it with a reason. |
 | `shopfloor:writing-a-directive` | Keeps a standing direction you give in your own words ("from now on ...", "until I say otherwise ...") as a directive, shown to every session while it is live; says so in one line. |
 | `shopfloor:reviewing-directives` | Goes through your live directives with you and proposes for each to promote it to a backlog item or a lasting rule, keep it, or drop it; acts only on your word. |
+| `shopfloor:reviewing-operations` | Reviews how the system performs across batches every few batches, and turns each trend or outlier that calls for work into a backlog item. |
 | `shopfloor:analyzing-a-batch` | Measures a closed batch: what it cost, how long it took, and what to change. |
 | `shopfloor:tutorial` | Walks you through [the tutorial](tutorial.md) one step at a time in an empty folder, checking each step; only when you type `/tutorial`. |
 

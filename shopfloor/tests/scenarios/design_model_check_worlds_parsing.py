@@ -2,7 +2,8 @@
 a requirement that conforms to the language reference (the base world's r1), one that violates a reading rule (R2's
 "the" with no antecedent, the rule named as the language reference names it) and one that uses a construct the
 context's construct catalogue has no entry of (the plugin's catalogue written into the context with the entry of
-`rc-object` left out). Each world but the base one is codified2_world's, its r1 the line here."""
+`rc-object` left out), and one whose subject is a word no term has (b1143), whose refusal names the word and the
+vocabulary-entry form. Each world but the base one is codified2_world's, its r1 the line here."""
 import importlib.util
 import re
 import sys
@@ -23,6 +24,8 @@ H = _sibling("design_model_check_handlers.py", "shop_design_model_check_handlers
 C2 = _sibling("codified2_world.py", "shop_codified2_world")
 CATALOGUE = plugin_home.GRAMMAR / "constructs.md"
 UNCATALOGUED = "rc-object"
+UNKNOWN = "visitor"     # a word no term has, the subject of r1 (b1143)
+ENTRY = "- **%s** (<part of speech>) →" % UNKNOWN
 
 
 def line(text):
@@ -42,4 +45,7 @@ ROWS = [
     (("requirement conform language reference",), lambda step: None, {}),
     (("requirement violate reading rule",), line(C2.LINES["antecedentless"][0]), {"r2": "R2"}),
     (("construct has no catalogue entry", "requirement use construct"), uncatalogued, {"c1": UNCATALOGUED}),
+    (("no term has word", "requirement has subject", "subject has word"),
+     line("When the %s ends a stage, `work` shall write a file." % UNKNOWN),
+     {"w1": UNKNOWN, "the vocabulary-entry form": ENTRY}),
 ]

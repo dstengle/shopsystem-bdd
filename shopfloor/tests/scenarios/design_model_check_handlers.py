@@ -221,9 +221,11 @@ def unsaid(step, word, np=""):
 
 def named(step):
     """What the step's noun phrases name in output: codes without backticks, quoted texts, and for an instance what a
-    Given said it is named by (else what its kind prints, else its name)."""
+    Given said it is named by (else what its kind prints, else its name); a thing of no name, as the world said it
+    (`the vocabulary-entry form`, b1143)."""
     out = [q.strip('"') for q in step.quoted]
     for np in step.nps:
+        out += [step.context.get("says", {})[np]] if np in step.context.get("says", {}) else []
         out += re.findall(r"`([^`]+)`", np)      # a code whole: `no findings`, `migrate upgrade`
         out += [step.context.get("says", {}).get(w) or unsaid(step, w, np) for w in np.split() if w in step.names]
     return out
