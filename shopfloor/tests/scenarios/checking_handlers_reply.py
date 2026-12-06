@@ -22,7 +22,6 @@ GROUPS = {"g125"}
 
 MODEL = """---
 id: module/example.org/fixture/stock
-module: stock
 kind: port
 imports: [notes]
 ---

@@ -22,9 +22,9 @@ MODULE = "shelving"
 CAPS = {"c1": "shelves", "c2": "racks"}
 NOTEBOOK = ("### notebook\n\n#### [g10] An active note archived is kept\n- [r10] While a note is `active`, when the "
             "person archives the note, the notes service shall keep the note.\n\n### retirements\n\n- module `%s`" % MODULE)
-MODEL = ("---\nid: model/example.org/fixture/shelving\nmodule: shelving\nkind: port\nimports: [notes]\n---\n\n"
+MODEL = ("---\nid: module/example.org/fixture/shelving\nkind: port\nimports: [notes]\n---\n\n"
          "# Shelving\n\n## Purpose\n\nThe shelves notes stand on.\n\n```model\n```\n")
-LABELS = ("---\nid: model/example.org/fixture/labels\nmodule: labels\nkind: core\nimports: [shelving]\n---\n\n"
+LABELS = ("---\nid: module/example.org/fixture/labels\nkind: module\nimports: [shelving]\n---\n\n"
           "# Labels\n\n## Purpose\n\nThe labels notes carry.\n\n```model\n```\n")
 LAYER = "---\nid: vocabulary/example.org/fixture/shelving\nmodule: shelving\n---\n\n# The words of shelving\n\n## Terms\n"
 CAPABILITY = ("---\nid: capability/example.org/fixture/%s\ntitle: %s\nnarrator: the person\ngroup: service\n"

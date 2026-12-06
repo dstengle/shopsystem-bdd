@@ -6,8 +6,8 @@ import backlog_port
 from backlog_section import read
 
 INDEX = "---\nid: bounded-context/ex.com/prod/ctx\nlanguage: codified-2\n---\n\n# Ctx\n"
-NOTES = "---\nid: model/ex.com/prod/ctx/notes\nmodule: notes\nkind: core\nimports: []\n---\n\n# Notes\n\n```model\nobject note\n```\n"
-STOCK = "---\nid: model/ex.com/prod/ctx/stock\nmodule: stock\nkind: port\nimports: []\n---\n\n# Stock\n\n```model\n```\n"
+NOTES = "---\nid: module/ex.com/prod/ctx/notes\nkind: module\nimports: []\n---\n\n# Notes\n\n```model\nobject note\n```\n"
+STOCK = "---\nid: module/ex.com/prod/ctx/stock\nkind: port\nimports: []\n---\n\n# Stock\n\n```model\n```\n"
 WORDS = "---\nid: vocabulary/ex.com/prod/ctx/notes\nmodule: notes\n---\n\n# The words of notes\n\n## Terms\n- **note** (noun) → object note. A note. Plural: notes.\n"
 REQUIREMENTS = ("### stock-port\n\nnarrator: the notes service\ngroup: service\npurpose: Stock.\nmodule: stock\nkind: port\n\n"
                 "#### [g1] A note reserved is reserved\n- [r1] When the notes service reserves a note, the stock "
@@ -32,7 +32,7 @@ def test_an_existing_port_module_imports_the_module_its_lines_say(tmp_path):
     assert "spec/modules/stock.md" in files
 
 
-PLOTS = "---\nid: model/ex.com/prod/ctx/plots\nmodule: plots\nkind: core\nimports: []\n---\n\n# Plots\n\n```model\nobject plot\n```\n"
+PLOTS = "---\nid: module/ex.com/prod/ctx/plots\nkind: module\nimports: []\n---\n\n# Plots\n\n```model\nobject plot\n```\n"
 PLOT_WORDS = "---\nid: vocabulary/ex.com/prod/ctx/plots\nmodule: plots\n---\n\n# The words of plots\n\n## Terms\n- **plot** (noun) → object plot. A plot. Plural: plots.\n"
 TWO = ("### plots\n\nnarrator: a gardener\ngroup: service\npurpose: Plots.\n\n#### [g1] A plot\n- [r1] When the person "
        "adds a note, the notes service shall keep the note.\n\n### watering\n\nnarrator: a gardener\ngroup: service\n"

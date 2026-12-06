@@ -35,7 +35,6 @@ OUTCOMES = {"g96": "stock.reserve done", "g99": "stock.reserve refused: no stock
 
 MODEL = """---
 id: module/example.org/fixture/stock
-module: stock
 kind: port
 imports: [notes]
 ---
