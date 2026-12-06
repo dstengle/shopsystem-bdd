@@ -616,7 +616,7 @@ How to read it:
   ([R1](../grammar/language.md#r1-a-k-any-k-in-a-condition-or-a-trigger-a-new-k-in-a-response)). This line asks
   the backlog service to return one item, any item.
 
-If you meant every item, say so, and the form shows an `every` box:
+If you meant every item, tell the session so, and the form shows an `every` box:
 
 ```reading
 When the person lists the backlog, the backlog service shall return every item.
