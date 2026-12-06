@@ -1592,3 +1592,74 @@ Feature: Batches
     Then the batches service refuses this request
     And the batches service names this shared store
     And the batches service names `shared store unreachable`
+
+  @g236 @r236
+  Scenario: A task whose test run selects a few tests finishes with no test worker
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a test run t2
+    And the task t1 has the test run t2
+    And a test t3
+    And the test run t2 selects the test t3
+    And a test t4
+    And the test run t2 selects the test t4
+    And a test t5
+    And the test run t2 selects the test t5
+    And a test t6
+    And the test run t2 selects the test t6
+    And a test t7
+    And the test run t2 selects the test t7
+    And a test t8
+    And the test run t2 selects the test t8
+    And a test t9
+    And the test run t2 selects the test t9
+    And a test t10
+    And the test run t2 selects the test t10
+    And a test t11
+    And the test run t2 selects the test t11
+    And a test t12
+    And the test run t2 selects the test t12
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+    And the batches service keeps the test run t13
+    And the task t1 has the test run t13
+    And the parallelism of the test run t13 is `serial`
+
+  @g237 @r237
+  Scenario: A batch whose items hold a few requirements opens with no test worker
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the item i1 meets this readiness bar
+    And a requirement r2
+    And the item i1 holds the requirement r2
+    And a requirement r3
+    And the item i1 holds the requirement r3
+    And a requirement r4
+    And the item i1 holds the requirement r4
+    And a requirement r5
+    And the item i1 holds the requirement r5
+    And a requirement r6
+    And the item i1 holds the requirement r6
+    And a requirement r7
+    And the item i1 holds the requirement r7
+    And a requirement r8
+    And the item i1 holds the requirement r8
+    And a requirement r9
+    And the item i1 holds the requirement r9
+    And a requirement r10
+    And the item i1 holds the requirement r10
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service keeps the test run t1
+    And the batch b1 has the test run t1
+    And the parallelism of the test run t1 is `serial`
