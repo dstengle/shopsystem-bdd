@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.58 | [0.58.0](#0580-the-plugins-code-rules-only-where-a-context-names-them-two-reported-fixes-and-faster-test-runs) |
 | 0.57 | [0.57.0](#0570-shop-ci-gates-a-ci-step-on-its-exit) |
 | 0.56 | [0.56.0](#0560-a-copyable-ci-job-a-refused-push-that-says-why-and-decisions-resting-on-universal-conditions-only) |
 | 0.55 | [0.55.0](#0550-retired-capabilities-taken-in-items-ranked-first-and-request-titles-beside-their-ids) |
@@ -40,7 +41,7 @@ been renamed or retired since.
 | 0.30 | [0.30.0](#0300-released-as-100-codified-requirements) |
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
-## Unreleased
+## 0.58.0: the plugin's code rules only where a context names them, two reported fixes and faster test runs
 
 - **The plugin's rules for its own code apply to a context only where it names them** (b1206, dstengle/shopfloor#2).
   `[code] rules` of `.shop/delivery.toml` (`shop work settings set code.rules '["layout", "size"]'`) names them:
@@ -64,6 +65,8 @@ been renamed or retired since.
 - **A test that fails only in the whole suite no longer stops a review** (b1188). When `shop work batch review`'s
   run of the tests fails, the failed tests are run again alone once; when they pass the review goes on and names each
   as `succeeded alone: <test>`, so `shop work batch advance` returns no `look at failure` for them.
+- No upgrade step; update the plugin and restart the session. To keep `shop work batch done`'s layout rule or the
+  size limit in a review, run `shop work settings set code.rules '["layout", "size"]'`.
 
 ## 0.57.0: shop-ci gates a CI step on its exit
 

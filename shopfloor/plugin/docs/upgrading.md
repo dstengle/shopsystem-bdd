@@ -48,6 +48,17 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.57 to 0.58
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**The plugin's rules for its own code apply only where you name them (0.58.0).** `shop work batch done` no longer
+refuses a change that adds a layout path to a Python file, and a review with no `[review] checks` of its own no longer
+runs `shop tools check` or `shop tools size --limit 300`, unless `[code] rules` of `.shop/delivery.toml` names them
+(decision 0183). Your tests may now locate your program by `__file__`. To keep either rule, run
+`shop work settings set code.rules '["layout", "size"]'` (or name only the one you want).
+
 ## From 0.56 to 0.57
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
