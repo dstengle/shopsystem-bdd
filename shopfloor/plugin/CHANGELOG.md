@@ -38,6 +38,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop work ready` names a term's lexicon problem though one alike is already in the specification** (b168). The
+  readiness bar counted the lexicon's problems as a set, so an item's term whose problem read the same as one a module's
+  term already had (another term of the same word in the same layer, its gloss two sentences) passed; it counts them
+  now, and refuses the item naming the term and the rule.
+
 - **An upgrade says it commits and pushes before it does** (b110). The session offered an upgrade is told that
   `shop migrate upgrade` commits every step in one commit and pushes that commit; `migrate upgrade` prints the branch it
   commits on and the remote it pushes to before its first step; `shop migrate --help` says `migrate run` commits

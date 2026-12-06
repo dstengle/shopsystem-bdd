@@ -1,10 +1,11 @@
 """The lexicon's problems (split out of spec_lexicon, which re-exports `problems` and `unlabelled`): v_t4 (a term
 names its part of speech, its kinds are kinds, an attribute gives values), v_t5, v_t6, v_t7 (a gloss of one sentence,
 `one_sentence`) and v_t9, beside spec_relations' and spec_frames' problems; and the refusal of a lexicon with a term
-that names no part of speech (`unlabelled`).
+that names no part of speech (`unlabelled`). `counted` keeps a problem as often as it is found, so `added` tells a
+problem an item brings from one alike already there (b168).
 """
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import spec_frames
 import spec_relations
@@ -45,9 +46,27 @@ def unlabelled(lexicon):
 
 
 def problems(lexicon, outer=frozenset()):
+    """`counted`'s problems, each once, sorted."""
+    return sorted(set(counted(lexicon, outer)))
+
+
+def added(before, after):
+    """The problems of `after` (`counted`'s) that `before` (`counted`'s) does not hold as often, a multiset's
+    difference, each once: an item's problem equal to one already there is one more of it (b168)."""
+    left, out = Counter(before), []
+    for found in after:
+        if left[found]:
+            left[found] -= 1
+        else:
+            out.append(found)
+    return list(dict.fromkeys(out))
+
+
+def counted(lexicon, outer=frozenset()):
     """v_t4 (a term has a category, and its kinds are kinds), v_t5 (a value names one attribute of one kind),
     v_t6 (no two terms linearise the same), v_t7 (a gloss of more than one sentence), v_t9 (a `Means:` field),
-    spec_relations' v_t4, v_t8 and v_t10, and spec_frames' v_t11, v_t12 and v_t13 (its frames may name `outer`, b199), as (code, term, message) sorted."""
+    spec_relations' v_t4, v_t8 and v_t10, and spec_frames' v_t11, v_t12 and v_t13 (its frames may name `outer`, b199), as (code, term, message) sorted, a problem
+    found twice (two entries of one word, in one file) kept twice."""
     out = []
     kinds = lexicon.kind_names()
     known = kinds | outer       # an imported pack's kind a term's kind too (b688)
@@ -83,4 +102,4 @@ def problems(lexicon, outer=frozenset()):
             for t in lexicon.terms if not one_sentence(gloss(t.text))]
     out += [("v_t9", t.term, "%s: the meaning is a Means: field; write one Def sentence, or a gloss" % t.where)
             for t in lexicon.terms if re.search(r"(?:^|\s)Means:", t.text)]
-    return sorted(set(out + spec_relations.problems(lexicon, outer) + spec_frames.problems(lexicon, outer)))
+    return sorted(out + spec_relations.problems(lexicon, outer) + spec_frames.problems(lexicon, outer))

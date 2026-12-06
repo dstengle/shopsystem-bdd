@@ -15,7 +15,7 @@ from pathlib import Path
 import tools_grammar
 from plumbing import layout, plugin_home
 
-VERSION = 1
+VERSION = 2          # 2: the lexicon's problems a multiset (b168)
 HERE = "\0copy\0"
 
 
@@ -73,10 +73,11 @@ def _in(value, copy):
 
 
 def get(copy, digest):
-    """(lexicon problems, violations) kept under `digest`, as sets of tuples, or None."""
+    """(lexicon problems, violations) kept under `digest`, a sorted list of tuples (spec_lexicon_problems'
+    `counted`, a multiset) and a set of tuples, or None."""
     try:
         data = json.loads((_base() / ("%s.json" % digest)).read_text())
-        return set(_in(data["lexicon"], str(copy))), set(_in(data["violations"], str(copy)))
+        return list(_in(data["lexicon"], str(copy))), set(_in(data["violations"], str(copy)))
     except (OSError, ValueError, KeyError, TypeError):
         return None
 

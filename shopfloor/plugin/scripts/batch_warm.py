@@ -36,6 +36,7 @@ def warm(root):
     import readiness_before
     import spec_held
     import spec_lexicon
+    import spec_lexicon_problems
     import spec_prefetch
     import spec_rgl_vocab
     with copied(root) as copy, spec_held.held(copy):
@@ -43,7 +44,7 @@ def warm(root):
 
         def unlaid():          # readiness_bar's state before the lay, computed as it computes it
             spec_prefetch.prefetch(copy, spec_prefetch.texts(copy))
-            return set(spec_lexicon.problems(spec_lexicon.read(copy), outer)), readiness_bar._violations(copy)[0]
+            return spec_lexicon_problems.counted(spec_lexicon.read(copy), outer), readiness_bar._violations(copy)[0]
         readiness_before.before(copy, unlaid)
 
 
