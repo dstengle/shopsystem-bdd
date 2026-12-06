@@ -1,7 +1,9 @@
 """Handlers of features/backlog.feature's git in grammar 4 (b240, b158): a remote that rejects the push of `work
 idea` or does not answer it (backlog_handlers_remote.py's hooks), a git branch of a task that this repository checks
 out, and a git branch whose upstream branch has a different branch name (backlog_handlers_upstream.py's repositories),
-each made once the repository is in git."""
+each made once the repository is in git; of features/items.feature, this git identity that does not exist."""
+import os
+import subprocess
 import sys
 
 F = sys.modules["shop_world_four"]
@@ -78,3 +80,35 @@ def keeps(step):
     if parts(step)[1][0] != "upstream branch":
         return False
     upstream.keeps_upstream(step)
+
+
+IDENTITY = ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL", "EMAIL")
+
+
+@four("GivenDoesNot", "exist", "items")
+def identity_absent(step):
+    """This git identity does not exist: once the repository is in git, its user.name and user.email are taken out,
+    no global or system configuration nor variable gives one, and git guesses none (user.useConfigOnly)."""
+    if step.subject != "this git identity":
+        return False
+
+    def unset(step):
+        patch = step.request.getfixturevalue("monkeypatch")
+        for key in ("user.name", "user.email"):
+            subprocess.run(["git", "config", "--unset", key], cwd=step.repo, capture_output=True)
+        W.git(step.repo, "config", "user.useConfigOnly", "true")
+        patch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+        patch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+        for name in IDENTITY:
+            patch.delenv(name, raising=False)
+    step.context.setdefault("before_run", []).append(unset)
+
+
+@four("ThenDoes", "name", "items")
+def names_identity(step):
+    """`work` names this git identity: its refusal says `git identity` and how to set one (`user.name`, `user.email`),
+    never git's own complaint alone."""
+    if step.nps != ["this git identity"]:
+        return False
+    said = step.context["result"].stdout + step.context["result"].stderr
+    assert all(word in said for word in ("git identity", "user.name", "user.email")), said

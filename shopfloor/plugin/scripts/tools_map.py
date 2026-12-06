@@ -66,6 +66,9 @@ def read_map():
     held = map_path()
     if not os.path.isfile(held):
         raise Refused("no map: make one with tools map")
+    if not os.path.isfile(held + ".at"):     # the revision `tools map` wrote beside the map (code-analysis r24, r25)
+        raise Refused("the coverage map has no revision file {names}: make it again with tools map",
+                      reason="revision file missing", names=["revision file:%s" % layout.of().relative(held + ".at")])
     data = coverage.CoverageData(basename=os.path.abspath(held))
     data.read()
     with open(held + ".at") as handle:

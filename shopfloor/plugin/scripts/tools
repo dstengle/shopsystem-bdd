@@ -87,7 +87,8 @@ contract:
   - check runs ruff, vulture and, where the project has contracts for it,
     import-linter, over the paths given or the Python files changed since
     --base; with neither, since the base branch (the base of
-    .shop/delivery.toml, else main). Each under its own heading. A tool that
+    .shop/delivery.toml, else main); paths with --base are refused, naming
+    the base revision. Each under its own heading. A tool that
     is missing is said under its heading; each other one runs and prints, then
     the request is refused naming every one missing and those that reported:
     a check that could not run, apart from one that found something. Over

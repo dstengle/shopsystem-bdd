@@ -1,7 +1,7 @@
 """tools: ruff, vulture and import-linter over the paths given or changed (check): with no paths, the Python files
 the branch checked out changed against `--base`, else its kept changes since it forked from its base branch (`base`),
 `main` or the branch the `base` of `.shop/delivery.toml` names (b490); none there is a refusal naming that branch
-(b293). import-linter runs with `scripts/` on its path
+(b293); paths given with `--base` are refused, naming the base revision (code-analysis r26). import-linter runs with `scripts/` on its path
 when `.importlinter` names a root package there (b614). A tool that is missing is a refusal naming it, once each of the
 others ran and printed (b942): a check that could not run, apart from one that found something. The changed files
 are read relative to the context folder, which may be below the top level of its git repository (b1064), and given
@@ -67,6 +67,10 @@ def kept(since):
 def cmd_check(args):
     python, _why, found = probed(args)
     paths, folder = args.paths, layout.context_folder()
+    if args.base and paths:     # the files given or those differing from the base revision, never both (code-analysis r26)
+        raise Refused("the files are linted with the base revision {names}: --base lints the Python files that differ "
+                      "from it; name the files, or give --base without them", reason="file with a base revision",
+                      names=["base revision:%s" % args.base])
     if args.base or not paths:
         since = args.base or base() + "...HEAD"   # the base branch: the kept changes since the fork, not its later tip
         changed = kept(since)
