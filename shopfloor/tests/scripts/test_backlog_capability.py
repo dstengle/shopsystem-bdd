@@ -6,6 +6,7 @@ import backlog_items
 import backlog_lines
 import backlog_section
 import readiness_bar
+import spec_modules
 from backlog_section import Block, Group
 from backlog_testing import git, work, write_item
 
@@ -117,7 +118,7 @@ def test_lay_writes_an_index_of_old_tables_in_the_index_form(tmp_path):
     for name, where in (("notes", "shelf"), ("x", "other"), ("y", "other"), ("gone", None)):
         (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "module: %s\n" % where if where else ""))
     (tmp_path / "spec" / "modules").mkdir()
-    (tmp_path / "spec" / "modules" / "other.md").write_text("---\nkind: module\n---\n")
+    spec_modules.path(tmp_path, "other").write_text("---\nkind: module\n---\n")
     (tmp_path / "spec" / "index.md").write_text(OLD)
     block = Block("shelf", [], [], new=NEW)
     files = []

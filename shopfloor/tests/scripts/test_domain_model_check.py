@@ -3,13 +3,14 @@ import pathlib
 
 import domain_model
 import domain_model_check
+import spec_modules
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 
 
 def _model(tmp_path, block):
     (tmp_path / "spec" / "modules").mkdir(parents=True)
-    (tmp_path / "spec" / "modules" / "a.md").write_text("---\nkind: module\n---\n\n```model\n" + block + "```\n")
+    spec_modules.path(tmp_path, "a").write_text("---\nkind: module\n---\n\n```model\n" + block + "```\n")
     return domain_model.read(tmp_path)
 
 
