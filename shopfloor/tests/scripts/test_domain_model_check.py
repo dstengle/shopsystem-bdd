@@ -9,7 +9,7 @@ FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "domain-model"
 
 def _model(tmp_path, block):
     (tmp_path / "spec" / "modules").mkdir(parents=True)
-    (tmp_path / "spec" / "modules" / "a.md").write_text("---\nmodule: a\nkind: core\n---\n\n```model\n" + block + "```\n")
+    (tmp_path / "spec" / "modules" / "a.md").write_text("---\nkind: module\n---\n\n```model\n" + block + "```\n")
     return domain_model.read(tmp_path)
 
 
@@ -88,7 +88,7 @@ def _port(root, reason, lines):
     one is given, and the notebook's `lines`, each a group of its own from g11."""
     spec = root / "spec"
     (spec / "modules" / "stock.md").write_text(
-        "---\nid: model/example.org/fixture/stock\nmodule: stock\nkind: port\nimports: [notes]\n---\n\n# Stock\n\n"
+        "---\nid: module/example.org/fixture/stock\nkind: port\nimports: [notes]\n---\n\n# Stock\n\n"
         "```model\nobject reservation kind of request\n  relations: for → note (one)\n\nservice stock\n"
         "  operation reserve(note, quantity)  outcomes: done → the reservation%s\n```\n"
         % (" | refused: %s" % reason if reason else ""))

@@ -1,6 +1,5 @@
 ---
 id: module/example.org/fixture/notes
-module: notes
 kind: module
 imports: []
 ---

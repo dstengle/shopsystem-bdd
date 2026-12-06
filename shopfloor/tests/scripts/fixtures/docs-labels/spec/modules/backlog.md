@@ -1,7 +1,6 @@
 ---
-id: model/example.org/acme/labels/backlog
-module: backlog
-kind: supporting
+id: module/example.org/acme/labels/backlog
+kind: module
 imports: []
 ---
 

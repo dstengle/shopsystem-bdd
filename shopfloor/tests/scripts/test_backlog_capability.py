@@ -117,7 +117,7 @@ def test_lay_writes_an_index_of_old_tables_in_the_index_form(tmp_path):
     for name, where in (("notes", "shelf"), ("x", "other"), ("y", "other"), ("gone", None)):
         (caps / ("%s.md" % name)).write_text("---\nid: c/%s\n%s---\n" % (name, "module: %s\n" % where if where else ""))
     (tmp_path / "spec" / "modules").mkdir()
-    (tmp_path / "spec" / "modules" / "other.md").write_text("---\nmodule: other\nkind: supporting\n---\n")
+    (tmp_path / "spec" / "modules" / "other.md").write_text("---\nkind: module\n---\n")
     (tmp_path / "spec" / "index.md").write_text(OLD)
     block = Block("shelf", [], [], new=NEW)
     files = []
@@ -125,7 +125,7 @@ def test_lay_writes_an_index_of_old_tables_in_the_index_form(tmp_path):
     laid = (tmp_path / "spec" / "index.md").read_text()
     assert laid == ("---\nid: bounded-context/ex.com/prod/ctx\n---\n\n## Composition\n\nThe capabilities by module.\n\n"
                     "| module | kind | capabilities |\n|---|---|---|\n| shelf | core | notes, shelf |\n"
-                    "| other | supporting | x, y |\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n"
+                    "| other | module | x, y |\n\n### Retired in 0.31.0\n\n| capability | narrator | group |\n"
                     "|---|---|---|\n| `gone` | the person | service |\n\n## Upstreams\n"), laid
 
 

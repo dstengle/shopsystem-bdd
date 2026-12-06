@@ -1,6 +1,6 @@
 """The domain model of a bounded context (the domain contract design, §4.1): every `spec/modules/<module>.md` read once per
-state of its files (`load`) into a `Model`: its modules (frontmatter `id`, `module`, `kind`, `imports`), objects,
-services with their operations, events and actors, each block read by domain_model_parse. An operation acts on an
+state of its files (`load`) into a `Model`: its modules (frontmatter `id`, `kind`, `imports`, a module's name its
+file's stem), objects, services with their operations, events and actors, each block read by domain_model_parse. An operation acts on an
 object (the one its first done or returned outcome names, else its first parameter naming an object), and each
 parameter is typed: a flag when written `<name> (flag)`, by the values a parameter lists, else as an object when it
 names one (or a kind of an imported pack that an object's relation, attribute or `kind of` names, b618) or a relation

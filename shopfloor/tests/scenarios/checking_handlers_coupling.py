@@ -36,8 +36,7 @@ files = ["src/binder_*.py"]
 
 MODEL = """---
 id: module/example.org/fixture/binder
-module: binder
-kind: supporting
+kind: module
 imports: [notes]
 ---
 

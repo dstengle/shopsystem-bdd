@@ -95,7 +95,7 @@ def test_v_t21_the_retired_cli_import_in_a_context_with_a_model(ctx, monkeypatch
 
 def test_a_module_reads_its_own_layer_its_imports_and_shared(ctx):
     model = ctx / "spec" / "modules"
-    (model / "archive.md").write_text("---\nmodule: archive\nkind: supporting\nimports: [notes]\n---\n\n"
+    (model / "archive.md").write_text("---\nkind: module\nimports: [notes]\n---\n\n"
                                       "```model\nobject shelf\n```\n")
     assert spec_vocabulary.layers_of(ctx, "archive") == ["archive", "notes", "shared"]
     assert spec_vocabulary.layers_of(ctx, "notes") == ["notes", "shared"]
@@ -133,7 +133,7 @@ def test_the_module_layers_follow_the_packs():
 
 def test_a_word_of_two_modules_gives_one_term_each(ctx):
     model = ctx / "spec" / "modules"
-    (model / "analysis.md").write_text("---\nmodule: analysis\nkind: generic\n---\n\n```model\n"
+    (model / "analysis.md").write_text("---\nkind: module\n---\n\n```model\n"
                                        "object lint finding\n```\n")
     (model / "notes.md").write_text((model / "notes.md").read_text().replace(
         "object tag\n", "object finding\n\nobject tag\n"))

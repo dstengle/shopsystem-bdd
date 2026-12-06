@@ -21,7 +21,7 @@ def shared(name, file):
 W = shared("shop_work_queue_world", "work_queue_world.py")
 B = shared("shop_backlog_world", "backlog_world.py")
 FIXTURE = Path(__file__).resolve().parents[1] / "scripts" / "fixtures" / "domain-model" / "spec"
-LABELS = "---\nid: model/example.org/fixture/labels\nmodule: labels\nkind: core\nimports: []\n---\n\n# Labels\n\n" \
+LABELS = "---\nid: module/example.org/fixture/labels\nkind: module\nimports: []\n---\n\n# Labels\n\n" \
          "## Purpose\n\nThe labels notes carry.\n\n```model\n```\n"
 MOVES = {"model line": "- model line `object tag` from notes to labels",
          "term": "- term `the person → actor the person` from shared to notes"}

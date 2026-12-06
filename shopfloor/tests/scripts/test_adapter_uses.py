@@ -93,7 +93,6 @@ def test_a_trace_follows_an_adapter_spec_in_it_into_its_provider_s_requirements(
 
 MODEL = """---
 id: module/example.org/fixture/stock
-module: stock
 kind: port
 imports: [notes]
 ---
