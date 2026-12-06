@@ -4,6 +4,7 @@ scenario's repository as `.shop/directives/<n>.md` with the quote it cites, `wor
 
 Each handler takes a step only in a scenario about directives (`mine`); a directive dN is `directive-N` citing
 `quote-N`, and what a refusal names it by is kept under the scenario's `says`."""
+import datetime
 import hashlib
 import re
 import sys
@@ -72,6 +73,26 @@ def item_absent(step):
     return None
 
 
+@local("GivenDoes")
+def given_outlasts(step):
+    """`the directive d1 outlasts the directive age limit`: dated a day past it when written (`prepare`)."""
+    if step.term != "outlast" or not mine(step):
+        return False
+    talk(step).setdefault("outlasts", set()).add(step.names[0])
+    return None
+
+
+def dated(step, name):
+    """The directive's date: today, or a day past the directive age limit when it outlasts it."""
+    today = datetime.datetime.now(datetime.UTC).date()
+    past = AGE_LIMIT + 1 if name in talk(step).get("outlasts", ()) else 0
+    return (today - datetime.timedelta(days=past)).isoformat()
+
+
+AGE_LIMIT = 7       # the directive age limit (spec/vocabulary/tracking.md)
+REVIEW = "`shopfloor:reviewing-directives`"     # the directive review's skill
+
+
 def prepare(step):
     """Each directive the Givens name written with its quote, the quote's message the person's words of it."""
     import directive
@@ -82,7 +103,7 @@ def prepare(step):
         talk(step).setdefault("texts", {})[message] = "Directive words of %s: merge when the checks pass." % name
         C.write_quote(step, "quote-%d" % n, [message])
         found = directive.Directive("directive-%d" % n, "directive/ex.com/prod/ctx/directive-%d" % n, status,
-                                    "2026-11-0%d" % n, "quote-%d" % n, talk(step)["texts"][message],
+                                    dated(step, name), "quote-%d" % n, talk(step)["texts"][message],
                                     "b90" if status == "promoted" else None, WHY if status == "dropped" else None)
         (step.repo / rel(name)).parent.mkdir(parents=True, exist_ok=True)
         (step.repo / rel(name)).write_text(directive.render(found))
@@ -181,4 +202,30 @@ def quote_printed(step):
     words = talk(step)["texts"]["md%d" % n]
     line = next((x for x in done.stdout.splitlines() if "quote-%d" % n in x), None)
     assert line is not None and words in line, (step.text, done.stdout)
+    return None
+
+
+@local("ThenPrints")
+def review_printed(step):
+    """`work` notifies the session of the directive review (a line naming its skill: with no directive past the
+    directive age limit, for more than ten live), of the directive d1 (a review line naming it), and the person of
+    the number of live directives (a line of that number for the person)."""
+    told = (step.nps or [""])[0]
+    if not mine(step) or not told.startswith(("the directive review", "the directive d", "the number of directives")):
+        return False
+    done = step.context["result"]
+    assert done.returncode == 0, done.stderr
+    lines = done.stdout.splitlines()
+    reviews = [x for x in lines if REVIEW in x]
+    if told == "the directive review":
+        assert reviews, (step.text, done.stdout)
+        if not talk(step).get("outlasts"):
+            assert any("more than ten" in x.lower() for x in reviews), (step.text, done.stdout)
+    elif told.startswith("the directive d"):
+        name = "directive-%d" % number(step.names[0])
+        assert any(re.search(r"\b%s\b" % name, x) for x in reviews), (step.text, done.stdout)
+    else:
+        live = sum(1 for s in held(step).values() if s == "live")
+        assert any(re.search(r"\b%d directives? (?:is|are) live\b" % live, x) and "the person" in x
+                   for x in lines), (step.text, done.stdout)
     return None

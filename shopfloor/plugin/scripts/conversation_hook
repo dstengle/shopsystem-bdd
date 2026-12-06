@@ -6,7 +6,8 @@ packages or none:
   `work quote`, printing nothing (`work quote --hook` does the same);
 - `conversation_hook names`, the SessionStart hook: the names table under one line, nothing when there is nothing to
   name (`work names --hook` does the same);
-- `conversation_hook directives`, the SessionStart hook: the live directives' words under one line, nothing when none
+- `conversation_hook directives`, the SessionStart hook: the live directives' words under one line, their number and
+  the directive review's offer when due, nothing when none
   is live (`work directives --hook` does the same);
 - `conversation_hook display`, the MessageDisplay hook: the delta its stdin gives, with each item's title and each
   batch's items beside their ids, as the hook's displayContent, nothing when nothing changes (`work display --hook`

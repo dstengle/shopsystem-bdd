@@ -1,6 +1,7 @@
 """The directive (conversation r10-r16, b20): its file read back as written, `work directive --quote`, `work
 directives`, `work show directive-<n>`, `work promote` to each kind of target and the refusals no scenario drives, and
-the SessionStart hook's `conversation_hook directives`, silent with none live and never failing."""
+the SessionStart hook's `conversation_hook directives`, silent with none live and never failing, and its lines of the
+number of live directives and the directive review (directives r11-r13: `review_lines`)."""
 import datetime
 import json
 import subprocess
@@ -108,7 +109,8 @@ def test_the_hook_prints_the_live_directives_under_its_line(kept):
     done = hook(kept)
     assert done.returncode == 0 and done.stdout.splitlines() == [
         directive.HOOK_LINE, '- directive-1 (quote-1, %s): Merge and release while I am away.'
-        % directive.find(kept, "directive-1").date], done.stdout
+        % directive.find(kept, "directive-1").date, "1 directive is live: tell the person this number in your first "
+        "reply."], done.stdout
     work(kept, "drop", "directive-1", "--why", "Done.")
     assert (hook(kept).returncode, hook(kept).stdout) == (0, "")
 
@@ -127,3 +129,20 @@ def test_the_hook_exits_0_when_its_modules_are_missing(tmp_path):
     done = subprocess.run([sys.executable, "-S", str(alone / "conversation_hook"), "directives"], cwd=tmp_path,
                           input="{}", capture_output=True, text=True, timeout=60)
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+
+
+def dated(n, date):
+    return directive.Directive("directive-%d" % n, "directive/ex.com/prod/ctx/directive-%d" % n, "live", date,
+                               "quote-%d" % n, "Words.")
+
+
+def test_the_review_is_offered_past_ten_live_and_for_each_past_the_age_limit():
+    today = datetime.date(2026, 12, 6)
+    fresh = [dated(n, "2026-12-06") for n in range(1, 11)]
+    assert directive.review_lines(fresh, today) == [
+        "10 directives are live: tell the person this number in your first reply."]
+    more = directive.review_lines(fresh + [dated(11, "2026-12-06")], today)
+    assert len(more) == 2 and more[1].startswith("More than ten directives are live") and directive.REVIEW in more[1]
+    edge, old = dated(1, "2026-11-29"), dated(2, "2026-11-28")
+    lines = directive.review_lines([edge, old], today)
+    assert lines[1:] == ["directive-2 has been live more than 7 days: offer the person %s for it." % directive.REVIEW]
