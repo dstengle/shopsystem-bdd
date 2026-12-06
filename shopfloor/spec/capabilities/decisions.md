@@ -8,7 +8,7 @@ module: specification
 specifies: service decisions, object design-decision
 language: codified-2
 retired: [g7, r7]
-unbuilt: [r33]
+unbuilt: []
 ---
 
 # Decisions

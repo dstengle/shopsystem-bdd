@@ -140,7 +140,7 @@ ARGUMENTS = (("--summary", "One sentence."), ("--decision", "So it is."), ("--ti
 def work_decision(step):
     """`work decision` in the repository, committed first, with a title, a summary, the decision's text and the tier
     `judgement`, but each option the step runs it without; with `--verified-by`, the route `check`; with `--supersedes`
-    set to a design-decision, that decision's id."""
+    set to a design-decision, that decision's id; with `--item`, the name of the item a Given wrote."""
     H.base(step.repo, step.context)
     step.context["head"] = W.init(step.repo)
     gone = {bare(o) for o in getattr(step, "without", None) or ()}
@@ -153,4 +153,6 @@ def work_decision(step):
     if "--supersedes" in options:
         step.context["superseding"] = old = options["--supersedes"].split()[-1]
         given += ["--supersedes", "design-decision/%s/%s" % (PATH, old)]
+    if "--item" in options:      # the item a Given wrote, by its name (decision_tiers_handlers_item)
+        given += ["--item", Path(step.context["items"][options["--item"].split()[-1]]).stem]
     step.context["result"] = step.run("work", "decision", "Decided once", *given)
