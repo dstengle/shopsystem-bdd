@@ -6,7 +6,7 @@ condition: its `rests_on` names it."""
 import re
 import sys
 
-from plumbing import layout
+from plumbing import layout, plugin_home
 from vocab import handler
 
 W = sys.modules["shop_work_queue_world"]
@@ -18,9 +18,9 @@ def tiers():
     """decision_tiers_handlers.py, loaded once under its shared name."""
     if "shop_decision_tiers_handlers" not in sys.modules:
         import importlib.util
-        from pathlib import Path
+        here = layout.located(plugin_home.PLACE).scenarios
         spec = importlib.util.spec_from_file_location("shop_decision_tiers_handlers",
-                                                      Path(__file__).with_name("decision_tiers_handlers.py"))
+                                                      here / "decision_tiers_handlers.py")
         sys.modules["shop_decision_tiers_handlers"] = module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
     return sys.modules["shop_decision_tiers_handlers"]
