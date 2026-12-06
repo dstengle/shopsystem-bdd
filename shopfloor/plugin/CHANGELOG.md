@@ -42,6 +42,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A test that fails only in the whole suite no longer stops a review** (b1188). When `shop work batch review`'s
+  run of the tests fails, the failed tests are run again alone once; when they pass the review goes on and names each
+  as `succeeded alone: <test>`, so `shop work batch advance` returns no `look at failure` for them.
+
 ## 0.57.0: shop-ci gates a CI step on its exit
 
 - **`shop-ci` gates a CI step on its exit** (b1166, decision 0181). `scripts/shop-ci <any shop arguments>` runs the
