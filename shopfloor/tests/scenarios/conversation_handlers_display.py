@@ -71,6 +71,7 @@ def has_title(step):
     if not re.search(r" has the (first mention|short title|item id) ", step.text):
         return False
     shown(step).setdefault("of", {})[step.names[-1]] = step.names[0]
+    shown(step).setdefault("owner", {})[step.names[-1]] = " ".join(sys.modules["shop_world_four"].parts(step)[0])
     return None
 
 
@@ -85,7 +86,7 @@ def held(step):
     if not _ours(step):
         return False
     if " holds the first mention " in step.text:
-        shown(step)["mentions"][step.names[0]] = "the item %s" % shown(step)["of"][step.names[1]]
+        shown(step)["mentions"][step.names[0]] = "the %s" % shown(step)["owner"][step.names[1]]
         shown(step)["twice"] = True
     return None
 
@@ -95,8 +96,18 @@ def message(step, name):
     it when the message holds a first mention of the item."""
     thing = shown(step)["mentions"][name]
     number = int(re.sub(r"^\D+", "", thing.split()[-1]))
-    ident = "batch-%d" % number if "batch" in thing else B.ident(thing.split()[-1])
+    ident = "batch-%d" % number if "batch" in thing else _ident(thing)
     return "See %s for it.%s" % (ident, " Then %s again." % ident if shown(step).get("twice") else "")
+
+
+def _ident(thing):
+    """The id a message mentions the thing by: an item's file name (`b1`), a context request's (`q1`)."""
+    name = thing.split()[-1]
+    return R().ident(name) if "context request" in thing else B.ident(name)
+
+
+def R():
+    return sys.modules["shop_names_requests"]       # conversation_handlers_requests
 
 
 def _batch(step, name, items):
@@ -128,6 +139,8 @@ def display(step):
         elif B.item_rel(step.context, name):        # an item an earlier Given wrote: taken out again
             (step.repo / B.item_rel(step.context, name)).unlink(missing_ok=True)
             step.context["items"].pop(name)
+    for name in sorted({n for t in texts for n in re.findall(r"\bthe context request (c\d+)\b", t)}):
+        R().request(step, name, LONG % name if any("short title" in t for t in texts) else "Title of %s" % name)
     for name in sorted({n for t in texts for n in re.findall(r"\bthe batch (b\d+)\b", t)}):
         held = [n for t in texts for n in re.findall(r"\bthe batch %s holds the item (i\d+)\b" % name, t)]
         shown(step).setdefault("held", {})[name] = held
@@ -153,7 +166,7 @@ def printed(step):
     if not _ours(step) or "said" not in shown(step):
         return False
     out, name = _printed(step), step.names[-1]
-    if " short title of the item " in step.text or " the item id " in step.text or " number of items " in step.text:
+    if re.search(r" short title of the (item|context request) ", step.text) or " the item id " in step.text or " number of items " in step.text:
         return _counted(step, out, name)
     if name in shown(step)["mentions"]:
         want = shown(step)["said"].split(" for it.")[0]
@@ -176,7 +189,7 @@ def _counted(step, out, name):
         return
     item = step.names[0]
     short = (LONG % item)[:59] + "\u2026"
-    ident = B.ident(item)
+    ident = _ident(step.text.split(" that follows ")[0])
     assert out.count(short) == 1 and LONG % item not in out, (step.text, out)
     assert out.startswith('See %s "%s" for it.' % (ident, short)), (step.text, out)
     assert "Then %s again." % ident in out, (step.text, out)
