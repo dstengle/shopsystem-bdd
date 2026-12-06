@@ -224,3 +224,12 @@ The requirements examined together: contradictions, what a line adds over the ot
 ### [g52] `model logic` translates every over a comparison of two things' values in a precondition
 - [r52] While the precondition of a requirement of a capability uses `every` and `value-compare`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
 
+### [g53] spec logic finds the clash of a count of fewer than one and an obliged act on the same trigger
+- [r53] While a requirement has a trigger and the requirement obliges an act and another requirement that has the trigger has a zero count, when the person examines this specification, the specification service shall return `L1`.
+
+### [g54] spec logic finds a line that forbids what a may line with a count of at most a number permits
+- [r54] While a requirement permits an act and the requirement uses `count` and the requirement has no zero count and another requirement forbids the act, when the person examines this specification, the specification service shall return `L7`.
+
+### [g55] spec logic reads one K as exactly one
+- [r55] While a requirement of a capability uses `one` and the capability holds a count that contradicts a count, when the person examines this specification, the specification service shall return `L1`.
+

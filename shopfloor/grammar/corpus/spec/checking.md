@@ -2647,3 +2647,22 @@ shall [x7: agent the person (constant), x8: specification "the specification of 
   response
     complete(e2, subject: x9, object: x10)
 ```
+
+## r192
+From: b186 r192.
+
+```reading
+While a relation has a relation phrase that stands for no preposition and no term means the relation, when the person validates this specification, the specification service shall name the relation and complete the request.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: relation, x2: relation phrase]
+    not [x3: preposition]
+      stand(subject: x2, for: x3)
+    of(x2, x1)
+    not [x4: term]
+      mean(subject: x4, object: x1)
+  when
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    name(e2, subject: x7, object: x1)
+    complete(e3, subject: x7, object: x8)
+```
