@@ -112,6 +112,7 @@ object pack kind of file
 object logical form kind of text
   relations: holds → value in use (many)
   relations: holds → replied request (many)
+  relations: holds → shared image (many)
 
 object verb kind of term
   relations: has → participle form | perfect | passive form (many)
@@ -551,4 +552,9 @@ object job id form kind of artifact
 object remedy kind of text
 
 object participle form kind of text
+
+object relation
+  attributes: cardinality
+
+object shared image kind of text
 ```
