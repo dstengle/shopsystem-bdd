@@ -3,7 +3,7 @@ each a `work_queue_world.local` that takes only a step of its groups (`mine`). T
 (tests/scripts/fixtures/domain-model/), written at the When, the base grammar's term t1 its kind `agent`:
 
 - g189: the element e1 the relation `refers to → agent` of the note;
-- g190: the element e1 notes' `object agent`, with no vocabulary entry meaning it, and the element e2 under it its
+- g190: the element e2 notes' `object agent`, with no vocabulary entry meaning it, and the element e1 under it its
   attribute `badge`, whose entry means `attribute agent.badge`, and notebook's line r10 saying "the badge of the
   person", which reads only once the agent is the base grammar's kind (the person is an actor kind of agent).
 
@@ -35,9 +35,12 @@ def group(step):
 
 def given(step):
     """a term t1, an element e1 (e2); this base grammar has the term t1, the element e1 refers to the term t1, the
-    term t1 spells the element e1, no term means the element e1, the element e2 belongs to it: so the world built
-    at the When says."""
-    return None if group(step) else False
+    term t1 spells the element e2, the element e1 belongs to the element e2, no term means the element e2: so the world
+    built at the When says; the element under the object is e1 and the object e2, as that world declares."""
+    which = group(step)
+    if which == "g190" and " belongs to " in step.text:
+        assert step.names == ["e1", "e2"], step.text
+    return None if which else False
 
 
 def build(step, which):

@@ -512,7 +512,7 @@ Restates: design-model-check#r13@0.29.
 - [r189] While the base grammar has a term and an element refers to the term, when the person validates this specification, the specification service shall complete the request.
 
 ### [g190] An element under a domain model object spelled by a kind of the base grammar passes the check
-- [r190] While the base grammar has a term and the term spells an element and no term means the element and another element belongs to the element, when the person validates this specification, the specification service shall complete the request.
+- [r190] While the base grammar has a term and an element belongs to an element that the term spells and no term means the element, when the person validates this specification, the specification service shall complete the request.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

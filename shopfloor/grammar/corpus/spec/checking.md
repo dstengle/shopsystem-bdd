@@ -2616,15 +2616,14 @@ shall [x1: base grammar "the base grammar of the plugin" (indexical), x4: agent 
 From: b206 r190.
 
 ```reading
-While the base grammar has a term and the term spells an element and no term means the element and another element belongs to the element, when the person validates this specification, the specification service shall complete the request.
+While the base grammar has a term and an element belongs to an element that the term spells and no term means the element, when the person validates this specification, the specification service shall complete the request.
 shall [x1: base grammar "the base grammar of the plugin" (indexical), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
-  while [x2: term, x3: element, x5: element]
+  while [x2: term, x3: element, x4: element]
     of(x2, x1)
-    spell(subject: x2, object: x3)
-    not [x4: term]
-      mean(subject: x4, object: x3)
-    distinct(x5, x3)
-    belong(subject: x5, to: x5)
+    spell(subject: x2, object: x4)
+    belong(subject: x3, to: x4)
+    not [x5: term]
+      mean(subject: x5, object: x4)
   when
     request(e1, specification.check, subject: x6, object: x7)
   response
