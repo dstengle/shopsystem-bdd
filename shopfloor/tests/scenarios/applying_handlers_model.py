@@ -8,7 +8,7 @@ withheld (g11), a model line adding `notes.pin` (g12), the table under ids `g1` 
 already (g13, as g55 the moved term); a model line restating notes' `archive` (g14), `object note` (g15), the event
 `a note is added` (g16), the actor `the person` (g17); `object tag` moved to a module `labels` (g53), shared's `the
 person` moved to notes (g54); notes' event retired (g56), the term `low` (g57), an `object folder` and its term
-`folder` (g58). The Thens are applying_handlers_model_then's."""
+`folder` (g58), notes' entry `sort` with no arrow (g72). The Thens are applying_handlers_model_then's."""
 import re
 import sys
 
@@ -39,13 +39,16 @@ LABELLED = ("---\nid: module/example.org/fixture/labels\nkind: module\nimports: 
             "## Purpose\n\nThe labels notes carry.\n\n```model\n```\n")
 PERSON = "- **the person** (proper noun) → actor the person. The human who keeps the notes."
 FOLDER = "- **folder** (noun) → object folder. A place a person keeps notes in."
+# notes' entry with no arrow (it means no element, as the 0.38.0 upgrade leaves a verb's) that g72's item retires
+BARE = "- **sort** (verb, action): the person orders the notes. Forms: sorts, sorted."
 # What each retiring group's item retires, and the line of the module's file it takes out: (file, line).
 RETIRES = {"g56": ("- model line `event a note is added: raised by notes.add` in notes",
                    (MODEL, "event a note is added: raised by notes.add")),
            "g57": ("- term `low → value note.priority low` in notes",
                    (NOTES, "- **low** (adjective) → value note.priority low.")),
            "g58": ("- model line `object folder` in notes\n- term `folder → object folder` in notes",
-                   (NOTES, FOLDER))}
+                   (NOTES, FOLDER)),
+           "g72": ("- term `sort` in notes", (NOTES, BARE))}
 WORLDS = {}
 
 
@@ -104,6 +107,13 @@ def _folder(step):
     return _retiring(step)
 
 
+def _bare(step):
+    """notes' layer given BARE, which the item retires by its word (g72, b1205)."""
+    vocabulary = step.repo / NOTES
+    vocabulary.write_text(vocabulary.read_text().rstrip("\n") + "\n" + BARE + "\n")
+    return _retiring(step)
+
+
 def _retiring(step):
     return NOTEBOOK % ("### retirements\n\n%s" % RETIRES[group(step)][0])
 
@@ -123,6 +133,7 @@ WORLDS.update({
     "g56": _retiring,
     "g57": _retiring,
     "g58": _folder,
+    "g72": _bare,
 })
 
 

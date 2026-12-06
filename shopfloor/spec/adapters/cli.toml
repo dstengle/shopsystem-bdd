@@ -1707,6 +1707,7 @@ command = "work line"
 requirements = [
   "drafting#r77: When the person retires a term in an item, the drafting service shall keep the term in the item.",
   "drafting#r121: If the person retires a term that no module holds in an item, then the drafting service shall refuse the request and name the term.",
+  "drafting#r137: When the person retires a term that means no element in an item, the drafting service shall keep the term in the item.",
 ]
 [operations."drafting.retire term".parameters]
 item = { positional = 1 }
@@ -2015,6 +2016,7 @@ requirements = [
   "drafting#r105: When the person rewords a term in an item, the drafting service shall keep a different term in the item, return the term and complete the request.",
   "drafting#r109: While a term means an element that the term does not fit, if the person rewords the term in an item, then the drafting service shall refuse the request and name the term.",
   "drafting#r112: While a term violates `v_t6`, when the person rewords the term in an item, the drafting service shall keep the term in the item, name `v_t6` and complete the request.",
+  "drafting#r136: When the person rewords a term that means no element in an item with a capability, the drafting service shall keep a different term in the item.",
 ]
 [operations."drafting.reword term".parameters]
 item = { positional = 1 }

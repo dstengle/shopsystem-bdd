@@ -149,3 +149,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g71] An item applied that retires a capability keeps it with the status retired
 - [r71] While an item retires a capability, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and set the status of the capability to `retired`.
 
+### [g72] An item applied that retires a term meaning no element keeps a module without it
+- [r72] While an item retires a term that means no element, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
+

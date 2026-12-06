@@ -777,3 +777,21 @@ shall [x3: service the batches service (constant), x5: service the specification
     keep(e2, subject: x5, object: x2)
     initiates(e3, subject: x5, status(x2) = `retired`)
 ```
+
+## r72
+From: b1205 r72.
+
+```reading
+While an item retires a term that means no element, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
+shall [x4: service the batches service (constant), x6: service the specification service (constant)]
+  while [x1: item, x2: term]
+    not [x3: element]
+      mean(subject: x2, object: x3)
+    retire#7(subject: x1, object: x2)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response [x7: module]
+    not
+      in(x2, x7)
+    keep(e2, subject: x6, object: x7)
+```

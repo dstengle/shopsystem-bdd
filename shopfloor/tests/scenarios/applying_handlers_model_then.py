@@ -74,7 +74,7 @@ def _retired(step, tag):
 
 
 def _module(step, tag):
-    """The module kept: holding what the item moves (g53-g55), or without what it retires (g56-g58)."""
+    """The module kept: holding what the item moves (g53-g55), or without what it retires (g56-g58, g72)."""
     (_moved if tag in ("g53", "g54", "g55") else _retired)(step, tag)
 
 
