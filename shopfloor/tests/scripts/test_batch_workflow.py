@@ -50,3 +50,27 @@ def test_it_stays_deterministic_on_resume():
 def test_building_a_batch_starts_it():
     skill = SKILL.read_text(encoding="utf-8")
     assert "workflows/batch.js" in skill and "Workflow tool" in skill, "building-a-batch does not start the workflow"
+
+
+def test_it_concludes_a_review_from_the_reviewers_transcript_found_by_its_meta_file():
+    source = text()
+    review = source[source.index("async function review("):source.index("async function fix(")]
+    assert "meta.json" in review and "'shopfloor:pr-reviewer'" in review, "the reviewer's meta file is not looked up"
+    assert "work batch reviewed ${B} --reply" in review, "the review is not concluded from the transcript"
+    assert "${B} review ${k} ${TAG}" in review, "the reviewer's description does not carry the run's tag"
+
+
+def test_it_takes_a_run_tag():
+    source = text()
+    assert re.search(r"(?m)^const TAG = args\.tag\b", source), "no run tag"
+    assert "tag}" in source[:source.index("\n}\n")], "the meta's whenToUse does not name the tag"
+
+
+def test_it_writes_no_findings_file():
+    source = text()
+    assert "step['findings file']" not in source and "Write tool" not in source, "the script still saves a findings file"
+
+
+def test_building_a_batch_passes_a_run_tag():
+    skill = SKILL.read_text(encoding="utf-8")
+    assert re.search(r"directives: <[^>]*>, tag: <[^>]*date and time>", skill), "building-a-batch passes no tag"
