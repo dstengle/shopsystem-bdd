@@ -41,6 +41,7 @@ else:   # loaded by path, as `features vocab --check` loads it
 HANDLERS, CLAIMS = {}, defaultdict(set)
 origin = vocab4.requested.origin     # the capability a scenario's group moved from, which handlers know it by
 FOUR_CHAINS, FOUR_RUN = {}, {}     # world_four's chains of grammar 4's handlers, and the runner of each
+ENDS = []     # the checks a handler module registers for a scenario's end (`at_end`): each, of the context, its problems
 
 
 def handler(template, term=None):
@@ -51,6 +52,20 @@ def handler(template, term=None):
         HANDLERS.setdefault((template, term), fn)
         return fn
     return mark
+
+
+def at_end(fn):
+    """`@at_end`: fn(context) gives the problems left at a generated scenario's end (a name a Then left to one of
+    several and no later Then named, b283); registered once."""
+    where = (fn.__code__.co_filename, fn.__qualname__)
+    if where not in {(f.__code__.co_filename, f.__qualname__) for f in ENDS}:
+        ENDS.append(fn)
+    return fn
+
+
+def scenario_end(context):
+    """The problems every check registered with `at_end` finds in a scenario's context."""
+    return [p for fn in ENDS for p in fn(context)]
 
 
 def lookup(template, term):
@@ -154,6 +169,7 @@ def pytest_bdd_after_scenario(request):
         return
     problems = u_problems(request.node.__dict__.get("_shop_runs", []),
                           getattr(request.node, "_shop_unpushable", False))
+    problems += scenario_end(request.getfixturevalue("context"))
     if problems:
         pytest.fail("\n".join(problems), pytrace=False)
 

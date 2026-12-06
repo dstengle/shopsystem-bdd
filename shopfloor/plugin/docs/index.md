@@ -86,6 +86,8 @@ reach for when you need them.
   with the records policy.
 - [Writing requirements](writing-requirements.md): the controlled language for writers, with "this, not that" pairs.
 - [How it works](how-it-works.md): from a line to a test, and the machinery of a batch.
+- [Glossary](glossary.md): the plugin's words (bounded context, controlled language, shop, item, batch, ready,
+  upstream, GF), each in plain words.
 
 **Looking up**, exact and complete:
 

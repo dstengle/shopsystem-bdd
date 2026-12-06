@@ -112,7 +112,7 @@ service code analysis
   operation trace(identifier, file view (flag))  outcomes: returned | refused: identifier undefined, coverage map missing, analysis tool missing
   operation screen(Python file)  outcomes: returned
   operation locate(identifier)  outcomes: returned | refused: identifier undefined, analysis tool missing
-  operation lint(file, repository)  outcomes: returned → the findings | failed → each finding | refused: analysis tool missing
+  operation lint(file, repository)  outcomes: returned → the findings | failed → each finding | refused: analysis tool missing, no Python file differing from the base branch
   operation size(repository, size limit)  outcomes: passed | failed → each Python file over the size limit
 
 service feature reading

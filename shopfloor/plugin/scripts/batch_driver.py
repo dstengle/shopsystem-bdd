@@ -41,7 +41,9 @@ RULES = (
     ("Never use `git stash`: every worktree shares one stash list, so two tasks' stashes swap; to see a test "
      "red, put files back with `git checkout <commit> -- <path>` or a scratch copy."),
     "Don't push and don't run `shop work` commands that commit.",
-    "A scenario that passes before it is built (an XPASS) means a test step is too loose: say so in the reply.",
+    ("A scenario that passes before it is built (an XPASS): of a new id of an item with `retired:` ids, it is a "
+     "reworded line whose behaviour exists; its steps are confirmed against the line as now worded, its id taken out "
+     "of `unbuilt:`, and the reply says so. Of a line that is no reword, a test step is too loose: tighten it."),
     ("There is no brief or result file: reply with what was built and its commits, or with one question, never a "
      "guess. `shop work batch done` runs the whole suite in the worktree and refuses with its last lines."),
 )

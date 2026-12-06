@@ -160,7 +160,7 @@ def feature_text(w, f):
     out = (" ".join(tags) + "\n" if tags else "") + "Feature: %s\n" % f + ("  Rule: %s\n" % rule[0] if rule else "")
     docs = [d for f2, d in facts(w, "has", ("feature file",), ("docstring",)) if f2 == f]
     scenarios = [s for s in free(w) if owner(w, s) == f]
-    if rule and not scenarios:
+    if (rule or docs) and not scenarios:     # a docstring is under a step of a scenario, the file's tags on it (b283)
         scenarios = ["under"]
     for n, s in enumerate(scenarios):
         own_tags = [tag(w, t) for s2, t in facts(w, "has", SCENARIOS) if s2 == s and (kind(w, t) in TAGS or
