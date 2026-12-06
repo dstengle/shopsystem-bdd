@@ -45,5 +45,5 @@ def args(step):
 
 
 ROWS = [
-    (("item holds term", "requirement use term"), shelved, {}),
+    (("item holds term", "requirement use term"), shelved, {}, ("requirement has logical form",)),
 ]

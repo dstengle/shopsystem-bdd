@@ -112,10 +112,16 @@ def thingless(w):
                  and "frame" in a[1] and o == "`thing`"), None)
 
 
-def returned(w):
-    """The line of b297 the requirement's constructs say, or None."""
+def returned(w, step=None):
+    """The line of b297 the requirement's constructs say, or None; a construct a Given says beside the line's fails
+    the scenario through scenario_unread (b880)."""
     used = {o.strip("`") for v, _, o, pos in w["facts"] if v == "use" and pos and isinstance(o, str)}
-    return next((line for codes, line in RETURNED.items() if used.issuperset(codes)), None)
+    for codes, line in RETURNED.items():
+        if used.issuperset(codes):
+            if step is not None and used - set(codes):
+                sys.modules["shop_scenario_unread"].unread(step, "the constructs %s" % sorted(used - set(codes)))
+            return line
+    return None
 
 
 def preconditioned(w, code):
@@ -134,7 +140,7 @@ def example(code):
 
 def prepare(step, w, write, name, path):
     """The capability `name` whose r1 is the catalogue's example of the construct; True when one was written."""
-    code, line = construct(w), returned(w)
+    code, line = construct(w), returned(w, step)
     fact = thingless(w)
     if code is None:
         assert fact is None, "no b298 world reads the fact %r" % (fact,)

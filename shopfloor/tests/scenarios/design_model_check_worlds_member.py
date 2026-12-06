@@ -62,22 +62,29 @@ FILELESS = "When the person runs `work start`, `work` shall print a worktree tha
 UNFILLED = "When the person runs `work start`, `work` shall not print a worktree that holds a file."
 
 ROWS = [
-    (("precondition use `holds-exactly`", "precondition use `rc-subject`"), line(COVERED, capability="c1"), {}),     # b309
-    (("requirement use `is-in`", "requirement forbid act", "requirement use `holds-relation`"), line(IS_IN, HOLDS), {}),
+    (("precondition use `holds-exactly`", "precondition use `rc-subject`"), line(COVERED, capability="c1"), {},
+     ("capability has requirement", "requirement has precondition", "requirement has translation")),     # b309
+    (("requirement use `is-in`", "requirement forbid act", "requirement use `holds-relation`"), line(IS_IN, HOLDS), {},
+     ("requirement oblige act",)),
     (("precondition use `is-in`",), line(IS_IN), {}),
     (("requirement use `holds-exactly`", "requirement use `of-relation`", "requirement forbid act"),
-     line(COVERING, UNRETURNED, terms=RETURNING), {}),     # b315
+     line(COVERING, UNRETURNED, terms=RETURNING), {},
+     ("capability has requirement", "requirement has trigger", "requirement oblige act")),     # b315
     (("requirement use `holds-exactly`", "requirement use `rc-object`", "requirement forbid act"),
-     line(KEPT, UNRETURNED, terms=RETURNING), {}),
+     line(KEPT, UNRETURNED, terms=RETURNING), {},
+     ("capability has requirement", "requirement has trigger", "requirement oblige act")),
     (("requirement use `nothing`", "requirement use `rc-subject`", "requirement forbid act",
-      "requirement use `holds-relation`"), line(EMPTY, UNFULL, terms=RETURNING), {}),     # b314
+      "requirement use `holds-relation`"), line(EMPTY, UNFULL, terms=RETURNING), {},
+     ("requirement oblige act",)),     # b314
     (("requirement use `holds-relation`", "requirement use `rc-subject`", "requirement forbid act"),
-     line(FULL, UNFULL, terms=RETURNING), {}),
+     line(FULL, UNFULL, terms=RETURNING), {}, ("requirement oblige act",)),
     (("requirement use `no-noun`", "requirement use `holds-relation`", "requirement forbid act"),
-     line(FILELESS, UNFILLED), {}),
+     line(FILELESS, UNFILLED), {}, ("requirement oblige act",)),
     (("requirement use `nothing`", "requirement use `rc-subject`", "requirement forbid act"),
-     line(EMPTY, UNRETURNED, terms=RETURNING), {}),
-    (("requirement use `holds-exactly`", "requirement forbid act"), line(EXACTLY, UNPRINTED), {}),
+     line(EMPTY, UNRETURNED, terms=RETURNING), {},
+     ("capability has requirement", "requirement has trigger", "requirement oblige act")),
+    (("requirement use `holds-exactly`", "requirement forbid act"), line(EXACTLY, UNPRINTED), {},
+     ("capability has requirement", "requirement has trigger", "requirement oblige act")),
     (("requirement use `holds-exactly`",), line(EXACTLY), {}),
     (("precondition use `nothing`",), line(NOTHING), {}),
 ]

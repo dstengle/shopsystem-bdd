@@ -61,24 +61,28 @@ ROWS = [
     # forcing a Then of r3; r6 governs no publish
     (("requirement use `response-request`", "requirement govern operation", "requirement not govern operation"),
      named([REQUESTING, KEEPING, ENTAILED, NOTIFYING, NAMING_ANY, OTHER],
-           {"r1": 1, "r2": 2, "r3": 3, "r4": 4, "r5": 5, "r6": 6}), {}),
+           {"r1": 1, "r2": 2, "r3": 3, "r4": 4, "r5": 5, "r6": 6}), {},
+     ("requirement has consequence", "requirement has trigger", "requirement use operation")),
     # r38: r1 governs publish, its consequence (keep) the trigger of r2, whose consequence r4 states; r3 requests
     (("requirement use `response-request`", "requirement govern operation", "trigger use consequence"),
-     named([KEEPING, KEPT, REQUESTING, CHAINED], {"r1": 1, "r2": 2, "r3": 3, "r4": 4}), {}),
+     named([KEEPING, KEPT, REQUESTING, CHAINED], {"r1": 1, "r2": 2, "r3": 3, "r4": 4}), {},
+     ("requirement has consequence", "requirement has trigger", "requirement use operation")),
     # r39: r1 obliges a publish of `s1`, r2 forbids one of `s2`, on one trigger
     (("requirement use `response-request`", "requirement forbid act", "requirement not use code"),
-     named([REQUESTING, FORBIDDING], {"r1": 1, "r2": 2}), {}),
+     named([REQUESTING, FORBIDDING], {"r1": 1, "r2": 2}), {},
+     ("requirement has trigger", "requirement oblige act", "requirement use code")),
     # r40: r1 obliges a publish of `s1`, r2 forbids a publish of no parameter, on one trigger
     (("requirement use `response-request`", "requirement forbid act", "requirement use no code"),
-     named([REQUESTING, FORBIDDING_ANY], {"r1": 1, "r2": 2}), {}),
+     named([REQUESTING, FORBIDDING_ANY], {"r1": 1, "r2": 2}), {},
+     ("requirement has trigger", "requirement oblige act", "requirement use code")),
     # r41: r1 obliges a publish of at least two design-decisions, r2 forbids a publish, on one trigger
     (("requirement use `count`", "requirement use operation", "requirement forbid act"),
-     named([COUNTING, FORBIDDING_A], {"r1": 1, "r2": 2}), {}),
+     named([COUNTING, FORBIDDING_A], {"r1": 1, "r2": 2}), {}, ("requirement has trigger", "requirement oblige act")),
     # r42: r1 obliges a publish of a design-decision outside r2's only, on one trigger
     (("requirement use `only`", "requirement use operation", "requirement oblige act"),
-     named([CHECKED, ONLY], {"r1": 1, "r2": 2}), {}),
+     named([CHECKED, ONLY], {"r1": 1, "r2": 2}), {}, ("requirement has trigger",)),
     # r43: r1 requests publish of `s1` by the decisions service; r3 governs it as the person's request, forcing a Then
     # of the line on the person's entering if it fired
     (("requirement use `response-request`", "requirement govern operation", "requirement has requester"),
-     named([REQUESTING, KEEP, OTHER_REQUESTER], {"r1": 1, "r3": 3}), {}),
+     named([REQUESTING, KEEP, OTHER_REQUESTER], {"r1": 1, "r3": 3}), {}, ("requirement use operation",)),
 ]
