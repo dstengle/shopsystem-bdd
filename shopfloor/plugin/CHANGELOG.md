@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.54 | [0.54.0](#0540-live-directives-counted-and-reviewed-and-an-operational-review-of-batches) |
 | 0.53 | [0.53.0](#0530-every-command-of-shop-exits-0-but-on-a-crash) |
 | 0.52 | [0.52.4](#0524-a-batch-runs-as-a-workflow-not-a-driver-agent) · [0.52.3](#0523-you-type-the-session-replies) · [0.52.2](#0522-reviewing-users-reports-and-the-first-run-story-in-every-doc) · [0.52.1](#0521-the-launch-polish-and-reports-linked-to-items) · [0.52.0](#0520-the-launch-for-new-users-setup-is-one-ask-and-the-docs-are-a-conversation) |
 | 0.51 | [0.51.0](#0510-the-plugin-is-named-shopfloor-and-published-from-its-own-repository) |
@@ -38,30 +39,61 @@ been renamed or retired since.
 
 ## Unreleased
 
+## 0.54.0: live directives counted and reviewed, and an operational review of batches
+
+- **A session's start counts your live directives and asks you to review them** (b1107). You are told how
+  many directives are live at a session's start; past ten live, or for each one older than seven days (the
+  directive age limit), the session offers the directive review.
+- **A skill reviews your directives with you** (b1108): `reviewing-directives` lists each live directive with its date
+  and quote, groups those that say the same and, on your word for each, promotes it to a backlog item, keeps it or
+  drops it. Ask "Review my directives".
+- **A skill writes a directive when you set a standing direction** (b1167): `writing-a-directive` fires on words such
+  as "from now on", "for this week", "until I say otherwise" or "I'm going offline, keep...". A section "Directives"
+  in [Working with Claude](docs/working-with-claude.md) says what a directive is, which words make one and how to see
+  and tidy them.
+- **An operational review of batches** (b1157): `shop measure review batches --batch <batch>` keeps a record of the
+  trends across the measured batches since that one (cost by role, wall time against session time, agent time by
+  role and by agent type, tool runs and the other signals: findings, fix rounds, parked items, refused done runs,
+  defects, stalls), with each figure's outliers named. The skill `reviewing-operations` (b1163) runs it every few
+  batches or when you ask how the system performs, and turns what moved into backlog items.
+- **Titles beside ids are shorter** (b1169): a displayed message names an item's title only at the id's first mention,
+  cut to 60 characters, and a batch id shows its item count and item ids, not every title.
+- **A glossary for newcomers** (b1111): [Glossary](docs/glossary.md) says in plain words what bounded context,
+  controlled language, shop, item, batch, ready, upstream and GF mean, linked from the README.
+- **Shaping several items at once runs as a workflow** (b1160): `plugin/workflows/shape.js` dispatches one agent of the
+  new type `item-shaper` per item, in parallel, in place of general-purpose agents.
+- **A batch writes its user-visible line under this changelog's Unreleased heading** (b1168), in the same pull request.
 - **A term of the shared vocabulary is kept on its item** (b398). `shop work line <item> --shared --term "<entry>"`
   keeps a vocabulary entry for `spec/vocabulary/shared.md`, the words every module reads (an actor, usually), in the
   item's `### shared model` block, refused naming the term when shared.md or the item has it already; the readiness
   bar reads the item with it laid, and its batch lays it into shared.md. Nothing is written into `spec/` by hand
   between an item's steps any more.
-
 - **`shop work ready` names a term's lexicon problem though one alike is already in the specification** (b168). The
   readiness bar counted the lexicon's problems as a set, so an item's term whose problem read the same as one a module's
   term already had (another term of the same word in the same layer, its gloss two sentences) passed; it counts them
   now, and refuses the item naming the term and the rule.
-
 - **An upgrade says it commits and pushes before it does** (b110). The session offered an upgrade is told that
   `shop migrate upgrade` commits every step in one commit and pushes that commit; `shop migrate --help` says
   `migrate run` commits nothing and `migrate upgrade` commits and pushes.
-
 - **`shop spec check` says what clears a warning a new context expects** (b1170). The warnings a fresh context shows
   before its first lines are merged (`w_unserved_job`, `w_unserved_cap`, `w_unplayed_actor`, `w_untriggered_actor`,
   `w_unreached_sub`) each have a `remedy:` line under their heading, saying they are expected at that stage and the
   step that clears them; `--json` gives them under `remedies`, and the rule catalogue as `- Remedy:`.
-
 - **A line whose subject is a word no term has is refused naming the word** (b1143). `shop spec parse`, with or
   without `--item`, says the subject's word is no term's and gives the vocabulary entry that would declare it, an
   actor's among them (`- **the person** (proper noun) → actor the person. <definition>`), in place of a verb's frame
   the word was never meant to fit.
+- **`shop tools check` with no file and no `--base` refuses when no Python file differs from the base branch** (b293),
+  naming the base branch, in place of printing "nothing to check" and passing.
+- **`shop work chore` corrects an in-batch chore item's files** (b1165), so a wrong path found at `work batch done` no
+  longer parks the item.
+- **An item given back at opening for a broken rule or a given-back dependency frees its share of the review limit**
+  (b1161), as one given back for a scenario passing on the lay did (b883).
+- **`shop features generate` keeps the scenario of a group whose code names things of two kinds** (b737) across its
+  lines, in place of dropping it as reading two ways.
+- Batch-brief and test fixes: the batch brief allows a reworded line whose behaviour exists to pass before it is built
+  (b248); the scenario handlers keep every candidate of a printed thing and check what they replace (b283); the
+  review-limit world's own item has a trigger of its own (b1164).
 
 ## 0.53.0: every command of shop exits 0 but on a crash
 

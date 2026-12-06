@@ -48,6 +48,23 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.53 to 0.54
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is. A repository still on 0.52
+runs the 0.53.0 "status gates" step first (below): if your CI or a script reads the exit of a `shop` command, it
+passes on a failed check until you rewrite each line that step names.
+
+**Your directives are counted at a session's start (0.54.0).** The session tells you how many directives are live
+and, past ten or for one older than seven days, offers to review them with you; say "Review my directives" at any
+time. Nothing to change.
+
+**Titles beside ids are shorter (0.54.0).** An item's title shows only at its id's first mention in a message, and a
+batch id shows its item count and ids. Nothing to change.
+
+**A shared vocabulary term goes on its item (0.54.0).** `shop work line <item> --shared --term "<entry>"` keeps an
+entry for `spec/vocabulary/shared.md` on the item, and its batch writes it; write no entry into that file by hand.
+
 ## From 0.52 to 0.53
 
 **One upgrade step, 0.53.0 "status gates".** From 0.53.0 every `shop` command exits 0 when it ran to its response, a
