@@ -99,6 +99,14 @@ def given_attribute(step):
                                count=1, flags=re.MULTILINE))
 
 
+@W.own("GivenK_A", "term", registry=False)
+def given_unlabelled(step):
+    """`the term t1 has no part of speech` (b171): the term the capability's context holds, under a label that is no
+    part of speech, written when the command runs (feature_file_tools_capability's `unlabelled`)."""
+    assert not step.values and step.attribute == "part of speech", step.text
+    W.world(step)["unlabelled"] = step.names[0].strip("`")
+
+
 # --- the When -----------------------------------------------------------------------------------------------------
 def argument(w, text):
     return text.strip("`") if text.startswith("`") else W.value(w, W.ref(text))
