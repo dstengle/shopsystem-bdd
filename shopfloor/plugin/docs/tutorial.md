@@ -34,8 +34,8 @@ fails. Your progress is kept in the folder's `.tutorial/`, so a later session go
 Install the plugin as [getting started](getting-started.md#2-install-the-plugin) says, in an empty folder, and restart
 the session. You need two more things:
 
-- **A git identity**, the name and address the commits are made with: `git config --global user.name "Your Name"` and
-  `git config --global user.email you@example.org`. Founding the context is refused without one.
+- **A git identity**, the name and address the commits are made with. If git has none, the session asks you for them
+  and sets them before it founds the context: you type no command for it.
 - **A GitHub repository of your own**, empty, that you can push to, with `gh` logged in (`gh auth login`). The page's
   `https://github.com/example/notes-cli` stands for it: say your repository's address in its place. The walk can't go
   past step 7 without it, since the batch's pull request is opened there and merged in step 8. Before that, a `shop`
@@ -47,9 +47,19 @@ Run the commands from the folder you started in: the paths on this page are rela
 
 **You say:**
 
-> Set up this repository for the plugin. It's the notes CLI, bounded-context/example.org/notes/notes-cli: a
-> command-line tool that keeps short notes, where the person adds a note, lists them and removes one. It is not an
-> editor and not a sync service. Push it to https://github.com/example/notes-cli.
+> Set up this repository for the plugin. It's the notes CLI: a command-line tool that keeps short notes, where the
+> person adds a note, lists them and removes one. It is not an editor and not a sync service. Push it to
+> https://github.com/example/notes-cli.
+
+The session proposes the context's id, `bounded-context/<domain>/<path>`, from the folder's name, and what the context
+is for from your words, and asks you only to confirm, as [getting started](getting-started.md#3-set-up-the-repository)
+shows:
+
+```text
+I'll found the context bounded-context/example.org/notes/notes-cli, for keeping a writer's notes. Shall I?
+```
+
+You confirm, or say what to change: "Yes."
 
 **The session does:** it makes the folder a git repository with the GitHub remote you named, and founds the context
 with its id and purpose.

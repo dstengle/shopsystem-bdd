@@ -21,7 +21,7 @@ Scenario: An idea shaped becomes shaped
   Then the backlog service sets the status of the item i1 to `shaped`
 ```
 
-Both are real: they are `r14` of this repository's own [`spec/capabilities/items.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/capabilities/items.md)
+Both are real: they are `r14` of the plugin's own spec, kept in dstengle/shopsystem-bdd, [`spec/capabilities/items.md`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/capabilities/items.md)
 and its scenario in [`features/items.feature`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/features/items.feature).
 
 ## Where to start

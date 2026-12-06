@@ -4,7 +4,7 @@
   "steps": [
     {
       "heading": "Before you start: an empty folder",
-      "say": "Set up this repository for the plugin. It's the notes CLI, bounded-context/example.org/notes/notes-cli: a command-line tool that keeps short notes, where the person adds a note, lists them and removes one. It is not an editor and not a sync service. Push it to https://github.com/example/notes-cli.",
+      "say": "Set up this repository for the plugin. It's the notes CLI: a command-line tool that keeps short notes, where the person adds a note, lists them and removes one. It is not an editor and not a sync service. Push it to https://github.com/example/notes-cli.",
       "check": {
         "run": "git ls-files spec/index.md",
         "expect": [
