@@ -216,6 +216,7 @@ the rest. [Getting started](docs/getting-started.md) walks through each thing to
 | know the parts of a spec, adapters and decisions | [Concepts](docs/concepts.md) |
 | look up a command | [Commands](docs/reference/commands.md) |
 | see the skills and agents | [The docs' home](docs/index.md) |
+| know what a word of the plugin means | [Glossary](docs/glossary.md) |
 
 Every page is listed in [the docs' home](docs/index.md); what changed is in [CHANGELOG.md](CHANGELOG.md). The plugin
 is under the [Apache License 2.0](LICENSE), with [third-party notices](THIRD_PARTY_NOTICES.md).
