@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r48, r49]
 ---
 
 # Consistency
@@ -208,4 +208,10 @@ The requirements examined together: contradictions, what a line adds over the ot
 
 ### [g47] spec explain says a request's recipient with the preposition its verb's frames share when no frame fits the kinds of the request
 - [r47] While a requirement has a trigger and the requirement has a consequence and another requirement that has the trigger uses `response-request` and `oblique-role` and a term has a frame that has a preposition and the term has another frame that has the preposition, when the person explains the requirement, the language service shall return the requirement and the consequence.
+
+### [g48] spec logic reads a relation of cardinality many as relating a thing to any number of things
+- [r48] While the cardinality of a relation is `many` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall return `L1`.
+
+### [g49] spec logic reads a relation of cardinality one as relating a thing to one thing
+- [r49] While the cardinality of a relation is `one` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall complete the request.
 

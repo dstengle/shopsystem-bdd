@@ -551,4 +551,7 @@ object job id form kind of artifact
 object remedy kind of text
 
 object participle form kind of text
+
+object relation
+  attributes: cardinality
 ```

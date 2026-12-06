@@ -359,3 +359,5 @@ module: specification
 - **the job id form** (proper noun) → object job id form. Lower-case words joined by hyphens, as `keep-notes`, the id a job is declared with.
 - **remedy** (noun) → object remedy. What a warning that a new bounded context expects at its stage is cleared by, printed beside the rule's row, as "expected until a requirement group serves the job". Plural: remedies.
 - **participle form** (noun) → object participle form. The second of a verb's `Forms:`, its past participle, as `committed` of `commit`. Plural: participle forms.
+- **relation** (noun) → object relation. A relation of the domain model from an object to the objects it names, as a `relations:` line declares it with its phrase, its targets and its cardinality. Plural: relations.
+- **cardinality** (attribute) → attribute relation.cardinality. How many things of its targets a relation relates one thing to, `one` or `many` (any number) as its line of the domain model says.
