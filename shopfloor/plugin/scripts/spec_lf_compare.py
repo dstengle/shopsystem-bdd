@@ -78,13 +78,30 @@ def universal(w, u, atom, pol, refs):
 
 # --- the steps -----------------------------------------------------------------------------------------------------
 def said(items, pos=True):
-    """[(x, T, op, y, pos)] of every comparison of two things' values `items` (a pre-state) say."""
+    """[(x, T, op, y, pos)] of every comparison of two things' values `items` (a pre-state) say, those of the scope of
+    an every box among them (b319: said of the K the steps bring in for it)."""
     out = []
     for i in items:
         if isinstance(i, Box) and i.op == "not" and not i.refs:
             out += said(i.body, not pos)
+        elif isinstance(i, Box) and i.op == "every" and pos:
+            out += said(i.scope.body, pos)
         elif isinstance(i, Atom) and i.pred == PRED:
             out.append(i.args + (pos,))
+    return out
+
+
+def stated(r):
+    """said(r.pre), with the comparisons of the scope of each every box of it said of each member the first line's
+    parts give it, as the steps say the scope of that member (spec_steps4_counter, b319)."""
+    import spec_steps4_counter  # here: the steps import this module through spec_steps4
+    out = said(r.pre)
+    for box in r.pre:
+        if isinstance(box, Box) and box.op == "every" and len(box.refs) == 1:
+            u = box.refs[0]
+            for y in spec_steps4_counter.members(r, box, list(box.body)):
+                out += [(y if a == u else a, term, op, y if b == u else b, pos)
+                        for a, term, op, b, pos in said(box.scope.body)]
     return out
 
 
@@ -98,7 +115,7 @@ def holds(t, v, op, w, pos):
 def values(r, t, refs):
     """{referent: value} of `refs`' values of `t` that meet every comparison the pre-state says of them and every
     value and point spec_lf_order's bounds say of each, the first in candidate order; None when none does."""
-    comps = [c for c in said(r.pre) if c[1] == t.term]
+    comps = [c for c in stated(r) if c[1] == t.term]
     own = {x: spec_lf_order.bounds(r.pre, x, t.term) for x in refs}
     points = [w for b in own.values() for _, w, _ in b if spec_lf_order.key(t, w)]
     pools = {x: pool(r, spec_lf_order.own(r, x, t.term), points) for x in refs}
@@ -138,7 +155,7 @@ def value_of(r, x, t):
     chosen once a Reader for every thing compared."""
     memo = r.__dict__.setdefault("compared", {})
     if t.term not in memo:
-        refs = list(dict.fromkeys(z for a, term, _, b, _ in said(r.pre) if term == t.term for z in (a, b)))
+        refs = list(dict.fromkeys(z for a, term, _, b, _ in stated(r) if term == t.term for z in (a, b)))
         memo[t.term] = values(r, t, refs) if refs else {}
         if memo[t.term] is None:
             import spec_steps4_boxes  # here: the steps import this module through spec_steps4
