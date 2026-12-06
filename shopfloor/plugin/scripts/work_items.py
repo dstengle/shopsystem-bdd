@@ -1,5 +1,6 @@
-"""The plugin's pytest plugin: on every run, a scenario of a requirement its codified capability lists in `unbuilt:`
-is a strict xfail (spec_unbuilt). Standard library and pytest only.
+"""The plugin's pytest plugin: a scenario of an `unbuilt:` requirement is a strict xfail, $SHOPSYSTEM_UNBUILT_NONSTRICT
+naming the tree a non-strict one (spec_unbuilt, `work batch done`'s task runs, batches r19). Standard library and
+pytest only.
 
 It keeps the name of plugin 0.30's `--work-item` plugin, whose options went with `work run` in 0.31.0 (workflow
 simplification plan 9, D14), because `batch_tasks`' default test command and consumers' `[batch] tests` load it as
@@ -84,7 +85,7 @@ def pytest_collection_modifyitems(config, items):
 
     root = spec_root(config)
     if root is not None:
-        spec_unbuilt.mark(items, root)     # an unbuilt requirement's scenario is a strict xfail
+        spec_unbuilt.mark(items, root)     # strict xfail unless $SHOPSYSTEM_UNBUILT_NONSTRICT names root
     if os.environ.get(LAID):
         _keep_laid(config, items)
 
