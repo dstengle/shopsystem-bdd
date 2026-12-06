@@ -933,3 +933,24 @@ shall [x4: thing `no-noun` (parameter), x5: thing `rc-object` (parameter), x6: t
     of(x12, x2)
     keep(e2, subject: x11, object: x12)
 ```
+
+## r51
+From: b319 r51.
+
+```reading
+While the precondition of a requirement of a requirement group of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.
+shall [x5: thing `every` (parameter), x6: thing `value-compare` (parameter), x7: agent the person (constant), x9: service the scenarios service (constant)]
+  while [x1: requirement, x2: requirement group, x3: capability, x4: precondition]
+    of(x2, x3)
+    of(x1, x2)
+    of(x4, x1)
+    use(subject: x4, object: x5)
+    use(subject: x4, object: x6)
+  when [x8: feature]
+    of(x8, x3)
+    request(e1, scenarios.generate, subject: x7, object: x8)
+  response [x10: scenario]
+    of(x10, x2)
+    satisfy(subject: x10, object: x4)
+    keep(e2, subject: x9, object: x10)
+```

@@ -290,3 +290,6 @@ the capability `shelf` holds:
 ### [g50] generation keeps the scenario of a group whose code names things of two kinds
 - [r50] While a requirement of a requirement group of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the requirement group uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
 
+### [g51] generation satisfies every over a comparison of two things' values in a precondition
+- [r51] While the precondition of a requirement of a requirement group of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.
+
