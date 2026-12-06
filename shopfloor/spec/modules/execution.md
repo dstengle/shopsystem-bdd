@@ -100,6 +100,8 @@ object settings file kind of file
   relations: holds → setting (many)
   relations: holds → batch rule (many)
   relations: holds → test command (many)
+  relations: holds → code rule (many)
+  relations: holds → review check (many)
 
 object delivery settings form kind of artifact
 
@@ -157,6 +159,7 @@ object context configuration form kind of artifact
 
 object review brief kind of file
   relations: for → head (one)
+  relations: holds → code rule (many)
 
 object head
 
@@ -189,4 +192,12 @@ object shop folder kind of context folder
 
 object issue host
   attributes: access: granted | denied
+
+object code rule kind of text
+
+object layout rule kind of code rule
+
+object size rule kind of code rule
+
+object review check kind of text
 ```
