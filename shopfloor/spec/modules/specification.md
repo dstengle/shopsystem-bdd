@@ -510,6 +510,7 @@ object coupling
   relations: holds → homonym (many)
 
 object word kind of text
+  relations: begins with → preposition (many)
 
 object homonym kind of text
   relations: has → word (one)

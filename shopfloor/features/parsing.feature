@@ -395,3 +395,18 @@ Feature: Parsing
     When the person parses the requirement r1 with the logical form
     Then the language service returns the logical form l1
     And the logical form l1 holds the shared image s1
+
+  @g38 @r38
+  Scenario: A requirement that leaves out the preposition of its verb's frame is refused naming the verb and the preposition
+    Given a frame f1
+    And a verb v1
+    And the verb v1 has the frame f1
+    And a preposition p1
+    And the frame f1 has the preposition p1
+    And a requirement r1
+    And the requirement r1 uses the verb v1
+    And the requirement r1 omits the preposition p1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the verb v1
+    And the language service names the preposition p1

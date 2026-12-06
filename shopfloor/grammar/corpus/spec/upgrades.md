@@ -530,24 +530,6 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
       notify(e3, subject: x5, object: x4, of: x7)
 ```
 
-## r30
-From: migration-tools#r84, reworded in request words (0.38.0).
-
-```reading
-While the release of this repository is `0.34.0` and the release of the plugin is `0.34.1`, when the person upgrades this repository, the upgrades service shall return `no upgrade step is pending`, change the plugin version file of this repository and keep the plugin version file.
-shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x3: agent the person (constant), x4: service the upgrades service (constant), x5: text `no upgrade step is pending` (constant)]
-  while
-    release(x1) = `0.34.0`
-    release(x2) = `0.34.1`
-  when
-    request(e1, upgrades.upgrade, subject: x3, object: x1)
-  response [x6: plugin version file]
-    return(e2, subject: x4, object: x5)
-    of(x6, x1)
-    change(e3, subject: x4, object: x6)
-    keep(e4, subject: x4, object: x6)
-```
-
 ## r32
 From: b318 r32.
 
@@ -1160,4 +1142,25 @@ shall [x1: repository "the repository the request is made in" (indexical), x3: s
     notify(e4, subject: x3, object: x2, of: x6)
     notify(e5, subject: x3, object: x2, of: x7)
     notify(e6, subject: x3, object: x2, of: x8)
+```
+
+## r67
+Retires: r30. From: b1174 r67.
+
+```reading
+While the release of every upgrade step is not after the release of this repository and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall return `no upgrade step is pending`, change the plugin version file of this repository and keep the plugin version file.
+shall [x2: repository "the repository the request is made in" (indexical), x3: plugin "the plugin the request is made with" (indexical), x4: agent the person (constant), x5: service the upgrades service (constant), x6: text `no upgrade step is pending` (constant)]
+  while
+    every [x1: upgrade step]
+      scope
+        not
+          cmp(release(x1), after, release(x2))
+    cmp(release(x2), before, release(x3))
+  when
+    request(e1, upgrades.upgrade, subject: x4, object: x2)
+  response [x7: plugin version file]
+    return(e2, subject: x5, object: x6)
+    of(x7, x2)
+    change(e3, subject: x5, object: x7)
+    keep(e4, subject: x5, object: x7)
 ```

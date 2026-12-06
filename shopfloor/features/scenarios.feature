@@ -874,3 +874,16 @@ Feature: Scenarios
     Then the scenarios service keeps the scenario s1
     And the requirement group r2 has the scenario s1
     And the scenario s1 satisfies the precondition p1
+
+  @g52 @r52
+  Scenario: Generating a feature with a term of no part of speech names the two verb parts of speech
+    Given a term t1
+    And the term t1 has no part of speech
+    And a feature f1
+    And a capability c1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the scenarios service refuses this request
+    And the scenarios service names the term t1
+    And the scenarios service names `(verb, state)`
+    And the scenarios service names `(verb, action)`
