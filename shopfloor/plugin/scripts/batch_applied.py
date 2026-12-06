@@ -45,7 +45,7 @@ def refused(reply, command=COMMAND):
     return reply.content
 
 
-def _work(root, tree, before_items, item):
+def _work(root, tree, before_items, item, batch=None):
     """In the task's worktree: the item applied, validated and its scenarios run; (the apply's content, the reasons
     it is given back, a refusal's text or None, the phases timed), so that it can run in a process of its own."""
     phases.started()
@@ -59,7 +59,7 @@ def _work(root, tree, before_items, item):
         if not reasons:
             notes = []
             with phases.phase(phases.SCENARIOS):
-                passing = batch_laid.passing(root, tree, [item], notes)
+                passing = batch_laid.passing(root, tree, [item], notes, batch)
             reasons = passing[0][1] if passing else []
             content = dict(content, unrun=notes,       # its laid scenarios' run that stopped before any (b507)
                            passing=bool(reasons))      # given back for a scenario passing on the lay (b883)
@@ -73,8 +73,8 @@ def _worked(args):
 
 
 def _wave(root, jobs):
-    """`_work` of each job ((root, tree, before items, item)), side by side in processes of their own when there is
-    more than one (b874: an opening's applies run in parallel), each one's phases added with its share."""
+    """`_work` of each job ((root, tree, before items, item, batch name)), side by side in processes of their own when
+    there is more than one (b874: an opening's applies run in parallel), each one's phases added with its share."""
     if len(jobs) == 1:
         timing = phases.running()
         was = phases.stopped()          # the one job times itself in this process: kept, and resumed after it
@@ -135,7 +135,7 @@ def applied(root, name, forked, picked, made, first=0):
             with phases.phase(phases.COMMIT):
                 add_tree(root, tree, branch, start)
             wave.append((item, tree, branch, mine))
-            jobs.append((root, tree, before, item))
+            jobs.append((root, tree, before, item, name))
         for (item, tree, branch, mine), (content, reasons, refusal, _) in zip(wave, _wave(root, jobs) if jobs else []):
             if refusal is not None:
                 raise Refused(refusal)
