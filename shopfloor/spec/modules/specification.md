@@ -380,6 +380,7 @@ object plan kind of file
 object element
   relations: refers to → term (many)
   relations: holds → member line (many)
+  relations: belongs to → element (many)
 
 object contract kind of artifact
   relations: holds → operation | property | requirement (many)
@@ -560,4 +561,7 @@ object relation
   attributes: cardinality
 
 object shared image kind of text
+
+object base grammar kind of file
+  relations: has → term (many)
 ```
