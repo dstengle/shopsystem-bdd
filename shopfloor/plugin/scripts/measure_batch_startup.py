@@ -1,7 +1,8 @@
 """A batch's start-up, digressions and review waits (capability measurement, b1003): of the main sessions' requests in
 the batch's window, only the start-up of the session that started the batch is the batch's (from the batch's start
 to its dispatch of the driver described `<batch> driver`, or to the window's end with no driver); every other one is
-a digression, counted in no role of the batch. A review's wait runs from the last request of its reviewer (the
+a digression, counted in no role of the batch, as is each subagent whose description does not name the batch (b1156,
+measurement r15). A review's wait runs from the last request of its reviewer (the
 subagent described `<batch> review <k>`) to the commit that recorded the review. Standard library only."""
 import datetime
 import subprocess
@@ -34,18 +35,31 @@ def starting_session(requests, types, batch, started):
     return min(main, key=lambda r: r.at).session if main else None
 
 
+def elsewhere(types, batch):
+    """The agents dispatched with a description that does not name the batch (no word of it is the batch's name,
+    b1156): another work's dispatch in the batch's window, as a digression. An agent with no description is left to
+    the batch's roles."""
+    return {agent for agent, (_, text) in types.items() if (text or "").split() and batch not in text.split()}
+
+
 def split(requests, types, batch, window):
     """(the requests counted for the batch, the digressions' requests, the starting session): a main session's
     request inside the window is a digression unless it is the starting session's at or before the driver's first
-    request."""
+    request; every request of a subagent whose description does not name the batch and whose first request is inside
+    the window is a digression's (b1156)."""
     session = starting_session(requests, types, batch, window[0])
     drivers = described(types, batch, "driver")
     dispatched = min((_second(r.at) for r in requests if r.agent in drivers), default=window[1])
+    first = {}
+    for r in requests:
+        first[r.agent] = min(first.get(r.agent, r.at), r.at)
+    other = {a for a in elsewhere(types, batch) if a in first and window[0] <= _second(first[a]) <= window[1]}
     ours, digressions = [], []
     for r in requests:
         inside = window[0] <= _second(r.at) <= window[1]
         start_up = r.session == session and _second(r.at) <= dispatched
-        (digressions if r.agent is None and inside and not start_up else ours).append(r)
+        main = r.agent is None and inside and not start_up
+        (digressions if main or r.agent in other else ours).append(r)
     return ours, digressions, session
 
 

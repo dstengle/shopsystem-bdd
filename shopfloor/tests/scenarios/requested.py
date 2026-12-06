@@ -74,7 +74,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          "reviews#g7": "batches", "reviews#g8": "batches",      # b491: task branches merged in task order
          "drafting#g28": "readiness",                            # b458: the decisions a retired requirement enforces
          "measurement#g10": "telemetry", "measurement#g11": "batch-measurement",    # b420: compare's frames of two
-         "measurement#g13": "telemetry", "measurement#g14": "telemetry",    # b73, b876, b1003: timings, sessions
+         **{"measurement#g%d" % n: "telemetry" for n in (13, 14, 15)},    # b73, b876, b1003, b1156: timings, sessions
          "items#g31": "backlog", "items#g32": "backlog",                         # b431: work reopen
          **{"parsing#g%d" % n: "design-model-check" for n in (19, 20, 22)},     # b452: spec parse --item
          **{"items#g%d" % n: "backlog" for n in (33, 34, 38, 39, 42, 43, 44, 45, 46, 47)},   # b281: work merge, work annotate; b465, b484; b480
