@@ -6,8 +6,7 @@ date: 2026-11-28
 status: accepted
 tier: judgement
 verified_by: [judgement]
-rests_on: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-part-of-the-domain-model-is-a-module]
-source: [quote-128]
+source: [quote-128, design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-part-of-the-domain-model-is-a-module]
 by: "person"
 ---
 

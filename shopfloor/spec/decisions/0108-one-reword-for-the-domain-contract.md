@@ -5,7 +5,7 @@ summary: "Every live line moved by the domain contract got a new id in its new c
 date: 2026-11-19
 status: accepted
 tier: judgement
-rests_on: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/requirements-retired-never-edited]
+source: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/requirements-retired-never-edited]
 ---
 
 # 0108. One reword for the domain contract

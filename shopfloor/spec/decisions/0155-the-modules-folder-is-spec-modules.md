@@ -6,8 +6,7 @@ date: 2026-11-28
 status: accepted
 tier: judgement
 verified_by: [judgement]
-rests_on: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-model-file-s-kind-is-module]
-source: [quote-132]
+source: [quote-132, design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-model-file-s-kind-is-module]
 by: "person"
 ---
 

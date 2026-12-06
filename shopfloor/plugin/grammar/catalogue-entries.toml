@@ -942,3 +942,8 @@ changed = []
 purpose = "A word's part of speech fits the element it names, so a line that uses it reads as the model means."
 since = "b825"
 changed = []
+
+[rules.v_d10]
+purpose = "A decision rests only on universal conditions, so where it came from is kept apart, under its source."
+since = "b172"
+changed = []

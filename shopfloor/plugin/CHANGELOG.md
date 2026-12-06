@@ -40,6 +40,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A decision rests only on universal conditions** (b172). `shop work decision --rests-on` and `--amend --rests-on`
+  refuse, naming it, a foundation that is no live universal condition (`U<n>` or its id); where a decision came from
+  goes under `--source`. `shop spec check` fails a decision whose `rests_on:` names anything else (`v_d10`).
 - **A command copied from the session still runs** (b1176). The session's display gives an id no title inside a code
   span (between backticks) or a code block (between fence lines of three backticks or tildes), so `shop work show
   b861` is shown as written; an id in the prose around it is still given its title.

@@ -156,8 +156,8 @@ contract:
     requirement decision with no requirement, v_d8 an accepted decision that
     supersedes one still accepted. verified_by lists a decision's
     verification routes (scenario, check, judgement or monitor; v_d9 names
-    any other), and rests_on the ids it rests on (a bare U<n> is the
-    universal condition); w_unrouted names a universal condition that no
+    any other), and rests_on the universal conditions it rests on (a bare
+    name is read as one; v_d10 names an id of anything else); w_unrouted names a universal condition that no
     decision in force rests on with a route.
   - decisions writes spec/decisions/index.md, the generated index of
     spec/decisions/, each row linked to its file, and nothing else; --check
