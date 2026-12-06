@@ -1903,7 +1903,8 @@ grammar:
 ### `shop tools check`
 
 Runs ruff, vulture and import-linter over the paths given, or the Python files changed since `--base`; with neither,
-the Python files changed since the base branch, `base` of `.shop/delivery.toml` or else `main`. While one of the three is
+the Python files changed since the base branch, `base` of `.shop/delivery.toml` or else `main`, and when none was
+changed the check is refused, naming the base branch, since it would check nothing. While one of the three is
 missing the others still run, then the check is refused, naming the missing one: its outcome is `refused`, where a
 check that found something is `failed`. Over the Python files changed, the layout rule runs first under `== layout ==`:
 each layout path a line of the change adds to a Python file under `scripts`, `hooks` or `tests` fails the check, printed
