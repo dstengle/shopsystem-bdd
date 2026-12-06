@@ -1680,3 +1680,19 @@ Feature: Checking
     And the frame f1 has the slot s1
     When the person validates this specification
     Then the specification service completes this request
+
+  @g192 @r192
+  Scenario: The check names a relation whose phrase is no preposition and that no term means
+    Given the domain model `spec/modules/specification.md` holds:
+      """
+      object note
+        relations: counters → note (many)
+      """
+    And a relation phrase r2
+    And the relation phrase r2 stands for no preposition
+    And a relation r1
+    And the relation r1 has the relation phrase r2
+    And no term means the relation r1
+    When the person validates this specification
+    Then the specification service names the relation r1
+    And the specification service completes this request

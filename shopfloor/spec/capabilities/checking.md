@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r192]
 ---
 
 # Checking
@@ -516,6 +516,15 @@ Restates: design-model-check#r13@0.29.
 
 ### [g191] the check reads a frame whose slot names a term whose word begins with a preposition as that term
 - [r191] While a frame of a term has a slot that refers to a term whose word begins with a preposition, when the person validates this specification, the specification service shall complete the request.
+
+### [g192] The check names a relation whose phrase is no preposition and that no term means
+- [r192] While a relation has a relation phrase that stands for no preposition and no term means the relation, when the person validates this specification, the specification service shall name the relation and complete the request.
+
+```given
+the domain model `spec/modules/specification.md` holds:
+  object note
+    relations: counters → note (many)
+```
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

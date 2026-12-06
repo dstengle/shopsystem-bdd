@@ -559,11 +559,15 @@ object remedy kind of text
 
 object participle form kind of text
 
-object relation
+object relation kind of element
   attributes: cardinality
+  relations: has → relation phrase (one)
 
 object shared image kind of text
 
 object base grammar kind of file
   relations: has → term (many)
+
+object relation phrase kind of text
+  relations: stands for → preposition (one)
 ```
