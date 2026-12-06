@@ -1,6 +1,7 @@
 """A request whose counter-proposal is settled closes (workflow simplification plan 4, Task 8, D24): `work outcome ...
-rewritten --line` writes `<n>. <m>` under `## Counter-proposals`, and the turn rule, written once in request_text,
-reads line n as no longer proposed; a request without the section turns as before."""
+rewritten --line` writes `<n>. <m>` under `## Counter-proposals`, keeping the turn (context-requests r61), and the
+turn rule, written once in request_text, reads line n as no longer proposed; a request without the section turns as
+before."""
 import pathlib
 import re
 import shutil
@@ -34,6 +35,9 @@ def test_a_counter_proposed_request_closes(taken):
     text = request(taken)
     assert request_text.entries(text, "Lines") == ["1. %s" % ASKED, "2. %s" % ABANDON]
     assert request_text.entries(text, "Counter-proposals") == ["1. 2"]
+    assert request_text.field(text, "turn") == "upstream"      # context-requests r61: kept with the upstream
+    assert work(taken, "turn", "q1").returncode == 0
+    text = request(taken)
     assert (request_text.field(text, "status"), request_text.field(text, "turn")) == ("awaiting-asker", "asker")
     assert work(taken, "turn", "q1").returncode == 0
     assert request_text.field(request(taken), "turn") == "upstream"
@@ -88,8 +92,9 @@ def test_an_upstream_turn_with_a_line_accepted_keeps_the_turn_and_the_status(rea
 
 
 def test_the_rewritten_path_and_turn_share_one_rule():
+    """context-requests r61: `work outcome` passes no turn; `work turn`'s one rule passes it."""
     assert '"awaiting-asker"' not in plugin_home.script("intake_moves.py").read_text()
-    assert re.search(r"\bturned\(", plugin_home.script("intake_moves.py").read_text())
+    assert not re.search(r"\bturned\(", plugin_home.script("intake_moves.py").read_text())
 
 
 def test_model_check_takes_the_section(taken):

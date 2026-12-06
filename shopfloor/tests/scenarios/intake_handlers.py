@@ -228,3 +228,13 @@ def writes_in_request(step):
         return False
     path, _ = last_request(step)
     assert path.relative_to(step.repo).as_posix() in W.runs(step)[-1]["changed"], (step.text, W.runs(step)[-1])
+
+
+@local("ThenDoes")
+def keeps_side(step):
+    """`work` keeps the side of the request c1 (r61): its `turn:` after `work outcome` is the one it had before."""
+    if not step.nps or not step.nps[-1].startswith("the side of ") or "side" not in step.context.get("before", {}):
+        return False
+    path, _ = last_request(step)
+    got, had = W.field(path, "turn"), step.context["before"]["side"]
+    assert got == had, (step.text, got, had)

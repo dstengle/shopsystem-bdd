@@ -40,6 +40,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A counter-proposal keeps the turn with the upstream** (b38). `shop work outcome q<n> <k> rewritten --line
+  "<text>"` no longer passes the turn, so the other lines are settled in the same turn; `shop work turn` then passes it
+  to the asker, posted on the issue.
+
 ## 0.55.0: retired capabilities, taken-in items ranked first and request titles beside their ids
 
 - **A capability's frontmatter marks it retired, with why and what replaced it** (b101). `shop work retire capability

@@ -12,7 +12,7 @@ import request_post
 from backlog_items import Refused
 from backlog_moves import text_line
 from plumbing import shop_files
-from request_text import COUNTERS, entries, field, numbered, turned, with_entries
+from request_text import COUNTERS, entries, field, numbered, with_entries
 
 OUTCOMES = ("accepted", "rewritten", "refused", "question", "withdrawn")    # the glossary's `line outcome`
 
@@ -76,7 +76,7 @@ def _refusals(root, ident, text, number, word, into, group, line, reason):
 def outcome(root, ident, number, word, into=None, group=None, reason=None, line=None):
     """`work outcome`: the line outcome, a reason under `## Reasons` (a refused line's is required, intake r8 and r9),
     an accepted line's capability (and group) under `## Into` (r38: a line that does not parse is not accepted), and a
-    counter-proposal appended to `## Lines` with the turn passed to the asker and posted (intake r7); one commit of
+    counter-proposal appended to `## Lines`, the turn kept with the upstream (context-requests r61); one commit of
     the request."""
     path = request_moves.path_of(root, ident)
     text = shop_files.read(path, root)
@@ -98,9 +98,6 @@ def outcome(root, ident, number, word, into=None, group=None, reason=None, line=
         reason = reason or "rewritten as line %d" % at
     if reason is not None:
         after = with_entries(after, "Reasons", numbered(entries(after, "Reasons"), number, reason))
-    posted = None
-    if line is not None:
-        # its counter-proposal has no outcome yet, so the turn passes to the asker (requests r35), posted once committed
-        before, after = after, turned(after)
-        posted = request_post.turn_posting(before, after, "work outcome")
-    request_post.committed(root, path, "work outcome: %s line %d %s" % (ident, number, word), after, posted)
+    # a counter-proposal keeps the turn with the upstream (context-requests r61): `work turn` passes it once every
+    # line is settled, to the asker while the counter-proposal has no outcome (r23)
+    request_post.committed(root, path, "work outcome: %s line %d %s" % (ident, number, word), after, None)
