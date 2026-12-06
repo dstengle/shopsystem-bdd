@@ -1,6 +1,7 @@
 """Every command says its outcome (b943, decision 0156): its last line on stderr is `outcome: <word>`, for each
 response, of done and returned too; a usage error is refused as bad usage and an uncaught exception broken, both the
-envelope under --json; --help and a --hook command say nothing; a command that runs another says it once."""
+envelope under --json; --help and a --hook command say nothing; a command that runs another says it once. It exits 0
+for every response, a refusal, a failed check and bad usage included, and 1 only when broken (b3)."""
 import json
 import os
 import pathlib
@@ -49,10 +50,10 @@ def printing(result=0, out="", err=""):
 
 
 CASES = [("done", printing(None), 0, False, {}), ("returned", printing(0), 0, False, {"own_json": True}),
-         ("refused", printing(1, err="no\n"), 1, False, {}), ("passed", printing(0), 0, True, {}),
-         ("failed", printing(1, err="found\n"), 1, True, {}), ("failed", printing(1), 1, False, {"check": True}),
+         ("refused", printing(1, err="no\n"), 0, False, {}), ("passed", printing(0), 0, True, {}),
+         ("failed", printing(1, err="found\n"), 0, True, {}), ("failed", printing(1), 0, False, {"check": True}),
          ("returned", printing(Response("returned", "x")), 0, False, {}),
-         ("refused", printing(Response("refused", None, [ERROR])), 1, False, {}),
+         ("refused", printing(Response("refused", None, [ERROR])), 0, False, {}),
          ("broken", printing(Response("broken", None, [ERROR])), 1, False, {})]
 
 
@@ -69,7 +70,7 @@ def test_each_response_is_said_last_on_stderr(capsys, word, handler, code, check
 def test_a_refusal_raised_is_said_after_its_message(capsys, as_json):
     def handler(args):
         raise Refused("no title")
-    assert respond(handler, capsys, 1, json=as_json).err == "tool: no title\noutcome: refused\n"
+    assert respond(handler, capsys, 0, json=as_json).err == "tool: no title\noutcome: refused\n"
 
 
 def test_a_handler_that_stops_the_program_says_its_outcome(capsys):
@@ -78,8 +79,13 @@ def test_a_handler_that_stops_the_program_says_its_outcome(capsys):
             sys.exit(why)
         return handler
     assert respond(stops(None), capsys, 0).err == "outcome: done\n"
-    assert respond(stops("no git"), capsys, 1).err == "no git\noutcome: refused\n"
-    assert respond(stops(1), capsys, 1, checks=True).err == "outcome: failed\n"
+    assert respond(stops("no git"), capsys, 0).err == "no git\noutcome: refused\n"
+    assert respond(stops(1), capsys, 0, checks=True).err == "outcome: failed\n"
+
+
+def test_a_hook_keeps_its_exit(capsys):
+    """A hook answers its host in the host's protocol: its own exit, not the response's."""
+    assert respond(printing(2), capsys, 2, hook=True) == ("", "")
 
 
 def test_a_hook_says_nothing(capsys):
@@ -129,9 +135,9 @@ def test_no_outcome_is_said_when_the_output_is_not_given(tmp_path):
 # the programs
 
 @pytest.mark.parametrize("program", PROGRAMS + ("shop",))
-def test_a_usage_error_is_refused_keeping_its_usage_text_and_exit(program, tmp_path):
+def test_a_usage_error_is_refused_keeping_its_usage_text_and_exits_0(program, tmp_path):
     done = run(program, "nosuch", cwd=tmp_path, SHOPSYSTEM_BY_SHOP="1")
-    assert done.returncode == 2 and done.stderr.startswith("usage: shop"), done.stderr
+    assert done.returncode == 0 and done.stderr.startswith("usage: shop"), done.stderr
     assert done.stdout == "" and last(done.stderr) == "outcome: refused"
     assert outcome_read.of(done.stderr) == ["refused"]
 
@@ -140,7 +146,7 @@ def test_a_usage_error_is_refused_keeping_its_usage_text_and_exit(program, tmp_p
 def test_a_usage_error_gives_the_envelope_under_json(program, tmp_path):
     done = run(program, "nosuch", "--json", cwd=tmp_path)
     envelope = json.loads(done.stdout)
-    assert done.returncode == 2 and envelope["outcome"] == "refused"
+    assert done.returncode == 0 and envelope["outcome"] == "refused"
     assert [e["reason"] for e in envelope["errors"]] == ["bad usage"]
     assert "usage: shop" in done.stderr and last(done.stderr) == "outcome: refused"
 
@@ -170,7 +176,7 @@ def test_each_program_says_its_outcome_once_by_shop_and_by_its_name(program, arg
     subprocess.run(["git", "add", "-A"], cwd=tmp_path, check=True)
     for done in (run("shop", program, *args, cwd=tmp_path), run(program, *args, cwd=tmp_path)):
         assert last(done.stderr) == "outcome: " + word and outcome_read.of(done.stderr) == [word], done
-        assert done.returncode == (word in outcome_read.ERRING), done
+        assert done.returncode == 0, done
         if "--json" in args:
             assert json.loads(done.stdout)["outcome"] == word
 
@@ -183,7 +189,7 @@ def test_model_says_the_outcome_of_spec_once(tmp_path):
 def test_tools_finding_no_interpreter_says_refused(tmp_path):
     for more in ([], ["--json"]):
         done = run("tools", "refs", "x", *more, cwd=tmp_path)
-        assert done.returncode == 1 and outcome_read.of(done.stderr) == ["refused"], done
+        assert done.returncode == 0 and outcome_read.of(done.stderr) == ["refused"], done
         assert not more or json.loads(done.stdout)["outcome"] == "refused"
 
 

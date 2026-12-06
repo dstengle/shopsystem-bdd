@@ -51,10 +51,11 @@ def test_each_step_s_check_fails_before_its_section_is_walked_and_passes_after(t
     pull = None
     for k, step in enumerate(MANIFEST["steps"]):
         code, out, _ = hook(folder, "check", env=env)
-        assert code == 1 and state(folder) == k, "%s passed before it was walked:\n%s" % (step["heading"], out)
+        assert code == 0 and "is not done yet" in out and state(folder) == k, "%s passed before it was walked:\n%s" % (
+            step["heading"], out)
         pull = docs_tutorial.walk_steps(PAGE, walked[step["heading"]], folder, env, pull)
         code, out, _ = hook(folder, "check", env=env)
-        assert code == 0 and state(folder) == k + 1, "%s failed after it was walked:\n%s" % (step["heading"], out)
+        assert code == 0 and "is done" in out and state(folder) == k + 1, "%s failed after it was walked:\n%s" % (step["heading"], out)
     assert docs_tutorial.run(folder, "git status --porcelain", env) == (0, [])
     assert "all %d steps done" % len(MANIFEST["steps"]) in hook(folder, "status")[1]
 

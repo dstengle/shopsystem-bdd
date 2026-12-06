@@ -14,7 +14,9 @@ command printed its own JSON object. Under `--json` the content is that object, 
 `say` (b943, decision 0156): each response's outcome is the last line on stderr, `outcome: <word>`, done and returned
 too, so that a caller has a word to read and a crash gives none it could take for a pass; a `--hook` command and
 `--help` say nothing. `run` runs a program's `main`: argparse's usage error is refused as bad usage (its usage text
-kept) and an uncaught exception broken (with its traceback), both the envelope under `--json`. outcome_read reads it.
+kept), any other exit but 0 refused, and an uncaught exception broken (with its traceback), each the envelope under
+`--json`. outcome_read reads it. The exit (`exit_of`, decision 0156): 0 for every response, a refusal, a failed check
+and bad usage included, and 1 only for broken; a `--hook` command's exit, which answers its host, stays its own.
 
 `notice` (b631, decision 0132): a command run by its old name, `work` and not `shop work`, says on stderr that `shop`
 replaces it, then runs as before; `shop` marks its run in the environment (`BY_SHOP`), and the mark is taken out at
@@ -78,9 +80,13 @@ def run(tool, main):
     try:
         return main()
     except SystemExit as stop:
-        if stop.code == 2:      # argparse's usage error, its usage text on stderr already
-            _answer(Response("refused", None, [domain_envelope.error("bad usage")]), *given)
-        raise
+        if stop.code in (0, None) or given[1]:     # `--help`, and a hook's exit, which answers its host, as they are
+            raise
+        if not isinstance(stop.code, int):
+            sys.stderr.write("%s\n" % stop.code)
+        why = "bad usage" if stop.code == 2 else "refused"   # 2: argparse's usage error, its usage text said already
+        _answer(Response("refused", None, [domain_envelope.error(why)]), *given)
+        return 0
     except Exception as exc:  # noqa: BLE001 -- a failure outside the domain: broken, its traceback kept
         traceback.print_exc()
         _answer(domain_envelope.broken(exc), *given)
@@ -165,6 +171,12 @@ def _read(result, code, out, err, args, checks):
     return Response("returned" if own else "done", content)
 
 
+def exit_of(response):
+    """The exit of a command that gave `response` (decision 0156): 1 only when it crashed (broken), else 0, a
+    refusal and a failed check included; what it means is its outcome's."""
+    return 1 if response.outcome == "broken" else 0
+
+
 def said(tool, text):
     """A refusal's line on stderr: `<tool>: <text>`, or the text alone when it names its command already."""
     return "%s\n" % (text if text.startswith(tool + " ") else "%s: %s" % (tool, text))
@@ -192,12 +204,10 @@ def respond(tool, handler, args, checks=False, names=None):
         except Refused as why:
             sys.stderr.write(said(tool, why.spelled(spell)))
             _answer(domain_envelope.refused(why), False, hook)
-            return 1
+            return 1 if hook else 0
         response = _read(result, result if isinstance(result, int) else 0, "", "", args, checks)
         _answer(response, False, hook)
-        if isinstance(result, Response):
-            return 1 if response.outcome in domain_envelope.ERRING else 0
-        return result
+        return result if hook and not isinstance(result, Response) else exit_of(response)
     out, err = io.StringIO(), _Tee(sys.stderr)
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
@@ -213,4 +223,4 @@ def respond(tool, handler, args, checks=False, names=None):
         sys.stderr.write(said(tool, str(exc)))
         response = domain_envelope.broken(exc)
     _answer(response, True, hook)
-    return 1 if response.outcome in domain_envelope.ERRING else 0
+    return exit_of(response)

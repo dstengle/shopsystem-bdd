@@ -144,8 +144,8 @@ def test_a_chores_check_does_not_hold_while_an_erring_outcome_is_unread(tmp_path
     assert backlog_chore.run(chore("%s && echo b | grep b" % refused), tmp_path)[0] != 0
     assert backlog_chore.run(chore('%s 2>&1 | grep -qx "outcome: refused"' % refused), tmp_path)[0] == 0
     assert backlog_chore.run(chore('%s 2>&1 | grep -qx "outcome: passed"' % refused), tmp_path)[0] != 0
-    monkeypatch.setattr(backlog_chore, "read", lambda item: chore(refused))
-    monkeypatch.setattr(backlog_chore, "name", lambda item, held: "the chore of b1")
+    monkeypatch.setattr(backlog_chore, "read", lambda _item: chore(refused))
+    monkeypatch.setattr(backlog_chore, "name", lambda _item, _held: "the chore of b1")
     with pytest.raises(Refused, match=r"the chore of b1 fails in .* \(outcome refused\):\noutcome: refused"):
         backlog_chore.passes(None, tmp_path, "work batch done")
 
@@ -238,8 +238,9 @@ def test_the_tutorial_prints_the_outcome_expected(monkeypatch, hook, tmp_path, c
     ran(monkeypatch, 0, "status: shaped\n", "outcome: returned\n")
     for check, said in ((CHECK, "--- expected, outcome returned:\nstatus: ready"),
                         ({"run": "git x", "expect": ["y"], "means": "y"}, "--- expected, exiting 0:\ny")):
-        assert hook.check(tmp_path, [{"heading": "1", "check": check}], "page") == 1
-        assert said in capsys.readouterr().out
+        assert hook.check(tmp_path, [{"heading": "1", "check": check}], "page") == 0     # it says so; exit 0 (b3)
+        out = capsys.readouterr().out
+        assert said in out and "is not done yet" in out and hook.read_state(tmp_path) == 0
 
 
 def test_each_tutorial_step_that_runs_shop_names_its_outcome():
