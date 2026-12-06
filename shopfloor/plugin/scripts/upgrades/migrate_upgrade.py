@@ -235,7 +235,6 @@ def upgrade(root):
               'and git config user.email "…"', file=sys.stderr)
         return 1
     before, refused, notes = repository_version(root), [], []
-    print(migrate_upgrade_notice.notice(root), flush=True)   # before it commits and pushes (r66, b110)
     try:
         for step in steps:  # oldest first, each planned from the tree the steps before it left (r20)
             changes = step[3].plan(root)
