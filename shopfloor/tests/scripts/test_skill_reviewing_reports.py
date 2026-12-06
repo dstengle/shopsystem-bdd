@@ -7,7 +7,7 @@ shopfloor:reviewing-reports."""
 import re
 import tomllib
 
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 from test_skill_descriptions import description
 from test_skill_shaping_items import REPO, SKILLS, choices, process
 
@@ -24,7 +24,7 @@ def named(text):
 
 def contract():
     """The commands of the CLI's contract, spec/adapters/cli.toml."""
-    operations = tomllib.loads((REPO / "spec" / "adapters" / "cli.toml").read_text())["operations"]
+    operations = tomllib.loads((layout.located(REPO).adapter_contracts / "cli.toml").read_text())["operations"]
     return {operation["command"] for operation in operations.values() if "command" in operation}
 
 
