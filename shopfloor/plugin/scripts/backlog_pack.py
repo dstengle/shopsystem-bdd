@@ -93,8 +93,9 @@ def write(root, name, pack, terms):
 def cmd(args):
     """`work line --pack`: with --term, and no --into, line or other piece."""
     from backlog_cli import PIECES
-    if not args.term or args.into or args.retires or any(getattr(args, k) is not None for k in PIECES if k != "term"):
-        raise Refused("work line: --pack takes --term, with no --into, line or other piece")
+    if not args.term or args.into or args.retires or getattr(args, "shared", None) \
+            or any(getattr(args, k) is not None for k in PIECES if k != "term"):
+        raise Refused("work line: --pack takes --term, with no --into, --shared, line or other piece")
     item, said = write(args.root, args.name, args.pack, args.term)
     print("%s: %s" % (label(item), said))
     return 0
