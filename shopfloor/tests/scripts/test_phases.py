@@ -1,21 +1,26 @@
 """plumbing.phases (b876, measurement r13): the stopwatch of an opening's phases, each phase's own time, the time of
 the phases nested in it left out, nothing timed while it is stopped."""
-import time
-
 from plumbing import phases
 
 
-def test_a_nested_phase_is_left_out_of_the_phase_around_it():
+def test_a_nested_phase_is_left_out_of_the_phase_around_it(monkeypatch):
+    """A clock the test moves on stands for time.monotonic, so no bound depends on how busy the machine is (b881)."""
+    clock = [100.0]
+    monkeypatch.setattr(phases.time, "monotonic", lambda: clock[0])
+
+    def sleep(seconds):
+        clock[0] += seconds
+
     phases.started()
     with phases.phase("pick"):
-        time.sleep(0.05)
+        sleep(0.25)
         with phases.phase("compile"):
-            time.sleep(0.1)
+            sleep(0.5)
     with phases.phase("compile"):
-        time.sleep(0.05)
+        sleep(0.25)
     found = phases.stopped()
     assert list(found) == ["pick", "compile"]
-    assert 0.14 <= found["compile"] < 0.3 and 0.04 <= found["pick"] < 0.1
+    assert found == {"pick": 0.25, "compile": 0.75}
 
 
 def test_nothing_is_timed_while_stopped():
