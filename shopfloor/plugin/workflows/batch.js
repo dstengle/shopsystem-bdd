@@ -1,11 +1,11 @@
 export const meta = {
   name: 'shopfloor-batch',
   description: 'Drive one shopfloor batch to awaiting-merge by work batch advance, in place of a driver agent (decision 0177)',
-  whenToUse: 'After shop work batch start, with args {batch, root, scripts, directives}',
+  whenToUse: 'After shop work batch start, with args {batch, root, scripts, directives, tag}',
   phases: [
     { title: 'Advance', detail: 'a runner agent runs work batch advance --json' },
     { title: 'Build', detail: 'one batch-implementer per running task' },
-    { title: 'Review', detail: 'pr-reviewer, its reply saved to the findings file' },
+    { title: 'Review', detail: 'pr-reviewer, its review concluded from its transcript' },
     { title: 'Fix', detail: 'one implementer per open finding' },
     { title: 'Judge', detail: 'a stronger agent for a step that needs a judgement' },
   ],
@@ -17,6 +17,8 @@ const SCRIPTS = args.scripts
 const DIRECTIVES = args.directives || '(none given)'
 const SHOP = `python3 ${SCRIPTS}/shop`
 const N = B.replace('batch-', '')
+// A tag unique to this run (the session passes the date and time), so a reviewer's meta description names one transcript.
+const TAG = args.tag || 'run'
 
 const STEP = {
   type: 'object',
@@ -60,12 +62,18 @@ async function refusedTask(step) {
 
 async function review(step, k) {
   const brief = `${step['review folder']}/brief.md`
-  const reply = await agent(brief, { label: `${B} review ${k}`, phase: 'Review', agentType: 'shopfloor:pr-reviewer' })
+  const name = `${B} review ${k} ${TAG}`
+  const reply = await agent(brief, { label: name, phase: 'Review', agentType: 'shopfloor:pr-reviewer' })
   if (!reply) throw new Error('the reviewer returned nothing')
-  const saved = await agent(
-    `Write the text between the two markers below to the file ${step['findings file']} byte for byte, with the Write tool: no character added, removed or changed, nothing fenced or reformatted, a trailing newline only if the text ends with one. Saving is not editing. Then read the file back and compare. Return saved=true with its byte count once it matches.\n\n<<<BEGIN-REPLY>>>\n${reply}\n<<<END-REPLY>>>`,
-    { label: `${B} save review ${k}`, phase: 'Review', schema: SAVED, effort: 'low' })
-  if (!saved || !saved.saved) throw new Error(`the reviewer's reply was not saved: ${saved && saved.note}`)
+  // A subagent may not write a findings file (the harness refuses report files), and a workflow agent's prompt is
+  // wrapped, so the reviewer's transcript is found by its meta file and the review concluded from it:
+  // work batch reviewed --reply <transcript>. This script writes no findings file.
+  const find = `python3 -c "import glob,json,os,sys; ms=sorted(glob.glob(os.path.expanduser('~/.claude/projects/*/*/subagents/workflows/*/agent-*.meta.json')),key=os.path.getmtime,reverse=True); hits=[m for m in ms if (lambda d: d.get('agentType')=='shopfloor:pr-reviewer' and d.get('description')==sys.argv[1])(json.load(open(m)))]; print(hits[0][:-len('.meta.json')]+'.jsonl' if hits else '')" '${name}'`
+  const concluded = await agent(
+    `A pr-reviewer just reviewed ${B}. Its transcript is found by its meta file: the newest agent-*.meta.json under ~/.claude/projects/*/*/subagents/workflows/*/ whose agentType is "shopfloor:pr-reviewer" and whose description is exactly "${name}"; the transcript is the .jsonl of the same name. Run exactly this to print its path:\n\n${find}\n\nIf it prints nothing, return saved=false with the note "no reviewer transcript". Else run from ${ROOT}, with a Bash timeout of 600000 ms:\n\nunset GH_TOKEN; ${SHOP} work batch reviewed ${B} --reply <that path>\n\nReturn saved=true when it ends "outcome: done", with its last lines (the new status, any open finding) as note; else saved=false with its refusal as note. Write no file.`,
+    { label: `${B} conclude review ${k}`, phase: 'Review', schema: SAVED, model: 'haiku', effort: 'low' })
+  if (!concluded || !concluded.saved) throw new Error(`the review was not concluded: ${concluded && concluded.note}`)
+  log(`${B} review ${k}: ${concluded.note || 'concluded'}`)
 }
 
 async function fix(step) {
