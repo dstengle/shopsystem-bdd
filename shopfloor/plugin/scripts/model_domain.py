@@ -65,7 +65,7 @@ class DomainReading:
         if not domain_model.exists(self.root):
             return
         for code, subject, why in domain_model_check.problems(domain_model.load(self.root),
-                                                                spec_packs.kinds(self.root)):
+                                                                spec_packs.declared(self.root)):
             self.fact("model_problem", subject, why)
         for name, *args in model_domain_lines.model_facts(domain_model.load(self.root)):     # v_m2-v_m7
             self.fact(name, *args)

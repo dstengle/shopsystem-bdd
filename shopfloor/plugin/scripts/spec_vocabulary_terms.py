@@ -199,7 +199,7 @@ def lexicon(root):
     """The spec_lexicon.Lexicon of a context with a domain model."""
     model, found = domain_model.load(root), spec_vocabulary.entries(root)
     kinds, terms = _kinds(found, model)
-    packed = spec_packs.kinds(root)
+    packed = spec_packs.declared(root)
     kinds.update({n: n for n in model.objects if n in packed and n not in kinds})   # a pack's noun its kind (b688)
     keys = dict(kinds)
     keys.update({name: name for name in model.actors})
