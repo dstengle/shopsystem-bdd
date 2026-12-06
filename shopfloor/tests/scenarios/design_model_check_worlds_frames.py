@@ -76,7 +76,7 @@ ROWS = [
     (("verb has frame", "requirement use frame", "requirement has logical form"), notes(BROWSING), {}),
     (("requirement has plural object",), notes(PLURAL), {}),
     (("requirement has ambiguous text", "ambiguous text use frame", "ambiguous text not use frame"), ambiguous,
-     FRAMES),
+     FRAMES, ("verb has frame",)),
 ]
 
 

@@ -121,6 +121,7 @@ ROWS = [
       "requirement use `oblique-role`"), lodging, {}),
     (("requirement use `reply-failure`",), failing, {}),
     (("requirement use `reply-trigger`", "requirement has plural object"), plural, {}),
-    (("requirement use `reply-trigger`",), replying, {}),
-    (("requirement use `response-request`",), requesting, {}),
+    (("requirement use `reply-trigger`",), replying, {}, ("capability has requirement", "requirement has translation")),
+    (("requirement use `response-request`",), requesting, {},
+     ("capability has requirement", "requirement has translation")),
 ]
