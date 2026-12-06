@@ -352,3 +352,36 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the word w1
     And the language service names the vocabulary-entry form
+
+  @g35 @r35
+  Scenario: A verb's entry with no participle form takes its perfect with a doubled final consonant
+    Given the vocabulary file `spec/vocabulary/specification.md` holds:
+      """
+      - **commit** (verb, action) → operation backlog.commit. Forms: commits. Frame: <actor> commits <item>.
+      """
+    And the requirement `r1` holds "While a session has committed an item, when the person shapes the item, the backlog service shall complete the request."
+    And a verb v1
+    And the verb v1 has no participle form
+    And a perfect p1
+    And the verb v1 has the perfect p1
+    And a requirement r1
+    And the requirement r1 uses the perfect p1
+    When the person parses the requirement r1
+    Then the language service completes this request
+
+  @g36 @r36
+  Scenario: A passive of a verb whose entry has no participle form is refused naming the verb
+    Given the vocabulary file `spec/vocabulary/specification.md` holds:
+      """
+      - **stop** (verb, action) → operation batches.stop. Forms: stops. Frame: <actor> stops <batch>.
+      """
+    And the requirement `r1` holds "If the person stops a batch that is stopped, then the batches service shall refuse the request and name the batch."
+    And a verb v1
+    And the verb v1 has no participle form
+    And a passive form p1
+    And the verb v1 has the passive form p1
+    And a requirement r1
+    And the requirement r1 uses the passive form p1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the verb v1
