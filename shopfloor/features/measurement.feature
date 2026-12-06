@@ -247,3 +247,18 @@ Feature: Measurement
     And the review wait r1 has the duration d3
     And the measurement service returns the duration d4
     And the review wait r2 has the duration d4
+
+  @g15 @r15
+  Scenario: A batch measured counts each dispatch whose description does not name the batch as a digression
+    Given a dispatch description d2
+    And a batch b1
+    And the dispatch description d2 does not mention the batch b1
+    And a dispatch d1
+    And the dispatch d1 has the dispatch description d2
+    And the batch b1 has the dispatch d1
+    And a digression d3
+    And the dispatch d1 has the digression d3
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the measurement service returns the digression d3

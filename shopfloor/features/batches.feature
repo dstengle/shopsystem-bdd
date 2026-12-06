@@ -1515,3 +1515,28 @@ Feature: Batches
     And the scenario s1 does not break in the workspace w1
     When the person opens the batch b1
     Then the batches service names the scenario s1
+
+  @g232 @r232
+  Scenario: A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And the requirement r1 retires no requirement id
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And an item i2
+    And the item i1 displaces the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    When the person opens the batch b1
+    Then the batches service allocates the item i2

@@ -330,3 +330,37 @@ Feature: Reviews
     Then the batches service keeps the proposed change p2
     And the batch b1 has the proposed change p2
     And the proposed change p2 holds the kept change k1
+
+  @g22 @r22
+  Scenario: A fix submitted again that conflicts with another item's change already in the batch is merged by that item's branch, which settled it
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t2
+    And the batch b1 has the task t2
+    And the status of the task t2 is `done`
+    And an item i1
+    And the status of the item i1 is `in-batch`
+    And an item i2
+    And the status of the item i2 is `in-batch`
+    And a review r1
+    And the batch b1 has the review r1
+    And the review r1 exists
+    And the batch b1 holds the item i1
+    And a fix f1
+    And the fix f1 cites the item i1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a kept change k1
+    And the kept change k1 conflicts with the fix f1
+    And the proposed change p1 holds the kept change k1
+    And the batch b1 holds the item i2
+    And a task t1
+    And the item i2 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the workspace w1 holds the fix f1
+    When the person submits the batch b1
+    Then the batches service keeps the proposed change p2
+    And the batch b1 has the proposed change p2
+    And the proposed change p2 holds the fix f1
+    And the batches service sets the status of the batch b1 to `in-review`

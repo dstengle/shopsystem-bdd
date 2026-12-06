@@ -228,3 +228,4 @@ module: tracking
 - **decline** (verb, action) → operation backlog.decline report. The person declines a report with a reason, which closes it. Forms: declines, declined. Frame: <actor> declines <report>.
 - **take in** (verb, action) → operation backlog.take in. The person takes a report into the backlog as a new item that refers to it. Forms: takes in, taken in. Frame: <actor> takes in <report>.
 - **take in** (verb, action) → operation backlog.take in to. The person takes a report into the backlog as a shaping note of an item that then refers to it. Forms: takes in, taken in. Frame: <actor> takes in <report> to <item>.
+- **displace** (verb, state) → relation item.displaces. The estimate of another item's change, added to the estimates of the items a pick took before it with the item among them, is more than the review limit, and without the item's estimate is not. Forms: displaces, displaced. Frame: <item> displaces <item>.

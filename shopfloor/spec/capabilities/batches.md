@@ -287,3 +287,6 @@ when the change is merged.
 ### [g231] An item whose laid scenario neither succeeds nor breaks is allocated, naming the scenario
 - [r231] While an item is `ready` and the item meets the readiness bar and a scenario of the item refers to the requirement id of a requirement of the item and a workspace of a batch holds the requirement and the scenario does not succeed in the workspace and the scenario does not break in the workspace, when the person opens the batch, the batches service shall name the scenario.
 
+### [g232] A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces
+- [r232] While an item is `ready` and the item meets the readiness bar and a requirement of the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens the batch, then the batches service shall allocate the item.
+

@@ -43,3 +43,4 @@ module: measurement
 - **start-up** (noun) → object start-up. The work of the session that started a batch, from the batch's start to its dispatch of the batch's driver, or to the batch's build when it dispatched no driver.
 - **review wait** (noun) → object review wait. The time from the last round trip of the `pr-reviewer` of a review of a batch to the record of the review in the batch.
 - **digression** (noun) → object digression. The work of a session the person started, inside a batch's window, that is not the start-up of the batch: work on something other than the batch while it runs, counted in no role of the batch.
+- **dispatch description** (noun) → object dispatch description. The short text a session gives a dispatch it starts with its Agent tool, as `batch-229 t1 b1085`, which names the batch for a dispatch of the batch's own work.

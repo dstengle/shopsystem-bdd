@@ -13,6 +13,8 @@ What work cost: the measurement of a merged batch, the defects found after it, a
 ```model
 object dispatch kind of session
   relations: has → reply (one)
+  relations: has → dispatch description (one)
+  relations: has → digression (one)
 
 object compaction
 
@@ -89,4 +91,6 @@ object digression
 
 object review wait
   relations: has → duration (one)
+
+object dispatch description kind of text
 ```

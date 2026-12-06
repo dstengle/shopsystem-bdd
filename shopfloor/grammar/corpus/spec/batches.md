@@ -1888,3 +1888,35 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   response
     name(e2, subject: x9, object: x3)
 ```
+
+## r232
+From: b883 r232.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement of the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens the batch, then the batches service shall allocate the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x12: agent the person (constant), x13: service the batches service (constant)]
+  while [x1: item, x3: requirement, x5: scenario, x6: requirement id, x7: workspace, x8: batch, x9: item]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    of(x3, x1)
+    not [x4: requirement id]
+      retire(subject: x3, object: x4)
+    of(x5, x1)
+    of(x6, x3)
+    refer(subject: x5, to: x6)
+    of(x7, x8)
+    succeed(subject: x5, in: x7)
+    distinct(x9, x1)
+    displace(subject: x1, object: x9)
+    status(x9) = `ready`
+    meet(subject: x9, object: x2)
+    not [x10: dependency, x11: item]
+      not
+        status(x11) = `delivered`
+      on(x10, x11)
+      of(x10, x9)
+  if
+    request(e1, batches.open, subject: x12, object: x8)
+  response
+    allocate(e2, subject: x13, object: x9)
+```

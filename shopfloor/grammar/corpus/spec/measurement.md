@@ -220,3 +220,23 @@ shall [x1: agent the person (constant), x3: service the measurement service (con
         of(x10, x9)
         return(e5, subject: x3, object: x10)
 ```
+
+## r15
+From: b1156 r15.
+
+```reading
+While a batch has a dispatch that has a dispatch description that does not mention the batch, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the digression of the dispatch.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: dispatch, x3: dispatch description]
+    not
+      mention(subject: x3, object: x1)
+    of(x3, x2)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement, x7: digression]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    of(x7, x2)
+    return(e3, subject: x5, object: x7)
+```
