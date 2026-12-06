@@ -65,11 +65,12 @@
       "heading": "5. The model",
       "say": null,
       "check": {
-        "run": "git grep -h \"the person\" -- spec/vocabulary/shared.md",
+        "run": "shop work show b1",
+        "outcome": "returned",
         "expect": [
           "- **the person** (proper noun) → actor the person. The human at the terminal."
         ],
-        "means": "the model and the words are on b1, and the shared words are committed"
+        "means": "the model and the words are on b1, the shared one among them"
       }
     },
     {

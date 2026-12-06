@@ -121,8 +121,10 @@ examples it fails and passes.
 ## `spec/vocabulary/<module>.md` and `shared.md`
 
 One file per module, its frontmatter `id: vocabulary/<context path>/<module>`, `kind: vocabulary` and `module:`, and
-`shared.md`, the words every module reads (its actors, usually), with no `module:`. Each entry names one element of the
-model after the arrow:
+`shared.md`, the words every module reads (its actors, usually), with no `module:`. An item carries its entries:
+`shop work line <item> --into <capability> --term "<entry>"` for its capability's module, `shop work line <item>
+--shared --term "<entry>"` for `shared.md`, and its batch writes them into the files. Each entry names one element of
+the model after the arrow:
 
 ```markdown
 - **note** (noun) → object note. One short text the person keeps, with a title.

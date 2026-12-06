@@ -22,6 +22,7 @@ from plumbing import layout, shop_files
 
 HEAD = re.compile(r"^### ([a-z0-9]+(?:-[a-z0-9]+)*) model$")
 FENCE, CLOSE = "```model", "```"
+SHARED = "shared"     # spec_vocabulary's layer every module reads, laid from an item's `### shared model` block
 ModelBlock = namedtuple("ModelBlock", "module lines terms", defaults=((), ()))
 ELEMENT = re.compile(r"^(object|service) (.+?)(?: kind of .*)?$")
 RELATION = re.compile(r"^([\w -]+?):\s*(\S.*→.*\(.*\))$")
@@ -209,8 +210,10 @@ def with_terms(text, bullets):
 
 
 def _skeleton(into, module):
-    return ("---\nid: vocabulary/%s/%s\nkind: %s\nmodule: %s\n---\n\n# The words of %s\n\n## Terms\n"
-            % (shop_files.context_path(into), module, model_forms.kind_of("vocabulary term"), module, module))
+    """A new vocabulary file of `module`; the shared vocabulary's (`shared`, b398) of no module, the words of all."""
+    field, title = ("", "Shared words") if module == SHARED else ("module: %s\n" % module, "The words of %s" % module)
+    return ("---\nid: vocabulary/%s/%s\nkind: %s\n%s---\n\n# %s\n\n## Terms\n"
+            % (shop_files.context_path(into), module, model_forms.kind_of("vocabulary term"), field, title))
 
 
 def lay(into, blocks, files):
