@@ -5,7 +5,8 @@ summary: "spec obtain keeps a provider's contract inside the adapter spec that n
 date: 2026-11-25
 status: superseded
 tier: judgement
-source: [item/missingmass.io/shopsystem/shopsystem-bdd/b593, design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-adapter-is-a-nested-context-with-its-own-spec-checked]
+rests_on: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/an-adapter-is-a-nested-context-with-its-own-spec-checked]
+source: [item/missingmass.io/shopsystem/shopsystem-bdd/b593]
 ---
 
 # 0136. An obtained contract is kept in the adapter spec of its provider, under the provider's whole id

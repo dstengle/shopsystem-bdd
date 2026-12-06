@@ -5,7 +5,7 @@ summary: "A bounded context's specification is its domain model, vocabulary, req
 date: 2026-11-19
 status: accepted
 tier: judgement
-source: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/final-layout]
+rests_on: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/final-layout]
 ---
 
 # 0107. The specification has four parts
