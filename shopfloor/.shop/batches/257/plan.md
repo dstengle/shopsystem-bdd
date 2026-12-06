@@ -1,0 +1,21 @@
+---
+id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-257
+kind: batch
+status: building
+base: main
+forked_from: 4eb06e228bfa9b92a29fc7808b99b99481e26ea3
+branch: batch-257
+pull_request:
+---
+
+# batch-257
+
+## Tasks
+
+| task | item | status | branch |
+|---|---|---|---|
+| t1 | b101 | pending | batch-257-b101 |
+
+## Plan
+
+One task for each item: each builds its item's requirement lines, whose generated scenarios are its acceptance tests.
