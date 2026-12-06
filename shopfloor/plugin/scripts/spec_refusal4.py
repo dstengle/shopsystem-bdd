@@ -5,7 +5,6 @@ have, naming the verb whose subject it leaves out; and first, a subject whose no
 naming the word and the vocabulary-entry form that would declare it, not a frame its verb's object happens to fit.
 
 A frame's object is its first piece with no fixed words before its kind; its recipient a piece after "to"."""
-import re
 
 from spec_frames import participle, s3
 
