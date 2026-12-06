@@ -1583,3 +1583,12 @@ Feature: Batches
     And a batch b1
     When the person opens the batch b1
     Then the batches service allocates the item i3
+
+  @g235 @r235
+  Scenario: A batch is not opened while the shared store does not answer
+    Given the availability of this shared store is `unreachable`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service refuses this request
+    And the batches service names this shared store
+    And the batches service names `shared store unreachable`

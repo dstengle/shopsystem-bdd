@@ -63,6 +63,8 @@ object message
   relations: holds → first mention (many)
   relations: mentions → context request (many)
   relations: mentions → requirement (many)
+  relations: holds → code span (many)
+  relations: holds → code block (many)
 
 object dependency kind of text
   relations: on → item (many)
@@ -129,6 +131,8 @@ object idea
 object turn
 object shared store
   attributes: availability: available | rejecting | unreachable
+  relations: has → rejection (one)
+  relations: holds → kept change (many)
 object brainstorming session kind of session
 
 service backlog
@@ -280,4 +284,12 @@ object shared vocabulary kind of vocabulary file
   relations: has → term (many)
 
 object git identity
+
+object code block kind of text
+
+object code span kind of text
+
+object rejection kind of text
+
+object pull first kind of remedy
 ```

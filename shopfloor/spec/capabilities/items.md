@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104]
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22]
 unbuilt: []
 ---
 
@@ -90,10 +90,6 @@ declined, withdrawn, answered and listed.
 ### [g21] The backlog gives the questions of an item that needs input
 - [r21] While the status of an item is `needs-input`, when the person lists the backlog, the backlog service shall
   return the item and every question on the item.
-
-### [g22] An idea is kept while the shared store rejects a change
-- [r22] While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item
-  whose status is `idea`, name the shared store and complete the request.
 
 ### [g23] An idea is kept while the shared store does not answer
 - [r23] While the shared store is `unreachable`, when the person notes an idea, the backlog service shall keep an item
@@ -364,4 +360,16 @@ declined, withdrawn, answered and listed.
 
 ### [g117] No idea is noted while this repository has no git identity
 - [r117] While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.
+
+### [g119] A message a session displays keeps each code span it holds as written, with no title added
+- [r119] When a session displays a message that holds a code span, the backlog service shall return the message and not change the code span.
+
+### [g118] A message a session displays keeps each code block it holds as written, with no title added
+- [r118] When a session displays a message that holds a code block, the backlog service shall return the message and not change the code block.
+
+### [g120] An idea is kept while the shared store rejects a change, naming the store's rejection
+- [r120] While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.
+
+### [g121] An idea kept while the shared store holds a change this repository lacks names pull first
+- [r121] While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.
 
