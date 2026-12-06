@@ -4,7 +4,8 @@
 universal conditions it rests on (`--rests-on`, any other id refused, b172) written beside `enforced_by`. A decision missing --summary, --decision or --tier is
 refused before anything is written, every one absent named in one error (r20, r24, r25). A decision that supersedes
 another (`--supersedes`, r31, r32) names it under `supersedes:`, and the one superseded, accepted until then, is set
-`superseded` in the same commit; one that is not accepted, or an id that names no decision, refused, naming it."""
+`superseded` in the same commit; one that is not accepted, or an id that names no decision, refused, naming it. With
+`--item` (decisions r33, b207) the commit's message ends with the paragraph `Item: <item>`, citing the item."""
 import datetime
 import re
 from pathlib import Path
@@ -51,7 +52,8 @@ refused, naming it: name where a decision came from with --source) and names how
 (--verified-by scenario, check, judgement or monitor). A decision that replaces one in force names it
 (--supersedes <id>, its id, its path or its number): that decision's status is set to superseded and committed with
 the new one; one whose status is not accepted, or an id that names no decision, is refused and nothing is written. With any of --summary,
---decision and --tier missing the command is refused, naming each one missing, and writes nothing. It prints the path
+--decision and --tier missing the command is refused, naming each one missing, and writes nothing. With --item <item>
+the commit's message ends with the line Item: <item>, citing the item the decision is written for. It prints the path
 written.
 
 work decision --amend <decision> [--enforced-by <id>]... [--rests-on <id>]... adds to an accepted decision (its id,
@@ -88,6 +90,7 @@ def add_parser(sub):
                         "repeatable")
     p.add_argument("--source", action="append", default=[],
                    help="where the decision came from (a quote, a request, a decision); repeatable")
+    p.add_argument("--item", help="the item the decision is written for (b<n>), cited by the commit's `Item:` line")
     p.add_argument("--by", help="who decided, and when")
     p.add_argument("--slug", help="the file's and id's name after its number (default: from the title)")
     p.add_argument("--date", help="the decision's date, YYYY-MM-DD (default: today)")
@@ -159,7 +162,7 @@ def render(number, title, ident, fields, sections, date):
 
 
 def write(root, title, summary=None, tier=None, wording=None, *, context=None, alternatives=None, enforced_by=(),
-          routes=(), rests_on=(), supersedes=(), source=(), author=None, slug=None, date=None):
+          routes=(), rests_on=(), supersedes=(), source=(), author=None, slug=None, date=None, item=None):
     """The operation decisions.enter: write the decision and the index, commit both; the decision's path, relative to
     the root. Each parameter by its business name; a refusal names its parameters as `parameter:<name>`."""
     root = Path(root)
@@ -175,6 +178,8 @@ def write(root, title, summary=None, tier=None, wording=None, *, context=None, a
     title = title.strip()
     if not title or any(ch in title for ch in shop_files.LINE_BREAKS):
         raise shop_files.Refused("the title is one line of text", reason="not one line", names=["parameter:title"])
+    if item is not None and (not item.strip() or any(ch in item for ch in shop_files.LINE_BREAKS + " ")):
+        raise shop_files.Refused("the item is one name, such as b1", reason="not one line", names=["parameter:item"])
     slug = slug or slug_of(title)
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", slug):
         raise shop_files.Refused("the slug %r is not lowercase words joined by hyphens" % slug, reason="not a slug",
@@ -209,7 +214,8 @@ def write(root, title, summary=None, tier=None, wording=None, *, context=None, a
             path.write_text(marked(path.read_text(encoding="utf-8")), encoding="utf-8")
         (root / index).write_text(render_decisions(root), encoding="utf-8")
     paths = [rel, index] + [path.relative_to(root).as_posix() for path, _ in olds]
-    shop_files.committed(root, paths, "work decision: %04d. %s" % (number, title), put)
+    cites = "\n\nItem: %s" % item.strip() if item is not None else ""
+    shop_files.committed(root, paths, "work decision: %04d. %s%s" % (number, title, cites), put)
     return rel
 
 
@@ -229,7 +235,7 @@ def decision(args):
     rel = write(args.root, args.title, args.summary, args.tier, args.decision, context=args.context,
                 alternatives=args.alternatives, enforced_by=args.enforced_by, routes=args.verified_by,
                 rests_on=args.rests_on, supersedes=args.supersedes, source=args.source, author=args.by,
-                slug=args.slug, date=args.date)
+                slug=args.slug, date=args.date, item=args.item)
     print(rel)
     return Response("done", {"path": rel})
 

@@ -40,6 +40,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop work decision --item <item>` cites the item in its commit** (b207). The commit of the design-decision
+  ends with the paragraph `Item: <item>`, so a decision written for an item is told apart as that item's change.
 - **`shop spec logic` reads a count of zero and a may line's count** (b192). "shall print fewer than one stage" (or
   "at most zero", "exactly zero") forbids printing a stage, so it clashes (L1) with a line on the same trigger that
   obliges printing one; "may print at most two stages" permits printing a stage, so a line that forbids it is an L7.
