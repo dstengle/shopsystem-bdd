@@ -871,6 +871,25 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     keep(e2, subject: x6, object: x3)
 ```
 
+## r52
+From: b3 r52.
+
+```reading
+While the release of this repository is after `0.52.0` and before `0.53.0` and the release of this repository is before the release of the plugin and a tracked file holds a status gate, when the person upgrades this repository, the upgrades service shall return the tracked file and the status gate and keep the tracked file.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
+  while [x3: tracked file, x4: status gate]
+    cmp(release(x1)) after `0.52.0`
+    cmp(release(x1)) before `0.53.0`
+    cmp(release(x1), before, release(x2))
+    in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x5, object: x1)
+  response
+    return(e2, subject: x6, object: x3)
+    return(e3, subject: x6, object: x4)
+    keep(e4, subject: x6, object: x3)
+```
+
 ## r53
 From: b928 r53.
 
