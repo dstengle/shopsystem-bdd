@@ -39,6 +39,7 @@ object batch kind of file
   relations: has → start-up (one)
   relations: has → digression (many)
   relations: has → head (one)
+  relations: has → dispatch (many)
 
 object batch plan kind of file
 

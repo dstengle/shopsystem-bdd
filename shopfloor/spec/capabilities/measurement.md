@@ -8,7 +8,7 @@ module: measurement
 specifies: service measurement
 language: codified-2
 retired: [g4, r4, g8, r8, g1, r1, g12, r12]
-unbuilt: []
+unbuilt: [r15]
 ---
 
 # Measurement
@@ -84,6 +84,9 @@ the measurement `m3` holds:
 
 ### [g14] A batch measured gives the cost of its start-up and of each digression, and the wait from each review's end to its record
 - [r14] When the person measures a batch, the measurement service shall keep a measurement of the batch and return the cost of the start-up of the batch, the cost of every digression of the batch and the duration of every review wait of the measurement.
+
+### [g15] A batch measured counts each dispatch whose description does not name the batch as a digression
+- [r15] While a batch has a dispatch that has a dispatch description that does not mention the batch, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the digression of the dispatch.
 
 ## Dropped
 - batch-measurement#r45@0.29: retired with measurement#r8 by b420.
