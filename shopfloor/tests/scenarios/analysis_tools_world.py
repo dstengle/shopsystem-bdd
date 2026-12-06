@@ -272,5 +272,7 @@ def mapped(run, repo, context, outside=None):
     done = invoke(run, repo, context, ["map"], outside)
     assert done.returncode == 0, done.stderr
     context["map_commit"] = git(repo, "rev-parse", "--short", "HEAD")
+    if context.get("no_revision"):     # the map with no revision file (code-analysis r24, r25)
+        (repo / (MAP + ".at")).unlink()
 
 

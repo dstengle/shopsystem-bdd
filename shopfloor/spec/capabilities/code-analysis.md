@@ -8,7 +8,7 @@ module: analysis
 specifies: service code analysis
 language: codified-2
 retired: [g12, r12]
-unbuilt: [r24, r25, r26]
+unbuilt: [r26]
 ---
 
 # Code analysis
