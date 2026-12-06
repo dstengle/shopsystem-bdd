@@ -50,6 +50,10 @@ been renamed or retired since.
   now read for `commit` and `stop` with only `Forms: commits` or `Forms: stops`, so a perfect parses and a passive is
   refused naming the verb, not `commited` or `stoped`.
 - `shop work backlog` ranks an item taken in from another context (provenance `peer` or `product`) that is not fully rated just ahead of its state's own items, while a rated item of any provenance ranks by its score, and `shop work rate` gives such an item with no urgency `high-urgency` when it is rated without one (b29).
+- **`shop spec logic` keeps a While count that admits none as a condition** (b233). "While at most one stage is
+  done" read as if the line had no condition, so it gave an L1 against a line on "While at least three stages are
+  done" though no state meets both; the count is now kept, and two counts of one set of things that no number meets
+  both never clash.
 - **A session that starts is told the context requests still open by name** (b17). The SessionStart names table lists
   each request under `.shop/requests/` that is not `delivered`, `refused` or `withdrawn`, with its title and status,
   after the items and batches.

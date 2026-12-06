@@ -167,6 +167,8 @@ def nothing(step):
 HELD = ()     # the facts every world holds, read by all (b880)
 NONCONFORMING = "When a session ends a stage, `work` shall banana the stage."
 AMBIGUOUS = "every session that follows a stage and the stage"     # the words r1 of "ambiguous" reads two ways
+AT_MOST = "While at most one stage is `done`, when the person runs `work start`, `work` shall print a file."
+AT_LEAST = "While at least three stages are `done`, when the person runs `work start`, `work` shall not print a file."
 UNDONE = "While every stage is not `done`, when the person runs `work start`, `work` shall exit successfully."
 TABLE = CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
     # the base world: nothing violates a rule, and it has facts
@@ -236,6 +238,8 @@ TABLE = CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT
     (("this corpus holds logical form",), nothing, {}, ("requirement has logical form",)),
     (("requirement has logical form",), requirement("ambiguous"), {"a1": AMBIGUOUS}),
     (("run on fragment",), requirement("unfinished"), {"f1": "thing#r1"}),
+    (("count contradict count", "precondition holds count", "requirement forbid act"), line(AT_MOST, AT_LEAST), {},
+     ("capability has requirement", "requirement has precondition", "requirement oblige act")),     # b233
     (("count contradict count",), capability("overcounted"), {}, ("capability holds count",)),
     # model parse: the caches
     (("parse cache holds parse",), CACHE.held, {}, ("requirement has parse",)),
