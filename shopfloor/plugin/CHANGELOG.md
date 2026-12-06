@@ -39,6 +39,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec logic` reads a relation of cardinality `many` as relating a thing to any number of things** (b187).
+  A model relation `(many)` with a preposition (`with`, `for`, `on`, `of`, `in`) was read as relating a thing to one
+  thing, so two lines that oblige and forbid an act on things related to it by two codes were never found to clash;
+  now only `one` makes a relation relate a thing to one thing, and such lines are an L1.
 - **A verb whose entry gives no participle form doubles its final consonant** (b93). `has committed` and `is stopped`
   now read for `commit` and `stop` with only `Forms: commits` or `Forms: stops`, so a perfect parses and a passive is
   refused naming the verb, not `commited` or `stoped`.
