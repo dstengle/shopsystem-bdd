@@ -1,6 +1,7 @@
-"""`work display` and the MessageDisplay hook (items r103-r105, b870): each item and batch id a message mentions given
-its title, an unknown id, a titled one and one inside a longer word left as written; the hook silent when nothing
-changes, never failing and fast on a large backlog."""
+"""`work display` and the MessageDisplay hook (items r105-r107, b870, b1169): each item id a message mentions given its
+short title and each batch id its number of items and their ids, at its first mention only; a later mention, an
+unknown id, a titled one and one inside a longer word left as written; the hook silent when nothing changes, never
+failing and fast on a large backlog."""
 import json
 import statistics
 import subprocess
@@ -28,15 +29,20 @@ def hook(cwd, delta):
                                                         "message_id": "m", "index": 0, "final": True, "delta": delta}))
 
 
-def test_each_item_and_batch_is_given_its_title(named):
-    done = work(named, "display", "--message", "b1 is in batch-7; b9 is not.")
+def test_each_item_and_batch_is_given_its_label_at_its_first_mention(named):
+    done = work(named, "display", "--message", "b1 is in batch-7; b9 is not; b1 and batch-7 again.")
     assert done.returncode == 0, done.stderr
-    assert done.stdout == 'b1 "Fix the parser" is in batch-7 (b1 "Fix the parser", b2 "Exit"); b9 is not.\n'
+    assert done.stdout == 'b1 "Fix the parser" is in batch-7 (2 items: b1, b2); b9 is not; b1 and batch-7 again.\n'
+
+
+@pytest.mark.parametrize("title, shown", [("x" * 60, "x" * 60), ("x" * 61, "x" * 59 + "\u2026")])
+def test_a_title_over_sixty_characters_is_cut_short(title, shown):
+    assert conversation_display.short(title) == shown
 
 
 @pytest.mark.parametrize("words", ['b1 "Fix the parser" is done', "the branch batch-7-b1",
                                    layout.default().relative(layout.default().backlog / "b1.md"),
-                                   "b12 and ab1 and b1x", 'batch-7 (b1 "Fix the parser") merged'])
+                                   "b12 and ab1 and b1x", "batch-7 (2 items: b1, b2) merged"])
 def test_a_titled_id_or_one_inside_a_word_is_left_as_written(named, words):
     assert conversation_display.display(named, words) == words
 

@@ -1,11 +1,14 @@
-"""`work display` (items r103-r105, b870): a message a session displays given back with the title of each item it
-mentions beside the item's id (`b861` as `b861 "The laying area is retired"`) and the labels of the items of each batch
-it mentions beside the batch's id (`batch-245 (b870 "...", b880 "...")`); an id no item or batch has, an id already
-followed by a title (a double quote or an opening parenthesis after it) and an id inside a longer word (a branch
-`batch-245-b870`, a path `.shop/backlog/b870.md`) left as written. And the MessageDisplay hook's `work display --hook`
-(conversation_hook display): the hook's stdin JSON's `delta` given back as `hookSpecificOutput.displayContent`,
-nothing printed when it is unchanged or anything goes wrong, so that Claude Code shows the original. Display only:
-the transcript and what Claude reads keep the message as written. Standard library only."""
+"""`work display` (items r105-r107, b870, b1169): a message a session displays given back with the short title of
+each item it mentions beside the item's id at its first mention only (`b861` as `b861 "The laying area is retired"`,
+a title over 60 characters cut to its first 59 and an ellipsis; a later mention left bare) and the number of items of
+each batch it mentions and their ids beside the batch's id (`batch-245 (2 items: b870, b880)`), not their titles; an
+id no item or batch has, an id already followed by a title (a double quote or an opening parenthesis after it) or
+inside a batch's label already given (`(2 items: b870, b880)`) and an id inside a longer word (a branch
+`batch-245-b870`, a path `.shop/backlog/b870.md`) left as written. And the MessageDisplay hook's `work display
+--hook` (conversation_hook display): the hook's stdin JSON's `delta` given back as
+`hookSpecificOutput.displayContent`, nothing printed when it is unchanged or anything goes wrong, so that Claude Code
+shows the original. Display only: the transcript and what Claude reads keep the message as written. Standard library
+only."""
 import json
 import re
 
@@ -16,28 +19,43 @@ from plumbing.migrate_write import top_level
 
 ID = re.compile(r"(?<![\w/.\-])([a-z]+(?:-\d+|\d+))(?![\w/\-])")
 TITLED = re.compile(r"\s?[\"“(]")       # what follows an id already given its title
+LISTED = re.compile(r"\(\d+ items?: [^)]*\)")    # a batch's label already given: its ids left as written
+SHORT = 60                              # the most characters of a short title
+
+
+def short(title):
+    """The short title of an item's title: the whole title of 60 characters or fewer, else its first 59 and an
+    ellipsis."""
+    return title if len(title) <= SHORT else title[:SHORT - 1] + "\u2026"
 
 
 def labels(root):
-    """{id: what follows it}: each item's quoted title, each batch's labels of its tasks' items in parentheses."""
+    """{id: what follows it}: each item's quoted short title; each batch's number of items and their ids, in
+    parentheses."""
     items = {i.name: i for i in backlog_items.items(root)}
-    found = {name: '"%s"' % item.title for name, item in items.items()}
+    found = {name: '"%s"' % short(item.title) for name, item in items.items()}
     for batch in batch_plan.batches(root):
-        held = [backlog_items.label(items[t.item]) for t in batch.tasks if t.item in items]
+        held = [t.item for t in batch.tasks if t.item in items]
         if held:
-            found[batch.name] = "(%s)" % ", ".join(held)
+            found[batch.name] = "(%d item%s: %s)" % (len(held), "" if len(held) == 1 else "s", ", ".join(held))
     return found
 
 
 def display(root, message):
-    """The message with each id an item or a batch has given its title (labels), every other word as written."""
+    """The message with each id an item or a batch has given its label (labels) at its first mention, every later
+    mention and every other word as written."""
     if not ID.search(message):
         return message
-    known = labels(root)
+    known, seen = labels(root), set()
+    listed = [m.span() for m in LISTED.finditer(message)]
 
     def named(match):
         ident = match.group(1)
-        if ident not in known or TITLED.match(message, match.end()):
+        if any(start < match.start() < end for start, end in listed):
+            return ident
+        first = ident not in seen
+        seen.add(ident)
+        if not first or ident not in known or TITLED.match(message, match.end()):
             return ident
         return "%s %s" % (ident, known[ident])
     return ID.sub(named, message)
