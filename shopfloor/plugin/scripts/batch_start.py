@@ -55,10 +55,7 @@ def _build(root, base, pick):
     made = []
     try:
         git(root, "branch", name, forked)
-        kept, broken, left = batch_applied.applied(root, name, forked, pick.picked, made)
-        for item, reasons in broken + left:         # an item depending on one reopened is reopened with it (r203)
-            backlog_lifecycle.reopen(item, "returned by work batch start: %s" % "; ".join(reasons))
-        pick = pick._replace(picked=[d.item for d in kept], returned=pick.returned + broken + left)
+        kept, pick = _applied(root, name, forked, pick, made)
         if not kept:
             _removed(root, name, made)
             return None, pick
@@ -72,6 +69,30 @@ def _build(root, base, pick):
     said = decision_successor.said([s for d in kept for s in d.superseded])
     batch_driver.write(root, batch, pick.picked, [u for d in kept for u in d.unwritten], said)
     return batch, pick._replace(superseded=tuple(said), unrun=tuple(n for d in kept for n in d.unrun))
+
+
+def _applied(root, name, forked, pick, made):
+    """([Applied] of the items kept, the Pick with them as `picked`): the picked items applied (batch_applied), each
+    given back reopened (an item depending on one reopened with it, r203); while an item was given back because a
+    scenario of it passes on the lay, the items the review limit left out tried again after the kept (batch_pick's
+    `again`: b883, batches r232), those it picks applied in worktrees past the ones made."""
+    kept, todo, tried = [], pick.picked, 0
+    while todo:
+        more, broken, left, laid = batch_applied.applied(root, name, forked, todo, made, tried)
+        tried += len(todo)
+        for item, reasons in broken + left:         # an item depending on one reopened is reopened with it (r203)
+            backlog_lifecycle.reopen(item, "returned by work batch start: %s" % "; ".join(reasons))
+        kept += more
+        pick = pick._replace(returned=pick.returned + broken + left)
+        over = [i for i, _ in pick.left_out if i.name in pick.over]
+        if not laid or not over:
+            break
+        again = batch_pick.again(root, [d.item for d in kept], over)     # its returned reopened by the pick
+        pick = pick._replace(returned=pick.returned + again.returned, over=again.over,
+                             left_out=[p for p in pick.left_out if p[0].name not in pick.over] + again.left_out,
+                             renumbered=dict(pick.renumbered, **again.renumbered))
+        todo = again.picked
+    return kept, pick._replace(picked=[d.item for d in kept])
 
 
 def _removed(root, name, made):

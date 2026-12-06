@@ -61,7 +61,8 @@ def _work(root, tree, before_items, item):
             with phases.phase(phases.SCENARIOS):
                 passing = batch_laid.passing(root, tree, [item], notes)
             reasons = passing[0][1] if passing else []
-            content = dict(content, unrun=notes)       # its laid scenarios' run that stopped before any (b507)
+            content = dict(content, unrun=notes,       # its laid scenarios' run that stopped before any (b507)
+                           passing=bool(reasons))      # given back for a scenario passing on the lay (b883)
         return content, reasons, None, phases.stopped()
     except Refused as err:
         return None, [], str(err), phases.stopped()
@@ -107,12 +108,14 @@ def drop(root, tree, branch):
         git(root, "branch", "-D", branch)
 
 
-def applied(root, name, forked, picked, made):
+def applied(root, name, forked, picked, made, first=0):
     """([Applied] of each picked item kept, in pick order, [(item, reasons)] of each given back, [(item, reasons)] of
-    each depending on one given back, which the caller reopens with it); each worktree and branch made listed in `made` as it is made, for the caller to remove on a
-    failure. The items are applied in waves, side by side: each wave the items whose picked dependencies are all
-    decided, a dependent's worktree made from its blocker's task branch once that is committed."""
-    kept, held, broken, left, decided = {}, {}, [], [], set()
+    each depending on one given back, which the caller reopens with it, the names of those given back because a
+    scenario of theirs passes on the lay (b883)); the worktree of the k-th picked `batch-<n>-t<first + k>`; each
+    worktree and branch made listed in `made` as it is made, for the caller to remove on a failure. The items are
+    applied in waves, side by side: each wave the items whose picked dependencies are all decided, a dependent's
+    worktree made from its blocker's task branch once that is committed."""
+    kept, held, broken, left, decided, laid = {}, {}, [], [], set(), []
     names = [i.name for i in picked]
     while len(decided) < len(picked):
         wave, jobs, settled = [], [], set(decided)
@@ -127,7 +130,7 @@ def applied(root, name, forked, picked, made):
                 continue
             start = kept[mine[-1]].branch if mine else forked
             before = [kept[n].item for n in mine if n not in held[mine[-1]]] if mine else []
-            tree, branch = tree_path(root, "%s-t%d" % (name, names.index(item.name) + 1)), branch_of(name, item)
+            tree, branch = tree_path(root, "%s-t%d" % (name, first + names.index(item.name) + 1)), branch_of(name, item)
             made.append((tree, branch))
             with phases.phase(phases.COMMIT):
                 add_tree(root, tree, branch, start)
@@ -139,10 +142,11 @@ def applied(root, name, forked, picked, made):
             if reasons:
                 drop(root, tree, branch)
                 broken.append((item, reasons))
+                laid += [item.name] if content.get("passing") else []
                 continue
             kept[item.name] = _kept(root, name, tree, branch, item, content)
             held[item.name] = set(mine) | (held[mine[-1]] if mine else set()) | {item.name}
-    return [kept[n] for n in names if n in kept], broken, left
+    return [kept[n] for n in names if n in kept], broken, left, laid
 
 
 def _closure(item, picked):
