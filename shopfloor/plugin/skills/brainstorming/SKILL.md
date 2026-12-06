@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: Use when the person brings an idea, a problem or a wish to build or change software and what they want or why is not settled, or asks to brainstorm or talk something through. In a repository with a codified spec (<spec>/index.md) or one to be set up for this plugin, it is used in place of superpowers:brainstorming, whose design document, approval and plan do not apply. When everything that changes what is built is already said, use shaping-items.
+description: Use when the person brings an idea, a problem or a wish to build or change software and what they want or why is not settled, or asks to brainstorm or talk something through. In a repository with a spec (<spec>/index.md) or one to be set up for this plugin, it is used in place of superpowers:brainstorming, whose design document, approval and plan do not apply. When everything that changes what is built is already said, use shaping-items.
 ---
 
 # Brainstorming

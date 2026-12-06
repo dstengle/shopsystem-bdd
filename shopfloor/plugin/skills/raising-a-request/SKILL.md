@@ -1,6 +1,6 @@
 ---
 name: raising-a-request
-description: Use when the person says, in their own words, what they want another part of the system to do for this one, or describes behaviour they want of a bounded context and it is to be written down as lines to propose. It applies to a bounded context with a codified spec (<spec>/index.md with `language: codified-2`, the controlled language 4), before running `shop work request` or `shop work propose`. Also use when an upstream's offer has come back on a request's issue, when `shop work outcome`, `shop spec parse` or `shop work ready` refuses a line, when an integrate round needs lines for an upstream, when a line needs a word, a construct or a format the lexicon does not have, or when a word the person uses is not in the vocabulary.
+description: Use when the person says, in their own words, what they want another part of the system to do for this one, or describes behaviour they want of a bounded context and it is to be written down as lines to propose. It applies to a bounded context with a spec (<spec>/index.md), before running `shop work request` or `shop work propose`. Also use when an upstream's offer has come back on a request's issue, when `shop work outcome`, `shop spec parse` or `shop work ready` refuses a line, when an integrate round needs lines for an upstream, when a line needs a word, a construct or a format the lexicon does not have, or when a word the person uses is not in the vocabulary.
 ---
 
 # Raising a Request

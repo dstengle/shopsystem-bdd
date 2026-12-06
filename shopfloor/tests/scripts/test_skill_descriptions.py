@@ -1,6 +1,8 @@
 """Each skill's description opens with what the person says or wants, in their words (b1109): the first sentence of
 every plugin/skills/*/SKILL.md description names the person and holds no backquote, no <...> placeholder, no slash
-path, no 'codified' and no version or numbered code; the triggers on internal state follow in later sentences."""
+path, no 'codified' and no version or numbered code; the triggers on internal state follow in later sentences. No
+part of a description names 'codified', a language version, a numbered code or the old plugin name shopsystem-bdd
+(b1140)."""
 import re
 import unittest
 
@@ -14,6 +16,11 @@ FORBIDDEN = (
     ("a slash path", re.compile(r"\S/|/\S")),
     ("'codified'", re.compile(r"codified", re.IGNORECASE)),
     ("a version or numbered code", re.compile(r"\b[A-Za-z]+-\d+\b|\blanguage \d|\bv\d")),
+)
+ANYWHERE = (
+    ("'codified'", re.compile(r"codified", re.IGNORECASE)),
+    ("a version or numbered code", re.compile(r"\b[A-Za-z]+-\d+\b|\blanguage \d|\bv\d")),
+    ("the old plugin name", re.compile(r"shopsystem-bdd", re.IGNORECASE)),
 )
 THE_PERSON = re.compile(r"\bthe person\b|\byou\b", re.IGNORECASE)
 
@@ -50,6 +57,13 @@ class FirstSentence(unittest.TestCase):
                 with self.subTest(skill=path.parent.name, holds=what):
                     self.assertIsNone(pattern.search(sentence), "%s: %r holds %s" % (
                         path.parent.name, sentence, what))
+
+    def test_no_description_names_a_code_version_or_the_old_name(self):
+        for path in skills():
+            said = description(path)
+            for what, pattern in ANYWHERE:
+                with self.subTest(skill=path.parent.name, holds=what):
+                    self.assertIsNone(pattern.search(said), "%s: %r holds %s" % (path.parent.name, said, what))
 
     def test_each_first_sentence_names_the_person(self):
         for path in skills():
