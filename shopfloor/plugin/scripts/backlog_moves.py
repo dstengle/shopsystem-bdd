@@ -168,7 +168,9 @@ CLOSED = ("delivered", "refused", "withdrawn")
 
 
 def rate(root, name, value=None, urgency=None, size=None):
-    """Set each rating given, to one of the glossary's values (r4, D6); an item that is closed keeps its ratings."""
+    """Set each rating given, to one of the glossary's values (r4, D6); an item that is closed keeps its ratings. An
+    item taken in from another context (provenance `peer` or `product`) with no urgency, rated with none, takes
+    `high-urgency` (items r110)."""
     given = {k: v for k, v in (("value", value), ("urgency", urgency), ("size", size)) if v is not None}
     for key, rating in given.items():
         if rating not in RATINGS[key]:
@@ -179,6 +181,8 @@ def rate(root, name, value=None, urgency=None, size=None):
     if item.status in CLOSED:
         raise Refused("work rate: %s is %s; work rate takes an item that is not %s" % (label(item), item.status,
                                                                                      either(CLOSED)))
+    if item.provenance != "own" and item.urgency is None and "urgency" not in given:
+        given["urgency"] = "high-urgency"
     for key, rating in given.items():
         setattr(item, key, rating)
     commit(root, item, "work rate: %s %s" % (label(item), " ".join("%s=%s" % kv for kv in given.items())))

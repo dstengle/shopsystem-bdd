@@ -51,7 +51,7 @@ def verb(term):
     """A verb's RGL V: its base, third person, past and participle (`Forms:`), and -ing; a second word a particle."""
     base, _, particle = term.term.partition(" ")
     s3 = spec_frames.s3(term).split()[0]
-    pp = term.forms[1].split()[0] if len(term.forms) > 1 else (base + "d" if base.endswith("e") else base + "ed")
+    pp = spec_frames.participle(term).split()[0]
     ing = (base[:-1] if base.endswith("e") and not base.endswith("ee") else base) + "ing"
     lin = "mkV %s %s %s %s %s" % (s(base), s(s3), s(pp), s(pp), s(ing))
     return "partV (%s) %s" % (lin, s(particle)) if particle else lin

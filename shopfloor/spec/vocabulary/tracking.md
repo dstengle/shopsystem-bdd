@@ -241,3 +241,4 @@ module: tracking
 - **follow** (verb, state) → relation short title.follows. A short title stands right after the id at a first mention in a message. Forms: follows, followed. Frame: <short title> follows <first mention>.
 - **shared vocabulary** (noun) → object shared vocabulary. The vocabulary file `spec/vocabulary/shared.md`, whose terms every module reads, the actors usually. This: the shared vocabulary of this bounded context.
 - **write** (verb, action) → operation drafting.write into shared vocabulary. Forms: writes, wrote, written. Frame: <actor> writes <term> into <shared vocabulary>.
+- **follow** (verb, state) → relation item.follows. An item stands after another item of the same status in the backlog's rank order. Forms: follows, followed. Frame: <item> follows <item>.

@@ -113,3 +113,21 @@ A line parsed in the controlled language to one meaning or refused with why, its
 ### [g34] A requirement previewed for an item whose subject is a word of no term is refused naming the word and the entry that would declare it
 - [r34] If the person previews a requirement whose subject has a word that no term has for an item, then the language service shall refuse the request and name the word and the vocabulary-entry form.
 
+### [g35] A verb's entry with no participle form takes its perfect with a doubled final consonant
+- [r35] While a verb has no participle form, when the person parses a requirement that uses a perfect of the verb, the language service shall complete the request.
+
+```given
+the vocabulary file `spec/vocabulary/specification.md` holds:
+  - **commit** (verb, action) → operation backlog.commit. Forms: commits. Frame: <actor> commits <item>.
+the requirement `r1` holds "While a session has committed an item, when the person shapes the item, the backlog service shall complete the request."
+```
+
+### [g36] A passive of a verb whose entry has no participle form is refused naming the verb
+- [r36] While a verb has no participle form, if the person parses a requirement that uses a passive form of the verb, then the language service shall refuse the request and name the verb.
+
+```given
+the vocabulary file `spec/vocabulary/specification.md` holds:
+  - **stop** (verb, action) → operation batches.stop. Forms: stops. Frame: <actor> stops <batch>.
+the requirement `r1` holds "If the person stops a batch that is stopped, then the batches service shall refuse the request and name the batch."
+```
+

@@ -34,6 +34,7 @@ object requirement kind of text
   relations: has → requester (many)
   relations: handles → operation outcome (many); excludes → operation outcome (many); relies on → requirement (many)
   relations: has → subject (many)
+  relations: uses → perfect | passive form (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -113,6 +114,7 @@ object logical form kind of text
   relations: holds → replied request (many)
 
 object verb kind of term
+  relations: has → participle form | perfect | passive form (many)
 
 object frame kind of text
   relations: has → preposition (many); takes → noun phrase (many)
@@ -547,4 +549,6 @@ object earlier assignment
 object job id form kind of artifact
 
 object remedy kind of text
+
+object participle form kind of text
 ```

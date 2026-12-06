@@ -43,7 +43,10 @@ def given_item(step):
 @handler("GivenK_A", "item")
 def given_item_is(step):
     """`an item i1 that is v`, `the item i1 is v`; `the item i1 is not v` keeps the item's value when it is another,
-    else takes the first of the attribute's values that is not v."""
+    else takes the first of the attribute's values that is not v; `the item i1 has no urgency` writes it with none (b29)."""
+    if not step.values and " has no " in step.text:
+        B.write_item(step, step.names[0], **{step.attribute: None})
+        return
     name, value, attribute = step.names[0], bare(step.values[0]), step.attribute
     if " is not " in step.text:     # every value an earlier Given said it is not stays excluded (b459)
         excluded = step.context.setdefault("is_not", {}).setdefault((name, attribute), set())
