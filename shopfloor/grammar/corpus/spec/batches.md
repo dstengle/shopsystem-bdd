@@ -1811,27 +1811,6 @@ shall [x9: service the batches service (constant)]
     initiates(e2, subject: x9, status(x3) = `done`)
 ```
 
-## r228
-From: b1055 r228.
-
-```reading
-While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path, if a session finishes the task, then the batches service shall refuse the request and name the layout path and the Python file.
-shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical)]
-  while [x1: task, x2: item, x3: kept change, x4: workspace, x5: Python file, x6: layout path]
-    of(x1, x2)
-    status(x1) = `running`
-    of(x4, x1)
-    in(x3, x4)
-    touch(subject: x3, object: x5)
-    add(subject: x5, object: x6)
-  if [x7: session]
-    request(e1, batches.finish, subject: x7, object: x1)
-  response
-    refuse(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x6)
-    name(e4, subject: x8, object: x5)
-```
-
 ## r229
 From: b394 r229.
 
@@ -2039,4 +2018,67 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     of(x8, x6)
     parallelism(x8) = `serial`
     keep(e2, subject: x7, object: x8)
+```
+
+## r238
+Retires: r228. From: b1206 r238.
+
+```reading
+While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task, then the batches service shall refuse the request and name the layout path and the Python file.
+shall [x10: service the batches service (constant), x11: request "the request the trigger makes" (indexical)]
+  while [x1: task, x2: item, x3: kept change, x4: workspace, x5: Python file, x6: layout path, x7: settings file, x8: layout rule]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x4, x1)
+    in(x3, x4)
+    touch(subject: x3, object: x5)
+    add(subject: x5, object: x6)
+    in(x8, x7)
+    in(x7, x4)
+  if [x9: session]
+    request(e1, batches.finish, subject: x9, object: x1)
+  response
+    refuse(e2, subject: x10, object: x11)
+    name(e3, subject: x10, object: x6)
+    name(e4, subject: x10, object: x5)
+```
+
+## r239
+From: b1206 r239.
+
+```reading
+While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and no settings file holds a layout rule and no scenario breaks in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x11: service the batches service (constant)]
+  while [x1: task, x2: item, x3: kept change, x4: workspace, x5: Python file, x6: layout path]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x4, x1)
+    in(x3, x4)
+    touch(subject: x3, object: x5)
+    add(subject: x5, object: x6)
+    not [x7: settings file, x8: layout rule]
+      in(x8, x7)
+    not [x9: scenario]
+      break(subject: x9, in: x4)
+  when [x10: session]
+    request(e1, batches.finish, subject: x10, object: x1)
+  response
+    initiates(e2, subject: x11, status(x1) = `done`)
+```
+
+## r240
+From: b1206 r240.
+
+```reading
+While no settings file holds a review check, the batches service shall not keep a review brief that holds a code rule that no settings file holds.
+shall [x3: service the batches service (constant)]
+  while
+    not [x1: settings file, x2: review check]
+      in(x2, x1)
+  response
+    not [x4: review brief, x5: code rule]
+      not [x6: settings file]
+        in(x5, x6)
+      in(x5, x4)
+      keep(e1, subject: x3, object: x4)
 ```
