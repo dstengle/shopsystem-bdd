@@ -40,6 +40,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A refused push says why, and `shop work batch start` refuses a remote it cannot reach** (b1177). `not pushed:
+  <remote>: ...` now gives the store's own reason (its `remote:` words, `rejected (fetch first)`, git's `fatal:` line)
+  in place of git's `To <url>` line, and adds `pull first` when the remote holds a change this repository lacks. `shop
+  work batch start` refuses `shared store unreachable`, naming the remote, when it does not answer or does not exist,
+  before a batch is built against it.
 - **`shop spec parse` names a relation's has or holds that does not agree with its subject** (b176). "While
   batches holds an item" was refused as `does not parse at holds`; it is refused as `the verb hold does not agree in
   number with its subject`, as a vocabulary verb's disagreement is.
