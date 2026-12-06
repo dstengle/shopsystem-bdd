@@ -82,6 +82,15 @@ def capability(repo, groups):
     W._write(repo / "spec" / "capabilities" / ("%s.md" % NAME), cap)
 
 
+def unlabelled(repo, term):
+    """The capability c1 of the catalogue's first example, its context's glossary given the term under `(thing)`, a
+    label that is no part of speech and no category of plugin 0.31 (so no relabel hint names a part of speech)."""
+    code, line = examples()[0]
+    capability(repo, "### [g1] %s\n- [r1] %s\n" % (code, line))
+    index = repo / "spec" / "index.md"
+    W._write(index, index.read_text().rstrip("\n") + "\n- **%s** (thing): a thing.\n" % term)
+
+
 def constructs(repo):
     groups = []
     for k, (code, line) in enumerate(examples(), 1):
@@ -107,7 +116,10 @@ def prepare(step):
         for c in [n for n, k in w["kinds"].items() if k == "capability"]:
             w["values"][c] = held.NAME
         return [held.NAME]
-    if "entail" in verbs:
+    if w.get("unlabelled"):     # a term of no part of speech in the capability's context (b171)
+        unlabelled(step.repo, w["unlabelled"])
+        w["groups"] = 1
+    elif "entail" in verbs:
         C2 = _codified2()
         C2.context(step.repo, PATH, C2.CAPABILITIES["declining"], NAME, C2.UNIVERSAL["declining"])
         w["entailed"] = tuple(re.compile(p, re.MULTILINE) for p in C2.GENERATED["declining"])

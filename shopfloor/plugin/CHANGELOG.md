@@ -39,6 +39,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A term of no part of speech is refused naming `(verb, state)` and `(verb, action)`, never a bare `(verb)`**
+  (b171). `shop features generate` listed `(verb)` among the parts of speech to write and hinted a plugin 0.31
+  `(event)` term as `(verb)`, a label v_t14 then refuses; it names the two verb parts of speech now, and the hint is
+  `(event) is written (verb, action)`.
 - **A domain model names grammar 4's base kinds `thing` and `agent` as it names a pack's kinds** (b206). In a
   codified-2 context, a relation to `agent` or `thing` is no longer v_m8 and keeps its lexicon row, and an attribute of
   an `object agent` with no vocabulary entry of its own reads as an attribute of the kind agent, so a line about it parses.
