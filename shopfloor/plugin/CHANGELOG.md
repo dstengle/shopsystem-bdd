@@ -40,6 +40,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A counter-proposal keeps the turn with the upstream** (b38). `shop work outcome q<n> <k> rewritten --line
+  "<text>"` no longer passes the turn, so the other lines are settled in the same turn; `shop work turn` then passes it
+  to the asker, posted on the issue.
 - **Small CLI hygiene** (b18). `shop tools tests-of` and `shop tools untested` refuse a coverage map that has no
   revision file, naming `coverage.at`, where they ended in a traceback; `shop tools check --base <revision>` given
   paths too is refused, naming the base revision, where it dropped the paths silently; and every `shop work` command
