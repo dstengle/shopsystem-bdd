@@ -8,7 +8,7 @@ module: upgrades
 specifies: service upgrades
 language: codified-2
 retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18]
-unbuilt: []
+unbuilt: [r52]
 ---
 
 # Upgrades
@@ -1076,6 +1076,25 @@ the tracked file `spec/capabilities/thing.md` holds:
 
 ```given
 the tracked file `README.md` holds "No shop here."
+```
+
+### [g52] Every command of shop exits 0 but on a crash, its outcome saying what it means, and an upgrade names what gates on an exit
+- [r52] While the release of this repository is after `0.52.0` and before `0.53.0` and the release of this repository is before the release of the plugin and a tracked file holds a status gate, when the person upgrades this repository, the upgrades service shall return the tracked file and the status gate and keep the tracked file.
+
+```given
+the tracked file `.shop/plugin-version` holds "0.52.4"
+the tracked file `spec/index.md` holds:
+  ---
+  id: bounded-context/example.org/acme/shop
+  title: shop
+  language: codified-2
+  ---
+  # shop
+the tracked file `.github/workflows/check.yml` holds:
+  jobs:
+    check:
+      steps:
+        - run: shop spec check && echo checked
 ```
 
 ## Dropped
