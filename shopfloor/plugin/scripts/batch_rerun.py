@@ -3,7 +3,11 @@
 A refused `done` keeps the ids pytest's short summary names (`FAILED <id>`, `ERROR <id>`) in the git dir,
 `<git common dir>/shopsystem-bdd/rerun/<key>`, never committed. The next `done` of that task runs those ids first: a
 fix that still fails is refused in seconds; once they pass, the whole of `[batch] tests` is run, and a pass forgets
-them. A focused run that fails naming no test (an id gone, a usage error) falls back to the whole run."""
+them. A focused run that fails naming no test (an id gone, a usage error) falls back to the whole run.
+
+At `work batch review` (`alone`, b1188, reviews r23) a whole run that failed naming tests runs those ids alone once
+more: when they pass, nothing is kept and the ids are the scenarios that succeed alone, so a test broken only by the
+load of the whole suite neither fails the review nor sends a judging agent."""
 import re
 
 import outcome_read
@@ -44,13 +48,27 @@ def keep(root, key, ids):
 def tests(root, key, run):
     """(command, completed process) of the task's tests: `run(args)` runs `[batch] tests` with `args` after it; the
     kept ids first, then, once they pass, the whole run, whose failures are kept."""
+    return ran(root, key, run)[:2]
+
+
+def ran(root, key, run):
+    """(command, completed process, whether it is the whole run) of `tests`: false when the kept ids failed again."""
     ids = kept(root, key)
     if ids:
         command, done = run(ids)
         again = failed(done.stdout + done.stderr)
         if not outcome_read.holds(done) and again:
             keep(root, key, again)
-            return command, done
+            return command, done, False
     command, done = run(())
     keep(root, key, failed(done.stdout + done.stderr) if not outcome_read.holds(done) else [])
-    return command, done
+    return command, done, True
+
+
+def alone(root, key, run, done):
+    """The ids the failed whole run `done` named (never a focused run of kept ids, review-1 f1), when they pass run again alone (`run(ids)`), now forgotten; else none."""
+    ids = failed(done.stdout + done.stderr)
+    if outcome_read.holds(done) or not ids or not outcome_read.holds(run(ids)[1]):
+        return []
+    keep(root, key, [])
+    return ids

@@ -153,7 +153,7 @@ def parse_time(root, lines):
     return time.perf_counter() - start
 
 
-@pytest.mark.budget
+@pytest.mark.timing
 def test_the_line_set_parses_within_its_budget():
     toolchain.require()
     lines = line_set()

@@ -16,7 +16,7 @@ def test_a_budget_in_quiet_seconds_is_a_ratio_to_the_reference():
     assert cpu_budget.limit(5.0) == 5.0 / cpu_budget.QUIET
 
 
-@pytest.mark.budget
+@pytest.mark.timing
 def test_the_quiet_reference_time_holds():
     """QUIET, calibrated once (b574), still is the reference's CPU time here (b584): the least of five runs, the one
     load inflates least, within a loose band of it, so a machine or interpreter that changed is caught. Load only

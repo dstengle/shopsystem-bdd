@@ -138,10 +138,11 @@ def _put_back(root, tree, before, name, branch, remote_before, pushed):
 
 
 def review(root, name):
-    """The pull request's URL (r8): the batch merged, tested, pushed and published, and `in-review`."""
+    """(the pull request's URL (r8), the ids of the tests that failed in the whole run and succeeded alone, reviews
+    r23): the batch merged, tested, pushed and published, and `in-review`."""
     with locked(root):
         if batch_plan.find(root, name).status == "awaiting-merge":     # its branch merged its base (b492)
-            return batch_base_merge.resubmit(root, batch_plan.find(root, name), COMMAND, tests_pass)
+            return batch_base_merge.resubmit(root, batch_plan.find(root, name), COMMAND, tests_pass), []
         batch = building(root, name, COMMAND)
         mine = checked(root, batch)
         batch_fix.check(root, batch, mine, COMMAND)     # a batch with a recorded review: its fixes (plan 5, D11)
@@ -162,7 +163,8 @@ def review(root, name):
             _merge_all(root, tree, batch, mine, owned)
             batch_broken.submitted(root, batch, [t for t, _ in mine])      # a later commit a fix (b713)
             with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
-                tests_pass(root, tree, "%s: %s" % (COMMAND, batch.name), key=batch.name)   # its failures kept (b696)
+                passed = tests_pass(root, tree, "%s: %s" % (COMMAND, batch.name), key=batch.name,
+                                    alone=True)     # its failures kept (b696), or run alone and passed (b1188)
             push(root, where, batch.branch, COMMAND)
             pushed = True
             url = batch.pull_request or batch_gh.create(
@@ -176,4 +178,4 @@ def review(root, name):
             raise
         batch.status, batch.pull_request = "in-review", url
         batch_plan.commit(root, batch, [], "%s: %s -> in-review %s" % (COMMAND, batch.name, url))
-        return url
+        return url, passed

@@ -25,6 +25,7 @@ import batch_fix
 import batch_plan
 import batch_reach
 import batch_rerun
+import batch_serial
 import batch_timings
 import outcome_read
 import spec_unbuilt
@@ -82,16 +83,21 @@ def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None,
     return batch_command.said(words, ran), batch_command.run(ran, tree, env)
 
 
-def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=(), key=None):
-    """Refused when the tests do not hold (outcome_read, b943: `[batch] tests` may name a `shop` command); of a task
-    `key`, its last failures run first (batch_rerun, b474)."""
+def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=(), key=None, extra=None,
+               alone=False):
+    """The ids of the failed tests that succeeded alone (`alone`, b1188), else refused when the tests do not hold
+    (outcome_read, b943: `[batch] tests` may name a `shop` command); of a `key`, its last failures run first
+    (batch_rerun, b474), and only a whole run's failures are run alone (review-1 f1); `extra` more of the run's
+    environment (batch_serial's)."""
     def run(args):
-        return run_tests(root, tree, strict, workspace, unreached, args=args)
-    command, done = batch_rerun.tests(root, key, run) if key else run(())
-    if not outcome_read.holds(done):
+        return run_tests(root, tree, strict, workspace, unreached, extra=extra, args=args)
+    command, done, whole = batch_rerun.ran(root, key, run) if key else run(()) + (True,)
+    passed = batch_rerun.alone(root, key, run, done) if alone and key and whole else []
+    if not passed and not outcome_read.holds(done):
         tail = "\n".join((done.stdout + done.stderr).splitlines()[-20:])
         raise Refused("%s: the tests `%s` failed in %s (%s):\n%s" % (command_name, command, tree,
                                                                   outcome_read.why(done), tail))
+    return passed
 
 
 def item_ids(root, item):
@@ -205,9 +211,11 @@ def checked(root, batch, task):
         raise Refused("%s: %s: still in unbuilt: %s" % (command, label, ", ".join(unbuilt)))
     head = git(tree, "rev-parse", "HEAD").stdout.strip()
     skipped = batch_reach.unreached(git, tree, since, head, ids)        # only the tests the change reaches (b456)
-    with batch_timings.timed(root, batch.name, "done", task.task):    # its duration (b73)
-        tests_pass(root, tree, "%s: %s" % (command, label), strict=False, workspace=tree,
-                   unreached=skipped, key="%s-%s" % (batch.name, task.task))       # its own ids are built (r19)
+    with batch_timings.timed(root, batch.name, "done", task.task) as run:    # its duration (b73)
+        run["parallelism"] = batch_serial.done(root, tree, skipped, lambda args: run_tests(
+            root, tree, False, tree, skipped, args=args), TESTS)        # no worker for a few tests (b1195)
+        tests_pass(root, tree, "%s: %s" % (command, label), strict=False, workspace=tree, unreached=skipped,
+                   key="%s-%s" % (batch.name, task.task), extra=batch_serial.env(run["parallelism"]))   # r19
     backlog_chore.passes(item, tree, "%s: %s" % (command, label), workspace=tree, root=root)    # after the tests
     return head
 
