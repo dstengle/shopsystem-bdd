@@ -38,8 +38,9 @@ Moved to `spec/vocabulary/` and `spec/model/` (the domain contract, 0.38.0).
   context's grammar (requests r38) and writes `<n>. <capability> [<group>]` under the request's `## Into`, the
   capability the person approves with the line when they accept the request; `refused` takes `--reason`;
   `rewritten --line <text>` checks the counter-proposal in the context's grammar, appends it to the request's
-  `## Lines` as line m, writes `<n>. <m>` under the request's `## Counter-proposals`, passes the turn to the asker
-  (`awaiting-asker`) by the one turn rule `work turn` follows, and posts the turn on the issue.
+  `## Lines` as line m and writes `<n>. <m>` under the request's `## Counter-proposals`, the turn kept with the
+  upstream (context-requests r61), so it settles the other lines in the same turn; `work turn` then passes the turn
+  to the asker (`awaiting-asker`), the counter-proposal having no outcome, and posts it on the issue.
 - A session's `accepted` is a proposal of acceptance; no item is written before the person's `work accept`
   (requests r39), which writes the `shaped` item with `request: q<n>` and `asked_by: <the request's asker>`, its
   provenance read off the asker (this context's own asker: `own`; a `product/` id: `product`; any other: `peer`).

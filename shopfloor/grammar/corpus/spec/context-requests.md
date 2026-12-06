@@ -1,25 +1,5 @@
 # context-requests: every live line with its intended reading (the domain contract, 0.38.0)
 
-## r1
-From: intake#r11, reworded in request words (0.38.0).
-
-```reading
-When a session settles a request line of a context request with the line outcome `rewritten`, the context requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context request that counters the request line, set the side of the context request to `asker` and keep an entry on the context request.
-shall [x4: service the context requests service (constant)]
-  when [x1: session, x2: request line, x3: context request]
-    of(x2, x3)
-    request(e1, context requests.settle, subject: x1, object: x2)
-    param(e1, line outcome, `rewritten`)
-  response [x5: request line, x6: entry]
-    initiates(e2, subject: x4, line outcome(x2) = `rewritten`)
-    of(x5, x3)
-    counter(subject: x5, object: x2)
-    keep(e3, subject: x4, object: x5)
-    initiates(e4, subject: x4, side(x3) = `asker`)
-    on(x6, x3)
-    keep(e5, subject: x4, object: x6)
-```
-
 ## r2
 From: intake#r12, reworded in request words (0.38.0).
 
@@ -1031,4 +1011,24 @@ shall [x1: agent the person (constant), x3: artifact the vocabulary-entry form (
   response
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
+```
+
+## r61
+Retires: r1. From: b38 r61.
+
+```reading
+When a session settles a request line of a context request with the line outcome `rewritten`, the context requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context request that counters the request line, keep the context request and keep the side of the context request.
+shall [x4: service the context requests service (constant)]
+  when [x1: session, x2: request line, x3: context request]
+    of(x2, x3)
+    request(e1, context requests.settle, subject: x1, object: x2)
+    param(e1, line outcome, `rewritten`)
+  response [x5: request line, x6: side]
+    initiates(e2, subject: x4, line outcome(x2) = `rewritten`)
+    of(x5, x3)
+    counter(subject: x5, object: x2)
+    keep(e3, subject: x4, object: x5)
+    keep(e4, subject: x4, object: x3)
+    side(x3) = x6
+    keep(e5, subject: x4, object: x6)
 ```

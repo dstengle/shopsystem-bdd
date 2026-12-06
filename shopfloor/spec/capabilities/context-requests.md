@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object context request, service context requests
 language: codified-2
-retired: [g19, r19, g29, r29]
+retired: [g19, r19, g29, r29, g1, r1]
 unbuilt: []
 ---
 
@@ -18,12 +18,6 @@ The requests between bounded contexts: raised by an asker, answered by its upstr
 accepted into an item and resolved once delivered.
 
 ## Behaviour
-
-### [g1] A counter-proposal passes the turn to the asker
-- [r1] When a session settles a request line of a context request with the line outcome `rewritten`, the context
-  requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context
-  request that counters the request line, set the side of the context request to `asker` and keep an entry on the
-  context request.
 
 ### [g2] A refused request line keeps its reason
 - [r2] When a session settles a request line of a context request with the line outcome `refused`, the context requests
@@ -279,6 +273,9 @@ Restates: requests#r30@0.29.
 
 ### [g59] A term proposal out of the vocabulary-entry form is refused
 - [r60] If the person suggests a term proposal that does not conform to the vocabulary-entry form, then the context requests service shall refuse the request and name the term proposal.
+
+### [g60] A counter-proposal keeps the turn with the upstream
+- [r61] When a session settles a request line of a context request with the line outcome `rewritten`, the context requests service shall set the line outcome of the request line to `rewritten`, keep a request line of the context request that counters the request line, keep the context request and keep the side of the context request.
 
 ## Dropped
 - requests#r11@0.29: retired with context-requests#r29 by b68.
