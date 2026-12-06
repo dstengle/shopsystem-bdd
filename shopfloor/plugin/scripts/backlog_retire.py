@@ -7,7 +7,8 @@ the model file of the capability's module declares (backlog_model_module's `capa
 that file does not declare it; `work line <item> --retire-term "<word>"` (or `"<word> → <element>"`) retires the
 entry of a layer, shared.md among them, refused naming the term when no layer holds it (backlog_module_move's
 `_entry`); `work line <item> --retire-module <module>` (`- module `<module>``) retires a module that holds nothing
-(backlog_retire_module). backlog_retire_lay lays the retirements and takes them out again."""
+(backlog_retire_module); `work retire capability` (`- capability `<capability>` by design-decision/<slug>`) a
+capability that holds no live requirement (backlog_retire_capability). backlog_retire_lay lays the retirements and takes them out again."""
 import re
 from collections import namedtuple
 
@@ -48,10 +49,13 @@ class Lines:
         if line == HEAD or not line.strip():
             return
         found, module = LINE.match(line.strip()), MODULE.match(line.strip())
-        if not found and not module:
+        capability = __import__("backlog_retire_capability").read(line.strip())
+        if not found and not module and not capability:
             self.refuse("a line of the retirements block that is no `- model line `<header>` in <module>`, "
-                        "`- term `<word> → <element>` in <layer>` or `- module `<module>``: %s" % line)
-        retirement = Retirement(*found.groups()) if found else Retirement("module", module.group(1), module.group(1))
+                        "`- term `<word> → <element>` in <layer>`, `- module `<module>`` or `- capability "
+                        "`<capability>` by design-decision/<slug>`: %s" % line)
+        retirement = Retirement(*found.groups()) if found else Retirement("module", module.group(1), module.group(1)) \
+            if module else Retirement("capability", *capability)
         if any(r[:2] == retirement[:2] for r in self.retirements):
             self.refuse("the retirement of the %s %s is there twice" % retirement[:2])
         self.retirements.append(retirement)
@@ -62,6 +66,8 @@ def render(retirements):
 
 
 def _line(retirement):
+    if retirement.kind == "capability":
+        return __import__("backlog_retire_capability").line(retirement)
     return "- module `%s`" % retirement.what if retirement.kind == "module" else "- %s `%s` in %s" % retirement
 
 

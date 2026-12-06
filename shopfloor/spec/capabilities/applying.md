@@ -146,3 +146,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g70] An item applied that holds a term of the shared vocabulary keeps the term in the shared vocabulary
 - [r70] While an item holds a term of the shared vocabulary, when the batches service applies the item to a specification, the specification service shall keep the shared vocabulary that has the term.
 
+### [g71] An item applied that retires a capability keeps it with the status retired
+- [r71] While an item retires a capability, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and set the status of the capability to `retired`.
+

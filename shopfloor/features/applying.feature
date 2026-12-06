@@ -571,3 +571,14 @@ Feature: Applying
     When the batches service applies the item i1 to the specification s1
     Then this shared vocabulary has the term t1
     And the specification service keeps this shared vocabulary
+
+  @g71 @r71
+  Scenario: An item applied that retires a capability keeps it with the status retired
+    Given an item i1
+    And a capability c1
+    And the item i1 retires the capability c1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the specification s1 holds the capability c1
+    And the specification service keeps the capability c1
+    And the specification service sets the status of the capability c1 to `retired`

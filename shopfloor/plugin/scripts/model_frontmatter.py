@@ -19,6 +19,7 @@ from pathlib import Path
 
 import model_adapter
 import model_forms
+import model_retired
 import spec_modules
 from model_parse import decision_files, frontmatter
 
@@ -80,4 +81,4 @@ def problems(root):
             if not data or form.name == "index file" and data.get("kind") == model_adapter.KIND:
                 continue
             out += ["%s: %s" % (path.relative_to(root).as_posix(), said) for said in wrong(form.name, data)]
-    return out
+    return out + model_retired.problems(root)      # a retired capability's own fields (b101)

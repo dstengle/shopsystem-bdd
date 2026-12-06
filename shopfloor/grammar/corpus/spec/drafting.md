@@ -1137,7 +1137,7 @@ shall [x1: agent the person (constant), x4: service the drafting service (consta
     request(e1, drafting.reinstate model line, subject: x1, object: x2, in: x3)
   response [x5: item]
     not
-      retire#5(subject: x5, object: x2)
+      retire#7(subject: x5, object: x2)
     keep(e2, subject: x4, object: x5)
 ```
 
@@ -1149,7 +1149,7 @@ If the person reinstates a model line in an item that does not retire the model 
 shall [x1: agent the person (constant), x4: service the drafting service (constant), x5: request "the request the trigger makes" (indexical)]
   if [x2: model line, x3: item]
     not
-      retire#5(subject: x3, object: x2)
+      retire#7(subject: x3, object: x2)
     request(e1, drafting.reinstate model line, subject: x1, object: x2, in: x3)
   response
     refuse(e2, subject: x4, object: x5)
@@ -1166,7 +1166,7 @@ shall [x1: agent the person (constant), x4: service the drafting service (consta
     request(e1, drafting.reinstate term, subject: x1, object: x2, in: x3)
   response [x5: item]
     not
-      retire#5(subject: x5, object: x2)
+      retire#7(subject: x5, object: x2)
     keep(e2, subject: x4, object: x5)
 ```
 
@@ -1178,7 +1178,7 @@ If the person reinstates a term in an item that does not retire the term, then t
 shall [x1: agent the person (constant), x4: service the drafting service (constant), x5: request "the request the trigger makes" (indexical)]
   if [x2: term, x3: item]
     not
-      retire#5(subject: x3, object: x2)
+      retire#7(subject: x3, object: x2)
     request(e1, drafting.reinstate term, subject: x1, object: x2, in: x3)
   response
     refuse(e2, subject: x4, object: x5)
@@ -1743,7 +1743,7 @@ shall [x1: agent the person (constant), x4: service the drafting service (consta
   when [x2: module, x3: item]
     request(e1, drafting.retire module, subject: x1, object: x2, in: x3)
   response [x5: item]
-    retire#5(subject: x5, object: x2)
+    retire#7(subject: x5, object: x2)
     keep(e2, subject: x4, object: x5)
 ```
 
@@ -1895,4 +1895,46 @@ shall [x1: agent the person (constant), x3: shared vocabulary "the shared vocabu
   response
     in(x2, x4)
     keep(e2, subject: x5, object: x2)
+```
+
+## r133
+From: b101 r133.
+
+```reading
+When the person retires a capability in an item with a design-decision, the drafting service shall keep an item that retires the capability.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: capability, x3: item, x4: design-decision]
+    request(e1, drafting.retire capability, subject: x1, object: x2, in: x3)
+    param(e1, design-decision, x4)
+  response [x6: item]
+    retire#7(subject: x6, object: x2)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r134
+From: b101 r134.
+
+```reading
+If the person retires a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.
+shall [x1: agent the person (constant), x5: service the drafting service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: capability, x3: requirement, x4: item]
+    of(x3, x2)
+    request(e1, drafting.retire capability, subject: x1, object: x2, in: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r135
+From: b101 r135.
+
+```reading
+If the person retires a capability in an item without a design-decision, then the drafting service shall refuse the request and name the capability.
+shall [x1: agent the person (constant), x4: service the drafting service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: capability, x3: item]
+    request(e1, drafting.retire capability, subject: x1, object: x2, in: x3)
+    noparam(e1, design-decision)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
 ```

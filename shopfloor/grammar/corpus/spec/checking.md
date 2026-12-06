@@ -2529,3 +2529,70 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
     name(e3, subject: x6, object: x7)
     complete(e4, subject: x6, object: x8)
 ```
+
+## r185
+From: b101 r185.
+
+```reading
+While the status of a capability is `retired` and no design-decision retires the capability, if the person validates this specification, then the specification service shall fail the check and name the capability.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: capability]
+    status(x1) = `retired`
+    not [x2: design-decision]
+      retire#2(subject: x2, object: x1)
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
+
+## r186
+From: b101 r186.
+
+```reading
+While the status of a capability is `retired` and the capability has a requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: capability, x2: requirement]
+    status(x1) = `retired`
+    of(x2, x1)
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```
+
+## r187
+From: b101 r187.
+
+```reading
+While a capability that this specification does not hold replaces a capability, if the person validates this specification, then the specification service shall fail the check and name the capability.
+shall [x2: specification "the specification of this bounded context" (indexical), x4: agent the person (constant), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: capability, x3: capability]
+    not
+      in(x1, x2)
+    replace(subject: x1, object: x3)
+  if
+    request(e1, specification.check, subject: x4, object: x2)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r188
+From: b101 r188.
+
+```reading
+While the status of a capability is `retired` and a design-decision retires the capability and the capability has no requirement, when the person validates this specification, the specification service shall complete the request.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: capability, x2: design-decision]
+    status(x1) = `retired`
+    retire#2(subject: x2, object: x1)
+    not [x3: requirement]
+      of(x3, x1)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    complete(e2, subject: x6, object: x7)
+```
