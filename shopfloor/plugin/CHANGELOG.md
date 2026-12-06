@@ -39,10 +39,21 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **"The K of X" after "a K of X" names the same thing when their relation row is one** (b230). In `While a worktree
+  of a session holds a file, ... print the worktree of the session` the logical form prints the one worktree, not a
+  second; the construct catalogue has its entry, `of-relation-again`.
+- **`shop spec logic` reads a relation of cardinality `many` as relating a thing to any number of things** (b187).
+  A model relation `(many)` with a preposition (`with`, `for`, `on`, `of`, `in`) was read as relating a thing to one
+  thing, so two lines that oblige and forbid an act on things related to it by two codes were never found to clash;
+  now only `one` makes a relation relate a thing to one thing, and such lines are an L1.
 - **A verb whose entry gives no participle form doubles its final consonant** (b93). `has committed` and `is stopped`
   now read for `commit` and `stop` with only `Forms: commits` or `Forms: stops`, so a perfect parses and a passive is
   refused naming the verb, not `commited` or `stoped`.
 - `shop work backlog` ranks an item taken in from another context (provenance `peer` or `product`) that is not fully rated just ahead of its state's own items, while a rated item of any provenance ranks by its score, and `shop work rate` gives such an item with no urgency `high-urgency` when it is rated without one (b29).
+- **`shop spec logic` keeps a While count that admits none as a condition** (b233). "While at most one stage is
+  done" read as if the line had no condition, so it gave an L1 against a line on "While at least three stages are
+  done" though no state meets both; the count is now kept, and two counts of one set of things that no number meets
+  both never clash.
 - **A session that starts is told the context requests still open by name** (b17). The SessionStart names table lists
   each request under `.shop/requests/` that is not `delivered`, `refused` or `withdrawn`, with its title and status,
   after the items and batches.

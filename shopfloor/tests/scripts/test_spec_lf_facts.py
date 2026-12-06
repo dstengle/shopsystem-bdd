@@ -188,11 +188,15 @@ def test_every_in_a_condition_says_a_state_of_each(tmp_path):
 
 def test_a_count_in_a_condition_is_a_k_when_it_admits_one(tmp_path):
     """b197: "at least two Ks that are v" in a While clause is a K that is v, its count kept (`ccount`); "at most one"
-    says nothing the check reads."""
+    is no K in the pre-state, its count and what it counts kept as a condition (b233), and the two clash with nothing
+    once no number of stages meets both."""
     line = "While %s `done`, when the person runs `work start`, `work` shall exit successfully."
     out = facts(tmp_path, line % "at least two stages are", line % "at most one stage is")
     assert {'role("thing#r1",x1,k_stage).', 'ccount("thing#r1",x1,least,2).'} <= set(out)
-    assert not [f for f in out if f.startswith(("role(\"thing#r2\"", "cond(\"thing#r2\""))], out
+    assert not [f for f in out if f.startswith("cond(\"thing#r2\"")], out
+    assert {'ccount("thing#r2",x1,most,1).', 'csiga("thing#r2",x1,t_status,v_done,pos).'} <= set(out)
+    forbid = "While at least three stages are `done`, when the person runs `work start`, `work` shall not exit successfully."
+    assert codes(tmp_path, line % "at most one stage is", forbid) == []
     error = "While no stage is `done`, when the person runs `work start`, `work` shall exit with an error naming `work start`."
     assert codes(tmp_path, line % "at least two stages are", error) == []
 

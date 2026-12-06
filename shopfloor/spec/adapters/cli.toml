@@ -68,6 +68,7 @@ requirements = [
   "parsing#r33: If the person parses a requirement whose subject has a word that no term has, then the language service shall refuse the request and name the word and the vocabulary-entry form.",
   "parsing#r35: While a verb has no participle form, when the person parses a requirement that uses a perfect of the verb, the language service shall complete the request.",
   "parsing#r36: While a verb has no participle form, if the person parses a requirement that uses a passive form of the verb, then the language service shall refuse the request and name the verb.",
+  "parsing#r37: When the person parses a requirement that uses `of-relation-again` with the logical form, the language service shall return a logical form that holds a shared image.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
@@ -153,6 +154,9 @@ requirements = [
   "consistency#r42: While a requirement has a trigger and the requirement obliges an act and another requirement that has the trigger does not allow the act and the requirement uses `only` and an operation, when the person examines this specification, the specification service shall return `L1`.",
   "consistency#r43: While a requirement that has a requester uses `response-request` and an operation and another requirement that has a different requester governs the operation, when the person examines this specification, the specification service shall return `no findings`.",
   "consistency#r44: While a requirement of a capability uses `reply-trigger`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.",
+  "consistency#r48: While the cardinality of a relation is `many` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall return `L1`.",
+  "consistency#r49: While the cardinality of a relation is `one` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall complete the request.",
+  "consistency#r50: While a requirement of a capability obliges an act and a count in the precondition of the requirement contradicts a count in the precondition of another requirement of the capability and the requirement forbids the act, when the person examines this specification, the specification service shall complete the request.",
 ]
 [operations."specification.examine".parameters]
 capability = { positional = 1 }

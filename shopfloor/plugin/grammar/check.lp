@@ -297,7 +297,7 @@ nbnm(A,B,S,N,Z1,Z2,Q,O,o,K) :- nbnone(S,N,Q,O,o,K), nbat(A,B,S,N,Z1,Z2,O,Z), sid
                                at(A,B,S2,X,Z), subeq(K,K2).
 nbno(A,B,S,N,Z1,Z2) :- nbm(A,B,S,N,Z1,Z2), nbnone(S,N,Q,O,D,K), not nbnm(A,B,S,N,Z1,Z2,Q,O,D,K).
 out(A,B) :- nbm(A,B,S,N,Z1,Z2), not nbno(A,B,S,N,Z1,Z2).
-% a functional relation (`fun(Q)`: a relation row of cardinality one, or a preposition, spec_logic_vocab) relates a
+% a functional relation (`fun(Q)`: a relation row of cardinality one, spec_logic_vocab; a blank one is any number) relates a
 % thing to one thing: two images under one unification are out
 redge(A,B,Q,Z1,Z2) :- rw(A,B,Q,Z1,Z2,pos).
 redge(A,B,Q,Z1,Z2) :- side(A,B,S), orel(S,Q,Y1,Y2), at(A,B,S,Y1,Z1), at(A,B,S,Y2,Z2).

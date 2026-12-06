@@ -43,6 +43,7 @@ class Vocab:
     attributes: list = field(default_factory=list)  # (term entry, its kinds that are kinds here)
     verbs: list = field(default_factory=list)       # Verb
     rows: list = field(default_factory=list)        # (k1, word, k2) of each relation row whose kinds are kinds here
+    ones: set = field(default_factory=set)          # the rows of them whose cardinality is one (b230)
     words: set = field(default_factory=set)         # every spelling a code literal may not be
     this: dict = field(default_factory=dict)        # kind -> its entry's `This:`, the run's own thing of the kind
     operations: dict = field(default_factory=dict)  # `<service>.<name>` -> its domain_model Operation (spec_rgl_ops)
@@ -157,6 +158,7 @@ def read(root):
     vocab.attributes = [(t, tuple(k for k in t.kinds if k in vocab.kinds)) for t in lex.of("attribute")]
     vocab.rows = list(dict.fromkeys((r.k1, r.word, r.k2) for r in lex.rows
                                     if r.k1 in vocab.kinds and r.k2 in vocab.kinds))
+    vocab.ones = {(r.k1, r.word, r.k2) for r in lex.rows if r.cardinality.strip().lower() == "one"}
     actors = dict(vocab.actors)
     for t in lex.of("event"):
         framed = [(f, text) for f, text in ((frame(t, text, vocab.kinds, actors), text) for text in t.frames) if f]

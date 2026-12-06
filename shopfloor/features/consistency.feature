@@ -692,3 +692,61 @@ Feature: Consistency
     When the person explains the requirement r2
     Then the language service returns the requirement r2
     And the language service returns the consequence c1
+
+  @g48 @r48
+  Scenario: spec logic reads a relation of cardinality many as relating a thing to any number of things
+    Given a relation r1
+    And the cardinality of the relation r1 is `many`
+    And a requirement r2
+    And the requirement r2 uses the relation r1
+    And a code c1
+    And the requirement r2 uses the code c1
+    And an act a1
+    And the requirement r2 obliges the act a1
+    And a requirement r3
+    And the requirement r3 uses the relation r1
+    And a code c2
+    And the requirement r3 uses the code c2
+    And the requirement r3 forbids the act a1
+    When the person examines this specification
+    Then the specification service returns `L1`
+
+  @g49 @r49
+  Scenario: spec logic reads a relation of cardinality one as relating a thing to one thing
+    Given a relation r1
+    And the cardinality of the relation r1 is `one`
+    And a requirement r2
+    And the requirement r2 uses the relation r1
+    And a code c1
+    And the requirement r2 uses the code c1
+    And an act a1
+    And the requirement r2 obliges the act a1
+    And a requirement r3
+    And the requirement r3 uses the relation r1
+    And a code c2
+    And the requirement r3 uses the code c2
+    And the requirement r3 forbids the act a1
+    When the person examines this specification
+    Then the specification service completes this request
+
+  @g50 @r50
+  Scenario: spec logic finds no clash between two lines whose While counts contradict, as at most one and at least three
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And an act a1
+    And the requirement r1 obliges the act a1
+    And a precondition p1
+    And the requirement r1 has the precondition p1
+    And a count c2
+    And the precondition p1 holds the count c2
+    And a requirement r2
+    And the capability c1 has the requirement r2
+    And a precondition p2
+    And the requirement r2 has the precondition p2
+    And a count c3
+    And the precondition p2 holds the count c3
+    And the count c2 contradicts the count c3
+    And the requirement r2 forbids the act a1
+    When the person examines this specification
+    Then the specification service completes this request

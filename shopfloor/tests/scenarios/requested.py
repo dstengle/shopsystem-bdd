@@ -66,10 +66,10 @@ def capability(node):
 # groups added since the move whose scenarios an old capability's handlers take, as its moved groups' (b309); a
 # group whose own capability has handlers of its own is not listed
 ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-model-check",     # b418
-         "consistency#g36": "design-model-check",                                # b543: a response's request
+         **{"consistency#g%d" % n: "design-model-check" for n in (36, 50)},      # b543: a response's request; b233
          **{"consistency#g%d" % n: "design-model-check" for n in (37, 38, 39)},  # b545: a request followed
          "consistency#g40": "design-model-check",                                # b571: a request with none
-         **{"consistency#g%d" % n: "design-model-check" for n in range(41, 48)},  # b579 b569 b724 b742 b751 b756
+         **{"consistency#g%d" % n: "design-model-check" for n in range(41, 50)},  # b579 b569 b724 b742 b751 b756 b187
          "drafting#g25": "readiness", "reviews#g6": "batches",   # b354: a term of a new capability; b449
          "reviews#g7": "batches", "reviews#g8": "batches",      # b491: task branches merged in task order
          "drafting#g28": "readiness", "drafting#g130": "readiness",  # b458: a retired one's decisions; b1165

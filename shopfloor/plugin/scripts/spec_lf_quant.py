@@ -8,10 +8,11 @@ section 7.4), beside spec_lf_facts, whose walk (`w`) emits them:
   value (spec_lf_values, b240); "every K Vs the X" `uscope(R,U,Q,W,Pol)`, out where such a K is known not so (or
   so, for `neg`), and "every K Vs a K2" (a box of one state with a K2 of its own) `uex(R,U,Q,K2)`, out where
   such a K is known to be so with no K2 (b240 phase 21);
-- a count of Ks in a condition ("at least two stages are `done`"): when it admits no K (at most, fewer than, exactly
-  0) it says nothing the check reads; otherwise there is a K that meets its restrictor and scope, a role with its
-  literals, as "a K that P"; `ccount(R,X,B,N)` keeps the count, so the entailment check never forces it as a premise
-  of one K (spec_entail_rules);
+- a count of Ks in a condition ("at least two stages are `done`"): `ccount(R,X,B,N)` keeps the count, with what it
+  counts as spec_lf_number's signature (`csiga`, `csig`, b233), so two counts of one set no number meets both of never
+  fire together and the entailment check never forces it as a premise of one K (spec_entail_rules); when it admits
+  no K (at most, fewer than, exactly 0) that is all, else there is a K that meets its restrictor and scope too, a role
+  with its literals, as "a K that P";
 - "a K whose T is not v" on a response's object: `onattr(R,X,T,V)`, which check.lp's `gap` and `pag` read as they read
   `oattr`, so a line on a K that is not v clashes only with one on a K known not to be v; "a K that x does not V"
   and "a K that no K2 Vs" `onrel(R,X,Q,D,O)`, read the same way (b240 phase 12); "a K that holds no K2 that is not
@@ -25,6 +26,8 @@ section 7.4), beside spec_lf_facts, whose walk (`w`) emits them:
 
 Anything else in such a box has no translation: a ValueError naming it.
 """
+from dataclasses import replace
+
 import spec_lf_member
 import spec_lf_number
 import spec_lf_values
@@ -125,14 +128,27 @@ def count(w, box):
         raise ValueError("no translation of a count there")
     if not box.scope.body:      # the number of Ks compared (b240): its count and signature, whatever it admits
         spec_lf_number.signature(w, box)
+    elif not counted(w, box) and least(box.count):
+        w.emit("ccount", box.refs[0].name, BOUNDS[box.count[0]], box.count[1])
     if not least(box.count):
         return
-    x = box.refs[0]
     w.roles(box.refs)
-    if box.scope.body:
-        w.emit("ccount", x.name, BOUNDS[box.count[0]], box.count[1])
     for item in list(box.body) + list(box.scope.body):
         w.literal(item)
+
+
+def counted(w, box):
+    """A count of Ks that P in a condition kept as a condition, whatever it admits (b233): its count and its K's
+    restrictions and scope as the number of Ks that P's signature, so that two counts no number meets both of never
+    fire together; False, and nothing emitted, where the signature has no translation of what restricts the Ks (a
+    count that admits a K then its count alone, as before, and one that admits none nothing the check reads)."""
+    whole = replace(box, body=tuple(box.body) + tuple(box.scope.body), scope=Box("scope"))
+    try:
+        spec_lf_number.said(w, box.refs[0], whole)
+    except ValueError:
+        return False
+    spec_lf_number.signature(w, whole)
+    return True
 
 
 def negated(w, box, own):

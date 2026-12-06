@@ -911,3 +911,70 @@ shall [x5: thing `response-request` (parameter), x6: thing `oblique-role` (param
     return(e2, subject: x12, object: x4)
     return(e3, subject: x12, object: x3)
 ```
+
+## r48
+From: b187 r48.
+
+```reading
+While the cardinality of a relation is `many` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall return `L1`.
+shall [x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: agent `L1` (constant)]
+  while [x1: relation, x2: requirement, x3: code, x4: act, x5: requirement, x6: code]
+    cardinality(x1) = `many`
+    use(subject: x2, object: x1)
+    use(subject: x2, object: x3)
+    oblige(subject: x2, object: x4)
+    distinct(x5, x2)
+    use(subject: x5, object: x1)
+    distinct(x6, x3)
+    use(subject: x5, object: x6)
+    forbid(subject: x5, object: x4)
+  when
+    request(e1, specification.examine, subject: x7, object: x8)
+  response
+    return(e2, subject: x9, object: x10)
+```
+
+## r49
+From: b187 r49.
+
+```reading
+While the cardinality of a relation is `one` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall complete the request.
+shall [x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: relation, x2: requirement, x3: code, x4: act, x5: requirement, x6: code]
+    cardinality(x1) = `one`
+    use(subject: x2, object: x1)
+    use(subject: x2, object: x3)
+    oblige(subject: x2, object: x4)
+    distinct(x5, x2)
+    use(subject: x5, object: x1)
+    distinct(x6, x3)
+    use(subject: x5, object: x6)
+    forbid(subject: x5, object: x4)
+  when
+    request(e1, specification.examine, subject: x7, object: x8)
+  response
+    complete(e2, subject: x9, object: x10)
+```
+
+## r50
+From: b233 r50.
+
+```reading
+While a requirement of a capability obliges an act and a count in the precondition of the requirement contradicts a count in the precondition of another requirement of the capability and the requirement forbids the act, when the person examines this specification, the specification service shall complete the request.
+shall [x9: agent the person (constant), x10: specification "the specification of this bounded context" (indexical), x11: service the specification service (constant), x12: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: capability, x3: act, x4: count, x5: precondition, x6: count, x7: requirement, x8: precondition]
+    of(x1, x2)
+    oblige(subject: x1, object: x3)
+    of(x5, x1)
+    in(x4, x5)
+    distinct(x7, x1)
+    of(x7, x2)
+    of(x8, x7)
+    in(x6, x8)
+    contradict(subject: x4, object: x6)
+    forbid(subject: x7, object: x3)
+  when
+    request(e1, specification.examine, subject: x9, object: x10)
+  response
+    complete(e2, subject: x11, object: x12)
+```

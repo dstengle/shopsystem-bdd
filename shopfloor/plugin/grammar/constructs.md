@@ -1198,6 +1198,29 @@ shall [x3: tool `work` (constant)]
     print(e2, subject: x3, object: x4)
 ```
 
+## of-relation-again
+
+the K of X after a K of X of the same X, by a relation row "of" of the cardinality one: the one referent of both, a shared image (b230)
+
+- Purpose: Names again a thing a line has reached through a relation of one, such as the worktree of the session after a worktree of a session, as the same thing.
+- Since: b230
+- Form: a <noun> of <np> ... the <noun> of <np>
+- Functions: `r\d+_\w+_Mod`
+- Cited by: parsing#r37
+- Example and its reading:
+
+```construct
+While a worktree of a session holds a file, when the session writes the file, `work` shall print the worktree of the session.
+shall [x4: tool `work` (constant)]
+  while [x1: worktree, x2: session, x3: file]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    write(e1, subject: x2, object: x3)
+  response
+    print(e2, subject: x4, object: x1)
+```
+
 ## compound
 
 a noun before another, by a relation row "of"
