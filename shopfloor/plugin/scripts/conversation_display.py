@@ -1,16 +1,17 @@
-"""`work display` (items r105-r107, b870, b1169): a message a session displays given back with the short title of
-each item it mentions beside the item's id at its first mention only (`b861` as `b861 "The laying area is retired"`,
-a title over 60 characters cut to its first 59 and an ellipsis; a later mention left bare) and the number of items of
-each batch it mentions and their ids beside the batch's id (`batch-245 (2 items: b870, b880)`), not their titles; each
-context request's quoted short title beside its id (`q14 "Requests go through one shared tool"`, items r116, b17); the
-quoted group title of each requirement `<capability>#r<n>` beside it (items r113, b17); an
-id no item or batch has, an id already followed by a title (a double quote or an opening parenthesis after it) or
+"""`work display` (items r105-r107, r118, r119, b870, b1169, b1176): a message a session displays given back with the
+short title of each item it mentions beside the item's id at its first mention only (`b861` as `b861 "The laying area
+is retired"`, a title over 60 characters cut to its first 59 and an ellipsis; a later mention left bare) and the
+number of items of each batch it mentions and their ids beside the batch's id (`batch-245 (2 items: b870, b880)`),
+not their titles; each context request's quoted short title beside its id (`q14 "Requests go through one shared
+tool"`, items r116, b17); the quoted group title of each requirement `<capability>#r<n>` beside it (items r113, b17);
+an id no item or batch has, an id already followed by a title (a double quote or an opening parenthesis after it) or
 inside a batch's label already given (`(2 items: b870, b880)`) and an id inside a longer word (a branch
-`batch-245-b870`, a path `.shop/backlog/b870.md`) left as written. And the MessageDisplay hook's `work display
---hook` (conversation_hook display): the hook's stdin JSON's `delta` given back as
-`hookSpecificOutput.displayContent`, nothing printed when it is unchanged or anything goes wrong, so that Claude Code
-shows the original. Display only: the transcript and what Claude reads keep the message as written. Standard library
-only."""
+`batch-245-b870`, a path `.shop/backlog/b870.md`) left as written, and so each id inside a code span (between
+backticks on one line) or a code block (between fence lines of three backticks or tildes, items r118, r119, b1176),
+so that a command copied from the session still runs. And the MessageDisplay hook's `work display --hook`
+(conversation_hook display): the hook's stdin JSON's `delta` given back as `hookSpecificOutput.displayContent`,
+nothing printed when it is unchanged or anything goes wrong, so that Claude Code shows the original. Display only:
+the transcript and what Claude reads keep the message as written. Standard library only."""
 import json
 import re
 
@@ -24,6 +25,8 @@ ID = re.compile(r"(?<![\w/.\-])([a-z0-9]+(?:-[a-z0-9]+)*#r[1-9]\d*|[a-z]+(?:-\d+
 REQUIREMENT = re.compile(r"([a-z0-9-]+)#(r\d+)")    # `<capability>#r<n>`
 TITLED = re.compile(r"\s?[\"“(]")       # what follows an id already given its title
 LISTED = re.compile(r"\(\d+ items?: [^)]*\)")    # a batch's label already given: its ids left as written
+FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")    # a code block's opening or closing fence line
+SPAN = re.compile(r"(`+)(?!`).+?(?<!`)\1(?!`)")    # a code span: a run of backticks to a run as long, on one line
 SHORT = 60                              # the most characters of a short title
 
 
@@ -53,9 +56,12 @@ def display(root, message):
         return message
     known, seen = _requirements(root, message, labels(root)), set()
     listed = [m.span() for m in LISTED.finditer(message)]
+    code = code_parts(message)
 
     def named(match):
         ident = match.group(1)
+        if any(start <= match.start() < end for start, end in code):
+            return ident
         if any(start < match.start() < end for start, end in listed):
             return ident
         first = ident not in seen
@@ -64,6 +70,28 @@ def display(root, message):
             return ident
         return "%s %s" % (ident, known[ident])
     return ID.sub(named, message)
+
+
+def code_parts(message):
+    """[(start, end)]: where each code block (its fence lines through its closing fence, or to the message's end when
+    none closes it) and each code span of the message's other lines stand."""
+    found, at, fence = [], 0, None
+    for line in message.splitlines(keepends=True):
+        opened = FENCE.match(line)
+        if fence is None and opened:
+            fence = (opened.group(1)[0], len(opened.group(1)), at)
+        elif fence is not None:
+            closed = FENCE.match(line)
+            mark = closed.group(1) if closed else ""
+            if mark[:1] == fence[0] and len(mark) >= fence[1] and not line[closed.end():].strip():
+                found.append((fence[2], at + len(line)))
+                fence = None
+        else:
+            found += [(at + m.start(), at + m.end()) for m in SPAN.finditer(line)]
+        at += len(line)
+    if fence is not None:
+        found.append((fence[2], len(message)))
+    return found
 
 
 def _requirements(root, message, known):
