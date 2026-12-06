@@ -240,6 +240,7 @@ service drafting
   operation reinstate requirement(requirement id, item)  outcomes: done | refused: requirement id not retired by the item
   operation retire module(module, item)  outcomes: done | refused: module not in the domain model, module holding a model line, module holding a term, module holding a requirement
   operation import module(module, capability, item)  outcomes: done | refused: module not in the domain model, module already imported
+  operation write into shared vocabulary(term, shared vocabulary, item)  outcomes: done | refused: term in the shared vocabulary
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)
@@ -266,4 +267,7 @@ object short title kind of text
 object first mention kind of text
 
 object item id kind of text
+
+object shared vocabulary kind of vocabulary file
+  relations: has → term (many)
 ```

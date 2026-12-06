@@ -38,6 +38,12 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A term of the shared vocabulary is kept on its item** (b398). `shop work line <item> --shared --term "<entry>"`
+  keeps a vocabulary entry for `spec/vocabulary/shared.md`, the words every module reads (an actor, usually), in the
+  item's `### shared model` block, refused naming the term when shared.md or the item has it already; the readiness
+  bar reads the item with it laid, and its batch lays it into shared.md. Nothing is written into `spec/` by hand
+  between an item's steps any more.
+
 - **`shop work ready` names a term's lexicon problem though one alike is already in the specification** (b168). The
   readiness bar counted the lexicon's problems as a set, so an item's term whose problem read the same as one a module's
   term already had (another term of the same word in the same layer, its gloss two sentences) passed; it counts them

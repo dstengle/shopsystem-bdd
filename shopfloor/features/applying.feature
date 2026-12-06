@@ -560,3 +560,14 @@ Feature: Applying
     Then the module m2 imports `plots`
     And the module m2 holds the capability c1
     And the specification service keeps the capability c1
+
+  @g70 @r70
+  Scenario: An item applied that holds a term of the shared vocabulary keeps the term in the shared vocabulary
+    Given a term t1
+    And this shared vocabulary has the term t1
+    And an item i1
+    And the item i1 holds the term t1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then this shared vocabulary has the term t1
+    And the specification service keeps this shared vocabulary

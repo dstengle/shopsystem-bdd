@@ -143,3 +143,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g69] An item applied that imports a module keeps the module of its capability importing it
 - [r69] While a capability is in a module and an item holds a requirement of the capability and the item imports the `plots` module, when the batches service applies the item to a specification, the specification service shall keep the capability in a module that imports the `plots` module.
 
+### [g70] An item applied that holds a term of the shared vocabulary keeps the term in the shared vocabulary
+- [r70] While an item holds a term of the shared vocabulary, when the batches service applies the item to a specification, the specification service shall keep the shared vocabulary that has the term.
+

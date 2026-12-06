@@ -1371,3 +1371,20 @@ Feature: Drafting
     When the person assigns the chore c2 to the item i1
     Then the item i1 holds the chore c2
     And the drafting service keeps the chore c2
+
+  @g131 @r131
+  Scenario: A term that the shared vocabulary has already is refused
+    Given a term t1
+    And this shared vocabulary has the term t1
+    And an item i1
+    When the person writes the term t1 into this shared vocabulary with the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the term t1
+
+  @g132 @r132
+  Scenario: A term written into the shared vocabulary for an item is kept
+    Given a term t1
+    And an item i1
+    When the person writes the term t1 into this shared vocabulary with the item i1
+    Then the item i1 holds the term t1
+    And the drafting service keeps the term t1
