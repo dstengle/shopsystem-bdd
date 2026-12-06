@@ -2172,3 +2172,11 @@ requirements = [
 ]
 [operations."backlog.display".parameters]
 message = { option = "--message", example = "message-1" }
+
+[operations."measurement.review batches"]
+command = "measure review batches"
+requirements = [
+  "measurement#r16: When the person reviews the batches since a batch, the measurement service shall keep an operational review and return the trend of the cost of every role of the operational review, the trend of the wall time of the operational review, the trend of the session time of the operational review, the trend of the agent time of every role of the operational review, the trend of the agent time of every agent type of the operational review, the trend of the duration of every test run of the operational review, the trend of the opening time of the operational review, the trend of the duration of every opening phase of the operational review, the trend of the duration of every tool run of the operational review, the trend of every signal of the operational review and every outlier of the operational review.",
+]
+[operations."measurement.review batches".parameters]
+batch = { option = "--batch", example = "batch-1" }
