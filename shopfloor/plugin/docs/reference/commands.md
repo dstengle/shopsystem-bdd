@@ -490,6 +490,24 @@ $ shop work split b250 --requirement items#r12
 b251 "work show prints the status of an item (split from b250)" split from b250 "work show prints the status of an item"
 ```
 
+#### `shop work retire capability`
+
+Keeps on an item the retirement of a capability whose behaviour is no longer the context's, with the design-decision
+that retires it, as `- capability `<capability>` by design-decision/<slug>` in the item's `### retirements` block, in
+one commit of the item. Once the item is applied, its batch keeps the capability's file, which holds the record of its
+retired ids, and writes `status: retired` and `retired_by: design-decision/<slug>` into its frontmatter; a
+`replaced_by: [<capability>, ...]` beside them names the capabilities that took its behaviour. A capability that holds
+a live requirement is refused, naming the requirement (retire its ids in the item first); with no `--design-decision`
+the request is refused naming the capability, and so is a capability or a design-decision the specification does not
+hold. `shop spec check` fails on a retired capability whose `retired_by:` names no design-decision, on a live
+requirement it holds and on a `replaced_by:` naming a capability the specification does not hold.\
+Synopsis: `shop work retire capability --capability CAPABILITY --item ITEM --design-decision DECISION`
+
+```console
+$ shop work retire capability --capability work-queue --item b250 --design-decision design-decision/the-batch-replaces-the-queue
+b250 "The work queue is retired": retires the capability work-queue by design-decision/the-batch-replaces-the-queue
+```
+
 #### `shop work answer`
 
 Answers the question of an item that is `needs-input` (parked mid-batch), and moves it back to `shaped`.\
