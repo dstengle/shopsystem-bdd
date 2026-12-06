@@ -424,6 +424,41 @@ $ shop work unlink --item b250 --report 12
 b250 "work show prints the status of an item" no longer refers to the report https://github.com/dstengle/shopfloor/issues/12
 ```
 
+#### `shop work decline report`
+
+Declines a report, a fault or a wish a user filed as an issue of the plugin's repository: an entry on the issue holds
+the reason, then the issue is closed. With `--original`, the report is declined as a duplicate, and the entry names
+the report it repeats. A closed report is refused, named.\
+Synopsis: `shop work decline report --report REPORT --reason REASON [--original ORIGINAL]`
+
+```console
+$ shop work decline report --report 14 --reason "Reported already: the fix is under way." --original 12
+the report https://github.com/dstengle/shopfloor/issues/14 is declined as a duplicate of https://github.com/dstengle/shopfloor/issues/12 and closed
+```
+
+#### `shop work take in`
+
+Takes a report into the backlog as a new item, `idea`, titled as the report, in one commit; the item and the report
+are then linked as [`shop work link report`](#shop-work-link-report) links them.\
+Synopsis: `shop work take in --report REPORT`
+
+```console
+$ shop work take in --report 12
+b254 "work show crashes on an empty backlog" refers to the report https://github.com/dstengle/shopfloor/issues/12
+```
+
+#### `shop work take in to`
+
+Takes a report into the backlog to an item that is `idea`, `shaped`, `ready` or `needs-input`: the shaping note goes
+under the item's `## Notes`, in one commit, and the item and the report are then linked as `shop work link report`
+links them. An item in another state is refused, named.\
+Synopsis: `shop work take in to --report REPORT --item ITEM --shaping-note NOTE`
+
+```console
+$ shop work take in to --report 13 --item b250 --shaping-note "A user asks for the batch beside the status."
+b250 "work show prints the status of an item" refers to the report https://github.com/dstengle/shopfloor/issues/13
+```
+
 #### `shop work retitle`
 
 Gives an item that is not `delivered`, `refused` or `withdrawn` a new title, keeping its id, in one commit of the
@@ -456,6 +491,17 @@ Synopsis: `shop work answer name answer`
 ```console
 $ shop work answer b253 "Yes, every item, whatever its status."
 b253 "work names prints every item" shaped
+```
+
+#### `shop work answer report`
+
+Answers a report, a fault or a wish a user filed as an issue of the plugin's repository: an entry on the issue holds
+the answer, and the report stays open (a question to the reporter, say). A closed report is refused, named.\
+Synopsis: `shop work answer report --report REPORT --answer ANSWER`
+
+```console
+$ shop work answer report --report 12 --answer "Which version of the plugin runs, as shop tools probe prints it?"
+the report https://github.com/dstengle/shopfloor/issues/12 is answered and stays open
 ```
 
 #### `shop work backlog`
@@ -1016,6 +1062,17 @@ request q48 delivered
 request q49 open
 observation observation/missingmass.io/shopsystem/shopsystem-bdd/2026-10-15-proposal-argues-many 2026-10-15
 ...
+```
+
+#### `shop work list reports`
+
+Prints each open report of the plugin's repository that no item refers to, its issue's URL and title: the reports a
+session reviews, each then taken in, answered or declined. Writes nothing.\
+Synopsis: `shop work list reports`
+
+```console
+$ shop work list reports
+https://github.com/dstengle/shopfloor/issues/12 work show crashes on an empty backlog
 ```
 
 #### `shop work sync`

@@ -140,8 +140,8 @@ def run_work(step, *args, **kwargs):
     index(step)
     if step.context.get("reports") and "env" not in kwargs:
         kwargs["env"] = sys.modules["shop_requests_world"].env(step)
-    if args[0] not in ("idea", "intake"):     # the item a Then names is the one the command writes
-        ensure_items(step)
+    if args[0] not in ("idea", "intake") and tuple(args[:3]) != ("take", "in", "--report"):     # the item a Then
+        ensure_items(step)                                     # names is the one the command writes (b1093: take in)
     step.context["head"] = W().init(step.repo)
     attach_remotes(step)
     for prepare in step.context.get("before_run", []):   # what a Given does once the repository is in git

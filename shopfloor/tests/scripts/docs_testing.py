@@ -111,6 +111,11 @@ def subcommands(p):
     return {}
 
 
+def optional(p):
+    """Whether a parser's subcommand is optional: the parser runs on its own too (`work list`, `work list reports`)."""
+    return any(isinstance(a, argparse._SubParsersAction) and not a.required for a in p._actions)
+
+
 def leaves(tool):
     """Every runnable command path of a tool as shop's subcommand, as words: `shop work backlog`, `shop work batch
     start` ..."""
@@ -118,7 +123,7 @@ def leaves(tool):
 
     def walk(p, words):
         subs = subcommands(p)
-        if not subs:
+        if not subs or optional(p):
             out.append(" ".join(words))
         for name, child in subs.items():
             walk(child, words + [name])
@@ -198,13 +203,13 @@ def command_problem(tool, words):
                 return "`%s` has no option %s" % (" ".join(path), w)
             continue
         subs = subcommands(p)
-        if subs:
+        if subs and (w in subs or not optional(p)):     # else a positional of a parser that runs on its own
             if w not in subs:
                 return "`%s` has no subcommand %s (it has %s)" % (" ".join(path), w, ", ".join(subs))
             p = subs[w]
             path.append(w)
             chain.append(p)
-    if subcommands(p):
+    if subcommands(p) and not optional(p):
         return "`%s` needs a subcommand (%s)" % (" ".join(path), ", ".join(subcommands(p)))
     return None
 
