@@ -878,6 +878,29 @@ a decision names a verification route outside the four
   route("d","check").
   ```
 
+## v_d10
+
+a decision rests on what is no universal condition
+
+- Purpose: A decision rests only on universal conditions, so where it came from is kept apart, under its source.
+- Since: b172
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  decision_rests_on("d","e").
+  node("e","design-decision").
+  ```
+
+- Passes on:
+
+  ```prolog
+  decision_rests_on("d","u").
+  node("u","universal-condition").
+  ```
+
 ## v17
 
 a request that is part of no job-thread, cites no origin and is raised for no request

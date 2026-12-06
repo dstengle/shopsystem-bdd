@@ -124,3 +124,15 @@ Restates: design-model-check#r37@0.29.
 ### [g28] A layout file's spec folder holds an entered design-decision
 - [r28] While a context folder holds a layout file that has a spec folder, when the person enters a design-decision, the decisions service shall keep a design-decision in the spec folder of the layout file.
 
+### [g29] `work decision` refuses a foundation that is no universal condition
+- [r29] If the person enters a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.
+
+### [g30] `work decision --amend` refuses a foundation that is no universal condition
+- [r30] If the person amends a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.
+
+### [g31] The check fails a decision that rests on what is no universal condition
+- [r31] While a design-decision has a foundation that refers to no universal condition, if the person validates this specification, then the specification service shall fail the check and name the design-decision and the foundation.
+
+### [g32] `work decision` keeps a foundation that is a universal condition
+- [r32] When the person enters a design-decision with a foundation that refers to a universal condition, the decisions service shall keep a design-decision that verifies the universal condition and keep the decisions index.
+

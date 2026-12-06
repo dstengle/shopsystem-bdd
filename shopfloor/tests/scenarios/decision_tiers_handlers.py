@@ -148,6 +148,8 @@ def work_decision(step):
     options = {bare(o): v for o, v in getattr(step, "options", None) or ()}
     if "--verified-by" in options:
         given += ["--verified-by", "check"]
+    if "--rests-on" in options:      # the scenario's foundation (decision_tiers_handlers_foundation)
+        given += ["--rests-on", sys.modules["shop_decision_tiers_handlers_foundation"].default(step)]
     if "--supersedes" in options:
         step.context["superseding"] = old = options["--supersedes"].split()[-1]
         given += ["--supersedes", "design-decision/%s/%s" % (PATH, old)]

@@ -31,6 +31,11 @@ def tiers():
     return D
 
 
+def foundation(step):
+    """The scenario's foundation (decision_tiers_handlers_foundation): a universal condition, written, by default."""
+    return sys.modules["shop_decision_tiers_handlers_foundation"].default(step)
+
+
 @W.local("GivenDoes")
 def names_already(step):
     """`the design-decision d1 has the enforcer e1` (the foundation f1): the decision's list names the id the When
@@ -39,6 +44,7 @@ def names_already(step):
     if step.term != "has" or not match or not step.text.startswith("the design-decision "):
         return False
     _, key, value = GIVEN[match.group(1)]
+    value = foundation(step) if key == "rests_on" else value
     tiers().field(step, D.bare(step.names[0]), key, "[%s]" % value)
 
 
@@ -57,6 +63,7 @@ def amends(step):
     added = {}
     for option, key, value in GIVEN.values():
         if option in options:
+            value = foundation(step) if key == "rests_on" else value
             words += [option, value]
             added[key] = value
     step.context["head"] = W.init(step.repo)

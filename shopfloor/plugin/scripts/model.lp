@@ -330,6 +330,11 @@ label("v_d9", "a decision names a verification route outside the four").
 % pass v_d9: route("d","check").
 v_d9(D, R) :- route(D, R), not route_name(R).
 routed(U) :- decision_rests_on(D, U), route(D, R), route_name(R), not status(D, "superseded"), not status(D, "rejected").
+% a decision rests only on universal conditions (decisions r31, b172): an id of a node of another kind under rests_on
+label("v_d10", "a decision rests on what is no universal condition").
+% fail v_d10: decision_rests_on("d","e"). node("e","design-decision").
+% pass v_d10: decision_rests_on("d","u"). node("u","universal-condition").
+v_d10(D, F) :- decision_rests_on(D, F), node(F, K), K != "universal-condition".
 
 % 16-18. requests (r113, r115, r117, r121).
 label("v17", "a request that is part of no job-thread, cites no origin and is raised for no request").
@@ -695,7 +700,7 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v15l/1. #show v15m/2. #show v15n/2.
 #show v_s1/1. #show v_s2/1. #show v_s3/1. #show v_s4/1.
 #show v_d2/1. #show v_d4/2.
-#show v_d6/1. #show v_d7/1. #show v_d8/2. #show v_d9/2.
+#show v_d6/1. #show v_d7/1. #show v_d8/2. #show v_d9/2. #show v_d10/2.
 #show v17/1. #show v18d/1.
 #show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
 #show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2. #show w_unnamed_relation/2.

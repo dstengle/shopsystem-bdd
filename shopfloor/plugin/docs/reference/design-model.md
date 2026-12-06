@@ -225,6 +225,7 @@ See [adapter contracts](adapters.md).
 | `v_d7` | a requirement decision names no requirement | Add the `<capability>#r<n>` that enforces it to `enforced_by:`. |
 | `v_d8` | an accepted decision supersedes one still accepted | Set the old decision's status to `superseded`. |
 | `v_d9` | a decision names a verification route outside the four | `verified_by:` takes `scenario`, `check`, `judgement` or `monitor`. |
+| `v_d10` | a decision rests on what is no universal condition | `rests_on:` names only universal conditions; move another decision, a quote or a request it came from to `source:`. |
 | `w_untiered` | a decision in force gives no tier | Add `tier:` (`check`, `requirement` or `judgement`). |
 | `w_unrouted` | a universal condition no decision routes | Write a decision that rests on the `U<n>` with a `verified_by:` route. |
 

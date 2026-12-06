@@ -315,11 +315,11 @@ service specification
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
 
 service decisions
-  operation enter(design-decision, title, summary, tier, wording, route, supersedes)
-    outcomes: done → the design-decision | refused: no tier, no summary, no wording, design-decision not in force
+  operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation)
+    outcomes: done → the design-decision | refused: no tier, no summary, no wording, design-decision not in force, foundation that refers to no universal condition
   operation rebuild(decisions index, audit (flag))  outcomes: done | failed → each failing design-decision
   operation amend(design-decision, enforcer, foundation)
-    outcomes: done → the design-decision | refused: design-decision not in force
+    outcomes: done → the design-decision | refused: design-decision not in force, foundation that refers to no universal condition
 
 service records
   operation file(record, title, summary, text)  outcomes: done → the record | refused: text not a node id
@@ -367,6 +367,7 @@ object value in use kind of text
 object enforcer kind of text
 
 object foundation kind of text
+  relations: refers to → universal condition (one)
 
 object operation table kind of text
   relations: names → operation (one)
