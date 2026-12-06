@@ -222,30 +222,6 @@ requirements = [
 purpose = { option = "--purpose" }
 item = { option = "--item" }
 
-[operations."decisions.enter"]
-command = "work decision"
-cli-only = { options = ["--alternatives", "--by", "--context", "--date", "--enforced-by", "--slug", "--source"] }
-requirements = [
-  "decisions#r8: If the person enters a design-decision without a tier, then the decisions service shall refuse the request and name the tier.",
-  "decisions#r9: If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary.",
-  "decisions#r10: If the person enters a design-decision without a wording, then the decisions service shall refuse the request and name the wording.",
-  "decisions#r11: When the person enters a design-decision with a route, the decisions service shall keep a design-decision that has a route.",
-  "decisions#r14: When the person enters a design-decision over a design-decision whose status is `accepted`, the decisions service shall set the status of the design-decision to `superseded` and keep the design-decision.",
-  "decisions#r15: If the person enters a design-decision over a design-decision whose status is not `accepted`, then the decisions service shall refuse the request and name the design-decision.",
-  "decisions#r27: When the person enters a design-decision, the decisions service shall keep a design-decision that conforms to the kind form and keep the decisions index.",
-  "decisions#r28: While a context folder holds a layout file that has a spec folder, when the person enters a design-decision, the decisions service shall keep a design-decision in the spec folder of the layout file.",
-  "decisions#r29: If the person enters a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.",
-  "decisions#r32: When the person enters a design-decision with a foundation that refers to a universal condition, the decisions service shall keep a design-decision that verifies the universal condition and keep the decisions index.",
-]
-[operations."decisions.enter".parameters]
-title = { positional = 1 }
-summary = { option = "--summary" }
-tier = { option = "--tier" }
-wording = { option = "--decision" }
-route = { option = "--verified-by", repeat = true }
-supersedes = { option = "--supersedes", repeat = true }
-foundation = { option = "--rests-on", repeat = true }
-
 [operations."decisions.amend"]
 command = "work decision"
 requirements = [
@@ -2253,3 +2229,29 @@ requirements = [
 capability = { option = "--capability", example = "capability-1" }
 item = { option = "--item", example = "item-1" }
 design-decision = { option = "--design-decision", example = "design-decision-1" }
+
+[operations."decisions.enter"]
+command = "work decision"
+cli-only = { options = ["--alternatives", "--by", "--context", "--date", "--enforced-by", "--slug", "--source"] }
+requirements = [
+  "decisions#r8: If the person enters a design-decision without a tier, then the decisions service shall refuse the request and name the tier.",
+  "decisions#r9: If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary.",
+  "decisions#r10: If the person enters a design-decision without a wording, then the decisions service shall refuse the request and name the wording.",
+  "decisions#r11: When the person enters a design-decision with a route, the decisions service shall keep a design-decision that has a route.",
+  "decisions#r14: When the person enters a design-decision over a design-decision whose status is `accepted`, the decisions service shall set the status of the design-decision to `superseded` and keep the design-decision.",
+  "decisions#r15: If the person enters a design-decision over a design-decision whose status is not `accepted`, then the decisions service shall refuse the request and name the design-decision.",
+  "decisions#r27: When the person enters a design-decision, the decisions service shall keep a design-decision that conforms to the kind form and keep the decisions index.",
+  "decisions#r28: While a context folder holds a layout file that has a spec folder, when the person enters a design-decision, the decisions service shall keep a design-decision in the spec folder of the layout file.",
+  "decisions#r29: If the person enters a design-decision with a foundation that refers to no universal condition, then the decisions service shall refuse the request and name the foundation.",
+  "decisions#r32: When the person enters a design-decision with a foundation that refers to a universal condition, the decisions service shall keep a design-decision that verifies the universal condition and keep the decisions index.",
+  "decisions#r33: When the person enters a design-decision with an item, the decisions service shall keep a kept change that cites the item and keep the design-decision.",
+]
+[operations."decisions.enter".parameters]
+title = { positional = 1 }
+summary = { option = "--summary" }
+tier = { option = "--tier" }
+wording = { option = "--decision" }
+route = { option = "--verified-by", repeat = true }
+supersedes = { option = "--supersedes", repeat = true }
+foundation = { option = "--rests-on", repeat = true }
+item = { option = "--item", example = "b1" }

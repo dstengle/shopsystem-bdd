@@ -316,7 +316,7 @@ service specification
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
 
 service decisions
-  operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation)
+  operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
     outcomes: done → the design-decision | refused: no tier, no summary, no wording, design-decision not in force, foundation that refers to no universal condition
   operation rebuild(decisions index, audit (flag))  outcomes: done | failed → each failing design-decision
   operation amend(design-decision, enforcer, foundation)

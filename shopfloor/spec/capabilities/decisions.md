@@ -136,3 +136,6 @@ Restates: design-model-check#r37@0.29.
 ### [g32] `work decision` keeps a foundation that is a universal condition
 - [r32] When the person enters a design-decision with a foundation that refers to a universal condition, the decisions service shall keep a design-decision that verifies the universal condition and keep the decisions index.
 
+### [g33] `work decision --item` commits the decision citing the item
+- [r33] When the person enters a design-decision with an item, the decisions service shall keep a kept change that cites the item and keep the design-decision.
+
