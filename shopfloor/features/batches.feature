@@ -1540,3 +1540,46 @@ Feature: Batches
     And the item i2 has no dependency
     When the person opens the batch b1
     Then the batches service allocates the item i2
+
+  @g233 @r233
+  Scenario: A ready item given back at opening because a requirement of it violates a rule frees its share of the review limit for each item it displaces
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    And an item i2
+    And the item i1 displaces the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i2
+
+  @g234 @r234
+  Scenario: A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    And a dependency d1
+    And the dependency d1 is on the item i1
+    And the dependency d1 exists
+    And an item i2
+    And the item i2 has the dependency d1
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And an item i3
+    And the item i2 displaces the item i3
+    And the status of the item i3 is `ready`
+    And the item i3 meets this readiness bar
+    And the item i3 has no dependency
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i3

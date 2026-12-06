@@ -1920,3 +1920,61 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   response
     allocate(e2, subject: x13, object: x9)
 ```
+
+## r233
+From: b1161 r233.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens a batch, then the batches service shall allocate the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x10: service the batches service (constant)]
+  while [x1: item, x3: requirement, x4: rule, x5: item]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    of(x3, x1)
+    violate(subject: x3, object: x4)
+    distinct(x5, x1)
+    displace(subject: x1, object: x5)
+    status(x5) = `ready`
+    meet(subject: x5, object: x2)
+    not [x6: dependency, x7: item]
+      not
+        status(x7) = `delivered`
+      on(x6, x7)
+      of(x6, x5)
+  if [x9: batch]
+    request(e1, batches.open, subject: x8, object: x9)
+  response
+    allocate(e2, subject: x10, object: x5)
+```
+
+## r234
+From: b1161 r234.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens a batch, then the batches service shall allocate the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x10: agent the person (constant), x12: service the batches service (constant)]
+  while [x1: item, x3: requirement, x4: rule, x5: dependency, x6: item, x7: item]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    of(x3, x1)
+    violate(subject: x3, object: x4)
+    on(x5, x1)
+    exists(x5)
+    distinct(x6, x1)
+    of(x5, x6)
+    status(x6) = `ready`
+    meet(subject: x6, object: x2)
+    distinct(x7, x6)
+    displace(subject: x6, object: x7)
+    status(x7) = `ready`
+    meet(subject: x7, object: x2)
+    not [x8: dependency, x9: item]
+      not
+        status(x9) = `delivered`
+      on(x8, x9)
+      of(x8, x7)
+  if [x11: batch]
+    request(e1, batches.open, subject: x10, object: x11)
+  response
+    allocate(e2, subject: x12, object: x7)
+```
