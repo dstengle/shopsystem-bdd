@@ -87,7 +87,8 @@ def _noun(text, names):
 def read(term, names, said=None):
     """(Frame, None) of an event entry whose (first) `Frame:` reads, else (None, (the word it could not read, the role
     it reads it as)); (None, None) when the entry gives no `Frame:`. A preposition after the verb is the verb's
-    (`Frame: viewer subscribes to channel.`): the object comes after it; a recipient follows the object behind any
+    (`Frame: viewer subscribes to channel.`): the object comes after it, unless the words after the verb read whole
+    as a kind (`Frame: agent writes after action review.`, b111); a recipient follows the object behind any
     preposition (`Frame: agent records thing in file.`); a verb naming an operation may take a fixed phrase of no kind
     in place of its object (`Frame: <actor> lists the notes.`, the domain contract design §4.2) or before it
     (`Frame: <actor> lists the characters of <note>.`, as grammar 4 reads it, b796). `said` reads another of its
@@ -105,7 +106,8 @@ def read(term, names, said=None):
     if not rest:
         return Frame(subject, None, None), None
     first, _, after = rest.partition(" ")
-    prep = first if first in PREPOSITIONS and after else None
+    # a kind whose word begins with a preposition ("after action review") reads whole as the object (b111)
+    prep = first if first in PREPOSITIONS and after and not (_noun(rest, names) or _recipient(rest, names)) else None
     rest = after if prep else rest
     split = _recipient(rest, names)
     if split:
