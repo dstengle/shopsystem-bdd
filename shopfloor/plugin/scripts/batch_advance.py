@@ -72,8 +72,8 @@ def _done(root, name, step):
 
 def _review(root, name, step):
     import batch_review
-    batch_review.review(root, name)
-    return "shop work batch review %s" % name
+    alone = batch_review.review(root, name)[1]
+    return "shop work batch review %s%s" % (name, "".join("; succeeded alone: %s" % t for t in alone))
 
 
 def _reviewed(root, name, step):

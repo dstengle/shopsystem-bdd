@@ -139,7 +139,9 @@ def amend(args):
 
 def review(args):
     import batch_review
-    url = batch_review.review(args.root, args.batch)
+    url, alone = batch_review.review(args.root, args.batch)
+    for test in alone:      # failed in the whole run, passed run again alone (reviews r23)
+        print("succeeded alone: %s" % test)
     print("next: shop work batch brief %s, the pr-reviewer on it, then shop work batch reviewed %s" % (args.batch, args.batch))
     print(url)
     return 0
