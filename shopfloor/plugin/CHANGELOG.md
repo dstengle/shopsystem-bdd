@@ -53,6 +53,11 @@ been renamed or retired since.
   `w_unreached_sub`) each have a `remedy:` line under their heading, saying they are expected at that stage and the
   step that clears them; `--json` gives them under `remedies`, and the rule catalogue as `- Remedy:`.
 
+- **A line whose subject is a word no term has is refused naming the word** (b1143). `shop spec parse`, with or
+  without `--item`, says the subject's word is no term's and gives the vocabulary entry that would declare it, an
+  actor's among them (`- **the person** (proper noun) → actor the person. <definition>`), in place of a verb's frame
+  the word was never meant to fit.
+
 ## 0.53.0: every command of shop exits 0 but on a crash
 
 - **Every command of shop exits 0 but on a crash** (decision 0156, b3). A command that ran to its response exits 0,
