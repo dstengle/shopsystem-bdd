@@ -50,7 +50,7 @@ anything.
 
 ## From 0.51 to 0.52
 
-**No upgrade step.** Update the plugin (`/plugin`, then `/reload-plugins`) and say "Upgrade this repository to the new
+**No upgrade step.** Update the plugin (`/plugin`), restart the session and say "Upgrade this repository to the new
 plugin." The upgrade records the release; your repository is read as it is.
 
 **The session sets itself up.** When a session starts with a grammar tool missing or off its pin, it installs or mends
@@ -83,7 +83,7 @@ rename is measured as before.
 
 ## From 0.49 to 0.50
 
-**No upgrade step.** Update the plugin (`/plugin`, then `/reload-plugins`) and ask the session for the upgrade, which
+**No upgrade step.** Update the plugin (`/plugin`), restart the session and ask the session for the upgrade, which
 records the release. Your repository is read as it is.
 
 **What is installed changed.** The plugin's marketplace now installs only the folder that runs: skills, agents, hooks,
@@ -611,7 +611,7 @@ on 0.32 lays lines in the old language.
 
 ## Step 1: update the plugin and the grammar tools
 
-Update the plugin (`/plugin` in a session, then `/reload-plugins`), then say "Set up the grammar tools." The session
+Update the plugin (`/plugin` in a session) and restart the session, then say "Set up the grammar tools." The session
 installs them and shows you its probe of them:
 
 ```text

@@ -150,6 +150,9 @@ The item "A command-line notes tool" is ready, with four lines in a new capabili
 - [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
 ```
 
+This page follows these first four. The example kept in [`docs/examples/notes-cli/`](examples/notes-cli/README.md),
+and the tutorial, go on with a fifth, r5, which refuses to remove a note already removed.
+
 No line names a command, an option or an exit code: those belong to the program the first batch writes (step 6).
 Each line parses to exactly one meaning, no two lines clash, and each group can be written as a scenario; a line that
 could be read two ways is refused before anyone builds it, and the session rewords it itself.
@@ -217,7 +220,8 @@ title is refused.
 ```
 
 [Talking with Claude](talking-with-claude.md#your-product-and-its-jobs) walks the whole conversation: what you say,
-what Claude answers and what changes. [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps the result.
+what Claude answers and what changes. [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps the result, with
+its fifth line.
 
 ## 8. From here, keep saying what you want
 

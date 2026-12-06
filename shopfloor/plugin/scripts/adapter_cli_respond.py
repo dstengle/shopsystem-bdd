@@ -88,10 +88,12 @@ def run(tool, main):
 
 
 def leaves(parser):
-    """Each parser under `parser` that has no subcommands of its own, with its command words."""
+    """Each parser under `parser` that has no subcommands of its own, or whose subcommand is optional (`work list`
+    beside `work list reports`), with its command words."""
     subs = [a for a in parser._actions if a.__class__.__name__ == "_SubParsersAction"]
-    if not subs:
+    if not subs or not all(a.required for a in subs):
         yield (), parser
+    if not subs:
         return
     for action in subs:
         for word, child in action.choices.items():

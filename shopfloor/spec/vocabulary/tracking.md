@@ -221,3 +221,10 @@ module: tracking
 - **unlink** (verb, action) → operation backlog.unlink. The person takes the link between an item and a report back out of both. Forms: unlinks, unlinked. Frame: <actor> unlinks <item> from <report>.
 - **refer** (verb, state) → relation item.refers to. An item names a report it was linked to. Forms: refers, referred. Frame: <item> refers to <report>.
 - **refer** (verb, state) → relation report.refers to. A report's record names an item it was linked to. Forms: refers, referred. Frame: <report> refers to <item>.
+- **original** (noun) → object original. The report that a report declined as a duplicate repeats. Plural: originals.
+- **duplicate** (verb, state) → relation report.duplicates. A report declined as a duplicate names the report it repeats. Forms: duplicates, duplicated. Frame: <report> duplicates <original>.
+- **list** (verb, action) → operation backlog.list reports. The person lists the open reports that no item refers to yet. Forms: lists, listed. Frame: <actor> lists the reports.
+- **answer** (verb, action) → operation backlog.answer report. The person answers a report on the report, which stays open. Forms: answers, answered. Frame: <actor> answers <report>.
+- **decline** (verb, action) → operation backlog.decline report. The person declines a report with a reason, which closes it. Forms: declines, declined. Frame: <actor> declines <report>.
+- **take in** (verb, action) → operation backlog.take in. The person takes a report into the backlog as a new item that refers to it. Forms: takes in, taken in. Frame: <actor> takes in <report>.
+- **take in** (verb, action) → operation backlog.take in to. The person takes a report into the backlog as a shaping note of an item that then refers to it. Forms: takes in, taken in. Frame: <actor> takes in <report> to <item>.
