@@ -3,11 +3,12 @@ with what each item waits on (an idea with no shaping note its grooming, r44), a
 (workflow simplification plan 2, D7-D9).
 
 The score is (value + urgency) / size, low = small = 1, medium = 2, high = large = 3 (D7). Within a state items go by
-score from high to low, ties to the item added first; an item missing a rating has no score and ranks after the
-rated. An item taken in from another context (provenance `peer` or `product`) ranks ahead of the state's own items,
-so that one not fully rated has every own item after it (items r111); among them the same order holds. An item is
-blocked by each dependency on an item that is not `delivered`, a missing one included (D9). Reading
-only direct dependencies, the view never walks a cycle written by hand."""
+score from high to low, an item taken in from another context (provenance `peer` or `product`) first on a tie, then
+the item added first; an own item missing a rating has no score and ranks after the rated. A taken-in item not fully
+rated ranks just ahead of the state's best own item, so that every own item follows it (items r111) while a rated
+item of any provenance keeps its place by score. An item is blocked by each dependency on an item that is not
+`delivered`, a missing one included (D9). Reading only direct dependencies, the view never walks a cycle written by
+hand."""
 import json
 
 import backlog_items
@@ -37,11 +38,25 @@ def blockers(item, by_name):
 
 def ordered(items):
     """[(state, items in rank order)] in STATE_ORDER, a state with no items left out (D7, D8)."""
-    def rank_key(item):
-        found = score(item)
-        return (item.provenance == "own", found is None, -(found or 0), backlog_items.number(item.name))
-    return [(state, sorted(its, key=rank_key)) for state in STATE_ORDER
+    return [(state, sorted(its, key=rank_key(its))) for state in STATE_ORDER
             for its in [[i for i in items if i.status == state]] if its]
+
+
+def rank_key(its):
+    """The sort key of one state's items: rated items by score, a taken-in item first on a tie; an unrated taken-in
+    item just ahead of the best own item (items r111); the other unrated after the rated, by when they were added."""
+    owns = [score(i) for i in its if i.provenance == "own" and score(i) is not None]
+    top = max(owns) if owns else None
+
+    def key(item):
+        found, own = score(item), item.provenance == "own"
+        if found is None and not own:
+            return (0, -top, 1, backlog_items.number(item.name)) if top is not None else \
+                (1, 0, 1, backlog_items.number(item.name))
+        if found is None:
+            return (2, 0, 2, backlog_items.number(item.name))
+        return (0, -found, 2 if own else 0, backlog_items.number(item.name))
+    return key
 
 
 def first_line(item):
