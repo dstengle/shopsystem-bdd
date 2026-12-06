@@ -304,7 +304,7 @@ Feature: Parsing
     Given a term t1
     And the term t1 redefines `request`
     And a term t2
-    And `request` has the term t2
+    And the `request` pack has the term t2
     And a requirement r1
     And the requirement r1 uses the term t2
     And a logical form l1

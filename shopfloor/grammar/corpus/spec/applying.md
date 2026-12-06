@@ -745,3 +745,19 @@ shall [x5: module `plots` (parameter), x6: service the batches service (constant
     in(x1, x9)
     keep(e2, subject: x8, object: x1)
 ```
+
+## r70
+From: b398 r70.
+
+```reading
+While an item holds a term of the shared vocabulary, when the batches service applies the item to a specification, the specification service shall keep the shared vocabulary that has the term.
+shall [x3: shared vocabulary "the shared vocabulary of this bounded context" (indexical), x4: service the batches service (constant), x6: service the specification service (constant)]
+  while [x1: item, x2: term]
+    of(x2, x3)
+    in(x2, x1)
+  when [x5: specification]
+    request(e1, specification.apply, subject: x4, object: x1, to: x5)
+  response
+    of(x2, x3)
+    keep(e2, subject: x6, object: x3)
+```

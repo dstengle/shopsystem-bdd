@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
-unbuilt: []
+unbuilt: [r132, r131]
 ---
 
 # Drafting
@@ -387,4 +387,10 @@ capabilities, retirements, rewordings and chores.
 
 ### [g130] A chore assigned to an in-batch item that holds a chore is kept in place of it
 - [r130] While an item is `in-batch` and the item holds a chore, when the person assigns a chore to the item, the drafting service shall keep the chore in the item.
+
+### [g132] A term written into the shared vocabulary for an item is kept
+- [r132] When the person writes a term into the shared vocabulary with an item, the drafting service shall keep the term in the item.
+
+### [g131] A term that the shared vocabulary has already is refused
+- [r131] While the shared vocabulary has a term, if the person writes the term into the shared vocabulary with an item, then the drafting service shall refuse the request and name the term.
 

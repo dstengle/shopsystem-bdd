@@ -239,3 +239,5 @@ module: tracking
 - **first mention** (noun) → object first mention. The place in a message where the id of an item stands for the first time in that message.
 - **item id** (noun) → object item id. The id `b<n>` that names an item in the backlog and in a message, as against the `id` field of its frontmatter.
 - **follow** (verb, state) → relation short title.follows. A short title stands right after the id at a first mention in a message. Forms: follows, followed. Frame: <short title> follows <first mention>.
+- **shared vocabulary** (noun) → object shared vocabulary. The vocabulary file `spec/vocabulary/shared.md`, whose terms every module reads, the actors usually. This: the shared vocabulary of this bounded context.
+- **write** (verb, action) → operation drafting.write into shared vocabulary. Forms: writes, wrote, written. Frame: <actor> writes <term> into <shared vocabulary>.
