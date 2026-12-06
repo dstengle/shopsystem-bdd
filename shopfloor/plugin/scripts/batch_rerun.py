@@ -3,7 +3,11 @@
 A refused `done` keeps the ids pytest's short summary names (`FAILED <id>`, `ERROR <id>`) in the git dir,
 `<git common dir>/shopsystem-bdd/rerun/<key>`, never committed. The next `done` of that task runs those ids first: a
 fix that still fails is refused in seconds; once they pass, the whole of `[batch] tests` is run, and a pass forgets
-them. A focused run that fails naming no test (an id gone, a usage error) falls back to the whole run."""
+them. A focused run that fails naming no test (an id gone, a usage error) falls back to the whole run.
+
+At `work batch review` (`alone`, b1188, reviews r23) a whole run that failed naming tests runs those ids alone once
+more: when they pass, nothing is kept and the ids are the scenarios that succeed alone, so a test broken only by the
+load of the whole suite neither fails the review nor sends a judging agent."""
 import re
 
 import outcome_read
@@ -54,3 +58,12 @@ def tests(root, key, run):
     command, done = run(())
     keep(root, key, failed(done.stdout + done.stderr) if not outcome_read.holds(done) else [])
     return command, done
+
+
+def alone(root, key, run, done):
+    """The ids the failed run `done` named, when they pass run again alone (`run(ids)`), now forgotten; else none."""
+    ids = failed(done.stdout + done.stderr)
+    if outcome_read.holds(done) or not ids or not outcome_read.holds(run(ids)[1]):
+        return []
+    keep(root, key, [])
+    return ids

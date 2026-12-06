@@ -45,6 +45,9 @@ been renamed or retired since.
 - **A test run of a few tests starts no pytest worker** (b1195). A `shop work batch done` run that selects at most ten
   tests, and an opening's laid run of an item with at most ten requirement ids, run in one process
   (`PYTEST_XDIST_AUTO_NUM_WORKERS=0` for `-n auto`), saving about 5 s and 20 CPU-s a run; each keeps its parallelism.
+- **A test that fails only in the whole suite no longer stops a review** (b1188). When `shop work batch review`'s
+  run of the tests fails, the failed tests are run again alone once; when they pass the review goes on and names each
+  as `succeeded alone: <test>`, so `shop work batch advance` returns no `look at failure` for them.
 
 ## 0.57.0: shop-ci gates a CI step on its exit
 
