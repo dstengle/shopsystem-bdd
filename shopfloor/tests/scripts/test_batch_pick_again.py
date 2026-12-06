@@ -10,6 +10,7 @@ import pytest
 import toolchain
 from backlog_testing import git
 from batch_testing import ready_item
+from plumbing import layout
 from test_backlog_lines import ABANDON
 from test_batch_pick import SECOND, THIRD, names
 
@@ -24,7 +25,7 @@ def repo(ready_repo):
 
 
 def _limit(repo, size):
-    (repo / ".shop" / "delivery.toml").write_text("[review]\nsize = %d\n" % size)
+    layout.located(repo).delivery.write_text("[review]\nsize = %d\n" % size)
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "limit")
 
