@@ -240,3 +240,69 @@ shall [x4: agent the person (constant), x5: service the measurement service (con
     of(x7, x2)
     return(e3, subject: x5, object: x7)
 ```
+
+## r16
+From: b1157 r16.
+
+```reading
+When the person reviews the batches since a batch, the measurement service shall keep an operational review and return the trend of the cost of every role of the operational review, the trend of the wall time of the operational review, the trend of the session time of the operational review, the trend of the agent time of every role of the operational review, the trend of the agent time of every agent type of the operational review, the trend of the duration of every test run of the operational review, the trend of the opening time of the operational review, the trend of the duration of every opening phase of the operational review, the trend of the duration of every tool run of the operational review, the trend of every signal of the operational review and every outlier of the operational review.
+shall [x1: agent the person (constant), x3: service the measurement service (constant)]
+  when [x2: batch]
+    request(e1, measurement.review batches, subject: x1, the batches since: x2)
+  response [x4: operational review, x8: wall time, x9: trend, x10: session time, x11: trend, x21: opening time, x22: trend]
+    keep(e2, subject: x3, object: x4)
+    every [x5: role]
+      of(x5, x4)
+      scope [x6: cost, x7: trend]
+        of(x6, x5)
+        of(x7, x6)
+        return(e3, subject: x3, object: x7)
+    of(x8, x4)
+    of(x9, x8)
+    return(e4, subject: x3, object: x9)
+    of(x10, x4)
+    of(x11, x10)
+    return(e5, subject: x3, object: x11)
+    every [x12: role]
+      of(x12, x4)
+      scope [x13: agent time, x14: trend]
+        of(x13, x12)
+        of(x14, x13)
+        return(e6, subject: x3, object: x14)
+    every [x15: agent type]
+      of(x15, x4)
+      scope [x16: agent time, x17: trend]
+        of(x16, x15)
+        of(x17, x16)
+        return(e7, subject: x3, object: x17)
+    every [x18: test run]
+      of(x18, x4)
+      scope [x19: duration, x20: trend]
+        of(x19, x18)
+        of(x20, x19)
+        return(e8, subject: x3, object: x20)
+    of(x21, x4)
+    of(x22, x21)
+    return(e9, subject: x3, object: x22)
+    every [x23: opening phase]
+      of(x23, x4)
+      scope [x24: duration, x25: trend]
+        of(x24, x23)
+        of(x25, x24)
+        return(e10, subject: x3, object: x25)
+    every [x26: tool run]
+      of(x26, x4)
+      scope [x27: duration, x28: trend]
+        of(x27, x26)
+        of(x28, x27)
+        return(e11, subject: x3, object: x28)
+    every [x29: signal]
+      of(x29, x4)
+      scope [x30: trend]
+        of(x30, x29)
+        return(e12, subject: x3, object: x30)
+    every [x31: outlier]
+      of(x31, x4)
+      scope
+        return(e13, subject: x3, object: x31)
+```

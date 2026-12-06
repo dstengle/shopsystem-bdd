@@ -43,15 +43,19 @@ object session row kind of text
 object tool use
 
 object wall time
+  relations: has → trend (one)
 
 object session time
+  relations: has → trend (one)
 
 object token
 
 object role kind of text
   relations: has → cost (many)
+  relations: has → agent time (one)
 
 object cost
+  relations: has → trend (one)
 
 object ratio kind of text
 
@@ -70,13 +74,16 @@ service measurement
   operation compare(measurement)  outcomes: returned
   operation conduct(trial)  outcomes: done → the measurement
   operation hand(trial, session)  outcomes: done
+  operation review batches(batch)  outcomes: done → the operational review
 
 object test run
   relations: has → duration (many)
 
 object opening time
+  relations: has → trend (one)
 
 object duration
+  relations: has → trend (one)
 
 object opening phase
   relations: has → duration (one)
@@ -93,4 +100,26 @@ object review wait
   relations: has → duration (one)
 
 object dispatch description kind of text
+
+object operational review kind of record
+  relations: has → role | agent type | test run | opening phase | tool run | signal (many)
+  relations: has → wall time | session time | opening time (one)
+  relations: has → outlier (many)
+
+object trend kind of text
+  relations: has → outlier (many)
+
+object outlier kind of text
+
+object agent time
+  relations: has → trend (one)
+
+object agent type kind of text
+  relations: has → agent time (one)
+
+object tool run
+  relations: has → duration (one)
+
+object signal kind of text
+  relations: has → trend (one)
 ```
