@@ -583,16 +583,20 @@ With the product declared and no group dedicated to a job, every job is unserved
 ```console
 $ shop spec check
 warning w_unreached_sub  a subdomain of a job held here whose trace reaches no bounded context that addresses it  (3)
+  remedy: expected in a new bounded context until the job's trace reaches a bounded context that addresses the subdomain, once the lines serving the job are merged
     clear-notes, note-keeping
     find-notes, note-keeping
     keep-notes, note-keeping
 warning w_unserved_cap  a capability serves no job  (1)
+  remedy: expected in a new bounded context until a requirement group of the capability serves a job of the product (`shop work line <item> --serves <cap>#g<n> <job>`)
     capability/example.org/notes/notes-cli/notes
 warning w_unserved_job  a job nothing serves  (3)
+  remedy: expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)
     job/example.org/notes/notes-cli/clear-notes
     job/example.org/notes/notes-cli/find-notes
     job/example.org/notes/notes-cli/keep-notes
 warning w_untriggered_actor  a product actor of a job held here whose actor here triggers no line of the job's trace  (3)
+  remedy: expected in a new bounded context until a line the actor here triggers serves the job, once that line is merged
     clear-notes, the writer
     find-notes, the writer
     keep-notes, the writer

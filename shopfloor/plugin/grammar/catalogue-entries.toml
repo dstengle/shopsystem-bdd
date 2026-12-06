@@ -417,11 +417,13 @@ changed = []
 purpose = "Every capability serves some job, so the system holds no behaviour without a reason."
 since = "b123"
 changed = ["b643"]
+remedy = "expected in a new bounded context until a requirement group of the capability serves a job of the product (`shop work line <item> --serves <cap>#g<n> <job>`)"
 
 [rules.w_unserved_job]
 purpose = "Every job someone needs done is served by some capability, so no need is left unmet."
 since = "b123"
 changed = ["b643"]
+remedy = "expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)"
 
 [rules.w_seam_unused]
 purpose = "Declared seams are actually used, so the context map reflects real dependencies, not stale ones."
@@ -887,11 +889,13 @@ changed = []
 purpose = "Each actor of a job starts a line of the job's trace in the bounded context that holds it, so no actor of the job is left out."
 since = "b643"
 changed = []
+remedy = "expected in a new bounded context until a line the actor here triggers serves the job, once that line is merged"
 
 [rules.w_unplayed_actor]
 purpose = "Each product actor of a job a bounded context holds is played by an actor of it, so a mapping is never silently forgotten."
 since = "b849"
 changed = []
+remedy = "expected in a new bounded context until an actor of it plays the product actor (`shop spec plays <product actor> --in <bounded context> --as <actor>`), once its first lines are merged"
 
 [rules.w_unaddressed_sub]
 purpose = "Every subdomain of the product is given its solution by a bounded context of the domain map."
@@ -912,6 +916,7 @@ changed = []
 purpose = "A job's trace reaches a bounded context that addresses each subdomain serving the job."
 since = "b643"
 changed = []
+remedy = "expected in a new bounded context until the job's trace reaches a bounded context that addresses the subdomain, once the lines serving the job are merged"
 
 [rules.w_unformed_product]
 purpose = "A product file that does not read as the product form is named among the findings, so it stops no check of the context."

@@ -3,9 +3,14 @@ only a step of a scenario of its group (`mine`). The world is the domain-model f
 domain-model/) written at the When: the capability c1 its notebook, whose group g1 (the requirement group r1) says
 `serves: keep-notes` (the job j1); the capability c2 `shelf`, of the same module, whose one group serves the job too;
 and, so that the rule is seen live, `drawer`, a capability whose group serves no job, which `spec check` names under
-`w_unserved_cap`. The When runs `spec check`; the Then reads its output: no line of `w_unserved_cap` names c2."""
+`w_unserved_cap`. The When runs `spec check`; the Then reads its output: no line of `w_unserved_cap` names c2.
+
+Of a warning a new context expects (r184, b1170), the same world: drawer is the capability c1 that violates the rule r1,
+`w_unserved_cap`, a warning whose remedy r2 the plugin's catalogue entries give (`remedy`); the Thens read the rule's
+heading, the remedy printed on the line below it (r3), that it is the rule's remedy, and the exit 0."""
 import shutil
 import sys
+import tomllib
 from pathlib import Path
 
 from plumbing import plugin_home
@@ -13,12 +18,14 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g110"}
+GROUPS = {"g110", "g184"}
+RULE = "w_unserved_cap"
 JOB = "keep-notes"
 NAMES = {"c1": "notebook", "c2": "shelf"}
 
 CAPABILITY = """---
 id: capability/example.org/fixture/domain-model/%(name)s
+kind: capability
 title: %(title)s
 narrator: a person keeping notes
 group: service
@@ -101,7 +108,53 @@ def then_not_returned(step):
     assert not any("/%s" % NAMES[step.names[0]] in line for line in unserved), out
 
 
+def rule_rows(step):
+    """The lines `spec check` printed of the rule r1: its heading, then each line below it, indented."""
+    found, inside = [], False
+    for line in step.context["result"].stdout.splitlines():
+        if not line.startswith(" "):
+            inside = line.removeprefix("warning ").split("  ")[0] == RULE
+        if inside:
+            found.append(line)
+    return found
+
+
+def ran(step):
+    return mine(step) and "result" in step.context
+
+
+def then_names(step):
+    """`names the rule r1`: a heading of `w_unserved_cap` printed as a warning; `names the remedy r3`: the line below
+    it says `remedy:` and what follows, which r3 stands for."""
+    if not ran(step) or step.term != "name":
+        return False
+    found, out = rule_rows(step), step.context["result"].stdout
+    assert found and found[0].startswith("warning %s  " % RULE), out
+    if step.nps and step.nps[-1].startswith("the remedy "):
+        assert len(found) > 1 and found[1].startswith("  remedy: "), out
+        step.context.setdefault("remedies", {})[step.names[-1]] = found[1].removeprefix("  remedy: ")
+
+
+def then_has(step):
+    """`the rule r1 has the remedy r3`: the remedy printed is the one the catalogue entries give the rule."""
+    if not ran(step) or step.term != "has" or step.names[-1] not in step.context.get("remedies", {}):
+        return False
+    entries = tomllib.loads(plugin_home.CATALOGUE_ENTRIES.read_text())
+    remedy = entries["rules"][RULE].get("remedy")
+    assert remedy and step.context["remedies"][step.names[-1]] == remedy, (step.context["remedies"], remedy)
+
+
+def then_completes(step):
+    if not ran(step):
+        return False
+    done = step.context["result"]
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
 W.local("GivenK")(given)
 W.local("GivenDoes")(given)
 W.local("WhenRuns")(runs)
 W.local("ThenPrintsNot")(then_not_returned)
+W.local("ThenDoes")(then_names)
+W.local("ThenDoes")(then_has)
+W.local("ThenExitsOk")(then_completes)

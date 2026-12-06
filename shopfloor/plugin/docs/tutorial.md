@@ -191,19 +191,22 @@ $ git push -q origin main
 ```
 
 `shop spec check` says what is still to do, as warnings: no actor here plays the writer yet, and nothing serves the
-jobs.
+jobs. None of them is a problem: each is expected at this stage, and the `remedy:` line under it says what clears it.
 
 ```console
 $ shop spec check
 warning w_unplayed_actor  a product actor of a job held here that no actor of this bounded context plays  (3)
+  remedy: expected in a new bounded context until an actor of it plays the product actor (`shop spec plays <product actor> --in <bounded context> --as <actor>`), once its first lines are merged
     clear-notes, the writer
     find-notes, the writer
     keep-notes, the writer
 warning w_unreached_sub  a subdomain of a job held here whose trace reaches no bounded context that addresses it  (3)
+  remedy: expected in a new bounded context until the job's trace reaches a bounded context that addresses the subdomain, once the lines serving the job are merged
     clear-notes, note-keeping
     find-notes, note-keeping
     keep-notes, note-keeping
 warning w_unserved_job  a job nothing serves  (3)
+  remedy: expected in a new bounded context until a requirement group serves the job (`shop work line <item> --serves <cap>#g<n> <job>`)
     job/example.org/notes/notes-cli/clear-notes
     job/example.org/notes/notes-cli/find-notes
     job/example.org/notes/notes-cli/keep-notes
