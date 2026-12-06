@@ -8,7 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
-unbuilt: []
+unbuilt: [r37]
 ---
 
 # Parsing
@@ -130,4 +130,7 @@ the vocabulary file `spec/vocabulary/specification.md` holds:
   - **stop** (verb, action) → operation batches.stop. Forms: stops. Frame: <actor> stops <batch>.
 the requirement `r1` holds "If the person stops a batch that is stopped, then the batches service shall refuse the request and name the batch."
 ```
+
+### [g37] The logical form reads the K of X as the earlier K of X when their relation row is one
+- [r37] When the person parses a requirement that uses `of-relation-again` with the logical form, the language service shall return a logical form that holds a shared image.
 

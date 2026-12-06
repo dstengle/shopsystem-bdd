@@ -385,3 +385,13 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service refuses this request
     And the language service names the verb v1
+
+  @g37 @r37
+  Scenario: The logical form reads the K of X as the earlier K of X when their relation row is one
+    Given a requirement r1
+    And the requirement r1 uses `of-relation-again`
+    And a shared image s1
+    And a logical form l1
+    When the person parses the requirement r1 with the logical form
+    Then the language service returns the logical form l1
+    And the logical form l1 holds the shared image s1

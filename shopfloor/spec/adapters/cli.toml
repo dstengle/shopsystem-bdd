@@ -68,6 +68,7 @@ requirements = [
   "parsing#r33: If the person parses a requirement whose subject has a word that no term has, then the language service shall refuse the request and name the word and the vocabulary-entry form.",
   "parsing#r35: While a verb has no participle form, when the person parses a requirement that uses a perfect of the verb, the language service shall complete the request.",
   "parsing#r36: While a verb has no participle form, if the person parses a requirement that uses a passive form of the verb, then the language service shall refuse the request and name the verb.",
+  "parsing#r37: When the person parses a requirement that uses `of-relation-again` with the logical form, the language service shall return a logical form that holds a shared image.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
