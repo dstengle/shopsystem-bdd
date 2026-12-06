@@ -7,8 +7,8 @@ group: service
 module: upgrades
 specifies: service upgrades
 language: codified-2
-retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17]
-unbuilt: []
+retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30]
+unbuilt: [r67]
 ---
 
 # Upgrades
@@ -658,11 +658,6 @@ the tracked file `.shop/work/i1/initiative.md` holds:
   # i1
 ```
 
-### [g30] An upgrade at a patch release keeps the new plugin version
-- [r30] While the release of this repository is `0.34.0` and the release of the plugin is `0.34.1`, when the person
-  upgrades this repository, the upgrades service shall return `no upgrade step is pending`, change the plugin version
-  file of this repository and keep the plugin version file.
-
 ### [g32] A bounded context is not founded without a context id
 - [r32] If the person founds this bounded context without a context id, then the upgrades service shall refuse the request and name this bounded context.
 
@@ -1095,6 +1090,9 @@ the tracked file `.github/workflows/check.yml` holds:
 ```given
 the tracked file `.shop/plugin-version` holds "0.23.1"
 ```
+
+### [g67] upgrades#r30 is reworded to the general rule: every upgrade step not after this repository's release, no step pending
+- [r67] While the release of every upgrade step is not after the release of this repository and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall return `no upgrade step is pending`, change the plugin version file of this repository and keep the plugin version file.
 
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.
