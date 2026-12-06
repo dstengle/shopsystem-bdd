@@ -38,6 +38,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **An upgrade says it commits and pushes before it does** (b110). The session offered an upgrade is told that
+  `shop migrate upgrade` commits every step in one commit and pushes that commit; `migrate upgrade` prints the branch it
+  commits on and the remote it pushes to before its first step; `shop migrate --help` says `migrate run` commits
+  nothing and `migrate upgrade` commits and pushes.
+
 - **`shop spec check` says what clears a warning a new context expects** (b1170). The warnings a fresh context shows
   before its first lines are merged (`w_unserved_job`, `w_unserved_cap`, `w_unplayed_actor`, `w_untriggered_actor`,
   `w_unreached_sub`) each have a `remedy:` line under their heading, saying they are expected at that stage and the
