@@ -2004,6 +2004,36 @@ shall [x1: git identity "the git identity of this repository" (indexical), x2: a
     name(e3, subject: x4, object: x1)
 ```
 
+## r118
+From: b1176 r118.
+
+```reading
+When a session displays a message that holds a code block, the backlog service shall return the message and not change the code block.
+shall [x4: service the backlog service (constant)]
+  when [x1: session, x2: message, x3: code block]
+    in(x3, x2)
+    request(e1, backlog.display, subject: x1, object: x2)
+  response
+    return(e2, subject: x4, object: x2)
+    not
+      change(e3, subject: x4, object: x3)
+```
+
+## r119
+From: b1176 r119.
+
+```reading
+When a session displays a message that holds a code span, the backlog service shall return the message and not change the code span.
+shall [x4: service the backlog service (constant)]
+  when [x1: session, x2: message, x3: code span]
+    in(x3, x2)
+    request(e1, backlog.display, subject: x1, object: x2)
+  response
+    return(e2, subject: x4, object: x2)
+    not
+      change(e3, subject: x4, object: x3)
+```
+
 ## r120
 Retires: r22. From: b1177 r120.
 

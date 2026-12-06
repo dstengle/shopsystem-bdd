@@ -1762,6 +1762,26 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names this git identity
 
+  @g118 @r118
+  Scenario: A message a session displays keeps each code block it holds as written, with no title added
+    Given a code block c1
+    And a message m1
+    And the message m1 holds the code block c1
+    And a session s1
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service does not change the code block c1
+
+  @g119 @r119
+  Scenario: A message a session displays keeps each code span it holds as written, with no title added
+    Given a code span c1
+    And a message m1
+    And the message m1 holds the code span c1
+    And a session s1
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service does not change the code span c1
+
   @g120 @r120
   Scenario: An idea is kept while the shared store rejects a change, naming the store's rejection
     Given the availability of this shared store is `rejecting`

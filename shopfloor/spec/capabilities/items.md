@@ -361,6 +361,13 @@ declined, withdrawn, answered and listed.
 ### [g117] No idea is noted while this repository has no git identity
 - [r117] While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.
 
+### [g119] A message a session displays keeps each code span it holds as written, with no title added
+- [r119] When a session displays a message that holds a code span, the backlog service shall return the message and not change the code span.
+
+### [g118] A message a session displays keeps each code block it holds as written, with no title added
+- [r118] When a session displays a message that holds a code block, the backlog service shall return the message and not change the code block.
+
+
 ### [g120] An idea is kept while the shared store rejects a change, naming the store's rejection
 - [r120] While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.
 

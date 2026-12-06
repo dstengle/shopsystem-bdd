@@ -40,6 +40,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A command copied from the session still runs** (b1176). The session's display gives an id no title inside a code
+  span (between backticks) or a code block (between fence lines of three backticks or tildes), so `shop work show
+  b861` is shown as written; an id in the prose around it is still given its title.
 - **A refused push says why, and `shop work batch start` refuses a remote it cannot reach** (b1177). `not pushed:
   <remote>: ...` now gives the store's own reason (its `remote:` words, `rejected (fetch first)`, git's `fatal:` line)
   in place of git's `To <url>` line, and adds `pull first` when the remote holds a change this repository lacks. `shop
