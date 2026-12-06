@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.57 | [0.57.0](#0570-shop-ci-gates-a-ci-step-on-its-exit) |
 | 0.56 | [0.56.0](#0560-a-copyable-ci-job-a-refused-push-that-says-why-and-decisions-resting-on-universal-conditions-only) |
 | 0.55 | [0.55.0](#0550-retired-capabilities-taken-in-items-ranked-first-and-request-titles-beside-their-ids) |
 | 0.54 | [0.54.0](#0540-live-directives-counted-and-reviewed-and-an-operational-review-of-batches) |
@@ -41,10 +42,14 @@ been renamed or retired since.
 
 ## Unreleased
 
+## 0.57.0: shop-ci gates a CI step on its exit
+
 - **`shop-ci` gates a CI step on its exit** (b1166, decision 0181). `scripts/shop-ci <any shop arguments>` runs the
   `shop` command with its output unchanged and exits 0 on done, returned or passed, 1 on refused or failed and 2 on
   broken or no outcome said; [Run the checks in CI](docs/recipes.md#run-the-checks-in-ci) runs each `shop` step
   through it in place of the grep on its `outcome: passed` line. `shop`'s own exit is unchanged.
+- No upgrade step; update the plugin and restart the session. A CI job that gates on `outcome: passed` keeps
+  working; to gate on an exit instead, run each `shop` step as `shop-ci` with the same arguments.
 
 ## 0.56.0: a copyable CI job, a refused push that says why and decisions resting on universal conditions only
 

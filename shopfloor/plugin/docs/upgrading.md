@@ -48,6 +48,19 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.56 to 0.57
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is. `shop`'s own exit is
+unchanged: every command still exits 0 but on a crash, so nothing that works today breaks.
+
+**`shop-ci` gates a CI step on its exit (0.57.0).** `scripts/shop-ci`, beside `shop`, runs a `shop` command with the
+same arguments and its output unchanged, and exits 0 when the command said done, returned or passed, 1 when it said
+refused or failed and 2 when it broke or said no outcome (decision 0181). The [CI recipe](recipes.md#run-the-checks-in-ci)
+now runs each `shop` step through it. A CI job or script that gates on `outcome: passed` keeps working; to gate on the
+exit instead, replace `python3 "$SHOP/scripts/shop" <arguments> 2>&1 | grep -qx 'outcome: passed'` with
+`python3 "$SHOP/scripts/shop-ci" <arguments>`.
+
 ## From 0.55 to 0.56
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
