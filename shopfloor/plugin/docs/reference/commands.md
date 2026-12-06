@@ -574,17 +574,19 @@ $ shop work names
 
 #### `shop work display`
 
-Prints a message with each item's title beside its id and each batch's items beside its id. Writes nothing.\
+Prints a message with each item's short title beside its id at its first mention (a title over 60 characters cut to
+59 and an ellipsis) and each batch's number of items and their ids beside its id. Writes nothing.\
 Synopsis: `shop work display (--message <text> | --hook)`
 
-- `--message`: the message, as a session would show it. An id no item or batch has, one already followed by its
-  title (a double quote or a parenthesis) and one inside a longer word (a branch, a path) stay as written.
+- `--message`: the message, as a session would show it. A later mention of an id, an id no item or batch has, one
+  already followed by its title (a double quote or a parenthesis) and one inside a longer word (a branch, a path)
+  stay as written.
 - `--hook`: the MessageDisplay hook's form: the `delta` of the JSON on stdin given back as
   `hookSpecificOutput.displayContent`, shown in its place; nothing when nothing changes. See [Hooks](#hooks).
 
 ```console
-$ shop work display --message "b1 is in batch-3."
-b1 "Fix the parser" is in batch-3 (b1 "Fix the parser", b2 "Exit").
+$ shop work display --message "b1 is in batch-3; b1 is next."
+b1 "Fix the parser" is in batch-3 (2 items: b1, b2); b1 is next.
 ```
 
 ### Batches
@@ -2127,7 +2129,7 @@ fails a session: any error exits 0 silently.
 | a session starts | `conversation_hook names` | prints the `shop work names --hook` table of at most 50 open items in rank order and the open batches, with a line naming `shop work names` for the rest, so the session names items as `b3 "Fix the parser"`, never by id alone |
 | a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief, their number told the person, the directive review offered past ten live or for one older than 7 days; nothing with none |
 | a session starts | `request_hook watch` | prints each request waiting on the other side, and the line to start `shop work watch --forward` with the Monitor tool; nothing with none |
-| Claude shows a message | `conversation_hook display` | gives each item and batch id the message mentions its title (`shop work display --hook`), on the screen only: the transcript and what Claude reads keep the message as written; nothing when no id is known |
+| Claude shows a message | `conversation_hook display` | gives each item id the message mentions its short title and each batch id its number of items and their ids, at the id's first mention (`shop work display --hook`), on the screen only: the transcript and what Claude reads keep the message as written; nothing when no id is known |
 | you send a prompt | `conversation_hook quote` | keeps the session and its transcript in the git dir for `shop work quote`; prints nothing, commits nothing |
 
 `conversation_hook` and `request_hook` are small scripts beside `work` that import only the standard library and their
