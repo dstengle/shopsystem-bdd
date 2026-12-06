@@ -3,7 +3,7 @@
 This is the home of the plugin's documentation. Start here when you want to know which page to read next.
 
 With the plugin, you tell Claude what your product is for first: who it serves and the jobs they want done, each job
-given to the bounded context that does it. Then you say what you want of a context, and it is kept as plain-English
+given to the bounded context that does it. Then you tell it what you want of a context, and it is kept as plain-English
 lines that a tool can parse, each group of them serving a job. Here is one:
 
 ```requirement
@@ -26,8 +26,8 @@ and its scenario in [`features/items.feature`](https://github.com/dstengle/shops
 
 ## Where to start
 
-**If you talk with Claude** and let it do the typing:
-[getting started](getting-started.md), [talking with Claude](talking-with-claude.md), [concepts](concepts.md), then
+**If you work through the session** and let it run the commands:
+[getting started](getting-started.md), [working with the session](working-with-claude.md), [concepts](concepts.md), then
 [troubleshooting and FAQ](troubleshooting.md).
 
 **If you write or review requirement lines**, in the backlog or on a pull request:
@@ -49,7 +49,7 @@ and its scenario in [`features/items.feature`](https://github.com/dstengle/shops
 flowchart LR
   R[README] --> I[docs index]
   I --> GS[Getting started] --> TU[Tutorial] --> C[Concepts] --> W[Writing requirements]
-  I --> TW[Talking with Claude]
+  I --> TW[Working with the session]
   I --> RC[Recipes]
   I --> REF[References]
   I --> TS[Troubleshooting]
@@ -66,14 +66,14 @@ reach for when you need them.
 
 - [Getting started](getting-started.md): from an empty repository to a first green scenario.
 - [Tutorial: the notes product from an empty folder](tutorial.md): every step of the loop, product, actor and
-  jobs, context, capability, model, lines, batch, merge and plays, with what you say, what the session runs and the
+  jobs, context, capability, model, lines, batch, merge and plays, with what you type, what the session runs and the
   files it writes, ending at the notes example; replayed as a test.
 - [A tour of the internals](internals-tour.md): what the session runs underneath, one small feature followed from an
   idea to a merged batch.
 
 **Doing**, answers to "how do I ...":
 
-- [Talking with Claude](talking-with-claude.md): what to say, what Claude does, and what is asked of you.
+- [Working with the session](working-with-claude.md): what to tell the session, what Claude does, and what is asked of you.
 - [Recipes](recipes.md): short steps for the tasks that come up, from a new vocabulary word to a defect.
 - [Upgrading](upgrading.md): moving a repository from an older release with `shop migrate upgrade`, and the version
   numbering, each release's section newest first.
@@ -113,11 +113,11 @@ reach for when you need them.
 
 ## Skills
 
-Claude picks these up from what you say. You never have to name one.
+Claude picks these up from what you type. You never have to name one.
 
 | skill | what it does |
 |---|---|
-| `shopfloor:brainstorming` | Talks an idea through with you, one question at a time, until what you want and why is clear enough to shape. |
+| `shopfloor:brainstorming` | Works an idea through with you, one question at a time, until what you want and why is clear enough to shape. |
 | `shopfloor:shaping-items` | Sets up a repository with no spec yet, and turns what you want built here into an item with requirement lines, and readies it. |
 | `shopfloor:building-a-batch` | Builds the ready items in a batch and takes it to one reviewed pull request. |
 | `shopfloor:taking-in-a-request` | Answers a request another context asked of this one, from offer to accepted item. |
@@ -136,5 +136,5 @@ Claude picks these up from what you say. You never have to name one.
 | `shopfloor:architecture-reviewer` | Reviews the shape of the code, only when you ask for it; it changes nothing. |
 | `shopfloor:trial-runner` | Runs one trial of a plugin command on a target and records what it measured. |
 
-Next: [getting started](getting-started.md), or [talking with Claude](talking-with-claude.md) if the plugin is already
+Next: [getting started](getting-started.md), or [working with the session](working-with-claude.md) if the plugin is already
 set up.

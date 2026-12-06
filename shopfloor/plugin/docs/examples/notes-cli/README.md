@@ -480,9 +480,9 @@ the trace of the job clear-notes:
   notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
 ```
 
-The conversation that gets there is in [Talking with Claude](../../talking-with-claude.md#your-product-and-its-jobs);
+The conversation that gets there is in [Working with the session](../../working-with-claude.md#your-product-and-its-jobs);
 the commands under it, and how to replay them on a copy of this folder, are in
-[the product walk](../../internals-tour.md#the-product-walk-from-what-you-say-to-each-jobs-trace).
+[the product walk](../../internals-tour.md#the-product-walk-from-what-you-type-to-each-jobs-trace).
 
 ## What a line means
 

@@ -1,19 +1,19 @@
-# Talking with Claude
+# Working with the session
 
-This page is for the person who talks with Claude: you say what you want in your own words, and Claude does the
-rest. It covers what to say, what Claude answers, what changes, and the few things you're asked to do. You don't need
-to run the plugin's tools: the session works out what to run, and [the tour of the internals](internals-tour.md) shows
-the commands.
+This page is for the person who works through a Claude Code session: you type what you want in your own words, and
+Claude does the rest. It covers what to type, what Claude replies, what changes, and the few things you're asked to do.
+You don't need to run the plugin's tools: the session works out what to run, and [the tour of the
+internals](internals-tour.md) shows the commands.
 
-## What you say, and what follows
+## What you type, and what follows
 
-| you say | the skill that takes it | you're asked to |
+| you type | the skill that takes it | you're asked to |
 |---|---|---|
 | "Set up this repository for the plugin." | [shaping-items](../skills/shaping-items/SKILL.md) | give the context's id, and a GitHub repository |
 | "I have an idea, I'm not sure what I want yet." | [brainstorming](../skills/brainstorming/SKILL.md), then [shaping-items](../skills/shaping-items/SKILL.md) | answer one question at a time |
 | "I want an app that keeps my notes." | [shaping-items](../skills/shaping-items/SKILL.md), then [building-a-batch](../skills/building-a-batch/SKILL.md) | answer a question or two, merge the pull request |
 | "I'd like `shop work show` to print the status too." | [shaping-items](../skills/shaping-items/SKILL.md), then [building-a-batch](../skills/building-a-batch/SKILL.md) | merge the pull request |
-| "It's for a writer, who wants to note a thought down and find it later." | [shaping-items](../skills/shaping-items/SKILL.md) ([your product and its jobs](#your-product-and-its-jobs)) | say who it's for and what they want done |
+| "It's for a writer, who wants to note a thought down and find it later." | [shaping-items](../skills/shaping-items/SKILL.md) ([your product and its jobs](#your-product-and-its-jobs)) | tell it who it's for and what they want done |
 | "Build what's ready." | [building-a-batch](../skills/building-a-batch/SKILL.md) | merge the pull request |
 | "Check your requests." | [taking-in-a-request](../skills/taking-in-a-request/SKILL.md) | accept a request |
 | "Ask the payments context for refunds." | [raising-a-request](../skills/raising-a-request/SKILL.md) | read the proposed lines |
@@ -21,8 +21,8 @@ the commands.
 
 A skill is the set of instructions Claude follows for one kind of work. The links show exactly what Claude is told.
 
-Take the fourth row. You say you'd like `shop work show` to print an item's status. Claude makes an item (a piece of work
-in the backlog) and writes what you asked for as a requirement line, one sentence the plugin can parse:
+Take the fourth row. You tell Claude you'd like `shop work show` to print an item's status. Claude makes an item (a
+piece of work in the backlog) and writes what you asked for as a requirement line, one sentence the plugin can parse:
 
 ```requirement
 When the person shows an item, the backlog service shall return the status of the item.
@@ -37,9 +37,9 @@ with every command the session runs.
 **Brainstorming.** You bring an idea, or a problem and no idea yet. Claude reads what the project already says, then
 asks what you want and why, one question a message, and plays back each part as it understands it, your words apart
 from its own proposals. When nothing open would change what gets built, it says what it's about to shape and shapes
-it, with no document for you to approve. Say "just go ahead" at any point and it stops asking, tells you the calls it
-makes and shapes. If you only want to think, say so: it keeps the open question as an idea in the backlog and builds
-nothing. If you've already said everything, there's no conversation at all.
+it, with no document for you to approve. Type "just go ahead" at any point and it stops asking, tells you the calls it
+makes and shapes. If you only want to think, tell it so: it keeps the open question as an idea in the backlog and builds
+nothing. If you've already typed everything, there's no conversation at all.
 
 **Shaping items.** You describe behaviour you want. Claude turns it into an item with requirement lines and checks
 them against the readiness bar: every line parses to one meaning, the logic check finds no clash, and the lines
@@ -79,25 +79,25 @@ newer (see below). Those are yours.
 
 ## Your product and its jobs
 
-A bounded context is built for a product: the people it serves and the jobs they want done. You say that in your own
-words, once, and whenever it changes. Claude keeps it in the shop's product file, `.shop/product/product.toml`, and
+A bounded context is built for a product: the people it serves and the jobs they want done. You tell Claude that in your
+own words, once, and whenever it changes. Claude keeps it in the shop's product file, `.shop/product/product.toml`, and
 from then on can tell you which requirements do each job.
 
 This section follows one such conversation, on the notes tool that
-[`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps: what you say, what Claude answers and what changes.
-Claude words its answers afresh each time; what they report here is what a real run gave. The example folder is where
+[`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps: what you type, what Claude replies and what changes.
+Claude words its replies afresh each time; what they report here is what a real run gave. The example folder is where
 the conversation **ends**. The tour of the internals has
-[every command of it](internals-tour.md#the-product-walk-from-what-you-say-to-each-jobs-trace), and how to replay it
+[every command of it](internals-tour.md#the-product-walk-from-what-you-type-to-each-jobs-trace), and how to replay it
 from its start.
 
 ### Who it's for and what they want done
 
-**You say:**
+**You type:**
 
 > The notes tool is for a writer. When a thought comes up, they want to note it down so they can find it later.
 > When they sit down to write, they want to see every note they kept. And they clear out the notes they're done with.
 
-**Claude answers:**
+**Claude replies:**
 
 > I've declared the product `example.org/notes`, "Keep a writer's passing thoughts at hand", with one actor, the
 > writer, and three jobs: keeping notes, finding them and clearing them out. Finding and clearing make no sense before
@@ -121,7 +121,7 @@ needs = ["keep-notes"]
 
 Beside the jobs, the file holds the product's domain map: one core subdomain, `note-keeping`, that serves the three
 jobs; this bounded context, which addresses it and has each job assigned to it; and the writer mapped to the person.
-Each declaration is one commit of the file. If what you said leaves a gap (a job's situation, say, or who does it),
+Each declaration is one commit of the file. If what you typed leaves a gap (a job's situation, say, or who does it),
 Claude asks before it declares the job.
 
 A few things to know about the product file:
@@ -139,11 +139,11 @@ A few things to know about the product file:
 
 ### What nothing does yet
 
-**You say:**
+**You type:**
 
 > Does anything do those jobs yet?
 
-**Claude answers:**
+**Claude replies:**
 
 > Not yet. The check finds no violations and ten warnings: none of the three jobs is served by a requirement, the
 > notes capability serves no job, no job reaches the subdomain it belongs to, and the writer triggers no line of any
@@ -154,11 +154,11 @@ go once each job has the groups of requirements that do it.
 
 ### Each group to the job it does
 
-**You say:**
+**You type:**
 
 > Then match what's there to those jobs. And a note that's already removed can't be removed again.
 
-**Claude answers:**
+**Claude replies:**
 
 > I've made one item of it, b1 "The notes serve the writer's jobs". Adding a note and refusing one without a title
 > both do `keep-notes`, listing does `find-notes`, removing does `clear-notes`. Your new rule is a fifth group, which
@@ -176,11 +176,11 @@ required: an item that only says which job each group does, with no new line, is
 
 ### The trace, before anything is built
 
-**You say:**
+**You type:**
 
 > What will clearing notes rest on?
 
-**Claude answers:**
+**Claude replies:**
 
 > Four requirements. Two do the job itself: removing a note sets its status to `removed` (r4), and a removed note
 > can't be removed again (r5, the new one). Two come with `keep-notes`, which it needs: adding a note keeps it under
@@ -196,7 +196,7 @@ there.
 
 ### The outcome: each job traced to its requirements
 
-**Claude says:**
+**Claude tells you:**
 
 > b1 "The notes serve the writer's jobs" is ready, so I've started batch-1 with it. I'll tell you when its pull
 > request is reviewed.
@@ -219,11 +219,11 @@ serves: clear-notes
 
 Once it's merged, the answers come from the spec as it stands:
 
-**You say:**
+**You type:**
 
 > What does finding notes rest on?
 
-**Claude answers:**
+**Claude replies:**
 
 > Three requirements. Listing the notes returns every note (r3) does the job itself; r1 and r2 come with `keep-notes`,
 > which it needs.
@@ -245,7 +245,7 @@ This repository is on plugin version 0.37.0 and the plugin is on 0.38.0. Offer t
 Run `migrate upgrade` (python3 .../scripts/migrate upgrade) only on the person's yes.
 ```
 
-Claude offers the upgrade and runs it only when you say yes. [Upgrading](upgrading.md) walks through it.
+Claude offers the upgrade and runs it only when you type yes. [Upgrading](upgrading.md) walks through it.
 
 **The names table.** Every item and batch with its name, so Claude says `b7 "Close the generator gaps in
 spec_steps"`, never a bare `b7`:
@@ -270,11 +270,11 @@ Claude then watches the issue and picks the conversation up as soon as the other
 
 ## Why your words are kept
 
-When an item rests on something you said, Claude keeps your exact words as a quote: a small file under
+When an item rests on something you typed, Claude keeps your exact words as a quote: a small file under
 `.shop/quotes/` with your message and the turns around it, committed with everything else. Months later, anyone can
 see why an item exists, in your words rather than a summary of them.
 
-**You say:**
+**You type:**
 
 > I'm going offline. Please take care of pull requests and getting to 4.0.
 >
@@ -296,24 +296,25 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
 - [`trial-runner`](../agents/trial-runner.md) runs one trial of a plugin command on a real repository or a fixture
   and records what it measured.
 
-## Redirecting, or saying "stop"
+## Redirecting, or telling it to stop
 
-You can redirect Claude any time in plain words. Inside a batch there's a better channel too. When a task can't go
-on without an answer, its item is parked with the question and leaves the batch as `needs-input`; the rest of the
+You can redirect Claude any time: type it in plain words. Inside a batch there's a better channel too. When a task can't
+go on without an answer, its item is parked with the question and leaves the batch as `needs-input`; the rest of the
 batch carries on. Parked items have a heading of their own in the backlog, each with its question.
 
-**Claude says:**
+**Claude tells you:**
 
 > b7 "Close the generator gaps in spec_steps" is parked with a question: its lines fail the suite as applied, before
 > any code. How are the gloss and r20 reworded?
 
-**You say:**
+**You type:**
 
 > Reword the gloss as one sentence and give g20 its own trigger; retire readiness#r12; yes, change the three asserts.
 
 **What changes:** the item goes back to `shaped`, the question and your answer kept on it, and it's shaped and readied
 again. [The tour of the internals](internals-tour.md#when-an-item-is-parked) shows the same item underneath.
 
-To stop work you don't want, say so: Claude withdraws an item or abandons a batch. [Recipes](recipes.md) has the steps.
+To stop work you don't want, tell Claude: Claude withdraws an item or abandons a batch. [Recipes](recipes.md) has the
+steps.
 
 Next: [the tour of the internals](internals-tour.md) · [recipes](recipes.md) · [concepts](concepts.md)

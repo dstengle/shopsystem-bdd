@@ -1,5 +1,5 @@
 """The tutorial skill's steps (b869, quote-116): docs/tutorial-steps.json names each section of docs/tutorial.md that
-holds a step, every numbered one among them, in order, with the page's You say; walked section by section in a folder
+holds a step, every numbered one among them, in order, with the page's You type; walked section by section in a folder
 of its own (docs_tutorial), each step's check, run by scripts/tutorial_hook as /tutorial runs it, fails before its
 section is walked and passes after, advancing .tutorial/state.json, so the sections' blocks run in order, the steps'
 solutions, are the tutorial's end-to-end test again. The hook's `status`, the SessionStart line, names the step a
@@ -30,7 +30,7 @@ def state(folder):
     return json.loads((folder / ".tutorial" / "state.json").read_text())["step"]
 
 
-def test_the_manifest_names_each_section_of_the_page_with_a_step_in_order_with_its_you_say():
+def test_the_manifest_names_each_section_of_the_page_with_a_step_in_order_with_its_you_type():
     page = docs_tutorial.sections((HOME / PAGE).read_text(encoding="utf-8"))
     walked = [(heading, say) for heading, say, steps in page if steps]
     assert MANIFEST["page"] == PAGE

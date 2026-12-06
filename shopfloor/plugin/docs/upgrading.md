@@ -7,7 +7,7 @@ scripts at batch-169 with plugin.json at 0.45.0, as the release writes it, on a 
 
 # Upgrading
 
-This page takes a repository from an older plugin release to this one. You don't run the upgrade yourself: say
+This page takes a repository from an older plugin release to this one. You don't run the upgrade yourself: type
 "Upgrade this repository to the new plugin." and the session runs it, shows you its report and, with you, rewords
 what it names. Each section below says what one release's upgrade does, so you know what the session is about to
 change; the newest release comes first, as in the [changelog](../CHANGELOG.md). The commands it runs are in [the command reference](reference/commands.md). Read [Versions](#versions) first
@@ -50,7 +50,7 @@ anything.
 
 ## From 0.51 to 0.52
 
-**No upgrade step.** Update the plugin (`/plugin`), restart the session and say "Upgrade this repository to the new
+**No upgrade step.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository to the new
 plugin." The upgrade records the release; your repository is read as it is.
 
 **The session sets itself up.** When a session starts with a grammar tool missing or off its pin, it installs or mends
@@ -72,7 +72,7 @@ plugin, and it installs as `shopfloor@shopfloor`. Remove the old marketplace and
 /plugin install shopfloor@shopfloor
 ```
 
-Restart the session, then say "Upgrade this repository to the new plugin." The upgrade records the release and rewrites a
+Restart the session, then type "Upgrade this repository to the new plugin." The upgrade records the release and rewrites a
 `tests/scenarios/conftest.py` of the form 0.41 to 0.50 wrote so that it finds the plugin cached as shopfloor. The ids of your items, contexts and
 requirements are unchanged, and your repository is read as it is.
 
@@ -246,7 +246,7 @@ Here it is on a 0.44.0 copy of the notes example given an entry `pin` with the f
 Composition written as a list under `### Capabilities`, and `remove`'s frame written for the person alone, `Frame: the
 person removes <note>.`, beside a line r6, "When the editor removes a note, ...":
 
-Asked what is pending, the session answers:
+Asked what is pending, the session replies:
 
 ```text
 the repository's plugin version: 0.44.0
@@ -335,7 +335,7 @@ note is [0.38.0 in the changelog](../CHANGELOG.md#0380-the-domain-contract).
 
 ### What the upgrade does
 
-Say "Upgrade this repository to the new plugin." The upgrade (`shop migrate upgrade`) scaffolds what is mechanical, in
+Type "Upgrade this repository to the new plugin." The upgrade (`shop migrate upgrade`) scaffolds what is mechanical, in
 one commit, and names by file and id what a session rewords. Here is the report the session shows on the 0.37 copy of
 the notes example (`tests/scripts/fixtures/upgrade-0.37/notes-cli/`):
 
@@ -611,7 +611,7 @@ on 0.32 lays lines in the old language.
 
 ## Step 1: update the plugin and the grammar tools
 
-Update the plugin (`/plugin` in a session) and restart the session, then say "Set up the grammar tools." The session
+Update the plugin (`/plugin` in a session) and restart the session, then type "Set up the grammar tools." The session
 installs them and shows you its probe of them:
 
 ```text
@@ -626,7 +626,7 @@ grammar:
 Ask for them again even if 0.32 had them working. Grammar 4 is built on GF's resource grammar library, the
 `gf-rgl` line, which 0.32 never installed. Grammar 4 is compiled against it.
 
-Then ask "What upgrade is pending?" The session answers:
+Then ask "What upgrade is pending?" The session replies:
 
 ```text
 the repository's plugin version: 0.32.1
@@ -634,11 +634,11 @@ the plugin's version: 0.33.0
 pending upgrade step 0.33.0 "the controlled language 4": write each file's marker codified-2, import the CLI pack and give each verb its aspect where its lines decide it, and name by file and id each line that no longer parses and what else a session rewords
 ```
 
-A new session tells Claude the same thing, and Claude offers you the upgrade. It runs it only when you say yes.
+A new session tells Claude the same thing, and Claude offers you the upgrade. It runs it only when you type yes.
 
 ## Step 2: ask for the upgrade
 
-Say "Upgrade this repository to the new plugin." The upgrade applies every pending step and commits it all as one
+Type "Upgrade this repository to the new plugin." The upgrade applies every pending step and commits it all as one
 commit. It rewords no line. It writes three
 kinds of change:
 
@@ -708,7 +708,7 @@ Some lines parse again once the glossary is right. The fixture's r7 did, after `
 parses unchanged and means the same keeps its id.
 
 **Then the lines, as one item.** A line in `spec/` is never edited in place. Each named line gets a new line with a
-new id, and its old id goes to the capability's `retired:`. Say "Reword the lines the upgrade named." The session
+new id, and its old id goes to the capability's `retired:`. Type "Reword the lines the upgrade named." The session
 notes an item, b1 "Reword buy for grammar 4", and adds each new line to it with the id it retires: r9 retires r4 and
 r10 retires r3:
 
@@ -748,7 +748,7 @@ When the person shapes an item, the backlog service shall set the status of the 
 ```
 
 [Writing requirements](writing-requirements.md) has the full set of pairs, and how to read a refusal. Claude knows
-them too: the [shaping-items](../skills/shaping-items/SKILL.md) skill writes the item with you when you say "Reword
+them too: the [shaping-items](../skills/shaping-items/SKILL.md) skill writes the item with you when you type "Reword
 the lines the upgrade named."
 
 ## Step 4: check, generate, and bind the new steps
@@ -823,7 +823,7 @@ a verb with no frame can't be given an aspect. See [0.32.0](../CHANGELOG.md#0320
 
 ## On the old system?
 
-A repository from before 0.21, with no `spec/` and `.shop/` layout, moves first: say "Move this repository from the old
+A repository from before 0.21, with no `spec/` and `.shop/` layout, moves first: type "Move this repository from the old
 system," and give the context's id (`<owner/product/context>`) when the session asks. The move (`shop migrate run`)
 makes every mechanical change in one run, or none, and commits nothing.
 

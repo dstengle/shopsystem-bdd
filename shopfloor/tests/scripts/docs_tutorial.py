@@ -165,8 +165,8 @@ def files(root, *parts):
 
 
 def sections(text):
-    """[(heading, You say, steps)] of each `## ` section of a page outside a fenced block, in order: its heading's
-    text, the quote after its **You say:** joined in one line (None when it has none), and its steps (of `steps`)."""
+    """[(heading, You type, steps)] of each `## ` section of a page outside a fenced block, in order: its heading's
+    text, the quote after its **You type:** joined in one line (None when it has none), and its steps (of `steps`)."""
     heads, fence = [], None
     lines = text.splitlines()
     for n, line in enumerate(lines, 1):
@@ -187,7 +187,7 @@ def sections(text):
 
 
 def _said(lines):
-    at = next((i for i, x in enumerate(lines) if "say:**" in x.lower()), None)
+    at = next((i for i, x in enumerate(lines) if "type:**" in x.lower()), None)
     if at is None:
         return None
     quote = []

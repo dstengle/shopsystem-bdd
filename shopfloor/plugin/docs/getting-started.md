@@ -1,24 +1,24 @@
 <!--
 The lines and the scenario on this page are docs/examples/notes-cli/'s, which the docs test checks. Each step is what
-the person says and what the session answers; the commands the session runs are docs/tutorial.md's, which replays
+the person types and what the session replies; the commands the session runs are docs/tutorial.md's, which replays
 them, and docs/reference/commands.md's.
 -->
 
 # Getting started
 
-This page takes you from an empty folder to a first green scenario, by talking with Claude Code. You say a few
+This page takes you from an empty folder to a first green scenario, by typing to a Claude Code session. You type a few
 things in plain words, and the session works out the rest and tells you what it did. You run none of the plugin's
 tools yourself: the session knows where they are.
 
-Each step below is what you say and what the session answers. The example is a small notes tool, the one kept whole
+Each step below is what you type and what the session replies. The example is a small notes tool, the one kept whole
 in [`docs/examples/notes-cli/`](examples/notes-cli/README.md). To see every command the session runs underneath,
 and every file it writes, read [the tutorial](tutorial.md), which walks the same example; [the
 commands](reference/commands.md) has each one, for when you want to look or do a step by hand.
 
 You start with the product: who the tool is for and the jobs they want done (step 4). What the tool does follows from
-those jobs, as requirement lines the session writes from what you say (step 5).
+those jobs, as requirement lines the session writes from what you type (step 5).
 
-Here is where you're heading. You say what you want, and the session writes it as lines like this one:
+Here is where you're heading. You type what you want, and the session writes it as lines like this one:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```markdown
@@ -60,12 +60,12 @@ In an empty folder for your project, start Claude Code and type these two lines 
 ```
 
 Restart the session once it says the plugin is installed, so its skills and hooks load. Then type `/tutorial` to be
-guided through a first product one step at a time, or say "Set up this repository for the plugin." to set up your
+guided through a first product one step at a time, or type "Set up this repository for the plugin." to set up your
 own, as the steps below do.
 
 ## 3. Set up the repository
 
-You say:
+You type:
 
 ```text
 Set up this repository for the plugin.
@@ -78,13 +78,13 @@ context is for from your words, and asks you only to confirm:
 I'll found the context bounded-context/example.org/notes/notes-cli, for keeping a writer's notes. Shall I?
 ```
 
-You confirm, or say what to change:
+You confirm, or tell it what to change:
 
 ```text
 Yes.
 ```
 
-The session answers:
+The session replies:
 
 ```text
 The repository is set up. I made it a git repository with a virtualenv holding pytest and pytest-bdd, and installed
@@ -101,17 +101,17 @@ A batch ends in a pull request, so before your first item the repository needs a
 logged in: the session refuses to start a batch without them. Naming the GitHub repository here gives it its
 `origin`.
 
-## 4. Say what the product is for
+## 4. Tell it what the product is for
 
-A bounded context is built for a product: someone it serves and the jobs they want done. Say that first, before what
-the tool does, in your own words:
+A bounded context is built for a product: someone it serves and the jobs they want done. Tell the session that first,
+before what the tool does, in your own words:
 
 ```text
 The notes tool is for a writer. When a thought comes up, they want to note it down so they can find it later.
 When they sit down to write, they want to see every note they kept. And they clear out the notes they're done with.
 ```
 
-The session answers:
+The session replies:
 
 ```text
 I've kept the product example.org/notes, for the writer, with three jobs: keep-notes, find-notes and clear-notes.
@@ -122,10 +122,10 @@ actor of this context once its first batch is merged.
 
 [Concepts](concepts.md#product-job-and-trace) has the product's words.
 
-## 5. Say what you want
+## 5. Tell it what you want
 
-Say it in your own words, as you would to a colleague. If you aren't sure yet what you want, say that instead, and the
-session talks it through with you first:
+Type it in your own words, as you would to a colleague. If you aren't sure yet what you want, tell it that instead, and
+the session works it through with you first:
 
 ```text
 I want a command-line notes tool. I add a note with a title and a tag, I list the notes, and I remove one.
@@ -134,7 +134,7 @@ A note without a title is refused.
 
 The session keeps your words, makes an item in the backlog and writes on it what the context needs: the domain model
 (a note with a title, a status and its tags; a notes service you ask to add, list and remove), the words a line may
-use, and the requirement lines. It may ask you a question first, when what you said leaves a choice open ("may two
+use, and the requirement lines. It may ask you a question first, when what you typed leaves a choice open ("may two
 notes have the same title?"). It won't ask you to approve the lines; it tells you which item is ready and what its
 lines say:
 
@@ -159,20 +159,20 @@ could be read two ways is refused before anyone builds it, and the session rewor
 
 ### Ask what a line means
 
-You say:
+You type:
 
 ```text
 What does r4 say exactly?
 ```
 
-The session answers from the one meaning the plugin parsed the line to:
+The session replies from the one meaning the plugin parsed the line to:
 
 ```text
 When the person asks the notes service to remove a note, the notes service shall set the status of that same note
 to removed. "The note" names the note the request was about; a line where nothing gave a note would be refused.
 ```
 
-If you want a line changed, say so: "a removed note should be kept for a week". [Writing
+If you want a line changed, tell the session: "a removed note should be kept for a week". [Writing
 requirements](writing-requirements.md) has more on the lines.
 
 ## 6. The session builds it
@@ -199,39 +199,39 @@ and what it found is fixed. The pull request is ready for you to review and merg
 
 ## 7. Review and merge
 
-Read the pull request on GitHub (the lines, the feature, the code) and merge it. Then say:
+Read the pull request on GitHub (the lines, the feature, the code) and merge it. Then type:
 
 ```text
 The pull request is merged.
 ```
 
-The session answers:
+The session replies:
 
 ```text
 I've marked the item delivered, cleaned up the batch's branches and checked the merged spec. The writer is now
 played by the person of this context, so the jobs trace to the lines that do them.
 ```
 
-Ask "what does keeping notes rest on?" and the session answers with the job's trace, every requirement that does it:
+Ask "what does keeping notes rest on?" and the session replies with the job's trace, every requirement that does it:
 
 ```text
 Keeping notes rests on two lines: r1, a note added with a title and a tag is kept, and r2, a note added without a
 title is refused.
 ```
 
-[Talking with Claude](talking-with-claude.md#your-product-and-its-jobs) walks the whole conversation: what you say,
-what Claude answers and what changes. [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps the result, with
+[Working with the session](working-with-claude.md#your-product-and-its-jobs) walks the whole conversation: what you type,
+what Claude replies and what changes. [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps the result, with
 its fifth line.
 
-## 8. From here, keep saying what you want
+## 8. From here, keep telling it what you want
 
-You've seen the whole loop once. From now on it's the same: say what you want, in your own words ("listing the notes
+You've seen the whole loop once. From now on it's the same: type what you want, in your own words ("listing the notes
 should give their tags too"), and the session shapes an item, readies it and builds it in a batch that ends in one
 pull request for you to merge.
 
 Next:
 
-- [Talking with Claude](talking-with-claude.md): what to say, what follows, and the few things you're asked.
+- [Working with the session](working-with-claude.md): what to type, what follows, and the few things you're asked.
 - [The tutorial](tutorial.md): the same walk with every command the session runs and every file it writes.
 - [Writing requirements](writing-requirements.md): the language, with "this, not that" pairs.
 - [Commands](reference/commands.md): every command the session runs, for when you want to look or do a step by

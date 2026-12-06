@@ -16,7 +16,7 @@ prints. The commands are the CLI adapter of the bounded context's services: each
 the domain model, as [`spec/adapters/cli.toml`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/spec/adapters/cli.toml) maps them
 ([adapter contracts](adapters.md)).
 
-You will rarely type these yourself: Claude runs them as you talk (see [Talking with Claude](../talking-with-claude.md)).
+You will rarely type these yourself: Claude runs them as you work through the session (see [Working with the session](../working-with-claude.md)).
 They are here for when you want to look, check or do a step by hand.
 
 > **`--help` is the contract.** Every command prints its own usage and rules with `--help`
@@ -2093,7 +2093,7 @@ The names of this repository's items and batches: tell the person each by its na
 ...
 ```
 
-What you see from them, and why, is in [Talking with Claude](../talking-with-claude.md#what-you-see-when-a-session-starts).
+What you see from them, and why, is in [Working with the session](../working-with-claude.md#what-you-see-when-a-session-starts).
 
 Next: [Recipes](../recipes.md) for common tasks, [Concepts](../concepts.md) for the words,
 [Troubleshooting](../troubleshooting.md) when something refuses.

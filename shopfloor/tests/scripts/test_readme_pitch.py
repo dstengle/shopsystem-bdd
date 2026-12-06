@@ -44,7 +44,7 @@ def shown(ran):
 
 
 def follows(text, output):
-    """Whether a page shows the output's rows one after another (what the session answers, with no `$ ` row: the
+    """Whether a page shows the output's rows one after another (what the session replies, with no `$ ` row: the
     person asks, the session runs the command, b1089)."""
     rows = [r.rstrip() for r in text.splitlines()]
     want = list(output)
