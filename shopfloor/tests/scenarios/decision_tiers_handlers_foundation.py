@@ -68,7 +68,6 @@ def verifies(step):
     rests_on = [x.strip() for x in D.fields(step, rel.rsplit("/", 1)[-1][:-3]).get("rests_on", "").strip("[]")
                 .split(",") if x.strip()]
     assert rests_on == [step.context["says"][D.bare(step.names[1])]], (rests_on, rel)
-    return None
 
 
 @W.local("GivenK")
