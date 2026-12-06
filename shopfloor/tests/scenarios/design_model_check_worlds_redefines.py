@@ -80,7 +80,7 @@ def read_by(step, stdout):
 
 
 ROWS = [
-    (("term redefine `request`", "`request` has term", "requirement use term"), requirement(PACKED), {},
+    (("term redefine `request`", "`request` pack has term", "requirement use term"), requirement(PACKED), {},
      ("requirement has logical form",)),
     (("term redefine `request`", "requirement use term"), requirement(REDEFINED), {},
      ("requirement has logical form",)),
