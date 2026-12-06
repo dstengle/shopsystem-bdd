@@ -4,13 +4,14 @@ way, the repository put back as it was."""
 import subprocess
 from pathlib import PurePosixPath
 
-from plumbing import layout
+from plumbing import layout, shop_refused
 from plumbing.layout import top_level
 from plumbing.migrate_layout import load_model, tracked
 
 
-class Failed(Exception):
-    """A change that failed while migrate was writing, after which it put the repository back."""
+class Failed(shop_refused.Refused):
+    """A change that failed while migrate was writing, after which it put the repository back: a refusal, so that
+    migrate's one catch of the base says it (decision 0178)."""
 
 
 def git(root, *args):
@@ -132,4 +133,5 @@ def write(plan):
         for directory in reversed(made):
             if directory.is_dir() and not any(directory.iterdir()):
                 directory.rmdir()
-        raise Failed(reason or type(error).__name__)
+        raise Failed("could not make every change, and put the repository back as it was: %s"
+                     % (reason or type(error).__name__))

@@ -17,7 +17,7 @@ from pathlib import Path
 
 from adapter_cli_respond import prepare, respond
 from plumbing.migrate_layout import Plan, plan_ids, plan_moves
-from plumbing.migrate_write import Failed, check_moves, top_level, uncommitted, write
+from plumbing.migrate_write import check_moves, top_level, uncommitted, write
 from upgrades import migrate_init
 from upgrades.migrate_ledger import plan_ledger
 from upgrades.migrate_spec import (
@@ -55,10 +55,7 @@ def cmd_run(args):
     check_moves(plan)
     if plan.failures:
         return refuse(plan.failures)
-    try:
-        write(plan)
-    except Failed as failed:
-        return refuse(["could not make every change, and put the repository back as it was: %s" % failed])
+    write(plan)     # a change that fails is put back and refused (migrate_write.Failed), said by respond's catch
     return 0
 
 

@@ -1,4 +1,4 @@
-"""One refusal path (b145, decision 0178): every command's refusal is a shop_refused.Refused, and each tool catches
+"""One refusal path (b145, b204, decision 0178): every command's refusal is a shop_refused.Refused, and each tool catches
 that base once, prints `<tool>: <reason>`, says the outcome refused, exits 0 (decision 0156, b3) and changes nothing."""
 import importlib.machinery
 import importlib.util
@@ -16,7 +16,7 @@ import features_gherkin
 import shop_run
 import tools_env
 import tools_grammar
-from plumbing import shop_files, shop_refused, transcripts
+from plumbing import migrate_write, shop_files, shop_refused, transcripts
 
 IMPORTERS = ("plumbing.shop_files", "tools_env", "tools_grammar", "features_gherkin", "plumbing.transcripts",
              "plumbing.shop_refused")
@@ -24,7 +24,7 @@ IMPORTERS = ("plumbing.shop_files", "tools_env", "tools_grammar", "features_gher
 
 def test_every_refusal_class_reaches_the_one_base():
     for cls in (shop_files.Refused, tools_env.Refused, tools_grammar.Refused, features_gherkin.Refused,
-                transcripts.Refused, batch_git.GitFailed):
+                transcripts.Refused, batch_git.GitFailed, migrate_write.Failed):
         assert issubclass(cls, shop_refused.Refused), cls
     assert shop_files.Refused is shop_refused.Refused
 
@@ -79,11 +79,11 @@ def _script(name):
     return module
 
 
-OTHERS = (tools_grammar.Refused, shop_files.Refused, transcripts.Refused)
+OTHERS = (tools_grammar.Refused, shop_files.Refused, transcripts.Refused, migrate_write.Failed)
 
 
-@pytest.mark.parametrize("cls", OTHERS, ids=["tools_grammar", "shop_files", "transcripts"])
-@pytest.mark.parametrize("tool", ["tools", "features", "measure"])
+@pytest.mark.parametrize("cls", OTHERS, ids=["tools_grammar", "shop_files", "transcripts", "migrate_write"])
+@pytest.mark.parametrize("tool", ["tools", "features", "measure", "migrate"])
 def test_a_refusal_of_another_modules_class_is_caught_by_each_tool(tool, cls, monkeypatch, capsys, tmp_path):
     def refuse(*_args, **_kwargs):
         raise cls("x")
@@ -98,6 +98,9 @@ def test_a_refusal_of_another_modules_class_is_caught_by_each_tool(tool, cls, mo
         monkeypatch.setattr(module, "cmd_count", refuse)
         monkeypatch.setattr(sys, "argv", ["features", "count", "--by-tag"])
         code = module.main()
+    elif tool == "migrate":
+        monkeypatch.setattr(module, "cmd_run", refuse)
+        code = module.main(["run", "--context", "o/p/c"])
     else:
         monkeypatch.setitem(module.COMMANDS, "show", refuse)
         code = module.main(["show", "nothing"])
@@ -105,3 +108,16 @@ def test_a_refusal_of_another_modules_class_is_caught_by_each_tool(tool, cls, mo
     printed = capsys.readouterr()
     ran = shop_run.of([tool], code, printed.out, printed.err)
     assert ran.gave("refused") and ran.stderr.endswith(": x\n")
+
+
+def test_a_write_migrate_puts_back_is_a_refusal_naming_the_change(tmp_path, monkeypatch):
+    def fail(*_args):
+        raise OSError("disk full")
+
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "commit", "-q", "--allow-empty", "-m", "start")
+    monkeypatch.setattr(migrate_write, "write_all", fail)
+    plan = type("Plan", (), {"root": tmp_path})()
+    with pytest.raises(shop_refused.Refused) as refused:
+        migrate_write.write(plan)
+    assert str(refused.value) == "could not make every change, and put the repository back as it was: disk full"
