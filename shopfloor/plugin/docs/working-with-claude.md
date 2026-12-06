@@ -17,6 +17,8 @@ internals](internals-tour.md) shows the commands.
 | "Build what's ready." | [building-a-batch](../skills/building-a-batch/SKILL.md) | merge the pull request |
 | "Check your requests." | [taking-in-a-request](../skills/taking-in-a-request/SKILL.md) | accept a request |
 | "Ask the payments context for refunds." | [raising-a-request](../skills/raising-a-request/SKILL.md) | read the proposed lines |
+| "From now on, merge when the checks pass." | [writing-a-directive](../skills/writing-a-directive/SKILL.md) | nothing ([directives](#directives)) |
+| "Review my directives." | [reviewing-directives](../skills/reviewing-directives/SKILL.md) | say which to promote, keep or drop |
 | "What did that batch cost?" | [analyzing-a-batch](../skills/analyzing-a-batch/SKILL.md) | nothing |
 
 A skill is the set of instructions Claude follows for one kind of work. The links show exactly what Claude is told.
@@ -59,6 +61,15 @@ the lines are settled it tells you, and the request waits for your word.
 **Raising a request.** It's the other way round: you want something of another context. Claude opens a request on
 that context's repository in your words, waits for its offer, then writes lines in *its* vocabulary, not ours. It
 shows you each line beside your English, with what it means. The lines are yours to change.
+
+**Writing a directive.** You set a standing direction in your own words: "from now on ...", "until I say otherwise
+...", "I'm going offline, keep ...". Claude keeps it as a directive, your words exactly as you typed them, and
+tells you so in one line with its id. Every session that starts afterwards follows it. A request for this turn alone
+is just done, and a piece of work you want built goes into the backlog as an idea, not a directive.
+
+**Reviewing directives.** Type "Review my directives" and Claude lists the live ones, groups those that say the same
+or that a later one replaced, and proposes for each to make it a backlog item or a lasting rule, keep it, or drop it.
+Nothing changes until you say which.
 
 **Analyzing a batch.** After a batch closes, Claude reads its measurement (wall time, tokens and cost by role,
 review findings, defects) and compares it with the batch before. It writes a short report with at most three things
@@ -235,7 +246,7 @@ drift from the spec. When a line changes or a group's job does, the next trace s
 
 ## What you see when a session starts
 
-Three hooks run as a session starts. Each prints nothing when there's nothing to say.
+Hooks run as a session starts. Each prints nothing when there's nothing to say; these are the ones you'll notice.
 
 **A pending upgrade.** You see this only when the repository is behind the plugin:
 
@@ -259,6 +270,9 @@ The names of this repository's items and batches: tell the person each by its na
 ...
 ```
 
+**Your live directives.** Their words, and how many are live, for Claude to tell you in its first reply; see
+[directives](#directives).
+
 **Requests waiting on the other side.** One line for each, and a note telling Claude to watch for the answer:
 
 ```text
@@ -267,6 +281,33 @@ A request waits on the other side: start `work watch --forward` with the Monitor
 ```
 
 Claude then watches the issue and picks the conversation up as soon as the other side posts.
+
+## Directives
+
+A directive is a short-term direction you give a session, meant to hold beyond the turn you said it in: how to work,
+what to do while you're away, what to leave alone for now. Claude keeps it in the repository, under
+`.shop/directives/`, with your words kept as a quote, and never in Claude Code's memory. Every session that starts while
+it is live is shown it and follows it, and passes it on to every agent it starts.
+
+**Words that make one.** "From now on ...", "for this week ...", "until I say otherwise ...", "I'm going offline,
+keep ...". Claude writes it with your exact words ([writing-a-directive](../skills/writing-a-directive/SKILL.md)) and
+tells you in one line:
+
+> Kept as directive-4: "From now on, merge when the checks pass." Every session will follow it until it is reviewed.
+
+What isn't one: a request for this turn alone ("run the tests") is just done, and a piece of work you want built ("the
+report should print the date too") becomes an idea in the backlog.
+
+**Seeing them.** Ask "What are my directives?" and Claude lists the live ones, each with its id, date, age and your
+words.
+
+**The count at session start.** When any directive is live, a session starts with their words and a line such as
+`3 directives are live: tell the person this number in your first reply.`, so Claude's first reply tells you how many
+are live. When more than ten are live, or one is older than 7 days, it also offers you a review.
+
+**Tidying them.** Type "Review my directives" ([reviewing-directives](../skills/reviewing-directives/SKILL.md)). Claude
+proposes for each to promote it (to a backlog item, a design-decision or `CLAUDE.md`), keep it live, or drop it with a
+reason, and acts only on your word. A promoted or dropped directive is no longer shown to sessions.
 
 ## Why your words are kept
 
