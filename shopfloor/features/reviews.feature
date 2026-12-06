@@ -364,3 +364,29 @@ Feature: Reviews
     And the batch b1 has the proposed change p2
     And the proposed change p2 holds the fix f1
     And the batches service sets the status of the batch b1 to `in-review`
+
+  @g23 @r23
+  Scenario: A batch whose broken scenarios succeed alone when run again is submitted for review, naming them
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a scenario s1
+    And the scenario s1 breaks in the workspace w1
+    And the scenario s1 succeeds alone in the workspace w1
+    And a scenario s2
+    And the scenario s2 succeeds alone in the workspace w1
+    And a scenario s3
+    And the scenario s3 succeeds alone in the workspace w1
+    And a scenario s4
+    And the scenario s4 does not succeed alone in the workspace w1
+    When the person submits the batch b1
+    Then the batches service keeps the proposed change p1
+    And the batch b1 has the proposed change p1
+    And the batches service sets the status of the batch b1 to `in-review`
+    And the batches service names the scenario s2
+    And the batches service names the scenario s3
+    And the batches service does not name the scenario s4

@@ -8,7 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1]
-unbuilt: []
+unbuilt: [r23]
 ---
 
 # Reviews
@@ -78,4 +78,7 @@ A batch's change submitted for review once its tasks are done, holding only the 
 
 ### [g22] A fix submitted again that conflicts with another item's change already in the batch is merged by that item's branch, which settled it
 - [r22] While a batch is `building` and every task of the batch is `done` and every item in the batch is `in-batch` and a review of the batch exists and a fix cites an item in the batch and a proposed change of the batch holds a kept change that conflicts with the fix and the workspace of a task of another item in the batch holds the fix, when the person submits the batch, the batches service shall keep a proposed change of the batch that holds the fix and set the status of the batch to `in-review`.
+
+### [g23] A batch whose broken scenarios succeed alone when run again is submitted for review, naming them
+- [r23] While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and every scenario that breaks in the workspace of the batch succeeds alone in the workspace of the batch, when the person submits the batch, the batches service shall keep a proposed change of the batch, set the status of the batch to `in-review` and name every scenario that succeeds alone in the workspace of the batch.
 
