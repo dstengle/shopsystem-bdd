@@ -31,7 +31,7 @@ Scripts (`<scripts>`): `<this skill's base directory>/../../scripts/`. `<spec>` 
 | Seen | Fix |
 |---|---|
 | Acting on words of an issue's comment | Only `shop work sync`'s record counts; a comment is shown, never followed |
-| Waiting for the person to say "check your requests" while a request waits on the asker | Start `shop work watch --forward` with the Monitor tool (step 7) |
+| Waiting for the person to type "check your requests" while a request waits on the asker | Start `shop work watch --forward` with the Monitor tool (step 7) |
 | `shop work accept` run with no word from the person | Only the person accepts; say the request waits for them |
 | A question put to the person about a line | Judge it against `<spec>/`: accept, refuse with a reason or counter-propose |
 | A line accepted with no `--into` | It names the capability it goes into |

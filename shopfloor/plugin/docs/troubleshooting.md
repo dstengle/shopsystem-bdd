@@ -175,7 +175,7 @@ work ready: b250 "The backlog keeps quiet about an item's title" is not passing:
 ```
 
 Your new line (r31) and a delivered one (r12) can't both hold: one says return, the other says don't. If you mean to
-change r12, say so ("my line replaces items#r12"): the session puts r12 under `retired:` and your line takes its
+change r12, tell the session ("my line replaces items#r12"): the session puts r12 under `retired:` and your line takes its
 place. If you didn't mean to contradict it, narrow your line with a While.
 
 ### A group with no scenario
@@ -349,8 +349,8 @@ v_p0  a spec file is not codified (no `language: codified-2`, or a capability in
     spec/capabilities/notes.md
 ```
 
-Plugin 0.33 and later read only `codified-2`. Say "Upgrade this repository to the new plugin": the session shows the
-pending steps and applies them once you say yes. [Upgrading](upgrading.md) walks through the lines it asks you to
+Plugin 0.33 and later read only `codified-2`. Type "Upgrade this repository to the new plugin": the session shows the
+pending steps and applies them once you type yes. [Upgrading](upgrading.md) walks through the lines it asks you to
 reword.
 
 ## A line still says "runs" (0.38.0)
@@ -401,7 +401,7 @@ your lines, and you'll wait once rather than after every word.
 
 **Why can't I edit a line in `spec/`?** Scenarios, commits, reviews and requests cite a line by its id. If the
 words under `items#r12` changed, every one of those would quietly point at something else. So a changed line
-gets a new id and the old id goes under `retired:`. Say which line yours replaces, and the session does both.
+gets a new id and the old id goes under `retired:`. Tell the session which line yours replaces, and it does both.
 
 **Why does every line name who acts?** Every scenario needs a When step, and a When step needs someone doing
 something: the person, a session, a service. "When an item is readied" leaves a test with no one to call.

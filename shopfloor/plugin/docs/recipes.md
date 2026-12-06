@@ -10,8 +10,8 @@ operation notes.return. -->
 
 # Recipes
 
-Short answers to "how do I ...?", for the developer at the keyboard and the person talking with Claude. Each recipe
-gives the situation in one line, the steps, and what you see. Most of the time you'll say the words in **You say**
+Short answers to "how do I ...?", for the developer at the keyboard and the person working with the session. Each recipe
+gives the situation in one line, the steps, and what you see. Most of the time you'll type the words in **You type**
 and Claude runs the commands; they're here so you know what happens, and so you can run them yourself.
 
 Commands are written as `shop work line`, `shop spec check` and so on. [How the commands are
@@ -35,7 +35,7 @@ run](reference/commands.md#how-the-commands-are-run) shows how to run them from 
 
 **When:** a line you want needs a word the spec doesn't have yet.
 
-**You say:** "I'd like to give items labels, short words to group them by."
+**You type:** "I'd like to give items labels, short words to group them by."
 
 A new word arrives on an item, beside the lines that use it. A word names an element of the
 [domain model](reference/domain-model.md), so the item carries the model line too. Here's the whole thing, start
@@ -150,7 +150,7 @@ shall [x1: agent the person (constant), x3: service the notes service (constant)
 **When:** the person uses a word again for another operation: "list all my checklists", when "list" already names
 the request for the notes of one checklist.
 
-**You say:** "List the checklists, and list a checklist: a checklist is a container of things."
+**You type:** "List the checklists, and list a checklist: a checklist is a container of things."
 
 Keep the person's word. Don't coin a verb they never said (`browse`): the word gets a second vocabulary entry, naming
 the other operation, with a frame that tells it apart. Listing takes a container: one checklist (the frame's
@@ -282,7 +282,7 @@ b251 "work backlog shows labels": an upstream entry
 
 **When:** a line in `spec/` is wrong, or no longer says what you want.
 
-**You say:** "Declining an item should keep the item too."
+**You type:** "Declining an item should keep the item too."
 
 A delivered line is never edited in place. The new wording gets a new id, and the old id is retired:
 
@@ -323,7 +323,7 @@ The item holds `retired: [r19]` and no new line; when a batch applies it, r19 an
 
 **When:** a request must not name a value another thing already has: two notes with one title, say.
 
-**You say:** "Adding a note with a title another note has should be refused."
+**You type:** "Adding a note with a title another note has should be refused."
 
 Say the value as the other thing's, "the title of another note", in the request's parameters. Any parameter that is
 the word of an attribute takes it (construct `param-of`):
@@ -397,7 +397,7 @@ The [capability file reference](reference/capability-file.md) walks through ever
 
 **When:** the work changes no behaviour a scenario could check: a page of the docs, a skill's text, a refactor.
 
-**You say:** "That's a chore: the shaping skill should name `shop work chore`."
+**You type:** "That's a chore: the shaping skill should name `shop work chore`."
 
 An item with no requirement line holds a chore in their place: the files its work changes and a command whose exit
 code 0 shows it done. `shop work chore` writes it as the item's `## Chore` and commits the item; run again, it replaces
@@ -466,7 +466,7 @@ shows the operation's business rules beside its command. [Adapter contracts](ref
 
 **When:** you want to know what the next batch will pick, and what's holding the rest back.
 
-**You say:** "What's ready?" or "b251 needs b250 first."
+**You type:** "What's ready?" or "b251 needs b250 first."
 
 ```console
 $ shop work depend b251 --on b250
@@ -513,7 +513,7 @@ batch-34 b250 "Items carry labels" -> needs-input: Should work show print the la
 The item's lines come out of the batch branch, and the question is at the top of `shop work backlog`, under
 `## needs-input`. The work so far stays on the task's branch (`batch-34-b250`).
 
-**You say:** "In the order they were given."
+**You type:** "In the order they were given."
 
 ```console
 $ shop work answer b250 "In the order they were given."
@@ -527,7 +527,7 @@ goes through `shop work ready` and into a later batch.
 
 **When:** a batch has gone wrong and you'd rather start again than fix it.
 
-**You say:** "Abandon batch-35."
+**You type:** "Abandon batch-35."
 
 ```console
 $ shop work batch abandon batch-35
@@ -544,7 +544,7 @@ kept on the items' branches.
 
 **When:** a fault turns up after a batch merged, or you want to know whether a change to the workflow helped.
 
-**You say:** "That's a bug in what b197 delivered: ..."
+**You type:** "That's a bug in what b197 delivered: ..."
 
 ```console
 $ shop measure defect b197 --says "features generate writes no scenario for a line that says every K under a While clause. Reproduce: such a line, features generate: no scenario for its group."
@@ -560,7 +560,7 @@ $ shop measure defect b250 --says "x"
 measure defect: b250 "Items carry labels" is ready in batch-35, which is abandoned; a defect is of a delivered item of a merged batch
 ```
 
-**You say:** "How did batch-32 compare with batch-31?"
+**You type:** "How did batch-32 compare with batch-31?"
 
 ```console
 $ shop measure compare batch-31 batch-32
@@ -584,7 +584,7 @@ measurement (written by `shop measure batch`). Read the sizes before the costs: 
 **When:** you've settled something worth keeping (a decision), or written up an analysis someone will want later
 (a record).
 
-**You say:** "Let's decide labels are free words, no fixed list."
+**You type:** "Let's decide labels are free words, no fixed list."
 
 ```console
 $ shop work decision "Labels are free words" --tier judgement
@@ -636,7 +636,7 @@ back and forth.
 
 **When:** the person says something that explains why a piece of work exists, and you want it kept as they said it.
 
-**You say:** "Quote that."
+**You type:** "Quote that."
 
 ```console
 $ shop work quote "I trust you to make some delightful docs."
