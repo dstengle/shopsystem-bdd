@@ -418,8 +418,8 @@ plugin version                   .shop/plugin-version                           
 restated ids                     spec/restated.json                                                     migrate upgrade
 capability                       spec/capabilities/<name>.md                                            work line --capability             kind: capability
 item's model lines               .shop/backlog/b<n>.md ## Requirements ### <module> model               work line --model
-domain model module              spec/modules/<module>.md                                               plugin item b398 (no command yet)  kind: module | port
-vocabulary term                  spec/vocabulary/<module>.md                                            plugin item b398 (no command yet)  kind: vocabulary
+domain model module              spec/modules/<module>.md                                               work batch start                   kind: module | port
+vocabulary term                  spec/vocabulary/<module>.md                                            work batch start                   kind: vocabulary
 adapter contract                 spec/adapters/<port>.toml                                              work line --expose
 adapter contract's requirements  spec/adapters/<port>.toml, each operation's requirements               spec annotate
 capability moves                 spec/moves.json                                                        migrate upgrade
@@ -443,8 +443,9 @@ driven port                      spec/modules/<port>.md                         
 In short: a new capability is written on an item by `shop work line --capability` and reaches `spec/` through
 `shop work batch start`, as do lines, model lines and vocabulary entries (`shop work line --model`, `--relation`,
 `--term`), given blocks, universal conditions and upstreams, each by its `shop work line` option. A driven port is a
-model module of kind `port`, opened by `shop work line --port` with `--capability` and `--module`. A whole model module
-and a vocabulary entry outside an item wait on plugin item b398; an adapter spec, its capabilities and its adapter
+model module of kind `port`, opened by `shop work line --port` with `--capability` and `--module`. A model module and a
+vocabulary entry are written into `spec/` only by `shop work batch start`, from an item's lines; a term of the shared
+vocabulary is kept on its item by `shop work line --shared --term`. An adapter spec, its capabilities and its adapter
 decisions wait on b976 (listed in a context with no adapter too). The prose sections (Implementation, Not yet) are
 edited by hand. After a hand edit, run `shop spec check` and `shop spec lexicon --check`
 to catch a malformed entry.
