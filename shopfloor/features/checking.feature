@@ -1590,3 +1590,17 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the old modules folder o1
+
+  @g184 @r184
+  Scenario: A warning a new context expects is named with what clears it
+    Given a rule r1
+    And the severity of the rule r1 is `warning`
+    And a capability c1
+    And the capability c1 violates the rule r1
+    And a remedy r2
+    And the rule r1 has the remedy r2
+    When the person validates this specification
+    Then the specification service names the rule r1
+    And the specification service names the remedy r3
+    And the rule r1 has the remedy r3
+    And the specification service completes this request

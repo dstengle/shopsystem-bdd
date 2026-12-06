@@ -493,6 +493,9 @@ Restates: design-model-check#r13@0.29.
 ### [g183] A specification with an old modules folder is refused, not read
 - [r183] While this specification has an old modules folder that holds a model file, if the person validates this specification, then the specification service shall fail the check and name the old modules folder.
 
+### [g184] A warning a new context expects is named with what clears it
+- [r184] While a capability violates a rule whose severity is `warning` and the rule has a remedy, when the person validates this specification, the specification service shall name the rule and the remedy of the rule and complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

@@ -1951,6 +1951,7 @@ requirements = [
   "checking#r181: While this product holds a third-party provider that addresses a core subdomain, when the person validates this specification, the specification service shall name the third-party provider and complete the request.",
   "checking#r182: While an adapter spec holds a contract that does not conform to the contract form, if the person validates the adapter spec, then the specification service shall fail the check and name the contract.",
   "checking#r183: While this specification has an old modules folder that holds a model file, if the person validates this specification, then the specification service shall fail the check and name the old modules folder.",
+  "checking#r184: While a capability violates a rule whose severity is `warning` and the rule has a remedy, when the person validates this specification, the specification service shall name the rule and the remedy of the rule and complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",
@@ -2170,9 +2171,9 @@ item = { option = "--item", example = "item-1" }
 [operations."backlog.display"]
 command = "work display"
 requirements = [
-  "items#r103: While an item exists, when a session displays a message that mentions the item, the backlog service shall return the message and every title of the item.",
-  "items#r104: While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and every title of the item.",
   "items#r105: While an item does not exist, when a session displays a message that mentions the item, the backlog service shall return the message and not change the message.",
+  "items#r106: While an item exists and a message holds a first mention of the item, when a session displays the message, the backlog service shall return the message and one short title of the item that follows the first mention.",
+  "items#r107: While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.",
 ]
 [operations."backlog.display".parameters]
 message = { option = "--message", example = "message-1" }
