@@ -14,10 +14,10 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | b1171 | pending | batch-256-b1171 |
-| t2 | b187 | pending | batch-256-b187 |
-| t3 | b230 | pending | batch-256-b230 |
-| t4 | b233 | pending | batch-256-b233 |
+| t1 | b1171 | running | batch-256-b1171 |
+| t2 | b187 | running | batch-256-b187 |
+| t3 | b230 | running | batch-256-b230 |
+| t4 | b233 | running | batch-256-b233 |
 
 ## Plan
 
