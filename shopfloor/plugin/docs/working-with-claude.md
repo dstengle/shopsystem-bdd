@@ -289,6 +289,8 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
 
 - [`batch-implementer`](../agents/batch-implementer.md) builds one task of a batch, one item, in its own worktree;
   a batch's driver dispatches it, and you don't start it yourself.
+- [`item-shaper`](../agents/item-shaper.md) shapes one item of a wave, its lines and its readiness, while others
+  shape the wave's other items; the shaping workflow dispatches it, and you don't start it yourself.
 - [`pr-reviewer`](../agents/pr-reviewer.md) reviews a batch's pull request once, adversarially, and fresh each time;
   what it finds is fixed before the pull request reaches you.
 - [`architecture-reviewer`](../agents/architecture-reviewer.md) checks the code's shape against the repository's
