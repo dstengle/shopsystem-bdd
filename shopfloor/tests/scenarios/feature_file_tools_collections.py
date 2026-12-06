@@ -60,6 +60,11 @@ LINES = {
         (("While a stage has a line and every line of the stage is not `refused`, when the person runs `work status`, "
          "`work` shall print the stage."),
          [r"And the outcome of the line l1 is not `refused`\n", r"Then `work` prints the stage s1\n"], [r"line l2"])],
+    "compared": [     # b319: every over a comparison of two values, the K brought in with a value that meets it
+        (("While the version of every file is not after the version of the `a` file, when the person runs `work "
+          "start`, `work` shall print the `a` file."),
+         [r"Given a file f1\n    And the version of the file f1 is `1\.0\.0`\n",
+          r"And the version of the `a` file is `(?:1\.0\.0|2\.0\.0|2\.5\.0)`\n"], [r"file f2"])],
     "boundary": [
         (("While a worktree holds at least two files, when the person runs `work status`, `work` shall print the "
          "worktree."), 2),
@@ -98,7 +103,8 @@ LINES = {
 
 # the constructs each group's world reads (b880): a Given that says another fails its scenario (`unread`)
 READS = {"denied": ("and-condition", "no-noun", "every"), "excluded": ("no-noun", "every"),
-         "negated": ("every", "not-condition"), "capped": ("count", "holds-relation"), "ordered": ("order-by",),
+         "negated": ("every", "not-condition"), "compared": ("every", "value-compare"),
+         "capped": ("count", "holds-relation"), "ordered": ("order-by",),
          "held": ("holds-relation", "rc-subject"), "owned": ("of-relation",), "owned-this": ("of-relation", "this"),
          "owned-while": ("of-relation", "while"), "satisfy": ("every",), "noholds": ("no-noun", "holds-relation"),
          "boundary": (), "two": ("two",), "upper": (), "only": ("only",), "every": ("every",)}
@@ -113,12 +119,14 @@ def unread(w, name):
 def kind(w, K):
     """The lines the Givens describe: a precondition that uses every or holds a count, a requirement that uses two,
     every or only with a restriction, or no-noun (b299), or has an upper bound (of a count over a row of a response's
-    object: b296), a precondition of every over a not
-    (b310), every under a precondition of no-noun (b732), of two no boxes that deny every other value (b743); None for
-    none of these."""
+    object: b296), a precondition of every over a not (b310) or over a comparison of two things' values (b319), every
+    under a precondition of no-noun (b732), of two no boxes that deny every other value (b743); None for none of
+    these."""
     facts = {(v, K(w, a), b if str(b).startswith("`") else K(w, b)) for v, a, b, pos in w["facts"] if pos}
     if {("use", "precondition", "`no-noun`"), ("use", "requirement", "`every`")} <= facts:     # b732
         return "denied" if ("use", "precondition", "`and-condition`") in facts else "excluded"     # b743
+    if {("use", "precondition", "`every`"), ("use", "precondition", "`value-compare`")} <= facts:     # b319
+        return "compared"
     if {("use", "precondition", "`every`"), ("use", "precondition", "`not-condition`")} <= facts:
         return "negated"
     if {("use", "requirement", "`count`"), ("use", "requirement", "`holds-relation`"),

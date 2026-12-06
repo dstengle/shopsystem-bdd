@@ -6,7 +6,8 @@ section 7.4), beside spec_lf_facts, whose walk (`w`) emits them:
   what its scope says of it `ucond(R,U,T,V,Pol)`, which check.lp reads (`umatch`): a pair is out where an instance
   of K that meets the restrictor has another value; "every K that P is one of `a` or `b`" `uin(R,U,T,V)` of each
   value (spec_lf_values, b240); "every K Vs the X" `uscope(R,U,Q,W,Pol)`, out where such a K is known not so (or
-  so, for `neg`), and "every K Vs a K2" (a box of one state with a K2 of its own) `uex(R,U,Q,K2)`, out where
+  so, for `neg`), "the T of every K is (not) after the T of y" `ucmp(R,U,T,Op,Y,Pol)` (spec_lf_compare, b319),
+  and "every K Vs a K2" (a box of one state with a K2 of its own) `uex(R,U,Q,K2)`, out where
   such a K is known to be so with no K2 (b240 phase 21);
 - a count of Ks in a condition ("at least two stages are `done`"): `ccount(R,X,B,N)` keeps the count, with what it
   counts as spec_lf_number's signature (`csiga`, `csig`, b233), so two counts of one set no number meets both of never
@@ -28,6 +29,7 @@ Anything else in such a box has no translation: a ValueError naming it.
 """
 from dataclasses import replace
 
+import spec_lf_compare
 import spec_lf_member
 import spec_lf_number
 import spec_lf_values
@@ -64,6 +66,8 @@ def every(w, box):
             if x != u or y is None or y in box.refs:
                 raise ValueError("no translation of every there")
             w.emit("uscope", u.name, q, w.term(y), pol)
+        elif item.pred == spec_lf_compare.PRED and spec_lf_compare.universal(w, u, item, pol, box.refs):
+            pass            # "the T of every K is not after the T of y" (b319): `ucmp`
         elif item.pred == "attr" and item.args[0] == u and not isinstance(item.args[2], Ref):
             w.emit("ucond", u.name, *w.ids.attr(u.kind, item.args[1], item.args[2]), pol)
         else:

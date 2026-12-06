@@ -87,7 +87,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          **{"items#g%d" % n: "readiness" for n in (75, 65, 66, 67, 68, 69, 70, 71, 74, 78)},   # b654 (b790), b648, b688, b694, b705, b845, b1061
          **{"items#g%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111)},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29
          **{"checking#g%d" % n: "design-model-check" for n in range(52, 58)},
-         "checking#g63": "design-model-check",                                   # b538: an attribute's senses
+         "checking#g63": "design-model-check", "consistency#g52": "design-model-check",    # b538: senses; b319
          "reviews#g9": "batches", "reviews#g10": "batches",     # b492: a base merge resubmitted; b370: the rule catalogue's checks
          "reviews#g11": "batches", "reviews#g12": "batches",    # b69: a batch reopened with the person's finding
          **{"reviews#g%d" % n: "batches" for n in (13, 14, 15, 17, 18, 19, 20, 21, 22)},  # b600, b703; b874, b983: a rebuild; b72
