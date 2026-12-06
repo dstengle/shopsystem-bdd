@@ -109,8 +109,8 @@ def test_the_hook_prints_the_live_directives_under_its_line(kept):
     done = hook(kept)
     assert done.returncode == 0 and done.stdout.splitlines() == [
         directive.HOOK_LINE, '- directive-1 (quote-1, %s): Merge and release while I am away.'
-        % directive.find(kept, "directive-1").date, "1 directive is live: tell the person this number in your first "
-        "reply."], done.stdout
+        % directive.find(kept, "directive-1").date, ("1 directive is live: tell the person this number in your "
+                                                         "first reply.")], done.stdout
     work(kept, "drop", "directive-1", "--why", "Done.")
     assert (hook(kept).returncode, hook(kept).stdout) == (0, "")
 
