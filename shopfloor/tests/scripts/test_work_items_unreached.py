@@ -1,6 +1,8 @@
 """scripts/work_items.py under $SHOPSYSTEM_UNREACHED (b1194): the set of unreached test files is read and resolved once
 per pytest session, not once for every path pytest_ignore_collect is given, and the files it names are still left out
-of collection, a run that then collects nothing passing."""
+of collection, a run that then collects nothing passing. The module of this checkout, loaded by its path: under
+`-p work_items` the module already imported may be another checkout's."""
+import importlib.util
 import os
 import pathlib
 import subprocess
@@ -8,9 +10,17 @@ import sys
 import types
 
 import pytest
-
-import work_items
 from plumbing import plugin_home
+
+
+def _own():
+    spec = importlib.util.spec_from_file_location("work_items_here", plugin_home.SCRIPTS.joinpath("work_items.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+work_items = _own()
 
 NAMED = ["test_a.py", "test_b.py", "sub/test_c.py"]
 
