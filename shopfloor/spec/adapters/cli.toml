@@ -157,6 +157,7 @@ requirements = [
   "consistency#r48: While the cardinality of a relation is `many` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall return `L1`.",
   "consistency#r49: While the cardinality of a relation is `one` and a requirement that uses the relation and a code obliges an act and another requirement that uses the relation and another code forbids the act, when the person examines this specification, the specification service shall complete the request.",
   "consistency#r50: While a requirement of a capability obliges an act and a count in the precondition of the requirement contradicts a count in the precondition of another requirement of the capability and the requirement forbids the act, when the person examines this specification, the specification service shall complete the request.",
+  "consistency#r51: While a requirement of a capability uses `always-never`, when the person examines this specification with the capability, the specification service shall return the requirement and not return `no findings`.",
   "consistency#r52: While the precondition of a requirement of a capability uses `every` and `value-compare`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.",
 ]
 [operations."specification.examine".parameters]

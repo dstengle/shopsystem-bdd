@@ -1,7 +1,16 @@
 """Modality in the check's facts (the CNL 4 design, section 4.5, I17), beside spec_lf_facts: a permission's acts are
 `resp(R,I,may,E,D,X)`, which `grammar/check.lp` pairs with a "shall not" line of the act (L7, `forbid(A,B)`); a
 necessity, "a K1 always (never) Qs a K2", is read by no rule of the check: it is its `form(R,nec)` and `cnl4(R)`
-only, so it is neither refused nor a premise of a pair, and hides no finding (no line asks the check to read it)."""
+only, so it is neither refused nor a premise of a pair, and hides no finding; `model logic` names each one as unread
+(`necessities`, `UNREAD`, b196), as it names a line it has no translation of, never saying `no findings` over it."""
+
+# what `model logic` prints of a necessity's requirement, among the unread ones (spec_solve.unread)
+UNREAD = 'a necessity ("always" or "never"), which `model logic` reads no premise of'
+
+
+def necessities(ctx):
+    """The ids of the requirements of `ctx` (a spec_context Context) that are necessities, by their `form(R,nec)`."""
+    return [s.id for s in ctx.statements if 'form("%s",nec).' % s.id in ctx.facts.get(s.id, ())]
 
 
 def necessary(walk, form):

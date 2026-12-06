@@ -751,6 +751,16 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
+  @g51 @r51
+  Scenario: `model logic` names a necessity, which it reads no premise of
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses `always-never`
+    When the person examines this specification with the capability c1
+    Then the specification service returns the requirement r1
+    And the specification service does not return `no findings`
+
   @g52 @r52
   Scenario: `model logic` translates every over a comparison of two things' values in a precondition
     Given a requirement r1

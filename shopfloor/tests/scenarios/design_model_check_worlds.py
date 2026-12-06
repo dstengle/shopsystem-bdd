@@ -256,6 +256,8 @@ TABLE = CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT
      ("capability has requirement", "requirement forbid act", "requirement has trigger", "requirement oblige act")),
     (("capability has requirement", "requirement override requirement"), capability("overriding"), {}),
     (("requirement override requirement",), requirement("overridden"), {"r3": "r2"}),
+    (("capability has requirement", "requirement use `always-never`"),     # b196: a necessity, read as no premise
+     MEMBER.line(C2.LINES["invariant"][0], capability="c1"), {"r1": "thing#r1"}),
     (("universal condition forbid act",), capability("contravening"), {},
      ("capability has requirement", "requirement oblige act")),
     (("requirement permit act",), capability("forbidding"), {},
