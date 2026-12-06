@@ -1209,6 +1209,7 @@ requirements = [
   "code-analysis#r20: While a path module adds a layout path, when the person lints this repository, the code analysis service shall complete the request.",
   "code-analysis#r21: While a Python file holds a layout path and the Python file adds no layout path, when the person lints this repository, the code analysis service shall complete the request.",
   "code-analysis#r22: While this session works in a project folder and a Python file differs from the base branch and the Python file holds a finding of an analysis tool, when the person lints this repository, the code analysis service shall return the finding and fail the check.",
+  "code-analysis#r23: While no Python file differs from the base branch, if the person lints this repository, then the code analysis service shall refuse the request and name the base branch.",
 ]
 [operations."code analysis.lint".parameters]
 file = { positional = 1 }

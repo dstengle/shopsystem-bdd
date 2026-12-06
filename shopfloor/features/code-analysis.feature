@@ -255,3 +255,10 @@ Feature: Code analysis
     When the person lints this repository
     Then the code analysis service returns the finding f1
     And the code analysis service fails this check
+
+  @g23 @r23
+  Scenario: Linting this repository when no Python file differs from the base branch refuses, naming the base branch
+    Given no Python file differs from this base branch
+    When the person lints this repository
+    Then the code analysis service refuses this request
+    And the code analysis service names this base branch
