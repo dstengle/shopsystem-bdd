@@ -1,7 +1,8 @@
 """The refusal of a line grammar 4 stopped in, by the frames of the verb of its clause (the CNL 4 design, I10;
 on spec_rgl_vocab's frames): a verb short of the object or the recipient its frames take,
 a noun of a kind no frame of it takes in its subject, object or recipient slot, and a passive, which grammar 4 does not
-have, naming the verb whose subject it leaves out.
+have, naming the verb whose subject it leaves out; and first, a subject whose noun is a word no term has (b1143),
+naming the word and the vocabulary-entry form that would declare it, not a frame its verb's object happens to fit.
 
 A frame's object is its first piece with no fixed words before its kind; its recipient a piece after "to"."""
 import re
@@ -13,6 +14,10 @@ DETS = {"a", "an", "the", "every", "no", "its", "only"}
 # where a clause starts: a verb before one of these is not the verb of the clause grammar 4 stopped in
 BOUNDARY = {",", ".", "shall", "when", "while", "if", "then", "where", "and", "or", "not"}
 ENDS = {".", ",", "and", "or"}
+MODALS = {"shall", "may"}
+ENTRY = ("refused: the subject's word %s is no term's: declare it with a vocabulary entry, in the form "
+         "- **%s** (<part of speech>) → <model element>. <definition>; an actor's as "
+         "- **the %s** (proper noun) → actor the %s. <definition>")
 
 
 def participle(term):
@@ -68,6 +73,9 @@ def refusal(vocab, tokens, at):
     """Why grammar 4 stopped at token `at` (the end of the line when it ran out), naming the verb of the clause it
     stopped in, or None when no verb's frame explains it."""
     at = min(at, len(tokens) - 1)
+    unknown = untermed(vocab, tokens, at)
+    if unknown:
+        return unknown
     within = lambda slot, kind: kind is None or any(s in vocab.ancestors(kind) for s in slot)
     after = _verb_at(vocab, tokens, at + 1) if at + 1 < len(tokens) else None
     if after and after[0] == at + 1:        # stopped at the subject's noun, the verb right after it
@@ -95,6 +103,21 @@ def refusal(vocab, tokens, at):
     if tokens[at] in ENDS and recipients and all(_slot(f, ("to",)) for f in v.frames):
         return takes % "a recipient"
     return passive(vocab, tokens, at)
+
+
+def untermed(vocab, tokens, at):
+    """The refusal of a subject grammar 4 stopped at whose noun, after its determiner and before its verb or `shall`,
+    is a word no term of the vocabulary has; None otherwise."""
+    if not 0 < at < len(tokens) - 1 or tokens[at - 1] not in DETS or not tokens[at].isalpha():
+        return None
+    known = {part.strip("`") for spelling in vocab.words for part in spelling.split()}
+    word = tokens[at]
+    if word in known or word in DETS or word in BOUNDARY:
+        return None
+    verb = _verb_at(vocab, tokens, at + 1)
+    if tokens[at + 1] not in MODALS and not (verb and verb[0] == at + 1):
+        return None
+    return ENTRY % (word, word, word, word)
 
 
 def passive(vocab, tokens, at):
