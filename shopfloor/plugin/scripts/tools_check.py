@@ -1,6 +1,7 @@
 """tools: ruff, vulture and import-linter over the paths given or changed (check): with no paths, the Python files
 the branch checked out changed against `--base`, else its kept changes since it forked from its base branch (`base`),
-`main` or the branch the `base` of `.shop/delivery.toml` names (b490). import-linter runs with `scripts/` on its path
+`main` or the branch the `base` of `.shop/delivery.toml` names (b490); none there is a refusal naming that branch
+(b293). import-linter runs with `scripts/` on its path
 when `.importlinter` names a root package there (b614). A tool that is missing is a refusal naming it, once each of the
 others ran and printed (b942): a check that could not run, apart from one that found something. The changed files
 are read relative to the context folder, which may be below the top level of its git repository (b1064), and given
@@ -69,6 +70,10 @@ def cmd_check(args):
     if args.base or not paths:
         since = args.base or base() + "...HEAD"   # the base branch: the kept changes since the fork, not its later tip
         changed = kept(since)
+        if not changed and not args.base:     # nothing checked is no clean check (b293)
+            raise Refused("no Python file differs from the base branch {names}: name the files to check, or give "
+                          "--base <commit>", reason="no Python file differing from the base branch",
+                          names=["base branch:%s" % since.split("...")[0]])
         paths = [os.path.relpath(folder / path) for path in changed]
     missing, reported = [], []
     if args.base or not args.paths:     # the layout rule reads what the change adds (b1022)
