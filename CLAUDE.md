@@ -47,7 +47,7 @@ folder out, pushes it to that repository's `main` with the tag and makes the rel
 
 ## Size limit
 
-Code and test files, every tracked Python file, stay at 300 lines or fewer. `python3 plugin/scripts/shop tools size --limit 300`, run in `shopfloor/`, prints each one over it with its line count and exits 1 when there is any. A change does not push a file over the limit; a file that is over it already is split by the work that names it.
+Code and test files, every tracked Python file, stay at 300 lines or fewer. `python3 plugin/scripts/shop tools size --limit 300`, run in `shopfloor/`, prints each one over it with its line count, its outcome failed when there is any (decision 0180). A change does not push a file over the limit; a file that is over it already is split by the work that names it.
 
 ## Code map
 
