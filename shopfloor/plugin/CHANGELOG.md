@@ -39,6 +39,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A frame's kind whose word begins with a preposition reads as that kind, and a line that leaves out its verb's
+  preposition is refused naming both** (b111). `Frame: <note> gets <after action review>.` no longer reads `after` as
+  the verb's preposition (v_t13); a line `the person replies the item` of `<actor> replies to <item>.` is refused with
+  `the verb reply takes its object after to`.
 - **A domain model names grammar 4's base kinds `thing` and `agent` as it names a pack's kinds** (b206). In a
   codified-2 context, a relation to `agent` or `thing` is no longer v_m8 and keeps its lexicon row, and an attribute of
   an `object agent` with no vocabulary entry of its own reads as an attribute of the kind agent, so a line about it parses.
