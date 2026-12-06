@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104]
-unbuilt: []
+unbuilt: [r108]
 ---
 
 # Items
@@ -340,4 +340,7 @@ declined, withdrawn, answered and listed.
 
 ### [g107] A message a session displays gives the number of items and the item id of each item of a batch it mentions, not their titles
 - [r107] While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and the item id of the item, not return a title of the item and return the number of items that the batch holds.
+
+### [g108] An item's term that violates a rule is named though a term already in the specification violates the rule alike
+- [r108] While an item is `shaped` and a term in the item violates a rule and a module holds a different term that violates the rule, if the person readies the item, then the backlog service shall refuse the request and name the term and the rule.
 
