@@ -774,3 +774,42 @@ Feature: Consistency
     And the requirement r1 has the translation t1
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
+
+  @g53 @r53
+  Scenario: spec logic finds the clash of a count of fewer than one and an obliged act on the same trigger
+    Given a trigger t1
+    And a requirement r1
+    And the requirement r1 has the trigger t1
+    And an act a1
+    And the requirement r1 obliges the act a1
+    And a requirement r2
+    And the requirement r2 has the trigger t1
+    And a zero count z1
+    And the requirement r2 has the zero count z1
+    When the person examines this specification
+    Then the specification service returns `L1`
+
+  @g54 @r54
+  Scenario: spec logic finds a line that forbids what a may line with a count of at most a number permits
+    Given a requirement r1
+    And an act a1
+    And the requirement r1 permits the act a1
+    And the requirement r1 uses `count`
+    And the requirement r1 has no zero count
+    And a requirement r2
+    And the requirement r2 forbids the act a1
+    When the person examines this specification
+    Then the specification service returns `L7`
+
+  @g55 @r55
+  Scenario: spec logic reads one K as exactly one
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses `one`
+    And a count c2
+    And a count c3
+    And the count c2 contradicts the count c3
+    And the capability c1 holds the count c2
+    When the person examines this specification
+    Then the specification service returns `L1`

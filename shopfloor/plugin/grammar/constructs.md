@@ -699,7 +699,7 @@ a number of them, bounded
 - Since: b240
 - Form: at least|at most|exactly|more than|fewer than <number> <nouns>
 - Functions: `DetCount|AtLeast|AtMost|Exactly|MoreThan|FewerThan`
-- Cited by: consistency#r16, consistency#r41, scenarios#r8, scenarios#r29
+- Cited by: consistency#r16, consistency#r41, consistency#r54, scenarios#r8, scenarios#r29
 - Example and its reading:
 
 ```construct
@@ -721,7 +721,7 @@ exactly one
 - Since: b240
 - Form: one <noun>
 - Functions: `DetOne`
-- Cited by: no line
+- Cited by: consistency#r55
 - Example and its reading:
 
 ```construct

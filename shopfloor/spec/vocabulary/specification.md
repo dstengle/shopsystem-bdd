@@ -370,3 +370,4 @@ module: specification
 - **base grammar** (noun) → object base grammar. The files of grammar 4 every bounded context reads, `Base.gf` and `BaseEng.gf`, whose terms are the kinds `thing` and `agent`. This: the base grammar of the plugin.
 - **belong** (verb, state) → relation element.belongs to. An element of the domain model is declared under an object of it, as an attribute or a value of the object is. Forms: belongs, belonged. Frame: <element> belongs to <element>.
 - **begin with** (verb, state) → relation word.begins with. The first of a word's words is a preposition, as `after` of `after action review`. Forms: begins with, begun with. Frame: <word> begins with <preposition>.
+- **zero count** (noun) → object zero count. A count in the response of a requirement that admits no number of things but zero, as "fewer than one".

@@ -37,6 +37,7 @@ object requirement kind of text
   relations: handles → operation outcome (many); excludes → operation outcome (many); relies on → requirement (many)
   relations: has → subject (many)
   relations: uses → perfect | passive form (many)
+  relations: has → zero count (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -566,4 +567,6 @@ object shared image kind of text
 
 object base grammar kind of file
   relations: has → term (many)
+
+object zero count kind of count
 ```

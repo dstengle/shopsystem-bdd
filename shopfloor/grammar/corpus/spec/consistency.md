@@ -1015,3 +1015,57 @@ shall [x4: thing `every` (parameter), x5: thing `value-compare` (parameter), x6:
     of(x9, x1)
     return(e2, subject: x8, object: x9)
 ```
+
+## r53
+From: b192 r53.
+
+```reading
+While a requirement has a trigger and the requirement obliges an act and another requirement that has the trigger has a zero count, when the person examines this specification, the specification service shall return `L1`.
+shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: agent `L1` (constant)]
+  while [x1: requirement, x2: trigger, x3: act, x4: requirement, x5: zero count]
+    of(x2, x1)
+    oblige(subject: x1, object: x3)
+    distinct(x4, x1)
+    of(x2, x4)
+    of(x5, x4)
+  when
+    request(e1, specification.examine, subject: x6, object: x7)
+  response
+    return(e2, subject: x8, object: x9)
+```
+
+## r54
+From: b192 r54.
+
+```reading
+While a requirement permits an act and the requirement uses `count` and the requirement has no zero count and another requirement forbids the act, when the person examines this specification, the specification service shall return `L7`.
+shall [x3: thing `count` (constant), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: agent `L7` (constant)]
+  while [x1: requirement, x2: act, x5: requirement]
+    permit(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    not [x4: zero count]
+      of(x4, x1)
+    distinct(x5, x1)
+    forbid(subject: x5, object: x2)
+  when
+    request(e1, specification.examine, subject: x6, object: x7)
+  response
+    return(e2, subject: x8, object: x9)
+```
+
+## r55
+From: b192 r55.
+
+```reading
+While a requirement of a capability uses `one` and the capability holds a count that contradicts a count, when the person examines this specification, the specification service shall return `L1`.
+shall [x3: thing `one` (parameter), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: agent `L1` (constant)]
+  while [x1: requirement, x2: capability, x4: count, x5: count]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    contradict(subject: x4, object: x5)
+    in(x4, x2)
+  when
+    request(e1, specification.examine, subject: x6, object: x7)
+  response
+    return(e2, subject: x8, object: x9)
+```
