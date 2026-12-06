@@ -229,3 +229,6 @@ module: tracking
 - **take in** (verb, action) → operation backlog.take in. The person takes a report into the backlog as a new item that refers to it. Forms: takes in, taken in. Frame: <actor> takes in <report>.
 - **take in** (verb, action) → operation backlog.take in to. The person takes a report into the backlog as a shaping note of an item that then refers to it. Forms: takes in, taken in. Frame: <actor> takes in <report> to <item>.
 - **displace** (verb, state) → relation item.displaces. The estimate of another item's change, added to the estimates of the items a pick took before it with the item among them, is more than the review limit, and without the item's estimate is not. Forms: displaces, displaced. Frame: <item> displaces <item>.
+- **display** (verb, action) → operation backlog.display. A session shows a message of its own on the screen, each item and batch id the message mentions given with its title. Forms: displays, displayed. Frame: <actor> displays <message>.
+- **mention** (verb, state) → relation message.mentions. A message holds the id of an item or of a batch. Forms: mentions, mentioned. Frame: <message> mentions <item>.
+- **mention** (verb, state) → relation message.mentions. A message holds the id of a batch. Forms: mentions, mentioned. Frame: <message> mentions <batch>.

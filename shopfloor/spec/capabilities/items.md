@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12]
-unbuilt: []
+unbuilt: [r103, r104, r105]
 ---
 
 # Items
@@ -331,4 +331,13 @@ declined, withdrawn, answered and listed.
 
 ### [g102] A report taken in to an item with a note and the item refer to each other
 - [r102] When the person takes in a report to an item with a shaping note, the backlog service shall keep the item that refers to the report, keep the report that refers to the item and keep the item that has the shaping note.
+
+### [g103] A message a session displays gives the title of each item it mentions
+- [r103] While an item exists, when a session displays a message that mentions the item, the backlog service shall return the message and every title of the item.
+
+### [g104] A message a session displays gives the titles of the items of each batch it mentions
+- [r104] While a batch holds an item, when a session displays a message that mentions the batch, the backlog service shall return the message and every title of the item.
+
+### [g105] A message a session displays is unchanged for an item that does not exist
+- [r105] While an item does not exist, when a session displays a message that mentions the item, the backlog service shall return the message and not change the message.
 
