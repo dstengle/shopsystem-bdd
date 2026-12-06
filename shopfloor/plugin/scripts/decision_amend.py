@@ -49,7 +49,7 @@ def founded(root, foundations):
     for value in foundations:
         ref = value.strip()
         for prefix in ("universal-condition/%s/" % path, "universal-condition/"):
-            ref = ref[len(prefix):] if ref.startswith(prefix) else ref
+            ref = ref.removeprefix(prefix)
         if not re.fullmatch(r"[Uu]\d+", ref) or ref.lower() not in live:
             raise shop_files.Refused("{names} refers to no universal condition: a decision rests only on a universal "
                                      "condition (U<n>); name where it came from with --source",
