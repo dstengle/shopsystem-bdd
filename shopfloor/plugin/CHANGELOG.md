@@ -40,6 +40,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec parse` names a relation's has or holds that does not agree with its subject** (b176). "While
+  batches holds an item" was refused as `does not parse at holds`; it is refused as `the verb hold does not agree in
+  number with its subject`, as a vocabulary verb's disagreement is.
 - **A counter-proposal keeps the turn with the upstream** (b38). `shop work outcome q<n> <k> rewritten --line
   "<text>"` no longer passes the turn, so the other lines are settled in the same turn; `shop work turn` then passes it
   to the asker, posted on the issue.

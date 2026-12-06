@@ -19,6 +19,7 @@ import spec_rgl
 import spec_rgl_vocab
 import spec_value_kinds
 
+RELATION_VERBS = (("has", "have"), ("holds", "hold"))     # a relation row's verbs, singular and plural (b176)
 HOLD = 'mkV2 (mkV "hold" "holds" "held" "held" "holding")'
 
 

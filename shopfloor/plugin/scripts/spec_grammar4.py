@@ -184,13 +184,13 @@ def _gf_trees(gram, words, tokens):
 
 
 def disagreeing(gram, vocab, tokens, at, name=None):
-    """The verb whose form at token `at` would parse in the other number: its term, or None."""
+    """The verb whose form at token `at` would parse in the other number, a relation's has, holds too: its term."""
     words = _words_of(vocab)
-    for v in vocab.verbs:
-        singular, plural = spec_rgl.spec_frames.s3(v.term), v.term.term
+    pairs = [(spec_rgl.spec_frames.s3(v.term), v.term.term) for v in vocab.verbs] + list(spec_rgl_np.RELATION_VERBS)
+    for singular, plural in pairs:
         other = {singular: plural, plural: singular}.get(tokens[at] if at < len(tokens) else None)
         if other and len(other.split()) == 1 and _trees(gram, words, tokens[:at] + [other] + tokens[at + 1:], name)[0]:
-            return v.term.term
+            return plural
     return None
 
 
