@@ -1887,3 +1887,59 @@ shall [x3: shared vocabulary "the shared vocabulary of this bounded context" (in
   response
     initiates(e2, subject: x7, status(x1) = `ready`)
 ```
+
+## r110
+From: b29 r110.
+
+```reading
+While the provenance of an item is one of `peer` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.
+shall [x2: agent the person (constant), x3: service the backlog service (constant)]
+  while [x1: item]
+    or
+      case
+        provenance(x1) = `peer`
+      case
+        provenance(x1) = `product`
+    urgency(x1) = none
+  when
+    request(e1, backlog.rate, subject: x2, object: x1)
+    param(e1, value, `high-value`)
+    param(e1, size, `small`)
+  response
+    initiates(e2, subject: x3, urgency(x1) = `high-urgency`)
+    keep(e3, subject: x3, object: x1)
+```
+
+## r111
+From: b29 r111.
+
+```reading
+While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.
+shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded context" (indexical), x5: service the backlog service (constant)]
+  while [x2: item]
+    every [x1: item]
+      scope
+        status(x1) = `shaped`
+    or
+      case
+        provenance(x2) = `peer`
+      case
+        provenance(x2) = `product`
+    or
+      case
+        value(x2) = none
+      case
+        or
+          case
+            urgency(x2) = none
+          case
+            size(x2) = none
+  when
+    request(e1, backlog.list, subject: x3, object: x4)
+  response
+    every [x6: item]
+      provenance(x6) = `own`
+      scope
+        follow#4(subject: x6, object: x2)
+    return(e2, subject: x5, object: x2)
+```

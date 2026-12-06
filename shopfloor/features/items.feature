@@ -1579,3 +1579,135 @@ Feature: Items
     And the item i1 meets this readiness bar
     When the person readies the item i1
     Then the backlog service sets the status of the item i1 to `ready`
+
+  @g110 @r110
+  Scenario: An item taken in from another context rated with no urgency takes high urgency (case 1)
+    Given an item i1
+    And the provenance of the item i1 is `peer`
+    And the item i1 has no urgency
+    When the person rates the item i1 with the value `high-value` and the size `small`
+    Then the backlog service sets the urgency of the item i1 to `high-urgency`
+    And the backlog service keeps the item i1
+
+  @g110 @r110
+  Scenario: An item taken in from another context rated with no urgency takes high urgency (case 2)
+    Given an item i1
+    And the provenance of the item i1 is `product`
+    And the item i1 has no urgency
+    When the person rates the item i1 with the value `high-value` and the size `small`
+    Then the backlog service sets the urgency of the item i1 to `high-urgency`
+    And the backlog service keeps the item i1
+
+  @g111 @r111
+  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 1)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `peer`
+    And the item i1 has no value
+    And an item i3
+    And the provenance of the item i3 is `own`
+    And an item i4
+    And the provenance of the item i4 is `own`
+    And an item i5
+    And the provenance of the item i5 is `peer`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the item i5 does not follow the item i1
+    And the backlog service returns the item i1
+
+  @g111 @r111
+  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 2)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `peer`
+    And the item i1 has no urgency
+    And an item i3
+    And the provenance of the item i3 is `own`
+    And an item i4
+    And the provenance of the item i4 is `own`
+    And an item i5
+    And the provenance of the item i5 is `peer`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the item i5 does not follow the item i1
+    And the backlog service returns the item i1
+
+  @g111 @r111
+  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 3)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `peer`
+    And the item i1 has no size
+    And an item i3
+    And the provenance of the item i3 is `own`
+    And an item i4
+    And the provenance of the item i4 is `own`
+    And an item i5
+    And the provenance of the item i5 is `peer`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the item i5 does not follow the item i1
+    And the backlog service returns the item i1
+
+  @g111 @r111
+  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 4)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `product`
+    And the item i1 has no value
+    And an item i3
+    And the provenance of the item i3 is `own`
+    And an item i4
+    And the provenance of the item i4 is `own`
+    And an item i5
+    And the provenance of the item i5 is `peer`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the item i5 does not follow the item i1
+    And the backlog service returns the item i1
+
+  @g111 @r111
+  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 5)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `product`
+    And the item i1 has no urgency
+    And an item i3
+    And the provenance of the item i3 is `own`
+    And an item i4
+    And the provenance of the item i4 is `own`
+    And an item i5
+    And the provenance of the item i5 is `peer`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the item i5 does not follow the item i1
+    And the backlog service returns the item i1
+
+  @g111 @r111
+  Scenario: An item taken in from another context and not fully rated ranks ahead of this context's own items (case 6)
+    Given an item i2
+    And the status of the item i2 is `shaped`
+    And an item i1
+    And the provenance of the item i1 is `product`
+    And the item i1 has no size
+    And an item i3
+    And the provenance of the item i3 is `own`
+    And an item i4
+    And the provenance of the item i4 is `own`
+    And an item i5
+    And the provenance of the item i5 is `peer`
+    When the person lists this backlog
+    Then the item i3 follows the item i1
+    And the item i4 follows the item i1
+    And the item i5 does not follow the item i1
+    And the backlog service returns the item i1

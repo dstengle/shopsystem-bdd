@@ -406,6 +406,7 @@ note = { option = "--note" }
 command = "work rate"
 requirements = [
   "items#r16: When the person rates an item with the value `high-value` and the urgency `low-urgency` and the size `small`, the backlog service shall set the value of the item to `high-value`, set the urgency of the item to `low-urgency`, set the size of the item to `small` and keep the item.",
+  "items#r110: While the provenance of an item is one of `peer` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.",
 ]
 [operations."backlog.rate".parameters]
 item = { positional = 1 }
@@ -542,6 +543,7 @@ requirements = [
   "items#r21: While the status of an item is `needs-input`, when the person lists the backlog, the backlog service shall return the item and every question on the item.",
   "items#r26: While an item exists, when the person lists the backlog, the backlog service shall return the item, the title of the item, the status of the item, the provenance of the item, the value of the item, the urgency of the item and the size of the item.",
   "items#r28: While the status of an item is `idea` and the item has no shaping note, when the person lists the backlog, the backlog service shall return the item and name the note.",
+  "items#r111: While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.",
 ]
 
 [operations."drafting.draft"]

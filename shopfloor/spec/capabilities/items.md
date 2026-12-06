@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104]
-unbuilt: []
+unbuilt: [r111, r110]
 ---
 
 # Items
@@ -346,4 +346,10 @@ declined, withdrawn, answered and listed.
 
 ### [g109] A shaped item whose requirement uses a term of the shared vocabulary that it holds is readied
 - [r109] While an item is `shaped` and the item holds a term of the shared vocabulary and the item holds a requirement that uses the term and the item meets the readiness bar, when the person readies the item, the backlog service shall set the status of the item to `ready`.
+
+### [g111] An item taken in from another context and not fully rated ranks ahead of this context's own items
+- [r111] While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.
+
+### [g110] An item taken in from another context rated with no urgency takes high urgency
+- [r110] While the provenance of an item is one of `peer` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.
 
