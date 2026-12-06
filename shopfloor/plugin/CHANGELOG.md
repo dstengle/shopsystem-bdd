@@ -39,6 +39,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec logic` names a necessity it reads no premise of** (b196). A line of "always" or "never" was silently
+  left out of the check, so `shop spec logic` said `no findings` over it; it now prints it as an `unread <id>` line naming
+  the necessity, which it reads no premise of, as it names a line it has no translation of.
 - **A capability's frontmatter marks it retired, with why and what replaced it** (b101). `shop work retire capability
   --capability <capability> --item <item> --design-decision <decision>` keeps the retirement on the item, refused
   naming the requirement while the capability holds a live one and naming the capability without a design-decision;
