@@ -13,6 +13,7 @@ import request_moves
 import request_text
 import shop_run
 from backlog_testing import git, state, work, write_request
+from plumbing import layout
 from request_testing import calls, hosted
 from test_backlog_lines import ABANDON, FROBNICATE
 
@@ -95,7 +96,7 @@ def test_rewritten_with_a_line_keeps_the_turn_and_work_turn_passes_it(ready_repo
     assert entries(text, "Lines") == ["1. %s" % ASKED, "2. %s" % COUNTER]
     assert entries(text, "Outcomes") == ["1. rewritten"] and entries(text, "Reasons") == ["1. rewritten as line 2"]
     assert request_moves.field(text, "turn") == "upstream" and request_moves.field(text, "status") != "awaiting-asker"
-    assert calls(tmp_path, "issue", "comment") == [] and committed(ready_repo) == [".shop/requests/q2.md"]
+    assert calls(tmp_path, "issue", "comment") == [] and committed(ready_repo) == [layout.of(ready_repo).relative(path)]
     done = shop_run.run("work", "--root", ready_repo, "turn", "q2", env=env)
     assert done.returncode == 0, done.stderr
     text = request(ready_repo, "q2")
