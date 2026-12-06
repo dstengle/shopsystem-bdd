@@ -131,13 +131,13 @@ def section(path, heading):
 
 
 class DocsNameTheAgents(unittest.TestCase):
-    """b521: the agent lists of docs/talking-with-claude.md and docs/index.md name every agent of agents/*.md."""
+    """b521: the agent lists of docs/working-with-claude.md and docs/index.md name every agent of agents/*.md."""
 
     def test_docs_name_the_agents(self):
         shipped = sorted(agents())
-        talking = "\n".join(section(plugin_home.DOCS / "talking-with-claude.md", "The agents"))
+        working = "\n".join(section(plugin_home.DOCS / "working-with-claude.md", "The agents"))
         index = "\n".join(section(plugin_home.DOCS / "index.md", "Agents"))
-        for page, names in (("talking-with-claude.md", re.findall(r"\(\.\./agents/([\w-]+)\.md\)", talking)),
+        for page, names in (("working-with-claude.md", re.findall(r"\(\.\./agents/([\w-]+)\.md\)", working)),
                             ("index.md", re.findall(r"`shopfloor:([\w-]+)`", index))):
             with self.subTest(page=page):
                 self.assertEqual(sorted(set(names)), shipped)

@@ -108,13 +108,13 @@ build, or never.
 
 ## The basic flow
 
-You talk; Claude runs the plugin's tools and shows you what they wrote.
+You type in your own words; Claude runs the plugin's tools and shows you what they wrote.
 
-1. **You say what the product is for.** Claude keeps it in the product file: the product (`shop spec product`), who it
-   serves (`shop spec actor`) and the jobs they want done (`shop spec job`), each job given to the bounded context
-   that does it.
-2. **You say what you want of a context.** Claude shapes it into an item of the backlog with its requirement lines,
-   each group of lines serving a job, and checks each one with `shop spec parse` and `shop spec logic`.
+1. **You tell Claude what the product is for.** Claude keeps it in the product file: the product (`shop spec product`),
+   who it serves (`shop spec actor`) and the jobs they want done (`shop spec job`), each job given to the bounded
+   context that does it.
+2. **You tell Claude what you want of a context.** Claude shapes it into an item of the backlog with its requirement
+   lines, each group of lines serving a job, and checks each one with `shop spec parse` and `shop spec logic`.
 3. **Claude readies the item.** It is ready when its lines parse, clash with nothing and their scenarios can be
    written; you may skim the lines, but no approval is waited on.
 4. **Claude builds a batch.** The ready items are built together, each scenario seen red, then green, and the batch
@@ -179,7 +179,7 @@ the trace of the job keep-notes:
 
 Everything the plugin keeps is a file in your repository, committed with git: the spec under `spec/`, the scenarios
 under `features/`, and the items, batches, records and directives under `.shop/`. Your own words are kept too: the
-UserPromptSubmit hook notes which session transcript you are writing in, and when a session cites what you said for an
+UserPromptSubmit hook notes which session transcript you are writing in, and when a session cites what you typed for an
 item or a line, `shop work quote` copies your message, with the two before and after it, from that transcript into
 `.shop/quotes/<n>.md` of your repository and commits it.
 
@@ -197,13 +197,13 @@ In an empty folder for your project, start Claude Code and type:
 /plugin install shopfloor@shopfloor
 ```
 
-Restart the session, then type `/tutorial` to be guided through a first product, or say "Set up this repository for
+Restart the session, then type `/tutorial` to be guided through a first product, or type "Set up this repository for
 the plugin." to set up your own. Setting up, the session runs `shop tools install` for the grammar tools, founds the
 context (`spec/`, `.shop/`, `features/`) and commits it.
 
 You need Linux x86_64 (on macOS or Windows, an x86_64 Linux devcontainer), Python 3, git and GitHub's `gh`. The one
 command you type yourself is `gh auth login`, in a terminal, so a batch can open its pull request; the session runs
-the rest. [Getting started](docs/getting-started.md) walks through each thing to say.
+the rest. [Getting started](docs/getting-started.md) walks through each thing to type.
 
 ## Where next
 
@@ -211,7 +211,7 @@ the rest. [Getting started](docs/getting-started.md) walks through each thing to
 |---|---|
 | set up a repository and see a first scenario go green | [Getting started](docs/getting-started.md) |
 | follow a product from an empty folder to a merged batch | [Tutorial](docs/tutorial.md) |
-| know what to say to Claude | [Talking with Claude](docs/talking-with-claude.md) |
+| know what to tell the session | [Working with the session](docs/working-with-claude.md) |
 | write and review requirement lines | [Writing requirements](docs/writing-requirements.md) |
 | know the parts of a spec, adapters and decisions | [Concepts](docs/concepts.md) |
 | look up a command | [Commands](docs/reference/commands.md) |

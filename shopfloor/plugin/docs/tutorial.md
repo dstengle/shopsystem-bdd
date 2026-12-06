@@ -16,7 +16,7 @@ builds them, the merge, and the actor the context plays.
 
 Each step has three parts:
 
-- **You say**: your side of the conversation, the one thing you type to Claude Code.
+- **You type**: your side of the conversation, the one thing you type to the Claude Code session.
 - **The session does**: the commands it runs for you, with what they print. You never type these; they are here so you
   can see what happens underneath.
 - **The files**: what the step writes or changes in your folder.
@@ -26,7 +26,7 @@ file. Commands are written as `shop ...`; [how the commands are run](reference/c
 shows how to run one yourself.
 
 To be walked through it instead, type `/tutorial` in the empty folder: the plugin's tutorial skill shows one step at
-a time, lets you say its words, checks the step's outcome in your folder and offers the step's commands when the check
+a time, lets you type its words, checks the step's outcome in your folder and offers the step's commands when the check
 fails. Your progress is kept in the folder's `.tutorial/`, so a later session goes on where you stopped.
 
 ## Before you start: an empty folder
@@ -37,7 +37,7 @@ the session. You need two more things:
 - **A git identity**, the name and address the commits are made with. If git has none, the session asks you for them
   and sets them before it founds the context: you type no command for it.
 - **A GitHub repository of your own**, empty, that you can push to, with `gh` logged in (`gh auth login`). The page's
-  `https://github.com/example/notes-cli` stands for it: say your repository's address in its place. The walk can't go
+  `https://github.com/example/notes-cli` stands for it: type your repository's address in its place. The walk can't go
   past step 7 without it, since the batch's pull request is opened there and merged in step 8. Before that, a `shop`
   command that can't push keeps its commit and prints `not pushed: ...`, but the `git push` of steps 3 and 5 fails.
 
@@ -45,7 +45,7 @@ The session runs each `shop ...` command from the plugin's `scripts/shop`, which
 by hand, first make the alias `shop` as [how the commands are run](reference/commands.md#how-the-commands-are-run) says.
 Run the commands from the folder you started in: the paths on this page are relative to it.
 
-**You say:**
+**You type:**
 
 > Set up this repository for the plugin. It's the notes CLI: a command-line tool that keeps short notes, where the
 > person adds a note, lists them and removes one. It is not an editor and not a sync service. Push it to
@@ -59,7 +59,7 @@ shows:
 I'll found the context bounded-context/example.org/notes/notes-cli, for keeping a writer's notes. Shall I?
 ```
 
-You confirm, or say what to change: "Yes."
+You confirm, or tell it what to change: "Yes."
 
 **The session does:** it makes the folder a git repository with the GitHub remote you named, and founds the context
 with its id and purpose.
@@ -88,7 +88,7 @@ records, and `tests/scenarios/conftest.py`, in one commit.
 
 ## 1. The product
 
-**You say:**
+**You type:**
 
 > The notes tool is a product of its own, example.org/notes. It's there to keep a writer's passing thoughts at hand.
 
@@ -104,7 +104,7 @@ file, pushed; nothing writes it by hand.
 
 ## 2. The actor and the jobs
 
-**You say:**
+**You type:**
 
 > It's for a writer. When a thought comes up, they want to note it down so they can find it later. When they sit down
 > to write, they want to see every note they kept. And they clear out the notes they're done with.
@@ -128,7 +128,7 @@ declared the job clear-notes
 
 ## 3. The context
 
-**You say:**
+**You type:**
 
 > Keeping, finding and clearing notes is the core of it, and this repository does all three. It's kept on its own,
 > in the shop example.org/notes/shop. It only needs the request words, nothing of the base pack.
@@ -215,7 +215,7 @@ warning w_unserved_job  a job nothing serves  (3)
 
 ## 4. The capability
 
-**You say:**
+**You type:**
 
 > I want a command-line notes tool. I add a note with a title and a tag, I list the notes, and I remove one. A note
 > without a title is refused, and a note that's already removed can't be removed again.
@@ -296,7 +296,7 @@ $ git push -q origin main
 
 ## 6. The lines
 
-**The session does:** it writes what you said as requirement lines, one group each, and dedicates each group to the
+**The session does:** it writes what you typed as requirement lines, one group each, and dedicates each group to the
 job it does (`--serves`). No line names a command, an option or an exit code: they say what the person asks of the
 notes service and what it answers.
 
@@ -339,7 +339,7 @@ shows it).
 ## 7. The batch
 
 Readying an item is the decision to build it, so the session starts a batch without asking. If it doesn't, **you
-say:**
+type:**
 
 > Build what's ready.
 
@@ -755,7 +755,7 @@ review. The driver stops here: it never merges.
 
 <!-- tutorial: merge batch-1 -->
 
-**You say:**
+**You type:**
 
 > The pull request is merged.
 
@@ -785,7 +785,7 @@ $ shop spec check
 ```
 
 No warning is left: every job is served, the writer is played, and every capability serves a job. Ask "what does
-clearing notes rest on?" and the session answers with the job's **trace**, every requirement that does it, the job it
+clearing notes rest on?" and the session replies with the job's **trace**, every requirement that does it, the job it
 needs bringing its own:
 
 <!-- docs: context docs/examples/notes-cli -->
@@ -804,11 +804,11 @@ the trace of the job clear-notes:
 
 Your folder's `spec/`, `features/`, `notes.py` and `.shop/product/product.toml` are now
 [`docs/examples/notes-cli/`](examples/notes-cli/README.md)'s, file for file; the example reads each of them through.
-From here it is the same loop: say what you want ("listing the notes should give their tags too"), and the session
+From here it is the same loop: type what you want ("listing the notes should give their tags too"), and the session
 shapes an item, readies it and builds it in a batch that ends in one pull request for you to merge.
 
 Next:
 
-- [Talking with Claude](talking-with-claude.md): what to say, what follows, and the few things you're asked.
+- [Working with the session](working-with-claude.md): what to type, what follows, and the few things you're asked.
 - [Writing requirements](writing-requirements.md): the language, with "this, not that" pairs.
 - [A tour of the internals](internals-tour.md): the batch's machinery, stop by stop.

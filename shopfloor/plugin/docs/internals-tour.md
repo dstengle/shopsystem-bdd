@@ -15,10 +15,10 @@ batch-32; and "The product walk", pasted from a run on a copy of docs/examples/n
 # A tour of the internals: what the session runs underneath, from an idea to a merged batch
 
 This page shows the machinery, not how to use it: you never type these commands, the session runs them for you. It
-follows one small feature all the way round the loop: from a sentence you say to Claude, to a requirement line, to a
-scenario, to a reviewed pull request, to a delivered item. You'll see what you say, what Claude does underneath,
+follows one small feature all the way round the loop: from a sentence you type to Claude, to a requirement line, to a
+scenario, to a reviewed pull request, to a delivered item. You'll see what you type, what Claude does underneath,
 every command it runs and what each one printed. After the last stop,
-[the product walk](#the-product-walk-from-what-you-say-to-each-jobs-trace) does the same for a product and its jobs.
+[the product walk](#the-product-walk-from-what-you-type-to-each-jobs-trace) does the same for a product and its jobs.
 
 The feature is real, and it lives in this repository's own `backlog` capability:
 
@@ -30,7 +30,7 @@ but never touch GitHub.
 
 ```mermaid
 flowchart LR
-  S[you say it] --> I[item with lines] --> R[ready] --> B[batch] --> P[pull request] --> M[merged] --> D[delivered]
+  S[you type it] --> I[item with lines] --> R[ready] --> B[batch] --> P[pull request] --> M[merged] --> D[delivered]
 ```
 
 Commands are written as `shop work backlog` for short. On this tour Claude runs them; [how the commands are
@@ -38,12 +38,12 @@ run](reference/commands.md#how-the-commands-are-run) shows how to run one yourse
 
 ## Stop 1: the idea
 
-**You say:**
+**You type:**
 
 > When I run `shop work show` on an item I only get its title. I'd like it to print the status too, so I can see at a
 > glance whether it's ready.
 
-**Claude does:** it writes the idea down as an item, keeps your words, and shapes the item, because you've said
+**Claude does:** it writes the idea down as an item, keeps your words, and shapes the item, because you've typed
 clearly what you want.
 
 ```console
@@ -64,7 +64,7 @@ until the item is `ready`.
 ### A quote read back
 
 `shop work show` prints a quote with the turns around it. Here is one this repository keeps, the quote
-[Talking with Claude](talking-with-claude.md#why-your-words-are-kept) tells of:
+[Working with the session](working-with-claude.md#why-your-words-are-kept) tells of:
 
 ```console
 $ shop work show quote-20
@@ -201,9 +201,9 @@ don'ts this stop ran into.
 This tour's clone keeps no product file, so the line serves no declared job. In a shop that has declared its product,
 Claude would also dedicate the new group to the job it does, on the same item, with `--serves`; the batch writes it as
 the group's `serves:` line, and `shop spec trace <job>` then lists every requirement that does the job.
-[The product walk](#the-product-walk-from-what-you-say-to-each-jobs-trace) runs those commands on
+[The product walk](#the-product-walk-from-what-you-type-to-each-jobs-trace) runs those commands on
 [the notes example](examples/notes-cli/README.md), which keeps its product and its jobs;
-[Talking with Claude](talking-with-claude.md#your-product-and-its-jobs) has the conversation above them.
+[Working with the session](working-with-claude.md#your-product-and-its-jobs) has the conversation above them.
 
 ## Stop 3: rate and ready
 
@@ -222,7 +222,7 @@ the rest of the spec, and that `shop features generate` can write the group's sc
 All three held, so the item moved to `ready`. Had one failed, `shop work ready` would have refused and named the reason.
 
 Claude doesn't ask you to approve the line. The bar is the check, and readying is the decision to build. If you'd
-rather look first, say so; you can read every line in the item file or in the pull request.
+rather look first, tell it so; you can read every line in the item file or in the pull request.
 
 ## Stop 4: the backlog
 
@@ -243,11 +243,11 @@ $ shop work backlog
 
 **What happened.** Nothing changed: `shop work backlog` only reads. It prints one table a state, each in rank order
 by score (value and urgency over size), with what each item waits on. b250 is the only `ready` item, and nothing
-blocks it. When you say "build what's ready", this table is what Claude picks from.
+blocks it. When you type "build what's ready", this table is what Claude picks from.
 
 ## Stop 5: the batch starts
 
-**You say:** "Build what's ready."
+**You type:** "Build what's ready."
 
 **Claude does:** it starts a batch.
 
@@ -362,7 +362,7 @@ $ shop work backlog
 ```
 
 Claude records the answer you give it
-([the conversation](talking-with-claude.md#redirecting-or-saying-stop)), or you record it yourself. The item goes back
+([the conversation](working-with-claude.md#redirecting-or-telling-it-to-stop)), or you record it yourself. The item goes back
 to `shaped`, the question and its answer kept on it, and it's shaped and readied again:
 
 ```console
@@ -419,7 +419,7 @@ the fix. The driver stops here. It never merges.
 
 **You do:** read the pull request and merge it. This is the one step that's always yours.
 
-**Claude does:** once you say it's merged, it records the merge.
+**Claude does:** once you tell it it's merged, it records the merge.
 
 ```console
 $ shop work batch merged batch-34
@@ -520,13 +520,13 @@ b250 went straight down the middle: `idea`, `shaped`, `ready`, `in-batch`, `deli
 question mid-batch goes to `needs-input`, and your answer sends it back to `shaped`, so its lines are checked again
 before it's built. An abandoned batch puts its items back to `ready`.
 
-Look at what you did on the whole tour: you said one sentence, and you merged one pull request. Everything between
+Look at what you did on the whole tour: you typed one sentence, and you merged one pull request. Everything between
 was Claude, checked at each step by a tool that could refuse it.
 
-## The product walk: from what you say to each job's trace
+## The product walk: from what you type to each job's trace
 
 The tour above served no declared job. This walk is the machinery under
-[the conversation about your product and its jobs](talking-with-claude.md#your-product-and-its-jobs), on the notes
+[the conversation about your product and its jobs](working-with-claude.md#your-product-and-its-jobs), on the notes
 tool, as [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps it. That folder is where these steps
 **end**: its product file and the `serves:` lines of its capability are what they write. To replay them from their
 start, copy the folder into a git repository of its own, take out `.shop/product/`, every `serves:` line and the group
@@ -534,7 +534,7 @@ g5 of `spec/capabilities/notes.md`, run `shop spec annotate` and `shop features 
 
 ### The product, its actor and its jobs
 
-From what you say, Claude names the product and its one actor, then writes each thing the writer wants done as a job.
+From what you type, Claude names the product and its one actor, then writes each thing the writer wants done as a job.
 Finding notes and clearing them out make no sense before notes are kept, so those two jobs **need** `keep-notes`:
 
 ```console
@@ -695,7 +695,7 @@ the trace of the job find-notes:
 
 **Next:**
 
-- [Talking with Claude](talking-with-claude.md): what to say, and what happens when you say it.
+- [Working with the session](working-with-claude.md): what to type, and what happens when you type it.
 - [Concepts](concepts.md): items, batches, lines and the rest, each in one place.
 - [Writing requirements](writing-requirements.md): the language this tour's line is written in, with its do's and
   don'ts.

@@ -1,6 +1,6 @@
 {
   "page": "docs/tutorial.md",
-  "about": "The steps of /tutorial (skills/tutorial/SKILL.md), one for each section of the page that holds a step, in order: its heading, what the person says (null when the session goes on by itself), and the check scripts/tutorial_hook runs in the product's folder: the command (shop or git), and the lines it must print, each a whole line, `...` standing for any text, exiting 0, and for a shop command the outcome it must say. A step's solution is its section's blocks, read from the page by its heading.",
+  "about": "The steps of /tutorial (skills/tutorial/SKILL.md), one for each section of the page that holds a step, in order: its heading, what the person types (null when the session goes on by itself), and the check scripts/tutorial_hook runs in the product's folder: the command (shop or git), and the lines it must print, each a whole line, `...` standing for any text, exiting 0, and for a shop command the outcome it must say. A step's solution is its section's blocks, read from the page by its heading.",
   "steps": [
     {
       "heading": "Before you start: an empty folder",

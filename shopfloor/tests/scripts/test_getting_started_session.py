@@ -1,4 +1,4 @@
-"""Getting started is a conversation (b1086): each step is what the person says and what the session answers. No line
+"""Getting started is a conversation (b1086): each step is what the person types and what the session replies. No line
 of docs/getting-started.md names a command of the plugin (`shop work`, `shop spec` ... or `scripts/shop`) or begins
 with a `$ ` prompt; the two /plugin lines the person types to install it are there. The commands are
 docs/reference/commands.md's, and the walk with every command is docs/tutorial.md's."""

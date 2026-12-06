@@ -70,8 +70,8 @@ coordination when it requests a driven port's operations. `shop spec check` warn
 capability that serves no job and a product actor that triggers no line of its job's trace.
 Read more: [the product commands](reference/commands.md#shop-spec-product),
 [the `serves:` line](reference/capability-file.md#behaviour-groups-of-lines) and
-[Talking with Claude](talking-with-claude.md#your-product-and-its-jobs), which walks the conversation, and
-[the product walk](internals-tour.md#the-product-walk-from-what-you-say-to-each-jobs-trace), which has its commands.
+[Working with the session](working-with-claude.md#your-product-and-its-jobs), which walks the conversation, and
+[the product walk](internals-tour.md#the-product-walk-from-what-you-type-to-each-jobs-trace), which has its commands.
 
 ## The spec
 
@@ -749,7 +749,7 @@ date: 2026-11-10
 ```
 
 `shop work show quote-20` prints it back. Read more: [Why your words are
-kept](talking-with-claude.md#why-your-words-are-kept) and [a quote read back](internals-tour.md#a-quote-read-back).
+kept](working-with-claude.md#why-your-words-are-kept) and [a quote read back](internals-tour.md#a-quote-read-back).
 
 ### Measurement and defect
 
