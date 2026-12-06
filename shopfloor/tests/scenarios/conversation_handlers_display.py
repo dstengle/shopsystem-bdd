@@ -4,7 +4,8 @@ with `work display --message`; and the Thens on what it printed: the message as 
 id, a title no item has (`A title of no item`) not printed, and the message unchanged. The titles t1 and t2 a Given
 gives the item are its one title, whichever names it. Items r113 and r116 (b17): a context request (`See q1 for it.`,
 written by conversation_handlers_requests) and a requirement (`See widgets#r2 for it.`, its group written into the
-capability file `widgets` titled with its group title)."""
+capability file `widgets` titled with its group title). Items r118 and r119 (b1176): a message holding a code block or
+a code span with an item's id in it (`shop work show b1`), the id left as written."""
 import hashlib
 import importlib.util
 import re
@@ -29,6 +30,7 @@ four = sys.modules["shop_world_four"].four
 B, W = C.B, C.W
 OTHER = "A title of no item"
 CAPABILITY = "widgets"      # the capability file a requirement group is written into
+CODE = {"code span": "Run `shop work show %s` for it.", "code block": "Run this:\n```\nshop work show %s\n```\nfor it."}
 LONG = "Title of %s, long enough that a session displays it cut short beside the id of its item"
 
 
@@ -59,6 +61,8 @@ def mentions(step):
 @four("GivenK", "first mention", "items")
 @four("GivenK", "short title", "items")
 @four("GivenK", "item id", "items")
+@four("GivenK", "code block", "items")
+@four("GivenK", "code span", "items")
 def made(step):
     """`a first mention f1`, `a short title s2`, `an item id i2`: made by what the Givens say of it."""
     return None if _ours(step) else False
@@ -97,6 +101,11 @@ def held(step):
     item the first mention is of (`the item i1 has the first mention f1`), twice."""
     if not _ours(step):
         return False
+    code = re.search(r" holds the (code block|code span) ", step.text)
+    if code:        # the message mentions the item i1 only inside its code
+        shown(step)["mentions"][step.names[0]] = "the item i1"
+        shown(step)["code"] = (code.group(1), step.names[1])
+        return None
     if " holds the first mention " in step.text:
         shown(step)["mentions"][step.names[0]] = "the %s" % shown(step)["owner"][step.names[1]]
         shown(step)["twice"] = True
@@ -109,6 +118,8 @@ def message(step, name):
     thing = shown(step)["mentions"][name]
     number = int(re.sub(r"^\D+", "", thing.split()[-1]))
     ident = "batch-%d" % number if "batch" in thing else _ident(thing)
+    if "code" in shown(step):
+        return CODE[shown(step)["code"][0]] % ident
     if thing.startswith("the requirement "):
         ident = "%s#r%d" % (CAPABILITY, number)
     return "See %s for it.%s" % (ident, " Then %s again." % ident if shown(step).get("twice") else "")
@@ -159,7 +170,8 @@ def display(step):
     if not _ours(step):
         return False
     texts = W.scenario_texts(step)
-    items = sorted({n for t in texts for n in re.findall(r"\bthe item (i\d+)\b", t)})
+    items = sorted({n for t in texts for n in re.findall(r"\bthe item (i\d+)\b", t)}
+                   | {m.split()[-1] for m in shown(step)["mentions"].values() if m.startswith("the item ")})
     gone = {n for t in texts for n in re.findall(r"\bthe item (i\d+) does not exist\b", t)}
     for name in items:
         if name not in gone:
@@ -198,6 +210,9 @@ def printed(step):
     out, name = _printed(step), step.names[-1]
     if re.search(r" short title of the (item|context request) ", step.text) or " the item id " in step.text or " number of items " in step.text:
         return _counted(step, out, name)
+    if name in shown(step)["mentions"] and "code" in shown(step):
+        assert out.rstrip("\n") == shown(step)["said"], (step.text, out)
+        return None
     if name in shown(step)["mentions"]:
         want = shown(step)["said"].split(" for it.")[0]
         assert out.startswith(want) and "for it." in out, (step.text, out)
@@ -231,5 +246,9 @@ def unchanged(step):
     """`work` does not change the message m1: it printed the message as written, and changed no file."""
     if not _ours(step) or "said" not in shown(step):
         return False
+    if step.names[-1] in shown(step).get("code", ()):     # the code as written: the item's id with no title beside it
+        code = re.search(r"`[^`]+`|```\n.*?\n```", shown(step)["said"], re.DOTALL).group(0)
+        assert code in _printed(step) and "Title of i1" not in _printed(step), (step.text, _printed(step))
+        return None
     assert _printed(step).splitlines()[0] == shown(step)["said"], (step.text, _printed(step))
     return None

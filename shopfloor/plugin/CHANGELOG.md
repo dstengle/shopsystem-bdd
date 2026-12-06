@@ -40,6 +40,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A command copied from the session still runs** (b1176). The session's display gives an id no title inside a code
+  span (between backticks) or a code block (between fence lines of three backticks or tildes), so `shop work show
+  b861` is shown as written; an id in the prose around it is still given its title.
 - **`shop spec parse` names a relation's has or holds that does not agree with its subject** (b176). "While
   batches holds an item" was refused as `does not parse at holds`; it is refused as `the verb hold does not agree in
   number with its subject`, as a vocabulary verb's disagreement is.
