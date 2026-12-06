@@ -73,19 +73,20 @@ def _build(root, base, pick):
 
 def _applied(root, name, forked, pick, made):
     """([Applied] of the items kept, the Pick with them as `picked`): the picked items applied (batch_applied), each
-    given back reopened (an item depending on one reopened with it, r203); while an item was given back because a
-    scenario of it passes on the lay, the items the review limit left out tried again after the kept (batch_pick's
-    `again`: b883, batches r232), those it picks applied in worktrees past the ones made."""
+    given back reopened (an item depending on one reopened with it, r203); while an item was given back (a scenario of
+    it passes on the lay, a failed validation, or one it depends on given back), the items the review limit left out
+    tried again after the kept (batch_pick's `again`: b883, batches r232-r234), those it picks applied in worktrees
+    past the ones made."""
     kept, todo, tried = [], pick.picked, 0
     while todo:
-        more, broken, left, laid = batch_applied.applied(root, name, forked, todo, made, tried)
+        more, broken, left, _ = batch_applied.applied(root, name, forked, todo, made, tried)
         tried += len(todo)
         for item, reasons in broken + left:         # an item depending on one reopened is reopened with it (r203)
             backlog_lifecycle.reopen(item, "returned by work batch start: %s" % "; ".join(reasons))
         kept += more
         pick = pick._replace(returned=pick.returned + broken + left)
         over = [i for i, _ in pick.left_out if i.name in pick.over]
-        if not laid or not over:
+        if not (broken or left) or not over:     # any item given back frees its share (r232-r234)
             break
         again = batch_pick.again(root, [d.item for d in kept], over)     # its returned reopened by the pick
         pick = pick._replace(returned=pick.returned + again.returned, over=again.over,
