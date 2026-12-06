@@ -1850,3 +1850,19 @@ shall [x2: module `watering` (parameter), x3: module `plots` (parameter), x4: ag
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x3)
 ```
+
+## r130
+From: b1165 r130.
+
+```reading
+While an item is `in-batch` and the item holds a chore, when the person assigns a chore to the item, the drafting service shall keep the chore in the item.
+shall [x3: agent the person (constant), x5: service the drafting service (constant)]
+  while [x1: item, x2: chore]
+    status(x1) = `in-batch`
+    in(x2, x1)
+  when [x4: chore]
+    request(e1, drafting.assign, subject: x3, object: x4, to: x1)
+  response
+    in(x4, x1)
+    keep(e2, subject: x5, object: x4)
+```

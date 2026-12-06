@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
-unbuilt: []
+unbuilt: [r130]
 ---
 
 # Drafting
@@ -384,4 +384,7 @@ capabilities, retirements, rewordings and chores.
 
 ### [g129] Importing a module that the module of the capability imports already is refused
 - [r129] While a capability is in the `watering` module and the `watering` module imports the `plots` module, if the person imports the `plots` module into an item with the capability, then the drafting service shall refuse the request and name the `plots` module.
+
+### [g130] A chore assigned to an in-batch item that holds a chore is kept in place of it
+- [r130] While an item is `in-batch` and the item holds a chore, when the person assigns a chore to the item, the drafting service shall keep the chore in the item.
 

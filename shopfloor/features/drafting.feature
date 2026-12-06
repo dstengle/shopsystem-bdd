@@ -1360,3 +1360,14 @@ Feature: Drafting
     When the person imports `plots` into the item i1 with the capability c1
     Then the drafting service refuses this request
     And the drafting service names `plots`
+
+  @g130 @r130
+  Scenario: A chore assigned to an in-batch item that holds a chore is kept in place of it
+    Given an item i1
+    And the status of the item i1 is `in-batch`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a chore c2
+    When the person assigns the chore c2 to the item i1
+    Then the item i1 holds the chore c2
+    And the drafting service keeps the chore c2
