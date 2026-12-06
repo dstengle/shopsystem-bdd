@@ -9,7 +9,7 @@
 It works on the top level of the git repository it is run in. Every change is computed first (moves, new texts,
 removals), checked, and only then written; a write that fails part way puts the repository back at its commit. A
 symbolic link is never read or written through. `migrate run` moves with `git mv` and commits nothing; `migrate
-upgrade` commits every upgrade step in one commit and pushes it to the branch's remote, saying so before its first step.
+upgrade` commits every upgrade step in one commit and pushes it to the branch's remote.
 """
 import argparse
 import sys
