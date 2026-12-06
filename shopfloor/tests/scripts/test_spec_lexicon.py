@@ -3,6 +3,7 @@ import pathlib
 import textwrap
 
 import spec_lexicon
+from plumbing import layout
 
 FIXTURE = pathlib.Path(__file__).parent / "fixtures" / "glossary"
 
@@ -51,6 +52,14 @@ def test_a_category_of_plugin_2_names_no_part_of_speech_and_relabel_gives_it():
     lex = spec_lexicon.Lexicon([spec_lexicon.entry("- **stage** (kind): a thing.", "spec/index.md")])
     assert ("v_t4", "stage", "spec/index.md: the term does not name its part of speech; (kind) is written (noun)") \
         in spec_lexicon.problems(lex)
+
+
+def test_the_unlabelled_refusal_names_the_two_verb_parts_of_speech_never_a_bare_verb():
+    """b171: v_t14 refuses a bare (verb), so neither the list nor the hint of a plugin 0.31 (event) names one."""
+    lex = spec_lexicon.Lexicon([spec_lexicon.entry("- **follow** (event): a thing done.", str(layout.default().index))])
+    said = spec_lexicon.unlabelled(lex)
+    assert "(verb, state), (verb, action)" in said and "(event) is written (verb, action)" in said
+    assert "(verb)" not in said
 
 
 def test_read_takes_the_glossary_and_every_capabilitys_terms():

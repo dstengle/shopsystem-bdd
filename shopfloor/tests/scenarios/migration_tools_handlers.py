@@ -79,6 +79,7 @@ def recorded(step):
         step.context["context id"] = "not-a-context-id"
     if step.attribute == "release" and step.kind == "repository":     # the release `migrate` reads of it
         held(step)[".shop/plugin-version"] = bare(step.values[0]) + "\n"
+        step.context["repository release"] = bare(step.values[0])
     if step.attribute == "release" and step.kind in ("tool", "plugin") and bare(step.subject or "") in ("migrate", "this plugin"):
         step.context["migrate"] = bare(step.values[0])                 # the plugin `migrate` runs from says it
     return None
@@ -95,8 +96,18 @@ for _kind in ("capability", "feature", "requirement", "scenario", "term", "initi
 
 
 def ours(step):
-    """(root, version) of the plugin `migrate` runs from: of the release of `migrate` a Given gave, else the default."""
-    return plugin(step.context.get("migrate"))
+    """(root, version) of the plugin `migrate` runs from: of the release of `migrate` a Given gave, else the default;
+    holding no upgrade step after the repository's release when every upgrade step a Given gave a release is not after
+    it (upgrades#r67)."""
+    releases = list(step.context.get("releases", {}).values())
+    here = step.context.get("repository release", "")
+    last = here if releases and re.fullmatch(r"[\d.]+", here) and all(
+        _number(r) <= _number(here) for r in releases) else None
+    return plugin(step.context.get("migrate"), last)
+
+
+def _number(version):
+    return tuple(int(p) for p in version.split("."))
 
 
 def hook(step, name):

@@ -27,7 +27,10 @@ def _unnamed(t):
 
 
 def _relabelled(t):
+    """The label a plugin 0.31 term is to carry: a bare (verb) is refused by v_t14, so (event) is written (verb,
+    action) (b171)."""
     hint = relabel(t.label)
+    hint = "verb, action" if hint == "verb" else hint
     return "(%s) is written (%s)" % (t.label, hint) if hint else ""
 
 
@@ -41,8 +44,9 @@ def unlabelled(lexicon):
             found.append("%s: %s %s" % (t.where, t.term, fix))
     if not found:
         return None
-    return ("terms that do not name their part of speech (write each as (noun), (proper noun), (artifact), (verb), "
-            "(adjective of <kind>), (attribute of <kind>) or (noun, <resource>)): " + "; ".join(found))
+    return ("terms that do not name their part of speech (write each as (noun), (proper noun), (artifact), "
+            "(verb, state), (verb, action), (adjective of <kind>), (attribute of <kind>) or (noun, <resource>)): "
+            + "; ".join(found))
 
 
 def problems(lexicon, outer=frozenset()):

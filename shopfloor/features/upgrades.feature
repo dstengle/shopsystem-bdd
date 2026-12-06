@@ -977,16 +977,6 @@ Feature: Upgrades
     Then the upgrades service does not notify the session s1 of an upgrade step
     And the upgrades service does not notify the session s1 of an initiative
 
-  @g30 @r30
-  Scenario: An upgrade at a patch release keeps the new plugin version
-    Given the release of this repository is `0.34.0`
-    And the release of this plugin is `0.34.1`
-    When the person upgrades this repository
-    Then the upgrades service returns `no upgrade step is pending`
-    And the upgrades service changes the plugin version file p1
-    And this repository has the plugin version file p1
-    And the upgrades service keeps the plugin version file p1
-
   @g32 @r32
   Scenario: A bounded context is not founded without a context id
     When the person founds this bounded context without a context id
@@ -1773,3 +1763,15 @@ Feature: Upgrades
     And the upgrades service notifies the session s1 of `only on the person's yes`
     And the upgrades service notifies the session s1 of `commits`
     And the upgrades service notifies the session s1 of `pushes`
+
+  @g67 @r67
+  Scenario: upgrades#r30 is reworded to the general rule: every upgrade step not after this repository's release, no step pending
+    Given an upgrade step u1
+    And the release of the upgrade step u1 is `0.24.0`
+    And the release of this repository is `0.24.0`
+    And the release of this plugin is `0.34.1`
+    When the person upgrades this repository
+    Then the upgrades service returns `no upgrade step is pending`
+    And the upgrades service changes the plugin version file p1
+    And this repository has the plugin version file p1
+    And the upgrades service keeps the plugin version file p1
