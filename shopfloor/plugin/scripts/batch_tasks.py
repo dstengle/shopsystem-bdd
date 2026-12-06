@@ -85,11 +85,11 @@ def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None,
 def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=(), key=None, alone=False):
     """The ids of the failed tests that succeeded alone (`alone`, b1188), else refused when the tests do not hold
     (outcome_read, b943: `[batch] tests` may name a `shop` command); of a `key`, its last failures run first
-    (batch_rerun, b474)."""
+    (batch_rerun, b474), and only a whole run's failures are run alone (review-1 f1)."""
     def run(args):
         return run_tests(root, tree, strict, workspace, unreached, args=args)
-    command, done = batch_rerun.tests(root, key, run) if key else run(())
-    passed = batch_rerun.alone(root, key, run, done) if alone and key else []
+    command, done, whole = batch_rerun.ran(root, key, run) if key else run(()) + (True,)
+    passed = batch_rerun.alone(root, key, run, done) if alone and key and whole else []
     if not passed and not outcome_read.holds(done):
         tail = "\n".join((done.stdout + done.stderr).splitlines()[-20:])
         raise Refused("%s: the tests `%s` failed in %s (%s):\n%s" % (command_name, command, tree,
