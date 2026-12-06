@@ -59,6 +59,7 @@ def work_merge(step):
 
 
 @four("WhenRuns", "`work rate --value high-value --urgency low-urgency --size small`", *BOTH)
+@four("WhenRuns", "`work rate --value high-value --size small`", *BOTH)     # b29: an item with no urgency
 def work_rate(step):
     B.run_work(step, *shlex.split(B.bare(step.term))[1:2], B.ident(step.names[-1]), *shlex.split(B.bare(step.term))[2:])
 
