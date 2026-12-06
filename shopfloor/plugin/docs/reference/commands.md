@@ -498,8 +498,7 @@ one commit of the item. Once the item is applied, its batch keeps the capability
 retired ids, and writes `status: retired` and `retired_by: design-decision/<slug>` into its frontmatter; a
 `replaced_by: [<capability>, ...]` beside them names the capabilities that took its behaviour. A capability that holds
 a live requirement is refused, naming the requirement (retire its ids in the item first); with no `--design-decision`
-the request is refused naming the capability, and so is a capability or a design-decision the specification does not
-hold. `shop spec check` fails on a retired capability whose `retired_by:` names no design-decision, on a live
+the request is refused naming the capability. `shop spec check` fails on a retired capability whose `retired_by:` names no design-decision, on a live
 requirement it holds and on a `replaced_by:` naming a capability the specification does not hold.\
 Synopsis: `shop work retire capability --capability CAPABILITY --item ITEM --design-decision DECISION`
 
