@@ -10,21 +10,23 @@ import shutil
 import sys
 from pathlib import Path
 
+import spec_modules
 from plumbing import layout, plugin_home
 
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model"
 GROUP = "g191"
 KIND = "after action review"
-# (file under the fixture's spec, text it holds, text it is given in its place)
+# (the file of a layout, text it holds, text it is given in its place)
 EDITS = (
-    (Path("vocabulary") / "notes.md", "- **add** (verb",
+    (lambda lay: lay.vocabulary / "notes.md", "- **add** (verb",
      "- **%s** (noun) → object %s. A look back at the work on a note.\n"
      "- **get** (verb, state) → relation note.gets. Forms: gets, got. Frame: <note> gets <%s>.\n"
      "- **add** (verb" % (KIND, KIND, KIND)),
-    (Path("modules") / "notes.md", "relations: carries → tag (many)",
+    (lambda lay: lay.spec / spec_modules.NAME / "notes.md", "relations: carries → tag (many)",
      "relations: carries → tag (many); gets → %s (many)" % KIND),
-    (Path("modules") / "notes.md", "object tag\n", "object %s\n  attributes: text (text)\n\nobject tag\n" % KIND),
+    (lambda lay: lay.spec / spec_modules.NAME / "notes.md", "object tag\n",
+     "object %s\n  attributes: text (text)\n\nobject tag\n" % KIND),
 )
 
 
@@ -48,8 +50,8 @@ def build(step):
     program = (FIXTURE / "notes_cli.py").read_text()
     (lay.folder / "notes_cli.py").write_text(program.replace('Path(__file__).resolve().parents[4] / "scripts"',
                                                              repr(str(plugin_home.SCRIPTS))))
-    for rel, old, new in EDITS:
-        path = lay.spec / rel
+    for where, old, new in EDITS:
+        path = where(lay)
         text = path.read_text()
         assert old in text, text
         path.write_text(text.replace(old, new, 1))
