@@ -42,6 +42,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A test run of a few tests starts no pytest worker** (b1195). A `shop work batch done` run that selects at most ten
+  tests, and an opening's laid run of an item with at most ten requirement ids, run in one process
+  (`PYTEST_XDIST_AUTO_NUM_WORKERS=0` for `-n auto`), saving about 5 s and 20 CPU-s a run; each keeps its parallelism.
+
 ## 0.57.0: shop-ci gates a CI step on its exit
 
 - **`shop-ci` gates a CI step on its exit** (b1166, decision 0181). `scripts/shop-ci <any shop arguments>` runs the

@@ -1,6 +1,6 @@
 """The durations of a batch's test runs and of its opening (b73, b876, measurement r13): each test run of `work batch
-done` and `work batch review` (`timed`), the time `work batch start` took to open the batch (`kept` of `opening`) and
-each phase of that opening (`kept` of `phase`, its name the line's `phase`: plumbing.phases' stopwatch), one
+done` and `work batch review` (`timed`), with its parallelism, and each laid run of an opening (kind `laid`, b1195),
+the time `work batch start` took to open the batch (`kept` of `opening`) and each phase of that opening (`kept` of `phase`, its name the line's `phase`: plumbing.phases' stopwatch), one
 JSON line each in `<git common dir>/shopsystem-bdd/timings.jsonl`, shared by the worktrees and never committed; read
 back for `measure batch` (`of`, `figures`). A line that cannot be written is left out, never failing the command.
 Standard library only."""
@@ -12,20 +12,21 @@ import time
 from batch_git import common_dir
 
 FILE = "shopsystem-bdd/timings.jsonl"
-KINDS = ("done", "review", "opening", "phase")
+KINDS = ("done", "review", "opening", "phase", "laid")
 
 
 def path(root):
     return common_dir(root) / FILE
 
 
-def kept(root, batch, kind, seconds, task=None, passed=True, phase=None):
-    """One duration of the batch `batch` appended, of an opening phase `phase` when it is of kind `phase`; an OSError
-    (a read-only git dir) leaves it out."""
+def kept(root, batch, kind, seconds, task=None, passed=True, phase=None, more=None):
+    """One duration of the batch `batch` appended, of an opening phase `phase` when it is of kind `phase`, with the
+    fields `more` (a test run's `parallelism`, b1195); an OSError (a read-only git dir) leaves it out."""
     entry = {"batch": batch, "kind": kind, "task": task, "passed": passed, "seconds": round(seconds, 3),
              "at": datetime.datetime.now(datetime.UTC).isoformat(timespec="seconds")}
     if phase is not None:
         entry["phase"] = phase
+    entry.update(more or {})
     try:
         where = path(root)
         where.parent.mkdir(parents=True, exist_ok=True)
@@ -37,13 +38,14 @@ def kept(root, batch, kind, seconds, task=None, passed=True, phase=None):
 
 @contextlib.contextmanager
 def timed(root, batch, kind, task=None):
-    """The block's duration kept as a test run of `kind`, refused or not: a failing run took its time too."""
-    began, passed = time.monotonic(), False
+    """The block's duration kept as a test run of `kind`, refused or not: a failing run took its time too; the block
+    is given a dict of more fields to keep with it (its `parallelism`)."""
+    began, passed, more = time.monotonic(), False, {}
     try:
-        yield
+        yield more
         passed = True
     finally:
-        kept(root, batch, kind, time.monotonic() - began, task, passed)
+        kept(root, batch, kind, time.monotonic() - began, task, passed, more=more)
 
 
 def of(root, batch):

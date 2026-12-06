@@ -11,6 +11,7 @@ A line that retires an id is not checked: a reworded line's scenario may pass al
 A run that exits other than 0 (or 5, pytest's no test collected) and reports no scenario stopped before any scenario
 (an import error, a missing conftest): its laid scenarios neither succeed nor break, so the item is kept, and the
 opening names each of them (batches r231, b507: `unrun`), read from the tree's features by their @r<n> tags."""
+import contextlib
 import re
 import tempfile
 from pathlib import Path
@@ -19,7 +20,9 @@ import backlog_items
 import backlog_lines
 import backlog_retires
 import batch_reach
+import batch_serial
 import batch_tasks
+import batch_timings
 from plumbing import layout
 
 LAID, REPORT = "SHOPSYSTEM_LAID", "SHOPSYSTEM_LAID_REPORT"      # work_items'
@@ -40,14 +43,17 @@ def fresh(item):
     return found
 
 
-def passed(root, tree, ids):
+def passed(root, tree, ids, batch=None):
     """([(its ids, its title)] of each unbuilt scenario of `ids` that passes in `tree`, how the run stopped before
-    any scenario or None)."""
-    with tempfile.TemporaryDirectory() as scratch:
+    any scenario or None); the run serial for a few ids (batch_serial, b1195) and kept as a test run of `batch`."""
+    parallelism = batch_serial.laid(ids)
+    with tempfile.TemporaryDirectory() as scratch, contextlib.ExitStack() as stack:
+        if batch:
+            stack.enter_context(batch_timings.timed(root, batch, "laid"))["parallelism"] = parallelism
         report = Path(scratch) / "passed"
         unreached = batch_reach.laid(tree, {i.split("#")[0] for i in ids})
-        command, done = batch_tasks.run_tests(root, tree, strict=False, unreached=unreached,
-                                              extra={LAID: "\n".join(ids), REPORT: str(report)})
+        command, done = batch_tasks.run_tests(root, tree, strict=False, unreached=unreached, extra=dict(
+            batch_serial.env(parallelism), **{LAID: "\n".join(ids), REPORT: str(report)}))
         lines = report.read_text(encoding="utf-8").splitlines() if report.is_file() else []
     stopped = None
     if not lines and done.returncode not in (0, 5):
@@ -82,15 +88,15 @@ def unrun(item, tree, stopped, ids):
         item, stopped, names)
 
 
-def passing(root, tree, picked, notes=None):
+def passing(root, tree, picked, notes=None, batch=None):
     """(item, reasons) of each picked item a requirement of which, retiring none, has a scenario that passes in the
-    laid worktree `tree`, each reason naming the requirement and the scenario; when the run stopped before any
-    scenario, what to say of it (`unrun`) added to the list `notes`."""
+    laid worktree `tree`, each reason naming the requirement and the scenario, its run kept as a test run of `batch`;
+    when the run stopped before any scenario, what to say of it (`unrun`) added to the list `notes`."""
     ids = {item.name: fresh(item) for item in picked}
     wanted = sorted({i for found in ids.values() for i in found})
     if not wanted:
         return []
-    scenarios, stopped = passed(root, tree, wanted)
+    scenarios, stopped = passed(root, tree, wanted, batch)
     if stopped and notes is not None:
         notes += [unrun(backlog_items.label(item), tree, stopped, ids[item.name]) for item in picked if ids[item.name]]
     found = []
