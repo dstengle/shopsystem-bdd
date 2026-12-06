@@ -239,6 +239,7 @@ def test_generation_imports_no_solver():
     assert not re.search(r"spec_solve|spec_trace\b|spec_engine|telingo|clingo\.Control", text)
 
 
+@pytest.mark.timing
 def test_check_on_the_live_repo_is_fast_and_clean():
     """Every live service capability is read off its requirements' facts without a crash, within 5 s of the
     command's own CPU time on a quiet machine with the parse cache warm (a run over it is taken again, once, since it

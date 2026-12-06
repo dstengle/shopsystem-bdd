@@ -215,6 +215,7 @@ def test_the_whole_context_is_one_grounding(monkeypatch, findings):
     assert of(findings, "L1") and built.count((["--warn=none"],)) == 1     # L8's entailment solves on its own
 
 
+@pytest.mark.timing
 def test_the_cluster_is_checked_in_under_a_second(findings):
     start = time.perf_counter()
     spec_solve.run(CLUSTER)
