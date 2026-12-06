@@ -1,6 +1,7 @@
 """A batch's start-up, digressions and review waits (b1003, measurement r14): only the starting session's work up to
-its dispatch of the driver is the batch's, every other main session's work in the window is a digression, and a
-review's wait runs from its reviewer's last request to the commit of its record."""
+its dispatch of the driver is the batch's, every other main session's work in the window is a digression, as is a
+subagent whose description does not name the batch (b1156, r15), and a review's wait runs from its reviewer's last
+request to the commit of its record."""
 import datetime
 import os
 import subprocess
@@ -43,9 +44,21 @@ def test_with_no_driver_the_starting_session_counts_to_the_end_of_the_window():
 
 def test_another_batchs_driver_does_not_make_its_session_the_starting_one():
     types = {"x": ("general-purpose", "batch-2 driver")}
-    _ours, digressions, session = S.split([at(-5), at(5, session="else", agent="x"), at(6, session="else")], types,
+    _ours, digressions, session = S.split([at(-5), at(-4, session="else", agent="x"), at(6, session="else")], types,
                                           "batch-1", WINDOW)
     assert session == "start" and [r.session for r in digressions] == ["else"]
+
+
+def test_a_subagent_whose_description_does_not_name_the_batch_is_a_digression():
+    """b1156: another work's dispatch in the window, whole, is a digression; the batch's own, one with no description
+    and one started before the window are not."""
+    types = {**DRIVER, "o": ("general-purpose", "review the backlog"), "t": ("general-purpose", "batch-1 t1 b5"),
+             "n": ("general-purpose", None), "e": ("general-purpose", "shape an item"),
+             "b": ("general-purpose", "batch-10 t1 b5")}
+    other, ours_too = [at(40, agent="o"), at(4000, agent="o"), at(50, agent="b")], [at(41, agent="t"), at(42, agent="n")]
+    early = [at(-60, agent="e"), at(45, agent="e")]
+    ours, digressions, _ = S.split([at(10), at(30, agent="d"), *other, *ours_too, *early], types, "batch-1", WINDOW)
+    assert keys(digressions) == keys(other) and keys(ours) == keys([at(10), at(30, agent="d"), *ours_too, *early])
 
 
 def test_the_start_up_with_no_request_is_zero():
