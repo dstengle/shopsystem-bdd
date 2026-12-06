@@ -42,6 +42,7 @@ been renamed or retired since.
 - **A verb whose entry gives no participle form doubles its final consonant** (b93). `has committed` and `is stopped`
   now read for `commit` and `stop` with only `Forms: commits` or `Forms: stops`, so a perfect parses and a passive is
   refused naming the verb, not `commited` or `stoped`.
+- `shop work backlog` ranks an item taken in from another context (provenance `peer` or `product`) ahead of its state's own items, and `shop work rate` gives such an item with no urgency `high-urgency` when it is rated without one (b29).
 
 ## 0.54.0: live directives counted and reviewed, and an operational review of batches
 

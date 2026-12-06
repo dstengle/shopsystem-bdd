@@ -47,6 +47,7 @@ object item kind of file
   relations: has → short title (one)
   relations: has → first mention (many)
   relations: has → item id (one)
+  relations: follows → item (many)
 
 object backlog
 

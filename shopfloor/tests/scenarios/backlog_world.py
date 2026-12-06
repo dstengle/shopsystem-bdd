@@ -62,7 +62,7 @@ def write_item(step, name, **fields):
     had.update(fields)
     b = ident(name)
     rel = "%s/%s.md" % (BACKLOG, b)
-    head = "".join("%s: %s\n" % (k, had[k]) for k in DEFAULTS)
+    head = "".join("%s: %s\n" % (k, had[k]) for k in DEFAULTS if had[k] is not None)     # a rating it has none of
     tail = "request: %s\n" % had["request"] if had.get("request") else ""
     tail += "request_lines: [%s]\n" % ", ".join(had["request_lines"]) if had.get("request_lines") else ""
     tail += "reports: [%s]\n" % ", ".join(had["reports"]) if had.get("reports") else ""     # b1094
