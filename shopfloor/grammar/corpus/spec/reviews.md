@@ -406,3 +406,40 @@ shall [x7: agent the person (constant), x8: service the batches service (constan
     in(x4, x9)
     keep(e2, subject: x8, object: x9)
 ```
+
+## r22
+From: b72 r22.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and every item in the batch is `in-batch` and a review of the batch exists and a fix cites an item in the batch and a proposed change of the batch holds a kept change that conflicts with the fix and the workspace of a task of another item in the batch holds the fix, when the person submits the batch, the batches service shall keep a proposed change of the batch that holds the fix and set the status of the batch to `in-review`.
+shall [x12: agent the person (constant), x13: service the batches service (constant)]
+  while [x1: batch, x4: review, x5: fix, x6: item, x7: proposed change, x8: kept change, x9: task, x10: item, x11: workspace]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    every [x3: item]
+      in(x3, x1)
+      scope
+        status(x3) = `in-batch`
+    of(x4, x1)
+    exists(x4)
+    in(x6, x1)
+    cite(subject: x5, object: x6)
+    of(x7, x1)
+    conflict(subject: x8, with: x5)
+    in(x8, x7)
+    distinct(x10, x6)
+    in(x10, x1)
+    of(x9, x10)
+    of(x11, x9)
+    in(x5, x11)
+  when
+    request(e1, batches.submit, subject: x12, object: x1)
+  response [x14: proposed change]
+    of(x14, x1)
+    in(x5, x14)
+    keep(e2, subject: x13, object: x14)
+    initiates(e3, subject: x13, status(x1) = `in-review`)
+```
