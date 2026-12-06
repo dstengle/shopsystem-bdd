@@ -51,7 +51,7 @@ been renamed or retired since.
 - **The docs' map** (b1139): every reading path on the docs index starts at Getting started, the map shows the
   tutorial, and upgrading lists its newest release first, as the changelog does.
 - **Skill descriptions without internals** (b1140): no skill description names a language version, a numbered code
-  or the plugin's old name; each opens with the docs index's one-line summary of the skill.
+  or the plugin's old name; each says when the session uses the skill.
 - **An item linked to a report** (b1094): `shop work link report` links a backlog item to a report, a fault or a
   wish a user filed as an issue of [dstengle/shopfloor](https://github.com/dstengle/shopfloor); the item names the
   report under `reports:` and the issue gets a comment naming the item. `shop work unlink` takes the link out of

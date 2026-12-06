@@ -7,7 +7,7 @@ description: Use when a batch has closed and the person asks what it cost, why i
 
 ## Overview
 
-A delivery's cost is counted by a script and judged by you. The script counts everything countable; you judge only what counting cannot, and every judgement cites a line. The result is a report the shopsystem-bdd session receives as a request: it says what happened and what to try, never how a rule should be worded.
+A delivery's cost is counted by a script and judged by you. The script counts everything countable; you judge only what counting cannot, and every judgement cites a line. The result is a report the plugin's maintainers receive as a request: it says what happened and what to try, never how a rule should be worded.
 
 Scripts: this plugin's `scripts/` (`<scripts>`), at `<this skill's base directory>/../../scripts/`, run with `python3`. `<shop>` is the context's shop folder, as `shop work context paths` prints it. `shop measure --help` is its contract.
 
@@ -57,7 +57,7 @@ Every section is present; one with nothing in it says "none". A table row with n
 - **Numbers are the script's.** A number in the report is in the measurement, or is arithmetic on two that are, shown. Tokens are given as the measurement gives them (output, new input, cache read), never added into one figure.
 - **An observation is something the measurement shows**, not what should be done about it: "the implementers' cache reads were 31M, more than the researchers' 29M".
 - **A candidate that changes a knob** (`batch_size`, `[review] size` or `[review] checks`, the readiness bar) is made as a design-decision giving the figures of `shop measure compare` before and after and the goal it trades (design-decision/a-knob-is-changed-by-a-decision), written with `shop work decision "<title>" --summary "<one sentence>" --tier judgement --decision "<text>"`; the candidate says so.
-- **A candidate names what to try and the figure that would show it worked**, the figure of the measurement the change should move. Three at most, the ones the observations bear out most. Wording the rule, naming the skill or agent to edit, and deciding whether to release are the shopsystem-bdd session's.
+- **A candidate names what to try and the figure that would show it worked**, the figure of the measurement the change should move. Three at most, the ones the observations bear out most. Wording the rule, naming the skill or agent to edit, and deciding whether to release are the plugin's maintainers'.
 
 ## Common Mistakes
 
