@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104]
-unbuilt: []
+unbuilt: [r114, r116, r113]
 ---
 
 # Items
@@ -352,4 +352,13 @@ declined, withdrawn, answered and listed.
 
 ### [g110] An item taken in from another context rated with no urgency takes high urgency
 - [r110] While the provenance of an item is one of `peer` or `product` and the item has no urgency, when the person rates the item with the value `high-value` and the size `small`, the backlog service shall set the urgency of the item to `high-urgency` and keep the item.
+
+### [g114] A session that starts is told every context request not delivered, refused or withdrawn with its title
+- [r114] While a context request is not `delivered`, `refused` or `withdrawn`, when a session starts, the backlog service shall notify the session of the context request and every title of the context request.
+
+### [g116] A message a session displays gives the short title of each context request it mentions after its first mention only
+- [r116] While a context request exists and a message holds a first mention of the context request, when a session displays the message, the backlog service shall return the message and one short title of the context request that follows the first mention.
+
+### [g113] A message a session displays gives the group title of each requirement it mentions
+- [r113] While a requirement group has a requirement, when a session displays a message that mentions the requirement, the backlog service shall return the message and the group title of the requirement group.
 

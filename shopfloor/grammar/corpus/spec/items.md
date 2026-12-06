@@ -1943,3 +1943,64 @@ shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded
         follow#4(subject: x6, object: x2)
     return(e2, subject: x5, object: x2)
 ```
+
+## r113
+From: b17 r113.
+
+```reading
+While a requirement group has a requirement, when a session displays a message that mentions the requirement, the backlog service shall return the message and the group title of the requirement group.
+shall [x5: service the backlog service (constant)]
+  while [x1: requirement group, x2: requirement]
+    of(x2, x1)
+  when [x3: session, x4: message]
+    mention#5(subject: x4, object: x2)
+    request(e1, backlog.display, subject: x3, object: x4)
+  response [x6: group title]
+    return(e2, subject: x5, object: x4)
+    of(x6, x1)
+    return(e3, subject: x5, object: x6)
+```
+
+## r114
+From: b17 r114.
+
+```reading
+While a context request is not `delivered`, `refused` or `withdrawn`, when a session starts, the backlog service shall notify the session of the context request and every title of the context request.
+shall [x3: service the backlog service (constant)]
+  while [x1: context request]
+    not
+      status(x1) = `delivered`
+    not
+      status(x1) = `refused`
+    not
+      status(x1) = `withdrawn`
+  when [x2: session]
+    start(e1, subject: x2)
+  response
+    notify(e2, subject: x3, object: x2, of: x1)
+    every [x4: title]
+      of(x4, x1)
+      scope
+        notify(e3, subject: x3, object: x2, of: x4)
+```
+
+## r116
+From: b17 r116.
+
+```reading
+While a context request exists and a message holds a first mention of the context request, when a session displays the message, the backlog service shall return the message and one short title of the context request that follows the first mention.
+shall [x5: service the backlog service (constant)]
+  while [x1: context request, x2: message, x3: first mention]
+    exists(x1)
+    of(x3, x1)
+    in(x3, x2)
+  when [x4: session]
+    request(e1, backlog.display, subject: x4, object: x2)
+  response
+    return(e2, subject: x5, object: x2)
+    count exactly 1 [x6: short title]
+      of(x6, x1)
+      follow#3(subject: x6, object: x3)
+      scope
+        return(e3, subject: x5, object: x6)
+```

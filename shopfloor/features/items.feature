@@ -1711,3 +1711,55 @@ Feature: Items
     And the item i4 follows the item i1
     And the item i5 does not follow the item i1
     And the backlog service returns the item i1
+
+  @g113 @r113
+  Scenario: A message a session displays gives the group title of each requirement it mentions
+    Given a requirement r2
+    And a requirement group r1
+    And the requirement group r1 has the requirement r2
+    And a message m1
+    And the message m1 mentions the requirement r2
+    And a session s1
+    And a group title g1
+    And the requirement group r1 has the group title g1
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service returns the group title g1
+
+  @g114 @r114
+  Scenario: A session that starts is told every context request not delivered, refused or withdrawn with its title
+    Given a context request c1
+    And the status of the context request c1 is not `delivered`
+    And the status of the context request c1 is not `refused`
+    And the status of the context request c1 is not `withdrawn`
+    And a session s1
+    And a title t1
+    And the context request c1 has the title t1
+    And a title t2
+    And the context request c1 has the title t2
+    And a title t3
+    And the context request c1 does not have the title t3
+    When the session s1 starts
+    Then the backlog service notifies the session s1 of the context request c1
+    And the backlog service notifies the session s1 of the title t1
+    And the backlog service notifies the session s1 of the title t2
+    And the backlog service does not notify the session s1 of the title t3
+
+  @g116 @r116
+  Scenario: A message a session displays gives the short title of each context request it mentions after its first mention only
+    Given a context request c1
+    And the context request c1 exists
+    And a first mention f1
+    And the context request c1 has the first mention f1
+    And a message m1
+    And the message m1 holds the first mention f1
+    And a session s1
+    And a short title s2
+    And the context request c1 has the short title s2
+    And the short title s2 follows the first mention f1
+    And a short title s3
+    And the context request c1 has the short title s3
+    And the short title s3 follows the first mention f1
+    When the session s1 displays the message m1
+    Then the backlog service returns the message m1
+    And the backlog service returns one short title of the context request c1 that follows the first mention f1
