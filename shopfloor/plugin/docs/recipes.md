@@ -689,28 +689,26 @@ jobs:
         run: |
           git clone --depth 1 --branch "v$(cat .shop/plugin-version)" \
             https://github.com/dstengle/shopfloor.git "$RUNNER_TEMP/shopfloor"
-          echo "SHOP=$RUNNER_TEMP/shopfloor/scripts/shop" >> "$GITHUB_ENV"
+          echo "SHOP_CI=$RUNNER_TEMP/shopfloor/scripts/shop-ci" >> "$GITHUB_ENV"
           echo "PYTHONPATH=$RUNNER_TEMP/shopfloor/scripts" >> "$GITHUB_ENV"
       - name: Install pytest, pytest-bdd and the grammar tools
         run: |
           python3 -m venv .venv
           .venv/bin/pip install pytest pytest-bdd
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-          python3 "$SHOP" tools install --python .venv/bin/python
+          python3 "$SHOP_CI" tools install --python .venv/bin/python
       - name: shop spec check
-        run: |
-          out="$(python3 "$SHOP" spec check 2>&1)"; printf '%s\n' "$out"
-          printf '%s\n' "$out" | grep -qx 'outcome: passed'
+        run: python3 "$SHOP_CI" spec check
       - name: shop features generate --check
-        run: |
-          out="$(python3 "$SHOP" features generate --check 2>&1)"; printf '%s\n' "$out"
-          printf '%s\n' "$out" | grep -qx 'outcome: passed'
+        run: python3 "$SHOP_CI" features generate --check
       - name: The scenarios
         run: python3 -m pytest -q -p work_items
 ```
 
-Each `shop` step is gated on its outcome line, `outcome: passed`, not its exit: a `shop` command exits 0 on a failed
-check too (see [upgrading](upgrading.md), 0.53.0 "status gates"). pytest is gated on its exit as usual; `-p work_items`
+Each `shop` step runs through `shop-ci`, the plugin's wrapper beside `shop`: it runs the `shop` command with its
+output unchanged and exits by the outcome the command said, 0 on done, returned or passed, 1 on refused or failed and
+2 on broken or no outcome said, so the step fails by its exit. `shop` itself exits 0 on a failed check too (see
+[upgrading](upgrading.md), 0.53.0 "status gates"); `shop-ci` is what turns its outcome into an exit. pytest is gated on its exit as usual; `-p work_items`
 is the plugin's pytest plugin, found through `PYTHONPATH`, so a scenario of a line not yet built is an expected
 failure. If your context is a folder of the repository (`shop.toml` names it), give each step after the checkout
 `working-directory: <folder>`. When you upgrade the plugin, the upgrade commits the new `.shop/plugin-version` and the
