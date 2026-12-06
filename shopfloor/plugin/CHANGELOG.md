@@ -42,6 +42,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`features generate --check` takes about half the CPU time** (b1189), 2.7 s rather than 4.9 s on a quiet machine,
+  so its timing test holds under load with its budget unchanged. The entailment check grounds a premise's body once
+  for all its heads, and the generator asks only the queries whose answer can name a universal condition; the
+  scenarios written are the same.
 - **A test run of a few tests starts no pytest worker** (b1195). A `shop work batch done` run that selects at most ten
   tests, and an opening's laid run of an item with at most ten requirement ids, run in one process
   (`PYTEST_XDIST_AUTO_NUM_WORKERS=0` for `-n auto`), saving about 5 s and 20 CPU-s a run; each keeps its parallelism.

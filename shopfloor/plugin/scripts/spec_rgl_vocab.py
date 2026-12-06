@@ -48,6 +48,14 @@ class Vocab:
     this: dict = field(default_factory=dict)        # kind -> its entry's `This:`, the run's own thing of the kind
     operations: dict = field(default_factory=dict)  # `<service>.<name>` -> its domain_model Operation (spec_rgl_ops)
     elements: dict = field(default_factory=dict)    # an actor's term -> the model element it names (b544)
+    held: dict = field(default_factory=dict, repr=False, compare=False)     # what is read off it once (`funs`)
+
+    def funs(self):
+        """{actor term: (its step grammar's fun, `a_<slug>_<n>`, its kind)}, made once (spec_steps4's Reader)."""
+        if "funs" not in self.held:
+            import spec_rgl
+            self.held["funs"] = {t: ("a_%s_%d" % (spec_rgl.slug(t), n + 1), k) for n, (t, k) in enumerate(self.actors)}
+        return self.held["funs"]
 
     def ancestors(self, kind):
         """The kind itself and every kind above it, nearest first."""
