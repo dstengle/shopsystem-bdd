@@ -591,3 +591,21 @@ shall [x5: agent the person (constant), x6: service the language service (consta
     name(e3, subject: x6, object: x2)
     name(e4, subject: x6, object: x3)
 ```
+
+## r39
+From: b176 r39.
+
+```reading
+While a requirement uses a verb and the verb does not agree with the subject of the requirement, if the person parses the requirement, then the language service shall refuse the request and name the verb.
+shall [x4: agent the person (constant), x5: service the language service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: verb, x3: subject]
+    use(subject: x1, object: x2)
+    of(x3, x1)
+    not
+      agree(subject: x2, with: x3)
+  if
+    request(e1, language.parse, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x2)
+```

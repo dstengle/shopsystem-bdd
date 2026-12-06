@@ -111,5 +111,14 @@ Restates: analysis-tools#r52@0.29.
 ### [g23] Linting this repository when no Python file differs from the base branch refuses, naming the base branch
 - [r23] While no Python file differs from the base branch, if the person lints this repository, then the code analysis service shall refuse the request and name the base branch.
 
+### [g24] A function is not traced with a coverage map that has no revision file
+- [r24] While a coverage map has no revision file, if the person traces a function, then the code analysis service shall refuse the request and name the revision file.
+
+### [g25] A Python file is not screened with a coverage map that has no revision file
+- [r25] While a coverage map has no revision file, if the person screens a Python file, then the code analysis service shall refuse the request and name the revision file.
+
+### [g26] A file is not linted with a base revision
+- [r26] If the person lints a file with a base revision, then the code analysis service shall refuse the request and name the base revision.
+
 ## Dropped
 - analysis-tools#r17@0.29: retired with code-analysis#r12 by b942.

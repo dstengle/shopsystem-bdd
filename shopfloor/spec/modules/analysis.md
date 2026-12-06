@@ -24,6 +24,7 @@ object pip command kind of text
 object coverage map kind of file
   attributes: revision (text)
   relations: has → kept change (many); holds → test (many)
+  relations: has → revision file (one)
 
 object Python file kind of file
   relations: has → function (many); holds → test (many); defines → identifier (many); exceeds → size limit (many)
@@ -109,10 +110,10 @@ service toolchain
 
 service code analysis
   operation map(repository)  outcomes: done → the coverage map
-  operation trace(identifier, file view (flag))  outcomes: returned | refused: identifier undefined, coverage map missing, analysis tool missing
-  operation screen(Python file)  outcomes: returned
+  operation trace(identifier, file view (flag))  outcomes: returned | refused: identifier undefined, coverage map missing, analysis tool missing, revision file missing
+  operation screen(Python file)  outcomes: returned | refused: revision file missing
   operation locate(identifier)  outcomes: returned | refused: identifier undefined, analysis tool missing
-  operation lint(file, repository)  outcomes: returned → the findings | failed → each finding | refused: analysis tool missing, no Python file differing from the base branch
+  operation lint(file, repository, base revision)  outcomes: returned → the findings | failed → each finding | refused: analysis tool missing, no Python file differing from the base branch, file with a base revision
   operation size(repository, size limit)  outcomes: passed | failed → each Python file over the size limit
 
 service feature reading
@@ -146,4 +147,8 @@ object platform
   attributes: support: supported | unsupported
 
 object platform note kind of text
+
+object revision file kind of file
+
+object base revision kind of text
 ```

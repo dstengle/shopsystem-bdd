@@ -383,3 +383,51 @@ shall [x2: base branch "the base branch of the repository the request is made in
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x2)
 ```
+
+## r24
+From: b18 r24.
+
+```reading
+While a coverage map has no revision file, if the person traces a function, then the code analysis service shall refuse the request and name the revision file.
+shall [x3: agent the person (constant), x5: service the code analysis service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: coverage map]
+    not [x2: revision file]
+      of(x2, x1)
+  if [x4: function]
+    request(e1, code analysis.trace, subject: x3, object: x4)
+  response [x7: revision file]
+    refuse(e2, subject: x5, object: x6)
+    of(x7, x1)
+    name(e3, subject: x5, object: x7)
+```
+
+## r25
+From: b18 r25.
+
+```reading
+While a coverage map has no revision file, if the person screens a Python file, then the code analysis service shall refuse the request and name the revision file.
+shall [x3: agent the person (constant), x5: service the code analysis service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: coverage map]
+    not [x2: revision file]
+      of(x2, x1)
+  if [x4: Python file]
+    request(e1, code analysis.screen, subject: x3, object: x4)
+  response [x7: revision file]
+    refuse(e2, subject: x5, object: x6)
+    of(x7, x1)
+    name(e3, subject: x5, object: x7)
+```
+
+## r26
+From: b18 r26.
+
+```reading
+If the person lints a file with a base revision, then the code analysis service shall refuse the request and name the base revision.
+shall [x1: agent the person (constant), x4: service the code analysis service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: file, x3: base revision]
+    request(e1, code analysis.lint, subject: x1, object: x2)
+    param(e1, base revision, x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```

@@ -1,7 +1,8 @@
-"""`work outcome` (intake r7, requests r14, r38): the upstream's line outcome of a request. An accepted line parses in
-this context's grammar and names the capability (and group) it goes into, under `## Into`, and no item is written
-until `work accept`; a refused line may carry its reason; a rewritten line's counter-proposal parses, is appended to
-the request's lines and passes the turn to the asker, posted on the request's issue."""
+"""`work outcome` (context-requests r61, requests r14, r38): the upstream's line outcome of a request. An accepted line
+parses in this context's grammar and names the capability (and group) it goes into, under `## Into`, and no item is
+written until `work accept`; a refused line may carry its reason; a rewritten line's counter-proposal parses, is
+appended to the request's lines and keeps the turn with the upstream, which `work turn` passes to the asker, posted on
+the request's issue."""
 import pathlib
 import sys
 
@@ -12,6 +13,7 @@ import request_moves
 import request_text
 import shop_run
 from backlog_testing import git, state, work, write_request
+from plumbing import layout
 from request_testing import calls, hosted
 from test_backlog_lines import ABANDON, FROBNICATE
 
@@ -79,7 +81,7 @@ def test_refused_writes_its_reason_when_given(taken):
     assert entries(text, "Outcomes") == ["1. refused"] and entries(text, "Reasons") == ["1. out of scope"]
 
 
-def test_rewritten_with_a_line_passes_the_turn_and_posts_it(ready_repo, tmp_path):
+def test_rewritten_with_a_line_keeps_the_turn_and_work_turn_passes_it(ready_repo, tmp_path):
     toolchain.require()
     env = hosted(ready_repo, tmp_path)
     path = write_request(ready_repo, "q2", lines=(ASKED,))
@@ -93,6 +95,11 @@ def test_rewritten_with_a_line_passes_the_turn_and_posts_it(ready_repo, tmp_path
     text = request(ready_repo, "q2")
     assert entries(text, "Lines") == ["1. %s" % ASKED, "2. %s" % COUNTER]
     assert entries(text, "Outcomes") == ["1. rewritten"] and entries(text, "Reasons") == ["1. rewritten as line 2"]
+    assert request_moves.field(text, "turn") == "upstream" and request_moves.field(text, "status") != "awaiting-asker"
+    assert calls(tmp_path, "issue", "comment") == [] and committed(ready_repo) == [layout.of(ready_repo).relative(path)]
+    done = shop_run.run("work", "--root", ready_repo, "turn", "q2", env=env)
+    assert done.returncode == 0, done.stderr
+    text = request(ready_repo, "q2")
     assert (request_moves.field(text, "status"), request_moves.field(text, "turn")) == ("awaiting-asker", "asker")
     posted = calls(tmp_path, "issue", "comment")
     assert len(posted) == 1 and "counter 1: 2" in posted[0][-1] and "line 2: %s" % COUNTER in posted[0][-1]
@@ -114,6 +121,7 @@ def test_the_rewritten_line_is_not_the_items(ready_repo):
     toolchain.require()
     write_request(ready_repo, "q1", lines=(ASKED,))
     assert work(ready_repo, "outcome", "q1", "1", "rewritten", "--line", COUNTER).returncode == 0
+    assert work(ready_repo, "turn", "q1").returncode == 0      # the upstream passes the turn to the asker
     assert work(ready_repo, "turn", "q1").returncode == 0      # the asker passes the turn back
     done = work(ready_repo, "outcome", "q1", "2", "accepted", "--into", "work-queue")
     assert done.returncode == 0, done.stderr

@@ -8,7 +8,6 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
-unbuilt: []
 ---
 
 # Parsing
@@ -136,4 +135,11 @@ the requirement `r1` holds "If the person stops a batch that is stopped, then th
 
 ### [g38] A requirement that leaves out the preposition of its verb's frame is refused naming the verb and the preposition
 - [r38] While a frame of a verb has a preposition and a requirement uses the verb and the requirement omits the preposition, if the person parses the requirement, then the language service shall refuse the request and name the verb and the preposition.
+
+### [g39] A requirement whose verb does not agree in number with its subject is refused naming the verb, a relation's has and holds among them
+- [r39] While a requirement uses a verb and the verb does not agree with the subject of the requirement, if the person parses the requirement, then the language service shall refuse the request and name the verb.
+
+```given
+the requirement `r1` holds "While batches holds an item, when the person shapes the item, the backlog service shall complete the request."
+```
 
