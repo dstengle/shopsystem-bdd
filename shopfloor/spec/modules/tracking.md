@@ -43,6 +43,7 @@ object item kind of file
   relations: imports → module (many)
   relations: overflows → names limit (many)
   relations: refers to → report (many)
+  relations: displaces → item (many)
 
 object backlog
 
