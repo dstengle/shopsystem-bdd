@@ -290,3 +290,12 @@ Feature: Decisions
     Then the decisions service keeps the design-decision d2
     And the design-decision d2 verifies the universal condition u1
     And the decisions service keeps this decisions index
+
+  @g33 @r33
+  Scenario: `work decision --item` commits the decision citing the item
+    Given a design-decision d1
+    And an item i1
+    When the person enters the design-decision d1 with the item i1
+    Then the decisions service keeps the kept change k1
+    And the kept change k1 cites the item i1
+    And the decisions service keeps the design-decision d1

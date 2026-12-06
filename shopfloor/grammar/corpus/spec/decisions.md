@@ -505,3 +505,18 @@ shall [x1: agent the person (constant), x5: service the decisions service (const
     keep(e2, subject: x5, object: x6)
     keep(e3, subject: x5, object: x7)
 ```
+
+## r33
+From: b207 r33.
+
+```reading
+When the person enters a design-decision with an item, the decisions service shall keep a kept change that cites the item and keep the design-decision.
+shall [x1: agent the person (constant), x4: service the decisions service (constant)]
+  when [x2: design-decision, x3: item]
+    request(e1, decisions.enter, subject: x1, object: x2)
+    param(e1, item, x3)
+  response [x5: kept change]
+    cite(subject: x5, object: x3)
+    keep(e2, subject: x4, object: x5)
+    keep(e3, subject: x4, object: x2)
+```
