@@ -1604,3 +1604,42 @@ Feature: Checking
     And the specification service names the remedy r3
     And the rule r1 has the remedy r3
     And the specification service completes this request
+
+  @g185 @r185
+  Scenario: A retired capability names the design-decision that retires it
+    Given a capability c1
+    And the status of the capability c1 is `retired`
+    And no design-decision retires the capability c1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the capability c1
+
+  @g186 @r186
+  Scenario: A retired capability has no live requirement
+    Given a capability c1
+    And the status of the capability c1 is `retired`
+    And a requirement r1
+    And the capability c1 has the requirement r1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the requirement r1
+
+  @g187 @r187
+  Scenario: A capability that replaces a retired one is in the specification
+    Given a capability c1
+    And this specification does not hold the capability c1
+    And a capability c2
+    And the capability c1 replaces the capability c2
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the capability c2
+
+  @g188 @r188
+  Scenario: A retired capability with its design-decision and no live requirement passes the check
+    Given a capability c1
+    And the status of the capability c1 is `retired`
+    And a design-decision d1
+    And the design-decision d1 retires the capability c1
+    And the capability c1 has no requirement
+    When the person validates this specification
+    Then the specification service completes this request

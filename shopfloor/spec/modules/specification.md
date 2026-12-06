@@ -25,6 +25,8 @@ object capability kind of file
   relations: has → section | requirement | feature | requirement group | Behaviour line (many); holds → requirement id | count | order | given block (many)
   relations: specifies → service (one)
   relations: has → stem (one)
+  attributes: status: live | retired
+  relations: replaces → capability (many)
 
 object requirement kind of text
   relations: has → precondition | trigger | logical form | consequence | parse | compiled grammar | translation | response | act | restriction | upper bound | requirement id (many); omits → requirement (many); allows → act (many); oblige → requirement (many); overrides → requirement (many); adds → consequence (many); permits → act (many); retires → requirement id (many); uses → construct | rule (many)
@@ -57,6 +59,7 @@ object design-decision kind of file
   attributes: status: proposed | accepted | rejected | superseded; tier: check | requirement | judgement
   relations: supersedes → design-decision (many); has → route | index entry | section | id (many); holds → qualifier (many); supersedes (supersede) → design-decision (many); verifies → universal condition (many)
   relations: has → enforcer | foundation (many)
+  relations: retires → capability (many)
 
 object feature kind of file
   relations: has → scenario | step (many); holds → scenario (many)

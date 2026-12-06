@@ -533,7 +533,7 @@ Retires: r21. From: b790 r56.
 While an item retires a model line, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the model line.
 shall [x3: service the batches service (constant), x5: service the specification service (constant)]
   while [x1: item, x2: model line]
-    retire#5(subject: x1, object: x2)
+    retire#7(subject: x1, object: x2)
   when [x4: specification]
     request(e1, specification.apply, subject: x3, object: x1, to: x4)
   response [x6: module]
@@ -549,7 +549,7 @@ Retires: r22. From: b790 r57.
 While an item retires a term, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
 shall [x3: service the batches service (constant), x5: service the specification service (constant)]
   while [x1: item, x2: term]
-    retire#5(subject: x1, object: x2)
+    retire#7(subject: x1, object: x2)
   when [x4: specification]
     request(e1, specification.apply, subject: x3, object: x1, to: x4)
   response [x6: module]
@@ -566,9 +566,9 @@ While an item retires a model line that restates an element and the item retires
 shall [x5: service the batches service (constant), x7: service the specification service (constant)]
   while [x1: item, x2: model line, x3: element, x4: term]
     restate(subject: x2, object: x3)
-    retire#5(subject: x1, object: x2)
+    retire#7(subject: x1, object: x2)
     mean(subject: x4, object: x3)
-    retire#5(subject: x1, object: x4)
+    retire#7(subject: x1, object: x4)
   when [x6: specification]
     request(e1, specification.apply, subject: x5, object: x1, to: x6)
   response [x8: module]
@@ -622,7 +622,7 @@ Retires: r48. From: b790 r61.
 While an item retires a module, when the batches service applies the item to a specification, the specification service shall keep a domain model that does not hold the module.
 shall [x3: service the batches service (constant), x5: service the specification service (constant)]
   while [x1: item, x2: module]
-    retire#5(subject: x1, object: x2)
+    retire#7(subject: x1, object: x2)
   when [x4: specification]
     request(e1, specification.apply, subject: x3, object: x1, to: x4)
   response [x6: domain model]
@@ -639,7 +639,7 @@ While a module imports a module and an item retires the module, when the batches
 shall [x4: service the batches service (constant), x6: service the specification service (constant)]
   while [x1: module, x2: module, x3: item]
     import#3(subject: x1, object: x2)
-    retire#5(subject: x3, object: x2)
+    retire#7(subject: x3, object: x2)
   when [x5: specification]
     request(e1, specification.apply, subject: x4, object: x3, to: x5)
   response [x7: domain model]
@@ -656,7 +656,7 @@ Retires: r50. From: b790 r63.
 While an item retires a module and a capability is in the module, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the module.
 shall [x4: service the batches service (constant), x6: service the specification service (constant)]
   while [x1: item, x2: module, x3: capability]
-    retire#5(subject: x1, object: x2)
+    retire#7(subject: x1, object: x2)
     in(x3, x2)
   when [x5: specification]
     request(e1, specification.apply, subject: x4, object: x1, to: x5)
@@ -675,7 +675,7 @@ Retires: r51. From: b790 r64.
 While an item retires a module and a capability has the stem of the module, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and keep no capability in the module.
 shall [x5: service the batches service (constant), x7: service the specification service (constant)]
   while [x1: item, x2: module, x3: capability, x4: stem]
-    retire#5(subject: x1, object: x2)
+    retire#7(subject: x1, object: x2)
     of(x4, x2)
     of(x4, x3)
   when [x6: specification]
@@ -760,4 +760,20 @@ shall [x3: shared vocabulary "the shared vocabulary of this bounded context" (in
   response
     of(x2, x3)
     keep(e2, subject: x6, object: x3)
+```
+
+## r71
+From: b101 r71.
+
+```reading
+While an item retires a capability, when the batches service applies the item to a specification, the specification service shall keep the capability in the specification and set the status of the capability to `retired`.
+shall [x3: service the batches service (constant), x5: service the specification service (constant)]
+  while [x1: item, x2: capability]
+    retire#7(subject: x1, object: x2)
+  when [x4: specification]
+    request(e1, specification.apply, subject: x3, object: x1, to: x4)
+  response
+    in(x2, x4)
+    keep(e2, subject: x5, object: x2)
+    initiates(e3, subject: x5, status(x2) = `retired`)
 ```

@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
-unbuilt: []
+unbuilt: [r133, r134, r135]
 ---
 
 # Drafting
@@ -393,4 +393,13 @@ capabilities, retirements, rewordings and chores.
 
 ### [g131] A term that the shared vocabulary has already is refused
 - [r131] While the shared vocabulary has a term, if the person writes the term into the shared vocabulary with an item, then the drafting service shall refuse the request and name the term.
+
+### [g133] work line retires a capability in an item
+- [r133] When the person retires a capability in an item with a design-decision, the drafting service shall keep an item that retires the capability.
+
+### [g134] work line refuses to retire a capability with a live requirement
+- [r134] If the person retires a capability that has a requirement in an item, then the drafting service shall refuse the request and name the requirement.
+
+### [g135] work line refuses to retire a capability without a design-decision
+- [r135] If the person retires a capability in an item without a design-decision, then the drafting service shall refuse the request and name the capability.
 

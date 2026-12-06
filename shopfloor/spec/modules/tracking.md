@@ -51,6 +51,7 @@ object item kind of file
   relations: has → first mention (many)
   relations: has → item id (one)
   relations: follows → item (many)
+  relations: retires → capability (many)
 
 object backlog
 
@@ -247,6 +248,7 @@ service drafting
   operation retire module(module, item)  outcomes: done | refused: module not in the domain model, module holding a model line, module holding a term, module holding a requirement
   operation import module(module, capability, item)  outcomes: done | refused: module not in the domain model, module already imported
   operation write into shared vocabulary(term, shared vocabulary, item)  outcomes: done | refused: term in the shared vocabulary
+  operation retire capability(capability, item, design-decision)  outcomes: done | refused: requirement of the capability, capability with no design-decision
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)
