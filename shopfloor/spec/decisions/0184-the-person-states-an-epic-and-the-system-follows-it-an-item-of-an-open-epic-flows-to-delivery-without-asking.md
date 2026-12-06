@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-person-states-a
 kind: design-decision
 summary: "An epic, a goal with a finish, is stated by the person in conversation with a session, which ends with the epic and a core set of items; being in an open epic is the go-ahead for an item to be shaped, readied, batched and delivered without the session asking, and the system adds to an epic what it finds delivering it but opens no epic of its own."
 date: 2026-12-06
-status: accepted
+status: superseded
 tier: judgement
 source: [quote-197, quote-198, quote-199, quote-200]
 ---
