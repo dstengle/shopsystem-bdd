@@ -242,3 +242,5 @@ module: tracking
 - **shared vocabulary** (noun) → object shared vocabulary. The vocabulary file `spec/vocabulary/shared.md`, whose terms every module reads, the actors usually. This: the shared vocabulary of this bounded context.
 - **write** (verb, action) → operation drafting.write into shared vocabulary. Forms: writes, wrote, written. Frame: <actor> writes <term> into <shared vocabulary>.
 - **follow** (verb, state) → relation item.follows. An item stands after another item of the same status in the backlog's rank order. Forms: follows, followed. Frame: <item> follows <item>.
+- **mention** (verb, state) → relation message.mentions. A message holds the id of a context request. Forms: mentions, mentioned. Frame: <message> mentions <context request>.
+- **mention** (verb, state) → relation message.mentions. A message holds the id of a requirement. Forms: mentions, mentioned. Frame: <message> mentions <requirement>.
