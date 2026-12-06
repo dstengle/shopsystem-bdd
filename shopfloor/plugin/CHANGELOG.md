@@ -39,7 +39,7 @@ been renamed or retired since.
 
 ## Unreleased
 
-- `shop work backlog` ranks an item taken in from another context (provenance `peer` or `product`) ahead of its state's own items, and `shop work rate` gives such an item with no urgency `high-urgency` when it is rated without one (b29).
+- `shop work backlog` ranks an item taken in from another context (provenance `peer` or `product`) that is not fully rated just ahead of its state's own items, while a rated item of any provenance ranks by its score, and `shop work rate` gives such an item with no urgency `high-urgency` when it is rated without one (b29).
 
 ## 0.54.0: live directives counted and reviewed, and an operational review of batches
 
