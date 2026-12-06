@@ -8,7 +8,7 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35]
-unbuilt: []
+unbuilt: [r50]
 ---
 
 # Scenarios
@@ -286,4 +286,7 @@ the capability `shelf` holds:
 
 ### [g49] generation writes a counter-example with no value of the attribute when the no boxes of the precondition deny every other value
 - [r49] While a requirement of a requirement group of a capability uses `every` and the requirement has a restriction and the precondition of the requirement uses `no-noun` and `and-condition`, when the person generates the feature of the capability, the scenarios service shall keep a counter-example that uses `has-no-value`.
+
+### [g50] generation keeps the scenario of a group whose code names things of two kinds
+- [r50] While a requirement of a requirement group of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the requirement group uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.
 
