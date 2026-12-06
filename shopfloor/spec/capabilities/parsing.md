@@ -8,7 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
-unbuilt: []
+unbuilt: [r33, r34]
 ---
 
 # Parsing
@@ -106,4 +106,10 @@ A line parsed in the controlled language to one meaning or refused with why, its
 
 ### [g32] A requirement of a specification with an old modules folder is refused, not read
 - [r32] While this specification has an old modules folder that holds a model file, if the person parses a requirement, then the language service shall refuse the request and name the old modules folder.
+
+### [g33] A requirement whose subject is a word of no term is refused naming the word and the entry that would declare it
+- [r33] If the person parses a requirement whose subject has a word that no term has, then the language service shall refuse the request and name the word and the vocabulary-entry form.
+
+### [g34] A requirement previewed for an item whose subject is a word of no term is refused naming the word and the entry that would declare it
+- [r34] If the person previews a requirement whose subject has a word that no term has for an item, then the language service shall refuse the request and name the word and the vocabulary-entry form.
 

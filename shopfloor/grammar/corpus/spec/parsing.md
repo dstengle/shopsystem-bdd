@@ -486,3 +486,39 @@ shall [x1: specification "the specification of this bounded context" (indexical)
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x2)
 ```
+
+## r33
+From: b1143 r33.
+
+```reading
+If the person parses a requirement whose subject has a word that no term has, then the language service shall refuse the request and name the word and the vocabulary-entry form.
+shall [x1: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical), x8: artifact the vocabulary-entry form (constant)]
+  if [x2: requirement, x3: subject, x4: word]
+    of(x3, x2)
+    not [x5: term]
+      of(x4, x5)
+    of(x4, x3)
+    request(e1, language.parse, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+    name(e4, subject: x6, object: x8)
+```
+
+## r34
+From: b1143 r34.
+
+```reading
+If the person previews a requirement whose subject has a word that no term has for an item, then the language service shall refuse the request and name the word and the vocabulary-entry form.
+shall [x1: agent the person (constant), x7: service the language service (constant), x8: request "the request the trigger makes" (indexical), x9: artifact the vocabulary-entry form (constant)]
+  if [x2: requirement, x3: subject, x4: word, x6: item]
+    of(x3, x2)
+    not [x5: term]
+      of(x4, x5)
+    of(x4, x3)
+    request(e1, language.preview, subject: x1, object: x2, for: x6)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
+```
