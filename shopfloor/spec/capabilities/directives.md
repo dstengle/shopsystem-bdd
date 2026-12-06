@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: object directive, service conversation: give, promote, drop
 language: codified-2
-retired: []
-unbuilt: []
+retired: [g2, r2]
+unbuilt: [r11, r12, r13]
 ---
 
 # Directives
@@ -20,10 +20,6 @@ The person's short-term directions: given with their quote, told to every sessio
 
 ### [g1] A directive given is kept with its quote
 - [r1] When a session gives a directive, the conversation service shall keep a directive whose quote cites a message.
-
-### [g2] A session that starts is told every live directive
-- [r2] When a session starts, the conversation service shall notify the session of the quote of every directive whose
-  status is `live`.
 
 ### [g3] A live directive promoted to an item becomes promoted
 - [r3] When a session promotes a directive whose status is `live` to an item, the conversation service shall set the
@@ -50,4 +46,13 @@ The person's short-term directions: given with their quote, told to every sessio
 
 ### [g9] A layout file's shop directory holds a given directive
 - [r9] While a context folder holds a layout file that has a shop directory, when a session gives a directive, the conversation service shall keep a directive in the shop directory of the layout file.
+
+### [g11] A session that starts with more than ten live directives is told the directive review
+- [r11] While the number of directives whose status is `live` is more than ten, when a session starts, the conversation service shall notify the session of the directive review.
+
+### [g12] A session that starts is told the directive review of a live directive past the directive age limit
+- [r12] While a directive is `live` and the directive outlasts the directive age limit, when a session starts, the conversation service shall notify the session of the directive and the directive review.
+
+### [g13] A session that starts is told every live directive and the person their number
+- [r13] When a session starts, the conversation service shall notify the session of the quote of every directive whose status is `live` and notify the person of the number of directives whose status is `live`.
 
