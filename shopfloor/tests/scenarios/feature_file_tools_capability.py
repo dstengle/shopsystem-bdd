@@ -116,7 +116,7 @@ def prepare(step):
     elif USES.unlinked(step, w, NAME, PATH):     # a no box of two atoms (b716)
         w["groups"] = 1
     elif AMB.two(w, W.kind):     # a code of two kinds across the group's lines (b737)
-        AMB.prepare_two(step, w, capability, step.repo / "spec" / "index.md")
+        AMB.prepare_two(step, w, capability, layout.located(step.repo).index)
         w["groups"] = 1
     elif AMB.mine(w, W.kind):     # a code that reads two ways bare (b733)
         AMB.prepare(step, w, capability, step.repo / "spec" / "index.md")
