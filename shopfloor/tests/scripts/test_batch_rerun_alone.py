@@ -48,3 +48,21 @@ def test_a_passing_run_or_one_failing_naming_no_test_is_not_run_again(repo):
     assert batch_rerun.alone(repo, "batch-1", runner(0, calls), done(0, "9 passed\n")) == []
     assert batch_rerun.alone(repo, "batch-1", runner(0, calls), done(4, "usage error\n")) == []
     assert calls == []
+
+
+def test_kept_ids_failing_focused_are_refused_not_run_alone_again(repo, monkeypatch):
+    """A resubmit's focused run of kept ids that fail is no whole run: its ids are not run again alone and the review
+    is refused (review-1 f1)."""
+    import batch_tasks
+    from plumbing.shop_files import Refused
+    batch_rerun.keep(repo, "batch-1", ["tests/x.py::test_a", "tests/x.py::test_b"])
+    calls, answers = [], [(1, FAILED), (0, "2 passed\n"), (0, "9 passed\n")]
+    def run_tests(root, tree, strict, workspace, unreached, extra=None, args=()):
+        calls.append(list(args))
+        code, out = answers.pop(0)
+        return "pytest", done(code, out)
+    monkeypatch.setattr(batch_tasks, "run_tests", run_tests)
+    with pytest.raises(Refused):
+        batch_tasks.tests_pass(repo, repo, "work batch review", key="batch-1", alone=True)
+    assert calls == [["tests/x.py::test_a", "tests/x.py::test_b"]]
+    assert batch_rerun.kept(repo, "batch-1") == ["tests/x.py::test_a", "tests/x.py::test_b"]
