@@ -12,8 +12,8 @@ before the command (`prepare`) and read by its Thens:
   holding or capping line, and the Then its feature must hold (`uses`);
 - a capability whose requirement uses `param-of` or governs an operation that makes a referent (b418):
   feature_file_tools_request's;
-- a capability whose requirement uses `no-noun`, `rc-object` and `named` and a step that has an ambiguous text:
-  feature_file_tools_ambiguous's (b733);
+- a capability whose requirement uses `no-noun`, `rc-object` and `named` and a step that has an ambiguous text, or
+  with another requirement of its group that uses `named` and its code: feature_file_tools_ambiguous's (b733, b737);
 - a capability whose requirement uses a construct (b274): its catalogue example (feature_file_tools_uses), of
   `no-noun`, `of-relation` and a code a no box of two atoms (b716);
 - else the capability of the example data, run on by no name.
@@ -115,6 +115,9 @@ def prepare(step):
         w["groups"] = constructs(step.repo)
     elif USES.unlinked(step, w, NAME, PATH):     # a no box of two atoms (b716)
         w["groups"] = 1
+    elif AMB.two(w, W.kind):     # a code of two kinds across the group's lines (b737)
+        AMB.prepare_two(step, w, capability, layout.located(step.repo).index)
+        w["groups"] = 1
     elif AMB.mine(w, W.kind):     # a code that reads two ways bare (b733)
         AMB.prepare(step, w, capability, step.repo / "spec" / "index.md")
         w["groups"] = 1
@@ -158,6 +161,8 @@ def has(step, w):
         text = (step.repo / "features" / ("%s.feature" % NAME)).read_text()
         missing = [g for g in range(1, w["groups"] + 1) if not re.search(r"^  @g%d @" % g, text, re.MULTILINE)]
         assert not missing, "no scenario of the groups %s" % missing
+        if w.get("ambiguous"):      # and every step of one parse (b737)
+            AMB.check(step.repo, NAME)
     elif step.nps[0].startswith("the order counter-example"):      # b275
         USES.counter(step, NAME)
     elif step.nps[0].startswith(("the counter-example", "the boundary")):    # b273

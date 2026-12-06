@@ -14,22 +14,6 @@ shall [x3: service the conversation service (constant)]
     keep(e2, subject: x3, object: x4)
 ```
 
-## r2
-From: conversation#r10, reworded in request words (0.38.0).
-
-```reading
-When a session starts, the conversation service shall notify the session of the quote of every directive whose status is `live`.
-shall [x2: service the conversation service (constant)]
-  when [x1: session]
-    start(e1, subject: x1)
-  response
-    every [x3: directive]
-      status(x3) = `live`
-      scope [x4: quote]
-        of(x4, x3)
-        notify(e2, subject: x2, object: x1, of: x4)
-```
-
 ## r3
 From: conversation#r11, reworded in request words (0.38.0).
 
@@ -136,4 +120,54 @@ shall [x6: service the conversation service (constant)]
     of(x8, x2)
     in(x7, x8)
     keep(e2, subject: x6, object: x7)
+```
+
+## r11
+From: b1107 r11.
+
+```reading
+While the number of directives whose status is `live` is more than ten, when a session starts, the conversation service shall notify the session of the directive review.
+shall [x3: service the conversation service (constant), x4: agent the directive review (constant)]
+  while
+    count more than 10 [x1: directive]
+      status(x1) = `live`
+  when [x2: session]
+    start(e1, subject: x2)
+  response
+    notify(e2, subject: x3, object: x2, of: x4)
+```
+
+## r12
+From: b1107 r12.
+
+```reading
+While a directive is `live` and the directive outlasts the directive age limit, when a session starts, the conversation service shall notify the session of the directive and the directive review.
+shall [x2: agent the directive age limit (constant), x4: service the conversation service (constant), x5: agent the directive review (constant)]
+  while [x1: directive]
+    status(x1) = `live`
+    outlast(subject: x1, object: x2)
+  when [x3: session]
+    start(e1, subject: x3)
+  response
+    notify(e2, subject: x4, object: x3, of: x1)
+    notify(e3, subject: x4, object: x3, of: x5)
+```
+
+## r13
+Retires: r2. From: b1107 r13.
+
+```reading
+When a session starts, the conversation service shall notify the session of the quote of every directive whose status is `live` and notify the person of the number of directives whose status is `live`.
+shall [x2: service the conversation service (constant), x5: agent the person (constant)]
+  when [x1: session]
+    start(e1, subject: x1)
+  response [x6: number]
+    every [x3: directive]
+      status(x3) = `live`
+      scope [x4: quote]
+        of(x4, x3)
+        notify(e2, subject: x2, object: x1, of: x4)
+    number x6 of [x7: directive]
+      status(x7) = `live`
+    notify(e3, subject: x2, object: x5, of: x6)
 ```

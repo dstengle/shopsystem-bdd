@@ -1162,7 +1162,9 @@ Synopsis: `shop work directives [--all] [--hook]`
 
 - `--all`: every directive, with its status.
 - `--hook`: the SessionStart hook's form: the live directives' words under one line telling the session to follow
-  them and pass them on in every brief, nothing when none is live. See [Hooks](#hooks).
+  them and pass them on in every brief, then their number for the session to tell the person, and an offer of the
+  directive review (the skill `shopfloor:reviewing-directives`) when more than ten are live or one is older than
+  7 days, naming those; nothing when none is live. See [Hooks](#hooks).
 
 #### `shop work promote`
 
@@ -2095,7 +2097,7 @@ fails a session: any error exits 0 silently.
 |---|---|---|
 | a session starts | `shop migrate status --hook` | says when the repository's plugin version is behind and `shop migrate upgrade` is pending; nothing when it is current |
 | a session starts | `conversation_hook names` | prints the `shop work names --hook` table of at most 50 open items in rank order and the open batches, with a line naming `shop work names` for the rest, so the session names items as `b3 "Fix the parser"`, never by id alone |
-| a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief; nothing with none |
+| a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief, their number told the person, the directive review offered past ten live or for one older than 7 days; nothing with none |
 | a session starts | `request_hook watch` | prints each request waiting on the other side, and the line to start `shop work watch --forward` with the Monitor tool; nothing with none |
 | Claude shows a message | `conversation_hook display` | gives each item and batch id the message mentions its title (`shop work display --hook`), on the screen only: the transcript and what Claude reads keep the message as written; nothing when no id is known |
 | you send a prompt | `conversation_hook quote` | keeps the session and its transcript in the git dir for `shop work quote`; prints nothing, commits nothing |
