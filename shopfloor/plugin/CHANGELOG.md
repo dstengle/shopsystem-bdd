@@ -47,6 +47,10 @@ been renamed or retired since.
   and goes through the clusters with you one at a time, proposing a title and a goal draft for each; it opens the draft
   epics you accept (`shop work epic open`), joins their ideas and places each idea's capability, and opens or starts
   no epic of its own.
+- **After a merge, the started epics are read again and adjusted** (b1217). The building-a-batch skill, and the
+  batch workflow's report, have the session reread each started epic that `shop work batch merged` names against
+  what was delivered: its remaining items reshaped, split, withdrawn or added, and each change reported to the person
+  without asking.
 - **A merged batch names the started epics it moved** (b1212). `shop work batch merged` prints each started epic
   that holds an item of the batch, with each of its items not yet delivered, to read again against what was
   delivered; a started epic the batch did not move, and an epic that is not started, is not named.
