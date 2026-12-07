@@ -137,3 +137,13 @@ def test_a_name_of_one_stem_in_two_module_folders_is_a_same_stem_clash(tmp_path)
         "b/shelf.py": "import store\nimport shelf_c\n",
     }, '[a]\nfiles = ["a/*.py"]\n\n[b]\nfiles = ["b/*.py"]\n\n[c]\nfiles = ["c/*.py"]\n')
     assert sorted(spec_coupling_imports.imports(root)) == [("c", "b", "b/shelf.py -> c/shelf_c.py")]
+
+
+def test_the_handoff_files_are_the_tracking_modules():
+    """The handoffs capability is tracking's (spec/index.md), so its files are in tracking's table (b1191 f2)."""
+    import spec_coupling_imports
+    from plumbing import plugin_home
+    declared = spec_coupling_imports.groups(plugin_home.PLACE)
+    for name in ("handoff.py", "handoff_cli.py", "handoff_gather.py"):
+        path = plugin_home.relative(plugin_home.SCRIPTS / name)
+        assert spec_coupling_imports.module_of_file(declared, path) == "tracking", path
