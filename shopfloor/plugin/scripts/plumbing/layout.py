@@ -100,6 +100,10 @@ class Layout:
         return self.shop / "directives"
 
     @property
+    def epics(self):
+        return self.shop / "epics"
+
+    @property
     def work(self):
         return self.shop / "work"
 

@@ -1,0 +1,139 @@
+"""The Thens of features/epics.feature (b1208), beside epics_handlers.py: a refusal said and naming what it names, the
+epic the run kept and committed read back from its file (its title, goal, quotes, status and items), and what
+`work epic show` printed (the epic, its title, goal and quotes, and a table row of each item with its status, each
+item after the item it depends on). Each takes a step only in a scenario of the epics capability."""
+import re
+import sys
+
+from vocab import handler
+
+E = sys.modules["shop_epics_world"]
+W = sys.modules["shop_work_queue_world"]
+local = W.local
+PARAMETERS = {"t": "title", "g": "goal"}
+
+
+def refused(step):
+    done = step.context["result"]
+    assert E.outcome(step) == "refused", (step.text, done.stderr)
+    assert W.head(step.repo) == step.context["head"], (step.text, "a refused run committed")
+    return done.stderr
+
+
+def kept(step, name):
+    """The epic the run kept: said done, its file in the run's commit; read back."""
+    done = step.context["result"]
+    assert E.outcome(step) == "done", (step.text, done.stderr)
+    rel = E.epic.rel_of(step.repo, E.acted(step, name))
+    assert W.head(step.repo) != step.context["head"] and rel in W.committed(step.repo), (step.text,
+                                                                                        W.committed(step.repo))
+    return E.read(step, name)
+
+
+def said(name):
+    """How the CLI names a thing the scenario named: an epic `epic-N`, an item `bN`, a title or a goal by its word."""
+    if name[0] == "e":
+        return E.epic_name(name)
+    if name[0] in "ip":
+        return E.item_name(name)
+    return PARAMETERS[name[0]]
+
+
+@local("ThenDoes")
+def then_does(step):
+    """refuses, names, keeps (write), sets the status of, has, holds, precedes."""
+    if not E.mine(step):
+        return False
+    if step.term == "refuse":
+        refused(step)
+    elif step.term == "name":
+        name = step.names[0] if step.names else re.search(r"`--(\w+)`", step.nps[0]).group(1)[0] + "1"
+        assert re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(said(name)), refused(step)), (step.text,
+                                                                                          step.context["result"].stderr)
+    elif step.term == "write":
+        kept(step, step.names[0])
+    elif step.term == "set":
+        assert kept(step, step.names[0]).status == step.values[0].strip("`"), step.text
+    elif step.term == "has" and E.outcome(step) == "refused":     # the title or goal the refused epic lacks
+        kind = PARAMETERS[step.names[1][0]]
+        assert kind in refused(step), (step.text, step.context["result"].stderr)
+    elif step.term == "has":
+        found, other = E.read(step, step.names[0]), step.names[1]
+        if other[0] == "t":
+            assert found.title == E.title_of(other), (step.text, found.title)
+        elif other[0] == "g":
+            assert found.goal == E.goal_of(other), (step.text, found.goal)
+        else:
+            assert E.quote_name(other) in found.quotes, (step.text, found.quotes)
+    elif step.term == "holds":
+        assert E.item_name(step.names[1]) in kept(step, step.names[0]).items, step.text
+    elif step.term == "precede":
+        rows = rows_of(step)
+        first, then = (E.item_name(n) for n in step.names)
+        assert first in rows and then in rows and rows.index(first) < rows.index(then), (step.text, rows)
+    else:
+        return False
+    return None
+
+
+@local("ThenDoesNot")
+def then_does_not(step):
+    """`the epic e2 does not hold the item i1`: the epic the run kept holds it no more."""
+    if not E.mine(step) or step.term != "holds":
+        return False
+    assert E.item_name(step.names[1]) not in kept(step, step.names[0]).items, step.text
+    return None
+
+
+@handler("ThenK_A", "epic")
+@local("ThenK_A", "epic")
+def then_status(step):
+    """`the status of the epic e1 is v`: as its file says."""
+    if not E.mine(step):
+        return False
+    assert E.read(step, step.names[0]).status == step.values[0].strip("`"), step.text
+    return None
+
+
+def rows_of(step):
+    """The item ids of `work epic show`'s table, in order."""
+    done = step.context["result"]
+    assert E.outcome(step) == "returned" or E.outcome(step) == "done", (step.text, done.stderr)
+    return [m.group(1) for m in re.finditer(r"^\| (b\d+) \|", done.stdout, re.MULTILINE)]
+
+
+def shown(step, name, np):
+    """Whether `work epic show` printed the thing: an epic's id, a title, a goal or a quote; an item's row; an item's
+    status in its row."""
+    out = step.context["result"].stdout
+    if np.startswith("the status of "):
+        row = re.search(r"^\| %s \| ([\w-]+) \|" % E.item_name(name), out, re.MULTILINE)
+        return row is not None and row.group(1) == E.status_of(name)
+    if name[0] in "ip":
+        return E.item_name(name) in rows_of(step)
+    word = {"e": E.epic_name, "t": E.title_of, "g": E.goal_of, "q": E.quote_name}[name[0]](name)
+    return re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(word), out) is not None
+
+
+@local("ThenPrints")
+def then_returns(step):
+    if not E.mine(step):
+        return False
+    rows_of(step)
+    assert shown(step, step.names[0], step.nps[0]), (step.text, step.context["result"].stdout)
+    return None
+
+
+@local("ThenPrintsNot")
+def then_returns_not(step):
+    if not E.mine(step):
+        return False
+    rows_of(step)
+    assert not shown(step, step.names[0], step.nps[0]), (step.text, step.context["result"].stdout)
+    return None
+
+
+@handler("ThenDoes", "precede")
+def then_precedes(step):
+    """The registry's key of `the prerequisite p1 precedes the item i1`, which the local `then_does` takes first."""
+    assert then_does(step) is None, step.text
