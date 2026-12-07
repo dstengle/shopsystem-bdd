@@ -1829,3 +1829,40 @@ Feature: Batches
     And the batches service keeps the task t1
     And the item i1 has the task t1
     And the task t1 has the workspace w2
+
+  @g246 @r246
+  Scenario: A merged batch names no started epic it did not move
+    Given a batch b1
+    And the batch b1 exists
+    And an epic e1
+    And the status of the epic e1 is `started`
+    And the epic e1 holds no item in the batch b1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    When the person merges the proposed change p1
+    Then the batches service does not return the epic e1
+
+  @g247 @r247
+  Scenario: A merged batch names each started epic it moved with the epic's items still to deliver, to read again
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the epic e1 holds the item i1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And an item i2
+    And the epic e1 holds the item i2
+    And the status of the item i2 is not `delivered`
+    And an item i3
+    And the epic e1 holds the item i3
+    And the status of the item i3 is not `delivered`
+    And an item i4
+    And the status of the item i4 is not `delivered`
+    And the epic e1 does not hold the item i4
+    When the person merges the proposed change p1
+    Then the batches service returns the epic e1
+    And the batches service returns the item i2
+    And the batches service returns the item i3
+    And the batches service does not return the item i4

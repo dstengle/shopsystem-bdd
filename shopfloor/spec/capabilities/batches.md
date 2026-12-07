@@ -325,3 +325,9 @@ when the change is merged.
 ### [g245] The workspace name of an item's task holds the item id of the item, of either form
 - [r245] While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.
 
+### [g247] A merged batch names each started epic it moved with the epic's items still to deliver, to read again
+- [r247] While an epic whose status is `started` holds an item in a batch, when the person merges the proposed change of the batch, the batches service shall return the epic and every item in the epic whose status is not `delivered`.
+
+### [g246] A merged batch names no started epic it did not move
+- [r246] While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.
+
