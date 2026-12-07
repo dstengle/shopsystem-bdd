@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/tracking
 kind: module
-imports: [specification, upgrades, execution]
+imports: [specification, upgrades, execution, analysis, measurement]
 ---
 
 # Work tracking
@@ -30,6 +30,7 @@ object answer kind of text
 object session kind of agent
   relations: has → workspace | transcript (many)
   relations: works in → context folder (one)
+  relations: runs → plugin (one)
 
 object item kind of file
   attributes: status: shaped | ready | in-batch | delivered | refused | withdrawn | idea | needs-input; provenance: own | peer | product; value: low-value | medium-value | high-value; urgency: low-urgency | medium-urgency | high-urgency; size: small | medium | large
@@ -196,6 +197,8 @@ service conversation
   operation promote(directive, item)  outcomes: done | refused: directive not live, item that does not exist
   operation drop(directive, reason)  outcomes: done | refused: directive not live
   operation read(quote)  outcomes: returned → the quote
+  operation hand off(handoff, summary)  outcomes: done → the handoff
+  operation take up(handoff)  outcomes: done | refused: handoff not open, handoff that does not exist
 
 actor the person kind of agent
 
@@ -340,4 +343,16 @@ object earlier item id form kind of artifact
 
 object cluster kind of text
   relations: holds → item (many)
+
+object handoff kind of file
+  attributes: status: open | taken | superseded
+  lifecycle status: open → taken; open → superseded
+  relations: holds → plugin (many)
+  relations: holds → summary | batch | item | epic | number (many)
+
+object earlier handoff kind of handoff
+
+object summary kind of text
+
+object installed plugin kind of plugin
 ```
