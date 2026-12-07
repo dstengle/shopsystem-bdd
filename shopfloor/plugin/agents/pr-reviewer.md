@@ -71,7 +71,7 @@ On a re-review, a new finding is `fix now` only when the fix's own change is wro
 
 ## The findings file
 
-Your reply is the findings file, in exactly this form; the batch session saves it byte for byte, and `shop work batch reviewed` parses it and refuses any other. Do not number the findings: `work` numbers them. `- item:` is the item's id (`b<j>`) or `-`; `- where:` is `<path>:<line>` or `-`; free text follows, saying what is wrong, why it matters and the fix; a `fix now` finding without it is refused. Quote code and Markdown only inside fenced blocks: a `## ` or `### ` line outside one starts a section or a finding. Under `## Findings` write `None.` when there are none. `## Earlier findings` is only on a re-review, with one line for each finding the brief lists there and no other.
+Your reply is the findings file, in exactly this form; the batch session saves it byte for byte, and `shop work batch reviewed` parses it and refuses any other. Do not number the findings: `work` numbers them. `- item:` is the item's id exactly as the brief's Items list names it (`i<n>`, or `b<j>` for an older item) or `-`; `- where:` is `<path>:<line>` or `-`; free text follows, saying what is wrong, why it matters and the fix; a `fix now` finding without it is refused. Quote code and Markdown only inside fenced blocks: a `## ` or `### ` line outside one starts a section or a finding. Under `## Findings` write `None.` when there are none. `## Earlier findings` is only on a re-review, with one line for each finding the brief lists there and no other.
 
 ```
 ## Verdict
@@ -81,7 +81,7 @@ The batch builds both items; one finding to fix.
 ## Findings
 
 ### Important fix now: abandon leaves the initiative started
-- item: b1
+- item: i1
 - where: scripts/work:12
 The line says `abandoned`; the code writes `started`. Fix: set the status.
 

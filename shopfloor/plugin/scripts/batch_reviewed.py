@@ -79,10 +79,10 @@ def reviewed(root, name, transcript=None):
         text, source = _reply(root, batch, where, transcript)
         items = {t.item: backlog_items.find(root, t.item) for t in batch.tasks}
         in_batch = {n for n, i in items.items() if i.status == "in-batch"}
-        before = batch_findings.open_findings(root, batch.name)
+        before, unnamed = batch_findings.open_findings(root, batch.name), []
         try:
             verdict, found, earlier = batch_findings.parse_findings(
-                text, source, set(items), in_batch, {f.fid for f in before})
+                text, source, set(items), in_batch, {f.fid for f in before}, unnamed)
         except Refused as refused:
             raise Refused("%s: %s: %s" % (COMMAND, batch.name, refused)) from None
         first = batch_findings.next_fid(root, batch.name)
@@ -92,7 +92,7 @@ def reviewed(root, name, transcript=None):
                         ident="review/%s/%s/review-%d" % (shop_files.context_path(root), batch.name, k),
                         pull_request=batch.pull_request, head=head,
                         range="%s..%s" % (done[-1].head if done else batch.forked_from, head),
-                        result="fix-now", verdict=verdict, findings=found, earlier=earlier)
+                        result="fix-now", verdict=verdict, findings=found, earlier=earlier, unnamed=unnamed)
         still = _open_after(review, before)
         review.result = "fix-now" if still else "clean"
         text, body = batch_findings.render(review), where / ("review-%d.md" % k)
@@ -108,8 +108,19 @@ def reviewed(root, name, transcript=None):
         return review
 
 
+def notices(review):
+    """A line for each finding kept with no item, as it named an item outside the batch (review-guarantees r14)."""
+    return ['%s %s %s names - item: %s, not an item of the batch; kept with no item' % (
+        f.fid, f.grade, batch_findings.quoted(f.title), item) for f, item in review.unnamed]
+
+
 def said(root, review):
-    """What `work batch reviewed` prints (D12), right after it: the findings still open."""
+    """What `work batch reviewed` prints (D12), right after it: the findings still open, after a notice of each finding
+    kept with no item."""
+    return "\n".join(notices(review) + [_still(root, review)])
+
+
+def _still(root, review):
     still = batch_findings.open_findings(root, review.batch)
     fix = sum(f.triage == "fix now" for f in review.findings)
     count = "%d finding%s" % (len(review.findings), "" if len(review.findings) == 1 else "s")

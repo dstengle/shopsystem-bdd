@@ -56,7 +56,7 @@ def example():
 def test_r16_each_finding_is_graded_and_written_to_the_findings_file():
     has("Give every finding a grade (`Critical`, `Important` or `Minor`) and a triage (`fix now`, `observation` or "
         "`drop`), and give them in the findings file's content, your reply.")
-    verdict, found, earlier = batch_findings.parse_findings(example(), "pr-reviewer.md", {"b1"}, {"b1"}, {"f1"})
+    verdict, found, earlier = batch_findings.parse_findings(example(), "pr-reviewer.md", {"i1"}, {"i1"}, {"f1"})
     assert verdict and found and earlier == {"f1": "fixed"}
     assert all(f.grade in batch_findings.GRADES for f in found)
 
