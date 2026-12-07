@@ -114,9 +114,6 @@ def hand_off(root, summary):
     """`work handoff "<summary>"`: a new open handoff holding the summary and what is in flight (handoff_gather), each
     open one before it superseded, in one commit."""
     import handoff_gather
-    if not (summary or "").strip():
-        raise Refused("the summary is empty: give what you were doing, what was settled, the next step and what you "
-                      "asked the person")
     earlier = [h for h in handoffs(root) if h.status == "open"]
     name = "handoff-%d" % (max(map(number, names(root)), default=0) + 1)
     plugin, installed = handoff_gather.plugins(root)
