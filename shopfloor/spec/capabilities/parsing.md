@@ -8,6 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
+unbuilt: [r40, r41, r42]
 ---
 
 # Parsing
@@ -142,4 +143,13 @@ the requirement `r1` holds "If the person stops a batch that is stopped, then th
 ```given
 the requirement `r1` holds "While batches holds an item, when the person shapes the item, the backlog service shall complete the request."
 ```
+
+### [g40] A reply trigger that says what the reply returned or refused with is parsed
+- [r40] When the person parses a requirement that uses `reply-result`, the language service shall complete the request.
+
+### [g41] The logical form keeps what a reply returned as a reply result of the replied request
+- [r41] When the person parses a requirement that uses `reply-result` with the logical form, the language service shall return a logical form that holds a reply result.
+
+### [g42] A reply result of a kind that no outcome of the operation yields is refused naming the reply result
+- [r42] While a requirement has a reply result and the requirement uses `reply-result` and an operation and no operation outcome of the operation yields the reply result, if the person parses the requirement, then the language service shall refuse the request and name the reply result.
 

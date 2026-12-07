@@ -71,6 +71,9 @@ requirements = [
   "parsing#r37: When the person parses a requirement that uses `of-relation-again` with the logical form, the language service shall return a logical form that holds a shared image.",
   "parsing#r38: While a frame of a verb has a preposition and a requirement uses the verb and the requirement omits the preposition, if the person parses the requirement, then the language service shall refuse the request and name the verb and the preposition.",
   "parsing#r39: While a requirement uses a verb and the verb does not agree with the subject of the requirement, if the person parses the requirement, then the language service shall refuse the request and name the verb.",
+  "parsing#r40: When the person parses a requirement that uses `reply-result`, the language service shall complete the request.",
+  "parsing#r41: When the person parses a requirement that uses `reply-result` with the logical form, the language service shall return a logical form that holds a reply result.",
+  "parsing#r42: While a requirement has a reply result and the requirement uses `reply-result` and an operation and no operation outcome of the operation yields the reply result, if the person parses the requirement, then the language service shall refuse the request and name the reply result.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
