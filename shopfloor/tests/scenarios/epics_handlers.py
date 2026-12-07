@@ -4,9 +4,11 @@ once the world is written. Each takes a step only in a scenario of the epics cap
 work_queue_world's `local` table, so it is tried before another capability's handler of the same key."""
 import importlib.util
 import sys
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+import plugin_found
+from plumbing import layout
+
+HERE = layout.located(plugin_found.CONTEXT).scenarios
 
 
 def shared(name, file):

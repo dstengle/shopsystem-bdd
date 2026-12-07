@@ -5,6 +5,7 @@ import model_frontmatter
 import pytest
 import shop_run
 from backlog_testing import REPO, git
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
 PATH = "ex.com/prod/ctx"
@@ -18,7 +19,7 @@ FILES = {
     "request": (".shop/requests/q1.md", {"asker": "other", "status": "open", "turn": "upstream"}),
     "quote": (".shop/quotes/1.md", {"session": "s", "message": "m", "date": "2026-12-01"}),
     "directive": (".shop/directives/1.md", {"status": "live", "date": "2026-12-01", "quote": "1"}),
-    "epic": (".shop/epics/1.md", {"status": "draft"}),
+    "epic": (str(layout.default().epics / "1.md"), {"status": "draft"}),
     "design-decision": ("spec/decisions/0001-x.md", {"summary": "X.", "status": "accepted"}),
     "capability": ("spec/capabilities/thing.md", {"title": "Thing", "language": "codified-2"}),
     "universal conditions file": ("spec/universal.md", {"title": "Universal", "language": "codified-2"}),
