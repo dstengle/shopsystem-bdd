@@ -26,8 +26,13 @@ def test_items_of_no_dependency_go_by_value_the_highest_first():
 
 
 def test_a_prerequisite_goes_before_an_item_of_higher_value():
-    items = [item(1, "high-value", depends_on=("b2",)), item(2, "low-value"), item(3, "medium-value")]
+    items = [item(1, "high-value", depends_on=("b2",)), item(2, "low-value"), item(3, "low-value")]
     assert names(epic.ordered(items, epic_roadmap.by_value)) == ["b2", "b1", "b3"]
+
+
+def test_a_high_value_item_of_no_dependency_goes_before_a_low_value_prerequisite():
+    items = [item(1, "high-value", depends_on=("b3",)), item(2, "high-value"), item(3, "low-value")]
+    assert names(epic.ordered(items, epic_roadmap.by_value)) == ["b2", "b3", "b1"]
 
 
 def test_epics_go_by_rank_and_an_unranked_one_last():
