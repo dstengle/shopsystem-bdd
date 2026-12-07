@@ -43,10 +43,23 @@ def test_a_request_with_a_plural_object_is_found_only_in_a_trigger_and_only_of_a
 
 def test_a_response_request_with_a_plural_object_is_found():
     params = ["o_note_Params_0"]
-    request = ["k_service_ActReq_k_service", "PPos", ["q_remove_1_1", np("DetEvery"), params]]
+    for det in ("DetThePl", "DetPl", "DetTwo", "(DetCount AtLeast Many2)"):
+        request = ["k_service_ActReq_k_service", "PPos", ["q_remove_1_1", np(det), params]]
+        assert spec_one_thing.plural(VOCAB, request)[0] == "remove", det
+    request = ["k_service_ActReq_k_service", "PPos", ["q_remove_1_1", ["k_note_And", ["k_note_Two", np("DetA")[1],
+                                                                                      np("DetA")[1]]], params]]
     assert spec_one_thing.plural(VOCAB, request)[0] == "remove"
     request = ["k_service_ActReq_k_service", "PPos", ["q_remove_1_1", np("DetA"), params]]
     assert spec_one_thing.plural(VOCAB, request) is None
+
+
+def test_a_response_request_of_every_thing_is_a_fan_out_and_a_trigger_s_is_still_found():
+    """i1231: a response's request of "every K" with its parameters is a fan-out, no plural object; in a trigger it
+    is one still."""
+    request = ["k_service_ActReq_k_service", "PPos", ["q_remove_1_1", np("DetEvery"), ["o_note_Params_0"]]]
+    assert spec_one_thing.every(np("DetEvery")) and not spec_one_thing.every(np("DetTwo"))
+    assert spec_one_thing.plural(VOCAB, request) is None
+    assert spec_one_thing.plural(VOCAB, trigger(["q_remove_1_1", np("DetEvery"), ["o_note_Params_0"]]))[0] == "remove"
 
 
 def test_the_request_a_reply_is_on_with_a_plural_object_is_found():

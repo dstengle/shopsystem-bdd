@@ -169,6 +169,12 @@ CONSTRUCTS = [
       "<parameter> <value>", r"%s_ActReq_%s" % (K, K),
       "When the person enters a design-decision, the decisions service shall publish the design-decision with the "
       "summary `s1`.", None, "request"),
+    c("fan-out-request", "a response's request of an operation of every thing, each with parameters that may depend on "
+      "its thing, read as one parallel set of requests: a fan-out (i1231, decision 0186)", "<doer> shall <operation "
+      "verb> every <noun> with the <parameter> of the <noun>", r"%s_ActReq_%s" % (K, K),
+      "When the person enters a design-decision, the decisions service shall enter every design-decision that the "
+      "design-decision supersedes with the tier of the design-decision.", r"_ActReq_k_\w+ PPos \(q_\w+ \(k_\w+_One "
+      r"\(k_\w+_Simple \(k_\w+_Det DetEvery", "request"),
     c("reply-trigger", "a trigger on a service's reply to a request of an operation, said with the request it is on and "
       "the object of that request (b626, design-decisions 0121, 0127, 0134)",
       "<service> completes|returns|refuses the request to <operation verb> <np>", r"rq_\w+",

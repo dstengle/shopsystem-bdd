@@ -1842,6 +1842,35 @@ shall [x3: service the work service (constant), x5: thing `n1` (parameter)]
     noparam(e2, verdict)
 ```
 
+### "shall settle every line of the stage with the note `n1`": a fan-out of requests
+
+A response's request whose object is "every K" (i1231, construct `fan-out-request`; design-decision 0186) is a
+fan-out: one request of the operation for each K, each with its parameters, read as one parallel set of requests the
+core can wait on together. Its logical form is R6's every box over the request: `every [x: K] ... scope request(e, O,
+subject: D, object: x)` with its `param` and `noparam` atoms in the scope. A parameter may depend on the K: "the T of
+the K" after "every K" binds to the K of each request (R2), so "shall enter every design-decision that the
+design-decision supersedes with the tier of the design-decision" gives each request its own design-decision's tier,
+`tier(x) = v` and `param(e, tier, v)` in the scope. Only "every K" fans out: a request of a count, a number word, a
+plural or a list joined by "and" is still refused (b420), and so is "every K" in a trigger's request.
+
+```reading
+When a session ends a stage, the work service shall settle every line of the stage with the note `n1`.
+shall [x3: service the work service (constant), x5: thing `n1` (parameter)]
+  when [x1: session, x2: stage]
+    request(e1, work.end, subject: x1, object: x2)
+  response
+    every [x4: line]
+      of(x4, x2)
+      scope
+        request(e2, work.settle, subject: x3, object: x4)
+        param(e2, note, x5)
+```
+
+```reading
+When a session ends a stage, the work service shall settle two lines of the stage with the note `n1`.
+refused: a request acts on one thing: "two lines of the stage" is a plural object of settle; say one thing, or the collection by its frame's own words
+```
+
 ### "completes the request to settle a line": a trigger on a reply
 
 A trigger may be a service's reply to a request (b626, construct `reply-trigger`; design-decisions 0121, 0127 and
@@ -1945,7 +1974,7 @@ lists the checklists." (every checklist) read "the person lists the checklists" 
 first frame's object would be a plural. A line whose every reading gives a request a plural object is refused naming
 the object and the verb; one request on several objects is several requests. A response's act of such a verb is no
 request and keeps its plurals ("the toolchain service shall install every analysis tool"), and so do the frames of a
-verb naming no operation. A line that still reads two ways is refused naming its words and, when its readings are two
+verb naming no operation; a response's request of "every K" with its parameters is a fan-out (`fan-out-request`). A line that still reads two ways is refused naming its words and, when its readings are two
 frames of one verb, both frames.
 
 ```reading

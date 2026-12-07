@@ -73,7 +73,7 @@ def given_recorded(step):
 # The kinds a bare `a K k1` brings in with nothing more: the When, or a Given of what is said of it, makes the thing.
 INTRODUCED = frozenset({
     "adapter contract", "adapter spec", "ambiguous text", "module", "batch plan", "batch summary form", "batch summary",
-    "channel", "chore", "construct", "contract", "defect", "digression", "element", "enforcer", "foundation", "fragment",
+    "channel", "chore", "construct", "contract", "defect", "digression", "element", "enforcer", "fan-out", "foundation", "fragment",
     "heading", "idea", "opening phase", "operation", "pip command", "plural object", "question", "quote", "ratio", "reading rule",
     "replied request", "reply result", "requester", "review", "review wait", "role", "session time", "session", "test run", "thread", "token",
     "shared image", "translation", "turn", "value in use", "wall time"})

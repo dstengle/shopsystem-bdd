@@ -1133,6 +1133,32 @@ shall [x1: agent the person (constant), x3: service the decisions service (const
     param(e2, summary, x4)
 ```
 
+## fan-out-request
+
+a response's request of an operation of every thing, each with parameters that may depend on its thing, read as one parallel set of requests: a fan-out (i1231, decision 0186)
+
+- Purpose: Lets a response request one operation of every thing it names, each request with its own parameters, so a line can say a fan-out the core waits on as one set.
+- Since: i1231
+- Form: <doer> shall <operation verb> every <noun> with the <parameter> of the <noun>
+- Functions: `k_\w+_ActReq_k_\w+`
+- Cited by: parsing#r43, parsing#r44
+- Context: `grammar/corpus/constructs/request/`
+- Example and its reading:
+
+```construct
+When the person enters a design-decision, the decisions service shall enter every design-decision that the design-decision supersedes with the tier of the design-decision.
+shall [x1: agent the person (constant), x3: service the decisions service (constant)]
+  when [x2: design-decision]
+    request(e1, decisions.enter, subject: x1, object: x2)
+  response
+    every [x4: design-decision]
+      supersede(subject: x2, object: x4)
+      scope [x5: tier]
+        tier(x4) = x5
+        request(e2, decisions.enter, subject: x3, object: x4)
+        param(e2, tier, x5)
+```
+
 ## reply-trigger
 
 a trigger on a service's reply to a request of an operation, said with the request it is on and the object of that request (b626, design-decisions 0121, 0127, 0134)
