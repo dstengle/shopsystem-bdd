@@ -8,7 +8,8 @@ reading gives a request (b726), and on its failure of that request (b727, `reply
 trigger whose responses ask the registry to lodge the design-decision on a shelf with its keeper (`oblique-role`, a
 thing parameter), the second with a summary too, which `spec explain` of the second reads the first's request in
 (b742), and of lodge's two frames of two prepositions the one the line used (b751), or the one preposition its two
-frames share when neither takes the kinds of the request (b756: the registry, an actor, on <agent>)."""
+frames share when neither takes the kinds of the request (b756: the registry, an actor, on <agent>); and r1 a line whose
+response asks the registry to publish the design-decision with no parameter (i1230, `BARE`)."""
 import importlib.util
 import sys
 from pathlib import Path
@@ -56,6 +57,8 @@ def apart(step):
     VALUE.line(REASONED, FORBIDDEN.replace("summary taken", CLOSED))(step)
     port = next(p for p in layout.located(step.repo).spec.rglob("registry.md") if "refused: " in p.read_text())
     port.write_text(port.read_text().replace("refused: summary taken", "refused: summary taken, " + CLOSED))
+# response-request without parameters (i1230): the verb that names the operation alone, a request of it all the same
+BARE = "When the person enters a design-decision, the decisions service shall publish the design-decision."
 PLURAL = ("When the registry completes the request to publish every design-decision, the decisions service shall keep "
           "a design-decision.")
 # fan-out-request (i1231): a response's request of every K, its parameter the K's own value; of a count, refused
@@ -175,6 +178,8 @@ ROWS = [
     (("requirement use `response-request`", "requirement use `count`", "requirement has plural object"), counting, {}),
     (("requirement use `reply-trigger`", "requirement has plural object"), plural, {}),
     (("requirement use `reply-trigger`",), replying, {}, ("capability has requirement", "requirement has translation")),
+    (("requirement use `response-request`", "requirement has response", "response has no parameter"),
+     lambda step: requesting(step, BARE), {}),
     (("requirement use `response-request`",), requesting, {},
      ("capability has requirement", "requirement has translation")),
 ]

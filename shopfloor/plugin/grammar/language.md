@@ -42,7 +42,7 @@ shall [x3: service the work service (constant)]
   when [x1: session, x2: stage]
     request(e1, work.end, subject: x1, object: x2)
   response [x4: file]
-    write(e2, subject: x3, object: x4)
+    request(e2, work.write, subject: x3, object: x4)
 ```
 
 The subject of a response with no trigger ("A session shall ...", U7) is a response referent here too; how the
@@ -82,7 +82,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response [x5: stage]
-    end(e2, subject: x4, object: x5)
+    request(e2, work.end, subject: x4, object: x5)
 ```
 
 ```reading
@@ -93,7 +93,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response
-    end(e2, subject: x4, object: x2)
+    request(e2, work.end, subject: x4, object: x2)
 ```
 
 ## R2. "the K" binds to something the line gave, else it is refused
@@ -282,7 +282,7 @@ shall [x3: service the work service (constant)]
     request(e1, work.end, subject: x1, object: x2)
   response
     not [x4: file]
-      write(e2, subject: x3, object: x4)
+      request(e2, work.write, subject: x3, object: x4)
 ```
 
 ## R5. "X shall V only Ks that P": every K that X Vs meets P
@@ -487,7 +487,7 @@ and the check neither refuses it nor reports it.
 A session may write a file.
 may []
   response [x1: session, x2: file]
-    write(e1, subject: x1, object: x2)
+    request(e1, work.write, subject: x1, object: x2)
 ```
 
 ```reading
@@ -710,7 +710,7 @@ shall [x2: artifact the stage form (constant), x3: agent the person (constant), 
   response
     return(e2, subject: x4, object: x1)
     not
-      write(e3, subject: x4, object: x1)
+      request(e3, work.write, subject: x4, object: x1)
 ```
 
 ```reading
@@ -822,7 +822,7 @@ shall [x2: agent the person (constant), x3: service the work service (constant)]
   when
     request(e1, work.open, subject: x2, the board)
   response
-    end(e2, subject: x3, object: x1)
+    request(e2, work.end, subject: x3, object: x1)
 ```
 
 ```reading
@@ -833,7 +833,7 @@ shall [x2: agent the person (constant), x3: service the work service (constant)]
   when
     request(e1, work.open, subject: x2, the board)
   response
-    end(e2, subject: x3, object: x1)
+    request(e2, work.end, subject: x3, object: x1)
 ```
 
 ```reading
@@ -896,7 +896,7 @@ shall [x2: agent the person (constant), x3: service the work service (constant)]
     request(e1, work.open, subject: x2, the board)
   response
     not
-      write(e2, subject: x3, object: x1)
+      request(e2, work.write, subject: x3, object: x1)
 ```
 
 A value between two named values: `1.10.0` is after `1.9.0`, as a release is, and needs no entry of its own.
@@ -935,7 +935,7 @@ shall [x2: agent the person (constant), x3: service the work service (constant)]
   when
     request(e1, work.open, subject: x2, the board)
   response
-    end(e2, subject: x3, object: x1)
+    request(e2, work.end, subject: x3, object: x1)
 ```
 
 ```reading
@@ -1029,7 +1029,7 @@ shall [x1: agent the person (constant), x2: service the work service (constant)]
   response
     every [x3: file]
       scope
-        give(e2, subject: x2, object: x3, to: x1)
+        request(e2, work.give, subject: x2, object: x3, to: x1)
         ordered(x3, version, ascending)
 ```
 
@@ -1119,7 +1119,7 @@ shall [x2: agent the person (constant), x3: service the work service (constant)]
   when
     request(e1, work.open, subject: x2, the board)
   response
-    end(e2, subject: x3, object: x1)
+    request(e2, work.end, subject: x3, object: x1)
 ```
 
 "is not `a`, `b` or `c`": none of them.
@@ -1153,7 +1153,7 @@ shall [x2: agent the person (constant), x3: service the work service (constant)]
   when
     request(e1, work.open, subject: x2, the board)
   response
-    end(e2, subject: x3, object: x1)
+    request(e2, work.end, subject: x3, object: x1)
 ```
 
 "has no T": the value absent, which is no listed value.
@@ -1185,7 +1185,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response
-    end(e2, subject: x4, object: x1)
+    request(e2, work.end, subject: x4, object: x1)
 ```
 
 ```reading
@@ -1206,7 +1206,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response
-    end(e2, subject: x4, object: x1)
+    request(e2, work.end, subject: x4, object: x1)
 ```
 
 ```reading
@@ -1300,7 +1300,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response
-    end(e2, subject: x4, object: x1)
+    request(e2, work.end, subject: x4, object: x1)
 ```
 
 ```reading
@@ -1313,7 +1313,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response
-    end(e2, subject: x4, object: x1)
+    request(e2, work.end, subject: x4, object: x1)
 ```
 
 ```reading
@@ -1326,7 +1326,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response
-    end(e2, subject: x4, object: x1)
+    request(e2, work.end, subject: x4, object: x1)
 ```
 
 A code that is no number is a parameter:
@@ -1341,7 +1341,7 @@ shall [x3: number `limit` (parameter), x4: agent the person (constant), x5: serv
   when
     request(e1, work.open, subject: x4, the board)
   response
-    end(e2, subject: x5, object: x1)
+    request(e2, work.end, subject: x5, object: x1)
 ```
 
 The Ks a number counts are made inside its box:
@@ -1436,7 +1436,7 @@ shall [x4: agent the person (constant), x5: service the work service (constant)]
   when
     request(e1, work.open, subject: x4, the board)
   response
-    end(e2, subject: x5, object: x3)
+    request(e2, work.end, subject: x5, object: x3)
 ```
 
 What restricts "two Ks" restricts each, and a K it makes is one both share:
@@ -1464,9 +1464,9 @@ shall [x3: service the work service (constant)]
   when [x1: session, x2: stage]
     request(e1, work.end, subject: x1, object: x2)
   response [x4: file, x5: file]
-    write(e2, subject: x3, object: x4)
+    request(e2, work.write, subject: x3, object: x4)
     distinct(x5, x4)
-    write(e3, subject: x3, object: x5)
+    request(e3, work.write, subject: x3, object: x5)
 ```
 
 "another K" after "two Ks" is distinct from both:
@@ -1651,7 +1651,7 @@ shall [x4: agent the person (constant), x5: service the work service (constant)]
   when
     request(e1, work.open, subject: x4, the board)
   response
-    end(e2, subject: x5, object: x1)
+    request(e2, work.end, subject: x5, object: x1)
 ```
 
 ```reading
@@ -1828,8 +1828,10 @@ request is, is a request too (b543, construct `response-request`; design-decisio
 driven port, or any service, for an operation, its doer the requester. Its logical form is a trigger's: `request(e,
 O, subject: D, ...)` with `param` and `noparam` (`request-params`). `spec check` counts it as a request of O (v_m7),
 and a line triggered on the refusal of the thing O is on states O's refusal reasons (v_m4). A response's act of such a
-verb said with no parameter keeps its event atom. What the request then sets off in the service's own lines is not
-followed yet.
+verb said with no parameter is a request of O too (i1230; design-decision 0186): `request(e, O, subject: D, object:
+x)` with no `param` or `noparam` atom, which `spec check` counts as a request of O (v_m7, v_pb1) and the check keys
+`req(O,())`, as it keys the act of the verb. What the request then sets off in the service's own lines is not followed
+yet.
 
 ```reading
 When a session ends a stage, the work service shall settle a line with the note `n1` and without a verdict.
@@ -1840,6 +1842,15 @@ shall [x3: service the work service (constant), x5: thing `n1` (parameter)]
     request(e2, work.settle, subject: x3, object: x4)
     param(e2, note, x5)
     noparam(e2, verdict)
+```
+
+```reading
+When a session ends a stage, the work service shall settle a line.
+shall [x3: service the work service (constant)]
+  when [x1: session, x2: stage]
+    request(e1, work.end, subject: x1, object: x2)
+  response [x4: line]
+    request(e2, work.settle, subject: x3, object: x4)
 ```
 
 ### "shall settle every line of the stage with the note `n1`": a fan-out of requests
@@ -1933,7 +1944,7 @@ shall [x3: service the work service (constant)]
     request(e1, work.end, subject: x1, object: x2)
   response [x4: worktree]
     of(x4, x1)
-    inspect(e2, subject: x3, object: x4)
+    request(e2, work.inspect, subject: x3, object: x4)
 ```
 
 ```reading
@@ -2083,7 +2094,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response
-    end(e2, subject: x4, object: x1)
+    request(e2, work.end, subject: x4, object: x1)
 ```
 
 ```reading
@@ -2108,7 +2119,7 @@ shall [x1: agent the person (constant), x2: service the work service (constant)]
   response
     not [x3: stage, x4: session]
       follow(subject: x4, object: x3)
-      end(e2, subject: x2, object: x3)
+      request(e2, work.end, subject: x2, object: x3)
 ```
 
 ```reading
@@ -2134,7 +2145,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   response
     not [x5: stage]
       of(x2, x5)
-      end(e2, subject: x4, object: x5)
+      request(e2, work.end, subject: x4, object: x5)
 ```
 
 ```reading
@@ -2174,7 +2185,7 @@ shall [x3: agent the person (constant), x4: service the work service (constant)]
   when
     request(e1, work.open, subject: x3, the board)
   response
-    end(e2, subject: x4, object: x1)
+    request(e2, work.end, subject: x4, object: x1)
 ```
 
 ```reading

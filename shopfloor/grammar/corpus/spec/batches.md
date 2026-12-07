@@ -28,7 +28,7 @@ shall [x3: service the batches service (constant)]
     of(x4, x1)
     return(e2, subject: x3, object: x4)
     not [x5: question]
-      ask(e3, subject: x3, object: x5)
+      request(e3, context requests.ask, subject: x3, object: x5)
 ```
 
 ## r61
@@ -351,7 +351,7 @@ shall [x3: agent the person (constant), x5: service the batches service (constan
     of(x4, x2)
     request(e1, batches.merge, subject: x3, object: x4)
   response
-    deliver(e2, subject: x5, object: x1)
+    request(e2, backlog.deliver, subject: x5, object: x1)
     initiates(e3, subject: x5, status(x2) = `merged`)
 ```
 
@@ -402,7 +402,7 @@ shall [x5: agent the person (constant), x7: service the batches service (constan
     of(x6, x2)
     request(e1, batches.merge, subject: x5, object: x6)
   response
-    resolve(e2, subject: x7, object: x4)
+    request(e2, context requests.resolve, subject: x7, object: x4)
 ```
 
 ## r109
@@ -425,7 +425,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   if
     request(e1, batches.open, subject: x9, object: x8)
   response
-    reopen#2(e2, subject: x10, object: x1)
+    request(e2, backlog.reopen, subject: x10, object: x1)
     name(e3, subject: x10, object: x5)
 ```
 
@@ -449,7 +449,7 @@ shall [x4: agent the person (constant), x6: service the batches service (constan
     request(e1, batches.open, subject: x4, object: x5)
   response
     not
-      allocate(e2, subject: x6, object: x3)
+      request(e2, backlog.allocate, subject: x6, object: x3)
 ```
 
 ## r111
@@ -486,7 +486,7 @@ shall [x2: agent the person (constant), x3: service the batches service (constan
       in(x4, x1)
       status(x4) = `in-batch`
       scope
-        restore(e3, subject: x3, object: x4)
+        request(e3, backlog.restore, subject: x3, object: x4)
 ```
 
 ## r125
@@ -521,7 +521,7 @@ shall [x2: agent the review limit (constant), x3: agent the person (constant), x
     request(e1, batches.open, subject: x3, object: x4)
   response
     not
-      allocate(e2, subject: x5, object: x1)
+      request(e2, backlog.allocate, subject: x5, object: x1)
 ```
 
 ## r135
@@ -900,7 +900,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   when [x13: batch]
     request(e1, batches.open, subject: x12, object: x13)
   response
-    allocate(e2, subject: x14, object: x1)
+    request(e2, backlog.allocate, subject: x14, object: x1)
 ```
 
 ## r171
@@ -987,7 +987,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   when [x5: batch]
     request(e1, batches.open, subject: x4, object: x5)
   response
-    reopen#2(e2, subject: x6, object: x1)
+    request(e2, backlog.reopen, subject: x6, object: x1)
     every [x7: bar check]
       not
         meet(subject: x1, object: x7)
@@ -1058,7 +1058,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     request(e1, batches.open, subject: x12, object: x8)
   response
     not
-      reopen#2(e2, subject: x13, object: x1)
+      request(e2, backlog.reopen, subject: x13, object: x1)
 ```
 
 ## r194
@@ -1080,7 +1080,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   when [x7: batch]
     request(e1, batches.open, subject: x6, object: x7)
   response [x9: batch, x10: batch plan, x11: task, x12: workspace, x13: specification]
-    allocate(e2, subject: x8, object: x1)
+    request(e2, backlog.allocate, subject: x8, object: x1)
     in(x1, x9)
     keep(e3, subject: x8, object: x9)
     of(x10, x9)
@@ -1088,7 +1088,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     of(x11, x1)
     of(x12, x11)
     of(x13, x12)
-    apply(e5, subject: x8, object: x1, to: x13)
+    request(e5, specification.apply, subject: x8, object: x1, to: x13)
 ```
 
 ## r195
@@ -1119,7 +1119,7 @@ shall [x5: service the specification service (constant), x7: service the batches
     request(x6, specification.check, object: x4)
     fail(e1, subject: x5, object: x6)
   response
-    reopen#2(e2, subject: x7, object: x2)
+    request(e2, backlog.reopen, subject: x7, object: x2)
     every [x8: rule, x9: requirement]
       of(x9, x2)
       violate(subject: x9, object: x8)
@@ -1161,7 +1161,7 @@ shall [x4: agent the person (constant), x5: service the batches service (constan
   response [x6: workspace, x7: specification]
     of(x6, x3)
     of(x7, x6)
-    apply(e2, subject: x5, object: x1, to: x7)
+    request(e2, specification.apply, subject: x5, object: x1, to: x7)
 ```
 
 ## r199
@@ -1269,7 +1269,7 @@ shall [x1: service the batches service (constant)]
       on(x5, x2)
       of(x5, x4)
       scope
-        reopen#2(e2, subject: x1, object: x4)
+        request(e2, backlog.reopen, subject: x1, object: x4)
 ```
 
 ## r204
@@ -1291,7 +1291,7 @@ shall [x6: agent the person (constant), x7: service the batches service (constan
   response [x8: workspace, x9: specification]
     of(x8, x3)
     of(x9, x8)
-    apply(e2, subject: x7, object: x5, to: x9)
+    request(e2, specification.apply, subject: x7, object: x5, to: x9)
 ```
 
 ## r205
@@ -1445,7 +1445,7 @@ shall [x7: agent the driver (constant), x8: service the batches service (constan
   when
     request(e1, batches.advance, subject: x7, object: x1)
   response [x9: batch step, x11: batch brief]
-    resume(e2, subject: x8, object: x1)
+    request(e2, batches.resume, subject: x8, object: x1)
     instruction(x9) = `build task`
     return(e3, subject: x8, object: x9)
     every [x10: task]
@@ -1491,7 +1491,7 @@ shall [x12: agent the driver (constant), x13: service the batches service (const
     request(e1, batches.advance, subject: x12, object: x1)
   response [x14: batch step]
     initiates(e2, subject: x13, status(x2) = `done`)
-    submit(e3, subject: x13, object: x1)
+    request(e3, batches.submit, subject: x13, object: x1)
     instruction(x14) = `review change`
     return(e4, subject: x13, object: x14)
 ```
@@ -1539,7 +1539,7 @@ shall [x5: agent the driver (constant), x6: service the batches service (constan
   when
     request(e1, batches.advance, subject: x5, object: x1)
   response [x7: review folder, x8: review brief, x9: batch step, x10: findings file]
-    submit(e2, subject: x6, object: x1)
+    request(e2, batches.submit, subject: x6, object: x1)
     of(x7, x1)
     in(x8, x7)
     keep(e3, subject: x6, object: x7)
@@ -1625,7 +1625,7 @@ shall [x9: agent the driver (constant), x10: service the batches service (consta
     request(e1, batches.advance, subject: x9, object: x1)
   response [x11: review, x12: batch step]
     of(x11, x1)
-    conclude(e2, subject: x10, object: x11)
+    request(e2, reviews.conclude, subject: x10, object: x11)
     instruction(x12) = `fix finding`
     return(e3, subject: x10, object: x12)
     return(e4, subject: x10, object: x2)
@@ -1655,7 +1655,7 @@ shall [x9: agent the driver (constant), x10: service the batches service (consta
     request(e1, batches.advance, subject: x9, object: x1)
   response [x11: review, x12: batch step]
     of(x11, x1)
-    conclude(e2, subject: x10, object: x11)
+    request(e2, reviews.conclude, subject: x10, object: x11)
     instruction(x12) = `stop`
     return(e3, subject: x10, object: x12)
 ```
@@ -1749,13 +1749,13 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
   when [x8: batch]
     request(e1, batches.open, subject: x1, object: x8)
   response [x10: workspace, x11: task, x12: specification]
-    allocate(e2, subject: x9, object: x3)
+    request(e2, backlog.allocate, subject: x9, object: x3)
     of(x11, x3)
     of(x10, x11)
     in(x2, x10)
     keep(e3, subject: x9, object: x10)
     of(x12, x10)
-    apply(e4, subject: x9, object: x3, to: x12)
+    request(e4, specification.apply, subject: x9, object: x3, to: x12)
 ```
 
 ## r226
@@ -1777,7 +1777,7 @@ shall [x7: service the batches service (constant)]
   when
     request(e1, batches.advance, subject: x1, object: x3)
   response [x8: review folder, x9: review brief, x10: batch step, x11: findings file]
-    submit(e2, subject: x7, object: x3)
+    request(e2, batches.submit, subject: x7, object: x3)
     of(x8, x3)
     in(x9, x8)
     keep(e3, subject: x7, object: x8)
@@ -1897,7 +1897,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   if
     request(e1, batches.open, subject: x12, object: x8)
   response
-    allocate(e2, subject: x13, object: x9)
+    request(e2, backlog.allocate, subject: x13, object: x9)
 ```
 
 ## r233
@@ -1923,7 +1923,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   if [x9: batch]
     request(e1, batches.open, subject: x8, object: x9)
   response
-    allocate(e2, subject: x10, object: x5)
+    request(e2, backlog.allocate, subject: x10, object: x5)
 ```
 
 ## r234
@@ -1955,7 +1955,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   if [x11: batch]
     request(e1, batches.open, subject: x10, object: x11)
   response
-    allocate(e2, subject: x12, object: x7)
+    request(e2, backlog.allocate, subject: x12, object: x7)
 ```
 
 ## r235
@@ -2113,7 +2113,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
         in(x12, x13)
       scope
         precede#2(subject: x4, object: x12)
-    allocate(e2, subject: x11, object: x4)
+    request(e2, backlog.allocate, subject: x11, object: x4)
 ```
 
 ## r242
@@ -2146,7 +2146,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
       in(x12, x13)
       scope
         precede#2(subject: x4, object: x12)
-    allocate(e2, subject: x11, object: x4)
+    request(e2, backlog.allocate, subject: x11, object: x4)
 ```
 
 ## r243
@@ -2181,7 +2181,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
       in(x12, x13)
       scope
         precede#2(subject: x4, object: x12)
-    allocate(e2, subject: x11, object: x4)
+    request(e2, backlog.allocate, subject: x11, object: x4)
 ```
 
 ## r244
@@ -2301,7 +2301,7 @@ shall [x10: agent the driver (constant), x11: service the batches service (const
   when
     request(e1, batches.advance, subject: x10, object: x1)
   response [x12: batch step, x14: batch brief, x15: agent model]
-    resume(e2, subject: x11, object: x1)
+    request(e2, batches.resume, subject: x11, object: x1)
     instruction(x12) = `build task`
     return(e3, subject: x11, object: x12)
     every [x13: task]
@@ -2340,7 +2340,7 @@ shall [x9: agent the driver (constant), x10: service the batches service (consta
   when
     request(e1, batches.advance, subject: x9, object: x1)
   response [x11: batch step, x13: batch brief, x14: agent model]
-    resume(e2, subject: x10, object: x1)
+    request(e2, batches.resume, subject: x10, object: x1)
     instruction(x11) = `build task`
     return(e3, subject: x10, object: x11)
     every [x12: task]
@@ -2378,7 +2378,7 @@ shall [x12: agent the driver (constant), x13: service the batches service (const
     request(e1, batches.advance, subject: x12, object: x1)
   response [x14: review, x15: batch step, x16: agent model]
     of(x14, x1)
-    conclude(e2, subject: x13, object: x14)
+    request(e2, reviews.conclude, subject: x13, object: x14)
     instruction(x15) = `fix finding`
     return(e3, subject: x13, object: x15)
     return(e4, subject: x13, object: x2)

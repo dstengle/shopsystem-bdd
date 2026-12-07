@@ -146,7 +146,7 @@ shall [x1: Python interpreter "the Python interpreter `tools` runs the analysis 
     every [x5: analysis tool]
       presence(x5) = `missing`
       scope
-        install(e2, subject: x4, object: x5)
+        request(e2, toolchain.install, subject: x4, object: x5)
     not [x6: dependency file]
       change(e3, subject: x4, object: x6)
 ```
@@ -165,7 +165,7 @@ shall [x1: analysis tool `ruff` (constant), x2: Python interpreter "the Python i
   response [x6: version]
     of(x6, x1)
     pin(subject: x7, object: x6)
-    install(e2, subject: x5, object: x6)
+    request(e2, toolchain.install, subject: x5, object: x6)
 ```
 
 ## r12
@@ -244,7 +244,7 @@ shall [x1: analysis tool `gf-rgl` (constant), x2: Python interpreter "the Python
   when
     request(e1, toolchain.install, subject: x3, object: x4)
   response
-    install(e2, subject: x5, object: x1)
+    request(e2, toolchain.install, subject: x5, object: x1)
 ```
 
 ## r17
@@ -273,7 +273,7 @@ shall [x2: analysis tool `gf-rgl` (constant), x3: Python interpreter "the Python
   when
     request(e1, toolchain.install, subject: x4, object: x5)
   response
-    install(e2, subject: x6, object: x2)
+    request(e2, toolchain.install, subject: x6, object: x2)
     complete(e3, subject: x6, object: x7)
 ```
 
@@ -410,7 +410,7 @@ shall [x1: grammar tool `gf` (constant), x2: file `dpkg-deb` (constant), x3: Pyt
   when
     request(e1, toolchain.install, subject: x4, object: x5)
   response
-    install(e2, subject: x6, object: x1)
+    request(e2, toolchain.install, subject: x6, object: x1)
     complete(e3, subject: x6, object: x7)
 ```
 
