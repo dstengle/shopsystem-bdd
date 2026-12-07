@@ -175,6 +175,9 @@ def merged(args):
     print("%s merged" % batch.name)
     for line in requests:
         print(line)
+    import batch_reread
+    for line in batch_reread.said(batch_reread.moved(args.root, batch)):     # the started epics it moved (b1212)
+        print(line)
     import batch_summary
     print("\n".join(batch_summary.merged(args.root, batch.name)))
     return 0
