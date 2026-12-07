@@ -126,3 +126,15 @@ module: execution
 - **layout rule** (noun) → object layout rule. The code rule `layout`: every path of a file of the context is got from its layout module, and no other Python file adds a layout path. Plural: layout rules.
 - **size rule** (noun) → object size rule. The code rule `size`: no Python file of the context exceeds the `300` size limit. Plural: size rules.
 - **review check** (noun) → object review check. One command of the setting `[review] checks` of a settings file, which a review brief gives the pr-reviewer to run in place of the plugin's default checks. Plural: review checks.
+- **agent role** (noun) → object agent role. A role an agent plays for the shop, a setting of the table `[agents]` of a settings file, whose setting value is the agent model the agent runs on. Plural: agent roles.
+- **implementer** (noun) → object implementer. The agent role of the agent that builds a task of a batch. Plural: implementers.
+- **fixer** (noun) → object fixer. The agent role of the agent that fixes a review finding or a task of a batch. Plural: fixers.
+- **reviewer** (noun) → object reviewer. The agent role of the agent that reviews the proposed change of a batch. Plural: reviewers.
+- **shaper** (noun) → object shaper. The agent role of the agent that shapes an item of a wave. Plural: shapers.
+- **judge** (noun) → object judge. The agent role of the agent that settles a batch step that needs a judgement, as parking an item or looking at a failure. Plural: judges.
+- **runner** (noun) → object runner. The agent role of the agent that runs the batch's commands for the driver, as advancing the batch and concluding a review. Plural: runners.
+- **agent model** (noun) → object agent model. The model an agent of an agent role runs on, the setting value of the agent role. Plural: agent models.
+- **variant** (attribute) → attribute agent model.variant. Which of the models an agent can run on an agent model is.
+- **haiku** (noun) → value agent model.variant haiku.
+- **sonnet** (noun) → value agent model.variant sonnet.
+- **opus** (noun) → value agent model.variant opus.

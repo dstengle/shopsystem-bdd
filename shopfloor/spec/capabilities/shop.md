@@ -8,7 +8,7 @@ module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2]
-unbuilt: []
+unbuilt: [r23]
 ---
 
 # Shop
@@ -79,4 +79,7 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 
 ### [g22] Keeping a bounded context refuses a project folder outside the shop folder
 - [r22] If the person entrusts a bounded context with an id and a project folder that no shop folder holds, then the shop service shall refuse the request and name the project folder.
+
+### [g23] A shop whose settings give an agent role an agent model outside the delivery settings form fails its inspection naming the agent role
+- [r23] While a settings file holds an agent role and the agent model of the agent role does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the agent role.
 

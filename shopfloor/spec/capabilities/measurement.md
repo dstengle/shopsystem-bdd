@@ -8,7 +8,7 @@ module: measurement
 specifies: service measurement
 language: codified-2
 retired: [g4, r4, g8, r8, g1, r1, g12, r12]
-unbuilt: []
+unbuilt: [r17]
 ---
 
 # Measurement
@@ -90,6 +90,9 @@ the measurement `m3` holds:
 
 ### [g16] An operational review of the batches since a batch gives the trend of each cost, time and signal and names its outliers
 - [r16] When the person reviews the batches since a batch, the measurement service shall keep an operational review and return the trend of the cost of every role of the operational review, the trend of the wall time of the operational review, the trend of the session time of the operational review, the trend of the agent time of every role of the operational review, the trend of the agent time of every agent type of the operational review, the trend of the duration of every test run of the operational review, the trend of the opening time of the operational review, the trend of the duration of every opening phase of the operational review, the trend of the duration of every tool run of the operational review, the trend of every signal of the operational review and every outlier of the operational review.
+
+### [g17] A batch measured gives the agent model of each agent role it ran with
+- [r17] While a settings file holds an agent role that has an agent model, when the person measures a batch, the measurement service shall keep a measurement of the batch and return the agent model of the agent role.
 
 ## Dropped
 - batch-measurement#r45@0.29: retired with measurement#r8 by b420.

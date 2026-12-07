@@ -225,3 +225,15 @@ Feature: Shop
     When the person entrusts the bounded context b1 with the id i1 and the project folder p1
     Then the shop service refuses this request
     And the shop service names the project folder p1
+
+  @g23 @r23
+  Scenario: A shop whose settings give an agent role an agent model outside the delivery settings form fails its inspection naming the agent role
+    Given an agent role a1
+    And a settings file s1
+    And the settings file s1 holds the agent role a1
+    And an agent model a2
+    And the agent role a1 has the agent model a2
+    And the agent model a2 does not conform to the delivery settings form
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the agent role a1

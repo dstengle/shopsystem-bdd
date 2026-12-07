@@ -2275,3 +2275,167 @@ shall [x4: agent the person (constant), x6: service the batches service (constan
       scope
         return(e3, subject: x6, object: x7)
 ```
+
+## r248
+From: i1224 r248.
+
+```reading
+While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running` and a settings file holds an implementer that has an agent model, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running`, the batch brief of the batch and the agent model of the implementer.
+shall [x10: agent the driver (constant), x11: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x4: task, x7: settings file, x8: implementer, x9: agent model]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `pending`
+    distinct(x4, x2)
+    of(x4, x3)
+    status(x4) = `pending`
+    not [x5: task]
+      of(x5, x1)
+      status(x5) = `failed`
+    not [x6: task]
+      of(x6, x1)
+      status(x6) = `running`
+    of(x9, x8)
+    in(x8, x7)
+  when
+    request(e1, batches.advance, subject: x10, object: x1)
+  response [x12: batch step, x14: batch brief, x15: agent model]
+    resume(e2, subject: x11, object: x1)
+    instruction(x12) = `build task`
+    return(e3, subject: x11, object: x12)
+    every [x13: task]
+      of(x13, x1)
+      status(x13) = `running`
+      scope
+        return(e4, subject: x11, object: x13)
+    of(x14, x1)
+    return(e5, subject: x11, object: x14)
+    of(x15, x8)
+    return(e6, subject: x11, object: x15)
+```
+
+## r249
+From: i1224 r249.
+
+```reading
+While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running` and no settings file holds an implementer, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running`, the batch brief of the batch and an agent model whose variant is `opus`.
+shall [x9: agent the driver (constant), x10: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x4: task]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `pending`
+    distinct(x4, x2)
+    of(x4, x3)
+    status(x4) = `pending`
+    not [x5: task]
+      of(x5, x1)
+      status(x5) = `failed`
+    not [x6: task]
+      of(x6, x1)
+      status(x6) = `running`
+    not [x7: settings file, x8: implementer]
+      in(x8, x7)
+  when
+    request(e1, batches.advance, subject: x9, object: x1)
+  response [x11: batch step, x13: batch brief, x14: agent model]
+    resume(e2, subject: x10, object: x1)
+    instruction(x11) = `build task`
+    return(e3, subject: x10, object: x11)
+    every [x12: task]
+      of(x12, x1)
+      status(x12) = `running`
+      scope
+        return(e4, subject: x10, object: x12)
+    of(x13, x1)
+    return(e5, subject: x10, object: x13)
+    variant(x14) = `opus`
+    return(e6, subject: x10, object: x14)
+```
+
+## r250
+From: i1224 r250.
+
+```reading
+While a batch is `in-review` and the triage of a review finding on the proposed change of the batch is `fix now` and a review folder of the batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply that follows the review brief and a settings file holds a fixer that has an agent model, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `fix finding`, the review finding and the agent model of the fixer.
+shall [x12: agent the driver (constant), x13: service the batches service (constant)]
+  while [x1: batch, x2: review finding, x3: proposed change, x4: review folder, x5: review brief, x6: head, x7: findings file, x8: reply, x9: settings file, x10: fixer, x11: agent model]
+    status(x1) = `in-review`
+    of(x3, x1)
+    on(x2, x3)
+    triage(x2) = `fix now`
+    of(x4, x1)
+    of(x6, x1)
+    for(x5, x6)
+    in(x5, x4)
+    follow(subject: x8, object: x5)
+    in(x8, x7)
+    in(x7, x4)
+    of(x11, x10)
+    in(x10, x9)
+  when
+    request(e1, batches.advance, subject: x12, object: x1)
+  response [x14: review, x15: batch step, x16: agent model]
+    of(x14, x1)
+    conclude(e2, subject: x13, object: x14)
+    instruction(x15) = `fix finding`
+    return(e3, subject: x13, object: x15)
+    return(e4, subject: x13, object: x2)
+    of(x16, x10)
+    return(e5, subject: x13, object: x16)
+```
+
+## r251
+From: i1224 r251.
+
+```reading
+While a batch is `in-review` and a review folder of the batch holds a review brief for the head of the batch and no findings file in the review folder holds a reply that follows the review brief and a settings file holds a reviewer that has an agent model, when the driver advances the batch, the batches service shall return a batch step whose instruction is `review change`, the review folder, a findings file in the review folder and the agent model of the reviewer.
+shall [x10: agent the driver (constant), x11: service the batches service (constant)]
+  while [x1: batch, x2: review folder, x3: review brief, x4: head, x7: settings file, x8: reviewer, x9: agent model]
+    status(x1) = `in-review`
+    of(x2, x1)
+    of(x4, x1)
+    for(x3, x4)
+    in(x3, x2)
+    not [x5: findings file, x6: reply]
+      in(x5, x2)
+      follow(subject: x6, object: x3)
+      in(x6, x5)
+    of(x9, x8)
+    in(x8, x7)
+  when
+    request(e1, batches.advance, subject: x10, object: x1)
+  response [x12: batch step, x13: findings file, x14: agent model]
+    instruction(x12) = `review change`
+    return(e2, subject: x11, object: x12)
+    return(e3, subject: x11, object: x2)
+    in(x13, x2)
+    return(e4, subject: x11, object: x13)
+    of(x14, x8)
+    return(e5, subject: x11, object: x14)
+```
+
+## r252
+From: i1224 r252.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `failed` and the item is `in-batch` and a settings file holds a judge that has an agent model, when the driver advances the batch, the batches service shall return a batch step whose instruction is `park item`, the task and the agent model of the judge.
+shall [x7: agent the driver (constant), x8: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x4: settings file, x5: judge, x6: agent model]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `failed`
+    status(x3) = `in-batch`
+    of(x6, x5)
+    in(x5, x4)
+  when
+    request(e1, batches.advance, subject: x7, object: x1)
+  response [x9: batch step, x10: agent model]
+    instruction(x9) = `park item`
+    return(e2, subject: x8, object: x9)
+    return(e3, subject: x8, object: x2)
+    of(x10, x5)
+    return(e4, subject: x8, object: x10)
+```

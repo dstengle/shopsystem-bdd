@@ -8,6 +8,7 @@ module: execution
 specifies: object batch, object task, service batches
 language: codified-2
 retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228]
+unbuilt: [r248, r249, r250, r251, r252]
 ---
 
 # Batches
@@ -330,4 +331,19 @@ when the change is merged.
 
 ### [g246] A merged batch names no started epic it did not move
 - [r246] While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.
+
+### [g248] A batch advanced to build its tasks names the agent model the settings give its implementer
+- [r248] While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running` and a settings file holds an implementer that has an agent model, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running`, the batch brief of the batch and the agent model of the implementer.
+
+### [g249] A batch advanced to build its tasks with no implementer in the settings names opus
+- [r249] While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running` and no settings file holds an implementer, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running`, the batch brief of the batch and an agent model whose variant is `opus`.
+
+### [g250] A batch advanced to fix a finding names the agent model the settings give its fixer
+- [r250] While a batch is `in-review` and the triage of a review finding on the proposed change of the batch is `fix now` and a review folder of the batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply that follows the review brief and a settings file holds a fixer that has an agent model, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `fix finding`, the review finding and the agent model of the fixer.
+
+### [g251] A batch advanced in review names the agent model the settings give its reviewer
+- [r251] While a batch is `in-review` and a review folder of the batch holds a review brief for the head of the batch and no findings file in the review folder holds a reply that follows the review brief and a settings file holds a reviewer that has an agent model, when the driver advances the batch, the batches service shall return a batch step whose instruction is `review change`, the review folder, a findings file in the review folder and the agent model of the reviewer.
+
+### [g252] A batch advanced to park an item names the agent model the settings give its judge
+- [r252] While a batch is `building` and a task of an item in the batch is `failed` and the item is `in-batch` and a settings file holds a judge that has an agent model, when the driver advances the batch, the batches service shall return a batch step whose instruction is `park item`, the task and the agent model of the judge.
 

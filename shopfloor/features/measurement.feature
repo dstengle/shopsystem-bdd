@@ -354,3 +354,18 @@ Feature: Measurement
     And the measurement service returns the outlier o5
     And the measurement service returns the outlier o6
     And the measurement service does not return the outlier o7
+
+  @g17 @r17
+  Scenario: A batch measured gives the agent model of each agent role it ran with
+    Given an agent model a2
+    And an agent role a1
+    And the agent role a1 has the agent model a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a1
+    And a batch b1
+    And an agent model a3
+    And the agent role a1 has the agent model a3
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the measurement service returns the agent model a3
