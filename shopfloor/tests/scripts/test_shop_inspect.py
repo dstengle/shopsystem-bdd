@@ -1,6 +1,7 @@
 """shop_inspect: every part of the shop's configuration that is missing or wrong named at once, each with the command
 that mends it (b866, shop r8-r10, r12); a file out of its form named too, beside the rest (b990, r13); the remedy of the plugin
-version file followed to a passing inspection, the spec unchanged; the notes example's shop passing (r11)."""
+version file followed to a passing inspection, the spec unchanged; the notes example's shop passing (r11); an `[agents]` key that is no agent role
+not named, an agent role's model out of form named (r23)."""
 import shutil
 import subprocess
 
@@ -134,3 +135,10 @@ def test_migrate_says_a_plugin_version_file_that_is_not_utf_8_holds_no_version(t
 
 def test_the_notes_example_s_shop_passes():
     assert shop_inspect.found(EXAMPLE) == []
+
+
+def test_an_agents_key_that_is_no_agent_role_is_not_named_but_an_out_of_form_model_is(tmp_path):
+    delivery = layout.located(tmp_path).delivery
+    delivery.parent.mkdir(parents=True, exist_ok=True)
+    delivery.write_text('[agents]\nplanner = "opus"\nimplementer = "gpt"\n')
+    assert [name for name, _ in shop_inspect.agents(tmp_path)] == ["agent role:implementer"]

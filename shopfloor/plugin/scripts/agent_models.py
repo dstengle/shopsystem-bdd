@@ -2,8 +2,8 @@
 delivery settings names the model each role's agent runs on, `implementer = "haiku"`, one of `VARIANTS`; a role it does
 not name runs on what the plugin's agent definitions say (`DEFAULTS`: opus, the runner haiku). `models`, the model of
 every role a settings file's data gives; `ROLE_OF`, the role of the agent a batch step dispatches (the judgement steps
-the judge's, a refused `finish task` the fixer's); `problems`, the roles of `[agents]` outside the delivery settings
-form, each named with what is wrong."""
+the judge's, a refused `finish task` the fixer's); `problems`, the agent roles of `[agents]` whose model is outside the
+delivery settings form, each named with what is wrong."""
 import tomllib
 
 from plumbing import layout
@@ -45,11 +45,7 @@ def of_root(root):
 
 
 def problems(data):
-    """[(role, message)] of each entry of `[agents]` that is no agent role or whose model is none of `VARIANTS`."""
-    out = []
-    for role, model in table(data).items():
-        if role not in DEFAULTS:
-            out.append((role, "%s is no agent role (%s)" % (role, ", ".join(DEFAULTS))))
-        elif not conforms(model):
-            out.append((role, "the agent model %r of %s is none of %s" % (model, role, ", ".join(VARIANTS))))
-    return out
+    """[(role, message)] of each agent role `[agents]` holds whose model is none of `VARIANTS` (shop r23); a key that is no
+    agent role is no part of it."""
+    return [(role, "the agent model %r of %s is none of %s" % (model, role, ", ".join(VARIANTS)))
+            for role, model in table(data).items() if role in DEFAULTS and not conforms(model)]
