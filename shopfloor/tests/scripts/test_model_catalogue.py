@@ -52,3 +52,12 @@ def test_an_entry_whose_since_names_a_version_no_section_has_mentions_nothing(tm
 
 def test_an_entry_that_mentions_an_item_passes(tmp_path):
     assert "v_c3" not in violations(tmp_path, "b1")
+
+
+def test_an_entry_that_mentions_an_i_form_item_not_delivered_fails(tmp_path):
+    from plumbing import layout
+    backlog = layout.located(tmp_path).backlog
+    backlog.mkdir(parents=True)
+    (backlog / "i7.md").write_text("---\nid: item/ex.com/prod/ctx/i7\nstatus: ready\n---\n\n# An item\n")
+    (backlog / "notes.md").write_text("---\nid: item/ex.com/prod/ctx/notes\nstatus: ready\n---\n")
+    assert "v_c4" in violations(tmp_path, "i7")

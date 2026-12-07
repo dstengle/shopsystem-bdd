@@ -73,7 +73,9 @@ class CatalogueReading:
         kept = [rel for rel in CATALOGUES if (home(self.root) / rel).is_file()]
         if not kept:
             return
-        for path in sorted(layout.located(self.root).backlog.glob("b*.md")):
+        for path in sorted(layout.located(self.root).backlog.glob("*.md")):
+            if not re.fullmatch(r"[ib][1-9]\d*", path.stem):
+                continue
             data, _ = frontmatter(path.read_text())
             if data.get("id") and data.get("status"):
                 self.fact("item_status", str(data["id"]), str(data["status"]))
