@@ -1883,9 +1883,9 @@ an outcome of a driven port's operation that no core line handles and no port li
 
   ```prolog
   port_op("stock.reserve").
-  outcome("stock.reserve","stock.reserve done","done").
-  op_object("stock.reserve","reservation").
-  on_outcome("c#r2","done","reservation").
+  outcome("stock.reserve","stock.reserve refused: no stock","refused").
+  outcome_reason("stock.reserve refused: no stock","no stock").
+  on_reason("c#r2","stock.reserve","no stock").
   core_line("c#r2").
   ```
 
