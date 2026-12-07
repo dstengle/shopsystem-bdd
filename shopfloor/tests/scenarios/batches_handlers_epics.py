@@ -76,6 +76,17 @@ def hook(step):
     for first, then in found["outranks"]:
         had = found["epics"]
         had[then]["rank"] = had[then]["rank"] or (had[first]["rank"] or 1) + 1
+    write_epics(step, found)
+    competing = found["loose"] + [i for had in found["epics"].values() for i in had["items"]]
+    for name in competing:
+        if T.status_of(step, name) in (None, "idea"):     # an item Given leaves idea, the default
+            B.write_item(step, name, status="ready", **HIGH)
+            sys.modules["shop_readiness_world"].give_lines(step, name, sys.modules["shop_readiness_world"].PASSING)
+    step.context["delivery"] = "batch_size = 1\n" + step.context.get("delivery", T.DELIVERY)
+
+
+def write_epics(step, found):
+    """The epic file `epic-N` of each epic `eN` the Givens name, `started` unless a Given says otherwise."""
     lay = layout.located(step.repo)
     for name, had in found["epics"].items():
         number = int(name[1:])
@@ -84,12 +95,6 @@ def hook(step):
                          had["rank"])
         lay.epics.mkdir(parents=True, exist_ok=True)
         (lay.epics / ("%d.md" % number)).write_text(epic.render(made))
-    competing = found["loose"] + [i for had in found["epics"].values() for i in had["items"]]
-    for name in competing:
-        if T.status_of(step, name) in (None, "idea"):     # an item Given leaves idea, the default
-            B.write_item(step, name, status="ready", **HIGH)
-            sys.modules["shop_readiness_world"].give_lines(step, name, sys.modules["shop_readiness_world"].PASSING)
-    step.context["delivery"] = "batch_size = 1\n" + step.context.get("delivery", T.DELIVERY)
 
 
 @four("ThenDoes", "precede", "batches")

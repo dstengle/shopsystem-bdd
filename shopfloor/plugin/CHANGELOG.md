@@ -43,6 +43,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A merged batch names the started epics it moved** (b1212). `shop work batch merged` prints each started epic
+  that holds an item of the batch, with each of its items not yet delivered, to read again against what was
+  delivered; a started epic the batch did not move, and an epic that is not started, is not named.
 - **The README shows each refusal with the line to write instead** (b1216). "What it will not let you write" follows
   the ambiguous line with its valid version and its logical form, shows two lines clashing on one trigger as the L1
   alone, and gives the lifecycle its own example: a single line moving a note from `removed` back to `kept`, caught as
