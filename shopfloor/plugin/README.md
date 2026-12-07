@@ -71,7 +71,26 @@ does not parse at it (token 19 of 20)
 outcome: refused
 ```
 
-Without it, "it" could be the note, the title or the tag, and whoever built the line would pick one.
+Without it, "it" could be the note, the title or the tag, and whoever built the line would pick one. Name the one
+you mean:
+
+<!-- docs: context docs/examples/notes-cli -->
+```requirement
+When the person adds a note with a title and a tag, the notes service shall keep the note.
+```
+
+and the session answers with the line's one meaning, the note it keeps the note added (`x2` in both):
+
+```text
+shall [x1: agent the person (constant), x4: service the notes service (constant)]
+  when [x2: note, x3: tag]
+    request(e1, notes.add, subject: x1, object: x2)
+    param(e1, title, some)
+    param(e1, tag, x3)
+  response
+    keep(e2, subject: x4, object: x2)
+outcome: done
+```
 
 Two lines can each parse and still contradict. The example's domain model
 ([`spec/modules/notes-cli.md`](docs/examples/notes-cli/spec/modules/notes-cli.md)) gives the note its status and the
@@ -90,21 +109,58 @@ notes example, beside its r4, this second line of what removing a note does:
 <!-- docs: context docs/examples/notes-cli -->
 ```markdown
 - [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
-- [r6] When the person removes a note, the notes service shall set the status of the note to `kept`.
+- [r6] While the status of a note is `kept`, when the person removes the note, the notes service shall set the status of the note to `kept`.
 ```
 
-is caught by the logic check the session runs on every line, which also sees that the note's lifecycle has no way
-back from `removed`:
+is caught by the logic check the session runs on every line:
 
 ```text
-L1 notes#r4 and #r6 clash: on "the person removes a note", r4 sets the status of a note to `removed` and r6 to `kept`
-L3 notes#r6 sets the status of a note to `kept`, which no transition allows
-2 findings: 1 L1, 1 L3
+L1 notes#r4 and #r6 clash: on "the person removes a note" with a note that is `kept`, r4 sets the status of a note to `removed` and r6 to `kept`
+1 finding: 1 L1
 outcome: failed
 ```
 
 Without it, both scenarios would be generated, no code could pass them both, and the clash would be found in a red
-build, or never.
+build, or never. What r6 meant, that a removed note is still kept, is said without undoing r4:
+
+<!-- docs: context docs/examples/notes-cli -->
+```markdown
+- [r6] When the person removes a note, the notes service shall keep the note.
+```
+
+```text
+no findings
+outcome: passed
+```
+
+A single line can also ask for what the model does not allow. The lifecycle has no way back from `removed`, so this
+line, laid alone as r6, which would bring a removed note back whenever the notes are listed:
+
+<!-- docs: context docs/examples/notes-cli -->
+```markdown
+- [r6] While the status of a note is `removed`, when the person lists the notes, the notes service shall set the status of the note to `kept`.
+```
+
+is caught against the model:
+
+```text
+L3 notes#r6 sets the status of a note from `removed` to `kept`, which no transition allows
+1 finding: 1 L3
+outcome: failed
+```
+
+Either the model gains the transition, a change to the domain made on purpose, or the line asks for what the
+lifecycle allows, the removed note listed with its status:
+
+<!-- docs: context docs/examples/notes-cli -->
+```markdown
+- [r6] While the status of a note is `removed`, when the person lists the notes, the notes service shall return the status of the note.
+```
+
+```text
+no findings
+outcome: passed
+```
 
 ## The basic flow
 
