@@ -813,3 +813,32 @@ Feature: Consistency
     And the capability c1 holds the count c2
     When the person examines this specification
     Then the specification service returns `L1`
+
+  @g56 @r56
+  Scenario: spec logic finds two lines on one refusal reason that clash
+    Given a requirement r1
+    And the requirement r1 uses `reply-reason`
+    And a trigger t1
+    And the requirement r1 has the trigger t1
+    And an act a1
+    And the requirement r1 obliges the act a1
+    And a requirement r2
+    And the requirement r2 has the trigger t1
+    And the requirement r2 forbids the act a1
+    When the person examines this specification
+    Then the specification service returns `L1`
+
+  @g57 @r57
+  Scenario: spec logic finds no clash between lines on different refusal reasons
+    Given a requirement r1
+    And the requirement r1 uses `reply-reason`
+    And a replied reason r2
+    And the requirement r1 has the replied reason r2
+    And an act a1
+    And the requirement r1 obliges the act a1
+    And a replied reason r4
+    And a requirement r3
+    And the requirement r3 has the replied reason r4
+    And the requirement r3 forbids the act a1
+    When the person examines this specification
+    Then the specification service returns `no findings`

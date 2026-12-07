@@ -44,6 +44,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A reply trigger names the refusal reason it handles** (i1229, construct `reply-reason`). "If the batches service
+  refuses the request to finish a task with the `scenario breaks` reason, ..." keeps the reason as `reason(r,
+  "scenario breaks")` of the refused request; a reason no refusal of the operation declares is refused naming it.
+  `spec logic` keys such a trigger by its reason, so lines on two reasons never clash, and `spec check`'s bound check
+  counts the line as handling the refusal of that reason alone.
 - **A reply trigger says what the reply returned or refused with** (i1228, construct `reply-result`). "When the
   reviews service completes the request to review a change and returns a review whose verdict is `approved`, ..."
   keeps the review as `result(r, x)` of the replied request, so "the review" after it, and a relative clause on it,
@@ -53,6 +58,10 @@ been renamed or retired since.
   design-decision that the design-decision supersedes with the tier of the design-decision" parses: one request of
   each design-decision, each with its own parameters, read as `every [x] ... scope request(e, O, object: x)` with its
   `param` atoms (construct `fan-out-request`). A request of a count, a number word, a plural or a list is still refused.
+- **A session hands off before a restart** (i1221, skill `shopfloor:handing-off`). When you say you will restart or ask
+  for a handoff, or the session nears its context limit, it writes its summary with `shop work handoff` (what it was
+  doing, what was settled in conversation, its next step, its open questions) and tells you to restart; a session that
+  starts from a handoff takes it up with `shop work handoff --taken handoff-<n>` once it has acted on it.
 - **A session hands off to the next** (b1191). `shop work handoff "<summary>"` keeps the session's summary with what
   is in flight as `.shop/handoffs/<n>.md`, named `handoff-<n>`: the batches neither merged nor abandoned, the items
   waiting on the person, each started epic with its items not delivered, the number of live directives, and the plugin

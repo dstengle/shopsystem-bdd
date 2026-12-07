@@ -481,3 +481,31 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service refuses this request
     And the language service names the requirement r1
+
+  @g46 @r46
+  Scenario: A trigger on a refusal of a request with its reason is parsed
+    Given a requirement r1
+    And the requirement r1 uses `reply-reason`
+    When the person parses the requirement r1
+    Then the language service completes this request
+
+  @g47 @r47
+  Scenario: The logical form keeps the reason a refusal is on
+    Given a requirement r1
+    And the requirement r1 uses `reply-reason`
+    And a replied reason r2
+    And a logical form l1
+    When the person parses the requirement r1 with the logical form
+    Then the language service returns the logical form l1
+    And the logical form l1 holds the replied reason r2
+
+  @g48 @r48
+  Scenario: A reply trigger on a reason no outcome of the operation has is refused
+    Given a requirement r1
+    And the requirement r1 uses `reply-reason`
+    And a replied reason r2
+    And no operation outcome has the replied reason r2
+    And the requirement r1 has the replied reason r2
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the replied reason r2

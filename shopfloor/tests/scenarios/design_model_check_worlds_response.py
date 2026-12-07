@@ -13,6 +13,8 @@ import importlib.util
 import sys
 from pathlib import Path
 
+from plumbing import layout
+
 
 def _sibling(name, module):
     if module not in sys.modules:
@@ -34,6 +36,26 @@ RESULTING = ("When the decisions service completes the request to enter a design
              "design-decision whose tier is `check`, the decisions service shall keep the design-decision.")
 UNYIELDED = ("When the registry completes the request to publish a design-decision and returns a design-decision, the "
              "decisions service shall keep the design-decision.")
+# reply-reason (i1229): a refusal's reply trigger on one reason of the operation; on a reason it has not, refused
+REASONED = ("If the registry refuses the request to publish a design-decision with the `summary taken` reason, then "
+            "the decisions service shall keep the design-decision.")
+UNREASONED = REASONED.replace("summary taken", "title taken")
+FORBIDDEN = REASONED.replace("shall keep", "shall not keep")
+CLOSED = "registry closed"     # a second reason of the registry's publish, for two lines on two reasons (r57)
+
+
+def clashing(step):
+    """The request context with r1 and r2 on one refusal reason of the registry's publish, r1 obliging keeping the
+    design-decision and r2 forbidding it (consistency r56, i1229)."""
+    VALUE.line(REASONED, FORBIDDEN)(step)
+
+
+def apart(step):
+    """The request context whose registry's publish has a second refusal reason, r1 on the first obliging keeping the
+    design-decision and r2 on the second forbidding it (consistency r57, i1229)."""
+    VALUE.line(REASONED, FORBIDDEN.replace("summary taken", CLOSED))(step)
+    port = next(p for p in layout.located(step.repo).spec.rglob("registry.md") if "refused: " in p.read_text())
+    port.write_text(port.read_text().replace("refused: summary taken", "refused: summary taken, " + CLOSED))
 PLURAL = ("When the registry completes the request to publish every design-decision, the decisions service shall keep "
           "a design-decision.")
 # fan-out-request (i1231): a response's request of every K, its parameter the K's own value; of a count, refused
@@ -134,6 +156,13 @@ def framed(step):
 
 
 ROWS = [
+    (("requirement use `reply-reason`", "requirement has trigger", "requirement oblige act", "requirement forbid act"),
+     clashing, {}),
+    (("requirement use `reply-reason`", "requirement has replied reason", "requirement oblige act",
+      "requirement forbid act"), apart, {}),
+    (("requirement use `reply-reason`", "requirement has replied reason"), lambda step: requesting(step, UNREASONED),
+     {"r2": 'the replied reason "`title taken`"'}, ("no operation outcome has replied reason",)),
+    (("requirement use `reply-reason`",), lambda step: requesting(step, REASONED), {}),
     (("requirement use `reply-result`", "requirement has reply result"), lambda step: requesting(step, UNYIELDED),
      {"r2": 'the reply result "a design-decision"'}, ("requirement use operation",)),
     (("requirement use `reply-result`",), lambda step: requesting(step, RESULTING), {}),

@@ -1957,6 +1957,34 @@ refused: no done or returned outcome of the operation work.inspect yields the re
 `features generate` says it in the When: "the work service completes the request to inspect the worktree w1 and
 returns the worktree w2".
 
+A refusal's reply trigger may name the reason it is on (i1229, construct `reply-reason`; design-decision 0186): "with
+the `<reason>` reason" after refuse, the request pack's reason named by a code. The reason is no thing the reply gave
+but the refusal's own: it is kept as `reason(r, "<reason>")` of the refused request r and brings in no referent. It
+must be a reason a refusal outcome of the operation declares (`refused: no note`); a line on a reason the operation
+has not is refused naming the replied reason. So each reason of a refusal is a transition of its own, and the cause of
+a refusal is never restated as kept state in a While.
+
+```reading
+If the work service refuses the request to settle a line with the `no note` reason, then the work service shall keep the line.
+shall [x1: service the work service (constant)]
+  if [x2: request, x3: line]
+    request(x2, work.settle, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "no note")
+  response
+    keep(e2, subject: x1, object: x3)
+```
+
+```reading
+If the work service refuses the request to settle a line with the `no verdict` reason, then the work service shall keep the line.
+refused: no refused outcome of the operation work.settle has the replied reason "`no verdict`": say one of its reasons (`no note`)
+```
+
+`spec logic` reads a refusal on a reason as the trigger `trig(R, reply(refused,"<reason>"), req(O,()), D, X)`, so
+two lines on one reason clash and two on two reasons never do; `spec check`'s bound check counts a core line on it as
+handling the refusal outcome of that reason alone (v_pb2), and the reason as stated (v_m4); `features generate` says
+the reason in the When: "the work service refuses the request to settle the line l1 with the `no note` reason".
+
 `spec logic` reads a reply as the trigger `trig(R, reply(K), req(O,()), D, X)` (b724), K the outcome the reply's
 verb says, D the service that replies and X the replied request's object, so two lines on one reply clash (decision
 0121); `spec check`'s bound check counts a core line on a reply of an outcome's kind to the request of a port's

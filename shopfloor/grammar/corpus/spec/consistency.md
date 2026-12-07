@@ -1069,3 +1069,42 @@ shall [x3: thing `one` (parameter), x6: agent the person (constant), x7: specifi
   response
     return(e2, subject: x8, object: x9)
 ```
+
+## r56
+From: i1229 r56.
+
+```reading
+While a requirement that uses `reply-reason` has a trigger and the requirement obliges an act and another requirement that has the trigger forbids the act, when the person examines this specification, the specification service shall return `L1`.
+shall [x2: thing `reply-reason` (parameter), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: agent `L1` (constant)]
+  while [x1: requirement, x3: trigger, x4: act, x5: requirement]
+    use(subject: x1, object: x2)
+    of(x3, x1)
+    oblige(subject: x1, object: x4)
+    distinct(x5, x1)
+    of(x3, x5)
+    forbid(subject: x5, object: x4)
+  when
+    request(e1, specification.examine, subject: x6, object: x7)
+  response
+    return(e2, subject: x8, object: x9)
+```
+
+## r57
+From: i1229 r57.
+
+```reading
+While a requirement that uses `reply-reason` has a replied reason and the requirement obliges an act and another requirement that has a different replied reason forbids the act, when the person examines this specification, the specification service shall return `no findings`.
+shall [x2: thing `reply-reason` (parameter), x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: text `no findings` (constant)]
+  while [x1: requirement, x3: replied reason, x4: act, x5: requirement, x6: replied reason]
+    use(subject: x1, object: x2)
+    of(x3, x1)
+    oblige(subject: x1, object: x4)
+    distinct(x5, x1)
+    distinct(x6, x3)
+    of(x6, x5)
+    forbid(subject: x5, object: x4)
+  when
+    request(e1, specification.examine, subject: x7, object: x8)
+  response
+    return(e2, subject: x9, object: x10)
+```
