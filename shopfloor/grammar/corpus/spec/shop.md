@@ -362,3 +362,21 @@ shall [x1: agent the person (constant), x6: service the shop service (constant),
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x4)
 ```
+
+## r23
+From: i1224 r23.
+
+```reading
+While a settings file holds an agent role and the agent model of the agent role does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the agent role.
+shall [x4: artifact the delivery settings form (constant), x5: agent the person (constant), x6: shop "the shop the request is made in" (indexical), x7: service the shop service (constant), x8: check "the check the trigger makes" (indexical)]
+  while [x1: settings file, x2: agent role, x3: agent model]
+    in(x2, x1)
+    of(x3, x2)
+    not
+      conforms(x3, x4)
+  if
+    request(e1, shop.inspect, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```

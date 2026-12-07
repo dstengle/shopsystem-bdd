@@ -23,6 +23,7 @@ object measurement kind of record
   relations: has → test run | opening time (many)
   relations: has → opening phase (many)
   relations: has → review wait (many)
+  relations: has → agent role (many)
 
 object trial
   relations: has → target | measurement (many)
