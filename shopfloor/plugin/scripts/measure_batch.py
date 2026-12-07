@@ -7,6 +7,7 @@ import datetime
 import subprocess
 from pathlib import Path
 
+import agent_models
 import backlog_items
 import batch_brief
 import batch_findings
@@ -71,11 +72,14 @@ def changed_lines(root, rng):
 
 def knobs_of(root, batch, reviews):
     """D10: the knobs as the batch ran with them; nothing here sets one. The changed lines are the whole batch as last
-    reviewed, its fork to the last review's head (plan 7 review S1, Q3)."""
+    reviewed, its fork to the last review's head (plan 7 review S1, Q3). The agent model of each agent role, as the
+    settings give it, is the knob `model.<role>` (agent_models, measurement r17, i1224)."""
+    models = agent_models.models(batch_git.delivery(root))
     return {"batch_size": batch_pick.batch_size(root), "items": len(batch.tasks),
             "changed_lines": changed_lines(root, "%s..%s" % (batch.forked_from, reviews[-1].head)) if reviews else None,
             "size_limit": batch_git.delivery(root).get("review", {}).get("size", batch_brief.SIZE),
-            "reviews": len(reviews), "readiness_bar": "mechanical"}
+            "reviews": len(reviews), "readiness_bar": "mechanical",
+            **{"model.%s" % role: model for role, model in models.items()}}
 
 
 def _after_merge(root, name):
