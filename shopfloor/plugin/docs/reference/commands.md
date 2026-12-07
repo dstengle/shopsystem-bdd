@@ -1210,6 +1210,54 @@ directive-1 "Merge and release while I am away." promoted to b20
 Drops a live directive, with the reason. A directive that is not live is refused, naming it.\
 Synopsis: `shop work drop --why WHY name`
 
+#### `shop work epic open`
+
+Opens an epic: a goal with a finish that the person states, with its title, its goal in their words and the quotes it
+rests on, kept as `.shop/epics/<n>.md`, named `epic-<n>`, and committed. An epic is `draft` when opened: it groups
+ideas and its items do not flow until the person starts it. One without a title or a goal is refused, naming it; a
+quote that is not kept is refused, naming it.\
+Synopsis: `shop work epic open [--goal GOAL] [--quote QUOTE] [title]`
+
+- `--quote`: a quote `quote-<n>` the epic rests on; give it once for each.
+
+```console
+$ shop work epic open "Epics flow end to end" --goal "Work flows through the epics I state." --quote quote-197
+epic-1 "Epics flow end to end" opened, draft
+```
+
+#### `shop work epic start`
+
+Gives a draft epic the person's go-ahead: it becomes `started`. Only the person starts an epic; one that is not a
+draft is refused, naming it.\
+Synopsis: `shop work epic start epic`
+
+#### `shop work epic join`
+
+Puts an item into an epic that is not closed. An item is in one epic at most: an item in another epic, a closed epic
+and an epic that does not exist are refused, naming the epic.\
+Synopsis: `shop work epic join --to EPIC item`
+
+```console
+$ shop work epic join b1208 --to epic-1
+b1208 joins epic-1 "Epics flow end to end"
+```
+
+#### `shop work epic remove`
+
+Takes an item back out of an epic; an item the epic does not hold is refused, naming it.\
+Synopsis: `shop work epic remove --from EPIC item`
+
+#### `shop work epic close`
+
+Closes an epic once its goal is met or given up; a closed epic is refused, naming it.\
+Synopsis: `shop work epic close epic`
+
+#### `shop work epic show`
+
+Prints an epic: its title, status, goal and quotes, and a table of its items with their statuses, each item after the
+items of the epic it depends on. Writes nothing; an epic that does not exist is refused, naming it.\
+Synopsis: `shop work epic show [--json] epic`
+
 #### `shop work decision`
 
 Writes a design-decision, `spec/decisions/<nnnn>-<slug>.md`, rewrites `spec/decisions/index.md`, and commits both.\

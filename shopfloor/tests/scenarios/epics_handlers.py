@@ -1,0 +1,127 @@
+"""Handlers of features/epics.feature (b1208): the Givens of epics, items, quotes and dependencies kept in the
+scenario's world (epics_world), and the request run as `work epic open`, `start`, `join`, `remove`, `close` or `show`
+once the world is written. Each takes a step only in a scenario of the epics capability (`mine`), through
+work_queue_world's `local` table, so it is tried before another capability's handler of the same key."""
+import importlib.util
+import sys
+from pathlib import Path
+
+import scenarios
+
+HERE = Path(scenarios.__path__[0])
+
+
+def shared(name, file):
+    if name not in sys.modules:
+        spec = importlib.util.spec_from_file_location(name, HERE / file)
+        sys.modules[name] = module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    return sys.modules[name]
+
+
+shared("shop_work_queue_world", "work_queue_world.py")
+shared("shop_backlog_world", "backlog_world.py")
+E = shared("shop_epics_world", "epics_world.py")
+local = sys.modules["shop_work_queue_world"].local
+ALL = ("draft", "started", "closed")
+
+
+def given_thing(step):
+    """`an epic e1`, `an item i1`, `a prerequisite p1`, `a quote q1`; a title, a goal or a dependency is only named."""
+    if not E.mine(step):
+        return False
+    world, name = E.world(step), step.names[0]
+    if step.kind == "epic":
+        E.held(step, name)
+    elif step.kind in ("item", "prerequisite") and name not in world["items"]:
+        world["items"].append(name)
+    elif step.kind == "quote" and name not in world["quotes"]:
+        world["quotes"].append(name)
+    return None
+
+
+for _kind in ("epic", "item", "prerequisite", "quote", "title", "goal", "dependency"):
+    local("GivenK", _kind)(given_thing)
+
+
+@local("GivenK_A", "epic")
+def given_status(step):
+    """`the status of the epic e1 is v`; `... is not v`: `started`, or `draft` when v is `started`."""
+    if not E.mine(step):
+        return False
+    value = step.values[0].strip("`")
+    if " is not " in step.text:
+        value = "started" if value != "started" else "draft"
+    assert value in ALL, step.text
+    E.held(step, step.names[0])["status"] = value
+    return None
+
+
+@local("GivenDoes")
+def given_does(step):
+    """`the epic e1 has the title t1` (a goal, a quote), `the epic e1 holds the item i1`, `the dependency d1 is on
+    the prerequisite p1`, `the item i1 has the dependency d1`, `x exists`; `no epic holds the item i1`, the default."""
+    if not E.mine(step):
+        return False
+    world, subject = E.world(step), step.subject or ""
+    if step.term == "exist" or subject == "no epic":
+        return None
+    first, second = step.names[0], step.names[-1]
+    if subject.startswith("the epic ") and step.term == "holds":
+        E.held(step, first)["items"].append(second)
+    elif subject.startswith("the epic ") and step.term == "has":
+        kind = step.nps[0].split()[1]
+        had = E.held(step, first)
+        if kind == "quote":
+            had["quotes"].append(second)
+        else:
+            had[kind] = second
+    elif subject.startswith("the dependency ") and step.term == "on":
+        world["deps"][first] = second
+    elif subject.startswith("the item ") and step.term == "has":
+        world["needs"].setdefault(first, []).append(second)
+    else:
+        raise AssertionError("not an epics Given: %s" % step.text)
+    return None
+
+
+@local("GivenDoesNot")
+def given_does_not(step):
+    """`the epic e1 does not exist`: its file not written; `does not hold`, `does not have`: the default."""
+    if not E.mine(step):
+        return False
+    if step.term == "exist" and (step.subject or "").startswith("the epic "):
+        E.held(step, step.names[0])["exists"] = False
+    return None
+
+
+@local("WhenRuns")
+def when_requests(step):
+    """The request run as its `work epic` command: open with the title and goal it names (a default one of each
+    unless it is made without it) and each quote, the others on the epic and the item they name."""
+    if not E.mine(step):
+        return False
+    operation = step.context["requested"][0].split(".")[1]
+    absent = [a.strip("`") for a in step.context.get("absent", ())]
+    named = {n[0]: n for n in step.names}
+    if operation == "open":
+        target = step.names[0]
+        E.held(step, target)["exists"] = False      # the epic the request makes
+        E.prepare(step)
+        E.world(step)["acted"] = "epic-%d" % (len(list(E.layout.located(step.repo).epics.glob("*.md"))) + 1)
+        args = [] if "title" in absent else [E.title_of(named.get("t", "of " + target))]
+        args += [] if "goal" in absent else ["--goal", E.goal_of(named.get("g", "of " + target))]
+        for name in step.names:
+            if name.startswith("q"):
+                args += ["--quote", E.quote_name(name)]
+        E.run(step, "open", *args)
+        return None
+    E.prepare(step)
+    target = next(n for n in step.names if n.startswith("e"))
+    E.world(step)["acted"] = E.epic_name(target)
+    if operation in ("join", "remove"):
+        item = next(n for n in step.names if n[0] in "ip")
+        E.run(step, operation, E.item_name(item), "--to" if operation == "join" else "--from", E.epic_name(target))
+    else:
+        E.run(step, operation, E.epic_name(target))
+    return None

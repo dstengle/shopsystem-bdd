@@ -41,6 +41,15 @@ been renamed or retired since.
 | 0.30 | [0.30.0](#0300-released-as-100-codified-requirements) |
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
+## Unreleased
+
+- **Epics: the person states a goal with a finish and the items that serve it** (b1208). `shop work epic open
+  "<title>" --goal "<the person's words>" --quote quote-<n>` keeps a draft epic as `.shop/epics/<n>.md`, named
+  `epic-<n>`; `shop work epic start epic-<n>` gives it the person's go-ahead and `shop work epic close epic-<n>` ends
+  it. `shop work epic join b<n> --to epic-<n>` puts an item into an epic that is not closed (an item is in one epic at
+  most) and `remove b<n> --from epic-<n>` takes it out; `shop work epic show epic-<n>` gives the epic's title, goal and
+  quotes and its items with their statuses, each after the items it depends on.
+
 ## 0.58.0: the plugin's code rules only where a context names them, two reported fixes and faster test runs
 
 - **The plugin's rules for its own code apply to a context only where it names them** (b1206, dstengle/shopfloor#2).

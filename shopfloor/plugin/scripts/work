@@ -25,6 +25,7 @@ import batch_cli
 import conversation_cli
 import decision_write
 import delivery_settings
+import epic_cli
 import observation_write
 import record_write
 import request_cli
@@ -152,6 +153,7 @@ def main(argv=None):
     batch_cli.add_parsers(sub)
     conversation_cli.add_parsers(sub)
     decision_write.add_parser(sub)
+    epic_cli.add_parsers(sub)
     delivery_settings.add_parser(sub)
     shop_contexts.add_parser(sub)
     shop_inspect.add_parser(sub)
@@ -163,7 +165,7 @@ def main(argv=None):
     handler = {"show": cmd_show, "list": cmd_list, "answer": cmd_answer, "withdraw": cmd_withdraw,
                "request": cmd_request, "outcome": cmd_outcome, "ask": cmd_ask, "reply": cmd_reply, "turn": cmd_turn,
                "resolve": cmd_resolve, **backlog_cli.COMMANDS, **backlog_lifecycle.COMMANDS, **batch_cli.COMMANDS,
-               **conversation_cli.COMMANDS, **request_cli.COMMANDS, **decision_write.COMMANDS,
+               **conversation_cli.COMMANDS, **request_cli.COMMANDS, **decision_write.COMMANDS, **epic_cli.COMMANDS,
                **record_write.COMMANDS, **observation_write.COMMANDS, **backlog_chore.COMMANDS,
                **backlog_note.COMMANDS, **backlog_reports.COMMANDS, **backlog_review.COMMANDS, **backlog_split.COMMANDS,
                **backlog_retire_capability.COMMANDS,
