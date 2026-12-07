@@ -151,6 +151,7 @@ def flowed(step, name):
     return row and row.group(1)
 
 
+@handler("ThenK_A", "flow step")
 @local("ThenK_A", "flow step")
 def then_instruction(step):
     """`the instruction of the flow step f1 is v`: the step of its item's row of the flow."""

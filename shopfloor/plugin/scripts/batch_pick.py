@@ -8,7 +8,11 @@ the table again until a pass picks nothing more, so a dependency ranked lower is
 longer passes alone goes back to `shaped`, its reasons under `## Notes`; one that passes alone but not laid with the
 picked is left out and stays `ready`, as is one that exceeds the review limit (batch_estimate, b483: checked before
 the bar, so an item past it is left out with no run of the bar and stays `ready` whether it would pass or not, b640;
-the pick goes on to the items after it, the first item taken whatever its estimate). Nothing is written: `batch_start` commits what the pick gives."""
+the pick goes on to the items after it, the first item taken whatever its estimate). Nothing is written: `batch_start` commits what the pick gives.
+
+Being in a started epic is the person's go-ahead (b1210, batches r241-r243, decision 0185): the ready items of each
+`started` epic come first, the highest-ranked epic's first (an unranked one after the ranked), each epic's in rank
+order; then the other ready items, a draft or closed epic's and those in no epic, in rank order (`by_epic`)."""
 import copy
 from collections import namedtuple
 
@@ -18,8 +22,10 @@ import backlog_lines
 import backlog_moves
 import backlog_view
 import batch_estimate
+import epic
 import readiness_bar
 from batch_git import delivery
+from epic_roadmap import by_rank
 
 SIZE = 4
 Pick = namedtuple("Pick", "picked returned left_out renumbered superseded unrun over", defaults=({}, (), (), ()))
@@ -31,6 +37,13 @@ def batch_size(root):
     if not isinstance(size, int) or isinstance(size, bool) or size < 1:
         raise backlog_items.Refused(".shop/delivery.toml: batch_size %r is not a whole number above 0" % (size,))
     return size
+
+
+def by_epic(root, items):
+    """The items, in their order, those of the started epics first by the epics' rank."""
+    started = sorted((e for e in epic.epics(root) if e.status == "started"), key=by_rank)
+    place = {name: n for n, found in enumerate(started) for name in found.items}
+    return sorted(items, key=lambda item: place.get(item.name, len(started)))
 
 
 def _blocked(item, by_name, picked):
@@ -100,7 +113,7 @@ def pick(root, size=None):
     size = batch_size(root) if size is None else size
     everything = backlog_items.items(root)
     by_name = {i.name: i for i in everything}
-    ready = next((its for state, its in backlog_view.ordered(everything) if state == "ready"), [])
+    ready = by_epic(root, next((its for state, its in backlog_view.ordered(everything) if state == "ready"), []))
     state, done, review_limit = _State(root), set(), batch_estimate.limit(root)
     while len(state.picked) < size:
         before = len(done)

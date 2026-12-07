@@ -140,7 +140,8 @@ def when_requests(step):
         E.run(step, {"show roadmap": "roadmap", "draft": "note", "show flow": "flow"}[operation])
         return None
     if operation == "note follow-up":
-        return follow_up(step)
+        follow_up(step)
+        return None
     target = next(n for n in step.names if n.startswith("e"))
     E.world(step)["acted"] = E.epic_name(target)
     if operation in ("join", "remove"):
@@ -165,4 +166,3 @@ def follow_up(step):
     written = E.re.match(r"(b\d+) ", done.stdout)
     if written:
         E.world(step)["follow_ups"][follow] = written.group(1)
-    return None
