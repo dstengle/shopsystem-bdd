@@ -50,6 +50,12 @@ been renamed or retired since.
   most) and `remove b<n> --from epic-<n>` takes it out; `shop work epic show epic-<n>` gives the epic's title, goal and
   quotes and its items with their statuses, each after the items it depends on.
 
+- **A skill breaks an epic down into vertical slices** (b1211). When the person states an epic, the skill
+  `breaking-down-an-epic` opens it as a draft and writes every item it needs (`shop work idea`, `shop work epic join`,
+  `shop work depend`), cut into slices that each deliver something usable end to end: foundations first, ports simple
+  and adapters minimal until needs grow, each item within a batch's review limit. It shapes the first slice once the
+  person starts the epic and reads the remaining items again after each slice merges; brainstorming hands an epic to it.
+
 ## 0.58.0: the plugin's code rules only where a context names them, two reported fixes and faster test runs
 
 - **The plugin's rules for its own code apply to a context only where it names them** (b1206, dstengle/shopfloor#2).

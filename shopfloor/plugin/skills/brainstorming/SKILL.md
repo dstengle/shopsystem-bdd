@@ -34,6 +34,7 @@ When they did not ask to brainstorm, its last line is a light offer: "Or if you'
 - **Show it:** a text sketch of what they would see or type.
 - **A spike:** when building something small teaches faster, offer it. On their yes, build it throwaway, outside the repository, never committed.
 - **Several independent pieces** become several items.
+- **An epic**, a goal with a finish larger than one item (several slices of work toward it): invoke breaking-down-an-epic, which opens it as a draft and writes its items as vertical slices with their dependencies.
 
 ## The end
 
