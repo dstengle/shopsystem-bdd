@@ -8,7 +8,7 @@ module: tracking
 specifies: service epics
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r37, r38, r39, r40, r41]
 ---
 
 # Epics
@@ -118,4 +118,19 @@ The epics the person states: each a goal with a finish in the person's words, th
 
 ### [g33] The flow names no item outside every started epic
 - [r33] While an item is in no epic whose status is `started`, when a session shows the flow, the epics service shall not return the item.
+
+### [g37] The clusters give an idea in the cluster of the idea it depends on
+- [r37] While a prerequisite whose status is `idea` is in no epic and an item whose status is `idea` that is in no epic has a dependency on the prerequisite, when a session shows the clusters, the epics service shall return the item in a cluster that holds the prerequisite.
+
+### [g38] The clusters give each idea in no epic in one cluster
+- [r38] While an item whose status is `idea` is in no epic, when a session shows the clusters, the epics service shall return the item in a cluster.
+
+### [g39] The clusters leave out an item in an epic
+- [r39] While an epic holds an item, when a session shows the clusters, the epics service shall not return the item.
+
+### [g40] The clusters leave out an item that is not an idea
+- [r40] While the status of an item is not `idea`, when a session shows the clusters, the epics service shall not return the item.
+
+### [g41] The clusters give each idea with the capability it belongs to
+- [r41] While an item whose status is `idea` that is in no epic belongs to a capability, when a session shows the clusters, the epics service shall return the item and the capability that the item belongs to.
 
