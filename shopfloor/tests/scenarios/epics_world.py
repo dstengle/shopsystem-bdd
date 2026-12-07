@@ -37,7 +37,7 @@ def mine(step):
 def world(step):
     return step.context.setdefault("epics", {"epics": {}, "items": [], "quotes": [], "deps": {}, "needs": {},
                                                 "values": {}, "noted": [], "statuses": {},
-                                                "follow_ups": {}})
+                                                "follow_ups": {}, "capabilities": {}})
 
 
 def number(name):
@@ -59,6 +59,11 @@ def said_item(step, name):
         assert name in world(step)["follow_ups"], ("no follow-up written", step.context["result"].stderr)
         return world(step)["follow_ups"][name]
     return item_name(name)
+
+
+def capability_name(name):
+    """A capability cN is `area-cN`, as backlog_handlers_place names it."""
+    return "area-%s" % name
 
 
 def quote_name(name):
@@ -99,7 +104,8 @@ def status_of(name):
 def write_item(step, name, status=None):
     deps = [world(step)["deps"][d] for d in world(step)["needs"].get(name, ()) if world(step)["deps"].get(d)]
     found = backlog_items.Item(item_name(name), "item/ex.com/prod/ctx/%s" % item_name(name), "Title of %s" % name,
-                               status or world(step)["statuses"].get(name) or status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps))
+                               status or world(step)["statuses"].get(name) or status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps),
+                               capability=world(step)["capabilities"].get(name))
     path = layout.located(step.repo).backlog / ("%s.md" % found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))

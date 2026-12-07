@@ -2397,7 +2397,7 @@ follow-up = { positional = 1, example = "Fix the bug found while delivering b1" 
 item = { option = "--from", example = "b1" }
 
 [operations."epics.show clusters"]
-command = "work show clusters"
+command = "work epic clusters"
 requirements = [
   "epics#r37: While a prerequisite whose status is `idea` is in no epic and an item whose status is `idea` that is in no epic has a dependency on the prerequisite, when a session shows the clusters, the epics service shall return the item in a cluster that holds the prerequisite.",
   "epics#r38: While an item whose status is `idea` is in no epic, when a session shows the clusters, the epics service shall return the item in a cluster.",

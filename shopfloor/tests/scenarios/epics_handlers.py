@@ -1,6 +1,6 @@
 """Handlers of features/epics.feature (b1208): the Givens of epics, items, quotes and dependencies kept in the
-scenario's world (epics_world), and the request run as `work epic open`, `start`, `join`, `remove`, `close` or `show`
-once the world is written. Each takes a step only in a scenario of the epics capability (`mine`), through
+scenario's world (epics_world), and the request run as `work epic open`, `start`, `join`, `remove`, `close`, `show`
+or another of its commands once the world is written. Each takes a step only in a scenario of the epics capability (`mine`), through
 work_queue_world's `local` table, so it is tried before another capability's handler of the same key."""
 import importlib.util
 import sys
@@ -64,11 +64,16 @@ def given_status(step):
 
 
 @local("GivenK_A", "item")
+@local("GivenK_A", "prerequisite")
 def given_value(step):
-    """`the value of the item i1 is v`, `the status of the item i1 is v`: what its file is written with."""
+    """`the value of the item i1 is v`, `the status of the item i1 is v` (of a prerequisite too): what its file is
+    written with; `the status of ... is not v`: the first status that is not v."""
     if not E.mine(step) or step.attribute not in ("value", "status"):
         return False
-    E.world(step)["values" if step.attribute == "value" else "statuses"][step.names[0]] = step.values[0].strip("`")
+    value = step.values[0].strip("`")
+    if step.attribute == "status" and " is not " in step.text:
+        value = next(s for s in E.STATUSES if s != value)
+    E.world(step)["values" if step.attribute == "value" else "statuses"][step.names[0]] = value
     return None
 
 
@@ -135,9 +140,13 @@ def when_requests(step):
                 args += ["--quote", E.quote_name(name)]
         E.run(step, "open", *args)
         return None
+    if operation == "show clusters":    # an item no Given gives a status is an idea, so only what a Given says leaves it out
+        for name in E.world(step)["items"]:
+            E.world(step)["statuses"].setdefault(name, "idea")
     E.prepare(step)
-    if operation in ("show roadmap", "draft", "show flow"):
-        E.run(step, {"show roadmap": "roadmap", "draft": "note", "show flow": "flow"}[operation])
+    if operation in ("show roadmap", "draft", "show flow", "show clusters"):
+        E.run(step, {"show roadmap": "roadmap", "draft": "note", "show flow": "flow",
+                     "show clusters": "clusters"}[operation])
         return None
     if operation == "note follow-up":
         follow_up(step)
