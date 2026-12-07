@@ -6,7 +6,6 @@ Each handler takes a step only in a scenario of the handoffs capability (`mine`)
 Given gives a status is written, numbered in the order the Givens name them (`handoff-1`, ...); one with no status is
 the one the session hands off, written by the run. A batch bN is `batch-N`, an item iN `bN`, an epic eN `epic-N`.
 The run's store (`CLAUDE_CONFIG_DIR`) has Claude Code's installed plugin at INSTALLED."""
-import hashlib
 import json
 import re
 import sys
@@ -17,11 +16,11 @@ import epic
 import handoff
 from plumbing import layout, plugin_home
 
-HERE = Path(__file__).resolve().parent
-
 
 def _module(name):
-    return sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / name).encode()).hexdigest()[:12]]
+    """The handler module vocab loaded from the file `name`, found among the loaded modules by its file's name."""
+    return next(m for key, m in list(sys.modules.items()) if key.startswith("shop_handlers_")
+                and Path(getattr(m.__spec__, "origin", None) or "").name == name)
 
 
 C = _module("conversation_handlers.py")
