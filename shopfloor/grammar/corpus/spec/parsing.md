@@ -748,3 +748,39 @@ shall [x2: thing `reply-reason` (parameter), x5: agent the person (constant), x6
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x3)
 ```
+
+## r49
+From: i1230 r49.
+
+```reading
+While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement, the language service shall complete the request.
+shall [x2: thing `response-request` (parameter), x5: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x3: response]
+    use(subject: x1, object: x2)
+    of(x3, x1)
+    not [x4: parameter]
+      of(x4, x3)
+  when
+    request(e1, language.parse, subject: x5, object: x1)
+  response
+    complete(e2, subject: x6, object: x7)
+```
+
+## r50
+From: i1230 r50.
+
+```reading
+While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement with the logical form, the language service shall return a logical form that holds a response request.
+shall [x2: thing `response-request` (parameter), x5: agent the person (constant), x6: service the language service (constant)]
+  while [x1: requirement, x3: response]
+    use(subject: x1, object: x2)
+    of(x3, x1)
+    not [x4: parameter]
+      of(x4, x3)
+  when
+    request(e1, language.parse, subject: x5, object: x1)
+    param(e1, logical form, on)
+  response [x7: logical form, x8: response request]
+    in(x8, x7)
+    return(e2, subject: x6, object: x7)
+```

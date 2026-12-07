@@ -8,6 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
+unbuilt: [r49, r50]
 ---
 
 # Parsing
@@ -169,4 +170,10 @@ the requirement `r1` holds "While batches holds an item, when the person shapes 
 
 ### [g48] A reply trigger on a reason no outcome of the operation has is refused
 - [r48] While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.
+
+### [g49] A response that requests an operation without parameters is parsed
+- [r49] While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement, the language service shall complete the request.
+
+### [g50] The logical form reads a response without parameters that names an operation as a request of the operation
+- [r50] While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement with the logical form, the language service shall return a logical form that holds a response request.
 

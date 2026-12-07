@@ -80,6 +80,8 @@ requirements = [
   "parsing#r46: When the person parses a requirement that uses `reply-reason`, the language service shall complete the request.",
   "parsing#r47: When the person parses a requirement that uses `reply-reason` with the logical form, the language service shall return a logical form that holds a replied reason.",
   "parsing#r48: While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.",
+  "parsing#r49: While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement, the language service shall complete the request.",
+  "parsing#r50: While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement with the logical form, the language service shall return a logical form that holds a response request.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
@@ -1999,6 +2001,8 @@ requirements = [
   "checking#r192: While a relation has a relation phrase that stands for no preposition and no term means the relation, when the person validates this specification, the specification service shall name the relation and complete the request.",
   "checking#r193: While a driven port holds an operation that has an operation outcome and a core line that uses `reply-reason` handles the operation outcome, when the person validates this specification, the specification service shall complete the request.",
   "checking#r194: While a driven port holds an operation that has an operation outcome and a core line that uses `reply-reason` has a replied reason that the operation outcome does not have and no core line handles the operation outcome and no port line excludes the operation outcome, if the person validates this specification, then the specification service shall fail the check and name the operation outcome.",
+  "checking#r195: While a driven port holds an operation and a core line that uses `response-request` uses the operation and the response of the core line has no parameter, when the person validates this specification, the specification service shall complete the request.",
+  "checking#r196: While a requirement uses `response-request` and the requirement uses an operation and the response of the requirement has no parameter and no requirement governs the operation, when the person validates this specification, the specification service shall complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",
