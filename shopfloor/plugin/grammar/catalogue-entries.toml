@@ -928,6 +928,11 @@ purpose = "A product file that does not read as the product form is named among 
 since = "b695"
 changed = []
 
+[constructs.fan-out-request]
+purpose = "Lets a response request one operation of every thing it names, each request with its own parameters, so a line can say a fan-out the core waits on as one set."
+since = "i1231"
+changed = []
+
 [constructs.reply-trigger]
 purpose = "Lets a trigger be a service's reply to a request the core made, said with that request's object, so a compensation or a lifecycle waiting on a reply can be written."
 since = "b626"

@@ -45,3 +45,30 @@ def holds_replied(step):
     assert any(re.search(r"(complete|return|refuse|fail)\(e\d+, subject: x\d+, object: %s\)" % r, trigger)
                for r in refs), ("no reply on a replied request", form)
     return None
+
+
+EVERY = re.compile(r"^( *)every \[(x\d+): [^\]]*\]$")
+
+
+@W.local("ThenDoes")
+def holds_fan_out(step):
+    """The logical form l1 holds the fan-out f1 (fan-out-request, i1231): in its response an `every [x: K]` box whose
+    body holds `request(e, O, ..., object: x)` with a `param` or `noparam` atom of e, one request of each K."""
+    if sys.modules["vocab"].origin(step.request.node) != "parsing" or step.event != "holds" \
+            or not step.subject.startswith("the logical form") or not step.nps[0].startswith("the fan-out"):
+        return False
+    lines = response(step.context["result"].stdout).splitlines()
+    found = []
+    for k, text in enumerate(lines):
+        box = EVERY.match(text)
+        if box:
+            inner = []
+            for below in lines[k + 1:]:
+                if len(below) - len(below.lstrip()) <= len(box.group(1)):
+                    break
+                inner.append(below)
+            body = "\n".join(inner)
+            events = re.findall(r"request\((e\d+), [a-z0-9_-]+\.[a-z0-9_-]+, .*object: %s\b" % box.group(2), body)
+            found += [e for e in events if re.search(r"(no)?param\(%s, " % e, body)]
+    assert found, ("no request of every K with its parameters", "\n".join(lines))
+    return None
