@@ -63,8 +63,8 @@ def version(root):
 
 
 def agents(root):
-    """The finding of each entry of the settings file's `[agents]` outside the delivery settings form, naming its agent
-    role (r23, i1224): a role the plugin has none of, or a model none of haiku, sonnet, opus."""
+    """The finding of each agent role of the settings file's `[agents]` whose model is outside the delivery settings form,
+    naming the role (r23, i1224): a model none of haiku, sonnet, opus."""
     lay = layout.located(root)
     return [("agent role:%s" % role, "%s in %s; set it with `shop work settings set agents.<role> <%s>` or take its line "
              "out" % (message, lay.relative(lay.delivery), "|".join(agent_models.VARIANTS)))
