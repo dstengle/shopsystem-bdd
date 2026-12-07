@@ -2232,3 +2232,46 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     of(x10, x9)
     keep(e2, subject: x7, object: x8)
 ```
+
+## r246
+From: b1212 r246.
+
+```reading
+While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.
+shall [x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: batch, x2: epic]
+    exists(x1)
+    status(x2) = `started`
+    not [x3: item]
+      in(x3, x1)
+      in(x3, x2)
+  when [x5: proposed change]
+    of(x5, x1)
+    request(e1, batches.merge, subject: x4, object: x5)
+  response
+    not
+      return(e2, subject: x6, object: x2)
+```
+
+## r247
+From: b1212 r247.
+
+```reading
+While an epic whose status is `started` holds an item in a batch, when the person merges the proposed change of the batch, the batches service shall return the epic and every item in the epic whose status is not `delivered`.
+shall [x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: epic, x2: item, x3: batch]
+    status(x1) = `started`
+    in(x2, x3)
+    in(x2, x1)
+  when [x5: proposed change]
+    of(x5, x3)
+    request(e1, batches.merge, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x1)
+    every [x7: item]
+      in(x7, x1)
+      not
+        status(x7) = `delivered`
+      scope
+        return(e3, subject: x6, object: x7)
+```
