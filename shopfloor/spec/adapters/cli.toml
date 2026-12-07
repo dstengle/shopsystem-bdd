@@ -381,6 +381,8 @@ requirements = [
   "items#r117: While the git identity does not exist, if the person notes an idea, then the backlog service shall refuse the request and name the git identity.",
   "items#r120: While the shared store is `rejecting`, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store and the rejection of the shared store and complete the request.",
   "items#r121: While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.",
+  "items#r128: While an item has an item id, when the person notes an idea, the backlog service shall keep another item whose item id exceeds the item id of the item.",
+  "items#r130: While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.",
 ]
 [operations."backlog.note idea".parameters]
 title = { positional = 1 }
@@ -530,6 +532,7 @@ command = "work show"
 requirements = [
   "items#r86: When the person shows an item, the backlog service shall return the title of the item and every report that the item refers to.",
   "items#r126: While an item belongs to a capability, when the person shows the item, the backlog service shall return the capability that the item belongs to.",
+  "items#r129: While an item has an item id that conforms to the item id form, when the person shows the item, the backlog service shall return the item.",
 ]
 [operations."backlog.show".parameters]
 item = { positional = 1 }
@@ -970,6 +973,7 @@ requirements = [
   "batches#r241: While an item whose status is `ready` is in no epic and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in no epic.",
   "batches#r242: While an epic whose status is `draft` holds an item whose status is `ready` and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic whose status is `draft`.",
   "batches#r243: While an epic whose status is `started` holds an item whose status is `ready` and the rank of the epic is after the rank of another epic whose status is `started` and the epic holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic that the epic outranks.",
+  "batches#r245: While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.",
 ]
 
 [operations."batches.resume"]
@@ -1736,6 +1740,7 @@ requirements = [
   "batches#r162: While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch and no fix exists, if the driver polls the batch, then the batches service shall return a batch step whose instruction is `look at failure` and the scenario.",
   "batches#r163: While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and a fix exists, when the driver polls the batch, the batches service shall return a batch step whose instruction is `submit batch`.",
   "batches#r165: While a batch is `building` and the status of every item in the batch is `needs-input`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `abandon batch`.",
+  "batches#r244: While a batch is `building` and a task of an item in the batch is `running` and the item is `in-batch` and the item id of the item conforms to the item id form and the workspace of the task holds a kept change that cites the item and no task of the batch is `failed`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `finish task` and the task.",
 ]
 [operations."batches.poll".parameters]
 batch = { positional = 1, example = "batch-1" }

@@ -74,6 +74,7 @@ object dependency kind of text
 object title kind of text
 
 object workspace name kind of text
+  relations: holds → item id (one)
 
 object shaping note kind of text
 
@@ -282,6 +283,7 @@ object short title kind of text
 object first mention kind of text
 
 object item id kind of text
+  relations: exceeds → item id (many)
 
 object shared vocabulary kind of vocabulary file
   relations: has → term (many)
@@ -330,4 +332,8 @@ object flow step kind of text
   attributes: instruction: shape item | ready item | batch item
 
 object follow-up kind of item
+
+object item id form kind of artifact
+
+object earlier item id form kind of artifact
 ```

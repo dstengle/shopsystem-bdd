@@ -1789,3 +1789,43 @@ Feature: Batches
     And the item i2 precedes the item i4
     And the item i2 does not precede the item i5
     And the batches service allocates the item i2
+
+  @g244 @r244
+  Scenario: A kept change that cites an item of the item id form finishes its task
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And the status of the item i1 is `in-batch`
+    And an item id i2
+    And the item i1 has the item id i2
+    And the item id i2 conforms to the item id form
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And the workspace w1 holds the kept change k1
+    And no task of the batch b1 whose status is `failed` exists
+    When the driver polls the batch b1
+    Then the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `finish task`
+    And the batches service returns the task t1
+
+  @g245 @r245
+  Scenario: The workspace name of an item's task holds the item id of the item, of either form
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And an item id i2
+    And the item i1 has the item id i2
+    And the item id i2 conforms to the item id form
+    And a batch b1
+    When the person opens the batch b1
+    Then the workspace name w1 holds the item id i2
+    And the workspace w2 has the workspace name w1
+    And the batches service keeps the task t1
+    And the item i1 has the task t1
+    And the task t1 has the workspace w2
