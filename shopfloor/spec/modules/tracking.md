@@ -303,6 +303,7 @@ object epic kind of file
   relations: has → goal (one)
   relations: has → quote (many)
   relations: holds → item (many)
+  relations: precedes → item (many)
 
 object goal kind of text
 
@@ -317,4 +318,8 @@ service epics
   operation show(epic)  outcomes: returned → the epic | refused: epic that does not exist
   operation rank(epic, rank) by the person  outcomes: done | refused: epic that does not exist, epic closed
   operation show roadmap()  outcomes: returned → every epic
+  operation draft(release note) by the person  outcomes: returned → the release note
+
+object release note kind of text
+  relations: holds → item (many)
 ```

@@ -8,7 +8,7 @@ module: tracking
 specifies: service epics
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r27, r28, r29, r30, r21]
 ---
 
 # Epics
@@ -88,4 +88,19 @@ The epics the person states: each a goal with a finish in the person's words, th
 
 ### [g26] The roadmap gives the items in no epic after the items of the epics
 - [r26] While an epic whose status is not `closed` holds an item and an item is in no epic, when the person shows the roadmap, the epics service shall return the item that the item in the epic precedes.
+
+### [g27] A release note gives each epic that moved with its delivered item under it
+- [r27] While an epic holds an item in a release note, when the person drafts the release note, the epics service shall return the epic and the item.
+
+### [g28] A release note says which epic that moved is closed
+- [r28] While an epic is `closed` and the epic holds an item in a release note, when the person drafts the release note, the epics service shall return the epic and the status of the epic.
+
+### [g29] A release note gives the delivered items in no epic
+- [r29] While an item in a release note is in no epic, when the person drafts the release note, the epics service shall return the item.
+
+### [g30] A release note gives the items in no epic after the epics
+- [r30] While an epic holds an item in a release note and another item in the release note is in no epic, when the person drafts the release note, the epics service shall return the epic that precedes the item.
+
+### [g21] A release note leaves out an epic that did not move
+- [r21] While a release note exists and an epic holds no item in the release note, when the person drafts the release note, the epics service shall not return the epic.
 

@@ -270,3 +270,6 @@ module: tracking
 - **rank** (attribute) → attribute epic.rank. The place the person gives an epic among the epics that are not closed, the first place the lowest number. Type: number.
 - **rank** (verb, action) → operation epics.rank. The person sets or changes the place of an epic among the epics that are not closed. Forms: ranks, ranked. Frame: the person ranks <epic>.
 - **show** (verb, action) → operation epics.show roadmap. The person reads the roadmap: the epics that are not closed in rank order, each with its items, then the items in no epic. Forms: shows, shown. Frame: <actor> shows the roadmap.
+- **release note** (noun) → object release note. The note of the next release, holding each item delivered since the newest release tag. Plural: release notes.
+- **draft** (verb, action) → operation epics.draft. The person has the release note drafted with each delivered item under the epic that holds it. Forms: drafts, drafted. Frame: <actor> drafts <release note>.
+- **precede** (verb, state) → relation epic.precedes. An epic comes before an item in no epic where a release note is drafted. Forms: precedes, preceded. Frame: <epic> precedes <item>.

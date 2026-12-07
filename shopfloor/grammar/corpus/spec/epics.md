@@ -348,6 +348,24 @@ shall [x2: agent the person (constant), x3: service the epics service (constant)
         return(e6, subject: x3, object: x8)
 ```
 
+## r21
+From: b1213 r21.
+
+```reading
+While a release note exists and an epic holds no item in the release note, when the person drafts the release note, the epics service shall not return the epic.
+shall [x4: agent the person (constant), x5: service the epics service (constant)]
+  while [x1: release note, x2: epic]
+    exists(x1)
+    not [x3: item]
+      in(x3, x1)
+      in(x3, x2)
+  when
+    request(e1, epics.draft, subject: x4, object: x1)
+  response
+    not
+      return(e2, subject: x5, object: x2)
+```
+
 ## r22
 From: b1209 r22.
 
@@ -427,4 +445,74 @@ shall [x5: agent the person (constant), x6: service the epics service (constant)
     in(x2, x1)
     precede#2(subject: x2, object: x3)
     return(e2, subject: x6, object: x3)
+```
+
+## r27
+From: b1213 r27.
+
+```reading
+While an epic holds an item in a release note, when the person drafts the release note, the epics service shall return the epic and the item.
+shall [x4: agent the person (constant), x5: service the epics service (constant)]
+  while [x1: epic, x2: item, x3: release note]
+    in(x2, x3)
+    in(x2, x1)
+  when
+    request(e1, epics.draft, subject: x4, object: x3)
+  response
+    return(e2, subject: x5, object: x1)
+    return(e3, subject: x5, object: x2)
+```
+
+## r28
+From: b1213 r28.
+
+```reading
+While an epic is `closed` and the epic holds an item in a release note, when the person drafts the release note, the epics service shall return the epic and the status of the epic.
+shall [x4: agent the person (constant), x5: service the epics service (constant)]
+  while [x1: epic, x2: item, x3: release note]
+    status(x1) = `closed`
+    in(x2, x3)
+    in(x2, x1)
+  when
+    request(e1, epics.draft, subject: x4, object: x3)
+  response [x6: status]
+    return(e2, subject: x5, object: x1)
+    status(x1) = x6
+    return(e3, subject: x5, object: x6)
+```
+
+## r29
+From: b1213 r29.
+
+```reading
+While an item in a release note is in no epic, when the person drafts the release note, the epics service shall return the item.
+shall [x4: agent the person (constant), x5: service the epics service (constant)]
+  while [x1: item, x2: release note]
+    in(x1, x2)
+    not [x3: epic]
+      in(x1, x3)
+  when
+    request(e1, epics.draft, subject: x4, object: x2)
+  response
+    return(e2, subject: x5, object: x1)
+```
+
+## r30
+From: b1213 r30.
+
+```reading
+While an epic holds an item in a release note and another item in the release note is in no epic, when the person drafts the release note, the epics service shall return the epic that precedes the item.
+shall [x6: agent the person (constant), x7: service the epics service (constant)]
+  while [x1: epic, x2: item, x3: release note, x4: item]
+    in(x2, x3)
+    in(x2, x1)
+    distinct(x4, x2)
+    in(x4, x3)
+    not [x5: epic]
+      in(x4, x5)
+  when
+    request(e1, epics.draft, subject: x6, object: x3)
+  response
+    precede#3(subject: x1, object: x4)
+    return(e2, subject: x7, object: x1)
 ```
