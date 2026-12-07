@@ -43,6 +43,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **Triaging ideas into draft epics** (b1218). The skill `shopfloor:triaging-ideas` reads `shop work epic clusters`
+  and goes through the clusters with you one at a time, proposing a title and a goal draft for each; it opens the draft
+  epics you accept (`shop work epic open`), joins their ideas and places each idea's capability, and opens or starts
+  no epic of its own.
 - **After a merge, the started epics are read again and adjusted** (b1217). The building-a-batch skill, and the
   batch workflow's report, have the session reread each started epic that `shop work batch merged` names against
   what was delivered: its remaining items reshaped, split, withdrawn or added, and each change reported to the person
