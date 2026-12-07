@@ -104,3 +104,18 @@ The epics the person states: each a goal with a finish in the person's words, th
 ### [g21] A release note leaves out an epic that did not move
 - [r21] While a release note exists and an epic holds no item in the release note, when the person drafts the release note, the epics service shall not return the epic.
 
+### [g34] The flow names an idea of a started epic to shape
+- [r34] While an epic whose status is `started` holds an item whose status is `idea`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.
+
+### [g35] The flow names a shaped item of a started epic to ready
+- [r35] While an epic whose status is `started` holds an item whose status is `shaped`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `ready item`.
+
+### [g36] The flow names a ready item of a started epic to batch
+- [r36] While an epic whose status is `started` holds an item whose status is `ready`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `batch item`.
+
+### [g32] A follow-up of an item in an epic joins the epic
+- [r32] While an epic holds an item, when a session notes a follow-up from the item, the epics service shall keep the epic that holds the follow-up.
+
+### [g33] The flow names no item outside every started epic
+- [r33] While an item is in no epic whose status is `started`, when a session shows the flow, the epics service shall not return the item.
+

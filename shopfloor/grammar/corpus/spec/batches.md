@@ -2082,3 +2082,104 @@ shall [x3: service the batches service (constant)]
       in(x5, x4)
       keep(e1, subject: x3, object: x4)
 ```
+
+## r241
+From: b1210 r241.
+
+```reading
+While an item whose status is `ready` is in no epic and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in no epic.
+shall [x5: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the review limit (constant), x9: agent the person (constant), x11: service the batches service (constant)]
+  while [x1: item, x3: epic, x4: item]
+    status(x1) = `ready`
+    not [x2: epic]
+      in(x1, x2)
+    status(x3) = `started`
+    distinct(x4, x1)
+    status(x4) = `ready`
+    in(x4, x3)
+    meet(subject: x4, object: x5)
+    not [x6: dependency, x7: item]
+      not
+        status(x7) = `delivered`
+      on(x6, x7)
+      of(x6, x4)
+    not
+      exceed#2(subject: x4, object: x8)
+  when [x10: batch]
+    request(e1, batches.open, subject: x9, object: x10)
+  response
+    every [x12: item]
+      not [x13: epic]
+        in(x12, x13)
+      scope
+        precede#2(subject: x4, object: x12)
+    allocate(e2, subject: x11, object: x4)
+```
+
+## r242
+From: b1210 r242.
+
+```reading
+While an epic whose status is `draft` holds an item whose status is `ready` and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic whose status is `draft`.
+shall [x5: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the review limit (constant), x9: agent the person (constant), x11: service the batches service (constant)]
+  while [x1: epic, x2: item, x3: epic, x4: item]
+    status(x1) = `draft`
+    status(x2) = `ready`
+    in(x2, x1)
+    status(x3) = `started`
+    distinct(x4, x2)
+    status(x4) = `ready`
+    in(x4, x3)
+    meet(subject: x4, object: x5)
+    not [x6: dependency, x7: item]
+      not
+        status(x7) = `delivered`
+      on(x6, x7)
+      of(x6, x4)
+    not
+      exceed#2(subject: x4, object: x8)
+  when [x10: batch]
+    request(e1, batches.open, subject: x9, object: x10)
+  response
+    every [x12: item, x13: epic]
+      status(x13) = `draft`
+      in(x12, x13)
+      scope
+        precede#2(subject: x4, object: x12)
+    allocate(e2, subject: x11, object: x4)
+```
+
+## r243
+From: b1210 r243.
+
+```reading
+While an epic whose status is `started` holds an item whose status is `ready` and the rank of the epic is after the rank of another epic whose status is `started` and the epic holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic that the epic outranks.
+shall [x5: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the review limit (constant), x9: agent the person (constant), x11: service the batches service (constant)]
+  while [x1: epic, x2: item, x3: epic, x4: item]
+    status(x1) = `started`
+    status(x2) = `ready`
+    in(x2, x1)
+    distinct(x3, x1)
+    status(x3) = `started`
+    cmp(rank(x1), after, rank(x3))
+    distinct(x4, x2)
+    status(x4) = `ready`
+    in(x4, x3)
+    meet(subject: x4, object: x5)
+    not [x6: dependency, x7: item]
+      not
+        status(x7) = `delivered`
+      on(x6, x7)
+      of(x6, x4)
+    not
+      exceed#2(subject: x4, object: x8)
+  when [x10: batch]
+    request(e1, batches.open, subject: x9, object: x10)
+  response
+    every [x12: item, x13: epic]
+      outrank(subject: x3, object: x13)
+      in(x12, x13)
+      scope
+        precede#2(subject: x4, object: x12)
+    allocate(e2, subject: x11, object: x4)
+```
