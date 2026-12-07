@@ -75,6 +75,8 @@ def the(st, kind, plural=False, said=None):
         return _image(st, *found[0])
     if kind in st.vocab.this:
         return core.fixed(st.constant(kind, st.vocab.this[kind], "indexical"))
+    if noun(st, kind) in st.without:      # "without a summary ... name the summary": the parameter (b1191)
+        return core.fixed(st.constant("parameter", noun(st, kind), "constant"))
     hidden = [r for r in st.refs if r in st.boxed and kind in st.vocab.ancestors(r.kind)]
     if hidden:
         st.notes.append(inside(st, said, hidden[-1], st.boxed[hidden[-1]]))
