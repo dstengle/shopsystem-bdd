@@ -1,8 +1,9 @@
-"""parsing's Thens of a response's request (r24, b543) and of a replied request (r26, b626), read off the logical form
-`spec parse --form` printed: of the `response-request` line (design_model_check_worlds_response's REQUESTING), the
-response's request of an operation with its parameters as the trigger's request is read (`request-params`), a
-`request(e, O, ...)` atom in the response part with a `param` or `noparam` atom of its event; of the `reply-trigger`
-line (REPLYING), a `request(r, O, object: x)` atom in the trigger that the reply's act is on."""
+"""parsing's Thens of a response's request (r24, b543), of a replied request (r26, b626) and of a reply result (r41,
+i1228), read off the logical form `spec parse --form` printed: of the `response-request` line
+(design_model_check_worlds_response's REQUESTING), the response's request of an operation with its parameters as the
+trigger's request is read (`request-params`), a `request(e, O, ...)` atom in the response part with a `param` or
+`noparam` atom of its event; of the `reply-trigger` line (REPLYING), a `request(r, O, object: x)` atom in the trigger
+that the reply's act is on; of the `reply-result` line (RESULTING), a `result(r, x)` atom of that request."""
 import re
 import sys
 
@@ -44,4 +45,50 @@ def holds_replied(step):
     refs = REPLIED.findall(trigger)
     assert any(re.search(r"(complete|return|refuse|fail)\(e\d+, subject: x\d+, object: %s\)" % r, trigger)
                for r in refs), ("no reply on a replied request", form)
+    return None
+
+
+RESULT = re.compile(r"\bresult\((x\d+), (x\d+)\)")
+
+
+@W.local("ThenDoes")
+def holds_result(step):
+    """The logical form l1 holds the reply result r2 (i1228, `reply-result`): a `result(r, x)` atom in its trigger, r
+    the replied request the reply's act is on and x a referent of the trigger other than r."""
+    if sys.modules["vocab"].origin(step.request.node) != "parsing" or step.event != "holds" \
+            or not step.subject.startswith("the logical form") or not step.nps[0].startswith("the reply result"):
+        return False
+    form = step.context["result"].stdout
+    trigger = form.split("\n  response")[0]
+    replied = set(REPLIED.findall(trigger))
+    found = [(r, x) for r, x in RESULT.findall(trigger) if r in replied and x != r]
+    assert found, ("no result(r, x) of a replied request in the trigger", form)
+    assert all(re.search(r"\b%s: [a-z]" % x, trigger) for _, x in found), ("a result no referent of the trigger", form)
+    return None
+
+
+EVERY = re.compile(r"^( *)every \[(x\d+): [^\]]*\]$")
+
+
+@W.local("ThenDoes")
+def holds_fan_out(step):
+    """The logical form l1 holds the fan-out f1 (fan-out-request, i1231): in its response an `every [x: K]` box whose
+    body holds `request(e, O, ..., object: x)` with a `param` or `noparam` atom of e, one request of each K."""
+    if sys.modules["vocab"].origin(step.request.node) != "parsing" or step.event != "holds" \
+            or not step.subject.startswith("the logical form") or not step.nps[0].startswith("the fan-out"):
+        return False
+    lines = response(step.context["result"].stdout).splitlines()
+    found = []
+    for k, text in enumerate(lines):
+        box = EVERY.match(text)
+        if box:
+            inner = []
+            for below in lines[k + 1:]:
+                if len(below) - len(below.lstrip()) <= len(box.group(1)):
+                    break
+                inner.append(below)
+            body = "\n".join(inner)
+            events = re.findall(r"request\((e\d+), [a-z0-9_-]+\.[a-z0-9_-]+, .*object: %s\b" % box.group(2), body)
+            found += [e for e in events if re.search(r"(no)?param\(%s, " % e, body)]
+    assert found, ("no request of every K with its parameters", "\n".join(lines))
     return None

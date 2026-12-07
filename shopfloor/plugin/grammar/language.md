@@ -1842,6 +1842,35 @@ shall [x3: service the work service (constant), x5: thing `n1` (parameter)]
     noparam(e2, verdict)
 ```
 
+### "shall settle every line of the stage with the note `n1`": a fan-out of requests
+
+A response's request whose object is "every K" (i1231, construct `fan-out-request`; design-decision 0186) is a
+fan-out: one request of the operation for each K, each with its parameters, read as one parallel set of requests the
+core can wait on together. Its logical form is R6's every box over the request: `every [x: K] ... scope request(e, O,
+subject: D, object: x)` with its `param` and `noparam` atoms in the scope. A parameter may depend on the K: "the T of
+the K" after "every K" binds to the K of each request (R2), so "shall enter every design-decision that the
+design-decision supersedes with the tier of the design-decision" gives each request its own design-decision's tier,
+`tier(x) = v` and `param(e, tier, v)` in the scope. Only "every K" fans out: a request of a count, a number word, a
+plural or a list joined by "and" is still refused (b420), and so is "every K" in a trigger's request.
+
+```reading
+When a session ends a stage, the work service shall settle every line of the stage with the note `n1`.
+shall [x3: service the work service (constant), x5: thing `n1` (parameter)]
+  when [x1: session, x2: stage]
+    request(e1, work.end, subject: x1, object: x2)
+  response
+    every [x4: line]
+      of(x4, x2)
+      scope
+        request(e2, work.settle, subject: x3, object: x4)
+        param(e2, note, x5)
+```
+
+```reading
+When a session ends a stage, the work service shall settle two lines of the stage with the note `n1`.
+refused: a request acts on one thing: "two lines of the stage" is a plural object of settle; say one thing, or the collection by its frame's own words
+```
+
 ### "completes the request to settle a line": a trigger on a reply
 
 A trigger may be a service's reply to a request (b626, construct `reply-trigger`; design-decisions 0121, 0127 and
@@ -1887,6 +1916,47 @@ shall [x1: service the work service (constant)]
     keep(e2, subject: x1, object: x3)
 ```
 
+A reply trigger may also say what the reply returned or refused with (i1228, construct `reply-result`;
+design-decision 0186): "and returns <np>" after complete or return, "with <np>" after refuse. The thing is a referent
+x of the trigger with `result(r, x)`, r the replied request; it is read after the reply, as any noun phrase is, so
+"the K" after it, in a relative clause on it or in the response, is x and not the request the trigger makes, and a
+While clause that gives "a K" first is bound by "the K" in its place (R2). Its kind must be one an outcome of the
+replied request's operation yields: a done or returned outcome the thing its arrow names (`returned → the batch
+step`), a refusal each of its reasons (`refused: open question`); a line whose thing no outcome yields is refused
+naming the reply result. So a transition of an execution graph reads the reply it routes by: the first line below
+requests the inspection, the second handles its reply.
+
+```reading
+When a session ends a stage, the work service shall inspect the worktree of the session.
+shall [x3: service the work service (constant)]
+  when [x1: session, x2: stage]
+    request(e1, work.end, subject: x1, object: x2)
+  response [x4: worktree]
+    of(x4, x1)
+    inspect(e2, subject: x3, object: x4)
+```
+
+```reading
+When the work service completes the request to inspect a worktree and returns a worktree that holds a file, the work service shall keep the file.
+shall [x1: service the work service (constant)]
+  when [x2: request, x3: worktree, x4: worktree, x5: file]
+    request(x2, work.inspect, object: x3)
+    complete(e1, subject: x1, object: x2)
+    in(x5, x4)
+    result(x2, x4)
+  response
+    keep(e2, subject: x1, object: x5)
+```
+
+```reading
+When the work service completes the request to inspect a worktree and returns a file, the work service shall keep the file.
+refused: no done or returned outcome of the operation work.inspect yields the reply result "a file": say what one of them yields
+```
+
+`spec logic` reads the atoms on what the reply returned as the trigger's pre-state, its `result` atom left out, and
+`features generate` says it in the When: "the work service completes the request to inspect the worktree w1 and
+returns the worktree w2".
+
 `spec logic` reads a reply as the trigger `trig(R, reply(K), req(O,()), D, X)` (b724), K the outcome the reply's
 verb says, D the service that replies and X the replied request's object, so two lines on one reply clash (decision
 0121); `spec check`'s bound check counts a core line on a reply of an outcome's kind to the request of a port's
@@ -1904,7 +1974,7 @@ lists the checklists." (every checklist) read "the person lists the checklists" 
 first frame's object would be a plural. A line whose every reading gives a request a plural object is refused naming
 the object and the verb; one request on several objects is several requests. A response's act of such a verb is no
 request and keeps its plurals ("the toolchain service shall install every analysis tool"), and so do the frames of a
-verb naming no operation. A line that still reads two ways is refused naming its words and, when its readings are two
+verb naming no operation; a response's request of "every K" with its parameters is a fan-out (`fan-out-request`). A line that still reads two ways is refused naming its words and, when its readings are two
 frames of one verb, both frames.
 
 ```reading

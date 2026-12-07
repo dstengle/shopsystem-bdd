@@ -24,6 +24,10 @@ service (spec_vocabulary_terms' `operation`), the request with its parameters, g
   arguments (`rq_<verb>_<n>_<m>`), a `k_request_NP0` the request pack's complete, return, refuse and fail take (fail by
   its frame "service fails request", reply-failure, b727), so a trigger is a service's reply to a request; its
   parameters are not said in it (`replied`).
+- reply-result (i1228, design-decision 0186): what the reply returned or refused with, said after the reply trigger,
+  a trigger `rr_Returns : k_service_Arg -> k_service_V -> k_thing_NP -> Trig`, "the registry completes the request to
+  publish a design-decision and returns a design-decision", and `rr_With`, "the registry refuses the request to
+  publish a design-decision with a question" (`results`); spec_lf_reply reads them.
 
 `funs(vocab)` gives each generated fun's (operation, parameter, role), which the logical form (spec_lf_request) and the
 steps (spec_steps4_request) read the trees by.
@@ -143,9 +147,22 @@ def replied(w, vocab):
                   "mkNP the_Det (mkCN (mkCN n) (mkSC (%s)))" % lin, names)
 
 
+def results(w, vocab):
+    """reply-result (i1228): a reply trigger with what the reply returned ("and returns <np>") or refused with ("with
+    <np>"), a thing's noun phrase, any kind's through its `Up_k_thing`, over a service's act (spec_lf_reply keeps it
+    to a reply on a request to V and the thing to a kind an outcome yields): two funs, not two per kind."""
+    if "request" not in vocab.kinds or "k_service_V" not in w.cats:
+        return
+    for form, said in (("Returns", 'ParadigmsEng.mkAdv ("and" ++ "returns" ++ (mkUtt y).s)'),
+                       ("With", "SyntaxEng.mkAdv with_Prep y")):
+        w.fun("rr_" + form, "k_service_Arg -> k_service_V -> k_thing_NP -> Trig",
+              "mkS (mkCl x (mkVP v (%s)))" % said, "x v y")
+
+
 def requests(w, vocab):
     """The requests with their parameters of every verb naming an operation, and the parameters' noun phrases."""
     replied(w, vocab)
+    results(w, vocab)
     subjects = []
     for n, v in enumerate(vocab.verbs, 1):
         op = vocab.operations.get(v.term.operation)

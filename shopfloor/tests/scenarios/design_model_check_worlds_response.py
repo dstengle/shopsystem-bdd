@@ -30,9 +30,17 @@ REPLYING = ("When the registry completes the request to publish a design-decisio
             "the design-decision.")
 FAILING = ("When the registry fails the request to publish a design-decision, the decisions service shall keep the "
            "design-decision.")
-
+RESULTING = ("When the decisions service completes the request to enter a design-decision and returns a "
+             "design-decision whose tier is `check`, the decisions service shall keep the design-decision.")
+UNYIELDED = ("When the registry completes the request to publish a design-decision and returns a design-decision, the "
+             "decisions service shall keep the design-decision.")
 PLURAL = ("When the registry completes the request to publish every design-decision, the decisions service shall keep "
           "a design-decision.")
+# fan-out-request (i1231): a response's request of every K, its parameter the K's own value; of a count, refused
+FANNING = ("When the person enters a design-decision, the decisions service shall enter every design-decision that the "
+           "design-decision supersedes with the tier of the design-decision.")
+COUNTING = ("When the person enters a design-decision, the decisions service shall publish at least two "
+            "design-decisions with the summary `s1`.")
 LODGING = ("While a shelf has a keeper, when the person enters a design-decision, the decisions service shall lodge the "
            "design-decision on the shelf with the keeper")
 SHELF = "\nobject shelf\n  relations: has → keeper (one)\n\nobject keeper\n"
@@ -89,6 +97,17 @@ def plural(step):
     requesting(step, PLURAL)
 
 
+def fanning(step):
+    """The request context with r1 a response's request of every design-decision the entered one supersedes, each
+    with its own tier (fan-out-request, i1231)."""
+    requesting(step, FANNING)
+
+
+def counting(step):
+    """The request context with r1 a response's request of at least two design-decisions, a count (i1231)."""
+    requesting(step, COUNTING)
+
+
 # the consequence c1 the Then expects, by the prepositions the scenario's Givens bring in (b783): of two, lodge's
 # frame the line's kinds pick, "on" a shelf (g46); of one its two frames share, "on" the registry (g47)
 SAID = {2: "shall lodge a design-decision on a shelf with a keeper (by",
@@ -115,11 +134,16 @@ def framed(step):
 
 
 ROWS = [
+    (("requirement use `reply-result`", "requirement has reply result"), lambda step: requesting(step, UNYIELDED),
+     {"r2": 'the reply result "a design-decision"'}, ("requirement use operation",)),
+    (("requirement use `reply-result`",), lambda step: requesting(step, RESULTING), {}),
     (("requirement has trigger", "requirement has consequence", "requirement use `response-request`",
       "requirement use `oblique-role`", "term has frame", "frame has preposition"), framed, {}),
     (("requirement has trigger", "requirement has consequence", "requirement use `response-request`",
       "requirement use `oblique-role`"), lodging, {}),
     (("requirement use `reply-failure`",), failing, {}),
+    (("requirement use `fan-out-request`",), fanning, {}),
+    (("requirement use `response-request`", "requirement use `count`", "requirement has plural object"), counting, {}),
     (("requirement use `reply-trigger`", "requirement has plural object"), plural, {}),
     (("requirement use `reply-trigger`",), replying, {}, ("capability has requirement", "requirement has translation")),
     (("requirement use `response-request`",), requesting, {},

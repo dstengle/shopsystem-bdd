@@ -169,6 +169,12 @@ CONSTRUCTS = [
       "<parameter> <value>", r"%s_ActReq_%s" % (K, K),
       "When the person enters a design-decision, the decisions service shall publish the design-decision with the "
       "summary `s1`.", None, "request"),
+    c("fan-out-request", "a response's request of an operation of every thing, each with parameters that may depend on "
+      "its thing, read as one parallel set of requests: a fan-out (i1231, decision 0186)", "<doer> shall <operation "
+      "verb> every <noun> with the <parameter> of the <noun>", r"%s_ActReq_%s" % (K, K),
+      "When the person enters a design-decision, the decisions service shall enter every design-decision that the "
+      "design-decision supersedes with the tier of the design-decision.", r"_ActReq_k_\w+ PPos \(q_\w+ \(k_\w+_One "
+      r"\(k_\w+_Simple \(k_\w+_Det DetEvery", "request"),
     c("reply-trigger", "a trigger on a service's reply to a request of an operation, said with the request it is on and "
       "the object of that request (b626, design-decisions 0121, 0127, 0134)",
       "<service> completes|returns|refuses the request to <operation verb> <np>", r"rq_\w+",
@@ -179,6 +185,13 @@ CONSTRUCTS = [
       "<service> fails the request to <operation verb> <np>", r"rq_\w+",
       "When the registry fails the request to publish a design-decision, the decisions service shall keep the "
       "design-decision.", r"e_fail_action_\d+_\d+ (?:\(k_request_\w+ )+\(rq_", "request"),
+    c("reply-result", "a reply trigger with what the reply returned, \"and returns a K\" after complete or return, "
+      "or refused with, \"with a K\" after refuse, a K an outcome of the operation yields, kept as the reply result "
+      "of the replied request (i1228, design-decision 0186)",
+      "<service> completes|returns the request to <operation verb> <np> and returns <np>; <service> refuses the "
+      "request to <operation verb> <np> with <np>", r"rr_\w+",
+      "When the decisions service completes the request to enter a design-decision and returns a design-decision "
+      "whose tier is `check`, the decisions service shall keep the design-decision.", None, "request"),
     # relations
     c("of-relation", "a noun of another by a relation row", "<noun> of|in <np>", r"r\d+_\w+_Mod",
       "When a session ends a stage, `work` shall print the worktree of the session."),

@@ -699,7 +699,7 @@ a number of them, bounded
 - Since: b240
 - Form: at least|at most|exactly|more than|fewer than <number> <nouns>
 - Functions: `DetCount|AtLeast|AtMost|Exactly|MoreThan|FewerThan`
-- Cited by: consistency#r16, consistency#r41, consistency#r54, scenarios#r8, scenarios#r29
+- Cited by: consistency#r16, consistency#r41, consistency#r54, parsing#r45, scenarios#r8, scenarios#r29
 - Example and its reading:
 
 ```construct
@@ -1119,7 +1119,7 @@ a response's act that is a request of an operation with its parameters, said as 
 - Since: b543
 - Form: <doer> shall <operation verb> <np> with the <parameter> <value>
 - Functions: `k_\w+_ActReq_k_\w+`
-- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24
+- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24, parsing#r45
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1131,6 +1131,32 @@ shall [x1: agent the person (constant), x3: service the decisions service (const
   response
     request(e2, registry.publish, subject: x3, object: x2)
     param(e2, summary, x4)
+```
+
+## fan-out-request
+
+a response's request of an operation of every thing, each with parameters that may depend on its thing, read as one parallel set of requests: a fan-out (i1231, decision 0186)
+
+- Purpose: Lets a response request one operation of every thing it names, each request with its own parameters, so a line can say a fan-out the core waits on as one set.
+- Since: i1231
+- Form: <doer> shall <operation verb> every <noun> with the <parameter> of the <noun>
+- Functions: `k_\w+_ActReq_k_\w+`
+- Cited by: parsing#r43, parsing#r44
+- Context: `grammar/corpus/constructs/request/`
+- Example and its reading:
+
+```construct
+When the person enters a design-decision, the decisions service shall enter every design-decision that the design-decision supersedes with the tier of the design-decision.
+shall [x1: agent the person (constant), x3: service the decisions service (constant)]
+  when [x2: design-decision]
+    request(e1, decisions.enter, subject: x1, object: x2)
+  response
+    every [x4: design-decision]
+      supersede(subject: x2, object: x4)
+      scope [x5: tier]
+        tier(x4) = x5
+        request(e2, decisions.enter, subject: x3, object: x4)
+        param(e2, tier, x5)
 ```
 
 ## reply-trigger
@@ -1175,6 +1201,30 @@ shall [x1: service the registry (constant), x4: service the decisions service (c
     fail(e1, subject: x1, object: x2)
   response
     keep(e2, subject: x4, object: x3)
+```
+
+## reply-result
+
+a reply trigger with what the reply returned, "and returns a K" after complete or return, or refused with, "with a K" after refuse, a K an outcome of the operation yields, kept as the reply result of the replied request (i1228, design-decision 0186)
+
+- Purpose: Lets a reply trigger say what the reply returned or refused with, so a While or a relative clause of the line reads the reply's thing and a transition can route by it.
+- Since: i1228
+- Form: <service> completes|returns the request to <operation verb> <np> and returns <np>; <service> refuses the request to <operation verb> <np> with <np>
+- Functions: `rr_\w+`
+- Cited by: parsing#r40, parsing#r41, parsing#r42
+- Context: `grammar/corpus/constructs/request/`
+- Example and its reading:
+
+```construct
+When the decisions service completes the request to enter a design-decision and returns a design-decision whose tier is `check`, the decisions service shall keep the design-decision.
+shall [x1: service the decisions service (constant)]
+  when [x2: request, x3: design-decision, x4: design-decision]
+    request(x2, decisions.enter, object: x3)
+    complete(e1, subject: x1, object: x2)
+    tier(x4) = `check`
+    result(x2, x4)
+  response
+    keep(e2, subject: x1, object: x4)
 ```
 
 ## of-relation
