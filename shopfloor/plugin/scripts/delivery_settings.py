@@ -1,7 +1,8 @@
 """`work settings set <setting> <value>` (b462, batches r84-r86): one setting of `.shop/delivery.toml` set in its own
 table (toml_edit: every comment and other key kept) and committed. The delivery settings form is the settings the
 plugin reads there, each under its table and of its type (`FORM`): `base`, `batch_size`, `batch.push`, `batch.tests`,
-`batch.worktrees`, `batch.rules`, `review.size`, `review.checks`, `code.rules` and `prices.<model>`; a setting named otherwise is
+`batch.worktrees`, `batch.rules`, `review.size`, `review.checks`, `code.rules`, `prices.<model>` and
+`agents.<role>`, the agent model of an agent role (agent_models, i1224); a setting named otherwise is
 refused naming the setting, and a value not of its type naming the value (`setting`, `value`). `problems`, the keys of
 a settings file's text outside the form; `code_rules`, the code rules a settings file holds (b1206): `layout` and
 `size`, the plugin's rules for its own code, which it applies to a context only where its settings name them."""
@@ -9,6 +10,7 @@ import math
 import tomllib
 from pathlib import Path
 
+from agent_models import DEFAULTS, VARIANTS, conforms
 from measure_cost import FIELDS
 from plumbing import layout, shop_files, toml_edit
 from plumbing.shop_files import Refused
@@ -38,11 +40,12 @@ FORM = {((), "base"): ("a text", _text), ((), "batch_size"): ("a whole number of
         (("batch",), "push"): ("a text", _text), (("batch",), "tests"): ("a text", _text),
         (("batch",), "worktrees"): ("a text", _text), (("batch",), "rules"): ("a list of texts", _texts),
         (("review",), "size"): ("a whole number of 1 or more", _count),
-        (("review",), "checks"): ("a list of texts", _texts), (("code",), "rules"): ("a list of texts", _texts)}
+        (("review",), "checks"): ("a list of texts", _texts), (("code",), "rules"): ("a list of texts", _texts),
+        **{(("agents",), role): ("one of %s" % ", ".join(VARIANTS), conforms) for role in DEFAULTS}}
 PRICE = ("a table of %s, finite numbers of 0 or more" % ", ".join(FIELDS), _price)
 NAMES = ["base", "batch_size", "batch.push", "batch.tests", "batch.worktrees", "batch.rules", "review.size",
-         "review.checks", "code.rules", "prices.<model>"]
-TABLES = ("batch", "review", "code", "prices")
+         "review.checks", "code.rules", "prices.<model>", "agents.<%s>" % "|".join(DEFAULTS)]
+TABLES = ("batch", "review", "code", "prices", "agents")
 
 
 def code_rules(data):
@@ -79,7 +82,7 @@ def value(name, text, form):
         found = tomllib.loads("v = %s\n" % text)["v"]
     except tomllib.TOMLDecodeError:
         found = None
-    if check is _text and not isinstance(found, str):
+    if check in (_text, conforms) and not isinstance(found, str):
         found = text
     if found is None or not check(found):
         raise Refused("{names} is not %s, as %s is read" % (what, name),
