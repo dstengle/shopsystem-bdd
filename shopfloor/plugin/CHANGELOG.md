@@ -43,6 +43,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The README shows each refusal with the line to write instead** (b1216). "What it will not let you write" follows
+  the ambiguous line with its valid version and its logical form, shows two lines clashing on one trigger as the L1
+  alone, and gives the lifecycle its own example: a single line moving a note from `removed` back to `kept`, caught as
+  an L3, then the line the lifecycle allows. Every output shown is one the plugin prints.
 - **A new item's id is `i<n>`, told apart from a batch** (b1097). `shop work idea` (and every command that writes
   an item) numbers a new item `i<n>`, one above the highest item id of either form; every item noted before keeps its
   `b<n>` and its whole id. Every command that takes an item takes both forms, and a task's branch (`batch-<n>-i<j>`)
