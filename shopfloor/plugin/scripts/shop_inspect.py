@@ -3,12 +3,14 @@ naming every part that is missing or wrong at once, each with the command that m
 context configuration `.shop/contexts.toml` while it keeps no bounded context (r12) or is out of its form (shop_contexts,
 r13), each kept id out of the context id form (r8), and the plugin version file at its place in the context's layout
 (`.shop/plugin-version` by default, b1045), this repository named while it has none (r9), the file while it holds no
-version (r10), read as `migrate upgrade` reads it.
+version (r10), read as `migrate upgrade` reads it, and each agent role of the delivery settings whose agent model is
+out of their form (r23, agent_models).
 It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
 the product file is not inspected (b975)."""
 import sys
 from pathlib import Path
 
+import agent_models
 import shop_contexts
 from plumbing import domain_envelope, layout
 from plumbing.domain_envelope import Response
@@ -60,9 +62,18 @@ def version(root):
     return []
 
 
+def agents(root):
+    """The finding of each entry of the settings file's `[agents]` outside the delivery settings form, naming its agent
+    role (r23, i1224): a role the plugin has none of, or a model none of haiku, sonnet, opus."""
+    lay = layout.located(root)
+    return [("agent role:%s" % role, "%s in %s; set it with `shop work settings set agents.<role> <%s>` or take its line "
+             "out" % (message, lay.relative(lay.delivery), "|".join(agent_models.VARIANTS)))
+            for role, message in agent_models.problems(agent_models.read(root))]
+
+
 def found(root):
     """Every part of the shop's configuration that is missing or wrong, each a (what it names, message)."""
-    return contexts(root) + version(root)
+    return contexts(root) + version(root) + agents(root)
 
 
 def cmd_inspect(args):
