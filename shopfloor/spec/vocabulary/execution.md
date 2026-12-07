@@ -138,3 +138,4 @@ module: execution
 - **haiku** (noun) → value agent model.variant haiku.
 - **sonnet** (noun) → value agent model.variant sonnet.
 - **opus** (noun) → value agent model.variant opus.
+- **cite** (verb, state) → relation review finding.cites. A review finding names the item it is about. Forms: cites, cited. Frame: <review finding> cites <item>.

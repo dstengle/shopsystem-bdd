@@ -532,6 +532,12 @@ the domain model `spec/modules/specification.md` holds:
 ### [g194] A refusal outcome of a reason no reply trigger names is not handled
 - [r194] While a driven port holds an operation that has an operation outcome and a core line that uses `reply-reason` has a replied reason that the operation outcome does not have and no core line handles the operation outcome and no port line excludes the operation outcome, if the person validates this specification, then the specification service shall fail the check and name the operation outcome.
 
+### [g195] A port operation that a core line requests without parameters is requested
+- [r195] While a driven port holds an operation and a core line that uses `response-request` uses the operation and the response of the core line has no parameter, when the person validates this specification, the specification service shall complete the request.
+
+### [g196] An operation requested only by a response without parameters is requested
+- [r196] While a requirement uses `response-request` and the requirement uses an operation and the response of the requirement has no parameter and no requirement governs the operation, when the person validates this specification, the specification service shall complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

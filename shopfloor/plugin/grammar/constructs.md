@@ -1119,7 +1119,7 @@ a response's act that is a request of an operation with its parameters, said as 
 - Since: b543
 - Form: <doer> shall <operation verb> <np> with the <parameter> <value>
 - Functions: `k_\w+_ActReq_k_\w+`
-- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24, parsing#r45
+- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, checking#r195, checking#r196, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24, parsing#r45, parsing#r49, parsing#r50
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 
@@ -1235,7 +1235,7 @@ a reply trigger on a refusal for one reason, "with the `<reason>` reason" after 
 - Since: i1229
 - Form: <service> refuses the request to <operation verb> <np> with the `<reason>` reason
 - Functions: `rr_With`
-- Cited by: checking#r193, checking#r194, consistency#r56, consistency#r57, parsing#r46, parsing#r47, parsing#r48
+- Cited by: checking#r193, checking#r194, consistency#r56, consistency#r57, parsing#r46, parsing#r47, parsing#r51
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 

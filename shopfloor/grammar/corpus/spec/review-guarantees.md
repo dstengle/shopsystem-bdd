@@ -209,3 +209,32 @@ shall [x4: service the reviews service (constant), x6: dispatch `pr-reviewer` (c
     in(x7, x5)
     keep(e2, subject: x4, object: x5)
 ```
+
+## r14
+From: i1235 r14.
+
+```reading
+While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the triage of the review finding is not `fix now` and the review finding cites an item that the batch does not hold, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites no item and notify the session of the review finding and the item.
+shall [x9: service the reviews service (constant)]
+  while [x1: review folder, x2: batch, x3: findings file, x4: reply, x5: review finding, x6: item]
+    of(x1, x2)
+    in(x3, x1)
+    in(x4, x3)
+    in(x5, x4)
+    not
+      triage(x5) = `fix now`
+    not
+      in(x6, x2)
+    cite#2(subject: x5, object: x6)
+  when [x7: session, x8: review]
+    of(x8, x2)
+    request(e1, reviews.conclude, subject: x7, object: x8)
+  response [x10: review, x11: review finding]
+    of(x10, x2)
+    not [x12: item]
+      cite#2(subject: x11, object: x12)
+    in(x11, x10)
+    keep(e2, subject: x9, object: x10)
+    notify(e3, subject: x9, object: x7, of: x11)
+    notify(e4, subject: x9, object: x7, of: x6)
+```
