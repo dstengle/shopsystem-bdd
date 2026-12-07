@@ -33,9 +33,11 @@ def trigger(r, part):
     replies = [i for i in part.body if replied(i)]
     events = [i for i in part.body if isinstance(i, Atom) and i.pred in EVENTS and i not in replies]
     params = [i for i in part.body if isinstance(i, Atom) and i.pred in PARAMS]
+    results = [i for i in part.body if result(i)]
     r.in_use = in_use(r, part.body, params)
     givens = [g for atom in replies for g in reply(r, atom)]
-    givens += [g for item in part.body if item not in events + replies and item not in params for g in r.given(item)]
+    givens += [g for item in part.body if item not in events + replies + results and item not in params
+               for g in r.given(item)]
     givens += [g for x, (term, value) in r.in_use.items() for g in in_use_given(r, x, term, value)]
     when = []
     for event in events:
@@ -48,9 +50,31 @@ def trigger(r, part):
         if event.pred == spec_lf_request.PRED and said:
             when.append(("STrig", (kid(subject) + "_Request", s, request(r, event, vp, said))))
         else:
-            when.append(("STrig", (kid(subject) + "_Event", s, vp)))
+            when.append(returned(r, event, results, s, vp) or ("STrig", (kid(subject) + "_Event", s, vp)))
         when[-1] = _fresh(r, when[-1], fresh)
     return givens, when
+
+
+def result(item):
+    """True of what a reply returned or refused with (reply-result, i1228: spec_lf_reply's `result(r, x)`)."""
+    return isinstance(item, Atom) and item.pred == "rel" and item.args[0] == "result"
+
+
+def returned(r, event, results, s, vp):
+    """The When of a reply said with what it returned or refused with (reply-result, i1228), "the registry completes
+    the request to publish the design-decision d1 and returns a design-decision d2" (`rr_Returns`, or `rr_With`
+    after refuse), the thing brought in by it unless a Given has; None of a reply with none."""
+    if event.pred != "event" or not results:
+        return None
+    on = next((x[1] for x in event.args[3] if x[0] == "object"), None)
+    x = next((a.args[2] for a in results if a.args[1] == on), None)
+    if x is None:
+        return None
+    fresh = x not in r.known
+    r.known.add(x)
+    tree = r.np(x, "thing")
+    tree = _fresh(r, tree, [x]) if fresh else tree
+    return ("STrig", ("rr_With" if event.args[1] == "refuse" else "rr_Returns", s, vp, tree))
 
 
 def replied(item):
