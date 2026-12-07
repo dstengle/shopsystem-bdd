@@ -123,13 +123,7 @@ From: decision-tiers#r24, reworded in request words (0.38.0).
 
 ```reading
 If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary.
-shall [x1: agent the person (constant), x3: service the decisions service (constant), x4: request "the request the trigger makes" (indexical), x5: parameter summary (constant)]
-  if [x2: design-decision]
-    request(e1, decisions.enter, subject: x1, object: x2)
-    noparam(e1, summary)
-  response
-    refuse(e2, subject: x3, object: x4)
-    name(e3, subject: x3, object: x5)
+refused: refused: "the summary" has no antecedent: no earlier noun phrase, functional relation or declared indexical gives a summary
 ```
 
 ## r10

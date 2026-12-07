@@ -287,3 +287,14 @@ module: tracking
 - **exceed** (verb, state) → relation item id.exceeds. An item id has a higher number than another item id, whatever form each has. Forms: exceeds, exceeded. Frame: <item id> exceeds <item id>.
 - **cluster** (noun) → object cluster. A set of ideas in no epic that dependencies link, which a session proposes to the person as a candidate epic. Plural: clusters.
 - **show** (verb, action) → operation epics.show clusters. A session reads the clusters of the ideas in no epic, each idea with the capability it belongs to, to propose candidate epics to the person. Forms: shows, shown. Frame: <actor> shows the clusters.
+- **handoff** (noun) → object handoff. A file under `.shop/handoffs/`, named `handoff-<n>`, that keeps a session's summary and what was in flight when it was written, for the next session to start from. Plural: handoffs.
+- **earlier handoff** (noun) → object earlier handoff. A handoff kept before the one a session hands off. Plural: earlier handoffs.
+- **summary** (noun) → object summary. A session's own account of its work: what it was doing, what the person and it settled, its next step and what it asked the person. Plural: summaries.
+- **installed plugin** (noun) → object installed plugin. The release of the plugin that Claude Code has installed, which a session started now would run. This: the plugin that Claude Code has installed. Plural: installed plugins.
+- **status** (attribute) → attribute handoff.status. Where a handoff stands: `open` until a session takes it up, `taken` once one has, `superseded` once a newer handoff is kept.
+- **open** (adjective) → value handoff.status open.
+- **taken** (noun) → value handoff.status taken.
+- **superseded** (adjective) → value handoff.status superseded.
+- **hand off** (verb, action) → operation conversation.hand off. A session keeps its summary and what is in flight as a handoff for the next session. Forms: hands off, handed off. Frame: <actor> hands off <handoff>.
+- **take up** (verb, action) → operation conversation.take up. A session that started from a handoff marks it acted on, so later sessions are not told it. Forms: takes up, taken up. Frame: <actor> takes up <handoff>.
+- **run** (verb, state) → relation session.runs. A session is running the release of the plugin it was started with. Forms: runs, ran. Frame: <session> runs <plugin>.
