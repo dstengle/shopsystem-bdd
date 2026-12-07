@@ -222,3 +222,26 @@ def test_a_transcript_named_with_no_reply_is_refused(relayed, tmp_path):
     path.write_text(json.dumps({"type": "user", "message": {"role": "user", "content": "x"}}) + "\n")
     done = work(relayed, "batch", "reviewed", "batch-1", "--reply", str(path))
     assert done.returncode == 1 and str(path) in done.stderr, done.stderr
+
+
+STRAY = CLEAN.replace("None.", "### Minor observation: a note\n- item: b1235\n- where: -\nA note.")
+
+
+@pytest.mark.requirement("review-guarantees#r14")
+def test_an_observation_naming_an_item_outside_the_batch_is_kept_with_no_item(briefed):
+    """i1235: one wrong tag of an observation never fails the batch; the session is told of it."""
+    done = ok(reviewed(briefed, STRAY))
+    r = record(briefed)
+    assert [(f.title, f.item) for f in r.findings] == [("a note", None)]
+    assert batch_plan.find(briefed, "batch-1").status == "awaiting-merge"
+    assert 'f1 Minor "a note" names - item: b1235, not an item of the batch; kept with no item' in done.stdout
+
+
+def test_advance_says_the_finding_kept_with_no_item(monkeypatch):
+    import batch_advance
+    import batch_reviewed
+    note = batch_findings.Finding("f3", "Minor", "observation", "a note", None, None, "")
+    review = batch_findings.Review(1, "batch-1", "r", URL, "h", "a..h", "clean", "v", [note], unnamed=[(note, "b9")])
+    monkeypatch.setattr(batch_reviewed, "reviewed", lambda root, name: review)
+    assert batch_advance._reviewed(None, "batch-1", {}) == (
+        'shop work batch reviewed batch-1; f3 Minor "a note" names - item: b9, not an item of the batch; kept with no item')

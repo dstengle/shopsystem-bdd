@@ -46,6 +46,7 @@ class Review:
     verdict: str
     findings: list = field(default_factory=list)
     earlier: dict = field(default_factory=dict)
+    unnamed: list = field(default_factory=list, compare=False)   # (finding, the item it named outside the batch)
 
 
 def _name(batch):
@@ -163,9 +164,11 @@ def _earlier(text, rel):
     return earlier
 
 
-def parse_findings(text, rel, items, in_batch, open_ids):
+def parse_findings(text, rel, items, in_batch, open_ids, unnamed=None):
     """(verdict, findings, earlier) of the agent's findings file (D9), checked against the batch's items, those still
-    `in-batch`, and the open findings it must answer; refused as `<rel>: <what>`, naming the line."""
+    `in-batch`, and the open findings it must answer; refused as `<rel>: <what>`, naming the line. Given the list
+    `unnamed`, a finding not `fix now` that names an item outside the batch is kept with no item and (finding, item)
+    appended to it (review-guarantees r14), not refused."""
     sections = _sections(text, rel)
     verdict = sections.get("Verdict", "").strip()
     if not verdict:
@@ -174,6 +177,9 @@ def parse_findings(text, rel, items, in_batch, open_ids):
         raise Refused("%s: ## Findings is missing (write `None.` under it when there are none)" % rel)
     findings = _findings(sections["Findings"], rel, numbered=False)
     for f in findings:
+        if f.item is not None and f.item not in items and unnamed is not None and f.triage != "fix now":
+            unnamed.append((f, f.item))
+            f.item = None
         if f.item is not None and f.item not in items:
             raise Refused("%s: %s: - item: %s is not an item of the batch" % (rel, f.title, f.item))
         if f.triage == "fix now" and f.item not in in_batch:

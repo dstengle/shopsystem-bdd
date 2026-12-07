@@ -78,8 +78,8 @@ def _review(root, name, step):
 
 def _reviewed(root, name, step):
     import batch_reviewed
-    batch_reviewed.reviewed(root, name)
-    return "shop work batch reviewed %s" % name
+    review = batch_reviewed.reviewed(root, name)
+    return "shop work batch reviewed %s%s" % (name, "".join("; %s" % n for n in batch_reviewed.notices(review)))
 
 
 def _brief(root, name, step):
