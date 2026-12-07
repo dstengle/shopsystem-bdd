@@ -2260,6 +2260,7 @@ command = "work decision"
 cli-only = { options = ["--alternatives", "--by", "--context", "--date", "--enforced-by", "--slug", "--source"] }
 requirements = [
   "decisions#r8: If the person enters a design-decision without a tier, then the decisions service shall refuse the request and name the tier.",
+  "decisions#r9: If the person enters a design-decision without a summary, then the decisions service shall refuse the request and name the summary.",
   "decisions#r10: If the person enters a design-decision without a wording, then the decisions service shall refuse the request and name the wording.",
   "decisions#r11: When the person enters a design-decision with a route, the decisions service shall keep a design-decision that has a route.",
   "decisions#r14: When the person enters a design-decision over a design-decision whose status is `accepted`, the decisions service shall set the status of the design-decision to `superseded` and keep the design-decision.",
@@ -2415,7 +2416,7 @@ requirements = [
 ]
 
 [operations."conversation.hand off"]
-command = "work hand off"
+command = "work handoff"
 requirements = [
   "handoffs#r1: When a session hands off a handoff with a summary, the conversation service shall keep a handoff that holds the summary, the number of directives whose status is `live`, the plugin that the session runs and the installed plugin.",
   "handoffs#r2: While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the batch.",
@@ -2424,15 +2425,14 @@ requirements = [
   "handoffs#r5: While an earlier handoff is `open`, when a session hands off a handoff, the conversation service shall set the status of the earlier handoff to `superseded` and keep the handoff.",
 ]
 [operations."conversation.hand off".parameters]
-handoff = { option = "--handoff", example = "handoff-1" }
-summary = { option = "--summary", example = "summary-1" }
+summary = { positional = 1 }
 
 [operations."conversation.take up"]
-command = "work take up"
+command = "work handoff"
 requirements = [
   "handoffs#r7: When a session takes up a handoff whose status is `open`, the conversation service shall set the status of the handoff to `taken` and keep the handoff.",
   "handoffs#r8: When a session takes up a handoff whose status is not `open`, the conversation service shall refuse the request and name the handoff.",
   "handoffs#r9: When a session takes up a handoff that does not exist, the conversation service shall refuse the request and name the handoff.",
 ]
 [operations."conversation.take up".parameters]
-handoff = { option = "--handoff", example = "handoff-1" }
+handoff = { option = "--taken", example = "handoff-1" }

@@ -13,8 +13,8 @@ files = ["scripts/spec", "scripts/spec_*.py", "scripts/model", "scripts/model_*.
 
 [tracking]
 files = ["scripts/backlog_*.py", "scripts/request_*.py", "scripts/request_hook", "scripts/intake_moves.py",
-           "scripts/conversation_*.py", "scripts/conversation_hook", "scripts/directive*.py", "scripts/readiness_*.py",
-           "scripts/shop_frozen.py"]
+           "scripts/conversation_*.py", "scripts/conversation_hook", "scripts/directive*.py", "scripts/handoff*.py",
+           "scripts/readiness_*.py", "scripts/shop_frozen.py"]
 
 [execution]
 files = ["scripts/work", "scripts/shop", "scripts/batch_*.py", "scripts/delivery_settings.py",
