@@ -48,6 +48,16 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.58 to 0.59
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**Epics and item ids (0.59.0).** You can now state an epic (`shop work epic open`), give it the go-ahead (`shop work epic
+start`) and rank it (`shop work epic rank`); the items of a started epic flow to delivery without the session asking
+(decision 0185). Nothing changes until you open one. A new item's id is `i<n>`, its number above every item id; every
+`b<n>` item keeps its id, and every command takes both forms.
+
 ## From 0.57 to 0.58
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
