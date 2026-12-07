@@ -2374,7 +2374,7 @@ requirements = [
 "release note" = { option = "--since", example = "v0.1.0" }
 
 [operations."epics.show flow"]
-command = "work show flow"
+command = "work epic flow"
 requirements = [
   "epics#r33: While an item is in no epic whose status is `started`, when a session shows the flow, the epics service shall not return the item.",
   "epics#r34: While an epic whose status is `started` holds an item whose status is `idea`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.",
@@ -2383,10 +2383,10 @@ requirements = [
 ]
 
 [operations."epics.note follow-up"]
-command = "work note follow-up"
+command = "work epic follow-up"
 requirements = [
   "epics#r32: While an epic holds an item, when a session notes a follow-up from the item, the epics service shall keep the epic that holds the follow-up.",
 ]
 [operations."epics.note follow-up".parameters]
-follow-up = { option = "--follow-up", example = "follow-up-1" }
-item = { option = "--item", example = "item-1" }
+follow-up = { positional = 1, example = "Fix the bug found while delivering b1" }
+item = { option = "--from", example = "b1" }

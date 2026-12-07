@@ -1300,6 +1300,26 @@ delivered items in no epic. An epic that holds no delivered item is left out. `-
 another release; one git does not know is refused, naming it. Writes nothing.\
 Synopsis: `shop work epic note [--since SINCE] [--json]`
 
+#### `shop work epic flow`
+
+Prints the flow: being in a started epic is the person's go-ahead, so for each `started` epic in rank order it names
+each of its items that is `idea`, `shaped` or `ready` with the next step a session takes without asking: `shape item`,
+`ready item` or `batch item`. An item in no started epic (a draft or closed epic's, or one in no epic) is not in it;
+`shop work batch start` fills a batch from the highest-ranked started epic first. Writes nothing.\
+Synopsis: `shop work epic flow [--json]`
+
+#### `shop work epic follow-up`
+
+Writes a follow-up a session notes while delivering an item (a bug, a review finding, a needed follow-up) as an idea
+whose note names that item, and, when an epic that is not closed holds the item, joins it to that epic; each change
+committed alone. An item that does not exist is refused, naming it.\
+Synopsis: `shop work epic follow-up --from ITEM title`
+
+```
+$ shop work epic follow-up "Fix the parser's error on an empty line" --from b1210
+b1220 "Fix the parser's error on an empty line" idea, a follow-up of b1210, joins epic-1 "Epics flow end to end"
+```
+
 #### `shop work decision`
 
 Writes a design-decision, `spec/decisions/<nnnn>-<slug>.md`, rewrites `spec/decisions/index.md`, and commits both.\

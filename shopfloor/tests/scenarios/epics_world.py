@@ -2,7 +2,8 @@
 items, quotes and dependencies the Givens name, kept under the scenario's `epics` and written into the repository
 just before `work epic` runs (`prepare`), and the epic a run kept read back.
 
-An epic eN is `epic-N`, an item iN `bN` and a prerequisite pN `b(50+N)`, so a prerequisite's number is past its
+An epic eN is `epic-N`, an item iN `bN` (with the status a Given gives it, `statuses`), a follow-up fN the item
+`work epic follow-up` wrote (`follow_ups`, read from what it said) and a prerequisite pN `b(50+N)`, so a prerequisite's number is past its
 dependant's and only the dependency puts it first; a quote qN is `quote-N`. An epic a Then names that no Given made
 (the epic the service keeps, `e2` after a removal) is the epic the When acted on. epics_handlers.py and
 epics_handlers_then.py load this module by path as `shop_epics_world`."""
@@ -35,7 +36,8 @@ def mine(step):
 
 def world(step):
     return step.context.setdefault("epics", {"epics": {}, "items": [], "quotes": [], "deps": {}, "needs": {},
-                                                "values": {}, "noted": []})
+                                                "values": {}, "noted": [], "statuses": {},
+                                                "follow_ups": {}})
 
 
 def number(name):
@@ -49,6 +51,14 @@ def epic_name(name):
 def item_name(name):
     """`i3` is `b3`; a prerequisite `p1` is `b51`."""
     return "b%d" % (number(name) + (PREREQUISITE if name.startswith("p") else 0))
+
+
+def said_item(step, name):
+    """The item a Then names: a follow-up fN the one the run wrote, else `item_name`'s."""
+    if name.startswith("f"):
+        assert name in world(step)["follow_ups"], ("no follow-up written", step.context["result"].stderr)
+        return world(step)["follow_ups"][name]
+    return item_name(name)
 
 
 def quote_name(name):
@@ -89,7 +99,7 @@ def status_of(name):
 def write_item(step, name, status=None):
     deps = [world(step)["deps"][d] for d in world(step)["needs"].get(name, ()) if world(step)["deps"].get(d)]
     found = backlog_items.Item(item_name(name), "item/ex.com/prod/ctx/%s" % item_name(name), "Title of %s" % name,
-                               status or status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps))
+                               status or world(step)["statuses"].get(name) or status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps))
     path = layout.located(step.repo).backlog / ("%s.md" % found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))

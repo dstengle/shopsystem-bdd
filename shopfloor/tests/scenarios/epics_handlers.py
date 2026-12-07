@@ -27,7 +27,8 @@ ALL = ("draft", "started", "closed")
 
 
 def given_thing(step):
-    """`an epic e1`, `an item i1`, `a prerequisite p1`, `a quote q1`; a title, a goal or a dependency is only named."""
+    """`an epic e1`, `an item i1`, `a prerequisite p1`, `a quote q1`; a title, a goal, a dependency, a session or a
+    follow-up (the item the request writes) is only named."""
     if not E.mine(step):
         return False
     world, name = E.world(step), step.names[0]
@@ -40,7 +41,8 @@ def given_thing(step):
     return None
 
 
-for _kind in ("epic", "item", "prerequisite", "quote", "title", "goal", "dependency", "release note"):
+for _kind in ("epic", "item", "prerequisite", "quote", "title", "goal", "dependency", "release note", "follow-up",
+              "session"):
     local("GivenK", _kind)(given_thing)
 
 
@@ -63,10 +65,10 @@ def given_status(step):
 
 @local("GivenK_A", "item")
 def given_value(step):
-    """`the value of the item i1 is v`: the value its file is written with."""
-    if not E.mine(step) or step.attribute != "value":
+    """`the value of the item i1 is v`, `the status of the item i1 is v`: what its file is written with."""
+    if not E.mine(step) or step.attribute not in ("value", "status"):
         return False
-    E.world(step)["values"][step.names[0]] = step.values[0].strip("`")
+    E.world(step)["values" if step.attribute == "value" else "statuses"][step.names[0]] = step.values[0].strip("`")
     return None
 
 
@@ -134,9 +136,11 @@ def when_requests(step):
         E.run(step, "open", *args)
         return None
     E.prepare(step)
-    if operation in ("show roadmap", "draft"):
-        E.run(step, "roadmap" if operation == "show roadmap" else "note")
+    if operation in ("show roadmap", "draft", "show flow"):
+        E.run(step, {"show roadmap": "roadmap", "draft": "note", "show flow": "flow"}[operation])
         return None
+    if operation == "note follow-up":
+        return follow_up(step)
     target = next(n for n in step.names if n.startswith("e"))
     E.world(step)["acted"] = E.epic_name(target)
     if operation in ("join", "remove"):
@@ -147,4 +151,18 @@ def when_requests(step):
         E.run(step, operation, E.epic_name(target), str(E.world(step)["rank"]))
     else:
         E.run(step, operation, E.epic_name(target))
+    return None
+
+
+def follow_up(step):
+    """`work epic follow-up` of the follow-up the request names, from the item the Givens made (the When names the
+    follow-up twice); the follow-up is the item it wrote, `bN` of its `bN idea` line, and the epic acted on the one
+    that holds the item."""
+    follow, source = next(n for n in step.names if n.startswith("f")), E.world(step)["items"][0]
+    E.world(step)["acted"] = next(E.epic_name(n) for n, had in E.world(step)["epics"].items()
+                                  if source in had["items"])
+    done = E.run(step, "follow-up", "Title of the follow-up %s" % follow, "--from", E.item_name(source))
+    written = E.re.match(r"(b\d+) ", done.stdout)
+    if written:
+        E.world(step)["follow_ups"][follow] = written.group(1)
     return None

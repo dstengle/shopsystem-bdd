@@ -1,9 +1,10 @@
 """The epics' commands of `work` (capability epics, b1208): `work epic open`, `start`, `join`, `remove`, `close`,
-`rank`, `show`, `roadmap` and `note`, their parsers and dispatch, so that scripts/work stays small. A refusal is
+`rank`, `show`, `roadmap`, `note`, `flow` and `follow-up`, their parsers and dispatch, so that scripts/work stays small. A refusal is
 epic's `Refused`, which the CLI adapter says (adapter_cli_respond)."""
 import json
 
 import epic
+import epic_flow
 import epic_note
 import epic_roadmap
 from backlog_view import cell
@@ -42,6 +43,13 @@ def add_parsers(sub):
                                      "the epic that holds it with the epic's status, then those in no epic")
     s.add_argument("--since", help="the release tag or commit to draft from (default: the newest release tag)")
     s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
+    s = cmds.add_parser("flow", help="the flow: each started epic in rank order with each of its items that is idea, "
+                                     "shaped or ready and its next step, taken without asking")
+    s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
+    s = cmds.add_parser("follow-up", help="write a follow-up of an item as an idea; it joins the epic that holds the "
+                                          "item")
+    s.add_argument("title", help="the follow-up's title, one line")
+    s.add_argument("--from", dest="item", required=True, help="the item it follows up, b<n>")
 
 
 def shown(found, items):
@@ -65,6 +73,10 @@ def cmd_epic(args):
         return epic_roadmap.cmd_roadmap(args)
     if which == "note":
         return epic_note.cmd_note(args)
+    if which == "flow":
+        return epic_flow.cmd_flow(args)
+    if which == "follow-up":
+        return epic_flow.cmd_follow_up(args)
     if which == "show":
         found, items = epic.show(root, args.epic)
         print(json.dumps(as_dict(found, items)) if args.json else "\n".join(shown(found, items)))
