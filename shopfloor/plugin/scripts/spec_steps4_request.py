@@ -235,5 +235,18 @@ def np(ref, slot, r=None):
         return ("k_request_Simple", said) if slot == "request" else ("k_request_Up_%s" % kid(slot), said)
     if ref.kind != "parameter" or ref.origin != "constant":
         return None
+    noun = _noun(ref.value, r)
+    if noun is not None:      # a parameter named by a noun of its own, "the summary" (spec_lf_read.the, b1191)
+        K, tree = kid(noun), (kid(noun) + "_Det", ("DetThe",), (kid(noun) + "_UseN", (kid(noun) + "_n",)))
+        return (kid(slot) + "_Simple", tree) if noun == slot else ("%s_Up_%s" % (K, kid(slot)), tree)
     tree = ("p_%s_NP" % spec_rgl.slug(ref.value),)
     return ("k_parameter_Simple", tree) if slot == "parameter" else ("k_parameter_Up_%s" % kid(slot), tree)
+
+
+def _noun(name, r):
+    """The kind whose noun is the parameter `name` when the grammar says "the <name>" as that noun (no `p_<name>_NP`),
+    else None."""
+    vocab = getattr(r, "vocab", None)
+    if vocab is None or name in spec_rgl_ops.parameter_nps(vocab):
+        return None
+    return next((k for k, pair in vocab.nouns.items() if pair[0] == name), None)

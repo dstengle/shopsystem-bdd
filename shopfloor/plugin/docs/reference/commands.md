@@ -1225,6 +1225,28 @@ directive-1 "Merge and release while I am away." promoted to b20
 Drops a live directive, with the reason. A directive that is not live is refused, naming it.\
 Synopsis: `shop work drop --why WHY name`
 
+#### `shop work handoff`
+
+Hands off to the next session, before a restart or near a session's context limit: the session's summary (what it was
+doing, what was settled, its next step and what it asked the person) kept with what is in flight, gathered by itself:
+the batches neither merged nor abandoned, the items waiting on the person, each started epic with its items not
+delivered, the number of live directives, and the plugin the session runs beside the one Claude Code has installed.
+It is written as `.shop/handoffs/<n>.md`, named `handoff-<n>`, `open`, in one commit that marks each earlier open
+handoff `superseded`. The SessionStart hook shows the newest open handoff until a session takes it up with `--taken`;
+a handoff that is not open, or that does not exist, is refused, naming it.\
+Synopsis: `shop work handoff [--taken HANDOFF] [--hook] [summary]`
+
+- `--taken`: take up the open handoff `handoff-<n>` this session started from: it becomes `taken`.
+- `--hook`: the SessionStart hook's form: the newest open handoff under one line; nothing when none is open. See
+  [Hooks](#hooks).
+
+```console
+$ shop work handoff "batch-278 is awaiting merge; next, merge it and release 0.60.0."
+handoff-1 kept in .shop/handoffs/1.md
+$ shop work handoff --taken handoff-1
+handoff-1 taken
+```
+
 #### `shop work epic open`
 
 Opens an epic: a goal with a finish that the person states, with its title, its goal in their words and the quotes it
@@ -2271,7 +2293,7 @@ Synopsis: `shop migrate run --context CONTEXT`, the context written `<owner>/<pr
 
 ## Hooks
 
-The plugin installs six hooks (`hooks/hooks.json`). Each runs at a fixed moment, prints little or nothing, and never
+The plugin installs seven hooks (`hooks/hooks.json`). Each runs at a fixed moment, prints little or nothing, and never
 fails a session: any error exits 0 silently.
 
 | when | hook | what it does |
@@ -2279,6 +2301,7 @@ fails a session: any error exits 0 silently.
 | a session starts | `shop migrate status --hook` | says when the repository's plugin version is behind and `shop migrate upgrade` is pending; nothing when it is current |
 | a session starts | `conversation_hook names` | prints the `shop work names --hook` table of at most 50 open items in rank order and the open batches, with a line naming `shop work names` for the rest, so the session names items as `b3 "Fix the parser"`, never by id alone |
 | a session starts | `conversation_hook directives` | prints the live directives' words (`shop work directives --hook`), to be followed and passed on in every brief, their number told the person, the directive review offered past ten live or for one older than 7 days; nothing with none |
+| a session starts | `conversation_hook handoff` | prints the newest open handoff (`shop work handoff --hook`), with a line telling the session to start from it and take it up with `shop work handoff --taken handoff-<n>`; nothing with none open |
 | a session starts | `request_hook watch` | prints each request waiting on the other side, and the line to start `shop work watch --forward` with the Monitor tool; nothing with none |
 | Claude shows a message | `conversation_hook display` | gives each item id the message mentions its short title and each batch id its number of items and their ids, at the id's first mention (`shop work display --hook`), on the screen only: the transcript and what Claude reads keep the message as written; nothing when no id is known |
 | you send a prompt | `conversation_hook quote` | keeps the session and its transcript in the git dir for `shop work quote`; prints nothing, commits nothing |

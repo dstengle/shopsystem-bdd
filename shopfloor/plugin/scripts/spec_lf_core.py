@@ -107,6 +107,8 @@ class State:
         #                         case of an or) and that box: R2 passes over it
         self.modality = None    # shall, may, always, never: the first a response or a necessity says (I17)
         self.pairs = {}         # each referent of "two Ks" and its pair (spec_lf_distinct, b240)
+        self.without = set()    # the parameters a request is said without ("without a summary"): "the summary" after
+        #                         names the parameter when no referent gives one (spec_lf_read.the, b1191)
 
     def ref(self, kind, origin=None, value=None, definite=False):
         r = Ref("x%d" % (len(self.refs) + 1), kind, origin or self.origin, value, definite)

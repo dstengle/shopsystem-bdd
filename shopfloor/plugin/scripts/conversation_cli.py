@@ -1,7 +1,7 @@
 """The conversation's commands of `work` (capability conversation; workflow simplification plan 8): `work quote`,
 `work show quote-<n>` and `work names`, their parsers and dispatch, so that scripts/work stays small. A quote is
 named by its label, `quote-1 "<its words>"` (design goal 10). The directives' commands (b20), `work directive`,
-`directives`, `promote`, `drop` and `work show directive-<n>`, are directive_cli's, added here."""
+`directives`, `promote`, `drop` and `work show directive-<n>`, are directive_cli's, and `work handoff` (b1191) handoff_cli's, added here."""
 import json
 import sys
 
@@ -10,6 +10,7 @@ import conversation_names
 import conversation_prompt
 import conversation_quote
 import directive_cli
+import handoff_cli
 from plumbing import layout, shop_layout
 from plumbing.shop_files import Refused
 from plumbing.transcripts import Refused as ReadRefused
@@ -36,6 +37,7 @@ def add_parsers(sub):
     p.add_argument("--hook", action="store_true", help="the MessageDisplay hook: the stdin JSON's delta given back as "
                                                        "displayContent, nothing when unchanged, never failing")
     directive_cli.add_parsers(sub)
+    handoff_cli.add_parsers(sub)
 
 
 def refused(command, why):
@@ -109,4 +111,4 @@ def display(args):
     return 0
 
 
-COMMANDS = {"quote": quote, "names": names, "display": display, **directive_cli.COMMANDS}
+COMMANDS = {"quote": quote, "names": names, "display": display, **directive_cli.COMMANDS, **handoff_cli.COMMANDS}
