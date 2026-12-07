@@ -8,6 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4]
+unbuilt: []
 ---
 
 # Parsing
@@ -160,4 +161,13 @@ the requirement `r1` holds "While batches holds an item, when the person shapes 
 
 ### [g45] A response that requests an operation of a count of things is refused
 - [r45] While a requirement uses `response-request` and `count` and the requirement has a plural object, if the person parses the requirement, then the language service shall refuse the request and name the requirement.
+
+### [g46] A trigger on a refusal of a request with its reason is parsed
+- [r46] When the person parses a requirement that uses `reply-reason`, the language service shall complete the request.
+
+### [g47] The logical form keeps the reason a refusal is on
+- [r47] When the person parses a requirement that uses `reply-reason` with the logical form, the language service shall return a logical form that holds a replied reason.
+
+### [g48] A reply trigger on a reason no outcome of the operation has is refused
+- [r48] While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.
 

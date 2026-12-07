@@ -39,6 +39,7 @@ object requirement kind of text
   relations: uses → perfect | passive form (many)
   relations: has → zero count (many)
   relations: has → reply result (many)
+  relations: has → replied reason (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -121,6 +122,7 @@ object logical form kind of text
   relations: holds → shared image (many)
   relations: holds → reply result (many)
   relations: holds → fan-out (many)
+  relations: holds → replied reason (many)
 
 object verb kind of term
   relations: has → participle form | perfect | passive form (many)
@@ -431,6 +433,7 @@ object core line kind of requirement
 
 object operation outcome
   relations: yields → reply result (many)
+  relations: has → replied reason (many)
 
 object lifecycle
   relations: has → transition (many)
@@ -583,4 +586,6 @@ object zero count kind of count
 object reply result kind of text
 
 object fan-out kind of text
+
+object replied reason kind of text
 ```

@@ -233,3 +233,9 @@ The requirements examined together: contradictions, what a line adds over the ot
 ### [g55] spec logic reads one K as exactly one
 - [r55] While a requirement of a capability uses `one` and the capability holds a count that contradicts a count, when the person examines this specification, the specification service shall return `L1`.
 
+### [g56] spec logic finds two lines on one refusal reason that clash
+- [r56] While a requirement that uses `reply-reason` has a trigger and the requirement obliges an act and another requirement that has the trigger forbids the act, when the person examines this specification, the specification service shall return `L1`.
+
+### [g57] spec logic finds no clash between lines on different refusal reasons
+- [r57] While a requirement that uses `reply-reason` has a replied reason and the requirement obliges an act and another requirement that has a different replied reason forbids the act, when the person examines this specification, the specification service shall return `no findings`.
+

@@ -2666,3 +2666,44 @@ shall [x5: agent the person (constant), x6: specification "the specification of 
     name(e2, subject: x7, object: x1)
     complete(e3, subject: x7, object: x8)
 ```
+
+## r193
+From: i1229 r193.
+
+```reading
+While a driven port holds an operation that has an operation outcome and a core line that uses `reply-reason` handles the operation outcome, when the person validates this specification, the specification service shall complete the request.
+shall [x5: thing `reply-reason` (parameter), x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: driven port, x2: operation, x3: operation outcome, x4: core line]
+    of(x3, x2)
+    in(x2, x1)
+    use(subject: x4, object: x5)
+    handle(subject: x4, object: x3)
+  when
+    request(e1, specification.check, subject: x6, object: x7)
+  response
+    complete(e2, subject: x8, object: x9)
+```
+
+## r194
+From: i1229 r194.
+
+```reading
+While a driven port holds an operation that has an operation outcome and a core line that uses `reply-reason` has a replied reason that the operation outcome does not have and no core line handles the operation outcome and no port line excludes the operation outcome, if the person validates this specification, then the specification service shall fail the check and name the operation outcome.
+shall [x5: thing `reply-reason` (parameter), x9: agent the person (constant), x10: specification "the specification of this bounded context" (indexical), x11: service the specification service (constant), x12: check "the check the trigger makes" (indexical)]
+  while [x1: driven port, x2: operation, x3: operation outcome, x4: core line, x6: replied reason]
+    of(x3, x2)
+    in(x2, x1)
+    use(subject: x4, object: x5)
+    not
+      of(x6, x3)
+    of(x6, x4)
+    not [x7: core line]
+      handle(subject: x7, object: x3)
+    not [x8: port line]
+      exclude(subject: x8, object: x3)
+  if
+    request(e1, specification.check, subject: x9, object: x10)
+  response
+    fail(e2, subject: x11, object: x12)
+    name(e3, subject: x11, object: x3)
+```
