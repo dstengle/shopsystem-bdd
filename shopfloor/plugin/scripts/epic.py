@@ -117,16 +117,15 @@ def _put(root, found, message):
 
 def open_epic(root, title, goal, quotes=()):
     """`work epic open "<title>" --goal "<goal>" --quote quote-<n>`: a draft epic with its title, its goal and the
-    quotes it rests on, each of them kept already; refused naming the title or the goal when it is missing."""
+    quotes it rests on, each named quote-<n>; refused naming the title or the goal when it is missing."""
     if not (title or "").strip():
         raise Refused("an epic needs a title: give it as `work epic open \"<title>\"`", names=["parameter:title"])
     if not (goal or "").strip():
         raise Refused("an epic needs a goal: give it in the person's words with {names}", names=["parameter:goal"])
     title = backlog_items.one_line(title, "title")
     for quote in quotes:
-        if not conversation_quote.is_quote(quote) or not (Path(root) / conversation_quote.rel_of(root, quote)).is_file():
-            raise Refused("there is no quote %s in %s/" % (quote, conversation_quote.shown(root)),
-                          names=["quote:%s" % quote])
+        if not conversation_quote.is_quote(quote):
+            raise Refused("quote %r is not quote-<n>" % quote, names=["quote:%s" % quote])
     name = "epic-%d" % (max(map(number, names(root)), default=0) + 1)
     found = Epic(name, "epic/%s/%s" % (shop_files.context_path(root), name), "draft", title, goal.strip(),
                  list(dict.fromkeys(quotes)))

@@ -1214,8 +1214,7 @@ Synopsis: `shop work drop --why WHY name`
 
 Opens an epic: a goal with a finish that the person states, with its title, its goal in their words and the quotes it
 rests on, kept as `.shop/epics/<n>.md`, named `epic-<n>`, and committed. An epic is `draft` when opened: it groups
-ideas and its items do not flow until the person starts it. One without a title or a goal is refused, naming it; a
-quote that is not kept is refused, naming it.\
+ideas and its items do not flow until the person starts it. One without a title or a goal is refused, naming it.\
 Synopsis: `shop work epic open [--goal GOAL] [--quote QUOTE] [title]`
 
 - `--quote`: a quote `quote-<n>` the epic rests on; give it once for each.
