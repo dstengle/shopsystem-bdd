@@ -79,9 +79,9 @@ requirements = [
   "parsing#r45: While a requirement uses `response-request` and `count` and the requirement has a plural object, if the person parses the requirement, then the language service shall refuse the request and name the requirement.",
   "parsing#r46: When the person parses a requirement that uses `reply-reason`, the language service shall complete the request.",
   "parsing#r47: When the person parses a requirement that uses `reply-reason` with the logical form, the language service shall return a logical form that holds a replied reason.",
-  "parsing#r51: While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome of the replied operation of the requirement has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.",
   "parsing#r49: While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement, the language service shall complete the request.",
   "parsing#r50: While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement with the logical form, the language service shall return a logical form that holds a response request.",
+  "parsing#r51: While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome of the replied operation of the requirement has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
