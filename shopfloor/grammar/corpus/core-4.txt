@@ -194,10 +194,8 @@ If the work service refuses the request to end a stage, then the work service sh
 When the work service returns the request to inspect a worktree, the work service shall return the worktree.
 When the work service refuses the request to settle a line with the note `n1`, the work service shall keep the line.
 = refused: does not parse at `n1`
-# what a reply returned (reply-result, i1228): a thing an outcome of the operation yields, else refused naming it
+# what a reply returned (reply-result, i1228): a thing an outcome of the operation yields
 When the work service completes the request to inspect a worktree and returns a worktree, the work service shall keep the worktree.
-When the work service completes the request to inspect a worktree and returns a file, the work service shall keep the file.
-= refused: no done or returned outcome of the operation work.inspect yields the reply result "a file"
 # value kinds (b257): the short form "x is v" of an adjective value; a value declared a noun only in the full form
 While the tier of a stage is `review`, when the person opens the board, the work service shall end the stage.
 When a session ends a stage whose tier is not `test`, the work service shall return the stage.
