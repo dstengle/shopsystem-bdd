@@ -22,7 +22,8 @@ that multiplies, slower than 28.6 s under any load, fails both.
 The grammar before b437's factoring had, in this repository, 1480 funs taking a slash category for 218 kinds (6.8 a
 kind) and 8929 funs (41.0 a kind), and parsed the line set in 28.6 s; after it, 820 (3.8 a kind), 7824 (35.9 a kind)
 and 1.5 s. A construct that adds funs a kind may raise a bound, as a change of its own, never to let a multiplying
-generator through.
+generator through. `FUNS_PER_KIND` went from 41 to 42 with b1209's epics lines (14440 funs for 352 kinds, 41.02 a
+kind): its attribute and verb `rank` add 32 funs, as any term of one kind does, and no generator multiplies.
 """
 import json
 import pathlib
@@ -49,7 +50,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
-FUNS_PER_KIND = 41
+FUNS_PER_KIND = 42
 SENSES = 400
 LOADED = 18.1
 BUDGET = 25.0
