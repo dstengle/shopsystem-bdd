@@ -71,6 +71,7 @@ def vp(st, tree, nps, frame_atom):
     n, m = (int(x) for x in name.rsplit("_", 2)[1:])
     a = nps.args(tree)
     params = _walk(st, a[-1], [])
+    st.without.update(p for p, role, _ in params if role == "No")
     args = [nps.np(st, x) for x in a[:-1]]
     things = [nps.np(st, v) for _, role, v in params if role == "Is" and _thing(v)]
 

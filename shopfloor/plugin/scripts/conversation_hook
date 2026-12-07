@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The conversation's four hooks (capability conversation; plan 8's review, S2), apart from `work` so that they import
+"""The conversation's five hooks (capability conversation; plan 8's review, S2), apart from `work` so that they import
 only what they need, the standard library and the conversation's own modules, and so run under any `python3`, site
 packages or none:
 - `conversation_hook quote`, the UserPromptSubmit hook: keep the session and transcript its stdin gives for
@@ -9,6 +9,8 @@ packages or none:
 - `conversation_hook directives`, the SessionStart hook: the live directives' words under one line, their number and
   the directive review's offer when due, nothing when none
   is live (`work directives --hook` does the same);
+- `conversation_hook handoff`, the SessionStart hook: the newest open handoff under one line, nothing when none is
+  open (`work handoff --hook` does the same, b1191);
 - `conversation_hook display`, the MessageDisplay hook: the delta its stdin gives, with each item's title and each
   batch's items beside their ids, as the hook's displayContent, nothing when nothing changes (`work display --hook`
   does the same, b870).
@@ -17,11 +19,11 @@ session's start or a message."""
 import os
 import sys
 
-USAGE = "usage: conversation_hook quote|names|directives|display"
+USAGE = "usage: conversation_hook quote|names|directives|handoff|display"
 
 
 def main(argv):
-    if argv not in (["quote"], ["names"], ["directives"], ["display"]):
+    if argv not in (["quote"], ["names"], ["directives"], ["handoff"], ["display"]):
         print(USAGE, file=sys.stderr)
         return 2
     try:
@@ -35,6 +37,9 @@ def main(argv):
         if argv == ["display"]:
             import conversation_display
             text = conversation_display.hook_text(folder, sys.stdin.read())
+        elif argv == ["handoff"]:
+            import handoff
+            text = handoff.hook_text(folder)
         elif argv == ["directives"]:
             import directive
             text = directive.hook_text(folder)

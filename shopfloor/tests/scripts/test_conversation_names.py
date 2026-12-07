@@ -150,12 +150,13 @@ def test_the_names_hook_never_fails(backlog_repo, case):
 def test_the_hook_is_wired():
     hooks = json.loads((plugin_home.HOOKS / "hooks.json").read_text())["hooks"]
     commands = [h["command"] for group in hooks["SessionStart"] for h in group["hooks"]]
-    assert len(commands) == 6       # the requests' `request_hook watch` (b79, r54-r56), the directives' (b20), the tutorial's (b869), the grammar tools' (b1085)
+    assert len(commands) == 7       # the requests' `request_hook watch` (b79, r54-r56), the directives' (b20), the tutorial's (b869), the grammar tools' (b1085), the handoff's (b1191)
     assert commands[0].endswith('shop" migrate status --hook') and commands[1].endswith('conversation_hook" names'), commands
     assert commands[2].endswith('conversation_hook" directives'), commands
     assert commands[3].endswith('request_hook" watch'), commands
     assert commands[4].endswith('tutorial_hook" status'), commands
     assert commands[5].endswith('shop" tools probe --hook'), commands
+    assert commands[6].endswith('conversation_hook" handoff'), commands
 
 
 @pytest.mark.timing
