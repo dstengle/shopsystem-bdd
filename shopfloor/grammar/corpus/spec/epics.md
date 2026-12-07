@@ -273,3 +273,158 @@ shall [x1: agent the person (constant), x3: service the epics service (constant)
     refuse(e2, subject: x3, object: x4)
     name(e3, subject: x3, object: x2)
 ```
+
+## r17
+From: b1209 r17.
+
+```reading
+While the status of an epic is not `closed`, when the person ranks the epic with the rank `2`, the epics service shall keep the epic.
+shall [x2: agent the person (constant), x3: rank `2` (parameter), x4: service the epics service (constant)]
+  while [x1: epic]
+    not
+      status(x1) = `closed`
+  when
+    request(e1, epics.rank, subject: x2, object: x1)
+    param(e1, rank, x3)
+  response
+    keep(e2, subject: x4, object: x1)
+```
+
+## r18
+From: b1209 r18.
+
+```reading
+While an epic is `closed`, if the person ranks the epic, then the epics service shall refuse the request and name the epic.
+shall [x2: agent the person (constant), x3: service the epics service (constant), x4: request "the request the trigger makes" (indexical)]
+  while [x1: epic]
+    status(x1) = `closed`
+  if
+    request(e1, epics.rank, subject: x2, object: x1)
+  response
+    refuse(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x1)
+```
+
+## r19
+From: b1209 r19.
+
+```reading
+If the person ranks an epic that does not exist, then the epics service shall refuse the request and name the epic.
+shall [x1: agent the person (constant), x3: service the epics service (constant), x4: request "the request the trigger makes" (indexical)]
+  if [x2: epic]
+    not
+      exists(x2)
+    request(e1, epics.rank, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x3, object: x4)
+    name(e3, subject: x3, object: x2)
+```
+
+## r20
+From: b1209 r20.
+
+```reading
+While an epic is not `closed`, when the person shows the roadmap, the epics service shall return the epic, the title of the epic, the status of the epic, every item in the epic and the status of every item in the epic.
+shall [x2: agent the person (constant), x3: service the epics service (constant)]
+  while [x1: epic]
+    not
+      status(x1) = `closed`
+  when
+    request(e1, epics.show roadmap, subject: x2, the roadmap)
+  response [x4: title, x5: status]
+    return(e2, subject: x3, object: x1)
+    of(x4, x1)
+    return(e3, subject: x3, object: x4)
+    status(x1) = x5
+    return(e4, subject: x3, object: x5)
+    every [x6: item]
+      in(x6, x1)
+      scope
+        return(e5, subject: x3, object: x6)
+    every [x7: item]
+      in(x7, x1)
+      scope [x8: status]
+        status(x7) = x8
+        return(e6, subject: x3, object: x8)
+```
+
+## r22
+From: b1209 r22.
+
+```reading
+When the person shows the roadmap, the epics service shall return every epic whose status is not `closed`, ordered by rank, in ascending order.
+shall [x1: agent the person (constant), x2: service the epics service (constant)]
+  when
+    request(e1, epics.show roadmap, subject: x1, the roadmap)
+  response
+    every [x3: epic]
+      not
+        status(x3) = `closed`
+      scope
+        return(e2, subject: x2, object: x3)
+        ordered(x3, rank, ascending)
+```
+
+## r24
+From: b1209 r24.
+
+```reading
+While an epic is not `closed` and the epic holds a prerequisite and an item that has a dependency on the prerequisite, when the person shows the roadmap, the epics service shall return the prerequisite that precedes the item.
+shall [x5: agent the person (constant), x6: service the epics service (constant)]
+  while [x1: epic, x2: prerequisite, x3: item, x4: dependency]
+    not
+      status(x1) = `closed`
+    in(x2, x1)
+    on(x4, x2)
+    of(x4, x3)
+    in(x3, x1)
+  when
+    request(e1, epics.show roadmap, subject: x5, the roadmap)
+  response
+    precede#2(subject: x2, object: x3)
+    return(e2, subject: x6, object: x2)
+```
+
+## r25
+From: b1209 r25.
+
+```reading
+While an epic whose status is not `closed` holds an item whose value is `high-value` that has no dependency and an item whose value is `low-value`, when the person shows the roadmap, the epics service shall return the item whose value is `low-value` that the item whose value is `high-value` precedes.
+shall [x5: agent the person (constant), x6: service the epics service (constant)]
+  while [x1: epic, x2: item, x4: item]
+    not
+      status(x1) = `closed`
+    value(x2) = `high-value`
+    not [x3: dependency]
+      of(x3, x2)
+    in(x2, x1)
+    value(x4) = `low-value`
+    in(x4, x1)
+  when
+    request(e1, epics.show roadmap, subject: x5, the roadmap)
+  response
+    value(x4) = `low-value`
+    value(x2) = `high-value`
+    precede#2(subject: x2, object: x4)
+    return(e2, subject: x6, object: x4)
+```
+
+## r26
+From: b1209 r26.
+
+```reading
+While an epic whose status is not `closed` holds an item and an item is in no epic, when the person shows the roadmap, the epics service shall return the item that the item in the epic precedes.
+shall [x5: agent the person (constant), x6: service the epics service (constant)]
+  while [x1: epic, x2: item, x3: item]
+    not
+      status(x1) = `closed`
+    in(x2, x1)
+    not [x4: epic]
+      in(x3, x4)
+  when
+    request(e1, epics.show roadmap, subject: x5, the roadmap)
+  response
+    in(x2, x1)
+    precede#2(subject: x2, object: x3)
+    return(e2, subject: x6, object: x3)
+```
