@@ -306,3 +306,21 @@ shall [x1: agent the person (constant), x3: service the measurement service (con
       scope
         return(e13, subject: x3, object: x31)
 ```
+
+## r17
+From: i1224 r17.
+
+```reading
+While a settings file holds an agent role that has an agent model, when the person measures a batch, the measurement service shall keep a measurement of the batch and return the agent model of the agent role.
+shall [x4: agent the person (constant), x6: service the measurement service (constant)]
+  while [x1: settings file, x2: agent role, x3: agent model]
+    of(x3, x2)
+    in(x2, x1)
+  when [x5: batch]
+    request(e1, measurement.measure, subject: x4, object: x5)
+  response [x7: measurement, x8: agent model]
+    of(x7, x5)
+    keep(e2, subject: x6, object: x7)
+    of(x8, x2)
+    return(e3, subject: x6, object: x8)
+```

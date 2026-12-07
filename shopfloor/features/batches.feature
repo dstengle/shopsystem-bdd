@@ -1866,3 +1866,168 @@ Feature: Batches
     And the batches service returns the item i2
     And the batches service returns the item i3
     And the batches service does not return the item i4
+
+  @g248 @r248
+  Scenario: A batch advanced to build its tasks names the agent model the settings give its implementer
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `pending`
+    And a task t2
+    And the item i1 has the task t2
+    And the status of the task t2 is `pending`
+    And no task of the batch b1 whose status is `failed` exists
+    And no task of the batch b1 whose status is `running` exists
+    And an agent model a1
+    And an implementer i2
+    And the implementer i2 has the agent model a1
+    And a settings file s1
+    And the settings file s1 holds the implementer i2
+    And a batch brief b2
+    And the batch b1 has the batch brief b2
+    And an agent model a2
+    And the implementer i2 has the agent model a2
+    And a task t3
+    And the batch b1 has the task t3
+    And the status of the task t3 is `running`
+    And a task t4
+    And the batch b1 has the task t4
+    And the status of the task t4 is `running`
+    And a task t5
+    And the batch b1 has the task t5
+    And the status of the task t5 is `pending`
+    When the driver advances the batch b1
+    Then the batches service resumes the batch b1
+    And the batches service returns the batch step b3
+    And the instruction of the batch step b3 is `build task`
+    And the batches service returns the task t3
+    And the batches service returns the task t4
+    And the batches service does not return the task t5
+    And the batches service returns the batch brief b2
+    And the batches service returns the agent model a2
+
+  @g249 @r249
+  Scenario: A batch advanced to build its tasks with no implementer in the settings names opus
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `pending`
+    And a task t2
+    And the item i1 has the task t2
+    And the status of the task t2 is `pending`
+    And no task of the batch b1 whose status is `failed` exists
+    And no task of the batch b1 whose status is `running` exists
+    And no settings file holds an implementer
+    And a batch brief b2
+    And the batch b1 has the batch brief b2
+    And a task t3
+    And the batch b1 has the task t3
+    And the status of the task t3 is `running`
+    And a task t4
+    And the batch b1 has the task t4
+    And the status of the task t4 is `running`
+    And a task t5
+    And the batch b1 has the task t5
+    And the status of the task t5 is `pending`
+    When the driver advances the batch b1
+    Then the batches service resumes the batch b1
+    And the batches service returns the batch step b3
+    And the instruction of the batch step b3 is `build task`
+    And the batches service returns the task t3
+    And the batches service returns the task t4
+    And the batches service does not return the task t5
+    And the batches service returns the batch brief b2
+    And the batches service returns the agent model a1
+    And the variant of the agent model a1 is `opus`
+
+  @g250 @r250
+  Scenario: A batch advanced to fix a finding names the agent model the settings give its fixer
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the triage of the review finding r1 is `fix now`
+    And a review folder r2
+    And the batch b1 has the review folder r2
+    And a head h1
+    And the batch b1 has the head h1
+    And a review brief r3
+    And the review brief r3 is for the head h1
+    And the review folder r2 holds the review brief r3
+    And a reply r4
+    And the reply r4 follows the review brief r3
+    And a findings file f1
+    And the findings file f1 holds the reply r4
+    And the review folder r2 holds the findings file f1
+    And an agent model a1
+    And a fixer f2
+    And the fixer f2 has the agent model a1
+    And a settings file s1
+    And the settings file s1 holds the fixer f2
+    And an agent model a2
+    And the fixer f2 has the agent model a2
+    When the driver advances the batch b1
+    Then the batches service concludes the review r5
+    And the batch b1 has the review r5
+    And the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `fix finding`
+    And the batches service returns the review finding r1
+    And the batches service returns the agent model a2
+
+  @g251 @r251
+  Scenario: A batch advanced in review names the agent model the settings give its reviewer
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a review folder r1
+    And the batch b1 has the review folder r1
+    And a head h1
+    And the batch b1 has the head h1
+    And a review brief r2
+    And the review brief r2 is for the head h1
+    And the review folder r1 holds the review brief r2
+    And no findings file in the review folder r1 holds a reply that follows the review brief r2
+    And an agent model a1
+    And a reviewer r3
+    And the reviewer r3 has the agent model a1
+    And a settings file s1
+    And the settings file s1 holds the reviewer r3
+    And an agent model a2
+    And the reviewer r3 has the agent model a2
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `review change`
+    And the batches service returns the review folder r1
+    And the batches service returns the findings file f1
+    And the review folder r1 holds the findings file f1
+    And the batches service returns the agent model a2
+
+  @g252 @r252
+  Scenario: A batch advanced to park an item names the agent model the settings give its judge
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `failed`
+    And the status of the item i1 is `in-batch`
+    And an agent model a1
+    And a judge j1
+    And the judge j1 has the agent model a1
+    And a settings file s1
+    And the settings file s1 holds the judge j1
+    And an agent model a2
+    And the judge j1 has the agent model a2
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `park item`
+    And the batches service returns the task t1
+    And the batches service returns the agent model a2

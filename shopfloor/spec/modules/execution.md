@@ -132,6 +132,7 @@ object findings file kind of file
 object batch step
   attributes: instruction: prepare task | build task | finish task | submit batch | review change | fix finding | fix task | look at failure | park item | abandon batch | stop
   relations: holds → task | batch brief | review folder | findings file | review finding (many)
+  relations: holds → agent model (one)
 
 object shop
   relations: holds → bounded context (many); has → product (one)
@@ -200,4 +201,22 @@ object layout rule kind of code rule
 object size rule kind of code rule
 
 object review check kind of text
+
+object agent role kind of setting
+  relations: has → agent model (one)
+
+object implementer kind of agent role
+
+object fixer kind of agent role
+
+object reviewer kind of agent role
+
+object shaper kind of agent role
+
+object judge kind of agent role
+
+object runner kind of agent role
+
+object agent model kind of setting value
+  attributes: variant: haiku | sonnet | opus
 ```
