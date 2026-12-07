@@ -53,6 +53,7 @@ object item kind of file
   relations: follows → item (many)
   relations: retires → capability (many)
   relations: precedes → item (many)
+  relations: belongs to → capability (one)
 
 object backlog
 
@@ -165,6 +166,7 @@ service backlog
   operation take in(report)  outcomes: done → the item
   operation take in to(report, item, shaping note)  outcomes: done
   operation display(message)  outcomes: returned → the message
+  operation place(item, capability)  outcomes: done | refused: capability that does not exist, item closed
 
 service context requests
   operation raise(context request, origin, thread, text, bounded context)
