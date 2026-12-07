@@ -43,6 +43,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The README shows each refusal with the line to write instead** (b1216). "What it will not let you write" follows
+  the ambiguous line with its valid version and its logical form, shows two lines clashing on one trigger as the L1
+  alone, and gives the lifecycle its own example: a single line moving a note from `removed` back to `kept`, caught as
+  an L3, then the line the lifecycle allows. Every output shown is one the plugin prints.
 - **The ideas in no epic, clustered by their dependencies** (b1215). `shop work epic clusters` groups each idea that
   is in no epic with the ideas it depends on and those that depend on it, a lone idea a cluster of its own, each idea
   with the capability it belongs to; an item in an epic or that is not an idea is left out. A session reads it to
