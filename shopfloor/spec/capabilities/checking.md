@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r193, r194]
 ---
 
 # Checking
@@ -525,6 +525,12 @@ the domain model `spec/modules/specification.md` holds:
   object note
     relations: counters → note (many)
 ```
+
+### [g193] A refusal outcome a reply trigger names by its reason is handled
+- [r193] While a driven port holds an operation that has an operation outcome and a core line that uses `reply-reason` handles the operation outcome, when the person validates this specification, the specification service shall complete the request.
+
+### [g194] A refusal outcome of a reason no reply trigger names is not handled
+- [r194] While a driven port holds an operation that has an operation outcome and a core line that uses `reply-reason` has a replied reason that the operation outcome does not have and no core line handles the operation outcome and no port line excludes the operation outcome, if the person validates this specification, then the specification service shall fail the check and name the operation outcome.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

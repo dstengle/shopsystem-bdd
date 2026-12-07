@@ -1696,3 +1696,34 @@ Feature: Checking
     When the person validates this specification
     Then the specification service names the relation r1
     And the specification service completes this request
+
+  @g193 @r193
+  Scenario: A refusal outcome a reply trigger names by its reason is handled
+    Given an operation outcome o2
+    And an operation o1
+    And the operation o1 has the operation outcome o2
+    And a driven port d1
+    And the driven port d1 holds the operation o1
+    And a core line c1
+    And the core line c1 uses `reply-reason`
+    And the core line c1 handles the operation outcome o2
+    When the person validates this specification
+    Then the specification service completes this request
+
+  @g194 @r194
+  Scenario: A refusal outcome of a reason no reply trigger names is not handled
+    Given an operation outcome o2
+    And an operation o1
+    And the operation o1 has the operation outcome o2
+    And a driven port d1
+    And the driven port d1 holds the operation o1
+    And a core line c1
+    And the core line c1 uses `reply-reason`
+    And a replied reason r1
+    And the operation outcome o2 does not have the replied reason r1
+    And the core line c1 has the replied reason r1
+    And no core line handles the operation outcome o2
+    And no port line excludes the operation outcome o2
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the operation outcome o2
