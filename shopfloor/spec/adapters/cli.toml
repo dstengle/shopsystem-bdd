@@ -967,6 +967,9 @@ requirements = [
   "batches#r234: While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens a batch, then the batches service shall allocate the item.",
   "batches#r235: While the shared store is `unreachable`, if the person opens a batch, then the batches service shall refuse the request and name the shared store and the `shared store unreachable` reason.",
   "batches#r237: While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the item holds at most ten requirements, when the person opens a batch, the batches service shall keep a test run of the batch whose parallelism is `serial`.",
+  "batches#r241: While an item whose status is `ready` is in no epic and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in no epic.",
+  "batches#r242: While an epic whose status is `draft` holds an item whose status is `ready` and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic whose status is `draft`.",
+  "batches#r243: While an epic whose status is `started` holds an item whose status is `ready` and the rank of the epic is after the rank of another epic whose status is `started` and the epic holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic that the epic outranks.",
 ]
 
 [operations."batches.resume"]
@@ -2369,3 +2372,21 @@ requirements = [
 ]
 [operations."epics.draft".parameters]
 "release note" = { option = "--since", example = "v0.1.0" }
+
+[operations."epics.show flow"]
+command = "work epic flow"
+requirements = [
+  "epics#r33: While an item is in no epic whose status is `started`, when a session shows the flow, the epics service shall not return the item.",
+  "epics#r34: While an epic whose status is `started` holds an item whose status is `idea`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `shape item`.",
+  "epics#r35: While an epic whose status is `started` holds an item whose status is `shaped`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `ready item`.",
+  "epics#r36: While an epic whose status is `started` holds an item whose status is `ready`, when a session shows the flow, the epics service shall return the item and a flow step whose instruction is `batch item`.",
+]
+
+[operations."epics.note follow-up"]
+command = "work epic follow-up"
+requirements = [
+  "epics#r32: While an epic holds an item, when a session notes a follow-up from the item, the epics service shall keep the epic that holds the follow-up.",
+]
+[operations."epics.note follow-up".parameters]
+follow-up = { positional = 1, example = "Fix the bug found while delivering b1" }
+item = { option = "--from", example = "b1" }

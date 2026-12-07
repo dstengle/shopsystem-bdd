@@ -344,3 +344,61 @@ Feature: Epics
     When the person drafts the release note r1
     Then the epic e1 precedes the item i2
     And the epics service returns the epic e1
+
+  @g32 @r32
+  Scenario: A follow-up of an item in an epic joins the epic
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And a session s1
+    And a follow-up f1
+    When the session s1 notes the follow-up f1 from the follow-up f1
+    Then the epic e1 holds the follow-up f1
+    And the epics service keeps the epic e1
+
+  @g33 @r33
+  Scenario: The flow names no item outside every started epic
+    Given an item i1
+    And no epic holds the item i1
+    And a session s1
+    When the session s1 shows the flow
+    Then the epics service does not return the item i1
+
+  @g34 @r34
+  Scenario: The flow names an idea of a started epic to shape
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the status of the item i1 is `idea`
+    And the epic e1 holds the item i1
+    And a session s1
+    When the session s1 shows the flow
+    Then the epics service returns the item i1
+    And the epics service returns the flow step f1
+    And the instruction of the flow step f1 is `shape item`
+
+  @g35 @r35
+  Scenario: The flow names a shaped item of a started epic to ready
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the status of the item i1 is `shaped`
+    And the epic e1 holds the item i1
+    And a session s1
+    When the session s1 shows the flow
+    Then the epics service returns the item i1
+    And the epics service returns the flow step f1
+    And the instruction of the flow step f1 is `ready item`
+
+  @g36 @r36
+  Scenario: The flow names a ready item of a started epic to batch
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the epic e1 holds the item i1
+    And a session s1
+    When the session s1 shows the flow
+    Then the epics service returns the item i1
+    And the epics service returns the flow step f1
+    And the instruction of the flow step f1 is `batch item`

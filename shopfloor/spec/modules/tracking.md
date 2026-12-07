@@ -304,6 +304,7 @@ object epic kind of file
   relations: has → quote (many)
   relations: holds → item (many)
   relations: precedes → item (many)
+  relations: outranks → epic (many)
 
 object goal kind of text
 
@@ -319,7 +320,14 @@ service epics
   operation rank(epic, rank) by the person  outcomes: done | refused: epic that does not exist, epic closed
   operation show roadmap()  outcomes: returned → every epic
   operation draft(release note) by the person  outcomes: returned → the release note
+  operation show flow()  outcomes: returned → every flow step
+  operation note follow-up(follow-up, item)  outcomes: done → the follow-up
 
 object release note kind of text
   relations: holds → item (many)
+
+object flow step kind of text
+  attributes: instruction: shape item | ready item | batch item
+
+object follow-up kind of item
 ```

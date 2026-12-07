@@ -1696,3 +1696,96 @@ Feature: Batches
     And no settings file holds the code rule c1
     And the review brief r1 holds the code rule c1
     Then the batches service does not keep the review brief r1
+
+  @g241 @r241
+  Scenario: A batch opened takes a ready item of a started epic before a ready item in no epic
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And no epic holds the item i1
+    And an epic e1
+    And the status of the epic e1 is `started`
+    And an item i2
+    And the status of the item i2 is `ready`
+    And the epic e1 holds the item i2
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And a batch b1
+    And an item i3
+    And no epic holds the item i3
+    And an item i4
+    And no epic holds the item i4
+    When the person opens the batch b1
+    Then the item i2 precedes the item i3
+    And the item i2 precedes the item i4
+    And the batches service allocates the item i2
+
+  @g242 @r242
+  Scenario: A batch opened takes a ready item of a started epic before a ready item of a draft epic
+    Given an epic e1
+    And the status of the epic e1 is `draft`
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the epic e1 holds the item i1
+    And an epic e2
+    And the status of the epic e2 is `started`
+    And an item i2
+    And the status of the item i2 is `ready`
+    And the epic e2 holds the item i2
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And a batch b1
+    And an item i3
+    And an epic e3
+    And the status of the epic e3 is `draft`
+    And the epic e3 holds the item i3
+    And an item i4
+    And an epic e4
+    And the status of the epic e4 is `draft`
+    And the epic e4 holds the item i4
+    And an item i5
+    And an epic e5
+    And the status of the epic e5 is `draft`
+    And the epic e5 does not hold the item i5
+    When the person opens the batch b1
+    Then the item i2 precedes the item i3
+    And the item i2 precedes the item i4
+    And the item i2 does not precede the item i5
+    And the batches service allocates the item i2
+
+  @g243 @r243
+  Scenario: A batch opened takes a ready item of a higher-ranked started epic first
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the epic e1 holds the item i1
+    And an epic e2
+    And the status of the epic e2 is `started`
+    And the rank of the epic e1 is `2`
+    And the rank of the epic e2 is `1`
+    And an item i2
+    And the status of the item i2 is `ready`
+    And the epic e2 holds the item i2
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And a batch b1
+    And an item i3
+    And an epic e3
+    And the epic e2 outranks the epic e3
+    And the epic e3 holds the item i3
+    And an item i4
+    And an epic e4
+    And the epic e2 outranks the epic e4
+    And the epic e4 holds the item i4
+    And an item i5
+    And an epic e5
+    And the epic e2 outranks the epic e5
+    And the epic e5 does not hold the item i5
+    When the person opens the batch b1
+    Then the item i2 precedes the item i3
+    And the item i2 precedes the item i4
+    And the item i2 does not precede the item i5
+    And the batches service allocates the item i2

@@ -71,7 +71,7 @@ def then_does(step):
     elif step.term == "holds" and roadmap(step):    # the item's row in the epic's part of the roadmap
         assert E.item_name(step.names[1]) in parts(step).get(E.epic_name(step.names[0]), []), step.text
     elif step.term == "holds":
-        assert E.item_name(step.names[1]) in kept(step, step.names[0]).items, step.text
+        assert E.said_item(step, step.names[1]) in kept(step, step.names[0]).items, step.text
     elif step.term == "precede" and drafted(step):     # the epic's heading before the item's line
         rows = noted(step)
         first, then = said(step.names[0]), said(step.names[1])
@@ -127,6 +127,8 @@ def shown(step, name, np):
     out = step.context["result"].stdout
     if drafted(step):
         return noted_shown(step, name, np)
+    if name[0] == "f":      # a flow step: the step in the row of the item it is of
+        return flowed(step, name) in STEPS
     if np.startswith("the status of the epic "):     # its heading, `## epic-N "<title>" (<status>, ...)`
         head = re.search(r'^## %s ".*" \(([\w-]+),' % E.epic_name(name), out, re.MULTILINE)
         return head is not None and head.group(1) == E.held(step, name)["status"]
@@ -137,6 +139,26 @@ def shown(step, name, np):
         return E.item_name(name) in rows_of(step)
     word = {"e": E.epic_name, "t": E.title_of, "g": E.goal_of, "q": E.quote_name}[name[0]](name)
     return re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(word), out) is not None
+
+
+STEPS = ("shape item", "ready item", "batch item")
+
+
+def flowed(step, name):
+    """The step `work epic flow` printed in the row of the item the flow step fN is of: the Givens' Nth item."""
+    item = E.item_name(E.world(step)["items"][E.number(name) - 1])
+    row = re.search(r"^\| %s \| [\w-]+ \| ([\w ]+) \|" % item, step.context["result"].stdout, re.MULTILINE)
+    return row and row.group(1)
+
+
+@handler("ThenK_A", "flow step")
+@local("ThenK_A", "flow step")
+def then_instruction(step):
+    """`the instruction of the flow step f1 is v`: the step of its item's row of the flow."""
+    if not E.mine(step):
+        return False
+    assert flowed(step, step.names[0]) == step.values[0].strip("`"), (step.text, step.context["result"].stdout)
+    return None
 
 
 def drafted(step):

@@ -311,3 +311,12 @@ when the change is merged.
 ### [g240] A review brief holds no code rule the context does not hold
 - [r240] While no settings file holds a review check, the batches service shall not keep a review brief that holds a code rule that no settings file holds.
 
+### [g241] A batch opened takes a ready item of a started epic before a ready item in no epic
+- [r241] While an item whose status is `ready` is in no epic and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in no epic.
+
+### [g242] A batch opened takes a ready item of a started epic before a ready item of a draft epic
+- [r242] While an epic whose status is `draft` holds an item whose status is `ready` and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic whose status is `draft`.
+
+### [g243] A batch opened takes a ready item of a higher-ranked started epic first
+- [r243] While an epic whose status is `started` holds an item whose status is `ready` and the rank of the epic is after the rank of another epic whose status is `started` and the epic holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic that the epic outranks.
+

@@ -273,3 +273,12 @@ module: tracking
 - **release note** (noun) → object release note. The note of the next release, holding each item delivered since the newest release tag. Plural: release notes.
 - **draft** (verb, action) → operation epics.draft. The person has the release note drafted with each delivered item under the epic that holds it. Forms: drafts, drafted. Frame: <actor> drafts <release note>.
 - **precede** (verb, state) → relation epic.precedes. An epic comes before an item in no epic where a release note is drafted. Forms: precedes, preceded. Frame: <epic> precedes <item>.
+- **flow step** (noun) → object flow step. The next step the flow names for an item of a started epic, which a session takes without asking the person: shaping the item, readying it or batching it. Plural: flow steps.
+- **instruction** (attribute) → attribute flow step.instruction. What a flow step asks a session to do with its item.
+- **shape item** (noun) → value flow step.instruction shape item.
+- **ready item** (noun) → value flow step.instruction ready item.
+- **batch item** (noun) → value flow step.instruction batch item.
+- **show** (verb, action) → operation epics.show flow. A session reads the flow: each item of a started epic with its flow step. Forms: shows, shown. Frame: <actor> shows the flow.
+- **follow-up** (noun) → object follow-up. An item a session notes while delivering another item: a bug, a review finding or a needed follow-up. Plural: follow-ups.
+- **note** (verb, action) → operation epics.note follow-up. A session writes a follow-up of an item it is delivering into the backlog. Forms: notes, noted. Frame: <actor> notes <follow-up> from <item>.
+- **outrank** (verb, state) → relation epic.outranks. An epic outranks another epic when its rank comes before the other's. Forms: outranks, outranked. Frame: <epic> outranks <epic>.
