@@ -4,7 +4,7 @@ domain-model fixture (tests/scripts/fixtures/domain-model/: the notes service, i
 capability's lines) with a driven port beside it, written at the When: the module `stock` of kind `port`, whose operation
 `stock.reserve` no line's trigger requests (no requirement governs it) and the CLI contract has no table of; the notes
 module importing it; and r1, a notebook line whose response asks the stock service to reserve a note with a quantity
-(`response-request`), in r111's group with no parameter (b604). In r72's group the operation declares the refusal reason
+(`response-request`), in r111's, r195's and r196's groups with no parameter (b604, i1230). In r72's group the operation declares the refusal reason
 `no stock`, and r2, a notebook line triggered on the stock service's refusal of a reservation, the thing the operation
 makes; and r12, a notebook line triggered on the stock service's completion of a reservation, so that no outcome of the
 port's operation is unhandled (v_b2, b549). The features are written by `features generate`.
@@ -20,7 +20,8 @@ from plumbing import plugin_home
 W = sys.modules["shop_work_queue_world"]
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "tests" / "scripts" / "fixtures" / "domain-model"
-GROUPS = {"g71", "g72", "g111"}
+GROUPS = {"g71", "g72", "g111", "g195", "g196"}
+BARE = {"g111", "g195", "g196"}     # r1 asks with no parameter (b604; i1230: a request of it in the logical form)
 
 MODEL = """---
 id: module/example.org/fixture/stock
@@ -86,9 +87,10 @@ def refusing(step):
 
 
 def bare(step):
-    """True in r111's group: r1's response asks the stock service to reserve a note with no parameter (b604)."""
+    """True in r111's, r195's and r196's groups: r1's response asks the stock service to reserve a note with no
+    parameter (b604, i1230), a core line of the notes module the driven port `stock`'s operation is requested by."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return "g111" in found.tags
+    return bool(BARE & set(found.tags))
 
 
 def given(step):

@@ -10,7 +10,7 @@ shall [x1: service the batches service (constant), x3: dispatch `pr-reviewer` (c
     request(e1, batches.submit, subject: x1, object: x2)
   response [x4: proposed change]
     of(x4, x2)
-    review(e2, subject: x3, object: x4)
+    request(e2, reviews.review, subject: x3, object: x4)
 ```
 
 ## r3
@@ -43,11 +43,11 @@ shall [x4: dispatch `pr-reviewer` (constant)]
       in(x6, x2)
       propose(subject: x6, object: x5)
       scope
-        review(e2, subject: x4, object: x5)
+        request(e2, reviews.review, subject: x4, object: x5)
     every [x7: kept change]
       of(x7, x2)
       scope
-        review(e3, subject: x4, object: x7)
+        request(e3, reviews.review, subject: x4, object: x7)
 ```
 
 ## r5
@@ -63,7 +63,7 @@ shall [x1: dispatch `pr-reviewer` (constant)]
     only [x4: kept change]
       of(x4, x3)
       scope
-        review(e2, subject: x1, object: x4)
+        request(e2, reviews.review, subject: x1, object: x4)
 ```
 
 ## r6
@@ -98,7 +98,7 @@ shall [x3: dispatch `pr-reviewer` (constant)]
     every [x4: kept change]
       for(x4, x1)
       scope
-        review(e2, subject: x3, object: x4)
+        request(e2, reviews.review, subject: x3, object: x4)
 ```
 
 ## r8
@@ -161,7 +161,7 @@ shall [x7: dispatch `pr-reviewer` (constant)]
   response
     only
       scope
-        review(e2, subject: x7, object: x3)
+        request(e2, reviews.review, subject: x7, object: x3)
 ```
 
 ## r11
@@ -176,7 +176,7 @@ shall [x2: dispatch `pr-reviewer` (constant)]
   when [x3: proposed change]
     request(e1, reviews.review, subject: x2, object: x3)
   response
-    review(e2, subject: x2, object: x1)
+    request(e2, reviews.review, subject: x2, object: x1)
 ```
 
 ## r12
@@ -191,7 +191,7 @@ shall [x2: dispatch `pr-reviewer` (constant)]
     request(e1, reviews.review, subject: x2, object: x3)
   response
     not
-      review(e2, subject: x2, object: x1)
+      request(e2, reviews.review, subject: x2, object: x1)
 ```
 
 ## r13

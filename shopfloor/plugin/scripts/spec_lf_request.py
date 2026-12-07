@@ -9,9 +9,10 @@ is read.
   T, as the image "the T of x" is (param-of, b418: `value_kind`); "the p" a response names a constant of the request
   pack's kind `parameter` (`np`); "the request" is the request the trigger makes, the pack's `This:` (R2's
   indexical, spec_lf_read's `the`). A response's act of such a verb with its parameters is a request too, its doer
-  the requester (response-request, b543: `vp`); one with none keeps its event atom.
+  the requester (response-request, b543: `vp`), and so is one said with no parameter (i1230: `frame`).
 - "the request to V <np>" (reply-trigger, b626) a referent r of kind request restricted by `request(r, O, object:
   x)`, which the reply's act (complete, return, refuse) is on; its parameters are not said (`replied`).
+- a response's request with no parameter read as its verb's event by the check and the steps (`evented`).
 - its lines in `model parse --form` (`show`).
 - the steps' reading of a When step's request (`read`: the operation, each parameter given with its value or True,
   each absent), which features_vocab4's `WhenRequests` gives a handler.
@@ -28,12 +29,13 @@ SOME, ON = "some", "on"
 
 # --- the form ------------------------------------------------------------------------------------------------------
 def operation(st, n):
-    """The operation verb n names when a trigger is being read, else None."""
-    return st.names.verbs[n].term.operation or None if st.origin == "trigger" else None
+    """The operation verb n names when a trigger or a response is being read, else None: a response's act of it is a
+    request with or without its parameters (response-request, i1230)."""
+    return st.names.verbs[n].term.operation or None if st.origin in ("trigger", "response") else None
 
 
 def frame(st, n, e, verb, sense, roles):
-    """The request atom of verb n's frame in a trigger (its parameters added by `vp`), or None."""
+    """The request atom of verb n's frame in a trigger or a response (its parameters added by `vp`), or None."""
     op = operation(st, n)
     return Atom(PRED, (e, op, verb, sense, roles, ())) if op else None
 
@@ -112,6 +114,17 @@ def expand(conds):
         else:
             out.append(c)
     return out
+
+
+def evented(box):
+    """`box` with each request a response makes with no parameter (response-request, i1230), in its boxes too, read
+    as the event atom of its verb: the check keys that act `req(O,())` (spec_lf_facts_request's `operated`, b571) and
+    the steps say it as the act of its verb, as they read it before the form held it as a request."""
+    said = {a.args[0] for a in box.body if isinstance(a, Atom) and a.pred in (PARAM, NOPARAM)}
+    body = tuple(Atom("event", (a.args[0],) + a.args[2:5])
+                 if isinstance(a, Atom) and a.pred == PRED and a.args[0] not in said and isinstance(a.args[0], str)
+                 else evented(a) if isinstance(a, Box) else a for a in box.body)
+    return replace(box, body=body, scope=evented(box.scope) if box.scope else None)
 
 
 def replied(st, tree, nps):

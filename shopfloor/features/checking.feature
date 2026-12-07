@@ -1727,3 +1727,30 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the operation outcome o2
+
+  @g195 @r195
+  Scenario: A port operation that a core line requests without parameters is requested
+    Given an operation o1
+    And a driven port d1
+    And the driven port d1 holds the operation o1
+    And a core line c1
+    And the core line c1 uses `response-request`
+    And the core line c1 uses the operation o1
+    And a response r1
+    And the core line c1 has the response r1
+    And the response r1 has no parameter
+    When the person validates this specification
+    Then the specification service completes this request
+
+  @g196 @r196
+  Scenario: An operation requested only by a response without parameters is requested
+    Given a requirement r1
+    And the requirement r1 uses `response-request`
+    And an operation o1
+    And the requirement r1 uses the operation o1
+    And a response r2
+    And the requirement r1 has the response r2
+    And the response r2 has no parameter
+    And no requirement governs the operation o1
+    When the person validates this specification
+    Then the specification service completes this request

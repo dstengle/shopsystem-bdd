@@ -1113,13 +1113,13 @@ shall [x1: agent the person (constant), x5: service the decisions service (const
 
 ## response-request
 
-a response's act that is a request of an operation with its parameters, said as a trigger's request is (b543, design-decisions 0115, 0122)
+a response's act that is a request of an operation, with its parameters said as a trigger's request is or with none (b543, i1230, design-decisions 0115, 0122, 0186)
 
 - Purpose: Lets a response make a request of an operation with its parameters, so a line can say what the core asks of a port.
 - Since: b543
 - Form: <doer> shall <operation verb> <np> with the <parameter> <value>
 - Functions: `k_\w+_ActReq_k_\w+`
-- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24, parsing#r45
+- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, checking#r195, checking#r196, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24, parsing#r45, parsing#r49, parsing#r50
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 

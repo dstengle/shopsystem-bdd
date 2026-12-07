@@ -124,6 +124,7 @@ object logical form kind of text
   relations: holds → reply result (many)
   relations: holds → fan-out (many)
   relations: holds → replied reason (many)
+  relations: holds → response request (many)
 
 object verb kind of term
   relations: has → participle form | perfect | passive form (many)
@@ -227,6 +228,7 @@ object order
   relations: on → term (many)
 
 object response kind of text
+  relations: has → parameter (many)
 
 object closing comma
 
@@ -591,4 +593,5 @@ object fan-out kind of text
 object replied reason kind of text
 
 object replied operation kind of operation
+object response request kind of text
 ```

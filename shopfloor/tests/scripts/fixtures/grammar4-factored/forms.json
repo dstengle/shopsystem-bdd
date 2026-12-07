@@ -55,7 +55,7 @@
    "line": "While an item is not `ready` or `delivered` and a dependency on the item exists and another item whose status is `ready` has the dependency, when the person opens a batch, the batches service shall not set the status of the item to `in-batch`."
   },
   "batches#r56": {
-   "form": "shall [x3: service the batches service (constant)]\n  while [x1: batch]\n    status(x1) = `building`\n  when [x2: session]\n    request(e1, batches.resume, subject: x2, object: x1)\n  response [x4: batch plan]\n    of(x4, x1)\n    return(e2, subject: x3, object: x4)\n    not [x5: question]\n      ask(e3, subject: x3, object: x5)",
+   "form": "shall [x3: service the batches service (constant)]\n  while [x1: batch]\n    status(x1) = `building`\n  when [x2: session]\n    request(e1, batches.resume, subject: x2, object: x1)\n  response [x4: batch plan]\n    of(x4, x1)\n    return(e2, subject: x3, object: x4)\n    not [x5: question]\n      request(e3, context requests.ask, subject: x3, object: x5)",
    "line": "While a batch is `building`, when a session resumes the batch, the batches service shall return the batch plan of the batch and not ask a question."
   },
   "batches#r57": {
@@ -1031,7 +1031,7 @@
    "line": "While an item is `shaped` and a request line of the item is not `accepted`, `refused` or `withdrawn`, if a session readies the item, then the backlog service shall refuse the request and name the request line."
   },
   "items#r4": {
-   "form": "shall [x1: agent the person (constant), x3: service the backlog service (constant)]\n  when [x2: item]\n    request(e1, backlog.ready, subject: x1, object: x2)\n  response\n    not [x4: question]\n      ask(e2, subject: x3, object: x4)",
+   "form": "shall [x1: agent the person (constant), x3: service the backlog service (constant)]\n  when [x2: item]\n    request(e1, backlog.ready, subject: x1, object: x2)\n  response\n    not [x4: question]\n      request(e2, context requests.ask, subject: x3, object: x4)",
    "line": "When the person readies an item, the backlog service shall not ask a question."
   },
   "items#r5": {
@@ -1211,7 +1211,7 @@
    "line": "While an entry on a context request does not conform to the entry form and the context request holds the entry, when a session catches up, the context requests service shall not notify the session of the entry."
   },
   "review-guarantees#r1": {
-   "form": "shall [x1: service the batches service (constant), x3: dispatch `pr-reviewer` (constant)]\n  when [x2: batch]\n    request(e1, batches.submit, subject: x1, object: x2)\n  response [x4: proposed change]\n    of(x4, x2)\n    review(e2, subject: x3, object: x4)",
+   "form": "shall [x1: service the batches service (constant), x3: dispatch `pr-reviewer` (constant)]\n  when [x2: batch]\n    request(e1, batches.submit, subject: x1, object: x2)\n  response [x4: proposed change]\n    of(x4, x2)\n    request(e2, reviews.review, subject: x3, object: x4)",
    "line": "When the batches service submits a batch, `pr-reviewer` shall review the proposed change of the batch."
   },
   "review-guarantees#r2": {
@@ -1223,11 +1223,11 @@
    "line": "`pr-reviewer` shall change only reviews of a proposed change."
   },
   "review-guarantees#r4": {
-   "form": "shall [x4: dispatch `pr-reviewer` (constant)]\n  while [x1: proposed change, x2: batch]\n    of(x1, x2)\n    not [x3: review]\n      of(x3, x1)\n  when\n    request(e1, reviews.review, subject: x4, object: x1)\n  response\n    every [x5: requirement, x6: item]\n      in(x6, x2)\n      propose(subject: x6, object: x5)\n      scope\n        review(e2, subject: x4, object: x5)\n    every [x7: kept change]\n      of(x7, x2)\n      scope\n        review(e3, subject: x4, object: x7)",
+   "form": "shall [x4: dispatch `pr-reviewer` (constant)]\n  while [x1: proposed change, x2: batch]\n    of(x1, x2)\n    not [x3: review]\n      of(x3, x1)\n  when\n    request(e1, reviews.review, subject: x4, object: x1)\n  response\n    every [x5: requirement, x6: item]\n      in(x6, x2)\n      propose(subject: x6, object: x5)\n      scope\n        request(e2, reviews.review, subject: x4, object: x5)\n    every [x7: kept change]\n      of(x7, x2)\n      scope\n        request(e3, reviews.review, subject: x4, object: x7)",
    "line": "While a proposed change of a batch has no review, when `pr-reviewer` reviews the proposed change, `pr-reviewer` shall review every requirement that an item in the batch proposes and every kept change of the batch."
   },
   "review-guarantees#r5": {
-   "form": "shall [x1: dispatch `pr-reviewer` (constant)]\n  when [x2: proposed change, x3: batch]\n    of(x2, x3)\n    request(e1, reviews.review, subject: x1, object: x2)\n  response\n    only [x4: kept change]\n      of(x4, x3)\n      scope\n        review(e2, subject: x1, object: x4)",
+   "form": "shall [x1: dispatch `pr-reviewer` (constant)]\n  when [x2: proposed change, x3: batch]\n    of(x2, x3)\n    request(e1, reviews.review, subject: x1, object: x2)\n  response\n    only [x4: kept change]\n      of(x4, x3)\n      scope\n        request(e2, reviews.review, subject: x1, object: x4)",
    "line": "When `pr-reviewer` reviews a proposed change of a batch, `pr-reviewer` shall review only kept changes of the batch."
   },
   "review-guarantees#r6": {
@@ -1235,7 +1235,7 @@
    "line": "While the triage of a review finding on the proposed change of a batch is `fix now`, when a session concludes a review of the batch, the reviews service shall set the status of the batch to `building`."
   },
   "review-guarantees#r7": {
-   "form": "shall [x3: dispatch `pr-reviewer` (constant)]\n  while [x1: review finding, x2: proposed change]\n    on(x1, x2)\n    triage(x1) = `fix now`\n  when\n    request(e1, reviews.review, subject: x3, object: x2)\n  response\n    every [x4: kept change]\n      for(x4, x1)\n      scope\n        review(e2, subject: x3, object: x4)",
+   "form": "shall [x3: dispatch `pr-reviewer` (constant)]\n  while [x1: review finding, x2: proposed change]\n    on(x1, x2)\n    triage(x1) = `fix now`\n  when\n    request(e1, reviews.review, subject: x3, object: x2)\n  response\n    every [x4: kept change]\n      for(x4, x1)\n      scope\n        request(e2, reviews.review, subject: x3, object: x4)",
    "line": "While the triage of a review finding on a proposed change is `fix now`, when `pr-reviewer` reviews the proposed change, `pr-reviewer` shall review every kept change for the review finding."
   },
   "review-guarantees#r8": {
@@ -1415,15 +1415,15 @@
    "line": "While a requirement of a requirement group of a capability uses `every` and the requirement has a restriction, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that has a counter-example."
   },
   "shaping-guarantees#r1": {
-   "form": "shall [x1: session the brainstorming session (constant)]\n  when [x2: item]\n    request(e1, backlog.ready, subject: x1, object: x2)\n  response\n    not [x3: question]\n      ask(e2, subject: x1, object: x3)",
+   "form": "shall [x1: session the brainstorming session (constant)]\n  when [x2: item]\n    request(e1, backlog.ready, subject: x1, object: x2)\n  response\n    not [x3: question]\n      request(e2, context requests.ask, subject: x1, object: x3)",
    "line": "When the brainstorming session readies an item, the brainstorming session shall not ask a question."
   },
   "shaping-guarantees#r2": {
-   "form": "shall [x1: session the brainstorming session (constant)]\n  when [x2: item]\n    request(e1, backlog.shape, subject: x1, object: x2)\n  response\n    draft(e2, subject: x1, object: x2)\n    ready(e3, subject: x1, object: x2)",
+   "form": "shall [x1: session the brainstorming session (constant)]\n  when [x2: item]\n    request(e1, backlog.shape, subject: x1, object: x2)\n  response\n    request(e2, drafting.draft, subject: x1, object: x2)\n    request(e3, backlog.ready, subject: x1, object: x2)",
    "line": "When the brainstorming session shapes an item, the brainstorming session shall draft the item and ready the item."
   },
   "shaping-guarantees#r3": {
-   "form": "shall [x1: agent the person (constant), x2: session the brainstorming session (constant)]\n  when\n    request(e1, conversation.prompt, subject: x1, object: x2)\n  response [x3: message]\n    quote(e2, subject: x2, object: x3)",
+   "form": "shall [x1: agent the person (constant), x2: session the brainstorming session (constant)]\n  when\n    request(e1, conversation.prompt, subject: x1, object: x2)\n  response [x3: message]\n    request(e2, conversation.quote, subject: x2, object: x3)",
    "line": "When the person prompts the brainstorming session, the brainstorming session shall quote a message."
   },
   "toolchain#r1": {
@@ -1431,11 +1431,11 @@
    "line": "When the person probes the toolchain with a Python interpreter, the toolchain service shall return the Python interpreter."
   },
   "toolchain#r10": {
-   "form": "shall [x1: Python interpreter \"the Python interpreter `tools` runs the analysis tools with\" (indexical), x2: agent the person (constant), x3: toolchain \"the toolchain of this repository\" (indexical), x4: service the toolchain service (constant)]\n  while\n    environment(x1) = `virtualenv`\n  when\n    request(e1, toolchain.install, subject: x2, object: x3)\n  response\n    every [x5: analysis tool]\n      presence(x5) = `missing`\n      scope\n        install(e2, subject: x4, object: x5)\n    not [x6: dependency file]\n      change(e3, subject: x4, object: x6)",
+   "form": "shall [x1: Python interpreter \"the Python interpreter `tools` runs the analysis tools with\" (indexical), x2: agent the person (constant), x3: toolchain \"the toolchain of this repository\" (indexical), x4: service the toolchain service (constant)]\n  while\n    environment(x1) = `virtualenv`\n  when\n    request(e1, toolchain.install, subject: x2, object: x3)\n  response\n    every [x5: analysis tool]\n      presence(x5) = `missing`\n      scope\n        request(e2, toolchain.install, subject: x4, object: x5)\n    not [x6: dependency file]\n      change(e3, subject: x4, object: x6)",
    "line": "While the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install every analysis tool whose presence is `missing` and change no dependency file."
   },
   "toolchain#r11": {
-   "form": "shall [x1: analysis tool `ruff` (constant), x2: Python interpreter \"the Python interpreter `tools` runs the analysis tools with\" (indexical), x3: agent the person (constant), x4: toolchain \"the toolchain of this repository\" (indexical), x5: service the toolchain service (constant), x7: plugin \"the plugin the request is made with\" (indexical)]\n  while\n    presence(x1) = `missing`\n    environment(x2) = `virtualenv`\n  when\n    request(e1, toolchain.install, subject: x3, object: x4)\n  response [x6: version]\n    of(x6, x1)\n    pin(subject: x7, object: x6)\n    install(e2, subject: x5, object: x6)",
+   "form": "shall [x1: analysis tool `ruff` (constant), x2: Python interpreter \"the Python interpreter `tools` runs the analysis tools with\" (indexical), x3: agent the person (constant), x4: toolchain \"the toolchain of this repository\" (indexical), x5: service the toolchain service (constant), x7: plugin \"the plugin the request is made with\" (indexical)]\n  while\n    presence(x1) = `missing`\n    environment(x2) = `virtualenv`\n  when\n    request(e1, toolchain.install, subject: x3, object: x4)\n  response [x6: version]\n    of(x6, x1)\n    pin(subject: x7, object: x6)\n    request(e2, toolchain.install, subject: x5, object: x6)",
    "line": "While `ruff` is `missing` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install the version of `ruff` that the plugin pins."
   },
   "toolchain#r12": {
@@ -1455,7 +1455,7 @@
    "line": "While `jedi` is `missing`, if the person locates an identifier, then the code analysis service shall refuse the request and name `jedi`."
   },
   "toolchain#r16": {
-   "form": "shall [x1: analysis tool `gf-rgl` (constant), x2: Python interpreter \"the Python interpreter `tools` runs the analysis tools with\" (indexical), x3: agent the person (constant), x4: toolchain \"the toolchain of this repository\" (indexical), x5: service the toolchain service (constant)]\n  while\n    presence(x1) = `missing`\n    environment(x2) = `virtualenv`\n  when\n    request(e1, toolchain.install, subject: x3, object: x4)\n  response\n    install(e2, subject: x5, object: x1)",
+   "form": "shall [x1: analysis tool `gf-rgl` (constant), x2: Python interpreter \"the Python interpreter `tools` runs the analysis tools with\" (indexical), x3: agent the person (constant), x4: toolchain \"the toolchain of this repository\" (indexical), x5: service the toolchain service (constant)]\n  while\n    presence(x1) = `missing`\n    environment(x2) = `virtualenv`\n  when\n    request(e1, toolchain.install, subject: x3, object: x4)\n  response\n    request(e2, toolchain.install, subject: x5, object: x1)",
    "line": "While `gf-rgl` is `missing` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf-rgl`."
   },
   "toolchain#r17": {
@@ -1463,7 +1463,7 @@
    "line": "When the person probes the toolchain, the toolchain service shall return `gf-rgl`."
   },
   "toolchain#r18": {
-   "form": "shall [x2: analysis tool `gf-rgl` (constant), x3: Python interpreter \"the Python interpreter `tools` runs the analysis tools with\" (indexical), x4: agent the person (constant), x5: toolchain \"the toolchain of this repository\" (indexical), x6: service the toolchain service (constant), x7: request \"the request the trigger makes\" (indexical)]\n  while\n    not [x1: Python file]\n      exists(x1)\n    presence(x2) = `missing`\n    environment(x3) = `virtualenv`\n  when\n    request(e1, toolchain.install, subject: x4, object: x5)\n  response\n    install(e2, subject: x6, object: x2)\n    complete(e3, subject: x6, object: x7)",
+   "form": "shall [x2: analysis tool `gf-rgl` (constant), x3: Python interpreter \"the Python interpreter `tools` runs the analysis tools with\" (indexical), x4: agent the person (constant), x5: toolchain \"the toolchain of this repository\" (indexical), x6: service the toolchain service (constant), x7: request \"the request the trigger makes\" (indexical)]\n  while\n    not [x1: Python file]\n      exists(x1)\n    presence(x2) = `missing`\n    environment(x3) = `virtualenv`\n  when\n    request(e1, toolchain.install, subject: x4, object: x5)\n  response\n    request(e2, toolchain.install, subject: x6, object: x2)\n    complete(e3, subject: x6, object: x7)",
    "line": "While no Python file exists and `gf-rgl` is `missing` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf-rgl` and complete the request."
   },
   "toolchain#r19": {
@@ -1503,11 +1503,11 @@
    "line": "When the person probes the toolchain with the log, the toolchain service shall return one log line and every analysis tool."
   },
   "trials#r11": {
-   "form": "shall [x3: session `trial-runner` (constant)]\n  when [x1: session, x2: trial]\n    request(e1, measurement.hand, subject: x1, object: x2, to: x3)\n  response\n    conduct(e2, subject: x3, object: x2)",
+   "form": "shall [x3: session `trial-runner` (constant)]\n  when [x1: session, x2: trial]\n    request(e1, measurement.hand, subject: x1, object: x2, to: x3)\n  response\n    request(e2, measurement.conduct, subject: x3, object: x2)",
    "line": "When a session hands a trial to `trial-runner`, `trial-runner` shall conduct the trial."
   },
   "trials#r12": {
-   "form": "shall [x1: session `trial-runner` (constant)]\n  response\n    only [x2: file, x3: trial, x4: target]\n      of(x4, x3)\n      in(x2, x4)\n      scope\n        review(e1, subject: x1, object: x2)",
+   "form": "shall [x1: session `trial-runner` (constant)]\n  response\n    only [x2: file, x3: trial, x4: target]\n      of(x4, x3)\n      in(x2, x4)\n      scope\n        request(e1, reviews.review, subject: x1, object: x2)",
    "line": "`trial-runner` shall review only files in the target of a trial."
   },
   "trials#r13": {

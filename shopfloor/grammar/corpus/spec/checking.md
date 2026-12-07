@@ -1884,7 +1884,7 @@ shall [x3: service the contract registry service (constant), x6: service the spe
   response [x7: adapter spec]
     distinct(x7, x1)
     of(x2, x7)
-    deregister(e2, subject: x6, object: x5, for: x7)
+    request(e2, contract registry.deregister, subject: x6, object: x5, for: x7)
 ```
 
 ## r143
@@ -2706,4 +2706,43 @@ shall [x5: thing `reply-reason` (parameter), x9: agent the person (constant), x1
   response
     fail(e2, subject: x11, object: x12)
     name(e3, subject: x11, object: x3)
+```
+
+## r195
+From: i1230 r195.
+
+```reading
+While a driven port holds an operation and a core line that uses `response-request` uses the operation and the response of the core line has no parameter, when the person validates this specification, the specification service shall complete the request.
+shall [x4: thing `response-request` (parameter), x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: driven port, x2: operation, x3: core line, x5: response]
+    in(x2, x1)
+    use(subject: x3, object: x4)
+    use(subject: x3, object: x2)
+    of(x5, x3)
+    not [x6: parameter]
+      of(x6, x5)
+  when
+    request(e1, specification.check, subject: x7, object: x8)
+  response
+    complete(e2, subject: x9, object: x10)
+```
+
+## r196
+From: i1230 r196.
+
+```reading
+While a requirement uses `response-request` and the requirement uses an operation and the response of the requirement has no parameter and no requirement governs the operation, when the person validates this specification, the specification service shall complete the request.
+shall [x2: thing `response-request` (parameter), x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x3: operation, x4: response]
+    use(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    of(x4, x1)
+    not [x5: parameter]
+      of(x5, x4)
+    not [x6: requirement]
+      govern(subject: x6, object: x3)
+  when
+    request(e1, specification.check, subject: x7, object: x8)
+  response
+    complete(e2, subject: x9, object: x10)
 ```
