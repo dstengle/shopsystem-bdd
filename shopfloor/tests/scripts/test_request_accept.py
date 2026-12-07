@@ -38,20 +38,20 @@ def test_accept_writes_the_shaped_item_with_its_lines_and_posts(asked):
     path = write(("accepted", "refused"))
     done = work(repo, "accept", "q1")
     assert done.returncode == 0, done.stderr
-    assert done.stdout == 'b1 "Archive old items" shaped\n'
-    item = backlog_items.find(repo, "b1")
+    assert done.stdout == 'i1 "Archive old items" shaped\n'
+    item = backlog_items.find(repo, "i1")
     assert (item.status, item.provenance, item.request, item.asked_by) == ("shaped", "peer", "q1", PEER)
     assert item.sections["Notes"] == 'taken in from request q1 "Archive old items"'
-    blocks = backlog_lines.read(item, "b1")
+    blocks = backlog_lines.read(item, "i1")
     assert [(b.capability, g.title, g.requirements) for b in blocks for g in b.groups] == [
         ("work-queue", "Archive old items", [("r5", ABANDON)])]
     text = path.read_text()
     assert (request_text.field(text, "status"), request_text.field(text, "turn")) == ("accepted", "upstream")
     assert len(calls(where, "issue", "comment")) == 1 and "step: accept" in calls(where, "issue", "comment")[0][-1]
-    assert sorted(git(repo, "show", "--name-only", "--format=", "HEAD~1").split()) == [".shop/backlog/b1.md",
+    assert sorted(git(repo, "show", "--name-only", "--format=", "HEAD~1").split()) == [backlog_items.rel_of(repo, "i1"),
                                                                                         ".shop/requests/q1.md"]
     assert git(repo, "show", "--name-only", "--format=", "HEAD").split() == [".shop/requests/q1.md"]  # the URL (b36)
-    done = work(repo, "ready", "b1")
+    done = work(repo, "ready", "i1")
     assert done.returncode == 0, done.stderr
 
 
@@ -59,7 +59,7 @@ def test_two_lines_of_one_capability_share_a_group(asked):
     repo, _, write = asked
     write(("accepted", "accepted"))
     assert work(repo, "accept", "q1").returncode == 0
-    blocks = backlog_lines.read(backlog_items.find(repo, "b1"), "b1")
+    blocks = backlog_lines.read(backlog_items.find(repo, "i1"), "i1")
     assert [(g.id, [r for r, _ in g.requirements]) for b in blocks for g in b.groups] == [("g4", ["r5", "r6"])]
 
 
@@ -92,7 +92,7 @@ def test_accept_records_each_line_s_request_line_and_renumber_carries_it(asked):
     repo, _, write = asked
     write(("refused", "accepted"))
     assert work(repo, "accept", "q1").returncode == 0
-    item = backlog_items.find(repo, "b1")
+    item = backlog_items.find(repo, "i1")
     assert item.request_lines == {"work-queue#r5": 2}
     assert backlog_lines.renumber(repo, item, {"work-queue": {"r5", "g4"}})
     assert item.request_lines == {"work-queue#r6": 2}

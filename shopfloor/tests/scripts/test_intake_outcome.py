@@ -128,9 +128,9 @@ def test_the_rewritten_line_is_not_the_items(ready_repo):
     assert work(ready_repo, "turn", "q1").returncode == 0
     done = work(ready_repo, "accept", "q1")
     assert done.returncode == 0, done.stderr
-    written = (ready_repo / ".shop" / "backlog" / "b1.md").read_text()
+    written = (layout.located(ready_repo).backlog / "i1.md").read_text()
     assert COUNTER in written and ASKED not in written, written
-    item = backlog_items.find(ready_repo, "b1")
+    item = backlog_items.find(ready_repo, "i1")
     assert [n for n, _, _ in readiness_bar.request_lines(ready_repo, item)] == [2]
 
 

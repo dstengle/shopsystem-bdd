@@ -101,7 +101,7 @@ def parse(text, rel):
     if data.get("status") not in STATUSES:
         raise Refused("%s: status %r is not one of %s" % (rel, data.get("status"), ", ".join(STATUSES)))
     quotes = _list(data, "quotes", rel, conversation_quote.is_quote, "quote-<n>")
-    items = _list(data, "items", rel, backlog_items.is_item, "b<n>")
+    items = _list(data, "items", rel, backlog_items.is_item, "i<n> or b<n>")
     rank = data.get("rank")
     if rank is not None and not re.fullmatch(r"[1-9]\d*", str(rank)):
         raise Refused("%s: rank %r is not a number from 1" % (rel, rank))

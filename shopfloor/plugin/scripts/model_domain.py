@@ -143,8 +143,8 @@ class DomainReading:
 
     def read_sources(self):
         """cites_record(I, R) and new_item(I) of the items of `.shop/backlog/` (the records policy)."""
-        for path in sorted(layout.located(self.root).backlog.glob("b*.md")):
-            found = re.fullmatch(r"b([1-9]\d*)", path.stem)
+        for path in sorted(layout.located(self.root).backlog.glob("*.md")):
+            found = re.fullmatch(r"[ib]([1-9]\d*)", path.stem)
             if not found:
                 continue
             data, _ = frontmatter(path.read_text())

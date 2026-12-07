@@ -1914,3 +1914,42 @@ Feature: Items
     When the person shows the item i1
     Then the item i1 belongs to the capability c1
     And the backlog service returns the capability c1
+
+  @g128 @r128
+  Scenario: A new item's id has a number above every item id of the backlog, of either form, so no number is taken twice
+    Given an item id i2
+    And an item i1
+    And the item i1 has the item id i2
+    And an idea i3
+    And an item i4
+    And an item id i5
+    And an item id i6
+    When the person notes the idea i3
+    Then the item i1 has the item id i6
+    And the item id i5 exceeds the item id i6
+    And the backlog service keeps the item i4
+    And the item i4 has the item id i5
+
+  @g129 @r129
+  Scenario: An item whose id takes the item id form is shown
+    Given an item id i2
+    And the item id i2 conforms to the item id form
+    And an item i1
+    And the item i1 has the item id i2
+    When the person shows the item i1
+    Then the backlog service returns the item i1
+
+  @g130 @r130
+  Scenario: After an item of the earlier id form, b<n>, a new item takes the item id form, i<n>, and the earlier item keeps its id
+    Given an item id i2
+    And the item id i2 conforms to the earlier item id form
+    And an item i1
+    And the item i1 has the item id i2
+    And an idea i3
+    And an item i4
+    And an item id i5
+    When the person notes the idea i3
+    Then the backlog service keeps the item i4
+    And the backlog service does not change the item id i5
+    And the item i4 has the item id i5
+    And the item id i5 conforms to the item id form

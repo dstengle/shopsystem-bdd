@@ -282,3 +282,6 @@ module: tracking
 - **follow-up** (noun) → object follow-up. An item a session notes while delivering another item: a bug, a review finding or a needed follow-up. Plural: follow-ups.
 - **note** (verb, action) → operation epics.note follow-up. A session writes a follow-up of an item it is delivering into the backlog. Forms: notes, noted. Frame: <actor> notes <follow-up> from <item>.
 - **outrank** (verb, state) → relation epic.outranks. An epic outranks another epic when its rank comes before the other's. Forms: outranks, outranked. Frame: <epic> outranks <epic>.
+- **the item id form** (proper noun) → object item id form. `i<n>`, the id a new item takes in the backlog, its number one above the highest number of any item id, so a new user does not read it as a batch.
+- **the earlier item id form** (proper noun) → object earlier item id form. `b<n>`, the id of an item noted before the item id form, which the item keeps unchanged.
+- **exceed** (verb, state) → relation item id.exceeds. An item id has a higher number than another item id, whatever form each has. Forms: exceeds, exceeded. Frame: <item id> exceeds <item id>.

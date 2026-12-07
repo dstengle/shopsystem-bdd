@@ -65,7 +65,7 @@ def test_a_request_goes_from_ask_to_resolution(pair):
     assert where(record(up)) == ("awaiting-upstream", "upstream")
     run(up, env, "outcome", "q1", "1", "accepted", "--into", "work-queue")
     run(up, env, "turn", "q1")
-    assert 'b1 "Archive old items" shaped' in run(up, env, "accept", "q1")
+    assert 'i1 "Archive old items" shaped' in run(up, env, "accept", "q1")
     run(down, env, "sync")
     assert where(record(down)) == ("accepted", "upstream")
     run(up, env, "resolve", "q1", "--line", "1", "work-queue#r5", "2.1.0")

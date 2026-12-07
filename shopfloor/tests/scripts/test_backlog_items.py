@@ -8,21 +8,21 @@ from backlog_testing import git, state, work, write_item
 from plumbing import shop_files
 
 
-def test_idea_writes_b1_and_commits_only_it(backlog_repo):
+def test_idea_writes_i1_and_commits_only_it(backlog_repo):
     done = work(backlog_repo, "idea", "Fix the parser")
     assert done.returncode == 0, done.stderr
-    assert 'b1 "Fix the parser"' in done.stdout
-    rel = ".shop/backlog/b1.md"
+    assert 'i1 "Fix the parser"' in done.stdout
+    rel = backlog_items.rel_of(backlog_repo, "i1")
     item = backlog_items.parse((backlog_repo / rel).read_text(), rel)
     assert (item.status, item.provenance, item.value, item.depends_on) == ("idea", "own", None, ())
-    assert item.title == "Fix the parser" and item.ident == "item/ex.com/prod/ctx/b1"
+    assert item.title == "Fix the parser" and item.ident == "item/ex.com/prod/ctx/i1"
     assert git(backlog_repo, "show", "--name-only", "--format=", "HEAD").split() == [rel]
     assert git(backlog_repo, "status", "--porcelain") == ""
 
 
 def test_idea_keeps_its_note_and_provenance(backlog_repo):
     assert work(backlog_repo, "idea", "Fix it", "--provenance", "peer", "--note", "seen twice").returncode == 0
-    item = backlog_items.find(backlog_repo, "b1")
+    item = backlog_items.find(backlog_repo, "i1")
     assert item.provenance == "peer" and "seen twice" in item.sections["Notes"]
 
 
@@ -31,7 +31,7 @@ def test_idea_numbers_one_above_the_highest(backlog_repo):
     write_item(backlog_repo, "b7")
     done = work(backlog_repo, "idea", "Another")
     assert done.returncode == 0, done.stderr
-    assert (backlog_repo / ".shop/backlog/b8.md").is_file()
+    assert (backlog_repo / backlog_items.rel_of(backlog_repo, "i8")).is_file()
 
 
 @pytest.mark.parametrize("title", ["", "  ", "a\nb"])
@@ -101,7 +101,7 @@ def test_a_file_not_named_b_n_is_refused_not_skipped(backlog_repo, stem):
     for args in (["backlog"], ["idea", "Another"]):
         done = work(backlog_repo, *args)
         assert done.returncode == 1, done.stdout
-        assert ".shop/backlog/%s.md: id: the file name is not b<n>" % stem in done.stderr, done.stderr
+        assert ".shop/backlog/%s.md: id: the file name is not i<n> or b<n>" % stem in done.stderr, done.stderr
     assert state(backlog_repo) == before
 
 

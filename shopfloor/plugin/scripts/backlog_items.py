@@ -1,4 +1,4 @@
-"""One item of the backlog (capability backlog): its file `.shop/backlog/b<n>.md` read and written, its label, and its
+"""One item of the backlog (capability backlog): its file `.shop/backlog/<id>.md` (`i<n>`, or `b<n>` of an item noted before b1097) read and written, its label, and its
 commit (workflow simplification plan 2, D2-D4, D16).
 
 The file holds its fields in frontmatter, its title as its one `# ` heading (never quoted in YAML) and optional `## `
@@ -44,12 +44,16 @@ class Item:
         return self.sections.get("Question")
 
 
+ITEM = r"[ib][1-9]\d*"     # an item's id: of the item id form, i<n>, or of the earlier one, b<n> (b1097)
+
+
 def is_item(name):
-    """Whether `name` has an item's id form, `b<n>`."""
-    return bool(re.fullmatch(r"b[1-9]\d*", name or ""))
+    """Whether `name` has an item's id form: `i<n>`, or the earlier `b<n>` an item noted before it keeps."""
+    return bool(re.fullmatch(ITEM, name or ""))
 
 
 def number(name):
+    """The number of an item's id, of either form: `i12` and `b12` are 12."""
     return int(name[1:])
 
 
@@ -109,7 +113,7 @@ def _source(value, rel, ident):
     """The ids of the field `source:`; a record among them refused on an item numbered from RECORDS_POLICY (v_r1:
     an item cites quotes, requests and decisions, never a record), kept as history on an older one."""
     found = tuple(str(v) for v in (value if isinstance(value, list) else [value] if value else []))
-    number = re.search(r"/b([1-9]\d*)$", str(ident))
+    number = re.search(r"/[ib]([1-9]\d*)$", str(ident))
     records = [s for s in found if re.match(r"(?:record/|\.shop/records/)", s)]
     if records and number and int(number.group(1)) >= RECORDS_POLICY:
         raise Refused("%s: source names the record %s; an item cites quotes, requests and decisions, never a "
@@ -122,12 +126,12 @@ def parse(text, rel):
     data, body = shop_files.frontmatter(text)
     ident = data.get("id")
     if not isinstance(ident, str) or not ident.startswith("item/"):
-        raise Refused("%s: id %r is not item/<context path>/b<n>" % (rel, ident))
+        raise Refused("%s: id %r is not item/<context path>/<i<n> or b<n>>" % (rel, ident))
     if data.get("kind") != "item":
         raise Refused("%s: kind %r is not item" % (rel, data.get("kind")))
     depends = data.get("depends_on", [])
     if not isinstance(depends, list) or not all(isinstance(d, str) and is_item(d) for d in depends):
-        raise Refused("%s: depends_on %r is not a list of b<n>" % (rel, depends))
+        raise Refused("%s: depends_on %r is not a list of i<n> or b<n>" % (rel, depends))
     request = data.get("request")
     if request is not None and not (isinstance(request, str) and re.fullmatch(r"q[1-9]\d*", request)):
         raise Refused("%s: request %r is not q<n>" % (rel, request))
@@ -138,7 +142,7 @@ def parse(text, rel):
     source = _source(data.get("source"), rel, ident)
     derives = data.get("derives_from")
     if derives is not None and not (isinstance(derives, str) and is_item(derives)):
-        raise Refused("%s: derives_from %r is not b<n>" % (rel, derives))
+        raise Refused("%s: derives_from %r is not i<n> or b<n>" % (rel, derives))
     reports = data.get("reports", [])
     if not isinstance(reports, list) or not all(isinstance(r, str) and re.fullmatch(ISSUE, r) for r in reports):
         raise Refused("%s: reports %r is not a list of issue URLs" % (rel, reports))
@@ -185,12 +189,12 @@ def rel_of(root, name):
 
 
 def names(root):
-    """The `b<n>` of each file of the backlog folder, by number; a `.md` file named otherwise is refused, never
+    """The `i<n>` or `b<n>` of each file of the backlog folder, by number; a `.md` file named otherwise is refused, never
     skipped."""
     found, lay = [], layout.of(root)
     for path in lay.backlog.glob("*.md"):
         if not is_item(path.stem):
-            raise Refused("%s: id: the file name is not b<n>" % lay.relative(path))
+            raise Refused("%s: id: the file name is not i<n> or b<n>" % lay.relative(path))
         found.append(path.stem)
     return sorted(found, key=number)
 
@@ -217,8 +221,9 @@ def find(root, name):
 
 
 def next_name(root):
-    """`b<highest + 1>` over the files of the backlog folder (D4)."""
-    return "b%d" % (max(map(number, names(root)), default=0) + 1)
+    """`i<highest + 1>`, the item id form, over the files of the backlog folder of either form (D4, b1097): no number
+    is taken twice, and an item of the earlier form keeps its id."""
+    return "i%d" % (max(map(number, names(root)), default=0) + 1)
 
 
 def shaping_note(item):

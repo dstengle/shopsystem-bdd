@@ -43,6 +43,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A new item's id is `i<n>`, told apart from a batch** (b1097). `shop work idea` (and every command that writes
+  an item) numbers a new item `i<n>`, one above the highest item id of either form; every item noted before keeps its
+  `b<n>` and its whole id. Every command that takes an item takes both forms, and a task's branch (`batch-<n>-i<j>`)
+  and its commits' `Item: i<j>` line are read alike.
 - **A started epic is the go-ahead: its items flow without asking** (b1210). `shop work epic flow` names, for each
   started epic in rank order, each item that is idea, shaped or ready with its next step (`shape item`, `ready item`,
   `batch item`); `shop work epic follow-up "<title>" --from b<n>` writes a follow-up that joins the epic of the item it

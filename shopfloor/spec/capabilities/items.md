@@ -8,7 +8,6 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22]
-unbuilt: []
 ---
 
 # Items
@@ -387,4 +386,13 @@ declined, withdrawn, answered and listed.
 
 ### [g126] An item shown gives the capability it belongs to
 - [r126] While an item belongs to a capability, when the person shows the item, the backlog service shall return the capability that the item belongs to.
+
+### [g128] A new item's id has a number above every item id of the backlog, of either form, so no number is taken twice
+- [r128] While an item has an item id, when the person notes an idea, the backlog service shall keep another item whose item id exceeds the item id of the item.
+
+### [g129] An item whose id takes the item id form is shown
+- [r129] While an item has an item id that conforms to the item id form, when the person shows the item, the backlog service shall return the item.
+
+### [g130] After an item of the earlier id form, b<n>, a new item takes the item id form, i<n>, and the earlier item keeps its id
+- [r130] While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.
 

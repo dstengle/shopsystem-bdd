@@ -40,14 +40,14 @@ def test_split_moves_the_line_with_its_group_given_and_retirement(backlog_repo):
     write_item(backlog_repo, "b1", status="shaped", value="high-value", body=SECTION)
     done = work(backlog_repo, "split", "b1", "--requirement", "notes#r8")
     assert done.returncode == 0, done.stderr
-    old, new = backlog_items.find(backlog_repo, "b1"), backlog_items.find(backlog_repo, "b2")
+    old, new = backlog_items.find(backlog_repo, "b1"), backlog_items.find(backlog_repo, "i2")
     assert "r8" not in old.sections["Requirements"] and "retired" not in old.sections["Requirements"]
     assert "- [r7] The first line." in old.sections["Requirements"]
     assert new.sections["Requirements"] == ('### notes\n\nretired: [r1]\nretires: [r8 r1]\n\n#### [g3] Two lines\n'
                                             '- [r8] The second line.\n\n```given\nthe file `a` holds "1"\n```')
     assert (new.derives_from, new.status, new.value) == ("b1", "shaped", "high-value")
     assert sorted(git(backlog_repo, "show", "--name-only", "--format=", "HEAD").split()) == [
-        ".shop/backlog/b1.md", ".shop/backlog/b2.md"]
+        backlog_items.rel_of(backlog_repo, "b1"), backlog_items.rel_of(backlog_repo, "i2")]
 
 
 def test_split_refuses_a_line_the_item_does_not_hold_and_an_item_past_shaped(backlog_repo):

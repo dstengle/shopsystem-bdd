@@ -173,10 +173,10 @@ def from_quote(root, name):
 
 
 def target_exists(root, target):
-    """Whether what a directive is promoted to exists: an item `b<n>` of .shop/backlog/, `CLAUDE.md`, or a
+    """Whether what a directive is promoted to exists: an item `i<n>` (or `b<n>`) of .shop/backlog/, `CLAUDE.md`, or a
     design-decision by its id (`design-decision/<context path>/<slug>`, or `design-decision/<slug>`)."""
     root = Path(root)
-    if re.fullmatch(r"b[1-9]\d*", target):
+    if re.fullmatch(r"[ib][1-9]\d*", target):
         return (layout.located(root).backlog / ("%s.md" % target)).is_file()
     if target == "CLAUDE.md":
         return (root / "CLAUDE.md").is_file()

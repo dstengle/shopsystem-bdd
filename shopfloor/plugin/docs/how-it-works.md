@@ -259,8 +259,8 @@ batch-34 building: t1 b251 "work show prints the status of an item, too"
 batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
 ```
 
-Each item is a task on its own branch `batch-<n>-b<j>`, in its own worktree, so tasks run in parallel without
-touching one another. A task's commits end with `Item: b<j>`, and the commit that makes a scenario pass takes its
+Each item is a task on its own branch `batch-<n>-i<j>`, in its own worktree, so tasks run in parallel without
+touching one another. A task's commits end with `Item: i<j>` (or `Item: b<j>` for an item of the earlier id form), and the commit that makes a scenario pass takes its
 id out of `unbuilt:`. `shop work batch done` checks all of that and runs the suite before it marks the task done.
 `shop work batch review` merges the task branches into the batch branch with `--no-ff`, settling the one conflict git
 cannot (two items' `unbuilt:` lines in one capability).

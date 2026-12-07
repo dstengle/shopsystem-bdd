@@ -406,7 +406,8 @@ and [Getting started](getting-started.md).
 
 An item is one piece of work this context may do, from a raw idea to its delivery.
 
-- **Lives in:** `.shop/backlog/b<n>.md`, named `b<n>` and its title.
+- **Lives in:** `.shop/backlog/i<n>.md`, named `i<n>` and its title. An item noted before this id form keeps its
+  `b<n>`; a new one is numbered above every item, of either form, and every command takes both.
 - **Written by:** `shop work idea`; its lines by `shop work line`.
 
 A delivered one, [`b55`](https://github.com/dstengle/shopsystem-bdd/blob/main/shopfloor/.shop/backlog/b55.md), abridged:
@@ -550,7 +551,7 @@ pull_request: https://github.com/dstengle/shopsystem-bdd/pull/46
 
 Three words come with a batch:
 
-- A **task** is one item's share of the batch, built on its own branch `batch-<n>-b<j>`.
+- A **task** is one item's share of the batch, built on its own branch `batch-<n>-i<j>` (`batch-<n>-b<j>` for an item of the earlier id form).
 - A **worktree** is the separate checkout a task is built in, `.shop/worktrees/batch-<n>-t<k>`, so tasks never
   step on each other.
 - The **driver** is the one fresh agent that runs the whole batch. `shop work batch start` writes its brief to

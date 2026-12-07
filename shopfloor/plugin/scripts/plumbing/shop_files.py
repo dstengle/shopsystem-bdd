@@ -19,8 +19,9 @@ from plumbing.frontmatter import frontmatter
 # the one refusal, re-exported (b145): shop_files.Refused is shop_refused.Refused
 from plumbing.shop_refused import Refused
 
-# A task's branch, `batch-<n>-b<j>` (batch_start), on which no command of .shop/ commits (backlog r20).
-TASK_BRANCH = re.compile(r"(batch-[1-9]\d*)-(b[1-9]\d*)")
+# A task's branch, `batch-<n>-i<j>` (`batch-<n>-b<j>` of an item of the earlier id form, b1097) (batch_start), on
+# which no command of .shop/ commits (backlog r20).
+TASK_BRANCH = re.compile(r"(batch-[1-9]\d*)-([ib][1-9]\d*)")
 # Unicode's mandatory line breaks: LF, VT, FF, CR, NEL, LS, PS.
 LINE_BREAKS = "\n\x0b\x0c\r\x85  "
 

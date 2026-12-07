@@ -36,8 +36,8 @@ def entries(text):
 
 
 def items(body):
-    """The item numbers an entry's Since: and Changed: lines name, in order."""
-    return [int(n) for line in ITEMS.findall(body) for n in re.findall(r"\bb([1-9]\d*)\b", line)]
+    """The items an entry's Since: and Changed: lines name (`i<n>`, or `b<n>` of the earlier id form), in order."""
+    return [n for line in ITEMS.findall(body) for n in re.findall(r"\b[ib][1-9]\d*\b", line)]
 
 
 def versions(body):
@@ -73,7 +73,9 @@ class CatalogueReading:
         kept = [rel for rel in CATALOGUES if (home(self.root) / rel).is_file()]
         if not kept:
             return
-        for path in sorted(layout.located(self.root).backlog.glob("b*.md")):
+        for path in sorted(layout.located(self.root).backlog.glob("*.md")):
+            if not re.fullmatch(r"[ib][1-9]\d*", path.stem):
+                continue
             data, _ = frontmatter(path.read_text())
             if data.get("id") and data.get("status"):
                 self.fact("item_status", str(data["id"]), str(data["status"]))
@@ -92,7 +94,7 @@ class CatalogueReading:
                 if re.search(r"^- Purpose: \S", body, re.MULTILINE):
                     self.fact("purpose", ident)
                 for n in dict.fromkeys(items(body)):
-                    self.fact("entry_item", ident, "item/%s/b%d" % (owner, n))
+                    self.fact("entry_item", ident, "item/%s/%s" % (owner, n))
                 for version in dict.fromkeys(versions(body)):
                     if version in shipped:
                         self.fact("entry_release", ident, version)
