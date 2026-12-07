@@ -24,6 +24,9 @@ kind) and 8929 funs (41.0 a kind), and parsed the line set in 28.6 s; after it, 
 and 1.5 s. A construct that adds funs a kind may raise a bound, as a change of its own, never to let a multiplying
 generator through. `FUNS_PER_KIND` went from 41 to 42 with b1209's epics lines (14440 funs for 352 kinds, 41.02 a
 kind): its attribute and verb `rank` add 32 funs, as any term of one kind does, and no generator multiplies.
+`SENSES` went from 400 to 460 with b1191's handoffs lines: the handoff's `status` is the 14th attribute entry of the
+word (2A(A-1) = 364 of the 404 senses' funs), and 460 holds a 15th (420 + 40); the bound is what A says, not a
+generator that multiplies.
 """
 import json
 import pathlib
@@ -51,7 +54,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
 FUNS_PER_KIND = 42
-SENSES = 400
+SENSES = 460
 LOADED = 18.1
 BUDGET = 25.0
 SENSE = re.compile(r"^t_\w+_\d+_(CmpT|SameAs)_t_\w+_\d+$")
