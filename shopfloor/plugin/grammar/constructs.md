@@ -1177,6 +1177,30 @@ shall [x1: service the registry (constant), x4: service the decisions service (c
     keep(e2, subject: x4, object: x3)
 ```
 
+## reply-result
+
+a reply trigger with what the reply returned, "and returns a K" after complete or return, or refused with, "with a K" after refuse, a K an outcome of the operation yields, kept as the reply result of the replied request (i1228, design-decision 0186)
+
+- Purpose: Lets a reply trigger say what the reply returned or refused with, so a While or a relative clause of the line reads the reply's thing and a transition can route by it.
+- Since: i1228
+- Form: <service> completes|returns the request to <operation verb> <np> and returns <np>; <service> refuses the request to <operation verb> <np> with <np>
+- Functions: `rr_\w+`
+- Cited by: parsing#r40, parsing#r41, parsing#r42
+- Context: `grammar/corpus/constructs/request/`
+- Example and its reading:
+
+```construct
+When the decisions service completes the request to enter a design-decision and returns a design-decision whose tier is `check`, the decisions service shall keep the design-decision.
+shall [x1: service the decisions service (constant)]
+  when [x2: request, x3: design-decision, x4: design-decision]
+    request(x2, decisions.enter, object: x3)
+    complete(e1, subject: x1, object: x2)
+    tier(x4) = `check`
+    result(x2, x4)
+  response
+    keep(e2, subject: x1, object: x4)
+```
+
 ## of-relation
 
 a noun of another by a relation row

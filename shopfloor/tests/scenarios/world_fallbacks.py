@@ -75,10 +75,10 @@ INTRODUCED = frozenset({
     "adapter contract", "adapter spec", "ambiguous text", "module", "batch plan", "batch summary form", "batch summary",
     "channel", "chore", "construct", "contract", "defect", "digression", "element", "enforcer", "foundation", "fragment",
     "heading", "idea", "opening phase", "operation", "pip command", "plural object", "question", "quote", "ratio", "reading rule",
-    "replied request", "requester", "review", "review wait", "role", "session time", "session", "test run", "thread", "token",
+    "replied request", "reply result", "requester", "review", "review wait", "role", "session time", "session", "test run", "thread", "token",
     "shared image", "translation", "turn", "value in use", "wall time"})
 # The verbs of a negative fact ("no commit is for ...", "... does not contain ...") the world holds by lacking it.
-NEGATIVE = {"GivenDoes": frozenset({"touch", "retire", "for"}),
+NEGATIVE = {"GivenDoes": frozenset({"touch", "retire", "for", "yield"}),
             "GivenDoesNot": frozenset({"allow", "contain"})}
 # (kind, attribute, values) of a value the world has with no Given: the stand-in gh's issue is open.
 DEFAULTS = frozenset({("thread", "status", ("`open`",))})

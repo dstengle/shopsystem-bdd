@@ -179,6 +179,13 @@ CONSTRUCTS = [
       "<service> fails the request to <operation verb> <np>", r"rq_\w+",
       "When the registry fails the request to publish a design-decision, the decisions service shall keep the "
       "design-decision.", r"e_fail_action_\d+_\d+ (?:\(k_request_\w+ )+\(rq_", "request"),
+    c("reply-result", "a reply trigger with what the reply returned, \"and returns a K\" after complete or return, "
+      "or refused with, \"with a K\" after refuse, a K an outcome of the operation yields, kept as the reply result "
+      "of the replied request (i1228, design-decision 0186)",
+      "<service> completes|returns the request to <operation verb> <np> and returns <np>; <service> refuses the "
+      "request to <operation verb> <np> with <np>", r"rr_\w+",
+      "When the decisions service completes the request to enter a design-decision and returns a design-decision "
+      "whose tier is `check`, the decisions service shall keep the design-decision.", None, "request"),
     # relations
     c("of-relation", "a noun of another by a relation row", "<noun> of|in <np>", r"r\d+_\w+_Mod",
       "When a session ends a stage, `work` shall print the worktree of the session."),

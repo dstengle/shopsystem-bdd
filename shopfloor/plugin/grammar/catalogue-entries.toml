@@ -952,3 +952,8 @@ changed = []
 purpose = "A decision rests only on universal conditions, so where it came from is kept apart, under its source."
 since = "b172"
 changed = []
+
+[constructs.reply-result]
+purpose = "Lets a reply trigger say what the reply returned or refused with, so a While or a relative clause of the line reads the reply's thing and a transition can route by it."
+since = "i1228"
+changed = []
