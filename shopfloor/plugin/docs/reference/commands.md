@@ -408,6 +408,19 @@ $ shop work annotate b250 "value high: every session reads the status"
 b250 "work show prints the status of an item": a note
 ```
 
+#### `shop work place`
+
+Puts an item that is not `delivered`, `refused` or `withdrawn` in the capability it belongs to, the part of the
+product it is for, kept as `capability:` in its file, in one commit of the item. A capability that has no capability
+file is refused, named, and so is a closed item. `shop work show` gives the item's `capability:` line, and `shop work
+backlog` a capability column once any item belongs to one.\
+Synopsis: `shop work place --item ITEM --capability CAPABILITY`
+
+```console
+$ shop work place --item b250 --capability items
+b250 "work show prints the status of an item" belongs to items
+```
+
 #### `shop work link report`
 
 Links an item to a report, a fault or a wish a user filed as an issue of the plugin's repository: the item names the
@@ -560,6 +573,7 @@ b250 "work show prints the status of an item"
   value: medium-value
   urgency: medium-urgency
   size: small
+  capability: -
   depends on: -
   reports: -
 

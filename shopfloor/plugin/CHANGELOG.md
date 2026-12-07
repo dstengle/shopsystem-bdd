@@ -49,6 +49,10 @@ been renamed or retired since.
   it. `shop work epic join b<n> --to epic-<n>` puts an item into an epic that is not closed (an item is in one epic at
   most) and `remove b<n> --from epic-<n>` takes it out; `shop work epic show epic-<n>` gives the epic's title, goal and
   quotes and its items with their statuses, each after the items it depends on.
+- **An item names the capability it belongs to** (b1214). `shop work place --item b<n> --capability <name>` puts an
+  item that is not delivered, refused or withdrawn in an existing capability, the part of the product it is for, kept
+  as `capability:` in its file; `shop work show` gives its `capability:` line and `shop work backlog` a capability
+  column once any item belongs to one, and `--json` a `capability` field.
 
 - **A skill breaks an epic down into vertical slices** (b1211). When the person states an epic, the skill
   `breaking-down-an-epic` opens it as a draft and writes every item it needs (`shop work idea`, `shop work epic join`,
