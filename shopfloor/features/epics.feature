@@ -1,0 +1,180 @@
+# generated from spec/capabilities/epics.md by features generate; do not edit
+Feature: Epics
+  Narrator: the person
+
+  @g1 @r1
+  Scenario: An epic opened is kept as a draft with its title, its goal and its quote
+    Given an epic e1
+    And a title t1
+    And a goal g1
+    And a quote q1
+    When the person opens the epic e1 with the title t1 and the goal g1 and the quote q1
+    Then the epic e1 has the title t1
+    And the epics service keeps the epic e1
+    And the epic e1 has the goal g1
+    And the epic e1 has the quote q1
+    And the status of the epic e1 is `draft`
+
+  @g2 @r2
+  Scenario: An epic is not opened without a title
+    Given an epic e1
+    When the person opens the epic e1 without a title
+    Then the epics service refuses this request
+    And the epics service names the title t1
+    And the epic e1 has the title t1
+
+  @g3 @r3
+  Scenario: An epic is not opened without a goal
+    Given an epic e1
+    When the person opens the epic e1 without a goal
+    Then the epics service refuses this request
+    And the epics service names the goal g1
+    And the epic e1 has the goal g1
+
+  @g4 @r4
+  Scenario: A draft epic started becomes started
+    Given an epic e1
+    And the status of the epic e1 is `draft`
+    When the person starts the epic e1
+    Then the epics service sets the status of the epic e1 to `started`
+    And the epics service keeps the epic e1
+
+  @g5 @r5
+  Scenario: Only a draft epic is started
+    Given an epic e1
+    And the status of the epic e1 is not `draft`
+    When the person starts the epic e1
+    Then the epics service refuses this request
+    And the epics service names the epic e1
+
+  @g6 @r6
+  Scenario: An item joined to an epic that is not closed is in the epic
+    Given an epic e1
+    And the status of the epic e1 is not `closed`
+    And an item i1
+    And no epic holds the item i1
+    When the person joins the item i1 to the epic e1
+    Then the epic e1 holds the item i1
+    And the epics service keeps the epic e1
+
+  @g7 @r7
+  Scenario: An item is not joined to an epic that does not exist
+    Given an epic e1
+    And the epic e1 does not exist
+    And an item i1
+    When the person joins the item i1 to the epic e1
+    Then the epics service refuses this request
+    And the epics service names the epic e1
+
+  @g8 @r8
+  Scenario: An item is not joined to a closed epic
+    Given an epic e1
+    And the status of the epic e1 is `closed`
+    And an item i1
+    When the person joins the item i1 to the epic e1
+    Then the epics service refuses this request
+    And the epics service names the epic e1
+
+  @g9 @r9
+  Scenario: An item in an epic is not joined to another epic
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And an epic e2
+    When the person joins the item i1 to the epic e2
+    Then the epics service refuses this request
+    And the epics service names the epic e2
+
+  @g10 @r10
+  Scenario: An item removed from an epic is no longer in it
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    When the person removes the item i1 from the epic e1
+    Then the epics service keeps the epic e2
+    And the epic e2 does not hold the item i1
+
+  @g11 @r11
+  Scenario: An item not in an epic is not removed from it
+    Given an epic e1
+    And the epic e1 exists
+    And an item i1
+    And the epic e1 does not hold the item i1
+    And the item i1 exists
+    When the person removes the item i1 from the epic e1
+    Then the epics service refuses this request
+    And the epics service names the item i1
+
+  @g12 @r12
+  Scenario: An epic that is not closed becomes closed when closed
+    Given an epic e1
+    And the status of the epic e1 is not `closed`
+    When the person closes the epic e1
+    Then the epics service sets the status of the epic e1 to `closed`
+    And the epics service keeps the epic e1
+
+  @g13 @r13
+  Scenario: A closed epic is not closed again
+    Given an epic e1
+    And the status of the epic e1 is `closed`
+    When the person closes the epic e1
+    Then the epics service refuses this request
+    And the epics service names the epic e1
+
+  @g14 @r14
+  Scenario: An epic shown gives its title, its goal, its quotes and its items with their statuses
+    Given an epic e1
+    And a title t1
+    And the epic e1 has the title t1
+    And a goal g1
+    And the epic e1 has the goal g1
+    And a quote q1
+    And the epic e1 has the quote q1
+    And a quote q2
+    And the epic e1 has the quote q2
+    And a quote q3
+    And the epic e1 does not have the quote q3
+    And an item i1
+    And the epic e1 holds the item i1
+    And an item i2
+    And the epic e1 holds the item i2
+    And an item i3
+    And the epic e1 does not hold the item i3
+    And an item i4
+    And the epic e1 holds the item i4
+    And an item i5
+    And the epic e1 holds the item i5
+    When the person shows the epic e1
+    Then the epics service returns the epic e1
+    And the epics service returns the title t1
+    And the epics service returns the goal g1
+    And the epics service returns the quote q1
+    And the epics service returns the quote q2
+    And the epics service does not return the quote q3
+    And the epics service returns the item i1
+    And the epics service returns the item i2
+    And the epics service does not return the item i3
+    And the epics service returns the status of the item i4
+    And the epics service returns the status of the item i5
+
+  @g15 @r15
+  Scenario: An epic shown gives an item after the prerequisite it depends on
+    Given a prerequisite p1
+    And an epic e1
+    And the epic e1 holds the prerequisite p1
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the epic e1 holds the item i1
+    When the person shows the epic e1
+    Then the prerequisite p1 precedes the item i1
+    And the epics service returns the prerequisite p1
+
+  @g16 @r16
+  Scenario: An epic that does not exist is not shown
+    Given an epic e1
+    And the epic e1 does not exist
+    When the person shows the epic e1
+    Then the epics service refuses this request
+    And the epics service names the epic e1
