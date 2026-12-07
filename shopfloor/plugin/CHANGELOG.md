@@ -44,6 +44,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A reply trigger says what the reply returned or refused with** (i1228, construct `reply-result`). "When the
+  reviews service completes the request to review a change and returns a review whose verdict is `approved`, ..."
+  keeps the review as `result(r, x)` of the replied request, so "the review" after it, and a relative clause on it,
+  name what the reply gave; "with <np>" after refuse says what a refusal gave. A thing no outcome of the operation
+  yields is refused naming the reply result.
 - **A response can request an operation of every thing, a fan-out** (i1231). "the decisions service shall enter every
   design-decision that the design-decision supersedes with the tier of the design-decision" parses: one request of
   each design-decision, each with its own parameters, read as `every [x] ... scope request(e, O, object: x)` with its

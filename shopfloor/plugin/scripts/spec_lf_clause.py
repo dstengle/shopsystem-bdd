@@ -21,6 +21,7 @@ import spec_lf_number
 import spec_lf_option
 import spec_lf_order
 import spec_lf_read
+import spec_lf_reply
 import spec_lf_request
 import spec_lf_set
 import spec_lf_time
@@ -235,9 +236,12 @@ def rule(st, tree):
         read("while", cond, nps.args(pre)[1])
     if name in ("When", "If"):
         trig = a[1]
-        if st.names.kind(nps.fun(trig))[1] not in ("Event", "Request"):
+        if spec_lf_reply.form_of(nps.fun(trig)):     # what the reply returned or refused with (i1228)
+            read(name.lower(), lambda s, t: spec_lf_reply.trigger(s, t, clause), trig)
+        elif st.names.kind(nps.fun(trig))[1] not in ("Event", "Request"):
             raise nps.unknown(trig)
-        read(name.lower(), lambda s, t: clause(s, nps.np(s, nps.args(t)[0]), nps.args(t)[1], False), trig)
+        else:
+            read(name.lower(), lambda s, t: clause(s, nps.np(s, nps.args(t)[0]), nps.args(t)[1], False), trig)
     read("holds" if name == "Necessary" else "response", necessity if name == "Necessary" else response, a[-1])
     fixed = tuple(r for r in st.refs if r.origin not in core.ORIGINS[:3])
     return core.Form(st.modality, fixed, tuple(parts))

@@ -424,6 +424,36 @@ Feature: Parsing
     Then the language service refuses this request
     And the language service names the verb v1
 
+  @g40 @r40
+  Scenario: A reply trigger that says what the reply returned or refused with is parsed
+    Given a requirement r1
+    And the requirement r1 uses `reply-result`
+    When the person parses the requirement r1
+    Then the language service completes this request
+
+  @g41 @r41
+  Scenario: The logical form keeps what a reply returned as a reply result of the replied request
+    Given a requirement r1
+    And the requirement r1 uses `reply-result`
+    And a reply result r2
+    And a logical form l1
+    When the person parses the requirement r1 with the logical form
+    Then the language service returns the logical form l1
+    And the logical form l1 holds the reply result r2
+
+  @g42 @r42
+  Scenario: A reply result of a kind that no outcome of the operation yields is refused naming the reply result
+    Given a reply result r2
+    And a requirement r1
+    And the requirement r1 has the reply result r2
+    And the requirement r1 uses `reply-result`
+    And an operation o1
+    And the requirement r1 uses the operation o1
+    And no operation outcome of the operation o1 yields the reply result r2
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the reply result r2
+
   @g43 @r43
   Scenario: A response that requests an operation of every thing with its parameters is parsed
     Given a requirement r1

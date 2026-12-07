@@ -57,7 +57,8 @@ def reply(walk, part):
     reserve a note" is `trig(R, reply(K), req(O,()), D, X)`, K the outcome the request pack's verb says (complete
     `done`, refuse `refused` ...), O the replied request's operation, D the service that replies and X the replied
     request's object; its parameters are not said, so two lines on one reply of one operation's request on things of
-    one kind are one trigger, and clash as decision 0121 says. Each other atom is the pre-state's."""
+    one kind are one trigger, and clash as decision 0121 says. Each other atom is the pre-state's, those on what the
+    reply returned (reply-result, i1228) too, its `result` atom left out (`_result`)."""
     found = replies(part)
     if len(found) != 1:
         raise ValueError("no translation of a trigger on %d replies" % len(found))
@@ -71,8 +72,14 @@ def reply(walk, part):
     key = "req(%s,())" % walk.ids.event(verb, sense)
     walk.emit("trig", "reply(%s)" % kind, key, walk.term(events[0].args[3][0][1]), walk.obj(kinds))
     for item in part.body:
-        if item not in found and item not in events:
+        if item not in found and item not in events and not _result(item):
             walk.literal(item)
+
+
+def _result(item):
+    """True of a reply's result atom (reply-result, i1228): what the reply gave is said by the atoms on its referent,
+    each the pre-state's, not by a relation of the model."""
+    return getattr(item, "pred", None) == "rel" and item.args[0] == "result"
 
 
 def attribute(walk, p):

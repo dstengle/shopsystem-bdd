@@ -30,7 +30,10 @@ REPLYING = ("When the registry completes the request to publish a design-decisio
             "the design-decision.")
 FAILING = ("When the registry fails the request to publish a design-decision, the decisions service shall keep the "
            "design-decision.")
-
+RESULTING = ("When the decisions service completes the request to enter a design-decision and returns a "
+             "design-decision whose tier is `check`, the decisions service shall keep the design-decision.")
+UNYIELDED = ("When the registry completes the request to publish a design-decision and returns a design-decision, the "
+             "decisions service shall keep the design-decision.")
 PLURAL = ("When the registry completes the request to publish every design-decision, the decisions service shall keep "
           "a design-decision.")
 # fan-out-request (i1231): a response's request of every K, its parameter the K's own value; of a count, refused
@@ -131,6 +134,9 @@ def framed(step):
 
 
 ROWS = [
+    (("requirement use `reply-result`", "requirement has reply result"), lambda step: requesting(step, UNYIELDED),
+     {"r2": 'the reply result "a design-decision"'}, ("requirement use operation",)),
+    (("requirement use `reply-result`",), lambda step: requesting(step, RESULTING), {}),
     (("requirement has trigger", "requirement has consequence", "requirement use `response-request`",
       "requirement use `oblique-role`", "term has frame", "frame has preposition"), framed, {}),
     (("requirement has trigger", "requirement has consequence", "requirement use `response-request`",

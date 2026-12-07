@@ -610,6 +610,54 @@ shall [x4: agent the person (constant), x5: service the language service (consta
     name(e3, subject: x5, object: x2)
 ```
 
+## r40
+From: i1228 r40.
+
+```reading
+When the person parses a requirement that uses `reply-result`, the language service shall complete the request.
+shall [x1: agent the person (constant), x3: thing `reply-result` (parameter), x4: service the language service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x2: requirement]
+    use(subject: x2, object: x3)
+    request(e1, language.parse, subject: x1, object: x2)
+  response
+    complete(e2, subject: x4, object: x5)
+```
+
+## r41
+From: i1228 r41.
+
+```reading
+When the person parses a requirement that uses `reply-result` with the logical form, the language service shall return a logical form that holds a reply result.
+shall [x1: agent the person (constant), x3: thing `reply-result` (parameter), x4: service the language service (constant)]
+  when [x2: requirement]
+    use(subject: x2, object: x3)
+    request(e1, language.parse, subject: x1, object: x2)
+    param(e1, logical form, on)
+  response [x5: logical form, x6: reply result]
+    in(x6, x5)
+    return(e2, subject: x4, object: x5)
+```
+
+## r42
+From: i1228 r42.
+
+```reading
+While a requirement has a reply result and the requirement uses `reply-result` and an operation and no operation outcome of the operation yields the reply result, if the person parses the requirement, then the language service shall refuse the request and name the reply result.
+shall [x3: thing `reply-result` (parameter), x6: agent the person (constant), x7: service the language service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: reply result, x4: operation]
+    of(x2, x1)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+    not [x5: operation outcome]
+      of(x5, x4)
+      yield(subject: x5, object: x2)
+  if
+    request(e1, language.parse, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```
+
 ## r43
 From: i1231 r43.
 
