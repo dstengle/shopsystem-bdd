@@ -2336,3 +2336,24 @@ requirements = [
 [operations."backlog.place".parameters]
 item = { option = "--item", example = "item-1" }
 capability = { option = "--capability", example = "capability-1" }
+
+[operations."epics.rank"]
+command = "work epic rank"
+requirements = [
+  "epics#r17: While the status of an epic is not `closed`, when the person ranks the epic with the rank `2`, the epics service shall keep the epic.",
+  "epics#r18: While an epic is `closed`, if the person ranks the epic, then the epics service shall refuse the request and name the epic.",
+  "epics#r19: If the person ranks an epic that does not exist, then the epics service shall refuse the request and name the epic.",
+]
+[operations."epics.rank".parameters]
+epic = { positional = 1, example = "epic-1" }
+rank = { positional = 2, example = 1 }
+
+[operations."epics.show roadmap"]
+command = "work epic roadmap"
+requirements = [
+  "epics#r20: While an epic is not `closed`, when the person shows the roadmap, the epics service shall return the epic, the title of the epic, the status of the epic, every item in the epic and the status of every item in the epic.",
+  "epics#r22: When the person shows the roadmap, the epics service shall return every epic whose status is not `closed`, ordered by rank, in ascending order.",
+  "epics#r24: While an epic is not `closed` and the epic holds a prerequisite and an item that has a dependency on the prerequisite, when the person shows the roadmap, the epics service shall return the prerequisite that precedes the item.",
+  "epics#r25: While an epic whose status is not `closed` holds an item whose value is `high-value` that has no dependency and an item whose value is `low-value`, when the person shows the roadmap, the epics service shall return the item whose value is `low-value` that the item whose value is `high-value` precedes.",
+  "epics#r26: While an epic whose status is not `closed` holds an item and an item is in no epic, when the person shows the roadmap, the epics service shall return the item that the item in the epic precedes.",
+]

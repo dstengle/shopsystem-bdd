@@ -178,3 +178,114 @@ Feature: Epics
     When the person shows the epic e1
     Then the epics service refuses this request
     And the epics service names the epic e1
+
+  @g17 @r17
+  Scenario: An epic that is not closed ranked takes the rank the person gives
+    Given an epic e1
+    And the status of the epic e1 is not `closed`
+    When the person ranks the epic e1 with the rank `2`
+    Then the epics service keeps the epic e1
+
+  @g18 @r18
+  Scenario: A closed epic is not ranked
+    Given an epic e1
+    And the status of the epic e1 is `closed`
+    When the person ranks the epic e1
+    Then the epics service refuses this request
+    And the epics service names the epic e1
+
+  @g19 @r19
+  Scenario: An epic that does not exist is not ranked
+    Given an epic e1
+    And the epic e1 does not exist
+    When the person ranks the epic e1
+    Then the epics service refuses this request
+    And the epics service names the epic e1
+
+  @g20 @r20
+  Scenario: The roadmap gives each epic that is not closed with its title, its status and its items with their statuses
+    Given an epic e1
+    And the status of the epic e1 is not `closed`
+    And a title t1
+    And the epic e1 has the title t1
+    And an item i1
+    And the epic e1 holds the item i1
+    And an item i2
+    And the epic e1 holds the item i2
+    And an item i3
+    And the epic e1 does not hold the item i3
+    And an item i4
+    And the epic e1 holds the item i4
+    And an item i5
+    And the epic e1 holds the item i5
+    When the person shows the roadmap
+    Then the epics service returns the epic e1
+    And the epics service returns the title t1
+    And the epics service returns the status of the epic e1
+    And the epics service returns the item i1
+    And the epics service returns the item i2
+    And the epics service does not return the item i3
+    And the epics service returns the status of the item i4
+    And the epics service returns the status of the item i5
+
+  @g22 @r22
+  Scenario: The roadmap gives the epics in rank order
+    Given an epic e1
+    And the status of the epic e1 is not `closed`
+    And the rank of the epic e1 is `2`
+    And an epic e2
+    And the status of the epic e2 is not `closed`
+    And the rank of the epic e2 is `3`
+    And an epic e3
+    And the status of the epic e3 is not `closed`
+    And the rank of the epic e3 is `1`
+    When the person shows the roadmap
+    Then the epics service returns the epic e1
+    And the epics service returns the epic e2
+    And the epics service returns the epic e3
+    And the epics service returns every epic, ordered by rank, in ascending order
+
+  @g24 @r24
+  Scenario: The roadmap gives an item of an epic after the prerequisite it depends on
+    Given an epic e1
+    And the status of the epic e1 is not `closed`
+    And a prerequisite p1
+    And the epic e1 holds the prerequisite p1
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And an item i1
+    And the item i1 has the dependency d1
+    And the epic e1 holds the item i1
+    When the person shows the roadmap
+    Then the prerequisite p1 precedes the item i1
+    And the epics service returns the prerequisite p1
+
+  @g25 @r25
+  Scenario: The roadmap gives an item of an epic with no dependency before an item of the epic of lower value
+    Given an epic e1
+    And the status of the epic e1 is not `closed`
+    And an item i1
+    And the value of the item i1 is `high-value`
+    And the item i1 has no dependency
+    And the epic e1 holds the item i1
+    And an item i2
+    And the value of the item i2 is `low-value`
+    And the epic e1 holds the item i2
+    When the person shows the roadmap
+    Then the value of the item i2 is `low-value`
+    And the value of the item i1 is `high-value`
+    And the item i1 precedes the item i2
+    And the epics service returns the item i2
+
+  @g26 @r26
+  Scenario: The roadmap gives the items in no epic after the items of the epics
+    Given an epic e1
+    And the status of the epic e1 is not `closed`
+    And an item i1
+    And the epic e1 holds the item i1
+    And an item i2
+    And no epic holds the item i2
+    When the person shows the roadmap
+    Then the epic e1 holds the item i1
+    And the item i1 precedes the item i2
+    And the epics service returns the item i2

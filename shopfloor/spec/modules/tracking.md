@@ -297,7 +297,7 @@ object rejection kind of text
 object pull first kind of remedy
 
 object epic kind of file
-  attributes: status: draft | started | closed
+  attributes: status: draft | started | closed; rank (number)
   lifecycle status: draft → started; started → closed; draft → closed
   relations: has → title (one)
   relations: has → goal (one)
@@ -315,4 +315,6 @@ service epics
   operation remove(item, epic)  outcomes: done | refused: item not in the epic
   operation close(epic)  outcomes: done | refused: epic closed
   operation show(epic)  outcomes: returned → the epic | refused: epic that does not exist
+  operation rank(epic, rank) by the person  outcomes: done | refused: epic that does not exist, epic closed
+  operation show roadmap()  outcomes: returned → every epic
 ```

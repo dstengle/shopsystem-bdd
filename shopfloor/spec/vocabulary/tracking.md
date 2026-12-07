@@ -267,3 +267,6 @@ module: tracking
 - **prerequisite** (noun) → object prerequisite. An item that another item has a dependency on. Plural: prerequisites.
 - **place** (verb, action) → operation backlog.place. The person or a session names the capability an item belongs to, the part of the product the item is for. Forms: places, placed. Frame: <actor> places <item> in <capability>.
 - **belong** (verb, state) → relation item.belongs to. An item is for one capability, the part of the product it belongs to, named when it is written or later. Forms: belongs, belonged. Frame: <item> belongs to <capability>.
+- **rank** (attribute) → attribute epic.rank. The place the person gives an epic among the epics that are not closed, the first place the lowest number. Type: number.
+- **rank** (verb, action) → operation epics.rank. The person sets or changes the place of an epic among the epics that are not closed. Forms: ranks, ranked. Frame: the person ranks <epic>.
+- **show** (verb, action) → operation epics.show roadmap. The person reads the roadmap: the epics that are not closed in rank order, each with its items, then the items in no epic. Forms: shows, shown. Frame: <actor> shows the roadmap.
