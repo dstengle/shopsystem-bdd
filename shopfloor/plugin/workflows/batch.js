@@ -106,4 +106,7 @@ while (step.instruction !== 'stop') {
   if (round > 40) { log(`${B}: 40 rounds without stop; stopping for the session`); break }
   step = await advance(round)
 }
-return { batch: B, final: step.instruction, report: step.report || null, rounds: round, reviews, log: log_ }
+// What follows a merge is the session's, never this script's (it stops at awaiting-merge): after the person merges,
+// the session runs work batch merged, then rereads each started epic it names against what was delivered (decision 0185).
+const AFTER_MERGE = `After the person merges the pull request: from ${ROOT}, ${SHOP} work batch merged ${B}, then ${SHOP} measure batch ${B}; then reread each started epic that work batch merged names, with each of its items still to deliver, against what was delivered: reshape (work retitle, work line), split (work split), withdraw (work withdraw) or add (work idea, then work epic join --to <epic>) its items, and report each change to the person without asking (building-a-batch, step 7).`
+return { batch: B, final: step.instruction, report: step.report || null, rounds: round, reviews, log: log_, afterMerge: AFTER_MERGE }
