@@ -46,9 +46,12 @@ def item_id(name):
 
 
 def names_item(step, report, item):
-    """Whether the report's issue names the item: its last comment that marks the item says `linked`."""
+    """Whether the report's issue names the item: its last comment that marks the item says `linked`. The item is
+    named by the id of its file, the one a run wrote (`i<n>`, b1097) once a Then bound it."""
+    rel = B.item_rel(step.context, item)
+    ident = "item/ex.com/prod/ctx/%s" % rel.rsplit("/", 1)[-1][:-3] if rel else item_id(item)
     said = [m.group(1) for c in R.issues(step)[url_of(step, report)]["comments"]
-            for m in MARK.finditer(c.get("body") or "") if m.group(2) == item_id(item)]
+            for m in MARK.finditer(c.get("body") or "") if m.group(2) == ident]
     return bool(said) and said[-1] == "linked"
 
 

@@ -52,37 +52,37 @@
       "heading": "4. The capability",
       "say": "I want a command-line notes tool. I add a note with a title and a tag, I list the notes, and I remove one. A note without a title is refused, and a note that's already removed can't be removed again.",
       "check": {
-        "run": "shop work show b1",
+        "run": "shop work show i1",
         "outcome": "returned",
         "expect": [
-          "b1 \"A command-line notes tool\"",
+          "i1 \"A command-line notes tool\"",
           "status: shaped"
         ],
-        "means": "the item b1 is shaped"
+        "means": "the item i1 is shaped"
       }
     },
     {
       "heading": "5. The model",
       "say": null,
       "check": {
-        "run": "shop work show b1",
+        "run": "shop work show i1",
         "outcome": "returned",
         "expect": [
           "- **the person** (proper noun) → actor the person. The human at the terminal."
         ],
-        "means": "the model and the words are on b1, the shared one among them"
+        "means": "the model and the words are on i1, the shared one among them"
       }
     },
     {
       "heading": "6. The lines",
       "say": null,
       "check": {
-        "run": "shop work show b1",
+        "run": "shop work show i1",
         "outcome": "returned",
         "expect": [
           "status: ready"
         ],
-        "means": "b1's lines are written and it is ready"
+        "means": "i1's lines are written and it is ready"
       }
     },
     {
@@ -101,12 +101,12 @@
       "heading": "8. The merge",
       "say": "The pull request is merged.",
       "check": {
-        "run": "shop work show b1",
+        "run": "shop work show i1",
         "outcome": "returned",
         "expect": [
           "status: delivered"
         ],
-        "means": "the merge is recorded and b1 delivered"
+        "means": "the merge is recorded and i1 delivered"
       }
     },
     {

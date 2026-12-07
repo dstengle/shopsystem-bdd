@@ -121,7 +121,8 @@ Synopsis: `shop work idea [--provenance {own,peer,product}] [--note NOTE] title`
 - `--note`: a line under the item's `## Notes`.
 - `--provenance`: who it is for: `own` (the default), `peer` or `product`.
 
-Writes `.shop/backlog/b<n>.md`, numbered after the highest. The example is in [A first taste](#a-first-taste).
+Writes `.shop/backlog/i<n>.md`, numbered after the highest item id of either form (`i<n>`, or the `b<n>` an item
+noted before keeps). The example is in [A first taste](#a-first-taste).
 
 #### `shop work shape`
 
@@ -563,7 +564,7 @@ $ shop work backlog
 #### `shop work show`
 
 Prints where an item, a request, a quote or a directive stands. With no target it prints what `shop work list` prints.\
-Synopsis: `shop work show [--json] [target]`, where the target is `b<n>`, `q<n>`, `quote-<n>` or `directive-<n>`.
+Synopsis: `shop work show [--json] [target]`, where the target is `i<n>` (or `b<n>`), `q<n>`, `quote-<n>` or `directive-<n>`.
 
 ```console
 $ shop work show b250
@@ -716,7 +717,7 @@ report: shop work batch brief batch-34, a fresh pr-reviewer on it, then shop wor
 
 #### `shop work batch resume`
 
-Gives each pending task its worktree, `batch-<n>-t<k>` on the branch `batch-<n>-b<j>`, and prints what each running
+Gives each pending task its worktree, `batch-<n>-t<k>` on the branch `batch-<n>-i<j>` (`batch-<n>-b<j>` for an item `b<j>`), and prints what each running
 task builds. It also gives back a lost worktree, and one for each open review finding.\
 Synopsis: `shop work batch resume batch`
 
@@ -728,7 +729,7 @@ t1 b250 "work show prints the status of an item": running in .shop/worktrees/bat
 
 #### `shop work batch done`
 
-Sets a running task done, once its worktree is clean, its commits cite the item (`Item: b<n>`), its ids have left
+Sets a running task done, once its worktree is clean, its commits cite the item (`Item: i<n>`, or `Item: b<n>`), its ids have left
 `unbuilt:` and the tests pass.\
 Synopsis: `shop work batch done batch task`
 
