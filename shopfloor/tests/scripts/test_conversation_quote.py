@@ -154,8 +154,8 @@ def test_show_of_no_quote_is_refused(backlog_repo):
 
 def test_show_of_an_item_or_initiative_is_unchanged(quoting):
     assert work(quoting, "idea", "Fix the parser").returncode == 0
-    done = work(quoting, "show", "b1")
-    assert done.returncode == 0 and done.stdout.startswith('b1 "Fix the parser"'), done.stderr
+    done = work(quoting, "show", "i1")
+    assert done.returncode == 0 and done.stdout.startswith('i1 "Fix the parser"'), done.stderr
     done = work(quoting, "show")
     assert done.returncode == 0 and done.stdout == "", (done.stdout, done.stderr)
 

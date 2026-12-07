@@ -118,7 +118,7 @@ def rows_of(step):
     """The item ids of `work epic show`'s table, in order."""
     done = step.context["result"]
     assert E.outcome(step) == "returned" or E.outcome(step) == "done", (step.text, done.stderr)
-    return [m.group(1) for m in re.finditer(r"^\| (b\d+) \|", done.stdout, re.MULTILINE)]
+    return [m.group(1) for m in re.finditer(r"^\| ([ib]\d+) \|", done.stdout, re.MULTILINE)]
 
 
 def shown(step, name, np):
@@ -170,7 +170,7 @@ def noted(step):
     out = []
     for line in step.context["result"].stdout.splitlines():
         head = re.match(r'^### (epic-\d+) ".*" \(([\w-]+)\)$', line)
-        row = re.match(r"^- \*\*.*\*\* \((b\d+)\)\.$", line)
+        row = re.match(r"^- \*\*.*\*\* \(([ib]\d+)\)\.$", line)
         out += [head.group(1)] if head else [row.group(1)] if row else []
     return out
 
@@ -197,7 +197,7 @@ def parts(step):
         found = head.group(1) if head else (None if line.startswith("## ") else found)
         if head:
             out[found] = []
-        row = re.match(r"^\| (b\d+) \|", line)
+        row = re.match(r"^\| ([ib]\d+) \|", line)
         if row and found:
             out[found].append(row.group(1))
     return out

@@ -84,8 +84,8 @@ def describe(root, name, purpose=None, item=None):
                       names=["catalogue entry:%s" % name])
     if purpose is not None and (not purpose.strip() or any(ch in purpose for ch in LINE_BREAKS)):
         raise Refused("the purpose is one line of text", reason="purpose not one line", names=["parameter:purpose"])
-    if item is not None and not re.fullmatch(r"b[1-9]\d*", item):
-        raise Refused("{names} is no item: write b<n>", reason="no such item", names=["item:%s" % item])
+    if item is not None and not re.fullmatch(r"[ib][1-9]\d*", item):
+        raise Refused("{names} is no item: write i<n> or b<n>", reason="no such item", names=["item:%s" % item])
     root = Path(root)
     data = plugin_home.in_tree(root, plugin_home.CATALOGUE_ENTRIES)
     try:

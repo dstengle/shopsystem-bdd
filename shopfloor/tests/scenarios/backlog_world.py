@@ -193,7 +193,7 @@ def changed(step):
 
 
 def is_item_file(rel):
-    return re.fullmatch(r"\.shop/backlog/b[1-9]\d*\.md", rel) is not None
+    return re.fullmatch(r"\.shop/backlog/[bi][1-9]\d*\.md", rel) is not None
 
 
 def bind_written(step, name):

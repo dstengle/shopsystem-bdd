@@ -229,14 +229,14 @@ the backlog, shapes it, and opens on the item a new capability, `notes`, in a ne
 
 ```console
 $ shop work idea "A command-line notes tool"
-b1 "A command-line notes tool" idea
-$ shop work shape b1 --note "the person adds a note with a title and a tag, lists the notes and removes one; a note without a title is refused, and a removed note is not removed again"
-b1 "A command-line notes tool" shaped
-$ shop work line b1 --capability notes --narrator "the person" --module notes-cli "Adding, listing and removing notes."
-b1 "A command-line notes tool": a new capability notes
+i1 "A command-line notes tool" idea
+$ shop work shape i1 --note "the person adds a note with a title and a tag, lists the notes and removes one; a note without a title is refused, and a removed note is not removed again"
+i1 "A command-line notes tool" shaped
+$ shop work line i1 --capability notes --narrator "the person" --module notes-cli "Adding, listing and removing notes."
+i1 "A command-line notes tool": a new capability notes
 ```
 
-**The files:** `.shop/backlog/b1.md`, the item, with its notes and the capability's block under `## Requirements`.
+**The files:** `.shop/backlog/i1.md`, the item, with its notes and the capability's block under `## Requirements`.
 Nothing under `spec/` changes until the item's batch applies it (step 7).
 
 ## 5. The model
@@ -246,7 +246,7 @@ Nothing under `spec/` changes until the item's batch applies it (step 7).
 operation's outcomes, and the person who asks.
 
 ```console
-$ shop work line b1 --into notes --model "object note
+$ shop work line i1 --into notes --model "object note
   attributes: title (text); status: kept | removed
   lifecycle status: kept → removed
   relations: under → tag (many)
@@ -259,15 +259,15 @@ service notes
   operation remove(note)  outcomes: done
 
 actor the person kind of agent"
-b1 "A command-line notes tool": model lines of notes-cli
+i1 "A command-line notes tool": model lines of notes-cli
 ```
 
 Then the words a line may use, each naming one element of the model. A verb that names an operation is how a line
 says a request:
 
 ```console
-$ shop work line b1 --into notes --term="- **the notes service** (proper noun) → service notes. What answers the person's requests about notes." --term="- **note** (noun) → object note. One short text the person keeps, with a title." --term="- **tag** (noun) → object tag. A word the person files a note under." --term="- **title** (attribute) → attribute note.title. The one line that names a note." --term="- **status** (attribute) → attribute note.status. Whether a note is kept or removed." --term="- **kept** (adjective) → value note.status kept." --term="- **removed** (adjective) → value note.status removed." --term="- **add** (verb, action) → operation notes.add. Forms: adds, added. Frame: <actor> adds <note>." --term="- **list** (verb, action) → operation notes.list. Forms: lists, listed. Frame: <actor> lists the notes." --term="- **remove** (verb, action) → operation notes.remove. Forms: removes, removed. Frame: <actor> removes <note>."
-b1 "A command-line notes tool": 10 vocabulary entries of notes-cli:
+$ shop work line i1 --into notes --term="- **the notes service** (proper noun) → service notes. What answers the person's requests about notes." --term="- **note** (noun) → object note. One short text the person keeps, with a title." --term="- **tag** (noun) → object tag. A word the person files a note under." --term="- **title** (attribute) → attribute note.title. The one line that names a note." --term="- **status** (attribute) → attribute note.status. Whether a note is kept or removed." --term="- **kept** (adjective) → value note.status kept." --term="- **removed** (adjective) → value note.status removed." --term="- **add** (verb, action) → operation notes.add. Forms: adds, added. Frame: <actor> adds <note>." --term="- **list** (verb, action) → operation notes.list. Forms: lists, listed. Frame: <actor> lists the notes." --term="- **remove** (verb, action) → operation notes.remove. Forms: removes, removed. Frame: <actor> removes <note>."
+i1 "A command-line notes tool": 10 vocabulary entries of notes-cli:
 ...
 ```
 
@@ -275,12 +275,12 @@ The person is a word every module reads, so it goes into the shared vocabulary, 
 kept on the item too, and its batch writes it there with the rest:
 
 ```console
-$ shop work line b1 --shared --term="- **the person** (proper noun) → actor the person. The human at the terminal."
-b1 "A command-line notes tool": a vocabulary entry of the shared vocabulary
+$ shop work line i1 --shared --term="- **the person** (proper noun) → actor the person. The human at the terminal."
+i1 "A command-line notes tool": a vocabulary entry of the shared vocabulary
 ```
 
 **The files:** the item's `### notes-cli model` block with its vocabulary entries, and its `### shared model` block
-with the person's, in `.shop/backlog/b1.md`. [The domain model](reference/domain-model.md) has the syntax of both.
+with the person's, in `.shop/backlog/i1.md`. [The domain model](reference/domain-model.md) has the syntax of both.
 
 ## 6. The lines
 
@@ -290,21 +290,21 @@ notes service and what it answers.
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console
-$ shop work line b1 --into notes --group "A note added with a title and a tag is kept" "When the person adds a note with a title and a tag, the notes service shall keep the note under the tag." --serves keep-notes
-b1 "A command-line notes tool": notes#r1 When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
-b1 "A command-line notes tool": notes#g1 serves keep-notes
-$ shop work line b1 --into notes --group "A note added without a title is refused" "If the person adds a note without a title, then the notes service shall refuse the request and name the title." --serves keep-notes
-b1 "A command-line notes tool": notes#r2 If the person adds a note without a title, then the notes service shall refuse the request and name the title.
-b1 "A command-line notes tool": notes#g2 serves keep-notes
-$ shop work line b1 --into notes --group "Listing the notes returns every note" "When the person lists the notes, the notes service shall return every note." --serves find-notes
-b1 "A command-line notes tool": notes#r3 When the person lists the notes, the notes service shall return every note.
-b1 "A command-line notes tool": notes#g3 serves find-notes
-$ shop work line b1 --into notes --group "Removing a note sets its status to removed" 'When the person removes a note, the notes service shall set the status of the note to `removed`.' --serves clear-notes
-b1 "A command-line notes tool": notes#r4 When the person removes a note, the notes service shall set the status of the note to `removed`.
-b1 "A command-line notes tool": notes#g4 serves clear-notes
-$ shop work line b1 --into notes --group "A removed note is not removed again" 'If the person removes a note whose status is `removed`, then the notes service shall refuse the request.' --serves clear-notes
-b1 "A command-line notes tool": notes#r5 If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
-b1 "A command-line notes tool": notes#g5 serves clear-notes
+$ shop work line i1 --into notes --group "A note added with a title and a tag is kept" "When the person adds a note with a title and a tag, the notes service shall keep the note under the tag." --serves keep-notes
+i1 "A command-line notes tool": notes#r1 When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+i1 "A command-line notes tool": notes#g1 serves keep-notes
+$ shop work line i1 --into notes --group "A note added without a title is refused" "If the person adds a note without a title, then the notes service shall refuse the request and name the title." --serves keep-notes
+i1 "A command-line notes tool": notes#r2 If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+i1 "A command-line notes tool": notes#g2 serves keep-notes
+$ shop work line i1 --into notes --group "Listing the notes returns every note" "When the person lists the notes, the notes service shall return every note." --serves find-notes
+i1 "A command-line notes tool": notes#r3 When the person lists the notes, the notes service shall return every note.
+i1 "A command-line notes tool": notes#g3 serves find-notes
+$ shop work line i1 --into notes --group "Removing a note sets its status to removed" 'When the person removes a note, the notes service shall set the status of the note to `removed`.' --serves clear-notes
+i1 "A command-line notes tool": notes#r4 When the person removes a note, the notes service shall set the status of the note to `removed`.
+i1 "A command-line notes tool": notes#g4 serves clear-notes
+$ shop work line i1 --into notes --group "A removed note is not removed again" 'If the person removes a note whose status is `removed`, then the notes service shall refuse the request.' --serves clear-notes
+i1 "A command-line notes tool": notes#r5 If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+i1 "A command-line notes tool": notes#g5 serves clear-notes
 ```
 
 Then it rates the item and readies it: on a copy of `spec/` with the item applied, every line parses to one meaning,
@@ -312,17 +312,17 @@ no two lines clash, every operation of the model is requested by a line and its 
 can be written as a scenario.
 
 ```console
-$ shop work rate b1 --value high-value --urgency high-urgency --size small
-b1 "A command-line notes tool" shaped
-$ shop work ready b1
-b1 "A command-line notes tool" ready
+$ shop work rate i1 --value high-value --urgency high-urgency --size small
+i1 "A command-line notes tool" shaped
+$ shop work ready i1
+i1 "A command-line notes tool" ready
 ```
 
 The session doesn't ask you to approve the lines; it tells you the item is ready and what its lines say. Ask "what does
 r2 say exactly?" and it reads the line back from its logical form ([the example](examples/notes-cli/README.md#what-a-line-means)
 shows it).
 
-**The files:** the item's groups and lines in `.shop/backlog/b1.md`, its rating, and its status `ready`.
+**The files:** the item's groups and lines in `.shop/backlog/i1.md`, its rating, and its status `ready`.
 
 ## 7. The batch
 
@@ -336,7 +336,7 @@ batch brief to one fresh agent, the batch's driver.
 
 ```console
 $ shop work batch start
-batch-1 building: t1 b1 "A command-line notes tool"
+batch-1 building: t1 i1 "A command-line notes tool"
 batch brief: .../.shop/worktrees/batch-1-driver/brief.md
 ```
 
@@ -391,7 +391,7 @@ The driver gives the task its worktree, and the task's agent builds the item the
 ```console
 $ shop work batch resume batch-1
 batch-1 building: plan .shop/batches/1/plan.md
-t1 b1 "A command-line notes tool": running in .shop/worktrees/batch-1-t1 on batch-1-b1: build notes#r1, notes#r2, notes#r3, notes#r4, notes#r5; then shop work batch done batch-1 t1, or shop work batch park batch-1 b1 --question <text>
+t1 i1 "A command-line notes tool": running in .shop/worktrees/batch-1-t1 on batch-1-i1: build notes#r1, notes#r2, notes#r3, notes#r4, notes#r5; then shop work batch done batch-1 t1, or shop work batch park batch-1 i1 --question <text>
 ```
 
 A first batch makes what nothing has made yet. The agent writes the program, `notes.py`: one argparse subcommand an
@@ -702,9 +702,9 @@ It commits, citing the item, and the driver marks the task done once the whole s
 
 ```console
 $ git -C .shop/worktrees/batch-1-t1 add -A
-$ git -C .shop/worktrees/batch-1-t1 commit -q -m "The notes tool: notes.py, its CLI contract and its scenarios' steps" --trailer "Item: b1"
+$ git -C .shop/worktrees/batch-1-t1 commit -q -m "The notes tool: notes.py, its CLI contract and its scenarios' steps" --trailer "Item: i1"
 $ shop work batch done batch-1 t1
-batch-1 t1 b1 "A command-line notes tool": done
+batch-1 t1 i1 "A command-line notes tool": done
 ```
 
 Then it opens the pull request, writes the reviewer's brief and has one fresh `pr-reviewer` read it:
@@ -723,7 +723,7 @@ The reviewer's reply is saved as the findings file, `.shop/worktrees/batch-1-rev
 ```markdown
 ## Verdict
 
-The batch builds b1: the notes tool, its CLI contract and the steps of its five scenarios, which pass. No finding holds the merge.
+The batch builds i1: the notes tool, its CLI contract and the steps of its five scenarios, which pass. No finding holds the merge.
 
 ## Findings
 ```
@@ -758,7 +758,7 @@ batch summary of batch-1
 ...
 ```
 
-**The files:** `main` holds the batch's work; `.shop/backlog/b1.md` is `delivered`.
+**The files:** `main` holds the batch's work; `.shop/backlog/i1.md` is `delivered`.
 
 ## 9. The plays
 
