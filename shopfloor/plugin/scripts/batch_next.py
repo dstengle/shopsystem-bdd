@@ -14,7 +14,7 @@ branches conflict in a file, which `work batch review` would refuse to merge: th
 merges the earlier branch and settles it, and the files, batch_merge's `clashes`, b710), `look at failure`
 (the same, but the tests are of no task's item: the failed tests and no task, b703), `abandon batch` (a building
 batch every item of which is parked, `needs-input`: nothing is left to build, so its driver abandons it, b722) or
-`stop`; a fix of the refused
+`stop`, with the agent role it dispatches and the agent model the settings give it (i1224); a fix of the refused
 submit (a commit on a task's branch since it, batch_broken's `fixed`, b713) makes it `submit batch` in place of `fix
 task` for the failure and `look at failure`. One step is picked,
 the first that applies in this order: stop, review change, abandon batch, fix finding, park item, finish task, build task, prepare
@@ -24,6 +24,7 @@ printed as lines, one `task:` line a task, and is the content of a `returned` re
 `tasks`, and the first of them as `task`)."""
 from pathlib import Path
 
+import agent_models
 import backlog_items
 import batch_broken
 import batch_driver
@@ -191,7 +192,16 @@ def poll(root, name):
                                "where": finding.where} if finding else None,
             "failed tests": batch_broken.failed(root, batch) if instruction in ("fix task", "look at failure") else None,
             "files": clash[2] if clash and instruction == "fix task" else None,
-            "report": report(batch, instruction, picked, finding, clash)}
+            "report": report(batch, instruction, picked, finding, clash),
+            **dispatched(root, instruction)}
+
+
+def dispatched(root, instruction):
+    """The agent role a step dispatches and the agent model the settings give it (i1224), with every role's model
+    (`agent models`), so a driver runs each of its agents on its role's model: none of `stop`."""
+    models = agent_models.of_root(root)
+    role = agent_models.ROLE_OF.get(instruction)
+    return {"agent role": role, "agent model": models[role] if role else None, "agent models": models}
 
 
 def text(step):
@@ -205,8 +215,8 @@ def text(step):
         lines.append("file: %s" % path)
     for test in step.get("failed tests") or ():
         lines.append("failed test: %s" % test)
-    for key in ("batch brief", "review folder", "findings file", "report"):
-        if step[key]:
+    for key in ("batch brief", "review folder", "findings file", "agent role", "agent model", "report"):
+        if step.get(key):
             lines.append("%s: %s" % (key, step[key]))
     return "\n".join(lines) + "\n"
 

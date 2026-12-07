@@ -74,3 +74,14 @@ def test_it_writes_no_findings_file():
 def test_building_a_batch_passes_a_run_tag():
     skill = SKILL.read_text(encoding="utf-8")
     assert re.search(r"directives: <[^>]*>, tag: <[^>]*date and time>", skill), "building-a-batch passes no tag"
+
+
+def test_it_runs_each_agent_on_the_model_its_step_names():
+    """i1224: every agent a step dispatches runs on the step's `agent model`, the runner on the settings' runner."""
+    source = text()
+    for fn in ("build", "refusedTask", "review", "fix", "judge"):
+        body = source[source.index("async function %s(" % fn):]
+        body = body[:body.index("\n}\n")]
+        assert "model: step['agent model']" in body, fn
+    assert "model: RUNNER" in source and "['agent models']" in source, "the runner's model is not the settings'"
+    assert "model: 'haiku'" not in source, "a runner's model is fixed"

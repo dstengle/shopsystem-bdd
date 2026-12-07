@@ -19,6 +19,8 @@ const SHOP = `python3 ${SCRIPTS}/shop`
 const N = B.replace('batch-', '')
 // A tag unique to this run (the session passes the date and time), so a reviewer's meta description names one transcript.
 const TAG = args.tag || 'run'
+// The runner's model, as the settings' [agents] give it (i1224): advance names it in every step's `agent models`.
+let RUNNER = 'haiku'
 
 const STEP = {
   type: 'object',
@@ -38,11 +40,13 @@ const RULES = `Work from the base checkout ${ROOT} unless told a worktree. Run \
 async function advance(round) {
   const r = await agent(
     `Run this from ${ROOT}, with a Bash timeout of 600000 ms (it may run the whole test suite for minutes; wait for it in the foreground, never in the background):\n\nunset GH_TOKEN; ${SHOP} work batch advance ${B} --json\n\nIt prints one JSON object, then a line beginning "outcome:". Return that JSON object's text exactly, without the outcome line. Change nothing and run nothing else.`,
-    { label: `${B} advance ${round}`, phase: 'Advance', schema: STEP, model: 'haiku', effort: 'low' })
+    { label: `${B} advance ${round}`, phase: 'Advance', schema: STEP, model: RUNNER, effort: 'low' })
   if (!r) throw new Error('the advance runner returned nothing')
   const printed = JSON.parse(r.json)
   if (printed.errors && printed.errors.length) log(`${B} advance ${round}: ${JSON.stringify(printed.errors)}`)
-  return printed.content || printed
+  const content = printed.content || printed
+  if (content['agent models'] && content['agent models'].runner) RUNNER = content['agent models'].runner
+  return content
 }
 
 function implementerBrief(step, t) {
@@ -51,19 +55,19 @@ function implementerBrief(step, t) {
 
 async function build(step) {
   return parallel(step.tasks.map(t => () => agent(implementerBrief(step, t), {
-    label: `${B} ${t.task} ${t.item}`, phase: 'Build', agentType: 'shopfloor:batch-implementer' })))
+    label: `${B} ${t.task} ${t.item}`, phase: 'Build', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })))
 }
 
 async function refusedTask(step) {
   const t = step.task
   return agent(`Task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) was built, but \`work batch done\` refused it:\n\n${step.refused}\n\nFailed tests: ${JSON.stringify(step['failed tests'] || [])}\n\nFix what the refusal names on the task's branch, in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it), commits ending with \`Item: ${t.item}\`. The batch brief is ${step['batch brief'] || `.shop/worktrees/${B}-driver/brief.md under ${ROOT}`}.\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
-    { label: `${B} ${t.task} ${t.item} fix done`, phase: 'Build', agentType: 'shopfloor:batch-implementer' })
+    { label: `${B} ${t.task} ${t.item} fix done`, phase: 'Build', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
 }
 
 async function review(step, k) {
   const brief = `${step['review folder']}/brief.md`
   const name = `${B} review ${k} ${TAG}`
-  const reply = await agent(brief, { label: name, phase: 'Review', agentType: 'shopfloor:pr-reviewer' })
+  const reply = await agent(brief, { label: name, phase: 'Review', agentType: 'shopfloor:pr-reviewer', model: step['agent model'] })
   if (!reply) throw new Error('the reviewer returned nothing')
   // A subagent may not write a findings file (the harness refuses report files), and a workflow agent's prompt is
   // wrapped, so the reviewer's transcript is found by its meta file and the review concluded from it:
@@ -71,7 +75,7 @@ async function review(step, k) {
   const find = `python3 -c "import glob,json,os,sys; ms=sorted(glob.glob(os.path.expanduser('~/.claude/projects/*/*/subagents/workflows/*/agent-*.meta.json')),key=os.path.getmtime,reverse=True); hits=[m for m in ms if (lambda d: d.get('agentType')=='shopfloor:pr-reviewer' and d.get('description')==sys.argv[1])(json.load(open(m)))]; print(hits[0][:-len('.meta.json')]+'.jsonl' if hits else '')" '${name}'`
   const concluded = await agent(
     `A pr-reviewer just reviewed ${B}. Its transcript is found by its meta file: the newest agent-*.meta.json under ~/.claude/projects/*/*/subagents/workflows/*/ whose agentType is "shopfloor:pr-reviewer" and whose description is exactly "${name}"; the transcript is the .jsonl of the same name. Run exactly this to print its path:\n\n${find}\n\nIf it prints nothing, return saved=false with the note "no reviewer transcript". Else run from ${ROOT}, with a Bash timeout of 600000 ms:\n\nunset GH_TOKEN; ${SHOP} work batch reviewed ${B} --reply <that path>\n\nReturn saved=true when it ends "outcome: done", with its last lines (the new status, any open finding) as note; else saved=false with its refusal as note. Write no file.`,
-    { label: `${B} conclude review ${k}`, phase: 'Review', schema: SAVED, model: 'haiku', effort: 'low' })
+    { label: `${B} conclude review ${k}`, phase: 'Review', schema: SAVED, model: RUNNER, effort: 'low' })
   if (!concluded || !concluded.saved) throw new Error(`the review was not concluded: ${concluded && concluded.note}`)
   log(`${B} review ${k}: ${concluded.note || 'concluded'}`)
 }
@@ -79,12 +83,12 @@ async function review(step, k) {
 async function fix(step) {
   const f = step['review finding']
   return agent(`A review of ${B}'s pull request left finding ${f.finding} open on item ${f.item}: "${f.title}" (${f.where}). Its full text is in the newest review record under ${ROOT}/.shop/batches/${N}/ (review-<k>.md). Fix only what the finding says, red first where a test can show it, on item ${f.item}'s task branch in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it). End each commit with the two trailers as its last paragraph: git commit -m "<subject>" --trailer "Item: ${f.item}" --trailer "Finding: ${f.finding}".\n\n${RULES}\n\nReply with what you fixed and your commits.`,
-    { label: `${B} fix ${f.finding}`, phase: 'Fix', agentType: 'shopfloor:batch-implementer' })
+    { label: `${B} fix ${f.finding}`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
 }
 
 async function judge(step) {
   return agent(`You settle one step of ${B} that needs a judgement, as the building-a-batch skill (steps 5-7, under the plugin's skills/building-a-batch/SKILL.md beside ${SCRIPTS}/..) says for it. The step, as work batch advance returned it:\n\n${JSON.stringify(step, null, 2)}\n\nDo only what this step needs, with the batch's own commands run from ${ROOT} (\`${SHOP} work batch park ${B} <item> --question "<q>"\`, a merge in a task's worktree for a conflict, \`${SHOP} work batch abandon ${B}\` only when the skill says so). A question for the person goes onto its item with park, never to the person.\n\n${RULES}\n\nReply in a few lines with what you did.`,
-    { label: `${B} judge ${step.instruction}`, phase: 'Judge' })
+    { label: `${B} judge ${step.instruction}`, phase: 'Judge', model: step['agent model'] })
 }
 
 let round = 1, reviews = 0, same = 0, last = ''

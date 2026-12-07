@@ -206,7 +206,9 @@ def test_the_knobs_are_given(merged):
     want = numstat(merged, "%s..%s" % (forked, record(2, "head")))
     assert want > numstat(merged, record(2, "range")) > 0
     assert found["knobs"] == {"batch_size": 4, "items": 2, "changed_lines": want, "size_limit": 1000, "reviews": 2,
-                              "readiness_bar": "mechanical"}
+                              "readiness_bar": "mechanical", "model.implementer": "opus", "model.fixer": "opus",
+                              "model.reviewer": "opus", "model.shaper": "opus", "model.judge": "opus",
+                              "model.runner": "haiku"}
     assert [r["lines"] for r in found["reviews"]] == [numstat(merged, record(k, "range")) for k in (1, 2)]
 
 
