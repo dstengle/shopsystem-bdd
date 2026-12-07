@@ -15,6 +15,7 @@
 """
 import re
 
+import spec_lf_reply
 import spec_lf_request
 import spec_rgl
 import spec_rgl_ops
@@ -56,8 +57,9 @@ def trigger(r, part):
 
 
 def result(item):
-    """True of what a reply returned or refused with (reply-result, i1228: spec_lf_reply's `result(r, x)`)."""
-    return isinstance(item, Atom) and item.pred == "rel" and item.args[0] == "result"
+    """True of what a reply returned or refused with (reply-result, i1228: spec_lf_reply's `result(r, x)`), or of the
+    reason a refusal is on (reply-reason, i1229: `reason(r, "<reason>")`)."""
+    return isinstance(item, Atom) and item.pred == "rel" and item.args[0] == "result" or spec_lf_reply.reasoned(item)
 
 
 def returned(r, event, results, s, vp):
@@ -67,6 +69,11 @@ def returned(r, event, results, s, vp):
     if event.pred != "event" or not results:
         return None
     on = next((x[1] for x in event.args[3] if x[0] == "object"), None)
+    said = next((a for a in results if a.args[1] == on and spec_lf_reply.reasoned(a)), None)
+    if said is not None:     # "with the `<reason>` reason" (reply-reason, i1229)
+        code = ("k_reason_Named", ("CodeLit", "`%s`" % spec_lf_reply.reason_text(said)),
+                ("k_reason_UseN", ("k_reason_n",)))
+        return ("STrig", ("rr_With", s, vp, ("k_reason_Up_k_thing", code)))
     x = next((a.args[2] for a in results if a.args[1] == on), None)
     if x is None:
         return None

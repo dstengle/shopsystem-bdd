@@ -1227,6 +1227,29 @@ shall [x1: service the decisions service (constant)]
     keep(e2, subject: x1, object: x4)
 ```
 
+## reply-reason
+
+a reply trigger on a refusal for one reason, "with the `<reason>` reason" after refuse, a reason a refusal outcome of the operation has, kept as the replied reason of the refused request (i1229, design-decision 0186)
+
+- Purpose: Lets a reply trigger name the refusal reason it handles, so each reason of an operation's refusal is its own transition, and spec logic and the bound check read the line per reason.
+- Since: i1229
+- Form: <service> refuses the request to <operation verb> <np> with the `<reason>` reason
+- Functions: `rr_With`
+- Cited by: checking#r193, checking#r194, consistency#r56, consistency#r57, parsing#r46, parsing#r47, parsing#r48
+- Context: `grammar/corpus/constructs/request/`
+- Example and its reading:
+
+```construct
+If the registry refuses the request to publish a design-decision with the `summary taken` reason, then the decisions service shall keep the design-decision.
+shall [x1: service the registry (constant), x4: service the decisions service (constant)]
+  if [x2: request, x3: design-decision]
+    request(x2, registry.publish, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "summary taken")
+  response
+    keep(e2, subject: x4, object: x3)
+```
+
 ## of-relation
 
 a noun of another by a relation row

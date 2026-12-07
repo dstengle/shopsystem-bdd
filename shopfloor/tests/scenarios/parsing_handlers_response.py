@@ -3,7 +3,8 @@ i1228), read off the logical form `spec parse --form` printed: of the `response-
 (design_model_check_worlds_response's REQUESTING), the response's request of an operation with its parameters as the
 trigger's request is read (`request-params`), a `request(e, O, ...)` atom in the response part with a `param` or
 `noparam` atom of its event; of the `reply-trigger` line (REPLYING), a `request(r, O, object: x)` atom in the trigger
-that the reply's act is on; of the `reply-result` line (RESULTING), a `result(r, x)` atom of that request."""
+that the reply's act is on; of the `reply-result` line (RESULTING), a `result(r, x)` atom of that request; of the
+`reply-reason` line (REASONED, r47, i1229), a `reason(r, "<reason>")` atom of the request the refusal is on."""
 import re
 import sys
 
@@ -91,4 +92,24 @@ def holds_fan_out(step):
             events = re.findall(r"request\((e\d+), [a-z0-9_-]+\.[a-z0-9_-]+, .*object: %s\b" % box.group(2), body)
             found += [e for e in events if re.search(r"(no)?param\(%s, " % e, body)]
     assert found, ("no request of every K with its parameters", "\n".join(lines))
+    return None
+
+
+REASON = re.compile(r'\breason\((x\d+), "([^"]+)"\)')
+
+
+@W.local("ThenDoes")
+def holds_reason(step):
+    """The logical form l1 holds the replied reason r2 (r47, i1229, `reply-reason`): a `reason(r, "<reason>")` atom in
+    its trigger, r the replied request a refuse act is on."""
+    if sys.modules["vocab"].origin(step.request.node) != "parsing" or step.event != "holds" \
+            or not step.subject.startswith("the logical form") or not step.nps[0].startswith("the replied reason"):
+        return False
+    form = step.context["result"].stdout
+    trigger = form.split("\n  response")[0]
+    replied = set(REPLIED.findall(trigger))
+    found = [r for r, _ in REASON.findall(trigger) if r in replied]
+    assert found, ("no reason(r, \"<reason>\") of a replied request in the trigger", form)
+    assert all(re.search(r"refuse\(e\d+, subject: x\d+, object: %s\)" % r, trigger) for r in found), (
+        "a replied reason of no refusal", form)
     return None

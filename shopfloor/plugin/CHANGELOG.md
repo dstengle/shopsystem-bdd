@@ -44,6 +44,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A reply trigger names the refusal reason it handles** (i1229, construct `reply-reason`). "If the batches service
+  refuses the request to finish a task with the `scenario breaks` reason, ..." keeps the reason as `reason(r,
+  "scenario breaks")` of the refused request; a reason no refusal of the operation declares is refused naming it.
+  `spec logic` keys such a trigger by its reason, so lines on two reasons never clash, and `spec check`'s bound check
+  counts the line as handling the refusal of that reason alone.
 - **A reply trigger says what the reply returned or refused with** (i1228, construct `reply-result`). "When the
   reviews service completes the request to review a change and returns a review whose verdict is `approved`, ..."
   keeps the review as `result(r, x)` of the replied request, so "the review" after it, and a relative clause on it,

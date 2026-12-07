@@ -10,12 +10,16 @@ Of a line Q (`line_facts`): `port_line(Q)` when its capability's module is a dri
 `on_outcome(Q, K, Obj)` of each outcome kind K its trigger is on, the request pack's verb of a thing of the object Obj
 ("When the stock service completes a reservation": done and returned, model_domain_lines' `obj` of the reservation);
 `on_reply(Q, K, O)` of each outcome kind K its trigger's reply is, to the request of O it names ("When the stock
-service completes the request to reserve a note": reply-trigger, b724);
+service completes the request to reserve a note": reply-trigger, b724), or `on_reason(Q, O, R)` of a refusal on one
+reason R ("If the stock service refuses the request to reserve a note with the `no stock` reason": reply-reason,
+i1229);
 `denies(Q, O, K)` of each outcome kind K its response says the service never gives to the request of O its trigger
 makes ("... shall not refuse the request": refused). model.lp joins them on the model's `op_object(O, Obj)`: a core
 line on an outcome handles it, a core line on a reply of the outcome's kind to the request of its operation handles it
-(a refusal each refusal reason), a port line that denies it excludes it.
+(a refusal each refusal reason), one on a refusal's reason only the refusal outcome of that reason, a port line that
+denies it excludes it.
 """
+import spec_lf_reply
 from spec_lf_core import Atom, Box, Ref
 
 VERBS = {"complete": ("done", "returned"), "return": ("returned",), "refuse": ("refused",), "fail": ("failed",)}
@@ -78,7 +82,11 @@ def line_facts(lines, ident, form, port):
             if obj:
                 out += [("on_outcome", ident, k, obj) for k in VERBS[a.args[1]]]
         for role in a.args[3][1:]:     # a reply to the request of O (reply-trigger, b724)
-            out += [("on_reply", ident, k, r.args[1]) for r in said if _replied(r, role[-1]) for k in VERBS[a.args[1]]]
+            reasons = [spec_lf_reply.reason_text(r) for r in said
+                       if spec_lf_reply.reasoned(r) and r.args[1] == role[-1]]
+            for r in (r for r in said if _replied(r, role[-1])):
+                out += [("on_reason", ident, r.args[1], x) for x in reasons]     # its refusal on a reason (i1229)
+                out += [("on_reply", ident, k, r.args[1]) for k in VERBS[a.args[1]] if not reasons]
     requested = [a.args[1] for a in said if a.pred == "request" and not isinstance(a.args[0], Ref)]
     response = [a for p in form.parts if p.op == "response" for a in _negated(p.body)]
     for a, negated in response:

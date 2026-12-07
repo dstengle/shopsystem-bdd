@@ -23,9 +23,11 @@ beside spec_lf_facts, whose walk calls it in a context that imports the request 
   complete `done`, fail `failed`, notify `notified`, keep `kept`, name `named`), each a `resp`, and a name also
   `names(R, I, X)`; any other verb is the context's (spec_lf_facts_atoms).
 """
+import json
 import re
 
 import spec_lf_modal
+import spec_lf_reply
 from spec_lf_core import Ref, const
 
 OUTCOMES = {"refuse": "refused", "return": "returned", "complete": "done", "fail": "failed", "notify": "notified",
@@ -58,7 +60,9 @@ def reply(walk, part):
     `done`, refuse `refused` ...), O the replied request's operation, D the service that replies and X the replied
     request's object; its parameters are not said, so two lines on one reply of one operation's request on things of
     one kind are one trigger, and clash as decision 0121 says. Each other atom is the pre-state's, those on what the
-    reply returned (reply-result, i1228) too, its `result` atom left out (`_result`)."""
+    reply returned (reply-result, i1228) too, its `result` atom left out (`_result`). A refusal on one reason
+    (reply-reason, i1229) is the trigger `reply(refused,"<reason>")`: two lines on one reason are one trigger and may
+    clash, two on two reasons are two triggers and never do."""
     found = replies(part)
     if len(found) != 1:
         raise ValueError("no translation of a trigger on %d replies" % len(found))
@@ -70,9 +74,11 @@ def reply(walk, part):
         raise ValueError("no translation of a reply that is no outcome of the request")
     kinds = [r[1] for r in roles if len(r) == 2]
     key = "req(%s,())" % walk.ids.event(verb, sense)
-    walk.emit("trig", "reply(%s)" % kind, key, walk.term(events[0].args[3][0][1]), walk.obj(kinds))
+    reasons = [spec_lf_reply.reason_text(a) for a in part.body if spec_lf_reply.reasoned(a) and a.args[1] == ref]
+    said = "reply(%s)" % kind if not reasons else "reply(%s,%s)" % (kind, json.dumps(reasons[0]))
+    walk.emit("trig", said, key, walk.term(events[0].args[3][0][1]), walk.obj(kinds))
     for item in part.body:
-        if item not in found and item not in events and not _result(item):
+        if item not in found and item not in events and not _result(item) and not spec_lf_reply.reasoned(item):
             walk.literal(item)
 
 

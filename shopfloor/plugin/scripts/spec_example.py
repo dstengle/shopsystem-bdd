@@ -6,7 +6,8 @@ A literal is a declared constant when it is an actor (or another proper noun's n
 (a code that opens with a tool's name, or the code a "runs" takes), an option (a code that opens with `-`, or one
 before "option"), or a rule code of `model` (a code of model.lp's labels, or `model logic`'s L<n>). In a context
 importing the request pack (the domain contract design, §5.2), a value after "with the <parameter>" is example data
-unless it is one of the parameter's declared values, and no code names a command or an option. The reading is of
+unless it is one of the parameter's declared values, a refusal reason of an operation is declared ("with the `no
+stock` reason", reply-reason, i1229), and no code names a command or an option. The reading is of
 the line's text and the lexicon, so it reads a line of either grammar."""
 import re
 
@@ -28,14 +29,15 @@ def constants(lexicon, root=None):
         return word.replace("`", "").strip()
     names = {bare(t.term) for t in lexicon.terms if t.category == "actor"}
     values = {bare(v) for v, _, _, _ in lexicon.values()}
-    params = None
+    params, reasons = None, set()
     if "request" in getattr(lexicon, "imports", ()):
         import domain_model
         params = {}
         for op in (domain_model.load(root).operations() if root is not None else ()):
             for p in op.parameters:
                 params.setdefault(p.name, set()).update(p.values)
-    return names | values | _rule_codes(), names, params
+            reasons.update(r for o in op.outcomes if o.kind == "refused" for r in o.reasons)     # i1229
+    return names | values | reasons | _rule_codes(), names, params
 
 
 def declared(word, text, start, end, known):
