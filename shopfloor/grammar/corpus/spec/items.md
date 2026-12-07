@@ -2168,3 +2168,56 @@ shall [x3: agent the person (constant), x4: service the backlog service (constan
     belong#2(subject: x1, to: x2)
     return(e2, subject: x4, object: x2)
 ```
+
+## r128
+From: b1097 r128.
+
+```reading
+While an item has an item id, when the person notes an idea, the backlog service shall keep another item whose item id exceeds the item id of the item.
+shall [x3: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: item id]
+    of(x2, x1)
+  when [x4: idea]
+    request(e1, backlog.note idea, subject: x3, object: x4)
+  response [x6: item, x7: item id, x8: item id]
+    distinct(x6, x1)
+    of(x7, x6)
+    of(x8, x1)
+    exceed#3(subject: x7, object: x8)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r129
+From: b1097 r129.
+
+```reading
+While an item has an item id that conforms to the item id form, when the person shows the item, the backlog service shall return the item.
+shall [x3: artifact the item id form (constant), x4: agent the person (constant), x5: service the backlog service (constant)]
+  while [x1: item, x2: item id]
+    conforms(x2, x3)
+    of(x2, x1)
+  when
+    request(e1, backlog.show, subject: x4, object: x1)
+  response
+    return(e2, subject: x5, object: x1)
+```
+
+## r130
+From: b1097 r130.
+
+```reading
+While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.
+shall [x3: artifact the earlier item id form (constant), x4: agent the person (constant), x6: service the backlog service (constant), x9: artifact the item id form (constant)]
+  while [x1: item, x2: item id]
+    conforms(x2, x3)
+    of(x2, x1)
+  when [x5: idea]
+    request(e1, backlog.note idea, subject: x4, object: x5)
+  response [x7: item, x8: item id]
+    distinct(x7, x1)
+    of(x8, x7)
+    conforms(x8, x9)
+    keep(e2, subject: x6, object: x7)
+    not
+      change(e3, subject: x6, object: x8)
+```

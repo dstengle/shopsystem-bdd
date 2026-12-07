@@ -2183,3 +2183,52 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
         precede#2(subject: x4, object: x12)
     allocate(e2, subject: x11, object: x4)
 ```
+
+## r244
+From: b1097 r244.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the item is `in-batch` and the item id of the item conforms to the item id form and the workspace of the task holds a kept change that cites the item and no task of the batch is `failed`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `finish task` and the task.
+shall [x5: artifact the item id form (constant), x9: agent the driver (constant), x10: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x4: item id, x6: workspace, x7: kept change]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    status(x3) = `in-batch`
+    of(x4, x3)
+    conforms(x4, x5)
+    of(x6, x2)
+    cite(subject: x7, object: x3)
+    in(x7, x6)
+    not [x8: task]
+      of(x8, x1)
+      status(x8) = `failed`
+  when
+    request(e1, batches.poll, subject: x9, object: x1)
+  response [x11: batch step]
+    instruction(x11) = `finish task`
+    return(e2, subject: x10, object: x11)
+    return(e3, subject: x10, object: x2)
+```
+
+## r245
+From: b1097 r245.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: artifact the item id form (constant), x5: agent the person (constant), x7: service the batches service (constant)]
+  while [x1: item, x3: item id]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+    of(x3, x1)
+    conforms(x3, x4)
+  when [x6: batch]
+    request(e1, batches.open, subject: x5, object: x6)
+  response [x8: task, x9: workspace, x10: workspace name]
+    of(x8, x1)
+    of(x9, x8)
+    in(x3, x10)
+    of(x10, x9)
+    keep(e2, subject: x7, object: x8)
+```
