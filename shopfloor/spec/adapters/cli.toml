@@ -1796,6 +1796,7 @@ requirements = [
   "review-guarantees#r6: While the triage of a review finding on the proposed change of a batch is `fix now`, when a session concludes a review of the batch, the reviews service shall set the status of the batch to `building`.",
   "review-guarantees#r8: While a batch has a proposed change and no review finding on the proposed change whose triage is `fix now` exists, when a session concludes a review of the batch, the reviews service shall set the status of the batch to `awaiting-merge`.",
   "review-guarantees#r13: When a session concludes a review of a batch, the reviews service shall keep a review of the batch that holds the reply of `pr-reviewer`.",
+  "review-guarantees#r14: While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the triage of the review finding is not `fix now` and the review finding cites an item that the batch does not hold, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites no item and notify the session of the review finding and the item.",
 ]
 
 [operations."specification.report coupling"]
