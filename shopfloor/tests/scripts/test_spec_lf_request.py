@@ -66,8 +66,14 @@ def test_the_request_is_the_triggers_and_the_text_a_parameter():
 
 
 def test_an_act_of_a_response_keeps_its_event():
+    said = form("When the person files a note, the notes service shall keep the note.")
+    assert "request(e1, notes.file, subject: x1, object: x2)" in said and "keep(e2, subject: x3, object: x2)" in said
+
+
+def test_an_operation_s_act_of_a_response_without_parameters_is_a_request():
+    """response-request (i1230): a response's act of a verb naming an operation is a request with no parameter said."""
     said = form("When the person files a note, the notes service shall archive the note.")
-    assert "request(e1, notes.file, subject: x1, object: x2)" in said and "archive(e2, subject: x3, object: x2)" in said
+    assert "request(e2, notes.archive, subject: x3, object: x2)" in said and "param(e2" not in said
 
 
 def test_example_data_after_with_the_parameter():

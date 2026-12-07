@@ -8,8 +8,8 @@ From, To)` of each lifecycle, and `op_module(O, A)`, `obj_module(Obj, A)` of the
 object is declared in (v_m9, b610). O is an operation's id (`notes.add`), Obj an object's name, T its attribute's.
 
 Of a line Q (`line_facts`): `requester(Q, O, A)` of its trigger's request of O by the actor A (a kind's name when a K
-requests it: Q governs O), `asks(Q, O, D)` of a response's request of O by its doer D (response-request, b543), and
-of a response's act of a verb naming O with no parameters, which spec_lf_facts keys `req(O,())` (`acted`, b571, b604),
+requests it: Q governs O), `asks(Q, O, D)` of a response's request of O by its doer D (response-request, b543),
+with its parameters or with none (i1230: the form's request, which spec_lf_facts keys `req(O,())`, b571, b604),
 `req_param(Q, O, P)` of each parameter either names, `req_value(Q, O, P, V)` of each value it gives one; `on_refusal(Q,
 Obj)` of a trigger's refusal of a thing of the object Obj (beside the model's `op_object(O, Obj)`, O's object: a line
 on the refusal of what a response asks O for states O's reasons, v_m4); `states_reason(Q,
@@ -116,7 +116,6 @@ class Lines:
             out += self.reasons(ident, req.args[1], response)
         for req in (a for a in response if a.pred == "request"):     # a response's request (b543)
             out += self.request(ident, "asks", req, response)
-        out += self.acted(ident, response)
         out += [("on_refusal", ident, self.obj(x.kind)) for x in self.refused(trigger) if self.obj(x.kind)]
         done = [a for p in form.parts if p.op == "response" for a in _done(p.body)]
         out += self.sets(ident, pre, done)
@@ -136,15 +135,6 @@ class Lines:
     def doer(self, who):
         """The actor a request's subject names, or the object of its kind (a K requests it)."""
         return who.value if who.origin == "constant" else self.obj(who.kind) or who.kind
-
-    def acted(self, ident, response):
-        """`asks` of a response's act of a verb naming an operation with no parameters (b604)."""
-        out = []
-        for a in response:
-            o = a.pred == "event" and self.operations.get((a.args[1], a.args[2]))
-            if o:
-                out.append(("asks", ident, o, self.doer(a.args[3][0][1])))
-        return out
 
     def packed(self, a, words):
         """True of an event atom of a verb of `words` by the request pack's sense of it, not a sense of the context's

@@ -1113,7 +1113,7 @@ shall [x1: agent the person (constant), x5: service the decisions service (const
 
 ## response-request
 
-a response's act that is a request of an operation with its parameters, said as a trigger's request is (b543, design-decisions 0115, 0122)
+a response's act that is a request of an operation, with its parameters said as a trigger's request is or with none (b543, i1230, design-decisions 0115, 0122, 0186)
 
 - Purpose: Lets a response make a request of an operation with its parameters, so a line can say what the core asks of a port.
 - Since: b543

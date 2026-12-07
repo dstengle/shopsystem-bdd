@@ -1884,7 +1884,7 @@ shall [x3: service the contract registry service (constant), x6: service the spe
   response [x7: adapter spec]
     distinct(x7, x1)
     of(x2, x7)
-    deregister(e2, subject: x6, object: x5, for: x7)
+    request(e2, contract registry.deregister, subject: x6, object: x5, for: x7)
 ```
 
 ## r143

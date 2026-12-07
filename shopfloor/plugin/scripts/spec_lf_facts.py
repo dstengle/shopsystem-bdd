@@ -28,6 +28,7 @@ import spec_lf_number
 import spec_lf_option
 import spec_lf_ordered
 import spec_lf_quant
+import spec_lf_request
 import spec_lf_set
 from spec_lf_core import Atom, Box, const, least, next_choice, zero
 from spec_lf_facts_atoms import TIME, Terms
@@ -99,8 +100,8 @@ class Walk(Terms):
             self.roles(p.refs)
             if p.op in ("when", "if"):
                 self.trigger(p)
-            elif p.op == "response":
-                self.response(p.body, set(p.refs))
+            elif p.op == "response":     # a request with no parameter its verb's act (i1230)
+                self.response(spec_lf_request.evented(p).body, set(p.refs))
             else:
                 for item in p.body:
                     self.literal(item)

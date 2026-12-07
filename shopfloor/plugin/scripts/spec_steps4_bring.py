@@ -7,6 +7,7 @@ the items of the checklist", a row `K1 | of | K2` whose K2 the While part, the t
 out: `CONVEY`), with its row, which the line presupposes, said by a Given and no Then (b416); a K1 an act keeps or
 writes is that act's own, its row a Then."""
 import spec_lf_distinct
+import spec_lf_request
 from spec_lf_core import Atom
 
 # the packs' verbs whose act gives a thing out and makes nothing: the CLI pack's print, the request pack's return and
@@ -17,7 +18,9 @@ PRESUPPOSED = ("while", "trigger", "indexical")
 
 
 def bring_response(r, part):
-    """The response's body with the atoms said by a Given here left out, each referent brought in."""
+    """The response's body with the atoms said by a Given here left out, each referent brought in; a request with no
+    parameter said as its verb's act (`evented`, i1230)."""
+    part = spec_lf_request.evented(part)
     if any(isinstance(i, Atom) and i.pred == spec_lf_distinct.PRED for i in part.body):
         for x in part.refs:
             r.bring_in(x)

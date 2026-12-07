@@ -164,8 +164,8 @@ CONSTRUCTS = [
       "<parameter> of <np>", r"o_\w+_Of_t_\w+",
       "If the person enters a design-decision with the title of another design-decision, then the decisions service "
       "shall refuse the request and name the title.", None, "request"),
-    c("response-request", "a response's act that is a request of an operation with its parameters, said as a "
-      "trigger's request is (b543, design-decisions 0115, 0122)", "<doer> shall <operation verb> <np> with the "
+    c("response-request", "a response's act that is a request of an operation, with its parameters said as a "
+      "trigger's request is or with none (b543, i1230, design-decisions 0115, 0122, 0186)", "<doer> shall <operation verb> <np> with the "
       "<parameter> <value>", r"%s_ActReq_%s" % (K, K),
       "When the person enters a design-decision, the decisions service shall publish the design-decision with the "
       "summary `s1`.", None, "request"),
