@@ -43,6 +43,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A started epic is the go-ahead: its items flow without asking** (b1210). `shop work epic flow` names, for each
+  started epic in rank order, each item that is idea, shaped or ready with its next step (`shape item`, `ready item`,
+  `batch item`); `shop work epic follow-up "<title>" --from b<n>` writes a follow-up that joins the epic of the item it
+  follows up; `shop work batch start` takes the ready items of the highest-ranked started epic first, before those of
+  a draft epic or in no epic.
 - **A release note drafted by epic** (b1213). `shop work epic note` gives the items delivered since the newest release
   tag, each under the epic that holds it with the epic's status, so a closed epic reads as closed, then the delivered
   items in no epic; an epic that did not move is left out. The release's CHANGELOG section takes it as drafted.
