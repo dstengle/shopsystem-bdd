@@ -2261,3 +2261,66 @@ route = { option = "--verified-by", repeat = true }
 supersedes = { option = "--supersedes", repeat = true }
 foundation = { option = "--rests-on", repeat = true }
 item = { option = "--item", example = "b1" }
+
+[operations."epics.open"]
+command = "epics open"
+requirements = [
+  "epics#r1: When the person opens an epic with a title and a goal and a quote, the epics service shall keep the epic that has the title, keep the epic that has the goal, keep the epic that has the quote and keep the epic whose status is `draft`.",
+  "epics#r2: If the person opens an epic without a title, then the epics service shall refuse the request and name the title.",
+  "epics#r3: If the person opens an epic without a goal, then the epics service shall refuse the request and name the goal.",
+]
+[operations."epics.open".parameters]
+epic = { option = "--epic", example = "epic-1" }
+title = { option = "--title", example = "title-1" }
+goal = { option = "--goal", example = "goal-1" }
+quote = { option = "--quote", example = "quote-1" }
+
+[operations."epics.start"]
+command = "epics start"
+requirements = [
+  "epics#r4: While an epic is `draft`, when the person starts the epic, the epics service shall set the status of the epic to `started` and keep the epic.",
+  "epics#r5: While an epic is not `draft`, if the person starts the epic, then the epics service shall refuse the request and name the epic.",
+]
+[operations."epics.start".parameters]
+epic = { option = "--epic", example = "epic-1" }
+
+[operations."epics.join"]
+command = "epics join"
+requirements = [
+  "epics#r6: While an epic is not `closed` and an item is in no epic, when the person joins the item to the epic, the epics service shall keep the epic that holds the item.",
+  "epics#r7: If the person joins an item to an epic that does not exist, then the epics service shall refuse the request and name the epic.",
+  "epics#r8: While an epic is `closed`, if the person joins an item to the epic, then the epics service shall refuse the request and name the epic.",
+  "epics#r9: While an epic holds an item, if the person joins the item to another epic, then the epics service shall refuse the request and name the epic.",
+]
+[operations."epics.join".parameters]
+item = { option = "--item", example = "item-1" }
+epic = { option = "--epic", example = "epic-1" }
+
+[operations."epics.remove"]
+command = "epics remove"
+requirements = [
+  "epics#r10: While an epic holds an item, when the person removes the item from the epic, the epics service shall keep an epic that does not hold the item.",
+  "epics#r11: While an epic exists and an item that the epic does not hold exists, if the person removes the item from the epic, then the epics service shall refuse the request and name the item.",
+]
+[operations."epics.remove".parameters]
+item = { option = "--item", example = "item-1" }
+epic = { option = "--epic", example = "epic-1" }
+
+[operations."epics.close"]
+command = "epics close"
+requirements = [
+  "epics#r12: While an epic is not `closed`, when the person closes the epic, the epics service shall set the status of the epic to `closed` and keep the epic.",
+  "epics#r13: While an epic is `closed`, if the person closes the epic, then the epics service shall refuse the request and name the epic.",
+]
+[operations."epics.close".parameters]
+epic = { option = "--epic", example = "epic-1" }
+
+[operations."epics.show"]
+command = "epics show"
+requirements = [
+  "epics#r14: When the person shows an epic, the epics service shall return the epic, the title of the epic, the goal of the epic, every quote of the epic, every item in the epic and the status of every item in the epic.",
+  "epics#r15: While an epic holds a prerequisite and an item that has a dependency on the prerequisite, when the person shows the epic, the epics service shall return the prerequisite that precedes the item.",
+  "epics#r16: If the person shows an epic that does not exist, then the epics service shall refuse the request and name the epic.",
+]
+[operations."epics.show".parameters]
+epic = { option = "--epic", example = "epic-1" }
