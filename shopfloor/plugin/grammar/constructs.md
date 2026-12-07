@@ -1235,7 +1235,7 @@ a reply trigger on a refusal for one reason, "with the `<reason>` reason" after 
 - Since: i1229
 - Form: <service> refuses the request to <operation verb> <np> with the `<reason>` reason
 - Functions: `rr_With`
-- Cited by: checking#r193, checking#r194, consistency#r56, consistency#r57, parsing#r46, parsing#r47, parsing#r48
+- Cited by: checking#r193, checking#r194, consistency#r56, consistency#r57, parsing#r46, parsing#r47, parsing#r51
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 

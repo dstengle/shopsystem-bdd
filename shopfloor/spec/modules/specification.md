@@ -40,6 +40,7 @@ object requirement kind of text
   relations: has → zero count (many)
   relations: has → reply result (many)
   relations: has → replied reason (many)
+  relations: has → replied operation (one)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -588,4 +589,6 @@ object reply result kind of text
 object fan-out kind of text
 
 object replied reason kind of text
+
+object replied operation kind of operation
 ```

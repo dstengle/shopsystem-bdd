@@ -499,12 +499,12 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the replied reason r2
 
-  @g48 @r48
-  Scenario: A reply trigger on a reason no outcome of the operation has is refused
+  @g51 @r51
+  Scenario: A reply trigger on a reason no outcome of its replied operation has is refused
     Given a requirement r1
     And the requirement r1 uses `reply-reason`
     And a replied reason r2
-    And no operation outcome has the replied reason r2
+    And no operation outcome of a replied operation of the requirement r1 has the replied reason r2
     And the requirement r1 has the replied reason r2
     When the person parses the requirement r1
     Then the language service refuses this request

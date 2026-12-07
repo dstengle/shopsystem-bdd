@@ -731,20 +731,22 @@ shall [x1: agent the person (constant), x3: thing `reply-reason` (parameter), x4
     return(e2, subject: x4, object: x5)
 ```
 
-## r48
-From: i1229 r48.
+## r51
+Retires: r48. From: i1236 r51.
 
 ```reading
-While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.
-shall [x2: thing `reply-reason` (parameter), x5: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome of the replied operation of the requirement has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.
+shall [x2: thing `reply-reason` (parameter), x6: agent the person (constant), x7: service the language service (constant), x8: request "the request the trigger makes" (indexical)]
   while [x1: requirement, x3: replied reason]
     use(subject: x1, object: x2)
-    not [x4: operation outcome]
+    not [x4: operation outcome, x5: replied operation]
+      of(x5, x1)
+      of(x4, x5)
       of(x3, x4)
     of(x3, x1)
   if
-    request(e1, language.parse, subject: x5, object: x1)
+    request(e1, language.parse, subject: x6, object: x1)
   response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x3)
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x3)
 ```
