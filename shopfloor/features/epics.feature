@@ -228,6 +228,15 @@ Feature: Epics
     And the epics service returns the status of the item i4
     And the epics service returns the status of the item i5
 
+  @g21 @r21
+  Scenario: A release note leaves out an epic that did not move
+    Given a release note r1
+    And the release note r1 exists
+    And an epic e1
+    And the epic e1 holds no item in the release note r1
+    When the person drafts the release note r1
+    Then the epics service does not return the epic e1
+
   @g22 @r22
   Scenario: The roadmap gives the epics in rank order
     Given an epic e1
@@ -289,3 +298,49 @@ Feature: Epics
     Then the epic e1 holds the item i1
     And the item i1 precedes the item i2
     And the epics service returns the item i2
+
+  @g27 @r27
+  Scenario: A release note gives each epic that moved with its delivered item under it
+    Given an item i1
+    And a release note r1
+    And the release note r1 holds the item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    When the person drafts the release note r1
+    Then the epics service returns the epic e1
+    And the epics service returns the item i1
+
+  @g28 @r28
+  Scenario: A release note says which epic that moved is closed
+    Given an epic e1
+    And the status of the epic e1 is `closed`
+    And an item i1
+    And a release note r1
+    And the release note r1 holds the item i1
+    And the epic e1 holds the item i1
+    When the person drafts the release note r1
+    Then the epics service returns the epic e1
+    And the epics service returns the status of the epic e1
+
+  @g29 @r29
+  Scenario: A release note gives the delivered items in no epic
+    Given an item i1
+    And a release note r1
+    And the release note r1 holds the item i1
+    And no epic holds the item i1
+    When the person drafts the release note r1
+    Then the epics service returns the item i1
+
+  @g30 @r30
+  Scenario: A release note gives the items in no epic after the epics
+    Given an item i1
+    And a release note r1
+    And the release note r1 holds the item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And an item i2
+    And the release note r1 holds the item i2
+    And no epic holds the item i2
+    When the person drafts the release note r1
+    Then the epic e1 precedes the item i2
+    And the epics service returns the epic e1
