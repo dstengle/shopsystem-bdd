@@ -42,6 +42,8 @@ REASONED = ("If the registry refuses the request to publish a design-decision wi
             "the decisions service shall keep the design-decision.")
 UNREASONED = REASONED.replace("summary taken", "title taken")
 FORBIDDEN = REASONED.replace("shall keep", "shall not keep")
+# a reason of another operation of the registry than the replied publish (r51, i1236)
+WITHDRAW = "  operation withdraw(design-decision)  outcomes: done | refused: title taken\n"
 CLOSED = "registry closed"     # a second reason of the registry's publish, for two lines on two reasons (r57)
 
 
@@ -106,6 +108,18 @@ def requesting(step, text=REQUESTING):
         step.context.setdefault("ids", {})[name] = "thing"
 
 
+def unreasoned(step):
+    """The request context with r1 a refusal's trigger on `title taken`, a reason the registry's publish, the replied
+    operation, has no refusal of though its withdraw has (parsing r51, i1236): the reason is read of the replied
+    operation's outcomes, not of every operation's."""
+    requesting(step, UNREASONED)
+    port = layout.located(step.repo).spec.rglob("registry.md")
+    port = next(p for p in port if "refused: " in p.read_text())
+    text = port.read_text()
+    at = text.rindex("```\n")
+    port.write_text(text[:at] + WITHDRAW + text[at:])
+
+
 def replying(step):
     """The request context with r1 a trigger on the registry's reply to the request to publish (b626)."""
     requesting(step, REPLYING)
@@ -163,8 +177,9 @@ ROWS = [
      clashing, {}),
     (("requirement use `reply-reason`", "requirement has replied reason", "requirement oblige act",
       "requirement forbid act"), apart, {}),
-    (("requirement use `reply-reason`", "requirement has replied reason"), lambda step: requesting(step, UNREASONED),
-     {"r2": 'the replied reason "`title taken`"'}, ("no operation outcome has replied reason",)),
+    (("requirement use `reply-reason`", "requirement has replied reason"), unreasoned,
+     {"r2": 'the replied reason "`title taken`"'},
+     ("no operation outcome of a replied operation of the requirement has replied reason",)),
     (("requirement use `reply-reason`",), lambda step: requesting(step, REASONED), {}),
     (("requirement use `reply-result`", "requirement has reply result"), lambda step: requesting(step, UNYIELDED),
      {"r2": 'the reply result "a design-decision"'}, ("requirement use operation",)),
