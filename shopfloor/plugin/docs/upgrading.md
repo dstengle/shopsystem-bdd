@@ -48,6 +48,15 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.59 to 0.60
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**Handoffs and agent models (0.60.0).** Before you restart, ask the session for a handoff: it writes one with `shop work
+handoff`, and the next session is shown it at start until it takes it up. The model each agent role runs on is now a
+setting, `[agents]` in `.shop/delivery.toml`; with none, every role runs as before.
+
 ## From 0.58 to 0.59
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository

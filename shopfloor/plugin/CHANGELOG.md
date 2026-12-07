@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.60 | [0.60.0](#0600-handoffs-between-sessions-agent-models-as-settings-and-grammar-for-execution-graphs) |
 | 0.59 | [0.59.0](#0590-epics-the-roadmap-and-work-that-flows-without-asking) |
 | 0.58 | [0.58.0](#0580-the-plugins-code-rules-only-where-a-context-names-them-two-reported-fixes-and-faster-test-runs) |
 | 0.57 | [0.57.0](#0570-shop-ci-gates-a-ci-step-on-its-exit) |
@@ -42,8 +43,13 @@ been renamed or retired since.
 | 0.30 | [0.30.0](#0300-released-as-100-codified-requirements) |
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
-## Unreleased
+## 0.60.0: handoffs between sessions, agent models as settings and grammar for execution graphs
 
+- **The model each agent role runs on is a setting** (i1224). `.shop/delivery.toml`'s `[agents]` table names a model
+  (`haiku`, `sonnet` or `opus`) for each role: implementer, fixer, reviewer, shaper, judge and runner, each `opus` but
+  the runner `haiku` by default. `shop work batch advance` names it on each step that dispatches an agent, the batch
+  workflow runs the agent on it, `shop measure batch` shows it among the knobs, and `shop work inspect` fails on a model
+  it does not know.
 - **A reply trigger names the refusal reason it handles** (i1229, construct `reply-reason`). "If the batches service
   refuses the request to finish a task with the `scenario breaks` reason, ..." keeps the reason as `reason(r,
   "scenario breaks")` of the refused request; a reason no refusal of the operation declares is refused naming it.
