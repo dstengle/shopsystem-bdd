@@ -4,6 +4,7 @@ adapter says (adapter_cli_respond)."""
 import json
 
 import epic
+import epic_roadmap
 from backlog_view import cell
 
 
@@ -33,6 +34,9 @@ def add_parsers(sub):
                                      "order")
     s.add_argument("epic", help="the epic, epic-<n>")
     s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
+    s = cmds.add_parser("roadmap", help="the roadmap: each epic that is not closed in rank order with its items, each "
+                                        "after the items it depends on and else by value, then the items in no epic")
+    s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
 
 
 def shown(found, items):
@@ -52,6 +56,8 @@ def as_dict(found, items):
 
 def cmd_epic(args):
     root, which = args.root, args.epic_cmd
+    if which == "roadmap":
+        return epic_roadmap.cmd_roadmap(args)
     if which == "show":
         found, items = epic.show(root, args.epic)
         print(json.dumps(as_dict(found, items)) if args.json else "\n".join(shown(found, items)))

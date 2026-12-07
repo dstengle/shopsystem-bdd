@@ -205,20 +205,23 @@ def remove(root, item, name):
     return _put(root, found, "epic: %s removed from %s" % (item, name))
 
 
-def ordered(items):
-    """The items in dependency order: each after every item of the list it depends on, else by number."""
+def by_number(item):
+    return backlog_items.number(item.name)
+
+
+def ordered(items, key=by_number):
+    """The items in dependency order: each after every item of the list it depends on, else by `key` (by number)."""
     held = {i.name: i for i in items}
     out, done = [], set()
 
     def visit(item, path):
         if item.name in done or item.name in path:
             return
-        for dep in sorted(item.depends_on, key=backlog_items.number):
-            if dep in held:
-                visit(held[dep], path | {item.name})
+        for dep in sorted((held[d] for d in item.depends_on if d in held), key=key):
+            visit(dep, path | {item.name})
         done.add(item.name)
         out.append(item)
-    for item in sorted(items, key=lambda i: backlog_items.number(i.name)):
+    for item in sorted(items, key=key):
         visit(item, set())
     return out
 

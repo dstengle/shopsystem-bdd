@@ -1271,6 +1271,26 @@ Prints an epic: its title, status, goal and quotes, and a table of its items wit
 items of the epic it depends on. Writes nothing; an epic that does not exist is refused, naming it.\
 Synopsis: `shop work epic show [--json] epic`
 
+#### `shop work epic rank`
+
+Gives an epic that is not closed its place among the epics that are not closed, `1` the first, kept as `rank:` in its
+file and committed; when another epic holds that place, it and each epic after it move one place on, in the same
+commit. A closed epic, or one that does not exist, is refused, naming it.\
+Synopsis: `shop work epic rank epic rank`
+
+```
+$ shop work epic rank epic-1 1
+epic-1 "Epics flow end to end" ranked 1
+```
+
+#### `shop work epic roadmap`
+
+Prints the roadmap: each epic that is not closed, in rank order (an epic with no rank after the ranked ones), with its
+status, its rank and a table of its items with their statuses and values, each item after the items of the epic it
+depends on and otherwise by value, the highest first; then the open items in no epic, in the same order. A closed
+epic is left out. Writes nothing.\
+Synopsis: `shop work epic roadmap [--json]`
+
 #### `shop work decision`
 
 Writes a design-decision, `spec/decisions/<nnnn>-<slug>.md`, rewrites `spec/decisions/index.md`, and commits both.\

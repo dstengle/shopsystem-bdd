@@ -43,6 +43,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The roadmap: epics in the person's rank order, each with its items, then the items in no epic** (b1209).
+  `shop work epic rank epic-<n> <rank>` gives an epic that is not closed its place, 1 the first, the epics at and after
+  it moving one place on; `shop work epic roadmap` gives each epic that is not closed in rank order with its title,
+  status and items, each after the items it depends on and otherwise by value, then the open items in no epic.
 - **Epics: the person states a goal with a finish and the items that serve it** (b1208). `shop work epic open
   "<title>" --goal "<the person's words>" --quote quote-<n>` keeps a draft epic as `.shop/epics/<n>.md`, named
   `epic-<n>`; `shop work epic start epic-<n>` gives it the person's go-ahead and `shop work epic close epic-<n>` ends

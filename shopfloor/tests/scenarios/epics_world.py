@@ -34,7 +34,8 @@ def mine(step):
 
 
 def world(step):
-    return step.context.setdefault("epics", {"epics": {}, "items": [], "quotes": [], "deps": {}, "needs": {}})
+    return step.context.setdefault("epics", {"epics": {}, "items": [], "quotes": [], "deps": {}, "needs": {},
+                                                "values": {}})
 
 
 def number(name):
@@ -88,7 +89,7 @@ def status_of(name):
 def write_item(step, name):
     deps = [world(step)["deps"][d] for d in world(step)["needs"].get(name, ()) if world(step)["deps"].get(d)]
     found = backlog_items.Item(item_name(name), "item/ex.com/prod/ctx/%s" % item_name(name), "Title of %s" % name,
-                               status_of(name), "own", depends_on=tuple(item_name(d) for d in deps))
+                               status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps))
     path = layout.located(step.repo).backlog / ("%s.md" % found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))

@@ -61,6 +61,15 @@ def given_status(step):
     return None
 
 
+@local("GivenK_A", "item")
+def given_value(step):
+    """`the value of the item i1 is v`: the value its file is written with."""
+    if not E.mine(step) or step.attribute != "value":
+        return False
+    E.world(step)["values"][step.names[0]] = step.values[0].strip("`")
+    return None
+
+
 @local("GivenDoes")
 def given_does(step):
     """`the epic e1 has the title t1` (a goal, a quote), `the epic e1 holds the item i1`, `the dependency d1 is on
@@ -121,6 +130,9 @@ def when_requests(step):
         E.run(step, "open", *args)
         return None
     E.prepare(step)
+    if operation == "show roadmap":
+        E.run(step, "roadmap")
+        return None
     target = next(n for n in step.names if n.startswith("e"))
     E.world(step)["acted"] = E.epic_name(target)
     if operation in ("join", "remove"):
