@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | b1209 | pending | batch-270-b1209 |
+| t1 | b1209 | running | batch-270-b1209 |
 
 ## Plan
 
