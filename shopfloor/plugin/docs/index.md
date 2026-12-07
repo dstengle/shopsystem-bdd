@@ -121,6 +121,7 @@ Claude picks these up from what you type. You never have to name one.
 |---|---|
 | `shopfloor:brainstorming` | Works an idea through with you, one question at a time, until what you want and why is clear enough to shape. |
 | `shopfloor:shaping-items` | Sets up a repository with no spec yet, and turns what you want built here into an item with requirement lines, and readies it. |
+| `shopfloor:breaking-down-an-epic` | Breaks a goal larger than one item into its items, each a vertical slice usable end to end, with the order they depend on. |
 | `shopfloor:building-a-batch` | Builds the ready items in a batch and takes it to one reviewed pull request. |
 | `shopfloor:taking-in-a-request` | Answers a request another context asked of this one, from offer to accepted item. |
 | `shopfloor:raising-a-request` | Asks an upstream context for behaviour you need, in that context's own words. |
