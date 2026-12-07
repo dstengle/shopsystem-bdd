@@ -210,7 +210,7 @@ def test_the_files_of_this_repository_have_their_forms_frontmatter(form, folder)
 
 
 # the forms whose folder the kind form's entry says nothing of: their kinds are the table's alone
-NOT_IN_THE_ENTRY = {"batch plan", "review record", "defect", "request", "quote", "directive"}
+NOT_IN_THE_ENTRY = {"batch plan", "review record", "defect", "request", "quote", "directive", "epic"}
 
 
 def entry_kinds():
