@@ -1,9 +1,10 @@
 """The epics' commands of `work` (capability epics, b1208): `work epic open`, `start`, `join`, `remove`, `close`,
-`rank`, `show`, `roadmap`, `note`, `flow` and `follow-up`, their parsers and dispatch, so that scripts/work stays small. A refusal is
+`rank`, `show`, `roadmap`, `note`, `flow`, `follow-up` and `clusters`, their parsers and dispatch, so that scripts/work stays small. A refusal is
 epic's `Refused`, which the CLI adapter says (adapter_cli_respond)."""
 import json
 
 import epic
+import epic_clusters
 import epic_flow
 import epic_note
 import epic_roadmap
@@ -50,6 +51,9 @@ def add_parsers(sub):
                                           "item")
     s.add_argument("title", help="the follow-up's title, one line")
     s.add_argument("--from", dest="item", required=True, help="the item it follows up, b<n>")
+    s = cmds.add_parser("clusters", help="the ideas in no epic grouped by their dependencies, each with its "
+                                         "capability: candidate epics to propose to the person")
+    s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
 
 
 def shown(found, items):
@@ -77,6 +81,8 @@ def cmd_epic(args):
         return epic_flow.cmd_flow(args)
     if which == "follow-up":
         return epic_flow.cmd_follow_up(args)
+    if which == "clusters":
+        return epic_clusters.cmd_clusters(args)
     if which == "show":
         found, items = epic.show(root, args.epic)
         print(json.dumps(as_dict(found, items)) if args.json else "\n".join(shown(found, items)))
