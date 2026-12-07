@@ -4,14 +4,12 @@ role given is the judge, an agent model given `opus`, or, once a Given says it d
 settings form, `gpt` (`OUTSIDE`); the settings file holding the role is `[agents]` of the context's delivery settings,
 written before shop_handlers_inspect's `runs` commits the repository. `names the agent role a1`: the one error names
 `agent role:judge`."""
-import hashlib
 import sys
-from pathlib import Path
 
 from plumbing import layout
 
-HERE = Path(__file__).resolve().parent
-I = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "shop_handlers_inspect.py").encode()).hexdigest()[:12]]
+I = next(m for m in list(sys.modules.values())
+         if getattr(m, "__file__", None) and m.__file__.endswith("/shop_handlers_inspect.py"))
 W = sys.modules["shop_work_queue_world"]
 ROLE = "judge"
 OUTSIDE = "gpt"
