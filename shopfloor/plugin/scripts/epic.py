@@ -210,19 +210,16 @@ def by_number(item):
 
 
 def ordered(items, key=by_number):
-    """The items in dependency order: each after every item of the list it depends on, else by `key` (by number)."""
-    held = {i.name: i for i in items}
-    out, done = [], set()
-
-    def visit(item, path):
-        if item.name in done or item.name in path:
-            return
-        for dep in sorted((held[d] for d in item.depends_on if d in held), key=key):
-            visit(dep, path | {item.name})
+    """The items in dependency order: each after every item of the list it depends on; of the items whose prerequisites
+    are all placed, the first by `key` (by number) goes next. When a cycle leaves none ready, the first left by `key`."""
+    held = {i.name for i in items}
+    left, out, done = sorted(items, key=key), [], set()
+    while left:
+        ready = [i for i in left if all(d in done or d not in held for d in i.depends_on)]
+        item = ready[0] if ready else left[0]
+        left.remove(item)
         done.add(item.name)
         out.append(item)
-    for item in sorted(items, key=key):
-        visit(item, set())
     return out
 
 
