@@ -2359,7 +2359,7 @@ requirements = [
 ]
 
 [operations."epics.draft"]
-command = "work draft"
+command = "work epic note"
 requirements = [
   "epics#r21: While a release note exists and an epic holds no item in the release note, when the person drafts the release note, the epics service shall not return the epic.",
   "epics#r27: While an epic holds an item in a release note, when the person drafts the release note, the epics service shall return the epic and the item.",
@@ -2368,4 +2368,4 @@ requirements = [
   "epics#r30: While an epic holds an item in a release note and another item in the release note is in no epic, when the person drafts the release note, the epics service shall return the epic that precedes the item.",
 ]
 [operations."epics.draft".parameters]
-"release note" = { option = "--release-note", example = "release note-1" }
+"release note" = { option = "--since", example = "v0.1.0" }

@@ -72,6 +72,10 @@ def then_does(step):
         assert E.item_name(step.names[1]) in parts(step).get(E.epic_name(step.names[0]), []), step.text
     elif step.term == "holds":
         assert E.item_name(step.names[1]) in kept(step, step.names[0]).items, step.text
+    elif step.term == "precede" and drafted(step):     # the epic's heading before the item's line
+        rows = noted(step)
+        first, then = said(step.names[0]), said(step.names[1])
+        assert first in rows and then in rows and rows.index(first) < rows.index(then), (step.text, rows)
     elif step.term == "precede":
         rows = rows_of(step)
         first, then = (E.item_name(n) for n in step.names)
@@ -121,6 +125,8 @@ def shown(step, name, np):
     """Whether `work epic show` printed the thing: an epic's id, a title, a goal or a quote; an item's row; an item's
     status in its row."""
     out = step.context["result"].stdout
+    if drafted(step):
+        return noted_shown(step, name, np)
     if np.startswith("the status of the epic "):     # its heading, `## epic-N "<title>" (<status>, ...)`
         head = re.search(r'^## %s ".*" \(([\w-]+),' % E.epic_name(name), out, re.MULTILINE)
         return head is not None and head.group(1) == E.held(step, name)["status"]
@@ -131,6 +137,30 @@ def shown(step, name, np):
         return E.item_name(name) in rows_of(step)
     word = {"e": E.epic_name, "t": E.title_of, "g": E.goal_of, "q": E.quote_name}[name[0]](name)
     return re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(word), out) is not None
+
+
+def drafted(step):
+    return step.context["requested"][0] == "epics.draft"
+
+
+def noted(step):
+    """The release note `work epic note` printed, in order: each epic's `epic-N` (its heading) and each item's id."""
+    out = []
+    for line in step.context["result"].stdout.splitlines():
+        head = re.match(r'^### (epic-\d+) ".*" \(([\w-]+)\)$', line)
+        row = re.match(r"^- \*\*.*\*\* \((b\d+)\)\.$", line)
+        out += [head.group(1)] if head else [row.group(1)] if row else []
+    return out
+
+
+def noted_shown(step, name, np):
+    """Whether the release note gave the epic (its heading), the item (its line) or the epic's status (in its
+    heading, as the epic's file says)."""
+    out = step.context["result"].stdout
+    if np.startswith("the status of the epic "):
+        head = re.search(r'^### %s ".*" \(([\w-]+)\)$' % E.epic_name(name), out, re.MULTILINE)
+        return head is not None and head.group(1) == E.held(step, name)["status"]
+    return said(name) in noted(step)
 
 
 def roadmap(step):

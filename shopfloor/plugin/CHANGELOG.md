@@ -43,6 +43,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A release note drafted by epic** (b1213). `shop work epic note` gives the items delivered since the newest release
+  tag, each under the epic that holds it with the epic's status, so a closed epic reads as closed, then the delivered
+  items in no epic; an epic that did not move is left out. The release's CHANGELOG section takes it as drafted.
 - **The roadmap: epics in the person's rank order, each with its items, then the items in no epic** (b1209).
   `shop work epic rank epic-<n> <rank>` gives an epic that is not closed its place, 1 the first, the epics at and after
   it moving one place on; `shop work epic roadmap` gives each epic that is not closed in rank order with its title,

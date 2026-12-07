@@ -35,7 +35,7 @@ def mine(step):
 
 def world(step):
     return step.context.setdefault("epics", {"epics": {}, "items": [], "quotes": [], "deps": {}, "needs": {},
-                                                "values": {}})
+                                                "values": {}, "noted": []})
 
 
 def number(name):
@@ -86,10 +86,10 @@ def status_of(name):
     return STATUSES[number(name) % len(STATUSES)]
 
 
-def write_item(step, name):
+def write_item(step, name, status=None):
     deps = [world(step)["deps"][d] for d in world(step)["needs"].get(name, ()) if world(step)["deps"].get(d)]
     found = backlog_items.Item(item_name(name), "item/ex.com/prod/ctx/%s" % item_name(name), "Title of %s" % name,
-                               status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps))
+                               status or status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps))
     path = layout.located(step.repo).backlog / ("%s.md" % found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))
@@ -121,6 +121,17 @@ def prepare(step):
         path = layout.located(step.repo).epics / ("%d.md" % number(name))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(epic.render(found))
+    step.context["head"] = W().init(step.repo)
+    if world(step)["noted"]:
+        released(step)
+
+
+def released(step):
+    """The release note's items delivered after the newest release tag: the repository tagged `v0.1.0` with them
+    not delivered, then each written `delivered` and committed."""
+    W().git(step.repo, "tag", "v0.1.0")
+    for name in world(step)["noted"]:
+        write_item(step, name, "delivered")
     step.context["head"] = W().init(step.repo)
 
 
