@@ -962,3 +962,8 @@ changed = []
 purpose = "Lets a reply trigger say what the reply returned or refused with, so a While or a relative clause of the line reads the reply's thing and a transition can route by it."
 since = "i1228"
 changed = []
+
+[constructs.reply-reason]
+purpose = "Lets a reply trigger name the refusal reason it handles, so each reason of an operation's refusal is its own transition, and spec logic and the bound check read the line per reason."
+since = "i1229"
+changed = []

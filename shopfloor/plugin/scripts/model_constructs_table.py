@@ -192,6 +192,11 @@ CONSTRUCTS = [
       "request to <operation verb> <np> with <np>", r"rr_\w+",
       "When the decisions service completes the request to enter a design-decision and returns a design-decision "
       "whose tier is `check`, the decisions service shall keep the design-decision.", None, "request"),
+    c("reply-reason", "a reply trigger on a refusal for one reason, \"with the `<reason>` reason\" after refuse, a "
+      "reason a refusal outcome of the operation has, kept as the replied reason of the refused request (i1229, "
+      "design-decision 0186)", "<service> refuses the request to <operation verb> <np> with the `<reason>` reason",
+      r"rr_With", "If the registry refuses the request to publish a design-decision with the `summary taken` reason, "
+      "then the decisions service shall keep the design-decision.", r"rr_With .*k_reason_Named", "request"),
     # relations
     c("of-relation", "a noun of another by a relation row", "<noun> of|in <np>", r"r\d+_\w+_Mod",
       "When a session ends a stage, `work` shall print the worktree of the session."),
