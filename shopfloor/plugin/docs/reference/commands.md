@@ -1291,6 +1291,15 @@ depends on and otherwise by value, the highest first; then the open items in no 
 epic is left out. Writes nothing.\
 Synopsis: `shop work epic roadmap [--json]`
 
+#### `shop work epic note`
+
+Drafts the release note for the next release's CHANGELOG section: the items delivered since the newest release tag
+(an item `delivered` now that was not at the tag; every delivered item where no tag is reachable), each epic that holds
+one of them in rank order as a heading with its status, `closed` or not, and its delivered items under it, then the
+delivered items in no epic. An epic that holds no delivered item is left out. `--since <tag or commit>` drafts from
+another release; one git does not know is refused, naming it. Writes nothing.\
+Synopsis: `shop work epic note [--since SINCE] [--json]`
+
 #### `shop work decision`
 
 Writes a design-decision, `spec/decisions/<nnnn>-<slug>.md`, rewrites `spec/decisions/index.md`, and commits both.\

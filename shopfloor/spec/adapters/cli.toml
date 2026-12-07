@@ -2357,3 +2357,15 @@ requirements = [
   "epics#r25: While an epic whose status is not `closed` holds an item whose value is `high-value` that has no dependency and an item whose value is `low-value`, when the person shows the roadmap, the epics service shall return the item whose value is `low-value` that the item whose value is `high-value` precedes.",
   "epics#r26: While an epic whose status is not `closed` holds an item and an item is in no epic, when the person shows the roadmap, the epics service shall return the item that the item in the epic precedes.",
 ]
+
+[operations."epics.draft"]
+command = "work epic note"
+requirements = [
+  "epics#r21: While a release note exists and an epic holds no item in the release note, when the person drafts the release note, the epics service shall not return the epic.",
+  "epics#r27: While an epic holds an item in a release note, when the person drafts the release note, the epics service shall return the epic and the item.",
+  "epics#r28: While an epic is `closed` and the epic holds an item in a release note, when the person drafts the release note, the epics service shall return the epic and the status of the epic.",
+  "epics#r29: While an item in a release note is in no epic, when the person drafts the release note, the epics service shall return the item.",
+  "epics#r30: While an epic holds an item in a release note and another item in the release note is in no epic, when the person drafts the release note, the epics service shall return the epic that precedes the item.",
+]
+[operations."epics.draft".parameters]
+"release note" = { option = "--since", example = "v0.1.0" }

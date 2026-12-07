@@ -1,9 +1,10 @@
-"""The epics' commands of `work` (capability epics, b1208): `work epic open`, `start`, `join`, `remove`, `close` and
-`show`, their parsers and dispatch, so that scripts/work stays small. A refusal is epic's `Refused`, which the CLI
-adapter says (adapter_cli_respond)."""
+"""The epics' commands of `work` (capability epics, b1208): `work epic open`, `start`, `join`, `remove`, `close`,
+`rank`, `show`, `roadmap` and `note`, their parsers and dispatch, so that scripts/work stays small. A refusal is
+epic's `Refused`, which the CLI adapter says (adapter_cli_respond)."""
 import json
 
 import epic
+import epic_note
 import epic_roadmap
 from backlog_view import cell
 
@@ -37,6 +38,10 @@ def add_parsers(sub):
     s = cmds.add_parser("roadmap", help="the roadmap: each epic that is not closed in rank order with its items, each "
                                         "after the items it depends on and else by value, then the items in no epic")
     s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
+    s = cmds.add_parser("note", help="the release note: the items delivered since the newest release tag, each under "
+                                     "the epic that holds it with the epic's status, then those in no epic")
+    s.add_argument("--since", help="the release tag or commit to draft from (default: the newest release tag)")
+    s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
 
 
 def shown(found, items):
@@ -58,6 +63,8 @@ def cmd_epic(args):
     root, which = args.root, args.epic_cmd
     if which == "roadmap":
         return epic_roadmap.cmd_roadmap(args)
+    if which == "note":
+        return epic_note.cmd_note(args)
     if which == "show":
         found, items = epic.show(root, args.epic)
         print(json.dumps(as_dict(found, items)) if args.json else "\n".join(shown(found, items)))

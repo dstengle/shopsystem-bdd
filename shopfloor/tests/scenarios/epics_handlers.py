@@ -40,7 +40,7 @@ def given_thing(step):
     return None
 
 
-for _kind in ("epic", "item", "prerequisite", "quote", "title", "goal", "dependency"):
+for _kind in ("epic", "item", "prerequisite", "quote", "title", "goal", "dependency", "release note"):
     local("GivenK", _kind)(given_thing)
 
 
@@ -80,7 +80,11 @@ def given_does(step):
     if step.term == "exist" or subject == "no epic":
         return None
     first, second = step.names[0], step.names[-1]
-    if subject.startswith("the epic ") and step.term == "holds":
+    if subject.startswith("the release note ") and step.term == "holds":    # delivered since the release tag
+        world["noted"].append(second)
+    elif subject.startswith("the epic ") and step.term == "holds" and second.startswith("r"):
+        return None     # `holds no item in the release note r1`: no item of the epic is delivered
+    elif subject.startswith("the epic ") and step.term == "holds":
         E.held(step, first)["items"].append(second)
     elif subject.startswith("the epic ") and step.term == "has":
         kind = step.nps[0].split()[1]
@@ -130,8 +134,8 @@ def when_requests(step):
         E.run(step, "open", *args)
         return None
     E.prepare(step)
-    if operation == "show roadmap":
-        E.run(step, "roadmap")
+    if operation in ("show roadmap", "draft"):
+        E.run(step, "roadmap" if operation == "show roadmap" else "note")
         return None
     target = next(n for n in step.names if n.startswith("e"))
     E.world(step)["acted"] = E.epic_name(target)
