@@ -1064,6 +1064,8 @@ requirements = [
   "batches#r100: While an item in a batch is `in-batch`, when the person merges the proposed change of the batch, the batches service shall deliver the item and set the status of the batch to `merged`.",
   "batches#r102: When the person merges the proposed change of a batch, the batches service shall keep no review folder of the batch and return the batch summary of the batch.",
   "batches#r105: While an item in a batch is `in-batch` and the item has a request line of a context request and the context request is `accepted`, when the person merges the proposed change of the batch, the batches service shall resolve the context request.",
+  "batches#r246: While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.",
+  "batches#r247: While an epic whose status is `started` holds an item in a batch, when the person merges the proposed change of the batch, the batches service shall return the epic and every item in the epic whose status is not `delivered`.",
 ]
 
 [operations."batches.abandon"]
