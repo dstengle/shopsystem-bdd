@@ -373,3 +373,18 @@ declined, withdrawn, answered and listed.
 ### [g121] An idea kept while the shared store holds a change this repository lacks names pull first
 - [r121] While the shared store is `rejecting` and the shared store holds a kept change that this repository does not hold, when the person notes an idea, the backlog service shall keep an item whose status is `idea`, name the shared store, the rejection of the shared store and `pull first` and complete the request.
 
+### [g122] An open item placed in a capability belongs to it
+- [r122] While a capability exists and the status of an item is one of `idea`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person places the item in the capability, the backlog service shall keep the item that belongs to the capability.
+
+### [g123] An item is not placed in a capability that does not exist
+- [r123] If the person places an item in a capability that does not exist, then the backlog service shall refuse the request and name the capability.
+
+### [g124] A closed item is not placed in a capability
+- [r124] While the status of an item is one of `delivered`, `refused` or `withdrawn`, if the person places the item in a capability, then the backlog service shall refuse the request and name the item.
+
+### [g125] The backlog gives the capability each item belongs to
+- [r125] While an item belongs to a capability, when the person lists the backlog, the backlog service shall return the item and the capability that the item belongs to.
+
+### [g126] An item shown gives the capability it belongs to
+- [r126] While an item belongs to a capability, when the person shows the item, the backlog service shall return the capability that the item belongs to.
+

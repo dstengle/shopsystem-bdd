@@ -1809,3 +1809,108 @@ Feature: Items
     And this shared store has the rejection r1
     And the backlog service names `pull first`
     And the backlog service completes this request
+
+  @g122 @r122
+  Scenario: An open item placed in a capability belongs to it (case 1)
+    Given a capability c1
+    And the capability c1 exists
+    And an item i1
+    And the status of the item i1 is `idea`
+    When the person places the item i1 in the capability c1
+    Then the item i1 belongs to the capability c1
+    And the backlog service keeps the item i1
+
+  @g122 @r122
+  Scenario: An open item placed in a capability belongs to it (case 2)
+    Given a capability c1
+    And the capability c1 exists
+    And an item i1
+    And the status of the item i1 is `shaped`
+    When the person places the item i1 in the capability c1
+    Then the item i1 belongs to the capability c1
+    And the backlog service keeps the item i1
+
+  @g122 @r122
+  Scenario: An open item placed in a capability belongs to it (case 3)
+    Given a capability c1
+    And the capability c1 exists
+    And an item i1
+    And the status of the item i1 is `ready`
+    When the person places the item i1 in the capability c1
+    Then the item i1 belongs to the capability c1
+    And the backlog service keeps the item i1
+
+  @g122 @r122
+  Scenario: An open item placed in a capability belongs to it (case 4)
+    Given a capability c1
+    And the capability c1 exists
+    And an item i1
+    And the status of the item i1 is `in-batch`
+    When the person places the item i1 in the capability c1
+    Then the item i1 belongs to the capability c1
+    And the backlog service keeps the item i1
+
+  @g122 @r122
+  Scenario: An open item placed in a capability belongs to it (case 5)
+    Given a capability c1
+    And the capability c1 exists
+    And an item i1
+    And the status of the item i1 is `needs-input`
+    When the person places the item i1 in the capability c1
+    Then the item i1 belongs to the capability c1
+    And the backlog service keeps the item i1
+
+  @g123 @r123
+  Scenario: An item is not placed in a capability that does not exist
+    Given a capability c1
+    And the capability c1 does not exist
+    And an item i1
+    When the person places the item i1 in the capability c1
+    Then the backlog service refuses this request
+    And the backlog service names the capability c1
+
+  @g124 @r124
+  Scenario: A closed item is not placed in a capability (case 1)
+    Given an item i1
+    And the status of the item i1 is `delivered`
+    And a capability c1
+    When the person places the item i1 in the capability c1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @g124 @r124
+  Scenario: A closed item is not placed in a capability (case 2)
+    Given an item i1
+    And the status of the item i1 is `refused`
+    And a capability c1
+    When the person places the item i1 in the capability c1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @g124 @r124
+  Scenario: A closed item is not placed in a capability (case 3)
+    Given an item i1
+    And the status of the item i1 is `withdrawn`
+    And a capability c1
+    When the person places the item i1 in the capability c1
+    Then the backlog service refuses this request
+    And the backlog service names the item i1
+
+  @g125 @r125
+  Scenario: The backlog gives the capability each item belongs to
+    Given an item i1
+    And a capability c1
+    And the item i1 belongs to the capability c1
+    When the person lists this backlog
+    Then the backlog service returns the item i1
+    And the item i1 belongs to the capability c1
+    And the backlog service returns the capability c1
+
+  @g126 @r126
+  Scenario: An item shown gives the capability it belongs to
+    Given an item i1
+    And a capability c1
+    And the item i1 belongs to the capability c1
+    When the person shows the item i1
+    Then the item i1 belongs to the capability c1
+    And the backlog service returns the capability c1

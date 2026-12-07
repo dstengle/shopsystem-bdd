@@ -529,6 +529,7 @@ answer = { positional = 2 }
 command = "work show"
 requirements = [
   "items#r86: When the person shows an item, the backlog service shall return the title of the item and every report that the item refers to.",
+  "items#r126: While an item belongs to a capability, when the person shows the item, the backlog service shall return the capability that the item belongs to.",
 ]
 [operations."backlog.show".parameters]
 item = { positional = 1 }
@@ -541,6 +542,7 @@ requirements = [
   "items#r26: While an item exists, when the person lists the backlog, the backlog service shall return the item, the title of the item, the status of the item, the provenance of the item, the value of the item, the urgency of the item and the size of the item.",
   "items#r28: While the status of an item is `idea` and the item has no shaping note, when the person lists the backlog, the backlog service shall return the item and name the note.",
   "items#r111: While every item is `shaped` and the provenance of an item is one of `peer` or `product` and the item has no value or the item has no urgency or the item has no size, when the person lists the backlog, the backlog service shall return the item that every item whose provenance is `own` follows.",
+  "items#r125: While an item belongs to a capability, when the person lists the backlog, the backlog service shall return the item and the capability that the item belongs to.",
 ]
 
 [operations."drafting.draft"]
@@ -2323,3 +2325,14 @@ requirements = [
 ]
 [operations."epics.show".parameters]
 epic = { positional = 1, example = "epic-1" }
+
+[operations."backlog.place"]
+command = "work place"
+requirements = [
+  "items#r122: While a capability exists and the status of an item is one of `idea`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person places the item in the capability, the backlog service shall keep the item that belongs to the capability.",
+  "items#r123: If the person places an item in a capability that does not exist, then the backlog service shall refuse the request and name the capability.",
+  "items#r124: While the status of an item is one of `delivered`, `refused` or `withdrawn`, if the person places the item in a capability, then the backlog service shall refuse the request and name the item.",
+]
+[operations."backlog.place".parameters]
+item = { option = "--item", example = "item-1" }
+capability = { option = "--capability", example = "capability-1" }
