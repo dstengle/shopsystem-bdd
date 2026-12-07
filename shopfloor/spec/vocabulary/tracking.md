@@ -285,3 +285,5 @@ module: tracking
 - **the item id form** (proper noun) → object item id form. `i<n>`, the id a new item takes in the backlog, its number one above the highest number of any item id, so a new user does not read it as a batch.
 - **the earlier item id form** (proper noun) → object earlier item id form. `b<n>`, the id of an item noted before the item id form, which the item keeps unchanged.
 - **exceed** (verb, state) → relation item id.exceeds. An item id has a higher number than another item id, whatever form each has. Forms: exceeds, exceeded. Frame: <item id> exceeds <item id>.
+- **cluster** (noun) → object cluster. A set of ideas in no epic that dependencies link, which a session proposes to the person as a candidate epic. Plural: clusters.
+- **show** (verb, action) → operation epics.show clusters. A session reads the clusters of the ideas in no epic, each idea with the capability it belongs to, to propose candidate epics to the person. Forms: shows, shown. Frame: <actor> shows the clusters.

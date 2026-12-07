@@ -602,3 +602,93 @@ shall [x4: service the epics service (constant)]
     instruction(x5) = `batch item`
     return(e3, subject: x4, object: x5)
 ```
+
+## r37
+From: b1215 r37.
+
+```reading
+While a prerequisite whose status is `idea` is in no epic and an item whose status is `idea` that is in no epic has a dependency on the prerequisite, when a session shows the clusters, the epics service shall return the item in a cluster that holds the prerequisite.
+shall [x7: service the epics service (constant)]
+  while [x1: prerequisite, x3: item, x5: dependency]
+    status(x1) = `idea`
+    not [x2: epic]
+      in(x1, x2)
+    status(x3) = `idea`
+    not [x4: epic]
+      in(x3, x4)
+    on(x5, x1)
+    of(x5, x3)
+  when [x6: session]
+    request(e1, epics.show clusters, subject: x6, the clusters)
+  response [x8: cluster]
+    in(x1, x8)
+    in(x3, x8)
+    return(e2, subject: x7, object: x3)
+```
+
+## r38
+From: b1215 r38.
+
+```reading
+While an item whose status is `idea` is in no epic, when a session shows the clusters, the epics service shall return the item in a cluster.
+shall [x4: service the epics service (constant)]
+  while [x1: item]
+    status(x1) = `idea`
+    not [x2: epic]
+      in(x1, x2)
+  when [x3: session]
+    request(e1, epics.show clusters, subject: x3, the clusters)
+  response [x5: cluster]
+    in(x1, x5)
+    return(e2, subject: x4, object: x1)
+```
+
+## r39
+From: b1215 r39.
+
+```reading
+While an epic holds an item, when a session shows the clusters, the epics service shall not return the item.
+shall [x4: service the epics service (constant)]
+  while [x1: epic, x2: item]
+    in(x2, x1)
+  when [x3: session]
+    request(e1, epics.show clusters, subject: x3, the clusters)
+  response
+    not
+      return(e2, subject: x4, object: x2)
+```
+
+## r40
+From: b1215 r40.
+
+```reading
+While the status of an item is not `idea`, when a session shows the clusters, the epics service shall not return the item.
+shall [x3: service the epics service (constant)]
+  while [x1: item]
+    not
+      status(x1) = `idea`
+  when [x2: session]
+    request(e1, epics.show clusters, subject: x2, the clusters)
+  response
+    not
+      return(e2, subject: x3, object: x1)
+```
+
+## r41
+From: b1215 r41.
+
+```reading
+While an item whose status is `idea` that is in no epic belongs to a capability, when a session shows the clusters, the epics service shall return the item and the capability that the item belongs to.
+shall [x5: service the epics service (constant)]
+  while [x1: item, x3: capability]
+    status(x1) = `idea`
+    not [x2: epic]
+      in(x1, x2)
+    belong#2(subject: x1, to: x3)
+  when [x4: session]
+    request(e1, epics.show clusters, subject: x4, the clusters)
+  response
+    return(e2, subject: x5, object: x1)
+    belong#2(subject: x1, to: x3)
+    return(e3, subject: x5, object: x3)
+```

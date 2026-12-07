@@ -324,6 +324,7 @@ service epics
   operation draft(release note) by the person  outcomes: returned → the release note
   operation show flow()  outcomes: returned → every flow step
   operation note follow-up(follow-up, item)  outcomes: done → the follow-up
+  operation show clusters()  outcomes: returned → every cluster
 
 object release note kind of text
   relations: holds → item (many)
@@ -336,4 +337,7 @@ object follow-up kind of item
 object item id form kind of artifact
 
 object earlier item id form kind of artifact
+
+object cluster kind of text
+  relations: holds → item (many)
 ```

@@ -1321,6 +1321,16 @@ $ shop work epic follow-up "Fix the parser's error on an empty line" --from b121
 b1220 "Fix the parser's error on an empty line" idea, a follow-up of b1210, joins epic-1 "Epics flow end to end"
 ```
 
+#### `shop work epic clusters`
+
+Prints the ideas in no epic grouped by their dependency graph, for a session to propose candidate epics to the person:
+an idea and an idea it depends on share a cluster, so each cluster is a connected component of the dependencies
+between those ideas and a lone idea a cluster of its own, the largest cluster first. Each idea's row gives the
+capability it belongs to (`shop work place`), the hint for its part of the product; clusters are linked by
+dependencies only, never by capability. An item in an epic, or one that is not an idea, is left out, so the clusters
+shrink as epics take ideas. Writes nothing and opens no epic.\
+Synopsis: `shop work epic clusters [--json]`
+
 #### `shop work decision`
 
 Writes a design-decision, `spec/decisions/<nnnn>-<slug>.md`, rewrites `spec/decisions/index.md`, and commits both.\

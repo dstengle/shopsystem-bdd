@@ -402,3 +402,60 @@ Feature: Epics
     Then the epics service returns the item i1
     And the epics service returns the flow step f1
     And the instruction of the flow step f1 is `batch item`
+
+  @g37 @r37
+  Scenario: The clusters give an idea in the cluster of the idea it depends on
+    Given a prerequisite p1
+    And the status of the prerequisite p1 is `idea`
+    And no epic holds the prerequisite p1
+    And an item i1
+    And the status of the item i1 is `idea`
+    And no epic holds the item i1
+    And a dependency d1
+    And the dependency d1 is on the prerequisite p1
+    And the item i1 has the dependency d1
+    And a session s1
+    When the session s1 shows the clusters
+    Then the cluster c1 holds the prerequisite p1
+    And the cluster c1 holds the item i1
+    And the epics service returns the item i1
+
+  @g38 @r38
+  Scenario: The clusters give each idea in no epic in one cluster
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And no epic holds the item i1
+    And a session s1
+    When the session s1 shows the clusters
+    Then the cluster c1 holds the item i1
+    And the epics service returns the item i1
+
+  @g39 @r39
+  Scenario: The clusters leave out an item in an epic
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And a session s1
+    When the session s1 shows the clusters
+    Then the epics service does not return the item i1
+
+  @g40 @r40
+  Scenario: The clusters leave out an item that is not an idea
+    Given an item i1
+    And the status of the item i1 is not `idea`
+    And a session s1
+    When the session s1 shows the clusters
+    Then the epics service does not return the item i1
+
+  @g41 @r41
+  Scenario: The clusters give each idea with the capability it belongs to
+    Given an item i1
+    And the status of the item i1 is `idea`
+    And no epic holds the item i1
+    And a capability c1
+    And the item i1 belongs to the capability c1
+    And a session s1
+    When the session s1 shows the clusters
+    Then the epics service returns the item i1
+    And the item i1 belongs to the capability c1
+    And the epics service returns the capability c1
