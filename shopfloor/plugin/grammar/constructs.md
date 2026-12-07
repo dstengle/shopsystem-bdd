@@ -699,7 +699,7 @@ a number of them, bounded
 - Since: b240
 - Form: at least|at most|exactly|more than|fewer than <number> <nouns>
 - Functions: `DetCount|AtLeast|AtMost|Exactly|MoreThan|FewerThan`
-- Cited by: consistency#r16, consistency#r41, consistency#r54, scenarios#r8, scenarios#r29
+- Cited by: consistency#r16, consistency#r41, consistency#r54, parsing#r45, scenarios#r8, scenarios#r29
 - Example and its reading:
 
 ```construct
@@ -1119,7 +1119,7 @@ a response's act that is a request of an operation with its parameters, said as 
 - Since: b543
 - Form: <doer> shall <operation verb> <np> with the <parameter> <value>
 - Functions: `k_\w+_ActReq_k_\w+`
-- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24
+- Cited by: checking#r71, checking#r72, checking#r95, checking#r99, consistency#r36, consistency#r37, consistency#r38, consistency#r39, consistency#r40, consistency#r43, consistency#r45, consistency#r46, consistency#r47, parsing#r23, parsing#r24, parsing#r45
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 

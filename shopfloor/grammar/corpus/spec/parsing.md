@@ -609,3 +609,48 @@ shall [x4: agent the person (constant), x5: service the language service (consta
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x2)
 ```
+
+## r43
+From: i1231 r43.
+
+```reading
+When the person parses a requirement that uses `fan-out-request`, the language service shall complete the request.
+shall [x1: agent the person (constant), x3: thing `fan-out-request` (parameter), x4: service the language service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x2: requirement]
+    use(subject: x2, object: x3)
+    request(e1, language.parse, subject: x1, object: x2)
+  response
+    complete(e2, subject: x4, object: x5)
+```
+
+## r44
+From: i1231 r44.
+
+```reading
+When the person parses a requirement that uses `fan-out-request` with the logical form, the language service shall return a logical form that holds a fan-out.
+shall [x1: agent the person (constant), x3: thing `fan-out-request` (parameter), x4: service the language service (constant)]
+  when [x2: requirement]
+    use(subject: x2, object: x3)
+    request(e1, language.parse, subject: x1, object: x2)
+    param(e1, logical form, on)
+  response [x5: logical form, x6: fan-out]
+    in(x6, x5)
+    return(e2, subject: x4, object: x5)
+```
+
+## r45
+From: i1231 r45.
+
+```reading
+While a requirement uses `response-request` and `count` and the requirement has a plural object, if the person parses the requirement, then the language service shall refuse the request and name the requirement.
+shall [x2: thing `response-request` (parameter), x3: thing `count` (constant), x5: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x4: plural object]
+    use(subject: x1, object: x2)
+    use(subject: x1, object: x3)
+    of(x4, x1)
+  if
+    request(e1, language.parse, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+```

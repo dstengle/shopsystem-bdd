@@ -118,6 +118,7 @@ object logical form kind of text
   relations: holds → value in use (many)
   relations: holds → replied request (many)
   relations: holds → shared image (many)
+  relations: holds → fan-out (many)
 
 object verb kind of term
   relations: has → participle form | perfect | passive form (many)
@@ -575,4 +576,6 @@ object relation phrase kind of text
   relations: stands for → preposition (one)
 
 object zero count kind of count
+
+object fan-out kind of text
 ```

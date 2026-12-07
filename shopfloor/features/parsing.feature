@@ -423,3 +423,31 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service refuses this request
     And the language service names the verb v1
+
+  @g43 @r43
+  Scenario: A response that requests an operation of every thing with its parameters is parsed
+    Given a requirement r1
+    And the requirement r1 uses `fan-out-request`
+    When the person parses the requirement r1
+    Then the language service completes this request
+
+  @g44 @r44
+  Scenario: The logical form reads a request of every thing as one fan-out of requests
+    Given a requirement r1
+    And the requirement r1 uses `fan-out-request`
+    And a fan-out f1
+    And a logical form l1
+    When the person parses the requirement r1 with the logical form
+    Then the language service returns the logical form l1
+    And the logical form l1 holds the fan-out f1
+
+  @g45 @r45
+  Scenario: A response that requests an operation of a count of things is refused
+    Given a requirement r1
+    And the requirement r1 uses `response-request`
+    And the requirement r1 uses `count`
+    And a plural object p1
+    And the requirement r1 has the plural object p1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the requirement r1
