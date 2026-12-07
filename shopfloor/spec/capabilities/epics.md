@@ -8,7 +8,7 @@ module: tracking
 specifies: service epics
 language: codified-2
 retired: []
-unbuilt: [r17, r18, r19, r20, r22, r24, r25, r26]
+unbuilt: [r20, r22, r24, r25, r26]
 ---
 
 # Epics

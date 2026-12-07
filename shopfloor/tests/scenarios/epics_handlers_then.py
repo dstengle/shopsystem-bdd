@@ -27,7 +27,10 @@ def kept(step, name):
     rel = E.epic.rel_of(step.repo, E.acted(step, name))
     assert W.head(step.repo) != step.context["head"] and rel in W.committed(step.repo), (step.text,
                                                                                         W.committed(step.repo))
-    return E.read(step, name)
+    found = E.read(step, name)
+    if "rank" in E.world(step):     # the epic ranked has the rank the request gave
+        assert found.rank == E.world(step)["rank"], (step.text, found.rank)
+    return found
 
 
 def said(name):

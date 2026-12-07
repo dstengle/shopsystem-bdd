@@ -25,6 +25,10 @@ def add_parsers(sub):
     s.add_argument("--from", dest="epic", required=True, help="the epic, epic-<n>")
     s = cmds.add_parser("close", help="close an epic whose goal is met or given up")
     s.add_argument("epic", help="the epic, epic-<n>")
+    s = cmds.add_parser("rank", help="give an epic that is not closed its place among the epics that are not closed, "
+                                     "1 the first; the epics at and after that place move one place on")
+    s.add_argument("epic", help="the epic, epic-<n>")
+    s.add_argument("rank", help="its place, a number from 1")
     s = cmds.add_parser("show", help="an epic: its title, goal, quotes and items with their statuses in dependency "
                                      "order")
     s.add_argument("epic", help="the epic, epic-<n>")
@@ -55,6 +59,9 @@ def cmd_epic(args):
     if which == "open":
         found = epic.open_epic(root, args.title, args.goal, args.quote)
         print("%s opened, draft" % epic.label(found))
+    elif which == "rank":
+        found = epic.rank(root, args.epic, args.rank)
+        print("%s ranked %d" % (epic.label(found), found.rank))
     elif which in ("start", "close"):
         found = getattr(epic, which)(root, args.epic)
         print("%s %s" % (epic.label(found), found.status))

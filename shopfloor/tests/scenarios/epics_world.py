@@ -65,7 +65,7 @@ def goal_of(name):
 def held(step, name):
     """The epic `name` as the Givens made it: status, title, goal, quotes, items and whether it exists."""
     return world(step)["epics"].setdefault(name, {"status": "draft", "title": None, "goal": None, "quotes": [],
-                                                  "items": [], "exists": True})
+                                                  "items": [], "exists": True, "rank": None})
 
 
 def acted(step, name):
@@ -116,7 +116,7 @@ def prepare(step):
             continue
         found = epic.Epic(epic_name(name), "epic/ex.com/prod/ctx/%s" % epic_name(name), had["status"],
                           title_of(had["title"] or "of " + name), goal_of(had["goal"] or "of " + name),
-                          [quote_name(q) for q in had["quotes"]], [item_name(i) for i in had["items"]])
+                          [quote_name(q) for q in had["quotes"]], [item_name(i) for i in had["items"]], had["rank"])
         path = layout.located(step.repo).epics / ("%d.md" % number(name))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(epic.render(found))

@@ -24,6 +24,7 @@ class Epic:
     goal: str
     quotes: list = field(default_factory=list)
     items: list = field(default_factory=list)
+    rank: int | None = None     # the place the person gives it among the epics that are not closed, 1 the first
 
 
 def is_epic(name):
@@ -78,6 +79,7 @@ def render(found):
     """The file's text, byte-stable: the frontmatter, the title as its heading and the goal under `## Goal`."""
     head = ["id: %s" % found.ident, "kind: epic", "status: %s" % found.status,
             "quotes: [%s]" % ", ".join(found.quotes), "items: [%s]" % ", ".join(found.items)]
+    head += [] if found.rank is None else ["rank: %d" % found.rank]
     return "---\n%s\n---\n\n# %s\n\n## Goal\n\n%s\n" % ("\n".join(head), found.title, found.goal)
 
 
@@ -100,18 +102,26 @@ def parse(text, rel):
         raise Refused("%s: status %r is not one of %s" % (rel, data.get("status"), ", ".join(STATUSES)))
     quotes = _list(data, "quotes", rel, conversation_quote.is_quote, "quote-<n>")
     items = _list(data, "items", rel, backlog_items.is_item, "b<n>")
+    rank = data.get("rank")
+    if rank is not None and not re.fullmatch(r"[1-9]\d*", str(rank)):
+        raise Refused("%s: rank %r is not a number from 1" % (rel, rank))
     found = re.fullmatch(r"# (.+)\n\n## Goal\n\n(.+)\n", body, re.DOTALL)
     if found is None or "\n" in found.group(1):
         raise Refused("%s: body: the title as # heading, then ## Goal and the goal" % rel)
-    return Epic(ident.rsplit("/", 1)[1], ident, data["status"], found.group(1), found.group(2), quotes, items)
+    return Epic(ident.rsplit("/", 1)[1], ident, data["status"], found.group(1), found.group(2), quotes, items,
+                None if rank is None else int(rank))
 
 
-def _put(root, found, message):
+def _put(root, found, message, others=()):
+    """The epic, and each of `others` with it, written and committed in one commit."""
+    changed = [found, *others]
+
     def write():
-        target = Path(root) / rel_of(root, found.name)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(render(found), encoding="utf-8")
-    shop_files.committed(root, [rel_of(root, found.name)], message, write)
+        for each in changed:
+            target = Path(root) / rel_of(root, each.name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(render(each), encoding="utf-8")
+    shop_files.committed(root, [rel_of(root, each.name) for each in changed], message, write)
     return found
 
 
@@ -149,6 +159,22 @@ def close(root, name):
         raise Refused("%s is closed already" % name, names=["epic:%s" % name])
     found.status = "closed"
     return _put(root, found, "epic: %s closed" % name)
+
+
+def rank(root, name, place):
+    """`work epic rank epic-<n> <rank>`: the person's place for an epic that is not closed among the epics that are not
+    closed, 1 the first; when another holds that place, it and each after it move one place on, in the same commit."""
+    found = find(root, name)
+    if found.status == "closed":
+        raise Refused("%s is closed: only a draft or started epic is ranked" % name, names=["epic:%s" % name])
+    if not re.fullmatch(r"[1-9]\d*", str(place)):
+        raise Refused("rank %r is not a number from 1" % place, names=["parameter:rank"])
+    found.rank = place = int(place)
+    others = [e for e in epics(root) if e.name != name and e.status != "closed" and e.rank is not None]
+    moved = [e for e in others if e.rank >= place] if any(e.rank == place for e in others) else []
+    for each in moved:
+        each.rank += 1
+    return _put(root, found, "epic: %s ranked %d" % (name, place), moved)
 
 
 def holding(root, item):
