@@ -8,7 +8,7 @@ module: tracking
 specifies: service epics
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r17, r18, r19, r20, r22, r24, r25, r26]
 ---
 
 # Epics
@@ -64,4 +64,28 @@ The epics the person states: each a goal with a finish in the person's words, th
 
 ### [g16] An epic that does not exist is not shown
 - [r16] If the person shows an epic that does not exist, then the epics service shall refuse the request and name the epic.
+
+### [g17] An epic that is not closed ranked takes the rank the person gives
+- [r17] While the status of an epic is not `closed`, when the person ranks the epic with the rank `2`, the epics service shall keep the epic.
+
+### [g18] A closed epic is not ranked
+- [r18] While an epic is `closed`, if the person ranks the epic, then the epics service shall refuse the request and name the epic.
+
+### [g19] An epic that does not exist is not ranked
+- [r19] If the person ranks an epic that does not exist, then the epics service shall refuse the request and name the epic.
+
+### [g20] The roadmap gives each epic that is not closed with its title, its status and its items with their statuses
+- [r20] While an epic is not `closed`, when the person shows the roadmap, the epics service shall return the epic, the title of the epic, the status of the epic, every item in the epic and the status of every item in the epic.
+
+### [g22] The roadmap gives the epics in rank order
+- [r22] When the person shows the roadmap, the epics service shall return every epic whose status is not `closed`, ordered by rank, in ascending order.
+
+### [g24] The roadmap gives an item of an epic after the prerequisite it depends on
+- [r24] While an epic is not `closed` and the epic holds a prerequisite and an item that has a dependency on the prerequisite, when the person shows the roadmap, the epics service shall return the prerequisite that precedes the item.
+
+### [g25] The roadmap gives an item of an epic with no dependency before an item of the epic of lower value
+- [r25] While an epic whose status is not `closed` holds an item whose value is `high-value` that has no dependency and an item whose value is `low-value`, when the person shows the roadmap, the epics service shall return the item whose value is `low-value` that the item whose value is `high-value` precedes.
+
+### [g26] The roadmap gives the items in no epic after the items of the epics
+- [r26] While an epic whose status is not `closed` holds an item and an item is in no epic, when the person shows the roadmap, the epics service shall return the item that the item in the epic precedes.
 
