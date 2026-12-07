@@ -27,7 +27,10 @@ def kept(step, name):
     rel = E.epic.rel_of(step.repo, E.acted(step, name))
     assert W.head(step.repo) != step.context["head"] and rel in W.committed(step.repo), (step.text,
                                                                                         W.committed(step.repo))
-    return E.read(step, name)
+    found = E.read(step, name)
+    if "rank" in E.world(step):     # the epic ranked has the rank the request gave
+        assert found.rank == E.world(step)["rank"], (step.text, found.rank)
+    return found
 
 
 def said(name):
@@ -65,6 +68,8 @@ def then_does(step):
             assert found.goal == E.goal_of(other), (step.text, found.goal)
         else:
             assert E.quote_name(other) in found.quotes, (step.text, found.quotes)
+    elif step.term == "holds" and roadmap(step):    # the item's row in the epic's part of the roadmap
+        assert E.item_name(step.names[1]) in parts(step).get(E.epic_name(step.names[0]), []), step.text
     elif step.term == "holds":
         assert E.item_name(step.names[1]) in kept(step, step.names[0]).items, step.text
     elif step.term == "precede":
@@ -95,6 +100,16 @@ def then_status(step):
     return None
 
 
+@local("ThenK_A", "item")
+def then_item_value(step):
+    """`the value of the item i1 is v`: as its file in the repository says."""
+    if not E.mine(step) or step.attribute != "value":
+        return False
+    found = E.backlog_items.find(step.repo, E.item_name(step.names[0]))
+    assert found.value == step.values[0].strip("`"), (step.text, found.value)
+    return None
+
+
 def rows_of(step):
     """The item ids of `work epic show`'s table, in order."""
     done = step.context["result"]
@@ -106,6 +121,9 @@ def shown(step, name, np):
     """Whether `work epic show` printed the thing: an epic's id, a title, a goal or a quote; an item's row; an item's
     status in its row."""
     out = step.context["result"].stdout
+    if np.startswith("the status of the epic "):     # its heading, `## epic-N "<title>" (<status>, ...)`
+        head = re.search(r'^## %s ".*" \(([\w-]+),' % E.epic_name(name), out, re.MULTILINE)
+        return head is not None and head.group(1) == E.held(step, name)["status"]
     if np.startswith("the status of "):
         row = re.search(r"^\| %s \| ([\w-]+) \|" % E.item_name(name), out, re.MULTILINE)
         return row is not None and row.group(1) == E.status_of(name)
@@ -115,11 +133,33 @@ def shown(step, name, np):
     return re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(word), out) is not None
 
 
+def roadmap(step):
+    return step.context["requested"][0] == "epics.show roadmap"
+
+
+def parts(step):
+    """The roadmap `work epic roadmap` printed: {each epic's `epic-N`, in the order printed: its item ids}."""
+    out, found = {}, None
+    for line in step.context["result"].stdout.splitlines():
+        head = re.match(r"^## (epic-\d+) ", line)
+        found = head.group(1) if head else (None if line.startswith("## ") else found)
+        if head:
+            out[found] = []
+        row = re.match(r"^\| (b\d+) \|", line)
+        if row and found:
+            out[found].append(row.group(1))
+    return out
+
+
 @local("ThenPrints")
 def then_returns(step):
     if not E.mine(step):
         return False
     rows_of(step)
+    if not step.names:  # every epic, ordered by rank, in ascending order
+        ranked = sorted(E.world(step)["epics"], key=lambda n: E.held(step, n)["rank"])
+        assert list(parts(step)) == [E.epic_name(n) for n in ranked], (step.text, list(parts(step)))
+        return None
     assert shown(step, step.names[0], step.nps[0]), (step.text, step.context["result"].stdout)
     return None
 
@@ -129,6 +169,9 @@ def then_returns_not(step):
     if not E.mine(step):
         return False
     rows_of(step)
+    if roadmap(step) and step.names[0][0] in "ip":  # not among the items of any epic of the roadmap
+        assert all(E.item_name(step.names[0]) not in rows for rows in parts(step).values()), step.text
+        return None
     assert not shown(step, step.names[0], step.nps[0]), (step.text, step.context["result"].stdout)
     return None
 

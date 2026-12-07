@@ -4,6 +4,7 @@ adapter says (adapter_cli_respond)."""
 import json
 
 import epic
+import epic_roadmap
 from backlog_view import cell
 
 
@@ -25,9 +26,16 @@ def add_parsers(sub):
     s.add_argument("--from", dest="epic", required=True, help="the epic, epic-<n>")
     s = cmds.add_parser("close", help="close an epic whose goal is met or given up")
     s.add_argument("epic", help="the epic, epic-<n>")
+    s = cmds.add_parser("rank", help="give an epic that is not closed its place among the epics that are not closed, "
+                                     "1 the first; the epics at and after that place move one place on")
+    s.add_argument("epic", help="the epic, epic-<n>")
+    s.add_argument("rank", help="its place, a number from 1")
     s = cmds.add_parser("show", help="an epic: its title, goal, quotes and items with their statuses in dependency "
                                      "order")
     s.add_argument("epic", help="the epic, epic-<n>")
+    s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
+    s = cmds.add_parser("roadmap", help="the roadmap: each epic that is not closed in rank order with its items, each "
+                                        "after the items it depends on and else by value, then the items in no epic")
     s.add_argument("--json", action="store_true", help="print one JSON object instead of lines")
 
 
@@ -48,6 +56,8 @@ def as_dict(found, items):
 
 def cmd_epic(args):
     root, which = args.root, args.epic_cmd
+    if which == "roadmap":
+        return epic_roadmap.cmd_roadmap(args)
     if which == "show":
         found, items = epic.show(root, args.epic)
         print(json.dumps(as_dict(found, items)) if args.json else "\n".join(shown(found, items)))
@@ -55,6 +65,9 @@ def cmd_epic(args):
     if which == "open":
         found = epic.open_epic(root, args.title, args.goal, args.quote)
         print("%s opened, draft" % epic.label(found))
+    elif which == "rank":
+        found = epic.rank(root, args.epic, args.rank)
+        print("%s ranked %d" % (epic.label(found), found.rank))
     elif which in ("start", "close"):
         found = getattr(epic, which)(root, args.epic)
         print("%s %s" % (epic.label(found), found.status))

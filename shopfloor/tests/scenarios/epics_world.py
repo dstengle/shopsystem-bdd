@@ -34,7 +34,8 @@ def mine(step):
 
 
 def world(step):
-    return step.context.setdefault("epics", {"epics": {}, "items": [], "quotes": [], "deps": {}, "needs": {}})
+    return step.context.setdefault("epics", {"epics": {}, "items": [], "quotes": [], "deps": {}, "needs": {},
+                                                "values": {}})
 
 
 def number(name):
@@ -65,7 +66,7 @@ def goal_of(name):
 def held(step, name):
     """The epic `name` as the Givens made it: status, title, goal, quotes, items and whether it exists."""
     return world(step)["epics"].setdefault(name, {"status": "draft", "title": None, "goal": None, "quotes": [],
-                                                  "items": [], "exists": True})
+                                                  "items": [], "exists": True, "rank": None})
 
 
 def acted(step, name):
@@ -88,7 +89,7 @@ def status_of(name):
 def write_item(step, name):
     deps = [world(step)["deps"][d] for d in world(step)["needs"].get(name, ()) if world(step)["deps"].get(d)]
     found = backlog_items.Item(item_name(name), "item/ex.com/prod/ctx/%s" % item_name(name), "Title of %s" % name,
-                               status_of(name), "own", depends_on=tuple(item_name(d) for d in deps))
+                               status_of(name), "own", value=world(step)["values"].get(name), depends_on=tuple(item_name(d) for d in deps))
     path = layout.located(step.repo).backlog / ("%s.md" % found.name)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(backlog_items.render(found))
@@ -116,7 +117,7 @@ def prepare(step):
             continue
         found = epic.Epic(epic_name(name), "epic/ex.com/prod/ctx/%s" % epic_name(name), had["status"],
                           title_of(had["title"] or "of " + name), goal_of(had["goal"] or "of " + name),
-                          [quote_name(q) for q in had["quotes"]], [item_name(i) for i in had["items"]])
+                          [quote_name(q) for q in had["quotes"]], [item_name(i) for i in had["items"]], had["rank"])
         path = layout.located(step.repo).epics / ("%d.md" % number(name))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(epic.render(found))

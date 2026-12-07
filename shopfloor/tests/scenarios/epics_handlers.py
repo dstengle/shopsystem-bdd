@@ -46,14 +46,27 @@ for _kind in ("epic", "item", "prerequisite", "quote", "title", "goal", "depende
 
 @local("GivenK_A", "epic")
 def given_status(step):
-    """`the status of the epic e1 is v`; `... is not v`: `started`, or `draft` when v is `started`."""
+    """`the status of the epic e1 is v`; `... is not v`: `started`, or `draft` when v is `started`; `the rank of the
+    epic e1 is n`."""
     if not E.mine(step):
         return False
+    if step.attribute == "rank":
+        E.held(step, step.names[0])["rank"] = int(step.values[0].strip("`"))
+        return None
     value = step.values[0].strip("`")
     if " is not " in step.text:
         value = "started" if value != "started" else "draft"
     assert value in ALL, step.text
     E.held(step, step.names[0])["status"] = value
+    return None
+
+
+@local("GivenK_A", "item")
+def given_value(step):
+    """`the value of the item i1 is v`: the value its file is written with."""
+    if not E.mine(step) or step.attribute != "value":
+        return False
+    E.world(step)["values"][step.names[0]] = step.values[0].strip("`")
     return None
 
 
@@ -117,11 +130,17 @@ def when_requests(step):
         E.run(step, "open", *args)
         return None
     E.prepare(step)
+    if operation == "show roadmap":
+        E.run(step, "roadmap")
+        return None
     target = next(n for n in step.names if n.startswith("e"))
     E.world(step)["acted"] = E.epic_name(target)
     if operation in ("join", "remove"):
         item = next(n for n in step.names if n[0] in "ip")
         E.run(step, operation, E.item_name(item), "--to" if operation == "join" else "--from", E.epic_name(target))
+    elif operation == "rank":     # the rank the request gives, else the first place
+        E.world(step)["rank"] = int(step.values[0].strip("`")) if step.values else 1
+        E.run(step, operation, E.epic_name(target), str(E.world(step)["rank"]))
     else:
         E.run(step, operation, E.epic_name(target))
     return None
