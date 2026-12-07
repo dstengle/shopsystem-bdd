@@ -265,3 +265,5 @@ module: tracking
 - **precede** (verb, state) → relation item.precedes. An item comes before another item where an epic is shown. Forms: precedes, preceded. Frame: <item> precedes <item>.
 - **the epics service** (proper noun) → service epics.
 - **prerequisite** (noun) → object prerequisite. An item that another item has a dependency on. Plural: prerequisites.
+- **place** (verb, action) → operation backlog.place. The person or a session names the capability an item belongs to, the part of the product the item is for. Forms: places, placed. Frame: <actor> places <item> in <capability>.
+- **belong** (verb, state) → relation item.belongs to. An item is for one capability, the part of the product it belongs to, named when it is written or later. Forms: belongs, belonged. Frame: <item> belongs to <capability>.

@@ -2075,3 +2075,96 @@ shall [x1: shared store "the shared store of this repository" (indexical), x3: r
     name(e5, subject: x6, object: x9)
     complete(e6, subject: x6, object: x10)
 ```
+
+## r122
+From: b1214 r122.
+
+```reading
+While a capability exists and the status of an item is one of `idea`, `shaped`, `ready`, `in-batch` or `needs-input`, when the person places the item in the capability, the backlog service shall keep the item that belongs to the capability.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: capability, x2: item]
+    exists(x1)
+    or
+      case
+        status(x2) = `idea`
+      case
+        status(x2) = `shaped`
+      case
+        status(x2) = `ready`
+      case
+        status(x2) = `in-batch`
+      case
+        status(x2) = `needs-input`
+  when
+    request(e1, backlog.place, subject: x3, object: x2, in: x1)
+  response
+    belong#2(subject: x2, to: x1)
+    keep(e2, subject: x4, object: x2)
+```
+
+## r123
+From: b1214 r123.
+
+```reading
+If the person places an item in a capability that does not exist, then the backlog service shall refuse the request and name the capability.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: capability]
+    not
+      exists(x3)
+    request(e1, backlog.place, subject: x1, object: x2, in: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
+```
+
+## r124
+From: b1214 r124.
+
+```reading
+While the status of an item is one of `delivered`, `refused` or `withdrawn`, if the person places the item in a capability, then the backlog service shall refuse the request and name the item.
+shall [x2: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  while [x1: item]
+    or
+      case
+        status(x1) = `delivered`
+      case
+        status(x1) = `refused`
+      case
+        status(x1) = `withdrawn`
+  if [x3: capability]
+    request(e1, backlog.place, subject: x2, object: x1, in: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+```
+
+## r125
+From: b1214 r125.
+
+```reading
+While an item belongs to a capability, when the person lists the backlog, the backlog service shall return the item and the capability that the item belongs to.
+shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded context" (indexical), x5: service the backlog service (constant)]
+  while [x1: item, x2: capability]
+    belong#2(subject: x1, to: x2)
+  when
+    request(e1, backlog.list, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x1)
+    belong#2(subject: x1, to: x2)
+    return(e3, subject: x5, object: x2)
+```
+
+## r126
+From: b1214 r126.
+
+```reading
+While an item belongs to a capability, when the person shows the item, the backlog service shall return the capability that the item belongs to.
+shall [x3: agent the person (constant), x4: service the backlog service (constant)]
+  while [x1: item, x2: capability]
+    belong#2(subject: x1, to: x2)
+  when
+    request(e1, backlog.show, subject: x3, object: x1)
+  response
+    belong#2(subject: x1, to: x2)
+    return(e2, subject: x4, object: x2)
+```
