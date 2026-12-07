@@ -1,0 +1,21 @@
+---
+id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-278
+kind: batch
+status: building
+base: main
+forked_from: a1bd1fe580dc1efd97ff7abbfd4698396480f2a8
+branch: batch-278
+pull_request:
+---
+
+# batch-278
+
+## Tasks
+
+| task | item | status | branch |
+|---|---|---|---|
+| t1 | b1191 | pending | batch-278-b1191 |
+
+## Plan
+
+One task for each item: each builds its item's requirement lines, whose generated scenarios are its acceptance tests.
