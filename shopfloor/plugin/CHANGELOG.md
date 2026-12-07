@@ -53,6 +53,10 @@ been renamed or retired since.
   design-decision that the design-decision supersedes with the tier of the design-decision" parses: one request of
   each design-decision, each with its own parameters, read as `every [x] ... scope request(e, O, object: x)` with its
   `param` atoms (construct `fan-out-request`). A request of a count, a number word, a plural or a list is still refused.
+- **A session hands off before a restart** (i1221, skill `shopfloor:handing-off`). When you say you will restart or ask
+  for a handoff, or the session nears its context limit, it writes its summary with `shop work handoff` (what it was
+  doing, what was settled in conversation, its next step, its open questions) and tells you to restart; a session that
+  starts from a handoff takes it up with `shop work handoff --taken handoff-<n>` once it has acted on it.
 - **A session hands off to the next** (b1191). `shop work handoff "<summary>"` keeps the session's summary with what
   is in flight as `.shop/handoffs/<n>.md`, named `handoff-<n>`: the batches neither merged nor abandoned, the items
   waiting on the person, each started epic with its items not delivered, the number of live directives, and the plugin

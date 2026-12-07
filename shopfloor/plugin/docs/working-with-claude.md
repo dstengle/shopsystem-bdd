@@ -18,6 +18,7 @@ internals](internals-tour.md) shows the commands.
 | "Check your requests." | [taking-in-a-request](../skills/taking-in-a-request/SKILL.md) | accept a request |
 | "Ask the payments context for refunds." | [raising-a-request](../skills/raising-a-request/SKILL.md) | read the proposed lines |
 | "From now on, merge when the checks pass." | [writing-a-directive](../skills/writing-a-directive/SKILL.md) | nothing ([directives](#directives)) |
+| "I'm going to restart." | [handing-off](../skills/handing-off/SKILL.md) | restart once it says so |
 | "Review my directives." | [reviewing-directives](../skills/reviewing-directives/SKILL.md) | say which to promote, keep or drop |
 | "What did that batch cost?" | [analyzing-a-batch](../skills/analyzing-a-batch/SKILL.md) | nothing |
 
@@ -70,6 +71,12 @@ is just done, and a piece of work you want built goes into the backlog as an ide
 **Reviewing directives.** Type "Review my directives" and Claude lists the live ones, groups those that say the same
 or that a later one replaced, and proposes for each to make it a backlog item or a lasting rule, keep it, or drop it.
 Nothing changes until you say which.
+
+**Handing off.** Say you will restart, or ask for a handoff, and Claude writes what the next session cannot read
+anywhere else: what it was doing, what you settled in conversation, its next step and what it asked you. `shop work
+handoff` keeps that with what is in flight, and Claude tells you to restart. The next session starts from it, tells you
+so, and once it has acted on it takes it up with `shop work handoff --taken`, so later sessions are not shown it again.
+Nothing is kept in Claude Code's memory.
 
 **Analyzing a batch.** After a batch closes, Claude reads its measurement (wall time, tokens and cost by role,
 review findings, defects) and compares it with the batch before. It writes a short report with at most three things
