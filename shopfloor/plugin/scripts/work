@@ -17,6 +17,7 @@ import backlog_cli
 import backlog_items
 import backlog_lifecycle
 import backlog_note
+import backlog_place
 import backlog_reports
 import backlog_review
 import backlog_retire_capability
@@ -146,6 +147,7 @@ def main(argv=None):
     backlog_lifecycle.add_parsers(sub)
     backlog_chore.add_parser(sub)
     backlog_note.add_parsers(sub)
+    backlog_place.add_parsers(sub)
     backlog_reports.add_parsers(sub)
     backlog_review.add_parsers(sub, li)
     backlog_split.add_parsers(sub)
@@ -168,6 +170,7 @@ def main(argv=None):
                **conversation_cli.COMMANDS, **request_cli.COMMANDS, **decision_write.COMMANDS, **epic_cli.COMMANDS,
                **record_write.COMMANDS, **observation_write.COMMANDS, **backlog_chore.COMMANDS,
                **backlog_note.COMMANDS, **backlog_reports.COMMANDS, **backlog_review.COMMANDS, **backlog_split.COMMANDS,
+               **backlog_place.COMMANDS,
                **backlog_retire_capability.COMMANDS,
                **delivery_settings.COMMANDS, **shop_contexts.COMMANDS, **shop_inspect.COMMANDS,
                **shop_locate.COMMANDS}[args.cmd]

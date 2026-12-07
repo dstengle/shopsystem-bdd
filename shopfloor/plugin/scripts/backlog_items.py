@@ -36,6 +36,7 @@ class Item:
     source: tuple = ()      # what the item was raised from: quotes, requests, decisions; never a record (v_r1)
     derives_from: str | None = None     # the item it was split from (`work split`, b459)
     reports: tuple = ()     # the issue URL of each report the item refers to (`work link report`, b1094)
+    capability: str | None = None   # the capability it belongs to, the part of the product it is for (`work place`)
     rel: str = field(default="", compare=False)     # the path it was read from, as text from its context folder
 
     @property
@@ -100,6 +101,7 @@ def _request_lines(value, rel):
 
 
 ISSUE = r"https://github\.com/[\w.-]+/[\w.-]+/issues/[1-9]\d*"     # a report's issue (decision 0175)
+CAPABILITY = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)*"     # a capability's name, the stem of its file
 RECORDS_POLICY = 354    # the first item number under the records policy (model_domain's, v_r1)
 
 
@@ -140,12 +142,16 @@ def parse(text, rel):
     reports = data.get("reports", [])
     if not isinstance(reports, list) or not all(isinstance(r, str) and re.fullmatch(ISSUE, r) for r in reports):
         raise Refused("%s: reports %r is not a list of issue URLs" % (rel, reports))
+    capability = data.get("capability")
+    if capability is not None and not (isinstance(capability, str) and re.fullmatch(CAPABILITY, capability)):
+        raise Refused("%s: capability %r is not a capability's name" % (rel, capability))
     title, sections = _body(body, rel)
     return Item(name=ident.rsplit("/", 1)[-1], ident=ident, title=title, status=_choice(data, rel, "status", STATUSES),
                 provenance=_choice(data, rel, "provenance", PROVENANCES),
                 **{k: _choice(data, rel, k, allowed, optional=True) for k, allowed in RATINGS.items()},
                 depends_on=tuple(depends), sections=sections, request=request, asked_by=asked_by,
-                request_lines=request_lines, source=source, derives_from=derives, reports=tuple(reports), rel=rel)
+                request_lines=request_lines, source=source, derives_from=derives, reports=tuple(reports), capability=capability,
+                rel=rel)
 
 
 def render(item):
@@ -161,6 +167,8 @@ def render(item):
         head.append("source: [%s]" % ", ".join(item.source))
     if item.reports:
         head.append("reports: [%s]" % ", ".join(item.reports))
+    if item.capability:
+        head.append("capability: %s" % item.capability)
     body = "".join("\n## %s\n\n%s\n" % (h, t) if t else "\n## %s\n" % h for h, t in item.sections.items())
     return "---\n%s\n---\n\n# %s\n%s" % ("\n".join(head), item.title, body)
 
@@ -233,6 +241,8 @@ def as_dict(item):
     out.update({k: getattr(item, k) for k in ("derives_from", "request", "asked_by") if getattr(item, k)})
     if item.reports:
         out["reports"] = list(item.reports)
+    if item.capability:
+        out["capability"] = item.capability
     return out
 
 

@@ -108,14 +108,17 @@ def tables(root):
     if not items:
         return "the backlog is empty\n"
     by_name = {i.name: i for i in items}
+    placed = any(i.capability for i in items)     # a capability column once an item belongs to one (items r125)
+    columns = COLUMNS[:3] + ("capability",) + COLUMNS[3:] if placed else COLUMNS
     out = []
     for state, its in ordered(items):
-        lines = ["## %s (%d)" % (state, len(its)), "", "| %s |" % " | ".join(COLUMNS),
-                 "|" + "---|" * len(COLUMNS)]
+        lines = ["## %s (%d)" % (state, len(its)), "", "| %s |" % " | ".join(columns),
+                 "|" + "---|" * len(columns)]
         for n, item in enumerate(its, 1):
             found = score(item)
-            cells = [str(n), item.name, item.title, item.provenance, item.value, item.urgency, item.size,
-                     "%.2f" % found if found is not None else None, "; ".join(waiting_on(item, by_name, root))]
+            cells = [str(n), item.name, item.title, *([item.capability] if placed else []), item.provenance,
+                     item.value, item.urgency, item.size, "%.2f" % found if found is not None else None,
+                     "; ".join(waiting_on(item, by_name, root))]
             lines.append("| %s |" % " | ".join(map(cell, cells)))
         out.append("\n".join(lines) + "\n")
     return "\n".join(out)
@@ -136,7 +139,7 @@ def show(args):
                                          rank_of(item, items), args.root)}))
         return 0
     print(backlog_items.label(item))
-    for key in ("status", "provenance", *backlog_items.RATINGS):
+    for key in ("status", "provenance", *backlog_items.RATINGS, "capability"):     # its capability: items r126
         print("  %s: %s" % (key, getattr(item, key) or "-"))
     by_name = {i.name: i for i in backlog_items.items(args.root)}
     print("  depends on: %s" % (", ".join(backlog_items.label(by_name[n]) if n in by_name else "%s (missing)" % n
