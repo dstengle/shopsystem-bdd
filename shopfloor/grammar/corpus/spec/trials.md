@@ -9,7 +9,7 @@ shall [x3: session `trial-runner` (constant)]
   when [x1: session, x2: trial]
     request(e1, measurement.hand, subject: x1, object: x2, to: x3)
   response
-    conduct(e2, subject: x3, object: x2)
+    request(e2, measurement.conduct, subject: x3, object: x2)
 ```
 
 ## r12
@@ -23,7 +23,7 @@ shall [x1: session `trial-runner` (constant)]
       of(x4, x3)
       in(x2, x4)
       scope
-        review(e1, subject: x1, object: x2)
+        request(e1, reviews.review, subject: x1, object: x2)
 ```
 
 ## r13

@@ -10,7 +10,7 @@ shall [x1: session the brainstorming session (constant)]
     request(e1, backlog.ready, subject: x1, object: x2)
   response
     not [x3: question]
-      ask(e2, subject: x1, object: x3)
+      request(e2, context requests.ask, subject: x1, object: x3)
 ```
 
 ## r2
@@ -22,8 +22,8 @@ shall [x1: session the brainstorming session (constant)]
   when [x2: item]
     request(e1, backlog.shape, subject: x1, object: x2)
   response
-    draft(e2, subject: x1, object: x2)
-    ready(e3, subject: x1, object: x2)
+    request(e2, drafting.draft, subject: x1, object: x2)
+    request(e3, backlog.ready, subject: x1, object: x2)
 ```
 
 ## r3
@@ -35,5 +35,5 @@ shall [x1: agent the person (constant), x2: session the brainstorming session (c
   when
     request(e1, conversation.prompt, subject: x1, object: x2)
   response [x3: message]
-    quote(e2, subject: x2, object: x3)
+    request(e2, conversation.quote, subject: x2, object: x3)
 ```

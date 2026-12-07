@@ -53,7 +53,7 @@ def remember(step, fact):
 KINDS = ("act", "catalogue entry", "code", "comparison", "compiled grammar", "consequence", "count", "fact", "file form",
          "frame", "index entry", "logical form", "order", "pack", "parse", "parse cache", "precondition", "preposition",
          "refusal", "relation", "sense", "trigger", "value order", "verb", "zero count")
-SHARED = ("rule", "requirement id", "subject", "text", "universal condition", "word")
+SHARED = ("rule", "requirement id", "subject", "text", "universal condition", "word", "response", "response request")
 
 
 def instance(step):

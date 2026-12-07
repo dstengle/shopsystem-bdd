@@ -40,6 +40,7 @@ object requirement kind of text
   relations: has → zero count (many)
   relations: has → reply result (many)
   relations: has → replied reason (many)
+  relations: has → replied operation (one)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -123,6 +124,7 @@ object logical form kind of text
   relations: holds → reply result (many)
   relations: holds → fan-out (many)
   relations: holds → replied reason (many)
+  relations: holds → response request (many)
 
 object verb kind of term
   relations: has → participle form | perfect | passive form (many)
@@ -226,6 +228,7 @@ object order
   relations: on → term (many)
 
 object response kind of text
+  relations: has → parameter (many)
 
 object closing comma
 
@@ -588,4 +591,8 @@ object reply result kind of text
 object fan-out kind of text
 
 object replied reason kind of text
+
+object response request kind of text
+
+object replied operation kind of operation
 ```

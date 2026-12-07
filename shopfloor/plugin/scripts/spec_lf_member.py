@@ -190,13 +190,16 @@ def absent(r, box, bring):
 
 
 def no_member(r, box):
-    """[(None, Then)] of "y holds no K" in a response (b299): a K brought in that y does not hold, its counter-example
-    (a tool that puts every K into y fails the Then), and the Then "the worktree w1 holds no file" said of no K; None
+    """[(None, Then)] of "y holds no K" in a response (b299), and of "y Vs no K" of a state verb whose object is the K
+    ("a review finding that cites no item", i1235): a K brought in that y does not hold or V, its counter-example (a
+    tool that puts every K into y fails the Then), and the Then "the worktree w1 holds no file" said of no K; None
     for a box of another shape ("holds nothing" of no thing is b297's, a K that P `absent`'s)."""
     if len(box.refs) != 1 or len(box.body) != 1:
         return None
     k, link = box.refs[0], box.body[0]
-    if not (isinstance(link, Atom) and link.pred == "rel" and link.args[:2] == (IN, k)) or k.kind == "thing":
+    held = isinstance(link, Atom) and link.pred == "rel" and link.args[:2] == (IN, k)
+    objected = isinstance(link, Atom) and link.pred == "state" and dict(link.args[2]).get("object") == k
+    if not (held or objected) or k.kind == "thing":
         return None
     import spec_rgl
     K = spec_rgl.kid(k.kind)

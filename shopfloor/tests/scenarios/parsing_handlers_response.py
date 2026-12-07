@@ -4,7 +4,9 @@ i1228), read off the logical form `spec parse --form` printed: of the `response-
 trigger's request is read (`request-params`), a `request(e, O, ...)` atom in the response part with a `param` or
 `noparam` atom of its event; of the `reply-trigger` line (REPLYING), a `request(r, O, object: x)` atom in the trigger
 that the reply's act is on; of the `reply-result` line (RESULTING), a `result(r, x)` atom of that request; of the
-`reply-reason` line (REASONED, r47, i1229), a `reason(r, "<reason>")` atom of the request the refusal is on."""
+`reply-reason` line (REASONED, r47, i1229), a `reason(r, "<reason>")` atom of the request the refusal is on; of the
+`response-request` line with no parameter (BARE, r50, i1230), a `request(e, O, ...)` atom in the response part with no
+`param` or `noparam` atom of its event."""
 import re
 import sys
 
@@ -112,4 +114,21 @@ def holds_reason(step):
     assert found, ("no reason(r, \"<reason>\") of a replied request in the trigger", form)
     assert all(re.search(r"refuse\(e\d+, subject: x\d+, object: %s\)" % r, trigger) for r in found), (
         "a replied reason of no refusal", form)
+    return None
+
+
+@W.local("ThenDoes")
+def holds_response_request(step):
+    """The logical form l1 holds the response request r3 (r50, i1230, `response-request` with no parameter): in its
+    response a `request(e, O, subject: D, object: x)` atom, O an operation's qualified id, with no `param` or `noparam`
+    atom of e."""
+    if sys.modules["vocab"].origin(step.request.node) != "parsing" or step.event != "holds" \
+            or not step.subject.startswith("the logical form") or not step.nps[0].startswith("the response request"):
+        return False
+    said = response(step.context["result"].stdout)
+    events = REQUEST.findall(said)
+    assert events, ("no request in the response", said)
+    assert all(re.search(r"request\(%s, [a-z0-9_-]+\.[a-z0-9_-]+, subject: x\d+, object: x\d+\)" % e, said)
+               for e in events), ("a request with no subject or object", said)
+    assert not any(re.search(r"(no)?param\(%s, " % e, said) for e in events), ("a request with parameters", said)
     return None

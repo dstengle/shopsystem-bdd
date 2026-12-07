@@ -429,7 +429,7 @@ shall [x7: service the batches service (constant), x9: service the specification
     request(e1, specification.apply, subject: x7, object: x1, to: x8)
   response [x10: feature, x12: logical form]
     of(x10, x5)
-    generate(e2, subject: x9, object: x10)
+    request(e2, scenarios.generate, subject: x9, object: x10)
     in(x4, x11)
     of(x12, x4)
     keep(e3, subject: x9, object: x12)

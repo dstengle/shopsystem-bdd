@@ -10,7 +10,7 @@ shall [x1: service the batches service (constant), x3: dispatch `pr-reviewer` (c
     request(e1, batches.submit, subject: x1, object: x2)
   response [x4: proposed change]
     of(x4, x2)
-    review(e2, subject: x3, object: x4)
+    request(e2, reviews.review, subject: x3, object: x4)
 ```
 
 ## r3
@@ -43,11 +43,11 @@ shall [x4: dispatch `pr-reviewer` (constant)]
       in(x6, x2)
       propose(subject: x6, object: x5)
       scope
-        review(e2, subject: x4, object: x5)
+        request(e2, reviews.review, subject: x4, object: x5)
     every [x7: kept change]
       of(x7, x2)
       scope
-        review(e3, subject: x4, object: x7)
+        request(e3, reviews.review, subject: x4, object: x7)
 ```
 
 ## r5
@@ -63,7 +63,7 @@ shall [x1: dispatch `pr-reviewer` (constant)]
     only [x4: kept change]
       of(x4, x3)
       scope
-        review(e2, subject: x1, object: x4)
+        request(e2, reviews.review, subject: x1, object: x4)
 ```
 
 ## r6
@@ -98,7 +98,7 @@ shall [x3: dispatch `pr-reviewer` (constant)]
     every [x4: kept change]
       for(x4, x1)
       scope
-        review(e2, subject: x3, object: x4)
+        request(e2, reviews.review, subject: x3, object: x4)
 ```
 
 ## r8
@@ -161,7 +161,7 @@ shall [x7: dispatch `pr-reviewer` (constant)]
   response
     only
       scope
-        review(e2, subject: x7, object: x3)
+        request(e2, reviews.review, subject: x7, object: x3)
 ```
 
 ## r11
@@ -176,7 +176,7 @@ shall [x2: dispatch `pr-reviewer` (constant)]
   when [x3: proposed change]
     request(e1, reviews.review, subject: x2, object: x3)
   response
-    review(e2, subject: x2, object: x1)
+    request(e2, reviews.review, subject: x2, object: x1)
 ```
 
 ## r12
@@ -191,7 +191,7 @@ shall [x2: dispatch `pr-reviewer` (constant)]
     request(e1, reviews.review, subject: x2, object: x3)
   response
     not
-      review(e2, subject: x2, object: x1)
+      request(e2, reviews.review, subject: x2, object: x1)
 ```
 
 ## r13
@@ -208,4 +208,33 @@ shall [x4: service the reviews service (constant), x6: dispatch `pr-reviewer` (c
     of(x7, x6)
     in(x7, x5)
     keep(e2, subject: x4, object: x5)
+```
+
+## r14
+From: i1235 r14.
+
+```reading
+While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the triage of the review finding is not `fix now` and the review finding cites an item that the batch does not hold, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites no item and notify the session of the review finding and the item.
+shall [x9: service the reviews service (constant)]
+  while [x1: review folder, x2: batch, x3: findings file, x4: reply, x5: review finding, x6: item]
+    of(x1, x2)
+    in(x3, x1)
+    in(x4, x3)
+    in(x5, x4)
+    not
+      triage(x5) = `fix now`
+    not
+      in(x6, x2)
+    cite#2(subject: x5, object: x6)
+  when [x7: session, x8: review]
+    of(x8, x2)
+    request(e1, reviews.conclude, subject: x7, object: x8)
+  response [x10: review, x11: review finding]
+    of(x10, x2)
+    not [x12: item]
+      cite#2(subject: x11, object: x12)
+    in(x11, x10)
+    keep(e2, subject: x9, object: x10)
+    notify(e3, subject: x9, object: x7, of: x11)
+    notify(e4, subject: x9, object: x7, of: x6)
 ```

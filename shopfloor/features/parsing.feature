@@ -499,12 +499,35 @@ Feature: Parsing
     Then the language service returns the logical form l1
     And the logical form l1 holds the replied reason r2
 
-  @g48 @r48
-  Scenario: A reply trigger on a reason no outcome of the operation has is refused
+  @g49 @r49
+  Scenario: A response that requests an operation without parameters is parsed
+    Given a requirement r1
+    And the requirement r1 uses `response-request`
+    And a response r2
+    And the requirement r1 has the response r2
+    And the response r2 has no parameter
+    When the person parses the requirement r1
+    Then the language service completes this request
+
+  @g50 @r50
+  Scenario: The logical form reads a response without parameters that names an operation as a request of the operation
+    Given a requirement r1
+    And the requirement r1 uses `response-request`
+    And a response r2
+    And the requirement r1 has the response r2
+    And the response r2 has no parameter
+    And a response request r3
+    And a logical form l1
+    When the person parses the requirement r1 with the logical form
+    Then the language service returns the logical form l1
+    And the logical form l1 holds the response request r3
+
+  @g51 @r51
+  Scenario: A reply trigger on a reason no outcome of its replied operation has is refused
     Given a requirement r1
     And the requirement r1 uses `reply-reason`
     And a replied reason r2
-    And no operation outcome has the replied reason r2
+    And no operation outcome of a replied operation of the requirement r1 has the replied reason r2
     And the requirement r1 has the replied reason r2
     When the person parses the requirement r1
     Then the language service refuses this request

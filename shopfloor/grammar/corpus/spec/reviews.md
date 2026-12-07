@@ -378,7 +378,7 @@ shall [x3: agent the person (constant), x4: service the batches service (constan
     keep(e2, subject: x4, object: x5)
     of(x6, x2)
     of(x7, x6)
-    apply(e3, subject: x4, object: x1, to: x7)
+    request(e3, specification.apply, subject: x4, object: x1, to: x7)
 ```
 
 ## r21

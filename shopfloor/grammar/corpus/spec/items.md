@@ -46,7 +46,7 @@ shall [x1: agent the person (constant), x3: service the backlog service (constan
     request(e1, backlog.ready, subject: x1, object: x2)
   response
     not [x4: question]
-      ask(e2, subject: x3, object: x4)
+      request(e2, context requests.ask, subject: x3, object: x4)
 ```
 
 ## r5
