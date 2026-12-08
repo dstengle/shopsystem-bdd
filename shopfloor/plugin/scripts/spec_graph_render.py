@@ -141,7 +141,7 @@ def langgraph(root, args):
 
 TARGETS = {"gherkin": gherkin, "graph": None, "langgraph": langgraph}
 LACKED = "compile target the compiler does not have"
-READS = {"gherkin": (), "graph": ("operation", "Mermaid_format"), "langgraph": ("operation",)}
+READS = {"gherkin": (), "graph": ("operation", "Mermaid_format"), "langgraph": ("operation", "Mermaid_format")}
 UNREAD = {"operation": "operation the compile target does not read",
           "Mermaid_format": "Mermaid format the compile target does not read"}
 
