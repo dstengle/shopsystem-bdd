@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec compile --target langgraph` refuses a malformed graph adapter contract** (i1274): a `graph.toml` that is
+  not UTF-8 or not TOML, a node binding with no `command` nor `agent`, or a read binding without its `operation`, its
+  `command` or a list of `supplies` is refused naming its line (`spec/adapters/graph.toml:<n>`) instead of crashing
+  (graphs r40).
 - **`shop spec compile --operation <service>.<operation>` draws the graph's exits** (i1268): an exit node of each
   outcome of the entry operation, a member line that completes or refuses its request a transition ending there, and
   an outcome no member line reaches a missing exit, dashed in the Mermaid flowchart and named in a notice (graphs

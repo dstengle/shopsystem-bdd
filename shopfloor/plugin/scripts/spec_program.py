@@ -21,8 +21,11 @@ transition's condition is its line's While clause read from the line's logical f
 prints, never its text): its `form` as printed, its `logic` the form's box as data the program evaluates over the
 objects its read bindings return, and its `reads`, the model attributes the box refers to (an attribute's value
 `<object>.<attribute>`, a relation `<object>.<phrase>`, a relation row `<object>.<word>`) (r34); a model attribute no
-read binding supplies is refused, naming it (r35)."""
+read binding supplies is refused, naming it (r35). A contract with a line out of that form (not UTF-8, not TOML, a node
+binding with no command nor agent, a read binding without its operation, its command or its supplies' list) is refused
+before anything else, naming that line as `<the contract's path>:<line>` (r40, i1274)."""
 import dataclasses
+import re
 import tomllib
 
 import spec_graph
@@ -33,13 +36,63 @@ from spec_lf_core import Atom, Box, Ref
 CONTRACT = "graph.toml"
 UNBOUND = "operation with no node binding"
 UNREAD = "model attribute with no read binding"
+MALFORMED = "contract line not in the graph adapter contract form"
 
 
 def contract(root):
-    """The graph adapter contract of the context `root`: {nodes, reads}, each empty when it has no contract."""
-    path = layout.located(root).adapter_contracts / CONTRACT
-    held = tomllib.loads(path.read_text()) if path.is_file() else {}
+    """The graph adapter contract of the context `root`: {nodes, reads}, each empty when it has no contract; refused
+    naming its line, `<path>:<n>`, when a line of it is out of the graph adapter contract form (`form`)."""
+    lay = layout.located(root)
+    path = lay.adapter_contracts / CONTRACT
+    if not path.is_file():
+        return {"nodes": {}, "reads": {}}
+    raw = path.read_bytes()
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as e:
+        malformed(lay, path, raw[:e.start].count(b"\n") + 1, "not UTF-8")
+    try:
+        held = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as e:
+        said = re.search(r"at line (\d+)", str(e))
+        malformed(lay, path, int(said.group(1)) if said else max(text.count("\n"), 1), str(e))
+    for where, line in form(held, text.splitlines()):
+        malformed(lay, path, line, where)
     return {"nodes": held.get("nodes", {}), "reads": held.get("reads", {})}
+
+
+def malformed(lay, path, line, why):
+    name = "%s:%d" % (lay.relative(path), line)
+    raise Refused("%s: %s (%s)" % (MALFORMED, name, why), reason=MALFORMED, names=[name])
+
+
+def form(held, lines):
+    """(what is out of form, its line) of each binding out of the graph adapter contract form: `nodes` a table of an
+    operation's `command` or `agent`, `reads` one of an object's `operation`, `command` and `supplies`."""
+    def text(v):
+        return isinstance(v, str) and v.strip() != ""
+    for part in ("nodes", "reads"):
+        table = held.get(part, {})
+        if not isinstance(table, dict):
+            yield part, at(lines, part)
+            continue
+        for key, b in table.items():
+            ok = isinstance(b, dict) and (
+                (text(b.get("command")) or text(b.get("agent"))) if part == "nodes" else
+                text(b.get("operation")) and text(b.get("command")) and isinstance(b.get("supplies", []), list)
+                and all(text(x) for x in b.get("supplies", [])))
+            if not ok:
+                yield "%s.%s" % (part, key), at(lines, part, key)
+
+
+def at(lines, part, key=None):
+    """The line (from 1) of a binding's table header `[<part>."<key>"]` (of `[<part>]` with no key), else of the first
+    line that says its key."""
+    heads = {part} if key is None else {"%s.%s" % (part, k) for k in (key, '"%s"' % key, "'%s'" % key)}
+    for k, x in enumerate(lines, 1):
+        if x.split("#")[0].strip().strip("[]").replace(" ", "") in heads and x.lstrip().startswith("["):
+            return k
+    return next((k for k, x in enumerate(lines, 1) if (key or part) in x), 1)
 
 
 def invokes(binding):
@@ -151,11 +204,11 @@ def program(root, operation):
     """The program of the graph declared for `operation`: {entry, nodes, transitions, reads, relations, orders}."""
     import domain_model
     import spec_grammar4
+    held = contract(root)
     model = domain_model.load(root)
     spec_graph.declared(model, operation or "")
     read = spec_graph.lines(root, None, spec_graph.members(root, operation))
     graph = spec_graph.built(model, read, operation)
-    held = contract(root)
     unbound(graph, read, held["nodes"], operation)
     vocab = spec_grammar4.load(root)[0] if any(x.condition for x in read) else None
     phrases = relations(vocab) if vocab else {}
