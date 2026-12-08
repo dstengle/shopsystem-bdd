@@ -2310,3 +2310,22 @@ Feature: Batches
     Given a batch b1
     When the person runs the batch b1
     Then the driver resumes the batch b1
+
+  @g275 @r275
+  Scenario: A batch whose review is concluded with no finding to fix now ends its run done
+    Given a review r1
+    And a batch b1
+    And the batch b1 has the review r1
+    And no review finding in the review r1 whose triage is `fix now` exists
+    And the batches service concludes the review r1
+    And the person runs the batch b1
+    When the reviews service completes the request to conclude the review r1
+    Then the batches service completes the request to run the batch b1
+
+  @g276 @r276
+  Scenario: A batch abandoned ends its run refused
+    Given a batch b1
+    And the driver abandons the batch b1
+    And the person runs the batch b1
+    When the batches service completes the request to abandon the batch b1
+    Then the batches service refuses the request to run the batch b1

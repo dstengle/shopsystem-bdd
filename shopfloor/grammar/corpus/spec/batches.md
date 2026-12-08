@@ -2833,3 +2833,36 @@ shall [x1: agent the person (constant), x3: agent the driver (constant)]
   response
     request(e2, batches.resume, subject: x3, object: x2)
 ```
+
+## r275
+From: i1266 r275.
+
+```reading
+While a review of a batch holds no review finding whose triage is `fix now`, when the reviews service completes the request to conclude the review, the batches service shall complete the request to run the batch.
+shall [x4: service the reviews service (constant), x6: service the batches service (constant)]
+  while [x1: review, x2: batch]
+    of(x1, x2)
+    not [x3: review finding]
+      triage(x3) = `fix now`
+      in(x3, x1)
+  when [x5: request]
+    request(x5, reviews.conclude, object: x1)
+    complete(e1, subject: x4, object: x5)
+  response [x7: request]
+    request(x7, batches.run, object: x2)
+    complete(e2, subject: x6, object: x7)
+```
+
+## r276
+From: i1266 r276.
+
+```reading
+When the batches service completes the request to abandon a batch, the batches service shall refuse the request to run the batch.
+shall [x1: service the batches service (constant)]
+  when [x2: request, x3: batch]
+    request(x2, batches.abandon, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response [x4: request]
+    request(x4, batches.run, object: x3)
+    refuse(e2, subject: x1, object: x4)
+```
