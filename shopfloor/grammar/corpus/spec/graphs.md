@@ -833,3 +833,23 @@ shall [x1: agent the person (constant), x3: compile target the gherkin target (c
     name(e3, subject: x4, object: x6)
     name(e4, subject: x4, object: x3)
 ```
+
+## r50
+From: i1289 r50.
+
+```reading
+While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the operation outcome.
+shall [x5: agent the person (constant), x6: service the program runtime (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: program, x2: graph node, x3: operation outcome]
+    end with(subject: x2, object: x3)
+    in(x2, x1)
+    not [x4: graph transition]
+      leave(subject: x4, object: x2)
+      in(x3, x4)
+  if
+    request(e1, program runtime.run, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+    name(e4, subject: x6, object: x3)
+```

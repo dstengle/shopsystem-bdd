@@ -615,6 +615,7 @@ object graph
 object graph node
   relations: for → operation (one); holds → operation outcome (many)
   relations: invokes → script command | plugin agent (one)
+  relations: ends with → operation outcome (one)
 
 object graph transition
   relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
@@ -673,5 +674,5 @@ object contract line
 object graph adapter contract form kind of artifact
 
 service program runtime
-  operation run(program, shared referent)  outcomes: done | refused: shared referent the request does not name
+  operation run(program, shared referent)  outcomes: done | refused: shared referent the request does not name | refused: graph node outcome no graph transition takes
 ```

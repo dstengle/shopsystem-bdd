@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r50]
 ---
 
 # Graphs
@@ -139,4 +139,7 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g47] A specification compiled with the gherkin target in the Mermaid format is refused, naming the Mermaid format and the gherkin target
 - [r47] If the person compiles a specification with the gherkin target and the Mermaid format, then the specification service shall refuse the request and name the Mermaid format and the gherkin target.
+
+### [g50] A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node and the outcome
+- [r50] While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the operation outcome.
 

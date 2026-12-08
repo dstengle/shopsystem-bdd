@@ -695,3 +695,16 @@ Feature: Graphs
     Then the specification service refuses this request
     And the specification service names the Mermaid format
     And the specification service names the gherkin target
+
+  @g50 @r50
+  Scenario: A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node and the outcome
+    Given a graph node g1
+    And an operation outcome o1
+    And the graph node g1 ends with the operation outcome o1
+    And a program p1
+    And the program p1 holds the graph node g1
+    And no graph transition leaves the graph node g1
+    When the person runs the program p1
+    Then the program runtime refuses this request
+    And the program runtime names the graph node g1
+    And the program runtime names the operation outcome o1
