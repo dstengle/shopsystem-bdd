@@ -635,3 +635,68 @@ shall [x1: agent the person (constant), x3: compile target the langgraph target 
     refuse(e2, subject: x10, object: x11)
     name(e3, subject: x10, object: x8)
 ```
+
+## r36
+From: i1268 r36.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement reaches an operation outcome of the operation, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that reaches an exit node for the operation outcome.
+shall [x6: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: operation outcome]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    of(x5, x2)
+    reach#3(subject: x3, object: x5)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: graph, x10: graph transition, x11: exit node]
+    for(x10, x3)
+    for(x11, x5)
+    reach#2(subject: x10, object: x11)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+```
+
+## r37
+From: i1268 r37.
+
+```reading
+While an operation has a graph declaration and the operation has an operation outcome that no requirement in the graph declaration reaches, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds a missing exit for the operation outcome.
+shall [x5: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant)]
+  while [x1: operation, x2: graph declaration, x3: operation outcome]
+    of(x2, x1)
+    not [x4: requirement]
+      in(x4, x2)
+      reach#3(subject: x4, object: x3)
+    of(x3, x1)
+  when [x6: specification]
+    request(e1, specification.compile, subject: x5, object: x6)
+    param(e1, compile target, x7)
+    param(e1, operation, x1)
+  response [x9: graph, x10: missing exit]
+    for(x10, x3)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+```
+
+## r38
+From: i1268 r38.
+
+```reading
+While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.
+shall [x4: agent the person (constant), x6: compile target the graph target (constant), x7: service the specification service (constant)]
+  while [x1: operation, x2: graph declaration, x3: operation outcome]
+    of(x2, x1)
+    of(x3, x1)
+  when [x5: specification]
+    request(e1, specification.compile, subject: x4, object: x5)
+    param(e1, compile target, x6)
+    param(e1, operation, x1)
+  response [x8: graph, x9: exit node]
+    for(x9, x3)
+    in(x9, x8)
+    return(e2, subject: x7, object: x8)
+```

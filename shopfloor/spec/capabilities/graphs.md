@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r36, r37, r38]
 ---
 
 # Graphs
@@ -109,4 +109,13 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g35] A program whose condition reads a model attribute no read binding supplies is refused, naming the attribute
 - [r35] If the person compiles a specification with the langgraph target and an operation whose graph declaration holds a requirement whose precondition refers to a model attribute that no read binding supplies, then the specification service shall refuse the request and name the model attribute.
+
+### [g36] A member requirement that reaches an outcome of the graph's operation is a transition that reaches that outcome's exit node
+- [r36] While a graph declaration of an operation holds a requirement in a specification and the requirement reaches an operation outcome of the operation, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that reaches an exit node for the operation outcome.
+
+### [g37] An outcome of the graph's operation that no member requirement reaches is drawn as a missing exit
+- [r37] While an operation has a graph declaration and the operation has an operation outcome that no requirement in the graph declaration reaches, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds a missing exit for the operation outcome.
+
+### [g38] A graph compiled for a graph declaration's operation holds an exit node for each outcome of that operation
+- [r38] While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.
 
