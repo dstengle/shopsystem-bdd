@@ -7,7 +7,8 @@ line built at the When (`line`): an operation the requirement governs is `notes.
 or "the notes service adds a note" when a service triggers the requirement), one it requests `notes.file` ("the notes
 service shall file the note"), its replied operation `notes.add` ("the notes service completes the request to add a
 note", a refusal "with the `no text` reason" when it has a replied reason, the outcome `done` when it handles one),
-its precondition "a note carries a tag"; a line that reaches an outcome completes the request it governs ("the notes
+its precondition "a note carries a tag" (also when the requirement has a shared referent, the note both its
+precondition and its trigger name); a line that reaches an outcome completes the request it governs ("the notes
 service shall complete the request to add the note"). An operation's outcomes are bound in the order the Givens name them to the
 ones the model declares; one it does not have is `returned`. With no requirement named the fixture's lines are kept.
 The Thens bind a graph node or transition to the one the graph holds for its operation or requirement."""
@@ -76,7 +77,7 @@ def line(w):
     by_service = any(t == "trigger" and w["kinds"].get(s) == "service" for s, t, _, _ in w["facts"])
     replied, reasoned = said(w, "has", "replied operation"), said(w, "has", "replied reason")
     handles = said(w, "handle")
-    note = "the note" if said(w, "has", "precondition") else "a note"
+    note = "the note" if said(w, "has", "precondition") or said(w, "has", "shared referent") else "a note"
     if replied or reasoned or handles:
         bound.update({r: GOVERNED for r in replied})
         bound.update({r: REASON for r in reasoned})
