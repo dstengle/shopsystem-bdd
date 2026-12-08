@@ -607,6 +607,25 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the exit node e1
 
+  @g39 @r39
+  Scenario: A program's edge evaluates its requirement's While condition of the thing its trigger names, not of any thing a read binding returns
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a shared referent s2
+    And the requirement r1 has the shared referent s2
+    And a graph transition g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the graph transition g2 binds the shared referent s2
+    And the specification service returns the program p1
+    And the program p1 holds the graph transition g2
+
   @g40 @r40
   Scenario: A program compiled from a graph adapter contract with a line out of its form is refused, naming the line
     Given a contract line c1

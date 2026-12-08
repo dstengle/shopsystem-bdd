@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program's edge evaluates its While condition of the object its run's request names** (i1273): `shop spec
+  compile --target langgraph` gives each transition the referents its While clause and its trigger both name
+  (`binds`), and the program binds each to the object of its kind that `--inputs '{"<kind>": "<id>"}'` names, never
+  to any object of that kind a read binding returns (graphs r39).
 - **`shop spec compile --target langgraph` refuses a malformed graph adapter contract** (i1274): a `graph.toml` that is
   not UTF-8 or not TOML, a node binding with no `command` nor `agent`, or a read binding without its `operation`, its
   `command` or a list of `supplies` is refused naming its line (`spec/adapters/graph.toml:<n>`) instead of crashing

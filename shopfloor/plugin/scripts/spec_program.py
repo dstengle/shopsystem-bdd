@@ -190,6 +190,23 @@ def condition(box, phrases):
     return {"form": "\n".join(spec_lf.box(box, 0)), "logic": data(box), "reads": refers(box, phrases)}
 
 
+def _refs(x):
+    if isinstance(x, Ref):
+        yield x
+    elif isinstance(x, (list, tuple)):
+        for y in x:
+            yield from _refs(y)
+
+
+def binds(line):
+    """The shared referents of the line: each referent of its While box that its trigger names too, {ref, kind} in
+    the box's order. The program binds each to the object the run's request names, never to any of its kind."""
+    if line.condition is None or line.when is None:
+        return []
+    named = {r.name for a in _items(line.when) for r in _refs(a.args)}
+    return [{"ref": r.name, "kind": r.kind} for r in line.condition.refs if r.name in named]
+
+
 def unread(conditions, reads):
     """Refused naming each model attribute a condition refers to that no read binding supplies."""
     supplied = {a for r in reads.values() for a in r.get("supplies", [])}
@@ -213,10 +230,12 @@ def program(root, operation):
     vocab = spec_grammar4.load(root)[0] if any(x.condition for x in read) else None
     phrases = relations(vocab) if vocab else {}
     conditions = {x.ident: condition(x.condition, phrases) for x in read if x.condition is not None}
+    shared = {x.ident: binds(x) for x in read}
     unread(conditions, held["reads"])
     nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]])}
              for n in graph["nodes"]]
-    transitions = [{**t, "condition": conditions.get(t["requirement"])} for t in graph["transitions"]]
+    transitions = [{**t, "condition": conditions.get(t["requirement"]), "binds": shared.get(t["requirement"], [])}
+                   for t in graph["transitions"]]
     reads = {kind: {"operation": r.get("operation"), "command": r.get("command"), "supplies": r.get("supplies", [])}
              for kind, r in held["reads"].items()}
     compared = orders([x.condition for x in read if x.condition is not None], vocab) if vocab else {}
