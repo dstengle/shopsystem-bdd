@@ -25,6 +25,8 @@ from backlog_section import SECTION, takes
 HEADING = "Chore"
 OWNED = ("spec", "features", ".shop")
 TAKES = ("idea", "shaped")
+# the refusals finish declares of a chore item's task (batches r279, r280)
+BREAKING, OUTSIDE = "chore breaking", "file outside the chore"
 HELD = TAKES + ("in-batch",)     # an in-batch item's chore is replaced, as `work batch amend` lays lines (b1165, r130)
 
 
@@ -192,26 +194,29 @@ def _placed(path, prefix):
 
 
 def in_scope(root, since, branch, item, said_as):
-    """`work batch done`'s refusal of a chore item's commit that touches a path its chore does not name, naming it."""
+    """`work batch done`'s refusal of a chore item's commit that touches a path its chore does not name, naming it and
+    the `file outside the chore` reason (r280)."""
     chore = read(item)
     if chore is None:
         return
     found = outside(chore, touched(root, since, branch, item.name))
     if found:
-        raise Refused("%s: a commit on %s touches %s, which %s does not name" % (
-            said_as, branch, ", ".join(found), name(item, chore)))
+        raise Refused("%s: %s: a commit on %s touches %s, which %s does not name" % (
+            said_as, OUTSIDE, branch, ", ".join(found), name(item, chore)),
+            reason=OUTSIDE, names=["file:%s" % f for f in found])
 
 
 def passes(item, tree, said_as, workspace=None, root=None):
     """`work batch done`'s refusal of a chore item while its check does not hold in `tree` (with the interpreter
-    `run_tests` gets of `tree`, `workspace` and `root`), naming the chore."""
+    `run_tests` gets of `tree`, `workspace` and `root`), naming the chore and the `chore breaking` reason (r279)."""
     chore = read(item)
     if chore is None:
         return
     done = _ran(chore, tree, workspace, root)
     if not outcome_read.holds(done):
-        raise Refused("%s: %s fails in %s (%s):\n%s" % (said_as, name(item, chore), tree, outcome_read.why(done),
-                                                       _tail(done)))
+        named = name(item, chore)
+        raise Refused("%s: %s: %s fails in %s (%s):\n%s" % (said_as, BREAKING, named, tree, outcome_read.why(done),
+                                                           _tail(done)), reason=BREAKING, names=["chore:%s" % named])
 
 
 COMMANDS = {"chore": cmd_chore}

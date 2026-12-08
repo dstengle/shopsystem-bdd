@@ -1,5 +1,5 @@
-"""`work batch review` (capability batches r7, r8, r11-r13; workflow simplification plan 4, D5, D10, D11): the batch
-published as one pull request.
+"""`work batch review` (capability batches r7, r11-r13, reviews r24-r27; workflow simplification plan 4, D5, D10,
+D11): the batch published as one pull request, each refusal naming the reason submit declares.
 
 Under the lock: every task of an `in-batch` item must be `done`, and every commit on their branches since the lines
 commit must cite its item (or an earlier in-batch item, whose branch it merged) and leave `.shop/` alone. Then, in the
@@ -51,6 +51,8 @@ from plumbing import batch_gh
 from plumbing.shop_files import Refused
 
 COMMAND = "work batch review"
+# the refusals submit declares (the domain model's execution module, reviews r24-r27): each named in what it prints
+NOT_DONE, UNCITED, CONFLICTING = "task not done", "kept change citing no item", "conflicting kept change"
 
 
 def title(batch, items):
@@ -74,10 +76,11 @@ def checked(root, batch):
     """The tasks of the in-batch items, once each is done and its commits are as the review wants (r12, r13)."""
     tasks = [(t, backlog_items.find(root, t.item)) for t in batch.tasks]
     mine = [(t, i) for t, i in tasks if i.status == "in-batch"]
-    late = ["%s: %s: %s is %s, not done" % (COMMAND, batch.name, task_label(root, t), t.status)
-            for t, _ in mine if t.status != "done"]
+    late = [t for t, _ in mine if t.status != "done"]
     if late:
-        raise Refused("\n".join(late))
+        raise Refused("\n".join("%s: %s: %s is %s, not done: %s" % (COMMAND, batch.name, task_label(root, t), t.status,
+                                                                   NOT_DONE) for t in late),
+                      reason=NOT_DONE, names=["task:%s" % t.task for t in late])
     if not mine:
         raise Refused("%s: %s has no item that is in-batch" % (COMMAND, batch.name))
     for task, item in mine:
@@ -88,8 +91,9 @@ def checked(root, batch):
                 COMMAND, task_label(root, task), task.branch, ", ".join(shop)))
         bare = uncited(root, since, task.branch, citable(root, batch, task))
         if bare:
-            raise Refused("%s: %s: a commit on %s cites no item (an `Item: %s` line): %s" % (
-                COMMAND, task_label(root, task), task.branch, item.name, "; ".join(bare)))
+            raise Refused("%s: %s: %s: a commit on %s cites no item (an `Item: %s` line): %s" % (
+                COMMAND, task_label(root, task), UNCITED, task.branch, item.name, "; ".join(bare)),
+                reason=UNCITED, names=["kept change:%s" % bare[0].split()[0]])
     return mine
 
 
@@ -103,7 +107,8 @@ def _merge(root, tree, batch, task, item, mine, owned):
                           lines_commit(root, batch, task, last=True))     # its own changes kept (review f1)
         batch_merge.built(tree, task.branch, item_ids(root, item))     # a line its task built after an amend (b600)
     except Refused as refused:
-        raise Refused("%s: %s: %s into %s" % (COMMAND, task_label(root, task), refused, batch.branch)) from None
+        raise Refused("%s: %s: %s: %s into %s" % (COMMAND, task_label(root, task), CONFLICTING, refused, batch.branch),
+                      reason=CONFLICTING, names=["item:%s" % item.name]) from None
 
 
 def _holds(tree, branch, other):

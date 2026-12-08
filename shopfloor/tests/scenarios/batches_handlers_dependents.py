@@ -1,4 +1,4 @@
-"""Handlers of batches' scenarios of a task's dependents and of a task whose change touches a feature (r203-r205,
+"""Handlers of batches' scenarios of a task's dependents and of a task whose change touches a feature (r203, r204, r277,
 b889), each taking only a step of a scenario of one of its groups (`mine`), first in its key's chain.
 
 g203: `work batch start` on batches_world's world with no seam (batches_handlers_applied's), the item i1 `ready` with a
@@ -10,7 +10,7 @@ g204: over batches_world's batch, the item the dependent depends on made `in-bat
 amended (batches_handlers_amend's When: its lines reworded on main); the dependent's task branch is read for its own
 lines beside the amended ones, which batches_handlers_amend's Then after it reads.
 
-g205: over batches_world's batch, the running task's branch is given one more commit after the world's, citing its
+g277: over batches_world's batch, the running task's branch is given one more commit after the world's, citing its
 item, that touches `features/work-queue.feature` (the kept change touching a feature); `work batch done` is run on the
 task (batches_handlers_parked's When) and the Then reads the kept change's short sha in what it printed."""
 import re
@@ -23,7 +23,7 @@ import backlog_lines
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g203", "g204", "g205"}
+GROUPS = {"g203", "g204", "g277"}
 FEATURE = "features/work-queue.feature"
 # Passing lines of the other items g203 names, no two sharing a condition and a trigger (v15n), nor one with i1's
 # broken line or the world's own item's (batches_handlers_applied's BROKEN and PASS).
