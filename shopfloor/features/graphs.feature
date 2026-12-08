@@ -248,3 +248,41 @@ Feature: Graphs
     When the person compiles the specification s1
     Then the specification service returns the graph g1
     And the specification service names the operation outcome o2
+
+  @g15 @r15
+  Scenario: A specification compiled with the gherkin target generates the feature of each of its capabilities, as features generate does
+    Given a specification s1
+    And a capability c1
+    And the specification s1 holds the capability c1
+    And a capability c2
+    And the specification s1 holds the capability c2
+    When the person compiles the specification s1 with the gherkin target
+    Then the specification service generates the feature f1
+    And the capability c1 has the feature f1
+    And the specification service generates the feature f2
+    And the capability c2 has the feature f2
+
+  @g18 @r18
+  Scenario: A compile target the compiler does not have is refused, naming it and the compile targets the compiler has
+    Given a compile target c1
+    And this compiler does not have the compile target c1
+    And a specification s1
+    And a compile target c2
+    And this compiler has the compile target c2
+    And a compile target c3
+    And this compiler has the compile target c3
+    And a compile target c4
+    And this compiler does not have the compile target c4
+    When the person compiles the specification s1 with the compile target c1
+    Then the specification service refuses this request
+    And the specification service names the compile target c1
+    And the specification service names the compile target c2
+    And the specification service names the compile target c3
+    And the specification service does not name the compile target c4
+
+  @g19 @r19
+  Scenario: A specification compiled with the graph target in the Mermaid format returns a graph that conforms to a Mermaid flowchart
+    Given a specification s1
+    When the person compiles the specification s1 with the graph target and the Mermaid format
+    Then the specification service returns the graph g1
+    And the graph g1 conforms to the Mermaid flowchart
