@@ -50,6 +50,9 @@ been renamed or retired since.
   outcome of the entry operation, a member line that completes or refuses its request a transition ending there, and
   an outcome no member line reaches a missing exit, dashed in the Mermaid flowchart and named in a notice (graphs
   r36-r38). A request a response only names (`complete the request to add the note`) is no longer drawn as a request.
+- **`shop features generate` writes the steps of a response that completes or refuses another request** (i1272):
+  "the batches service shall refuse the request to run the batch" brings the request in by a Given with its requester
+  as subject ("the driver runs the batch b1") and says it in the Then, where it stopped with `no frame of run`.
 - **`shop spec compile --target langgraph --operation <service>.<operation>` writes a runnable program of a declared
   graph** (i1244), a LangGraph state graph, as an experiment beside the batch workflow. The graph adapter contract
   `spec/adapters/graph.toml` binds each node to a script command or a plugin agent (run as `claude -p`) and each object
