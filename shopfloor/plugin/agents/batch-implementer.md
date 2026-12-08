@@ -48,4 +48,4 @@ End every commit message with the trailer `Item: b<j>`, as the message's last pa
 
 ## Your reply
 
-There is no brief or result file. Reply with what you built and its commits (short sha and subject), or with your one question when you cannot go on without an answer: never a guess. `shop work batch done` runs the whole suite in your worktree and refuses with its last lines, so a test you broke anywhere comes back to you.
+There is no brief or result file. Reply with what you built and its commits (short sha and subject), or with your one question when you cannot go on without an answer: never a guess. `shop work batch done` runs the tests your change reaches in your worktree (the scenarios of your item's capabilities and of the features you touch, and the script tests that name a module you touch) and refuses with their last lines; `shop work batch review` runs the whole suite on the batch's branch, so a test you broke anywhere comes back to you. Run your own scenarios and the tests your change reaches, never the whole suite: several tasks run at once on one machine.
