@@ -700,3 +700,25 @@ shall [x4: agent the person (constant), x6: compile target the graph target (con
     in(x9, x8)
     return(e2, subject: x7, object: x8)
 ```
+
+## r39
+From: i1273 r39.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that binds the shared referent.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: shared referent]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    of(x5, x3)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: program, x10: graph transition]
+    for(x10, x3)
+    bind#2(subject: x10, object: x5)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+```

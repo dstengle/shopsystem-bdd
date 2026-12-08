@@ -43,6 +43,7 @@ object requirement kind of text
   relations: has → replied operation (one)
   relations: requests → operation (many)
   relations: reaches → operation outcome (many)
+  relations: has → shared referent (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -617,6 +618,7 @@ object graph node
 object graph transition
   relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
   relations: evaluates → logical form (one)
+  relations: binds → shared referent (many)
 
 object Mermaid flowchart kind of artifact
 
@@ -660,4 +662,6 @@ object exit node kind of graph node
 
 object missing exit kind of graph node
   relations: for → operation outcome (one)
+
+object shared referent kind of referent
 ```

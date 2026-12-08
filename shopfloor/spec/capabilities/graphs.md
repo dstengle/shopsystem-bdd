@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r39]
 ---
 
 # Graphs
@@ -118,4 +118,7 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g38] A graph compiled for a graph declaration's operation holds an exit node for each outcome of that operation
 - [r38] While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.
+
+### [g39] A program's edge evaluates its requirement's While condition of the thing its trigger names, not of any thing a read binding returns
+- [r39] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that binds the shared referent.
 
