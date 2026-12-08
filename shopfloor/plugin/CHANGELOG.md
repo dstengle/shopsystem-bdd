@@ -57,6 +57,11 @@ been renamed or retired since.
   reads each implementer's reply, of a build or of a repair of a refused finish, and passes its question to the next
   advance. The batch's build flow is written as transition lines (batches r259-r265) beside the agents port
   `implementers` (build, repair).
+- **A finding's open question parks its item, and a batch whose every item is parked is abandoned, both without a
+  judge** (i1246). `work batch advance --question` takes an item as well as a task: `workflows/batch.js` reads the
+  reply of an implementer correcting a review finding and passes its question as the finding's item's; and the advance
+  runs `work batch abandon` itself once every item of a building batch is `needs-input`. The batch's review flow is
+  written as transition lines (batches r266-r272) beside the new port operation `implementers.correct`.
 
 ## 0.61.0: agents leave the whole suite to review, a branch conflict settled by the task's implementer, and a response that names an operation read as its request
 

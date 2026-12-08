@@ -14,9 +14,11 @@ runs that is refused is not run again: the step polled after it is returned with
 task` with the tests its refused run failed, kept by batch_rerun (`failed tests`), the scenario that breaks in the
 task's workspace. Each step taken is returned under `steps taken`, as `<instruction>: <command>`.
 
-An implementer that refuses to build or repair a task with an open question (batches r259, r262, i1243) has the driver
-park the task's item: the question given (`--question <task> <text>`) parks it (`work batch park`) before any other step,
-taken as `park item`."""
+An implementer that refuses to build or repair a task with an open question (batches r259, r262, i1243), or to correct a
+review finding (r270, i1246), has the driver park the item: the question given (`--question <task or item> <text>`)
+parks the task's item, or the finding's item, (`work batch park`) before any other step, taken as `park item`. A
+building batch every item of which is parked (`abandon batch`, r271) needs no judgement: the advance abandons it
+(`work batch abandon`)."""
 
 import batch_brief
 import batch_findings
@@ -91,12 +93,19 @@ def _brief(root, name, step):
     return "shop work batch brief %s" % name
 
 
+def _abandon(root, name, step):
+    import batch_close
+    batch_close.abandon(root, name)
+    return "shop work batch abandon %s" % name
+
+
 def _park(root, name, task, question):
+    """The item of the task `task` (a task's id, or an item of the batch: a finding's) parked with the question."""
     import batch_tasks
     batch = batch_plan.find(root, name)
-    found = next((t for t in batch.tasks if t.task == task), None)
+    found = next((t for t in batch.tasks if task in (t.task, t.item)), None)
     if found is None:
-        raise Refused("work batch advance: %s has no task %s" % (batch.name, task))
+        raise Refused("work batch advance: %s has no task or item %s" % (batch.name, task))
     batch_tasks.park(root, name, found.item, question)
     return "shop work batch park %s %s --question %s" % (name, found.item, question)
 
@@ -108,7 +117,8 @@ def action(root, name, step):
         if not briefed(root, name):
             return _brief
         return _reviewed if replied(root, name) else None
-    return {"prepare task": _resume, "finish task": _done, "submit batch": _review}.get(instruction)
+    return {"prepare task": _resume, "finish task": _done, "submit batch": _review,
+            "abandon batch": _abandon}.get(instruction)
 
 
 def advance(root, name, questions=()):

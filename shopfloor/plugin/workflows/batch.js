@@ -6,7 +6,7 @@ export const meta = {
     { title: 'Advance', detail: 'a runner agent runs work batch advance --json' },
     { title: 'Build', detail: 'one batch-implementer per running task' },
     { title: 'Review', detail: 'pr-reviewer, its review concluded from its transcript' },
-    { title: 'Fix', detail: 'one implementer per open finding, or the task implementer of a fix task' },
+    { title: 'Fix', detail: 'one implementer per open finding (a correction), or the task implementer of a fix task' },
     { title: 'Judge', detail: 'a stronger agent for a step that needs a judgement' },
   ],
 }
@@ -89,6 +89,8 @@ async function repair(step) {
   return asked([reply], [t])
 }
 
+// reviews.review of the proposed change the submit opened (batches r266), its review concluded from the reviewer's
+// transcript by work batch reviewed (r267). A batch every item of which is parked advance abandons itself (r271).
 async function review(step, k) {
   const brief = `${step['review folder']}/brief.md`
   const name = `${B} review ${k} ${TAG}`
@@ -105,15 +107,19 @@ async function review(step, k) {
   log(`${B} review ${k}: ${concluded.note || 'concluded'}`)
 }
 
+// implementers.correct of a review finding to fix now, once its review is concluded (batches r268): advance submits
+// the batch again once the correction is committed (r269); an open question refuses it, returned as the finding's
+// item's, so the driver parks the item (r270).
 async function fix(step) {
   const f = step['review finding']
-  return agent(`A review of ${B}'s pull request left finding ${f.finding} open on item ${f.item}: "${f.title}" (${f.where}). Its full text is in the newest review record under ${ROOT}/.shop/batches/${N}/ (review-<k>.md). Fix only what the finding says, red first where a test can show it, on item ${f.item}'s task branch in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it). End each commit with the two trailers as its last paragraph: git commit -m "<subject>" --trailer "Item: ${f.item}" --trailer "Finding: ${f.finding}".\n\n${RULES}\n\nReply with what you fixed and your commits.`,
-    { label: `${B} fix ${f.finding}`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
+  const reply = await agent(`A review of ${B}'s pull request left finding ${f.finding} open on item ${f.item}: "${f.title}" (${f.where}). Its full text is in the newest review record under ${ROOT}/.shop/batches/${N}/ (review-<k>.md). Fix only what the finding says, red first where a test can show it, on item ${f.item}'s task branch in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it). End each commit with the two trailers as its last paragraph: git commit -m "<subject>" --trailer "Item: ${f.item}" --trailer "Finding: ${f.finding}".\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
+    { label: `${B} fix ${f.finding}`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', schema: REPLY, model: step['agent model'] })
+  return asked([reply], [{ task: f.item }])
 }
 
 // A fix task (i1239): the task's own implementer, in its worktree, merges the earlier task's branch that conflicts
-// (`merge branch`, `files`) or amends the kept change that cites no item (`kept change`), or fixes the failed tests;
-// advance then submits once. It never runs work batch review nor the whole suite.
+// (`merge branch`, `files`) or amends the kept change that cites no item (`kept change`: the submit refused, the task
+// repaired, batches r272), or fixes the failed tests; advance then submits once. It never runs work batch review nor the whole suite.
 async function settle(step) {
   const t = step.task
   const what = step['merge branch']
@@ -144,7 +150,7 @@ while (step.instruction !== 'stop') {
   if (step.instruction === 'build task') questions = await build(step)
   else if (step.instruction === 'finish task' && step.refused) questions = await repair(step)
   else if (step.instruction === 'review change') { reviews += 1; await review(step, reviews) }
-  else if (step.instruction === 'fix finding') await fix(step)
+  else if (step.instruction === 'fix finding') questions = await fix(step)
   else if (step.instruction === 'fix task' && step.task) await settle(step)
   else await judge(step)
   round += 1
