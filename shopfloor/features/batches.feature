@@ -2215,3 +2215,72 @@ Feature: Batches
     And the batch b1 has the task t1
     When the batches service completes the request to finish the task t1
     Then the driver submits the batch b1
+
+  @g266 @r266
+  Scenario: A batch submitted has its proposed change reviewed
+    Given a batch b1
+    And the batches service submits the batch b1
+    When the batches service completes the request to submit the batch b1 and returns a proposed change p1
+    Then the driver reviews the proposed change p1
+
+  @g267 @r267
+  Scenario: A proposed change reviewed has its review concluded
+    Given a proposed change p1
+    And the driver reviews the proposed change p1
+    When the reviews service completes the request to review the proposed change p1 and returns a review r2
+    Then the driver concludes the review r2
+
+  @g268 @r268
+  Scenario: A review concluded has each finding to fix now corrected
+    Given a review finding r2
+    And a review r1
+    And the review r1 holds the review finding r2
+    And the triage of the review finding r2 is `fix now`
+    And the batches service concludes the review r1
+    When the reviews service completes the request to conclude the review r1
+    Then the driver corrects the review finding r2
+
+  @g269 @r269
+  Scenario: A batch whose finding is corrected is submitted again
+    Given a review finding r2
+    And the driver corrects the review finding r2
+    And a proposed change p1
+    And a batch b1
+    And the batch b1 has the proposed change p1
+    And the review finding r2 is on the proposed change p1
+    When the implementers service completes the request to correct the review finding r2
+    Then the driver submits the batch b1
+
+  @g270 @r270
+  Scenario: An item whose finding's correction is refused with an open question is parked
+    Given a review finding r2
+    And the driver corrects the review finding r2
+    And an item i1
+    And the review finding r2 cites the item i1
+    When the implementers service refuses the request to correct the review finding r2 with the `open question` reason
+    Then the driver parks the item i1
+
+  @g271 @r271
+  Scenario: A building batch whose last item is parked is abandoned
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the status of the item i1 is `needs-input`
+    And the driver parks the item i1
+    And the batch b1 holds the item i1
+    When the batches service completes the request to park the item i1
+    Then the driver abandons the batch b1
+
+  @g272 @r272
+  Scenario: A task whose kept change cites no item of its batch is repaired when the submit is refused
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the workspace w1 holds the kept change k1
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
+    Then the driver repairs the task t1

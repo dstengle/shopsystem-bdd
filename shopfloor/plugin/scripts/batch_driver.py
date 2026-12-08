@@ -115,7 +115,8 @@ LOOP = (
                        "reply saved byte for byte at the findings file it names; advance concludes the review.")),
     ("fix finding", "one subagent in the finding's task's worktree, each commit citing `Item:` and `Finding:`."),
     ("park item", "`shop work batch park` of the item with its subagent's question."),
-    ("abandon batch", "`shop work batch abandon`: every item is `needs-input`."),
+    ("abandon batch", ("returned only with `refused`, `shop work batch abandon` refused (every item is `needs-input`, "
+                       "which advance abandons itself): settle what the refusal names.")),
     ("stop", "the batch is `awaiting-merge` (or no longer building): reply as the section below on what you reply says."),
 )
 
