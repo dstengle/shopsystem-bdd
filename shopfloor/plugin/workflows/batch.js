@@ -56,11 +56,14 @@ function asked(replies, tasks) {
     .map(([t, r]) => [t.task, r.question.trim()])
 }
 
-// The advance, each open question passed to it so the driver parks its task's item before any other step.
-async function advance(round, questions = []) {
+// The run's first request, work run, which resumes the batch (batches.run, r274); then the advance, each open question
+// passed to it so the driver parks its task's item before any other step.
+const RUN = `work run --batch ${B} --json`
+async function advance(round, questions = [], command = '') {
   const asking = questions.map(([task, q]) => ` --question ${task} ${quoted(q)}`).join('')
+  const requested = command || `work batch advance ${B} --json${asking}`
   const r = await agent(
-    `Run this from ${ROOT}, with a Bash timeout of 600000 ms (it may run the whole test suite for minutes; wait for it in the foreground, never in the background):\n\nunset GH_TOKEN; ${SHOP} work batch advance ${B} --json${asking}\n\nIt prints one JSON object, then a line beginning "outcome:". Return that JSON object's text exactly, without the outcome line. Change nothing and run nothing else.`,
+    `Run this from ${ROOT}, with a Bash timeout of 600000 ms (it may run the whole test suite for minutes; wait for it in the foreground, never in the background):\n\nunset GH_TOKEN; ${SHOP} ${requested}\n\nIt prints one JSON object, then a line beginning "outcome:". Return that JSON object's text exactly, without the outcome line. Change nothing and run nothing else.`,
     { label: `${B} advance ${round}`, phase: 'Advance', schema: STEP, model: RUNNER, effort: 'low' })
   if (!r) throw new Error('the advance runner returned nothing')
   const printed = JSON.parse(r.json)
@@ -137,7 +140,7 @@ async function judge(step) {
 }
 
 let round = 1, reviews = 0, same = 0, last = ''
-let step = await advance(round)
+let step = await advance(round, [], RUN)
 const log_ = []
 while (step.instruction !== 'stop') {
   const key = step.instruction + '|' + JSON.stringify(step.tasks || []) + '|' + (step.refused || '') + '|' + JSON.stringify(step['review finding'] || '')

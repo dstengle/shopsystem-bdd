@@ -721,6 +721,19 @@ findings file: .shop/worktrees/batch-34-review-1/findings.md
 report: shop work batch brief batch-34, a fresh pr-reviewer on it, then shop work batch reviewed batch-34 --reply <its transcript> (the findings file read only when no transcript is found)
 ```
 
+#### `shop work run`
+
+Runs a batch: the entry of the batch's own graph (`batches.run`), whose first request resumes the batch. It takes
+the steps `shop work batch advance` takes and prints the first step that needs a subagent or a judgement, as it does;
+the batch workflow begins its run with it, then advances the batch after each step.\
+Synopsis: `shop work run [--json] --batch batch`
+
+```console
+$ shop work run --batch batch-34
+taken: prepare task: shop work batch resume batch-34
+batch-34 building: build task
+```
+
 #### `shop work batch resume`
 
 Gives each pending task its worktree, `batch-<n>-t<k>` on the branch `batch-<n>-i<j>` (`batch-<n>-b<j>` for an item `b<j>`), and prints what each running

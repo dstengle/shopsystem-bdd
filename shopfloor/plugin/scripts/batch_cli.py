@@ -52,6 +52,9 @@ def add_parsers(sub):
     s.add_argument("--question", nargs=2, action="append", default=[], metavar=("TASK", "QUESTION"),
                    help="an implementer's open question on its task (or on a finding's item): the item parked with it "
                         "first (repeatable)")
+    s = sub.add_parser("run", help="run a batch (batches.run): resume it and take every step that needs no subagent and "
+                                   "no judgement, then print the first step that does, as work batch advance does")
+    s.add_argument("--batch", required=True, help="the batch to run, as batch-<n>")
     s = cmds.add_parser("reopen", help="take a batch awaiting its merge back to building with the person's findings "
                                        "file, kept as a review")
     s.add_argument("batch")
@@ -203,10 +206,17 @@ def advance(args):
     return batch_advance.cmd_advance(args)
 
 
+def run(args):
+    """`work run --batch <batch>`: the batch run's entry, whose first request resumes the batch (batches r274)."""
+    import batch_advance
+    args.question = ()
+    return batch_advance.cmd_advance(args)
+
+
 def cmd_batch(args):
     return {"start": start, "status": status, "resume": resume, "done": done, "park": park, "amend": amend,
             "review": review, "brief": brief, "reviewed": reviewed, "reopen": reopen, "next": next_step,
             "advance": advance,             "merged": merged, "abandon": abandon}[args.batch_cmd](args)
 
 
-COMMANDS = {"batch": cmd_batch}
+COMMANDS = {"batch": cmd_batch, "run": run}
