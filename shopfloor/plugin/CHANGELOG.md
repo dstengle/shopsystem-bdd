@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec compile --target` names the compile target** (i1255). `--target graph`, the default, writes the graph
+  as before (JSON, or a Mermaid flowchart with `--Mermaid-format`); `--target gherkin` writes the feature of each
+  capability (or of `--capability`'s) as `shop features generate` does, which stays its own command. A target the
+  compiler does not have is refused, naming it and the compiler's targets.
 - **`shop spec compile` compiles the requirement lines into a graph and renders it as a Mermaid flowchart** (i1223).
   Each operation a line requests or replies to is a node with its outcomes, each line from one operation's request or
   reply to another's request a transition with its outcome, refusal reason and guard; the graph names each outcome no

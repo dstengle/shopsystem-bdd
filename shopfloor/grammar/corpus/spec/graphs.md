@@ -273,3 +273,55 @@ shall [x6: agent the person (constant), x7: service the specification service (c
     return(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x4)
 ```
+
+## r15
+From: i1255 r15.
+
+```reading
+When the person compiles a specification with the gherkin target, the specification service shall generate the feature of every capability in the specification.
+shall [x1: agent the person (constant), x3: compile target the gherkin target (constant), x4: service the specification service (constant)]
+  when [x2: specification]
+    request(e1, specification.compile, subject: x1, object: x2)
+    param(e1, compile target, x3)
+  response
+    every [x5: capability]
+      in(x5, x2)
+      scope [x6: feature]
+        of(x6, x5)
+        request(e2, scenarios.generate, subject: x4, object: x6)
+```
+
+## r18
+From: i1255 r18.
+
+```reading
+If the person compiles a specification with a compile target that the compiler does not have, then the specification service shall refuse the request and name the compile target and every compile target of the compiler.
+shall [x1: agent the person (constant), x4: compiler "the compiler of the specification service" (indexical), x5: service the specification service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: specification, x3: compile target]
+    not
+      of(x3, x4)
+    request(e1, specification.compile, subject: x1, object: x2)
+    param(e1, compile target, x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+    every [x7: compile target]
+      of(x7, x4)
+      scope
+        name(e4, subject: x5, object: x7)
+```
+
+## r19
+From: i1255 r19.
+
+```reading
+When the person compiles a specification with the graph target and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart.
+shall [x1: agent the person (constant), x3: compile target the graph target (constant), x4: service the specification service (constant), x6: artifact the Mermaid flowchart (constant)]
+  when [x2: specification]
+    request(e1, specification.compile, subject: x1, object: x2)
+    param(e1, compile target, x3)
+    param(e1, Mermaid format, on)
+  response [x5: graph]
+    conforms(x5, x6)
+    return(e2, subject: x4, object: x5)
+```

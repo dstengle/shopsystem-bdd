@@ -4,10 +4,17 @@ one capability's (`--capability`), returned as the intermediate form (nodes, tra
 (`mermaid`, r12): a node of each operation labelled with its outcomes, an edge of each transition labelled with its
 requirement, its outcome, its reason and its guard, a transition of a trigger that is no request nor reply leaving the
 `start` node, each unhandled outcome a dotted edge to the `unhandled` node and each unreached node of the `gap`
-class. Each gap is named in a notice too. `--specification` is the context folder compiled (the root by default)."""
+class. Each gap is named in a notice too. `--specification` is the context folder compiled (the root by default).
+
+`--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
+named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
+a `done`; a target the compiler does not have refused, naming it and the compiler's targets (r18)."""
+import subprocess
+import sys
 from pathlib import Path
 
 import spec_graph
+from plumbing import domain_envelope, plugin_home, shop_refused
 from plumbing.domain_envelope import Response
 
 UNHANDLED = "an operation outcome that no requirement handles"
@@ -74,8 +81,40 @@ def notices(graph):
     return out
 
 
+def gherkin(root, args):
+    """The gherkin target: `features generate` of the capability (every one by default) in the context `root`, its
+    outcome read off its envelope, never off its exit, which is 0 on a refusal too (decision 0156): a refusal passed
+    on with its reason and names, a crash (no envelope, or `broken`) broken."""
+    done = subprocess.run([sys.executable, str(plugin_home.script("features")), "generate", "--json", "--root",
+                           str(root)] + ([args.capability] if args.capability else []), capture_output=True, text=True)
+    try:
+        said = domain_envelope.read(done.stdout)
+    except (ValueError, KeyError, TypeError):
+        return domain_envelope.broken((done.stderr or done.stdout).strip() or "features generate exited %d"
+                                      % done.returncode)
+    if said.outcome == "refused":
+        first = (said.errors or [{}])[0]
+        raise shop_refused.Refused(str(first.get("reason") or "refused").removeprefix("features: "),
+                                   names=first.get("names") or [])
+    if said.outcome != "done":
+        return Response("broken", errors=said.errors or [domain_envelope.error("features generate: %s" % said.outcome)])
+    out = said.content if isinstance(said.content, str) else ""
+    if not args.json:
+        print(out, end="")
+    return Response("done", [line.split(" ", 1)[1] for line in out.splitlines() if line.startswith("wrote ")])
+
+
+TARGETS = {"gherkin": gherkin, "graph": None}
+LACKED = "compile target the compiler does not have"
+
+
 def cmd(args):
     root = Path(args.specification or args.root)
+    if args.target not in TARGETS:
+        raise shop_refused.Refused("%s: %s (the compiler's: %s)" % (LACKED, args.target, ", ".join(TARGETS)),
+                                   reason=LACKED, names=[args.target, *TARGETS])
+    if TARGETS[args.target]:
+        return TARGETS[args.target](root, args)
     graph = spec_graph.compiled(root, args.capability)
     content = mermaid(graph) if args.Mermaid_format else graph
     if not args.json:
@@ -87,6 +126,8 @@ def add_parser(sub):
     c = sub.add_parser("compile", help="compile the requirement lines into a graph of operations and transitions")
     c.add_argument("--specification", metavar="FOLDER", help="the context folder compiled (the root by default)")
     c.add_argument("--capability", help="compile this capability's lines alone")
+    c.add_argument("--target", default="graph", metavar="TARGET",
+                   help="the compile target: graph (the default) or gherkin, the features `features generate` writes")
     c.add_argument("--Mermaid-format", dest="Mermaid_format", action="store_true",
                    help="render the graph as a Mermaid flowchart")
 

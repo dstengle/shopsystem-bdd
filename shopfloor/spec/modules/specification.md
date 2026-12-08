@@ -324,7 +324,7 @@ service specification
     outcomes: done → the contract | refused: bounded context with no contract, id not in the context id form, bounded context unreachable, bounded context failing, bounded context not an upstream
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
-  operation compile(specification, capability, Mermaid format (flag))  outcomes: returned → the graph
+  operation compile(specification, capability, compile target, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -608,4 +608,13 @@ object graph transition
   relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
 
 object Mermaid flowchart kind of artifact
+
+object compiler
+  relations: has → compile target (many)
+
+object compile target
+
+object gherkin target kind of compile target
+
+object graph target kind of compile target
 ```

@@ -2477,8 +2477,12 @@ requirements = [
   "graphs#r12: When the person compiles a specification with the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart.",
   "graphs#r13: While a requirement of a capability governs an operation, when the person compiles a specification with the capability, the specification service shall return a graph that holds a graph node for the operation that holds every operation outcome of the operation.",
   "graphs#r14: While a requirement in a specification governs an operation that has an operation outcome that no requirement handles, when the person compiles the specification, the specification service shall return a graph and name the operation outcome.",
+  "graphs#r15: When the person compiles a specification with the gherkin target, the specification service shall generate the feature of every capability in the specification.",
+  "graphs#r18: If the person compiles a specification with a compile target that the compiler does not have, then the specification service shall refuse the request and name the compile target and every compile target of the compiler.",
+  "graphs#r19: When the person compiles a specification with the graph target and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart.",
 ]
 [operations."specification.compile".parameters]
 specification = { option = "--specification", example = "specification-1" }
 capability = { option = "--capability", example = "capability-1" }
 "Mermaid format" = { option = "--Mermaid-format", flag = true }
+"compile target" = { option = "--target", example = "graph" }
