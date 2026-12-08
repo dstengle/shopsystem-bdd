@@ -6,7 +6,7 @@ vocabulary's problems (spec_vocabulary) as `elementless(T, Why)` (v_t18), `unres
 spec_relation_phrases) and `retired_import(C, P)` (v_t21), and
 `foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with a `module:` uses (a kind, a verb, an attribute or an actor of its logical form)
 whose entries are all in vocabulary layers its module does not read; the facts of model_domain_lines of the model and of
-each parsed requirement (v_m2-v_m7); the bound check's facts of model_bound (v_pb1-v_pb4);
+each parsed requirement (v_m2-v_m7); `graph_decl(D, O)` of each graph declaration (model_graphs); the bound check's facts of model_bound (v_pb1-v_pb4);
 `adapter_problem(Code, S, Why)` of adapter_cli_check's v_a1-v_a4,
 `contract_op(C, O)` and `op_holds(C, O, Q)` of what each operation of an adapter contract holds (adapter_annotate;
 v_a5, v_a6 against `requester`). In any context: `cites_record(I, R)` of each
@@ -22,6 +22,7 @@ import domain_model
 import domain_model_check
 import model_bound
 import model_domain_lines
+import model_graphs
 import spec_packs
 import spec_relation_phrases
 import spec_vocabulary
@@ -73,6 +74,8 @@ class DomainReading:
         for name, *args in model_domain_lines.model_facts(domain_model.load(self.root)):     # v_m2-v_m7
             self.fact(name, *args)
         for name, *args in model_bound.model_facts(domain_model.load(self.root)):     # the bound check (v_pb1-v_pb4)
+            self.fact(name, *args)
+        for name, *args in model_graphs.model_facts(domain_model.load(self.root)):     # graph declarations (i1260)
             self.fact(name, *args)
         for code, term, why in spec_vocabulary.problems(self.root) + spec_relation_phrases.problems(self.root):
             if code == "v_t21":

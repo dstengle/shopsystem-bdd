@@ -967,3 +967,18 @@ changed = []
 purpose = "Lets a reply trigger name the refusal reason it handles, so each reason of an operation's refusal is its own transition, and spec logic and the bound check read the line per reason."
 since = "i1229"
 changed = []
+
+[rules.v_graph_undeclared]
+purpose = "Every requirement group's graph: line names an operation a graph declaration declares, so no member of a graph is left out of it."
+since = "i1260"
+changed = []
+
+[rules.v_graph_twice]
+purpose = "An operation's graph is declared once, so its members are one graph's."
+since = "i1260"
+changed = []
+
+[rules.v_graph_no_operation]
+purpose = "A graph declaration's entry is an operation the domain model declares, so the graph's exits are that operation's outcomes."
+since = "i1260"
+changed = []

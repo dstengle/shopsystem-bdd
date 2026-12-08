@@ -46,6 +46,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop work line <b> --graph <cap>#g<n> <service>.<operation>` joins a group to an operation's graph** (i1260). The
+  item keeps the pair on its block's `graph:` line and the batch writes the group's `graph: <service>.<operation>`
+  line. `shop spec check` fails a group whose `graph:` line names an operation with no graph declaration
+  (`v_graph_undeclared`), two graph declarations of one operation (`v_graph_twice`) and a graph declaration of an
+  operation no service declares (`v_graph_no_operation`).
 - **A graph is declared behind a port and compiled by its entry operation** (i1256). `graph <service>.<operation>` in
   a module's model block declares a graph whose entry is that operation and whose exits are its outcomes; a group's
   `graph: <service>.<operation>` line makes its requirements the graph's. `shop spec compile --operation
