@@ -9,7 +9,8 @@ outcome read off the envelope, never off the exit), or a plugin agent headless (
 final result ends with, as exit 0 and success do not show the work done; stopped by SIGTERM on its timeout, its cost
 read from the result). A node's edges are taken on its outcome and refusal reason, each only while its condition, the
 logical form of its line's While clause, holds of the objects the read bindings return (`holds`), a referent its
-trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind."""
+trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind; a run
+whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44)."""
 import json
 import re
 import subprocess
@@ -187,14 +188,36 @@ def holds(box, found, env=None):
     return any(scope(e) for e in every)
 
 
+class Refusal(Exception):
+    """A run's request refused: its reason and the names it names."""
+    def __init__(self, reason, names):
+        super().__init__("%s: %s" % (reason, ", ".join(names)))
+        self.reason, self.names = reason, names
+
+
+UNNAMED = "shared referent the request does not name"
+
+
+def requested(inputs, transitions=None):
+    """Refused naming each requirement and the kind of each shared referent of its transition that the run's request
+    (`inputs[<kind>]`) does not name, so no condition is evaluated of nothing (r44)."""
+    names = []
+    for t in PROGRAM["transitions"] if transitions is None else transitions:
+        for b in t.get("binds") or []:
+            if inputs.get(b["kind"]) is None:
+                names += [n for n in (t.get("requirement"), b["kind"]) if n and n not in names]
+    if names:
+        raise Refusal(UNNAMED, names)
+
+
 def seeded(binds, inputs, found):
     """{ref: object} of each shared referent of a transition: the object of its kind the read bindings return whose
-    id the run's request names (`inputs[<kind>]`), None when the request names none of them, never any of its kind."""
+    id the run's request names (`inputs[<kind>]`), never any of its kind; refused when the request names none."""
+    requested(inputs, [{"binds": binds}])
     out = {}
     for b in binds or []:
-        named = inputs.get(b["kind"])
-        out[b["ref"]] = next((o for o in found.get(b["kind"], []) if named is not None
-                              and ident(o) == ident(named)), None)
+        named = inputs[b["kind"]]
+        out[b["ref"]] = next((o for o in found.get(b["kind"], []) if ident(o) == ident(named)), None)
     return out
 
 

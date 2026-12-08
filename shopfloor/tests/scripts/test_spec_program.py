@@ -1,5 +1,6 @@
 """spec_program's conditions (graphs r34, r35, i1244): the model attributes a While box refers to, an attribute's
-value compared among them, and the refusal naming one no read binding supplies."""
+value compared among them, and the refusal naming one no read binding supplies; a shared referent the operation does not
+take (r43, i1277)."""
 import pytest
 import spec_program
 from plumbing import layout
@@ -50,3 +51,22 @@ def test_a_contract_in_its_form_is_read(tmp_path):
         '[nodes."notes.add"]\nagent = "a"\n[reads.note]\noperation = "notes.list"\ncommand = "notes list"\n'
         'supplies = ["note.status"]\n')
     assert spec_program.contract(tmp_path)["nodes"] == {"notes.add": {"agent": "a"}}
+
+
+def test_an_operation_takes_a_shared_referent_of_its_parameter_s_kind_or_a_kind_of_it():
+    """r43 (i1277): a member line's shared referent the graph's operation takes no parameter of is refused, naming the
+    requirement and the referent's kind."""
+    import domain_model
+    from domain_model_parse import Object, Operation, Parameter, Service
+    archive, add = Operation("notes", "archive"), Operation("notes", "add")
+    archive.parameters = (Parameter("note", "object", targets=("note",)),)
+    add.parameters = (Parameter("text", "text"),)
+    model = domain_model.Model(objects={"note": Object("note"), "memo": Object("memo", kind_of="note")},
+                               services={"notes": Service("notes", operations=[archive, add])})
+    assert spec_program.takes(model, "notes.archive", "note") and spec_program.takes(model, "notes.archive", "memo")
+    assert not spec_program.takes(model, "notes.add", "note") and not spec_program.takes(model, "notes.file", "note")
+    shared = {"notebook#r1": [{"ref": "x1", "kind": "note"}], "notebook#r2": []}
+    spec_program.untaken(model, "notes.archive", shared)
+    with pytest.raises(Refused) as refused:
+        spec_program.untaken(model, "notes.add", shared)
+    assert refused.value.reason == spec_program.UNTAKEN and refused.value.names == ["notebook#r1", "note"]

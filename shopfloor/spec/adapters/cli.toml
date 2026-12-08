@@ -26,8 +26,8 @@ options = ["--json", "--root", "--hook", "--python"]
 commands = ["work batch brief", "work directives", "work names", "spec constructs", "spec restates"]
 
 [unexposed]
-# operations an agent performs when dispatched, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct"]
+# operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "program runtime.run"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -2529,12 +2529,3 @@ requirements = [
 ]
 [operations."batches.run".parameters]
 batch = { positional = 1, example = "batch-1" }
-
-[operations."program runtime.run"]
-command = "program runtime run"
-requirements = [
-  "graphs#r44: While a program holds a graph transition for a requirement and the graph transition binds a shared referent, if the person runs the program without a shared referent, then the program runtime shall refuse the request and name the requirement and the shared referent.",
-]
-[operations."program runtime.run".parameters]
-program = { option = "--program", example = "program-1" }
-"shared referent" = { option = "--shared-referent", example = "shared referent-1" }
