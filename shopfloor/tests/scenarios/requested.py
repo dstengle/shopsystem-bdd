@@ -71,7 +71,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          "consistency#g40": "design-model-check",                                # b571: a request with none
          **{"consistency#g%d" % n: "design-model-check" for n in range(41, 50)},  # b579 b569 b724 b742 b751 b756 b187
          "drafting#g25": "readiness", "reviews#g6": "batches",   # b354: a term of a new capability; b449
-         "reviews#g7": "batches", "reviews#g8": "batches",      # b491: task branches merged in task order
+         "reviews#g7": "batches", "reviews#g26": "batches",     # b491: task branches merged in task order; i1270
          "drafting#g28": "readiness", "drafting#g130": "readiness",  # b458: a retired one's decisions; b1165
          "measurement#g10": "telemetry", "measurement#g11": "batch-measurement",    # b420: compare's frames of two
          **{"measurement#g%d" % n: "telemetry" for n in (13, 14, 15, 16, 17)},    # b73, b876, b1003, b1156: timings, sessions; b1157: a review; i1224: agent models
@@ -88,7 +88,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          **{"items#g%d" % n: "backlog" for n in (*range(56, 64), *range(84, 103), 110, 111, 120, 121, *range(122, 127))},   # b578, b585: tracking's operations; b1094, b1095, b1093; b29; b1177; b1214
          **{"checking#g%d" % n: "design-model-check" for n in range(52, 58)},
          "checking#g63": "design-model-check", "consistency#g52": "design-model-check",    # b538: senses; b319
-         "reviews#g9": "batches", "reviews#g10": "batches",     # b492: a base merge resubmitted; b370: the rule catalogue's checks
+         **{"reviews#g%d" % n: "batches" for n in (9, 24, 25, 27)},  # b492: a base merge resubmitted; i1270
          "reviews#g11": "batches", "reviews#g12": "batches",    # b69: a batch reopened with the person's finding
          **{"reviews#g%d" % n: "batches" for n in (13, 14, 15, 17, 18, 19, 20, 21, 22, 23)},  # b600, b703; b874, b983: a rebuild; b72
          **{"context-requests#g%d" % n: "requests" for n in (51, 52, 54, 55, 56)},    # b68: a thread out of step; b71

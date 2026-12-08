@@ -1,4 +1,4 @@
-"""Handlers of batches' scenarios of a task whose kept change adds a layout path to a Python file (r238, r239, b1206),
+"""Handlers of batches' scenarios of a task whose kept change adds a layout path to a Python file (r278, r239, b1206),
 each taking only a step of a scenario of its groups (`mine`), first in its key's chain.
 
 Over batches_world's batch, the running task's branch is given one more commit after the world's, citing its item,
@@ -15,7 +15,7 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g238", "g239"}
+GROUPS = {"g278", "g239"}
 
 
 def mine(step):

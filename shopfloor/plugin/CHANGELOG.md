@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **Every refusal of `shop work batch review` and `shop work batch done` names its declared reason** (i1270): `task not
+  done`, `kept change citing no item`, `conflicting kept change` and `batch with no base merge` of a review, `chore
+  breaking`, `file outside the chore`, `kept change touching a feature` and `Python file adding a layout path` of a
+  done, beside what each named, so a program's edge routes on it (reviews r24-r27, batches r277-r280).
 - **`shop work batch run` answers with the run's outcome** (i1266): done once the batch stops `awaiting-merge`, its
   review concluded with no finding to fix now, and refused, `batch abandoned`, once the batch is abandoned; returned with
   the batch step while it builds or is in review (batches r275, r276).

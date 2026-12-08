@@ -16,6 +16,8 @@ import batch_timings
 from batch_git import git, push, remote, remove_tree, tree_for, tree_path, trees_path
 from plumbing.shop_files import Refused
 
+NO_BASE_MERGE = "batch with no base merge"      # the refusal submit declares of it (reviews r27)
+
 
 def since(root, batch):
     """The head of the batch's last review, else the commit it forked from."""
@@ -42,13 +44,15 @@ def merges(root, batch, head=None):
 
 def resubmit(root, batch, command, tests_pass):
     """The pull request's URL: the batch `awaiting-merge` whose branch holds a base merge tested, pushed and
-    `in-review` (r9); refused naming the batch when its branch holds none (r10). Run under the lock, the tests by
+    `in-review` (r9); refused naming the batch and the `batch with no base merge` reason when its branch holds
+    none (r27). Run under the lock, the tests by
     `tests_pass` (batch_tasks', which reaches batch_brief, which reads this module)."""
     batch_plan.on_base(root, batch)
     if not merges(root, batch):
-        raise Refused("%s: %s is awaiting-merge and its branch %s holds no merge of %s since its last review; %s "
-                      "takes an awaiting-merge batch once its branch merged its base" % (
-                          command, batch.name, batch.branch, batch.base, command))
+        raise Refused("%s: %s: %s is awaiting-merge and its branch %s holds no merge of %s since its last review; "
+                      "%s takes an awaiting-merge batch once its branch merged its base" % (
+                          command, NO_BASE_MERGE, batch.name, batch.branch, batch.base, command),
+                      reason=NO_BASE_MERGE, names=["batch:%s" % batch.name])
     fresh = not trees_path(root).is_dir()
     tree = tree_path(root, batch.name)
     made = False
