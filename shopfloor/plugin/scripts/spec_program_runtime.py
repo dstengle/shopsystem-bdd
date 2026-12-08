@@ -1,0 +1,203 @@
+"""The runtime of a program `spec compile --target langgraph` writes (graphs r27-r35, i1244), embedded in the program's
+source by spec_program_source so that the program runs alone, with LangGraph and the standard library: it imports no
+module of the plugin and names no path of its own, taking the context folder, the plugin's home and its programs from
+the constants the program sets before it (`CONTEXT`, `PLUGIN`, `PROGRAMS`, `PROGRAM`).
+
+A node runs what its binding invokes: a script command as the CLI adapter runs it (`<program> <words> --json`, the
+outcome read off the envelope, never off the exit), or a plugin agent headless (`claude -p` isolated with
+`--setting-sources ""`, the agent applied with `--plugin-dir` and `--agent`, its outcome read from the JSON reply its
+final result ends with, as exit 0 and success do not show the work done; stopped by SIGTERM on its timeout, its cost
+read from the result). A node's edges are taken on its outcome and refusal reason, each only while its condition, the
+logical form of its line's While clause, holds of the objects the read bindings return (`holds`)."""
+import json
+import re
+import subprocess
+import sys
+
+AGENT_TIMEOUT = 3600
+START, END = "__start__", "__end__"     # LangGraph's own names of a graph's start and end
+PROGRAM, PROGRAMS, CONTEXT, PLUGIN = {}, {}, ".", "."     # the program sets them after this source
+
+
+def reply(outcome, reason=None, content=None, cost=0.0):
+    return {"outcome": outcome, "reason": reason, "content": content, "cost": cost}
+
+
+def run_script(command, arguments=()):
+    """A script command run in the context folder: its envelope's outcome, first reason and content."""
+    words = command.split()
+    found = subprocess.run([sys.executable, PROGRAMS.get(words[0], words[0]), *words[1:], "--json", *arguments],
+                           capture_output=True, text=True, cwd=CONTEXT)
+    try:
+        said = json.loads(found.stdout)
+    except ValueError:
+        return reply("broken", (found.stderr or found.stdout).strip())
+    first = (said.get("errors") or [{}])[0]
+    return reply(said.get("outcome"), first.get("reason"), said.get("content"))
+
+
+def run_agent(agent, prompt, timeout=AGENT_TIMEOUT):
+    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with."""
+    args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
+            "--agent", agent]
+    process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=CONTEXT)
+    try:
+        out, err = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.terminate()
+        process.communicate()
+        return reply("broken", "timed out")
+    try:
+        result = json.loads(out)
+    except ValueError:
+        return reply("broken", (err or out).strip())
+    cost = float(result.get("total_cost_usd") or 0.0)
+    found = re.findall(r"\{[^{}]*\"outcome\"[^{}]*\}", str(result.get("result") or ""))
+    if not found:
+        return reply("broken", "no JSON reply", cost=cost)
+    said = json.loads(found[-1])
+    return reply(said.get("outcome"), said.get("reason"), said, cost)
+
+
+def prompt(node, state):
+    return ("Carry out the operation %s with the inputs %s. End your reply with one JSON object: "
+            '{"outcome": "done" | "refused" | "failed", "reason": "<the reason of a refusal>"}.'
+            % (node["operation"], json.dumps(state.get("inputs", {}))))
+
+
+def runner(node):
+    """The node's function: runs its binding, keeps its reply as the state's last."""
+    def run(state):
+        bound = node.get("invokes") or {}
+        if "script command" in bound:
+            said = run_script(bound["script command"], state.get("arguments", {}).get(node["operation"], []))
+        elif "plugin agent" in bound:
+            said = run_agent(bound["plugin agent"], prompt(node, state))
+        else:
+            said = reply(None)
+        return {"last": {"operation": node["operation"], **said}, "cost": state.get("cost", 0.0) + said["cost"],
+                "trace": state.get("trace", []) + [[node["operation"], said["outcome"], said["reason"]]]}
+    return run
+
+
+def objects():
+    """{kind: [object]} of every read binding: its operation's command run, its content the objects in model form."""
+    out = {}
+    for kind, read in PROGRAM["reads"].items():
+        said = run_script(read["command"]) if read.get("command") else reply(None)
+        content = said["content"]
+        out[kind] = content if isinstance(content, list) else [] if content is None else [content]
+    return out
+
+
+def ident(x):
+    return x.get("id", x.get("name", json.dumps(x, sort_keys=True))) if isinstance(x, dict) else x
+
+
+def matches(held, other):
+    held = held if isinstance(held, list) else [held]
+    return any(ident(h) == ident(other) for h in held)
+
+
+def value(x, env):
+    if isinstance(x, dict) and "ref" in x:
+        return env.get(x["ref"], (x.get("value") or "").strip("`"))
+    return str(x).strip("`")
+
+
+def atom(a, env):
+    pred, args = a["pred"], a["args"]
+    if pred == "attr":
+        return value(args[2], env) == str((env.get(args[0]["ref"]) or {}).get(args[1], ""))
+    if pred == "state":
+        roles = {r[0]: r[1] for r in args[2] if len(r) == 2}
+        phrase = PROGRAM["relations"].get(args[0], args[0])
+        subject = env.get(roles["subject"]["ref"]) or {}
+        return matches(subject.get(phrase, []), value(roles["object"], env))
+    if pred == "rel":
+        return matches((env.get(args[1]["ref"]) or {}).get(args[0], []), value(args[2], env))
+    raise ValueError("the program cannot evaluate %s" % pred)
+
+
+def assignments(refs, env, found):
+    if not refs:
+        yield env
+        return
+    first, rest = refs[0], refs[1:]
+    if first["ref"] in env:
+        yield from assignments(rest, env, found)
+        return
+    for o in found.get(first["kind"], []):
+        yield from assignments(rest, {**env, first["ref"]: o}, found)
+
+
+def holds(box, found, env=None):
+    """Whether the box holds of the objects `found`: its referents some objects of their kinds (every one for
+    `every`, none for `not`, the count's bound for `count`), its body and scope true of them."""
+    env = env or {}
+
+    def body(e):
+        return all(holds(x, found, e) if "op" in x else atom(x, e) for x in box["body"])
+
+    def scope(e):
+        return box["scope"] is None or holds(box["scope"], found, e)
+    if box["op"] == "or":
+        return any(holds(x, found, env) for x in box["body"])
+    every = [e for e in assignments(box["refs"], env, found) if body(e)]
+    if box["op"] == "not":
+        return not every
+    if box["op"] == "every":
+        return all(scope(e) for e in every)
+    if box["op"] == "count":
+        bound, number = box["count"]
+        n = sum(1 for e in every if scope(e))
+        return {"at least": n >= number, "at most": n <= number, "exactly": n == number}.get(bound, False)
+    return any(scope(e) for e in every)
+
+
+def taken(t, last):
+    outcome = t.get("outcome")
+    if outcome is None:
+        return True
+    kind, _, reason = outcome.partition(": ")
+    return kind == last.get("outcome") and (not (t.get("reason") or reason)
+                                            or (t.get("reason") or reason) == last.get("reason"))
+
+
+def router(operation):
+    """The edges out of the operation's node: each transition leaving it taken on the last reply, while its
+    condition holds; the end when none is."""
+    def route(state):
+        last, found = state.get("last") or {}, None
+        out = []
+        for t in PROGRAM["transitions"]:
+            if (t["leaves"] or PROGRAM["entry"]) != operation or not taken(t, last):
+                continue
+            if t.get("condition"):
+                found = objects() if found is None else found
+                if not holds(t["condition"]["logic"], found):
+                    continue
+            out.append(t["reaches"])
+        return list(dict.fromkeys(out)) or [END]
+    return route
+
+
+def build():
+    """The LangGraph state graph of the program, compiled: entered at its entry node."""
+    from typing import TypedDict
+
+    from langgraph.graph import StateGraph
+
+    class State(TypedDict, total=False):
+        inputs: dict
+        arguments: dict
+        last: dict
+        cost: float
+        trace: list
+    graph = StateGraph(State)
+    for node in PROGRAM["nodes"]:
+        graph.add_node(node["operation"], runner(node))
+    graph.add_edge(START, PROGRAM["entry"])
+    for node in PROGRAM["nodes"]:
+        graph.add_conditional_edges(node["operation"], router(node["operation"]))
+    return graph.compile()

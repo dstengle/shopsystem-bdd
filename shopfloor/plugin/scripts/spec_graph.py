@@ -20,8 +20,8 @@ line names the operation (r25, r26), its `entry` the node of that operation, who
 (r22); an operation a member line requests is one node, whatever is behind it (r23). An operation with no graph
 declaration is refused, naming it and every declared graph (r24).
 
-`compiled(root, capability, operation)` gives the graph as a dict; spec_graph_render prints it as text, JSON or a Mermaid
-flowchart. A line that does not parse is left out."""
+`compiled(root, capability, operation)` gives the graph as a dict (`built`, of lines already read, spec_program's);
+spec_graph_render prints it as text, JSON or a Mermaid flowchart. A line that does not parse is left out."""
 import re
 
 from plumbing import layout
@@ -101,7 +101,8 @@ class Line:
         trigger = next((p for p in form.parts if p.op in ("when", "if")), None)
         said = list(_atoms(trigger.body)) if trigger else []
         self.trigger = trigger is not None
-        self.precondition = any(p.op == "while" for p in form.parts)
+        self.condition = next((p for p in form.parts if p.op == "while"), None)
+        self.precondition = self.condition is not None
         self.governs = [(a.args[1], _by_service(a)) for a in said if a.pred == "request" and not _replied(a)]
         self.replied, self.outcome, self.reason = None, None, None
         for a in (a for a in said if _replied(a)):
@@ -151,7 +152,11 @@ def compiled(root, capability=None, operation=None):
     model = domain_model.load(root)
     if operation is not None:
         declared(model, operation)
-    read = lines(root, capability, None if operation is None else members(root, operation))
+    return built(model, lines(root, capability, None if operation is None else members(root, operation)), operation)
+
+
+def built(model, read, operation=None):
+    """The graph of the Lines `read` on the domain model `model`, entered at `operation` when one is named."""
     nodes = {}
 
     def node(op):

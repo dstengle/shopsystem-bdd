@@ -1813,7 +1813,7 @@ requests, with the outcome its trigger is on, the refusal reason and the line's 
 what the lines leave unsaid: each outcome of a node that no line handles, and each operation a line triggered by a
 service governs that no line requests, each also a notice under `--json`. `--specification <folder>` compiles another
 context folder.\
-Synopsis: `shop spec compile [--target graph|gherkin] [--capability <capability>] [--operation <service>.<operation>] [--Mermaid-format] [--specification <folder>]`
+Synopsis: `shop spec compile [--target graph|gherkin|langgraph] [--capability <capability>] [--operation <service>.<operation>] [--Mermaid-format] [--specification <folder>]`
 
 ```console
 $ shop spec compile --capability batches --Mermaid-format
@@ -1830,6 +1830,19 @@ outcome and guard, each unhandled outcome a dotted edge to the `unhandled` node,
 one written when no target is named, and `gherkin`, the feature of each capability (or of `--capability`'s) as
 `shop features generate` writes it, printing `wrote <feature>` for each, the content under `--json` the features
 written. A target the compiler does not have is refused, naming it and every target the compiler has.
+
+`--target langgraph --operation <service>.<operation>` writes the program of that operation's graph declaration, a
+LangGraph state graph, an experiment beside the batch workflow and `shop work batch advance`, which stay the live
+path. It prints the program's Python source (`python3 <file> [--inputs <json>] [--arguments <json>]` runs it, with
+`langgraph` installed); under `--json` the content is `{"entry", "nodes", "transitions", "reads", "relations",
+"source"}`. Each node but the entry runs what the graph adapter contract `spec/adapters/graph.toml` binds its operation
+to: `[nodes."<service>.<operation>"]` with `command = "<script command>"`, run as the CLI adapter runs it, or `agent =
+"<plugin agent>"`, run as `claude -p` with `--plugin-dir` and `--agent`, its outcome the JSON reply its final result
+ends with. Each edge is taken on its line's outcome and refusal reason while its line's While clause holds, evaluated
+from the clause's logical form (`condition.form`, as `shop spec parse --form` prints it) over the objects the
+contract's `[reads.<object>]` return (`operation`, `command`, and the model attributes it `supplies`, as
+`note.status`). A node of an operation with no node binding is refused, naming every operation the line that requests
+it requests; a While clause reading a model attribute no read binding supplies is refused, naming the attribute.
 
 `--operation <service>.<operation>` compiles the graph that operation's graph declaration (`graph <service>.<operation>`
 in a module's model block) puts behind its port: its lines are the requirements of the groups whose `graph:` line

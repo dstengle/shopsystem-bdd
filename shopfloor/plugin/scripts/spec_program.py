@@ -1,0 +1,151 @@
+"""`spec compile --target langgraph` (graphs r27-r35, i1244): the program of a graph declaration, the runnable form of
+the graph spec_graph compiles for its operation, written as a LangGraph state graph by spec_program_source.
+
+The program (`program`) holds spec_graph's nodes and transitions of the declaration's member lines (r27-r30), each
+node but the entry with what runs it and each transition with the logical form of its line's While clause. What runs
+a node, and how the program reads the objects a While clause names, is the graph adapter contract's,
+`graph.toml` beside the CLI adapter's `cli.toml` (`contract`):
+
+    [nodes."batches.resume"]
+    command = "work batch resume"          # a script command, as cli.toml binds the operation
+    [nodes."implementers.build"]
+    agent = "batch-implementer"            # a plugin agent, run headless as claude -p
+    [reads.task]
+    operation = "batches.monitor"          # the declared operation that returns the object in its model form
+    command = "work batch monitor"
+    supplies = ["task.status", "task.of"]
+
+A node binding's script command runs that command (r31), its plugin agent runs that agent (r32); a node of an
+operation with no node binding is refused, naming every operation a member line that requests it requests (r33). A
+transition's condition is its line's While clause read from the line's logical form (the form `spec parse --form`
+prints, never its text): its `form` as printed, its `logic` the form's box as data the program evaluates over the
+objects its read bindings return, and its `reads`, the model attributes the box refers to (an attribute's value
+`<object>.<attribute>`, a relation `<object>.<phrase>`, a relation row `<object>.<word>`) (r34); a model attribute no
+read binding supplies is refused, naming it (r35)."""
+import dataclasses
+import tomllib
+
+import spec_graph
+from plumbing import layout
+from plumbing.shop_refused import Refused
+from spec_lf_core import Atom, Box, Ref
+
+CONTRACT = "graph.toml"
+UNBOUND = "operation with no node binding"
+UNREAD = "model attribute with no read binding"
+
+
+def contract(root):
+    """The graph adapter contract of the context `root`: {nodes, reads}, each empty when it has no contract."""
+    path = layout.located(root).adapter_contracts / CONTRACT
+    held = tomllib.loads(path.read_text()) if path.is_file() else {}
+    return {"nodes": held.get("nodes", {}), "reads": held.get("reads", {})}
+
+
+def invokes(binding):
+    """What a node binding runs: {"script command": <command>} or {"plugin agent": <agent>}, else None."""
+    binding = binding or {}
+    if binding.get("command"):
+        return {"script command": binding["command"]}
+    if binding.get("agent"):
+        return {"plugin agent": binding["agent"]}
+    return None
+
+
+def unbound(graph, read, bindings, entry):
+    """Refused naming every operation a member line requests when one of its operations has no node binding, and each
+    node of no line's request that has none (the entry node runs nothing)."""
+    lacking = [n["operation"] for n in graph["nodes"] if n["operation"] != entry and not invokes(bindings.get(
+        n["operation"]))]
+    if not lacking:
+        return
+    names = []
+    for line in (x for x in read if set(x.requests) & set(lacking)):
+        names += [op for op in line.requests if op not in names]
+    names += [op for op in lacking if op not in names]
+    raise Refused("%s: %s" % (UNBOUND, ", ".join(names)), reason=UNBOUND, names=names)
+
+
+def data(x):
+    """A logical form's referent, atom or box as JSON data: a Ref {ref, kind, value}, an Atom {pred, args}, a Box
+    {op, refs, body, scope, count}, a tuple a list."""
+    if isinstance(x, Ref):
+        return {"ref": x.name, "kind": x.kind, "value": x.value}
+    if isinstance(x, Atom):
+        return {"pred": x.pred, "args": data(list(x.args))}
+    if isinstance(x, Box):
+        return {"op": x.op, "refs": data(list(x.refs)), "body": data(list(x.body)), "scope": data(x.scope),
+                "count": data(x.count)}
+    if isinstance(x, (list, tuple)):
+        return [data(y) for y in x]
+    if dataclasses.is_dataclass(x):
+        return {k: data(v) for k, v in dataclasses.asdict(x).items()}
+    return x
+
+
+def relations(vocab):
+    """{verb: relation phrase} of each state verb the domain model declares as a relation (`notes.note.carries`)."""
+    return {v.term.term: v.term.element.rsplit(".", 1)[1] for v in vocab.verbs
+            if v.aspect == "state" and v.term.element.count(".") >= 2}
+
+
+def _items(box):
+    for x in box.body:
+        yield from _items(x) if isinstance(x, Box) else [x]
+    if box.scope is not None:
+        yield from _items(box.scope)
+
+
+def refers(box, phrases):
+    """The model attributes the box refers to, in order: `<object>.<attribute>` of an attribute's value, `<object>.
+    <phrase>` of a relation a state verb says, `<object>.<word>` of a relation row."""
+    out = []
+    for a in _items(box):
+        said = None
+        if a.pred == "attr" and isinstance(a.args[0], Ref):
+            said = "%s.%s" % (a.args[0].kind, a.args[1])
+        elif a.pred == "state" and a.args[0] in phrases:
+            subject = next((r[1] for r in a.args[2] if r[0] == "subject" and isinstance(r[1], Ref)), None)
+            said = subject and "%s.%s" % (subject.kind, phrases[a.args[0]])
+        elif a.pred == "rel" and isinstance(a.args[1], Ref):
+            said = "%s.%s" % (a.args[1].kind, a.args[0])
+        if said and said not in out:
+            out.append(said)
+    return out
+
+
+def condition(box, phrases):
+    """A transition's condition: its While box's `form` as `spec parse --form` prints it, its `logic` and `reads`."""
+    import spec_lf
+    return {"form": "\n".join(spec_lf.box(box, 0)), "logic": data(box), "reads": refers(box, phrases)}
+
+
+def unread(conditions, reads):
+    """Refused naming each model attribute a condition refers to that no read binding supplies."""
+    supplied = {a for r in reads.values() for a in r.get("supplies", [])}
+    lacking = []
+    for c in conditions.values():
+        lacking += [a for a in c["reads"] if a not in supplied and a not in lacking]
+    if lacking:
+        raise Refused("%s: %s" % (UNREAD, ", ".join(lacking)), reason=UNREAD, names=lacking)
+
+
+def program(root, operation):
+    """The program of the graph declared for `operation`: {entry, nodes, transitions, reads, relations}."""
+    import domain_model
+    import spec_grammar4
+    model = domain_model.load(root)
+    spec_graph.declared(model, operation or "")
+    read = spec_graph.lines(root, None, spec_graph.members(root, operation))
+    graph = spec_graph.built(model, read, operation)
+    held = contract(root)
+    unbound(graph, read, held["nodes"], operation)
+    phrases = relations(spec_grammar4.load(root)[0]) if any(x.condition for x in read) else {}
+    conditions = {x.ident: condition(x.condition, phrases) for x in read if x.condition is not None}
+    unread(conditions, held["reads"])
+    nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]])}
+             for n in graph["nodes"]]
+    transitions = [{**t, "condition": conditions.get(t["requirement"])} for t in graph["transitions"]]
+    reads = {kind: {"operation": r.get("operation"), "command": r.get("command"), "supplies": r.get("supplies", [])}
+             for kind, r in held["reads"].items()}
+    return {"entry": operation, "nodes": nodes, "transitions": transitions, "reads": reads, "relations": phrases}
