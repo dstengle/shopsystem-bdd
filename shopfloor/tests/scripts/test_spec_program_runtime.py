@@ -67,7 +67,7 @@ class Graph:
         self.nodes, self.edges = [], []
 
     def add_node(self, name, fn):
-        self.nodes.append(name)
+        self.nodes.append((name, fn))
 
     def add_edge(self, a, b):
         self.edges.append((a, b))
@@ -95,5 +95,5 @@ def test_the_source_runs_alone_and_builds_its_graph(monkeypatch, tmp_path):
     space = importlib.util.module_from_spec(found)
     found.loader.exec_module(space)
     built = space.build()
-    assert built.nodes == ["a", "b"] and built.edges[0] == ("__start__", "a")
+    assert [n for n, _ in built.nodes] == ["a", "b"] and all(callable(f) for _, f in built.nodes) and built.edges[0] == ("__start__", "a")
     assert space.PROGRAM == program and space.CONTEXT == str(tmp_path.resolve())
