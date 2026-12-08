@@ -297,6 +297,7 @@ object no findings kind of text
 object specification
   relations: holds → requirement | capability | feature | corpus | index file | adapter contract (many)
   relations: has → old modules folder (one)
+  relations: holds → graph declaration (many)
 service language
   operation parse(text, logical form (flag))
     outcomes: returned → the reading | refused: requirement not in the language, requirement of more than one logical form, reading rule broken, construct with no catalogue entry, fragment
@@ -324,7 +325,7 @@ service specification
     outcomes: done → the contract | refused: bounded context with no contract, id not in the context id form, bounded context unreachable, bounded context failing, bounded context not an upstream
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
-  operation compile(specification, capability, compile target, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have
+  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -355,6 +356,7 @@ object operation
   relations: has → operation outcome (many)
   relations: performs → transition (many)
   relations: uses → operation (many)
+  relations: has → graph declaration (one, optional)
 
 object reading rule kind of rule
 
@@ -600,6 +602,8 @@ object replied operation kind of operation
 
 object graph
   relations: holds → graph node | graph transition (many)
+  relations: has → entry node (one)
+  relations: holds → requirement (many)
 
 object graph node
   relations: for → operation (one); holds → operation outcome (many)
@@ -617,4 +621,9 @@ object compile target
 object gherkin target kind of compile target
 
 object graph target kind of compile target
+
+object graph declaration
+  relations: holds → requirement (many)
+
+object entry node kind of graph node
 ```

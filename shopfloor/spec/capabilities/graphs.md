@@ -68,3 +68,18 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g19] A specification compiled with the graph target in the Mermaid format returns a graph that conforms to a Mermaid flowchart
 - [r19] When the person compiles a specification with the graph target and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart.
 
+### [g22] A graph compiled for a graph declaration's operation enters at that operation's node, whose outcomes are the graph's exits
+- [r22] While an operation has a graph declaration, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph whose entry node holds every operation outcome of the operation.
+
+### [g23] An operation a member requirement requests is one node of the graph, also when a graph declaration is behind it
+- [r23] While a requirement in a specification requests an operation that has a graph declaration, when the person compiles the specification with the graph target and an operation whose graph declaration holds the requirement, the specification service shall return a graph that holds a graph transition for the requirement that reaches a graph node for an operation that the requirement requests.
+
+### [g24] A graph compiled for an operation with no graph declaration is refused, naming the operation and the declared graphs
+- [r24] If the person compiles a specification with the graph target and an operation that has no graph declaration, then the specification service shall refuse the request and name the operation and every graph declaration in the specification.
+
+### [g25] A graph compiled for a graph declaration's operation holds a transition for each requirement the declaration holds
+- [r25] While a graph declaration of an operation holds a requirement in a specification, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement.
+
+### [g26] A graph compiled for a graph declaration's operation holds no transition for a requirement the declaration does not hold
+- [r26] While an operation has a graph declaration and a requirement in a specification that the graph declaration does not hold exists, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that does not hold the requirement.
+

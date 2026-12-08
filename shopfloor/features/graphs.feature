@@ -286,3 +286,93 @@ Feature: Graphs
     When the person compiles the specification s1 with the graph target and the Mermaid format
     Then the specification service returns the graph g1
     And the graph g1 conforms to the Mermaid flowchart
+
+  @g22 @r22
+  Scenario: A graph compiled for a graph declaration's operation enters at that operation's node, whose outcomes are the graph's exits
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a specification s1
+    And an operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And an operation outcome o3
+    And the operation o1 has the operation outcome o3
+    And an operation outcome o4
+    And the operation o1 does not have the operation outcome o4
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the entry node e1 holds the operation outcome o2
+    And the entry node e1 holds the operation outcome o3
+    And the entry node e1 does not hold the operation outcome o4
+    And the specification service returns the graph g2
+    And the graph g2 has the entry node e1
+
+  @g23 @r23
+  Scenario: An operation a member requirement requests is one node of the graph, also when a graph declaration is behind it
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g2
+    And an operation o2
+    And the operation o2 has the graph declaration g2
+    And the graph declaration g2 holds the requirement r1
+    And a graph transition g3
+    And a graph g4
+    When the person compiles the specification s1 with the graph target and the operation o2
+    Then the graph transition g3 is for the requirement r1
+    And the requirement r1 requests the operation o3
+    And the graph node g5 is for the operation o3
+    And the graph transition g3 reaches the graph node g5
+    And the specification service returns the graph g4
+    And the graph g4 holds the graph transition g3
+
+  @g24 @r24
+  Scenario: A graph compiled for an operation with no graph declaration is refused, naming the operation and the declared graphs
+    Given an operation o1
+    And the operation o1 has no graph declaration
+    And a specification s1
+    And a graph declaration g1
+    And the specification s1 holds the graph declaration g1
+    And a graph declaration g2
+    And the specification s1 holds the graph declaration g2
+    And a graph declaration g3
+    And the specification s1 does not hold the graph declaration g3
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the specification service refuses this request
+    And the specification service names the operation o1
+    And the specification service names the graph declaration g1
+    And the specification service names the graph declaration g2
+    And the specification service does not name the graph declaration g3
+
+  @g25 @r25
+  Scenario: A graph compiled for a graph declaration's operation holds a transition for each requirement the declaration holds
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a graph transition g2
+    And a graph g3
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph transition g2
+
+  @g26 @r26
+  Scenario: A graph compiled for a graph declaration's operation holds no transition for a requirement the declaration does not hold
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 does not hold the requirement r1
+    And the requirement r1 exists
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the specification service returns the graph g2
+    And the graph g2 does not hold the requirement r1

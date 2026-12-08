@@ -325,3 +325,112 @@ shall [x1: agent the person (constant), x3: compile target the graph target (con
     conforms(x5, x6)
     return(e2, subject: x4, object: x5)
 ```
+
+## r22
+From: i1256 r22.
+
+```reading
+While an operation has a graph declaration, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph whose entry node holds every operation outcome of the operation.
+shall [x3: agent the person (constant), x5: compile target the graph target (constant), x6: service the specification service (constant)]
+  while [x1: operation, x2: graph declaration]
+    of(x2, x1)
+  when [x4: specification]
+    request(e1, specification.compile, subject: x3, object: x4)
+    param(e1, compile target, x5)
+    param(e1, operation, x1)
+  response [x7: graph, x8: entry node]
+    of(x8, x7)
+    every [x9: operation outcome]
+      of(x9, x1)
+      scope
+        in(x9, x8)
+    return(e2, subject: x6, object: x7)
+```
+
+## r23
+From: i1256 r23.
+
+```reading
+While a requirement in a specification requests an operation that has a graph declaration, when the person compiles the specification with the graph target and an operation whose graph declaration holds the requirement, the specification service shall return a graph that holds a graph transition for the requirement that reaches a graph node for an operation that the requirement requests.
+shall [x5: agent the person (constant), x6: compile target the graph target (constant), x9: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: graph declaration]
+    in(x1, x2)
+    of(x4, x3)
+    request(subject: x1, object: x3)
+  when [x7: operation, x8: graph declaration]
+    of(x8, x7)
+    in(x1, x8)
+    request(e1, specification.compile, subject: x5, object: x2)
+    param(e1, compile target, x6)
+    param(e1, operation, x7)
+  response [x10: graph, x11: graph transition, x12: graph node, x13: operation]
+    for(x11, x1)
+    request(subject: x1, object: x13)
+    for(x12, x13)
+    reach#2(subject: x11, object: x12)
+    in(x11, x10)
+    return(e2, subject: x9, object: x10)
+```
+
+## r24
+From: i1256 r24.
+
+```reading
+If the person compiles a specification with the graph target and an operation that has no graph declaration, then the specification service shall refuse the request and name the operation and every graph declaration in the specification.
+shall [x1: agent the person (constant), x3: compile target the graph target (constant), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
+  if [x2: specification, x4: operation]
+    not [x5: graph declaration]
+      of(x5, x4)
+    request(e1, specification.compile, subject: x1, object: x2)
+    param(e1, compile target, x3)
+    param(e1, operation, x4)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+    every [x8: graph declaration]
+      in(x8, x2)
+      scope
+        name(e4, subject: x6, object: x8)
+```
+
+## r25
+From: i1256 r25.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement.
+shall [x5: agent the person (constant), x6: compile target the graph target (constant), x7: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+  when
+    request(e1, specification.compile, subject: x5, object: x4)
+    param(e1, compile target, x6)
+    param(e1, operation, x2)
+  response [x8: graph, x9: graph transition]
+    for(x9, x3)
+    in(x9, x8)
+    return(e2, subject: x7, object: x8)
+```
+
+## r26
+From: i1256 r26.
+
+```reading
+While an operation has a graph declaration and a requirement in a specification that the graph declaration does not hold exists, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that does not hold the requirement.
+shall [x5: agent the person (constant), x6: compile target the graph target (constant), x7: service the specification service (constant)]
+  while [x1: operation, x2: graph declaration, x3: requirement, x4: specification]
+    of(x2, x1)
+    in(x3, x4)
+    not
+      in(x3, x2)
+    exists(x3)
+  when
+    request(e1, specification.compile, subject: x5, object: x4)
+    param(e1, compile target, x6)
+    param(e1, operation, x1)
+  response [x8: graph]
+    not
+      in(x3, x8)
+    return(e2, subject: x7, object: x8)
+```
