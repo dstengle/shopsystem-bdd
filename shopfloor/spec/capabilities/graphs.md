@@ -83,3 +83,30 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g26] A graph compiled for a graph declaration's operation holds no transition for a requirement the declaration does not hold
 - [r26] While an operation has a graph declaration and a requirement in a specification that the graph declaration does not hold exists, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that does not hold the requirement.
 
+### [g27] A program compiled for a graph declaration's operation holds a node for each operation a member requirement requests
+- [r27] While a requirement in a specification requests an operation, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node for an operation that the requirement requests.
+
+### [g28] A program compiled for a graph declaration's operation holds an edge for each member requirement
+- [r28] While a graph declaration of an operation holds a requirement in a specification, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement.
+
+### [g29] A program's edge is taken on the outcome its requirement's trigger names
+- [r29] While a graph declaration of an operation holds a requirement in a specification and the requirement handles an operation outcome, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the operation outcome.
+
+### [g30] A program's edge is taken on the refusal reason its requirement's trigger names
+- [r30] While a graph declaration of an operation holds a requirement in a specification and the requirement has a replied reason, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the replied reason.
+
+### [g31] A program's node for a service operation runs the script command its node binding names
+- [r31] While a requirement in a specification requests an operation that has a node binding that invokes a script command, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that invokes the script command.
+
+### [g32] A program's node for an agent operation runs the plugin agent its node binding names
+- [r32] While a requirement in a specification requests an operation that has a node binding that invokes a plugin agent, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that invokes the plugin agent.
+
+### [g33] A program with a node that has no node binding is refused, naming the operation
+- [r33] While a requirement in a specification requests an operation that has no node binding, if the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, then the specification service shall refuse the request and name every operation that the requirement requests.
+
+### [g34] A program's edge evaluates its requirement's While condition from the condition's logical form
+- [r34] While a graph declaration of an operation holds a requirement in a specification and the requirement has a precondition, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that evaluates the logical form of the precondition.
+
+### [g35] A program whose condition reads a model attribute no read binding supplies is refused, naming the attribute
+- [r35] If the person compiles a specification with the langgraph target and an operation whose graph declaration holds a requirement whose precondition refers to a model attribute that no read binding supplies, then the specification service shall refuse the request and name the model attribute.
+

@@ -166,6 +166,8 @@ object id kind of text
 
 object precondition kind of text
   relations: has → comparison (many); holds → count (many)
+  relations: refers to → model attribute (many)
+  relations: has → logical form (one)
 
 object trigger kind of text
 
@@ -326,7 +328,7 @@ service specification
     outcomes: done → the contract | refused: bounded context with no contract, id not in the context id form, bounded context unreachable, bounded context failing, bounded context not an upstream
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
-  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration
+  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation with no node binding, model attribute with no read binding
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -358,6 +360,7 @@ object operation
   relations: performs → transition (many)
   relations: uses → operation (many)
   relations: has → graph declaration (one, optional)
+  relations: has → node binding (one, optional)
 
 object reading rule kind of rule
 
@@ -608,9 +611,11 @@ object graph
 
 object graph node
   relations: for → operation (one); holds → operation outcome (many)
+  relations: invokes → script command | plugin agent (one)
 
 object graph transition
   relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
+  relations: evaluates → logical form (one)
 
 object Mermaid flowchart kind of artifact
 
@@ -628,4 +633,24 @@ object graph declaration
   relations: for → operation (one)
 
 object entry node kind of graph node
+
+object langgraph target kind of compile target
+
+object program
+  relations: holds → graph node | graph transition (many)
+
+object graph adapter contract kind of adapter contract
+  relations: holds → node binding | read binding (many)
+
+object node binding
+  relations: for → operation (one); invokes → script command | plugin agent (one)
+
+object read binding
+  relations: for → operation (one); supplies → model attribute (many)
+
+object script command
+
+object plugin agent
+
+object model attribute kind of element
 ```
