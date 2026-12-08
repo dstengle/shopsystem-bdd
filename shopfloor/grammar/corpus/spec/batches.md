@@ -2796,3 +2796,28 @@ shall [x6: service the batches service (constant), x8: agent the driver (constan
   response
     request(e2, implementers.repair, subject: x8, object: x2)
 ```
+
+## r273
+From: i1248 r273.
+
+```reading
+While a kept change that cites an item in a batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair the task of the item with the file and the branch of the workspace.
+shall [x7: service the batches service (constant), x9: agent the driver (constant)]
+  while [x1: kept change, x2: item, x3: batch, x4: file, x5: kept change, x6: workspace]
+    in(x2, x3)
+    cite(subject: x1, object: x2)
+    touch(subject: x1, object: x4)
+    of(x6, x3)
+    in(x5, x6)
+    conflict(subject: x1, with: x5)
+  if [x8: request]
+    request(x8, batches.submit, object: x3)
+    refuse(e1, subject: x7, object: x8)
+    reason(x8, "conflicting kept change")
+  response [x10: task, x11: branch]
+    of(x10, x2)
+    of(x11, x6)
+    request(e2, implementers.repair, subject: x9, object: x10)
+    param(e2, file, x4)
+    param(e2, branch, x11)
+```

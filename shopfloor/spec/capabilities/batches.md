@@ -401,3 +401,6 @@ when the change is merged.
 ### [g272] A task whose kept change cites no item of its batch is repaired when the submit is refused
 - [r272] While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task.
 
+### [g273] A later task whose kept change conflicts with an earlier task's is repaired with the file and the earlier task's branch when the submit is refused
+- [r273] While a kept change that cites an item in a batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair the task of the item with the file and the branch of the workspace.
+

@@ -2284,3 +2284,23 @@ Feature: Batches
     And the batches service submits the batch b1
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the driver repairs the task t1
+
+  @g273 @r273
+  Scenario: A later task whose kept change conflicts with an earlier task's is repaired with the file and the earlier task's branch when the submit is refused
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a kept change k2
+    And the workspace w1 holds the kept change k2
+    And the kept change k1 conflicts with the kept change k2
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason
+    Then the item i1 has the task t1
+    And the workspace w1 has the branch b2
+    And the driver repairs the task t1 with the file f1 and the branch b2
