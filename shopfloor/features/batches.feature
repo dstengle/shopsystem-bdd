@@ -2031,3 +2031,121 @@ Feature: Batches
     And the instruction of the batch step b2 is `park item`
     And the batches service returns the task t1
     And the batches service returns the agent model a2
+
+  @g253 @r253
+  Scenario: A batch advanced with conflicting task branches asks the later item's task to merge the earlier branch, on the implementer's model
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And an agent model a1
+    And an implementer i1
+    And the implementer i1 has the agent model a1
+    And a settings file s1
+    And the settings file s1 holds the implementer i1
+    And an item i2
+    And the batch b1 holds the item i2
+    And a kept change k1
+    And the kept change k1 cites the item i2
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a kept change k2
+    And the workspace w1 holds the kept change k2
+    And the kept change k1 conflicts with the kept change k2
+    And a task t2
+    And the item i2 has the task t2
+    And a branch b2
+    And the workspace w1 has the branch b2
+    And an agent model a2
+    And the implementer i1 has the agent model a2
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b3
+    And the instruction of the batch step b3 is `fix task`
+    And the batches service returns the task t2
+    And the batches service returns the file f1
+    And the batches service returns the branch b2
+    And the batches service returns the agent model a2
+
+  @g254 @r254
+  Scenario: A batch advanced with conflicting task branches and no implementer set asks the later item's task to merge, on opus
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And no settings file holds an implementer
+    And an item i1
+    And the batch b1 holds the item i1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a kept change k2
+    And the workspace w1 holds the kept change k2
+    And the kept change k1 conflicts with the kept change k2
+    And a task t2
+    And the item i1 has the task t2
+    And a branch b2
+    And the workspace w1 has the branch b2
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b3
+    And the instruction of the batch step b3 is `fix task`
+    And the batches service returns the task t2
+    And the batches service returns the file f1
+    And the batches service returns the branch b2
+    And the batches service returns the agent model a1
+    And the variant of the agent model a1 is `opus`
+
+  @g255 @r255
+  Scenario: A batch advanced with a task's commit that cites no item of the batch asks that task to amend it, on the implementer's model, before any submit
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the status of the task t1 is `done`
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the workspace w1 holds the kept change k1
+    And an agent model a1
+    And an implementer i1
+    And the implementer i1 has the agent model a1
+    And a settings file s1
+    And the settings file s1 holds the implementer i1
+    And an agent model a2
+    And the implementer i1 has the agent model a2
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `fix task`
+    And the batches service returns the task t1
+    And the batches service returns the kept change k1
+    And the batches service returns the agent model a2
+    And the batches service does not submit the batch b1
+
+  @g256 @r256
+  Scenario: A batch advanced with a task's commit that cites no item of the batch and no implementer set asks that task to amend it, on opus, before any submit
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the status of the task t1 is `done`
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the workspace w1 holds the kept change k1
+    And no settings file holds an implementer
+    When the driver advances the batch b1
+    Then the batches service returns the batch step b2
+    And the instruction of the batch step b2 is `fix task`
+    And the batches service returns the task t1
+    And the batches service returns the kept change k1
+    And the batches service returns the agent model a1
+    And the variant of the agent model a1 is `opus`
+    And the batches service does not submit the batch b1

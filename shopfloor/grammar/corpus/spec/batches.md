@@ -2439,3 +2439,137 @@ shall [x7: agent the driver (constant), x8: service the batches service (constan
     of(x10, x5)
     return(e4, subject: x8, object: x10)
 ```
+
+## r253
+From: i1239 r253.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a settings file holds an implementer that has an agent model and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task`, the task of the item, the file, the branch of the workspace and the agent model of the implementer.
+shall [x11: agent the driver (constant), x12: service the batches service (constant)]
+  while [x1: batch, x3: settings file, x4: implementer, x5: agent model, x6: kept change, x7: item, x8: file, x9: kept change, x10: workspace]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x5, x4)
+    in(x4, x3)
+    in(x7, x1)
+    cite(subject: x6, object: x7)
+    touch(subject: x6, object: x8)
+    of(x10, x1)
+    in(x9, x10)
+    conflict(subject: x6, with: x9)
+  when
+    request(e1, batches.advance, subject: x11, object: x1)
+  response [x13: batch step, x14: task, x15: branch, x16: agent model]
+    instruction(x13) = `fix task`
+    return(e2, subject: x12, object: x13)
+    of(x14, x7)
+    return(e3, subject: x12, object: x14)
+    return(e4, subject: x12, object: x8)
+    of(x15, x10)
+    return(e5, subject: x12, object: x15)
+    of(x16, x4)
+    return(e6, subject: x12, object: x16)
+```
+
+## r254
+From: i1239 r254.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and no settings file holds an implementer and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task`, the task of the item, the file, the branch of the workspace and an agent model whose variant is `opus`.
+shall [x10: agent the driver (constant), x11: service the batches service (constant)]
+  while [x1: batch, x5: kept change, x6: item, x7: file, x8: kept change, x9: workspace]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    not [x3: settings file, x4: implementer]
+      in(x4, x3)
+    in(x6, x1)
+    cite(subject: x5, object: x6)
+    touch(subject: x5, object: x7)
+    of(x9, x1)
+    in(x8, x9)
+    conflict(subject: x5, with: x8)
+  when
+    request(e1, batches.advance, subject: x10, object: x1)
+  response [x12: batch step, x13: task, x14: branch, x15: agent model]
+    instruction(x12) = `fix task`
+    return(e2, subject: x11, object: x12)
+    of(x13, x6)
+    return(e3, subject: x11, object: x13)
+    return(e4, subject: x11, object: x7)
+    of(x14, x9)
+    return(e5, subject: x11, object: x14)
+    variant(x15) = `opus`
+    return(e6, subject: x11, object: x15)
+```
+
+## r255
+From: i1239 r255.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a workspace of a task of the batch holds a kept change that cites no item in the batch and a settings file holds an implementer that has an agent model, if the driver advances the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task, the kept change and the agent model of the implementer, and the batches service shall not submit the batch.
+shall [x10: agent the driver (constant), x11: service the batches service (constant)]
+  while [x1: batch, x3: workspace, x4: task, x5: kept change, x7: settings file, x8: implementer, x9: agent model]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x4, x1)
+    of(x3, x4)
+    not [x6: item]
+      in(x6, x1)
+      cite(subject: x5, object: x6)
+    in(x5, x3)
+    of(x9, x8)
+    in(x8, x7)
+  if
+    request(e1, batches.advance, subject: x10, object: x1)
+  response [x12: batch step, x13: agent model]
+    instruction(x12) = `fix task`
+    return(e2, subject: x11, object: x12)
+    return(e3, subject: x11, object: x4)
+    return(e4, subject: x11, object: x5)
+    of(x13, x8)
+    return(e5, subject: x11, object: x13)
+    not
+      request(e6, batches.submit, subject: x11, object: x1)
+```
+
+## r256
+From: i1239 r256.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a workspace of a task of the batch holds a kept change that cites no item in the batch and no settings file holds an implementer, if the driver advances the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task, the kept change and an agent model whose variant is `opus`, and the batches service shall not submit the batch.
+shall [x9: agent the driver (constant), x10: service the batches service (constant)]
+  while [x1: batch, x3: workspace, x4: task, x5: kept change]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x4, x1)
+    of(x3, x4)
+    not [x6: item]
+      in(x6, x1)
+      cite(subject: x5, object: x6)
+    in(x5, x3)
+    not [x7: settings file, x8: implementer]
+      in(x8, x7)
+  if
+    request(e1, batches.advance, subject: x9, object: x1)
+  response [x11: batch step, x12: agent model]
+    instruction(x11) = `fix task`
+    return(e2, subject: x10, object: x11)
+    return(e3, subject: x10, object: x4)
+    return(e4, subject: x10, object: x5)
+    variant(x12) = `opus`
+    return(e5, subject: x10, object: x12)
+    not
+      request(e6, batches.submit, subject: x10, object: x1)
+```

@@ -347,3 +347,15 @@ when the change is merged.
 ### [g252] A batch advanced to park an item names the agent model the settings give its judge
 - [r252] While a batch is `building` and a task of an item in the batch is `failed` and the item is `in-batch` and a settings file holds a judge that has an agent model, when the driver advances the batch, the batches service shall return a batch step whose instruction is `park item`, the task and the agent model of the judge.
 
+### [g253] A batch advanced with conflicting task branches asks the later item's task to merge the earlier branch, on the implementer's model
+- [r253] While a batch is `building` and every task of the batch is `done` and a settings file holds an implementer that has an agent model and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task`, the task of the item, the file, the branch of the workspace and the agent model of the implementer.
+
+### [g254] A batch advanced with conflicting task branches and no implementer set asks the later item's task to merge, on opus
+- [r254] While a batch is `building` and every task of the batch is `done` and no settings file holds an implementer and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task`, the task of the item, the file, the branch of the workspace and an agent model whose variant is `opus`.
+
+### [g255] A batch advanced with a task's commit that cites no item of the batch asks that task to amend it, on the implementer's model, before any submit
+- [r255] While a batch is `building` and every task of the batch is `done` and a workspace of a task of the batch holds a kept change that cites no item in the batch and a settings file holds an implementer that has an agent model, if the driver advances the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task, the kept change and the agent model of the implementer, and the batches service shall not submit the batch.
+
+### [g256] A batch advanced with a task's commit that cites no item of the batch and no implementer set asks that task to amend it, on opus, before any submit
+- [r256] While a batch is `building` and every task of the batch is `done` and a workspace of a task of the batch holds a kept change that cites no item in the batch and no settings file holds an implementer, if the driver advances the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task, the kept change and an agent model whose variant is `opus`, and the batches service shall not submit the batch.
+
