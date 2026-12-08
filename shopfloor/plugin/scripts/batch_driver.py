@@ -106,7 +106,9 @@ LOOP = (
                     "task below and the rules every subagent is given.")),
     ("finish task", ("returned only with `refused`, `shop work batch done` of its task refused: the refusal, with its "
                      "`failed tests` when there are some, goes back to the task's subagent.")),
-    ("fix task", "the task's subagent fixes its branch (the conflict or the failed tests named)."),
+    ("fix task", ("the task's subagent fixes its branch: merges the `merge branch` and settles the files named, amends "
+                  "the `kept change` that cites no item, or fixes the failed tests named; it runs only the tests its "
+                  "change reaches, never `work batch review` nor the whole suite, and advance submits once.")),
     ("look at failure", "the failed tests looked at and fixed on the batch's branch or a task's."),
     ("submit batch", "returned only with `refused`, `shop work batch review` refused: settle what the refusal names."),
     ("review change", ("its brief written: a fresh `shopfloor:pr-reviewer` given the brief's path alone, its "

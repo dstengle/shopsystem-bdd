@@ -2,7 +2,8 @@
 delivery settings names the model each role's agent runs on, `implementer = "haiku"`, one of `VARIANTS`; a role it does
 not name runs on what the plugin's agent definitions say (`DEFAULTS`: opus, the runner haiku). `models`, the model of
 every role a settings file's data gives; `ROLE_OF`, the role of the agent a batch step dispatches (the judgement steps
-the judge's, a refused `finish task` the fixer's); `problems`, the agent roles of `[agents]` whose model is outside the
+the judge's, a refused `finish task` the fixer's, `fix task` the implementer's: its task's own agent merges a
+conflicting branch or amends an uncited commit, i1239); `problems`, the agent roles of `[agents]` whose model is outside the
 delivery settings form, each named with what is wrong."""
 import tomllib
 
@@ -12,7 +13,7 @@ VARIANTS = ("haiku", "sonnet", "opus")
 DEFAULTS = {"implementer": "opus", "fixer": "opus", "reviewer": "opus", "shaper": "opus", "judge": "opus",
             "runner": "haiku"}
 ROLE_OF = {"build task": "implementer", "fix finding": "fixer", "finish task": "fixer", "review change": "reviewer",
-           "park item": "judge", "fix task": "judge", "look at failure": "judge", "abandon batch": "judge",
+           "park item": "judge", "fix task": "implementer", "look at failure": "judge", "abandon batch": "judge",
            "prepare task": "judge", "submit batch": "judge"}
 
 
