@@ -10,7 +10,8 @@ final result ends with, as exit 0 and success do not show the work done; stopped
 read from the result). A node's edges are taken on its outcome and refusal reason, each only while its condition, the
 logical form of its line's While clause, holds of the objects the read bindings return (`holds`), a referent its
 trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind; a run
-whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44)."""
+whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44), and a
+node's reply no transition leaving it takes refuses the run, naming the node and the outcome (`router`, r50)."""
 import json
 import re
 import subprocess
@@ -196,6 +197,7 @@ class Refusal(Exception):
 
 
 UNNAMED = "shared referent the request does not name"
+UNTAKEN = "graph node outcome no graph transition takes"
 
 
 def requested(inputs, transitions=None):
@@ -230,14 +232,24 @@ def taken(t, last):
                                             or (t.get("reason") or reason) == last.get("reason"))
 
 
+def ended(last):
+    """The operation outcome a node's last reply ends with, a refusal with its reason."""
+    outcome, reason = last.get("outcome"), last.get("reason")
+    return "%s: %s" % (outcome, reason) if outcome == "refused" and reason else str(outcome)
+
+
 def router(operation):
     """The edges out of the operation's node: each transition leaving it taken on the last reply, while its
-    condition holds, its shared referents the objects the run's request names (`seeded`); the end when none is."""
+    condition holds, its shared referents the objects the run's request names (`seeded`); the end when none is.
+    A reply no transition leaving the node takes is refused, naming the node and the outcome (r50)."""
     def route(state):
         last, found = state.get("last") or {}, None
+        leaving = [t for t in PROGRAM["transitions"] if (t["leaves"] or PROGRAM["entry"]) == operation]
+        if not any(taken(t, last) for t in leaving):
+            raise Refusal(UNTAKEN, [operation, ended(last)])
         out = []
-        for t in PROGRAM["transitions"]:
-            if (t["leaves"] or PROGRAM["entry"]) != operation or not taken(t, last):
+        for t in leaving:
+            if not taken(t, last):
                 continue
             if t.get("condition"):
                 found = objects() if found is None else found

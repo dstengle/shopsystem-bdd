@@ -1,6 +1,7 @@
 """The source of a program (graphs r27-r35, i1244): spec_program's program written as one Python file that runs alone
 as a LangGraph state graph, `python3 <file> [--inputs <json>] [--arguments <json>]`, printing its final state as JSON,
-or, when the run's request names no object of a shared referent's kind, its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "message"}]}` (r44).
+or, when the run's request names no object of a shared referent's kind (r44) or a node's reply is one no transition
+leaving it takes (r50), its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "message"}]}`.
 
 The file holds spec_program_runtime's source as it is, then the constants it reads: the program as data
 (`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from (`PLUGIN`) and
@@ -19,6 +20,13 @@ graph of its nodes and transitions. Run it as `python3 <this file> [--inputs <js
 
 MAIN = '''
 
+def refuse(e):
+    """The run's refusal printed: its reason and the names it names."""
+    print(json.dumps({"outcome": "refused", "errors": [{"reason": e.reason, "names": e.names, "message": str(e)}]},
+                     indent=2))
+    print("refused: %s" % e, file=sys.stderr)
+
+
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
@@ -29,13 +37,11 @@ def main():
     inputs = json.loads(args.inputs)
     try:
         requested(inputs)
+        final = build().invoke({"inputs": inputs, "arguments": json.loads(args.arguments),
+                                "cost": 0.0, "trace": []})
     except Refusal as e:
-        print(json.dumps({"outcome": "refused", "errors": [{"reason": e.reason, "names": e.names, "message": str(e)}]},
-                         indent=2))
-        print("refused: %s" % e, file=sys.stderr)
+        refuse(e)
         return
-    final = build().invoke({"inputs": inputs, "arguments": json.loads(args.arguments),
-                            "cost": 0.0, "trace": []})
     print(json.dumps(final, indent=2, default=str))
 
 
