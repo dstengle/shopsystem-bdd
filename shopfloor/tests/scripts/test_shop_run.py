@@ -156,6 +156,7 @@ MEANT = {
     "scripts/test_hooks.py::test_the_requests_hook_exits_0_when_its_modules_are_missing": HOOK,
     "scripts/test_tutorial_steps.py::hook": HOOK,
     "scenarios/migration_tools_handlers.py::hook": HOOK,
+    "scenarios/graphs_handlers_wrapped_program_run.py::runs": "a program spec compile wrote, not a shop program",
 }
 
 

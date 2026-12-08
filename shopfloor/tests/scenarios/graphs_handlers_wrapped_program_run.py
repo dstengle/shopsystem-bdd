@@ -13,6 +13,8 @@ import json
 import subprocess
 import sys
 
+from vocab import handler
+
 W = sys.modules["shop_work_queue_world"]
 G = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("graphs_handlers.py"))]
@@ -46,7 +48,7 @@ def compiled(step, w):
     return envelope["content"]["source"]
 
 
-@W.local("WhenRuns")
+@W.local("WhenRequests")
 def runs(step):
     """`python3 <program> --inputs {}`: the program run with a request that names no shared referent."""
     if not mine(step):
@@ -79,3 +81,10 @@ def run_then(step):
     else:
         return False
     return None
+
+
+@handler("WhenRequests", "program runtime.run")
+def untaken(step):
+    """The program runtime's key of its run, which `features vocab --check` reads: what is left when the local above
+    takes no step."""
+    raise AssertionError("no handler of this scenario's feature took the step: %s" % step.text)
