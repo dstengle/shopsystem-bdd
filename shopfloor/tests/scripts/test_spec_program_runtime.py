@@ -63,6 +63,20 @@ def test_a_router_goes_to_the_end_when_no_condition_holds(monkeypatch):
     assert rt.router("a")({"last": {"outcome": "done"}}) == [rt.END]
 
 
+
+def test_a_router_refuses_an_outcome_no_transition_leaving_the_node_takes(monkeypatch):
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None},
+        {"leaves": "b", "reaches": "c", "outcome": "failed", "reason": None}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    assert rt.router("a")({"last": {"outcome": "done"}}) == ["b"]
+    with pytest.raises(rt.Refusal) as refused:      # r50: never a silent end
+        rt.router("a")({"last": {"outcome": "refused", "reason": "no text"}})
+    assert refused.value.reason == rt.UNTAKEN and refused.value.names == ["a", "refused: no text"]
+    with pytest.raises(rt.Refusal) as refused:
+        rt.router("c")({"last": {"outcome": "done"}})
+    assert refused.value.names == ["c", "done"]
+
 def test_a_shared_referent_is_the_object_the_run_s_request_names(monkeypatch):
     program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
         {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None, "binds": [{"ref": "x1", "kind": "note"}],
