@@ -2497,11 +2497,11 @@ capability = { option = "--capability", example = "capability-1" }
 operation = { option = "--operation", example = "batches.start" }
 
 [operations."drafting.join graph"]
-command = "work join graph"
+command = "work line"
 requirements = [
   "drafting#r138: When the person joins a requirement group to an operation with an item, the drafting service shall keep the item that holds the requirement group that joins the operation.",
 ]
 [operations."drafting.join graph".parameters]
-"requirement group" = { option = "--requirement-group", example = "requirement group-1" }
-operation = { option = "--operation", example = "operation-1" }
-item = { option = "--item", example = "item-1" }
+item = { positional = 1 }
+"requirement group" = { option = "--graph" }
+operation = { option = "--graph" }

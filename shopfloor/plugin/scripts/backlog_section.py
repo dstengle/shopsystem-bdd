@@ -6,7 +6,8 @@ the capability's file to (`work line --recodify`, backlog_recodify), an optional
 capability the item's lines replace (`work line --retires`, backlog_retires), then an optional `retires: [r<n> r<m>, ...]`
 line, which of the item's lines retires which of those ids (b323; a line of another capability as `<cap>#r<n>`, b882; an id
 `--no-line` retired is in no pair), then an
-optional `serves: [g<n> <job>, ...]` line, the jobs the item dedicates groups of the capability to (b641), then optional term bullets, then relation rows (`| from | word | to |
+optional `serves: [g<n> <job>, ...]` line, the jobs the item dedicates groups of the capability to (b641), then an optional
+`graph: [g<n> <service>.<operation>, ...]` line, the operations whose graphs groups of it join (backlog_graph, i1260), then optional term bullets, then relation rows (`| from | word | to |
 cardinality |`), then `#### [g<n>] <title>` groups of `- [r<n>] <statement>` bullets, one line each, a group's fenced
 `given` block after its lines. After the capability blocks, a `### universal` block of `- [U<n>] <statement>`
 conditions (after an optional `language: codified-2` line and an optional `retired: [U<n>, ...]` line, spec/universal.md
@@ -47,8 +48,9 @@ SECTION = "Requirements"
 OLD = "area"     # the field of an item of a release before 0.46.0, which no upgrade step rewrites
 TAKES = ("idea", "shaped", "in-batch")     # an in-batch item's lines are laid again by `work batch amend` (b460)
 Group = namedtuple("Group", "id title requirements given relied", defaults=((), ()))   # relied: (r<n>, ids) (b705)
-Block = namedtuple("Block", "capability terms groups relations retired language new retires serves",
-                   defaults=((), (), None, None, (), ()))     # serves: (g<n>, job) pairs (backlog_serves, b641)
+Block = namedtuple("Block", "capability terms groups relations retired language new retires serves graphs",
+                   defaults=((), (), None, None, (), (), ()))     # serves: (g<n>, job) pairs (backlog_serves, b641)
+# graphs: (g<n>, <service>.<operation>) pairs, the operations whose graphs the groups join (backlog_graph, i1260)
 
 CAP = re.compile(r"^### ([a-z0-9]+(?:-[a-z0-9]+)*)$")
 GROUP = re.compile(r"^#### \[(g[1-9]\d*)\] (\S.*)$")
@@ -59,6 +61,7 @@ PAIR = r"(?:[a-z0-9]+(?:-[a-z0-9]+)*#)?r[1-9]\d* r[1-9]\d*"       # a line of an
 RETIRES = re.compile(r"^retires: \[(%s(?:, %s)*)\]$" % (PAIR, PAIR))
 U_RETIRED = re.compile(r"^retired: \[(U[1-9]\d*(?:, U[1-9]\d*)*)\]$")
 SERVES = re.compile(r"^serves: \[(g[1-9]\d* \S+(?:, g[1-9]\d* \S+)*)\]$")
+GRAPHS = re.compile(r"^graph: \[(g[1-9]\d* \S+\.\S+(?:, g[1-9]\d* \S+\.\S+)*)\]$")
 LANGUAGE = re.compile(r"^language: (codified-2)$")
 NEW = re.compile(r"^(%s): (\S.*)$" % "|".join((*NEW_FIELDS, OLD)))     # the old field read as `module:` (`new`)
 LISTED = tuple(name for name, _ in LISTS)
@@ -217,11 +220,12 @@ class _Reader:
                     or blocks[-1].groups:
                 self.refuse("a `retires:` line that is not right after a `retired:` line: %s" % line)
             blocks[-1] = blocks[-1]._replace(retires=tuple(tuple(p.split(" ")) for p in m.group(1).split(", ")))
-        elif (m := SERVES.match(line)):
-            if not blocks or blocks[-1].terms or blocks[-1].relations or blocks[-1].groups or blocks[-1].serves:
-                self.refuse("a `serves:` line that is not before the terms, relation rows and groups of a "
-                            "`### <capability>` block: %s" % line)
-            blocks[-1] = blocks[-1]._replace(serves=tuple(tuple(p.split(" ")) for p in m.group(1).split(", ")))
+        elif (m := SERVES.match(line) or GRAPHS.match(line)):
+            field = "serves" if line.startswith("serves:") else "graphs"
+            if not blocks or blocks[-1].terms or blocks[-1].relations or blocks[-1].groups or getattr(blocks[-1], field):
+                self.refuse("a `%s:` line that is not before the terms, relation rows and groups of a "
+                            "`### <capability>` block: %s" % (line.split(":")[0], line))
+            blocks[-1] = blocks[-1]._replace(**{field: tuple(tuple(p.split(" ")) for p in m.group(1).split(", "))})
         elif (m := GROUP.match(line)):
             if not blocks:
                 self.refuse("the group %s comes before any `### <capability>` heading" % m.group(1))

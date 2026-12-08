@@ -15,6 +15,7 @@ from pathlib import Path
 import backlog_adapter_ops
 import backlog_capability
 import backlog_forms
+import backlog_graph
 import backlog_port
 import backlog_recodify
 import backlog_renumber
@@ -209,6 +210,7 @@ def lay_onto(into, item, files=None):
         if block.groups:
             text = _append(text, "Behaviour", "\n\n".join(laid_group(g) for g in block.groups))
         text = backlog_serves.lay(text, block.serves)       # the jobs its groups serve (b641)
+        text = backlog_graph.lay(text, block.graphs)        # the operations whose graphs they join (i1260)
         path.write_text(text)
     backlog_forms.lay_spec(into, blocks, files)
     backlog_universal.lay(into, blocks, files)
