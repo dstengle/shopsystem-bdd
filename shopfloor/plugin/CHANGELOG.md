@@ -46,6 +46,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`spec compile` refuses an option its target does not read** (i1261): `shop spec compile --target gherkin` with
+  `--operation` or `--Mermaid-format`, and `--target langgraph` with `--Mermaid-format`, is refused, naming the option
+  and the target, where the option was silently ignored (graphs r46, r47).
 - **A program refuses a run whose request does not name a While condition's shared referent** (i1277): `shop spec
   compile --target langgraph --operation <op>` refuses a member line whose shared referent the operation takes no
   parameter of, naming the requirement and the referent's kind, and the program refuses a run whose `--inputs` name no

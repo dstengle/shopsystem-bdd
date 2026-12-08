@@ -10,7 +10,8 @@ transition that reaches it ends on, a missing exit of the dashed `missing` class
 `--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
 named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
 a `done`; `langgraph`, with `--operation`, the program of the graph declared for the operation, a LangGraph state graph
-(`langgraph`, i1244); a target the compiler does not have refused, naming it and the compiler's targets (r18).
+(`langgraph`, i1244); a target the compiler does not have refused, naming it and the compiler's targets (r18); an option the target
+does not read refused, naming it and the target (`unread`, r46, r47).
 `--operation` compiles the graph declared for an operation (i1256, spec_graph), its `entry` first."""
 import subprocess
 import sys
@@ -140,6 +141,20 @@ def langgraph(root, args):
 
 TARGETS = {"gherkin": gherkin, "graph": None, "langgraph": langgraph}
 LACKED = "compile target the compiler does not have"
+READS = {"gherkin": (), "graph": ("operation", "Mermaid_format"), "langgraph": ("operation",)}
+UNREAD = {"operation": "operation the compile target does not read",
+          "Mermaid_format": "Mermaid format the compile target does not read"}
+
+
+def unread(args):
+    """An option given that the compile target does not read refused (r46, r47), naming it and the target, before
+    the target writes anything: the gherkin target reads neither --operation nor --Mermaid-format."""
+    for option, reason in UNREAD.items():
+        value = getattr(args, option)
+        if value and option not in READS[args.target]:
+            name = value if option == "operation" else "--Mermaid-format"
+            raise shop_refused.Refused("%s: %s (the %s target)" % (reason, name, args.target),
+                                       reason=reason, names=[name, args.target])
 
 
 def cmd(args):
@@ -147,6 +162,7 @@ def cmd(args):
     if args.target not in TARGETS:
         raise shop_refused.Refused("%s: %s (the compiler's: %s)" % (LACKED, args.target, ", ".join(TARGETS)),
                                    reason=LACKED, names=[args.target, *TARGETS])
+    unread(args)
     if TARGETS[args.target]:
         return TARGETS[args.target](root, args)
     graph = spec_graph.compiled(root, args.capability, args.operation)
