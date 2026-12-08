@@ -24,7 +24,7 @@ WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")
 FACTS = (("GivenDoes", "hold"), ("GivenDoes", "has"), ("GivenDoes", "on"), ("GivenDoes", "cite"),
          ("GivenK", "pull request"), ("GivenK", "review"), ("GivenK", "review finding"), ("GivenK", "workspace"),
-         ("GivenK", "kept change"), ("GivenK_A", "review finding"), ("GivenK_A", "item"))
+         ("GivenK_A", "review finding"), ("GivenK_A", "item"))
 
 
 def mine(step):
