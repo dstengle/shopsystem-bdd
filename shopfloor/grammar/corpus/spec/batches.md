@@ -2627,22 +2627,6 @@ shall [x1: service the reviews service (constant), x5: agent the driver (constan
     request(e2, reviews.conclude, subject: x5, object: x4)
 ```
 
-## r268
-From: i1246 r268.
-
-```reading
-While a review holds a review finding and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude the review, the driver shall correct the review finding.
-shall [x3: service the reviews service (constant), x5: agent the driver (constant)]
-  while [x1: review, x2: review finding]
-    in(x2, x1)
-    triage(x2) = `fix now`
-  when [x4: request]
-    request(x4, reviews.conclude, object: x1)
-    complete(e1, subject: x3, object: x4)
-  response
-    request(e2, implementers.correct, subject: x5, object: x2)
-```
-
 ## r269
 From: i1246 r269.
 
@@ -2751,25 +2735,6 @@ shall [x1: agent the person (constant), x3: agent the driver (constant)]
     request(e2, batches.resume, subject: x3, object: x2)
 ```
 
-## r275
-From: i1266 r275.
-
-```reading
-While a review of a batch holds no review finding whose triage is `fix now`, when the reviews service completes the request to conclude the review, the batches service shall complete the request to run the batch.
-shall [x4: service the reviews service (constant), x6: service the batches service (constant)]
-  while [x1: review, x2: batch]
-    of(x1, x2)
-    not [x3: review finding]
-      triage(x3) = `fix now`
-      in(x3, x1)
-  when [x5: request]
-    request(x5, reviews.conclude, object: x1)
-    complete(e1, subject: x4, object: x5)
-  response [x7: request]
-    request(x7, batches.run, object: x2)
-    complete(e2, subject: x6, object: x7)
-```
-
 ## r276
 From: i1266 r276.
 
@@ -2869,4 +2834,43 @@ shall [x8: service the batches service (constant), x9: request "the request the 
     refuse(e2, subject: x8, object: x9)
     name(e3, subject: x8, object: x6)
     name(e4, subject: x8, object: x10)
+```
+
+## r281
+Retires: r268. From: i1285 r281.
+
+```reading
+While the triage of a review finding on the proposed change of a batch is `fix now`, when the reviews service completes the request to conclude a review of the batch, the driver shall correct the review finding.
+shall [x4: service the reviews service (constant), x7: agent the driver (constant)]
+  while [x1: review finding, x2: batch, x3: proposed change]
+    of(x3, x2)
+    on(x1, x3)
+    triage(x1) = `fix now`
+  when [x5: request, x6: review]
+    of(x6, x2)
+    request(x5, reviews.conclude, object: x6)
+    complete(e1, subject: x4, object: x5)
+  response
+    request(e2, implementers.correct, subject: x7, object: x1)
+```
+
+## r282
+Retires: r275. From: i1285 r282.
+
+```reading
+While a batch has a proposed change and no review finding on the proposed change whose triage is `fix now` exists, when the reviews service completes the request to conclude a review of the batch, the batches service shall complete the request to run the batch.
+shall [x4: service the reviews service (constant), x7: service the batches service (constant)]
+  while [x1: batch, x2: proposed change]
+    of(x2, x1)
+    not [x3: review finding]
+      on(x3, x2)
+      triage(x3) = `fix now`
+      exists(x3)
+  when [x5: request, x6: review]
+    of(x6, x1)
+    request(x5, reviews.conclude, object: x6)
+    complete(e1, subject: x4, object: x5)
+  response [x8: request]
+    request(x8, batches.run, object: x1)
+    complete(e2, subject: x7, object: x8)
 ```
