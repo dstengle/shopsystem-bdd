@@ -1840,6 +1840,72 @@ an operation no line requests
   requester("c#r1","notes.add","the person").
   ```
 
+## v_graph_undeclared
+
+a requirement group joins an operation that has no graph declaration
+
+- Purpose: Every requirement group's graph: line names an operation a graph declaration declares, so no member of a graph is left out of it.
+- Since: i1260
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  joins("c#g1","queue.start").
+  ```
+
+- Passes on:
+
+  ```prolog
+  joins("c#g1","queue.start").
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  ```
+
+## v_graph_twice
+
+two graph declarations of one operation
+
+- Purpose: An operation's graph is declared once, so its members are one graph's.
+- Since: i1260
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  graph_decl("m.md:4: graph queue.start","queue.start").
+  ```
+
+- Passes on:
+
+  ```prolog
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  ```
+
+## v_graph_no_operation
+
+a graph declaration of an operation no service of the domain model declares
+
+- Purpose: A graph declaration's entry is an operation the domain model declares, so the graph's exits are that operation's outcomes.
+- Since: i1260
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  ```
+
+- Passes on:
+
+  ```prolog
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  operation("queue.start").
+  ```
+
 ## v_pb1
 
 a driven port holds an operation that no core line requests in its response

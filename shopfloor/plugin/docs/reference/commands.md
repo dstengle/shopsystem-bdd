@@ -140,7 +140,7 @@ b250 "work show prints the status of an item" shaped
 Writes a requirement line into an item's `## Requirements`, under the capability it goes into, and commits it. It
 takes an item that is `idea`, `shaped` or `in-batch`; an in-batch item's changed lines reach its batch with
 [`shop work batch amend`](#shop-work-batch-amend).\
-Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retires CAP#rN] [--retirement-list FILE] [--no-line] [--reword CAP#rN] [--remove CAP#rN|CAP] [--term TERM] [--recodify CAP] [--relation RELATION] [--model MODEL] [--given GROUP BLOCK] [--universal UNIVERSAL] [--capability CAPABILITY] [--narrator NARRATOR] [--module MODULE] [--port] [--expose TABLES] [--withhold SERVICE.OPERATION] [--pack NAME] [--move-model HEADER] [--move-term TERM] [--import PACK] [--remove-model MODEL] [--reword-model HEADER] [--remove-term TERM] [--reword-term TERM] [--remove-universal U<n>] [--replace-universal U<n>] [--remove-upstream ID] [--replace-upstream ID] [--remove-given CAP#g<n>] [--replace-given CAP#g<n>] [--reinstate-model HEADER] [--reinstate-term TERM] [--remove-import PACK] [--retire-model HEADER] [--retire-term TERM] [--serves CAP#gN JOB [CAP#gN JOB ...]] [--relied-on-by CAP#rN[,...]] [--shared] [--upstream UPSTREAM] [--json] name [text]`
+Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retires CAP#rN] [--retirement-list FILE] [--no-line] [--reword CAP#rN] [--remove CAP#rN|CAP] [--term TERM] [--recodify CAP] [--relation RELATION] [--model MODEL] [--given GROUP BLOCK] [--universal UNIVERSAL] [--capability CAPABILITY] [--narrator NARRATOR] [--module MODULE] [--port] [--expose TABLES] [--withhold SERVICE.OPERATION] [--pack NAME] [--move-model HEADER] [--move-term TERM] [--import PACK] [--remove-model MODEL] [--reword-model HEADER] [--remove-term TERM] [--reword-term TERM] [--remove-universal U<n>] [--replace-universal U<n>] [--remove-upstream ID] [--replace-upstream ID] [--remove-given CAP#g<n>] [--replace-given CAP#g<n>] [--reinstate-model HEADER] [--reinstate-term TERM] [--remove-import PACK] [--retire-model HEADER] [--retire-term TERM] [--serves CAP#gN JOB [CAP#gN JOB ...]] [--graph CAP#gN SERVICE.OPERATION] [--relied-on-by CAP#rN[,...]] [--shared] [--upstream UPSTREAM] [--json] name [text]`
 
 - `--into <capability>`: the codified capability the line goes into.
 - `--group "<title>"`: the title of the line's group (default: the item's title). A group is one line, so give each
@@ -220,6 +220,12 @@ Synopsis: `shop work line [--into INTO] [--group GROUP | --in IN_GROUP] [--retir
   --serves book-repair "<line>"`. Only a first word of the form `<cap>#g<n>` makes it take two. A job the product does not
   hold is refused naming it, and so is a pair the group serves already or another open item holds.
   [`shop spec trace`](#shop-spec-trace) shows what serves a job.
+- `--graph <cap>#g<n> <service>.<operation>`: join a requirement group (a live one, or one of the item's own) to the
+  graph of an operation, kept as the pair under the item's block of the capability's `graph:` line; `shop work batch
+  start` writes it as the group's `graph: <service>.<operation>` line, whose requirements `shop spec compile
+  --operation` compiles. `shop spec check` fails a group that joins an operation with no graph declaration
+  (`v_graph_undeclared`), an operation whose graph is declared twice (`v_graph_twice`) and a graph declaration of an
+  operation no service declares (`v_graph_no_operation`).
 - `--expose '<tables>'`: the tables of one operation for the CLI adapter contract, `[operations."<service>.<operation>"]`
   with its `command` and its `[operations."<service>.<operation>".parameters]`, kept in the item's `### cli adapter`
   block in place of that operation's own; refused when the domain model, with the item's model lines, has no such

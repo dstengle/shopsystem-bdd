@@ -183,6 +183,8 @@ class SpecReading:
                 job = self.qualify(job, "job")
                 self.node(job, "job")
                 self.fact("serves", gid, job)
+            for operation in g.graphs:      # its `graph:` line: the operation whose graph it joins (i1260)
+                self.fact("joins", gid, operation)
             for name, n in g.restates:
                 old = f"{name}#r{n}@0.29"
                 self.fact("restates", gid, old)

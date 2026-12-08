@@ -4,7 +4,7 @@ step of a scenario of one of their groups (`mine`). A scenario's world is its gr
 readiness_world's codified spec at the When (applying_handlers' `applied`), so the Givens record nothing: the item
 i1 (`b1`) holding a universal condition, spec/universal.md taken out (g2); a capability new to the spec, `shelf`,
 its one group the PASSING line (g3), its block saying `module: tracking` (g52); the PASSING line's group serving the
-job `start-work` (g4); the driven port `stock` the item makes, beside the domain-model fixture (g6); a term of the
+job `start-work` (g4); the PASSING line's group joining the graph of the operation `queue.start` (g73, i1260); the driven port `stock` the item makes, beside the domain-model fixture (g6); a term of the
 context's own pack `household` (g7), under ids `g1` and `r1` that work-queue holds already (g8); an import of the
 plugin's pack `time` (g9); the capability `shelf` in the fixture's module `notes`, whose model declares the
 service `notes` (g60). The Thens read the reply's changed paths and the specification's files."""
@@ -18,6 +18,7 @@ A = next(m for m in list(sys.modules.values())
 R, W, world, kept = A.R, A.W, A.world, A.kept
 parts = sys.modules["shop_world_four"].parts
 JOB, MODULE, PACK, PLUGIN_PACK, PORT, PORTED = "start-work", "tracking", "household", "time", "stock", "stock-port"
+OPERATION = "queue.start"     # the operation whose graph the PASSING line's group joins (g73)
 SERVICE = "notes"      # the fixture's module, and the service its model declares (g60)
 UNIVERSAL, INDEX, SHELF = "spec/universal.md", "spec/index.md", "spec/capabilities/shelf.md"
 NOTED = "When the person adds a note, the notes service shall keep the note."   # a line of notes' words (g60)
@@ -104,6 +105,7 @@ WORLDS.update({
                          or R().give_universal(step, "i1", R().TRANSLATED_U)),
     "g3": _new,
     "g4": lambda step: _passing(step).replace("\n\n####", "\n\nserves: [g4 %s]\n\n####" % JOB, 1),
+    "g73": lambda step: _passing(step).replace("\n\n####", "\n\ngraph: [g4 %s]\n\n####" % OPERATION, 1),
     "g52": lambda step: _new(step, "\nmodule: %s" % MODULE),
     "g6": _ported,
     "g7": lambda step: _passing(step) + "\n\n### %s pack\n\n%s" % (PACK, TERM),
@@ -155,7 +157,7 @@ def _keeps(step, tag):
         kept(step, UNIVERSAL)
     elif tag in ("g3", "g52", "g60"):
         kept(step, SHELF)
-    elif tag == "g4":
+    elif tag in ("g4", "g73"):
         _group(step)
     elif tag == "g6":
         model = kept(step, "spec/modules/%s.md" % PORT)
@@ -171,7 +173,7 @@ def _keeps(step, tag):
 
 def then(step):
     """The Thens of these groups: what the apply kept (`_keeps`); the language of `universal` its marker; the capability
-    of the capability form; the group's `serves:` line naming the job, in work-queue; the capability in its module (its
+    of the capability form; the group's `serves:` line naming the job, or its `graph:` line the operation, in work-queue; the capability in its module (its
     `module:`, the module's Composition row naming it) or in the driven port (of kind `port`, its model of kind `port`);
     the pack's `## Glossary` holding the term, and the index importing the pack."""
     tag = group(step)
@@ -189,6 +191,9 @@ def then(step):
     elif term in ("serve", "serves"):
         lines = _group(step).split("\n")
         assert lines[1].startswith("serves:") and JOB in [j.strip() for j in lines[1][7:].split(",")], lines
+    elif term in ("join", "joins"):
+        lines = _group(step).split("\n")
+        assert lines[1].startswith("graph:") and OPERATION in [o.strip() for o in lines[1][6:].split(",")], lines
     elif term == "has" and kinds == ["capability", "requirement group"]:
         _group(step)
     elif term == "holds" and kinds[0] == "module":
@@ -216,5 +221,5 @@ for _template in ("GivenK", "GivenK_A", "GivenDoes", "GivenDoesNot"):
 W.local("WhenRequests")(requests)
 for _template in ("ThenDoes", "ThenDoesNot"):
     W.local(_template)(then)
-for _key in (("ThenDoes", "serve"), ("ThenDoes", "import"), ("ThenDoes", "specify")):   # `features vocab --check`
+for _key in (("ThenDoes", "serve"), ("ThenDoes", "join"), ("ThenDoes", "import"), ("ThenDoes", "specify")):   # `features vocab --check`
     sys.modules["vocab"].handler(*_key)(A.untaken)

@@ -213,7 +213,7 @@ def well_formed(root, item, others=()):
         return backlog_chore.unlined(item), []
     blocks = backlog_lines.read(item, rel_of(root, item.name))
     mine = set(backlog_lines.ids(blocks))
-    if not mine and not blocks.universal and not any(b.retired or b.serves for b in blocks) and not blocks.adapters \
+    if not mine and not blocks.universal and not any(b.retired or b.serves or b.graphs for b in blocks) and not blocks.adapters \
             and not blocks.moves and not blocks.imports and not blocks.retirements:      # b355; b654; b688; b845
         return ["it has no requirement line: give it one with `shop work line`"], []
     copy = Path(tempfile.mkdtemp(prefix="readiness-"))

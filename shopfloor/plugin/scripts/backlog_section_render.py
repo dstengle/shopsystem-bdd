@@ -37,6 +37,7 @@ def render(blocks):
         retires = "\nretires: [%s]" % ", ".join("%s %s" % p for p in block.retires) if block.retires else ""
         parts += (["retired: [%s]%s" % (", ".join(block.retired), retires)] if block.retired else [])
         parts += ["serves: [%s]" % ", ".join("%s %s" % p for p in block.serves)] if block.serves else []
+        parts += ["graph: [%s]" % ", ".join("%s %s" % p for p in block.graphs)] if block.graphs else []
         parts += ["\n".join(block.terms)] if block.terms else []
         parts += ["\n".join(block.relations)] if block.relations else []
         out.append("\n\n".join(parts + [laid_group(g, "####") for g in block.groups]))
