@@ -35,7 +35,7 @@ const SAVED = {
   required: ['saved'],
 }
 
-const RULES = `Work from the base checkout ${ROOT} unless told a worktree. Run \`unset GH_TOKEN\` before any git push or gh call. Never use git stash or Claude Code's memory. The person's live directives apply to you:\n${DIRECTIVES}`
+const RULES = `Work from the base checkout ${ROOT} unless told a worktree. Run \`unset GH_TOKEN\` before any git push or gh call. Never use git stash or Claude Code's memory. Run only your own scenarios and the tests your change reaches, never the whole suite: work batch done runs the tests a change reaches and work batch review the whole suite, and several agents run at once on one machine. The person's live directives apply to you:\n${DIRECTIVES}`
 
 async function advance(round) {
   const r = await agent(
