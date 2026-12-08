@@ -55,9 +55,9 @@ def bind(w):
 
 def requested(step, w):
     """A line that requests an operation, when the scenario says a transition or a graph's requirement and the
-    Givens name no request: the line has a transition, so a graph that holds none of it is the compile's doing."""
+    Givens name no request nor a reached outcome: the line has a transition, so a graph that holds none of it is the compile's doing."""
     said = " ".join(s.name for s in steps(step))
-    if "requirement" in w["kinds"].values() and not G.said(w, "request") and (
+    if "requirement" in w["kinds"].values() and not G.said(w, "request") and not G.said(w, "reach") and (
             "graph transition" in said or "hold the requirement" in said):
         w["kinds"]["_requested"] = "operation"
         w["facts"].append((next(n for n, k in w["kinds"].items() if k == "requirement"), "request", "_requested",
