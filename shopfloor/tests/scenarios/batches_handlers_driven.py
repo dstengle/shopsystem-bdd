@@ -206,9 +206,9 @@ def builds(step):
     assert _dispatches("build task", "build"), (step.text, "batch.js does not build a task")
 
 
-@first("WhenRuns", "`work run`")
+@first("WhenRuns", "`work batch run`")
 def runs(step):
-    """`the person runs the batch b1`: `work run --batch <batch> --json` over the batch as `work batch start` leaves
+    """`the person runs the batch b1`: `work batch run <batch> --json` over the batch as `work batch start` leaves
     it, each of its tasks pending."""
     if not mine(step):
         return False
@@ -217,7 +217,7 @@ def runs(step):
     T.ensure_batch(step, resume=True)
     for before in T.BEFORE_RUN:
         before(step)
-    done = B.run_work(step, "run", "--batch", _batch(step), "--json", env=T.env(step), stdin=subprocess.DEVNULL,
+    done = B.run_work(step, "batch", "run", _batch(step), "--json", env=T.env(step), stdin=subprocess.DEVNULL,
                       timeout=120)
     world(step)["run"] = done
 
@@ -225,7 +225,7 @@ def runs(step):
 @first("ThenDoes", "resume")
 def resumes(step):
     """`the driver resumes the batch b1`: the run's first request was `work batch resume` of the batch, its commit on
-    the base branch, and batch.js begins its run with `work run --batch`, before its loop."""
+    the base branch, and batch.js begins its run with `work batch run`, before its loop."""
     if not mine(step):
         return False
     done = world(step).get("run")
@@ -236,6 +236,6 @@ def resumes(step):
     subjects = T.git(step, "log", "--format=%s", "main").splitlines()
     assert any(s.startswith("work batch resume: %s " % batch) for s in subjects), (step.text, subjects)
     source = WORKFLOW.read_text(encoding="utf-8")
-    assert "work run --batch ${B} --json" in source, (step.text, "batch.js does not begin its run with work run")
-    assert source.index("work run --batch") < source.index("while (step.instruction !== 'stop')"), (
+    assert "work batch run ${B} --json" in source, (step.text, "batch.js does not begin its run with work batch run")
+    assert source.index("work batch run ${B}") < source.index("while (step.instruction !== 'stop')"), (
         step.text, "batch.js runs the batch after its loop")

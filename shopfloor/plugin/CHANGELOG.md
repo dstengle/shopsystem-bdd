@@ -46,7 +46,7 @@ been renamed or retired since.
 
 ## Unreleased
 
-- **A batch's own graph is declared: `batches.run`, entered by `shop work run --batch <batch>`** (i1264). The run's
+- **A batch's own graph is declared: `batches.run`, entered by `shop work batch run <batch>`** (i1264). The run's
   first request resumes the batch and takes every step that needs no subagent, printing the first that does, as
   `shop work batch advance` does; the batch workflow begins with it. Its graph joins batches' transition lines
   (r259-r274).

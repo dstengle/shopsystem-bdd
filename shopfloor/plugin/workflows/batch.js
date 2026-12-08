@@ -56,9 +56,9 @@ function asked(replies, tasks) {
     .map(([t, r]) => [t.task, r.question.trim()])
 }
 
-// The run's first request, work run, which resumes the batch (batches.run, r274); then the advance, each open question
+// The run's first request, work batch run, which resumes the batch (batches.run, r274); then the advance, each open question
 // passed to it so the driver parks its task's item before any other step.
-const RUN = `work run --batch ${B} --json`
+const RUN = `work batch run ${B} --json`
 async function advance(round, questions = [], command = '') {
   const asking = questions.map(([task, q]) => ` --question ${task} ${quoted(q)}`).join('')
   const requested = command || `work batch advance ${B} --json${asking}`
