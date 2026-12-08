@@ -899,3 +899,89 @@ shall [x5: agent the person (constant), x6: service the program runtime (constan
     name(e3, subject: x6, object: x2)
     name(e4, subject: x6, object: x3)
 ```
+
+## r51
+From: i1286 r51.
+
+```reading
+While a program holds a graph transition that forwards a forwarded referent and the graph transition leaves a graph node that has a node run that takes a read object and the graph transition reaches another graph node, when the person runs the program, the program runtime shall keep a node run of the graph node that takes the read object.
+shall [x8: agent the person (constant), x9: service the program runtime (constant)]
+  while [x1: program, x2: graph transition, x3: forwarded referent, x4: graph node, x5: node run, x6: read object, x7: graph node]
+    forward(subject: x2, object: x3)
+    in(x2, x1)
+    take#3(subject: x5, object: x6)
+    of(x5, x4)
+    leave(subject: x2, object: x4)
+    distinct(x7, x4)
+    reach#2(subject: x2, object: x7)
+  when
+    request(e1, program runtime.run, subject: x8, object: x1)
+  response [x10: node run]
+    of(x10, x7)
+    take#3(subject: x10, object: x6)
+    keep(e2, subject: x9, object: x10)
+```
+
+## r52
+From: i1286 r52.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the logical form of the requirement holds a fan-out, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the fan-out.
+shall [x7: agent the person (constant), x8: compile target the langgraph target (constant), x9: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: logical form, x6: fan-out]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    of(x5, x3)
+    in(x6, x5)
+  when
+    request(e1, specification.compile, subject: x7, object: x4)
+    param(e1, compile target, x8)
+    param(e1, operation, x2)
+  response [x10: program, x11: graph transition]
+    for(x11, x3)
+    in(x6, x11)
+    in(x11, x10)
+    return(e2, subject: x9, object: x10)
+```
+
+## r53
+From: i1286 r53.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement has a forwarded referent, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that forwards the forwarded referent.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: forwarded referent]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    of(x5, x3)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: program, x10: graph transition]
+    for(x10, x3)
+    forward(subject: x10, object: x5)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+```
+
+## r54
+From: i1286 r54.
+
+```reading
+While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a read object, when the person runs the program, the program runtime shall keep a node run of the graph node that takes the read object.
+shall [x6: agent the person (constant), x7: service the program runtime (constant)]
+  while [x1: program, x2: graph transition, x3: fan-out, x4: graph node, x5: read object]
+    in(x3, x2)
+    in(x2, x1)
+    reach#2(subject: x2, object: x4)
+    in(x5, x3)
+  when
+    request(e1, program runtime.run, subject: x6, object: x1)
+  response [x8: node run]
+    of(x8, x4)
+    take#3(subject: x8, object: x5)
+    keep(e2, subject: x7, object: x8)
+```

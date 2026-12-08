@@ -752,3 +752,79 @@ Feature: Graphs
     Then the program runtime refuses this request
     And the program runtime names the graph node g1
     And the program runtime names the operation outcome o1
+
+  @g51 @r51
+  Scenario: A program runs the node a forwarding edge reaches with the read object the node run it leaves took, not an argument fixed per operation
+    Given a graph transition g1
+    And a forwarded referent f1
+    And the graph transition g1 forwards the forwarded referent f1
+    And a program p1
+    And the program p1 holds the graph transition g1
+    And a node run n1
+    And a read object r1
+    And the node run n1 takes the read object r1
+    And a graph node g2
+    And the graph node g2 has the node run n1
+    And the graph transition g1 leaves the graph node g2
+    And a graph node g3
+    And the graph transition g1 reaches the graph node g3
+    When the person runs the program p1
+    Then the program runtime keeps the node run n2
+    And the graph node g3 has the node run n2
+    And the node run n2 takes the read object r1
+
+  @g52 @r52
+  Scenario: A program's edge whose requirement requests an operation of every thing holds the fan-out
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a logical form l1
+    And the requirement r1 has the logical form l1
+    And a fan-out f1
+    And the logical form l1 holds the fan-out f1
+    And a graph transition g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the graph transition g2 holds the fan-out f1
+    And the specification service returns the program p1
+    And the program p1 holds the graph transition g2
+
+  @g53 @r53
+  Scenario: A program's edge forwards the thing its trigger's request names to the node it reaches
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a forwarded referent f1
+    And the requirement r1 has the forwarded referent f1
+    And a graph transition g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the graph transition g2 forwards the forwarded referent f1
+    And the specification service returns the program p1
+    And the program p1 holds the graph transition g2
+
+  @g54 @r54
+  Scenario: A program runs the node an edge with a fan-out reaches once for each read object of the fan-out
+    Given a fan-out f1
+    And a graph transition g1
+    And the graph transition g1 holds the fan-out f1
+    And a program p1
+    And the program p1 holds the graph transition g1
+    And a graph node g2
+    And the graph transition g1 reaches the graph node g2
+    And a read object r1
+    And the fan-out f1 holds the read object r1
+    When the person runs the program p1
+    Then the program runtime keeps the node run n1
+    And the graph node g2 has the node run n1
+    And the node run n1 takes the read object r1

@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r52, r53, r54, r51]
 ---
 
 # Graphs
@@ -148,4 +148,16 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g50] A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node and the outcome
 - [r50] While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the operation outcome.
+
+### [g52] A program's edge whose requirement requests an operation of every thing holds the fan-out
+- [r52] While a graph declaration of an operation holds a requirement in a specification and the logical form of the requirement holds a fan-out, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the fan-out.
+
+### [g53] A program's edge forwards the thing its trigger's request names to the node it reaches
+- [r53] While a graph declaration of an operation holds a requirement in a specification and the requirement has a forwarded referent, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that forwards the forwarded referent.
+
+### [g54] A program runs the node an edge with a fan-out reaches once for each read object of the fan-out
+- [r54] While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a read object, when the person runs the program, the program runtime shall keep a node run of the graph node that takes the read object.
+
+### [g51] A program runs the node a forwarding edge reaches with the read object the node run it leaves took, not an argument fixed per operation
+- [r51] While a program holds a graph transition that forwards a forwarded referent and the graph transition leaves a graph node that has a node run that takes a read object and the graph transition reaches another graph node, when the person runs the program, the program runtime shall keep a node run of the graph node that takes the read object.
 
