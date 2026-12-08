@@ -2485,3 +2485,4 @@ requirements = [
 specification = { option = "--specification", example = "specification-1" }
 capability = { option = "--capability", example = "capability-1" }
 "Mermaid format" = { option = "--Mermaid-format", flag = true }
+"compile target" = { option = "--target", example = "graph" }
