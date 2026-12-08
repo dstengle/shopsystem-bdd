@@ -79,7 +79,7 @@ def test_building_a_batch_passes_a_run_tag():
 def test_it_runs_each_agent_on_the_model_its_step_names():
     """i1224: every agent a step dispatches runs on the step's `agent model`, the runner on the settings' runner."""
     source = text()
-    for fn in ("build", "refusedTask", "review", "fix", "judge"):
+    for fn in ("build", "repair", "review", "fix", "judge"):
         body = source[source.index("async function %s(" % fn):]
         body = body[:body.index("\n}\n")]
         assert "model: step['agent model']" in body, fn

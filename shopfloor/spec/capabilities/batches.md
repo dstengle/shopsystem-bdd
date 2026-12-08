@@ -359,3 +359,24 @@ when the change is merged.
 ### [g256] A batch advanced with a task's commit that cites no item of the batch and no implementer set asks that task to amend it, on opus, before any submit
 - [r256] While a batch is `building` and every task of the batch is `done` and a workspace of a task of the batch holds a kept change that cites no item in the batch and no settings file holds an implementer, if the driver advances the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task, the kept change and an agent model whose variant is `opus`, and the batches service shall not submit the batch.
 
+### [g259] An item whose task's build is refused with an open question is parked
+- [r259] If the implementers service refuses the request to build a task of an item with the `open question` reason, then the driver shall park the item.
+
+### [g260] A task whose finish is refused is repaired
+- [r260] If the batches service refuses the request to finish a task, then the driver shall repair the task.
+
+### [g261] A task repaired is finished again
+- [r261] When the implementers service completes the request to repair a task, the driver shall finish the task.
+
+### [g262] An item whose task's repair is refused with an open question is parked
+- [r262] If the implementers service refuses the request to repair a task of an item with the `open question` reason, then the driver shall park the item.
+
+### [g263] A batch resumed has every running task built with the batch brief
+- [r263] When the batches service completes the request to resume a batch, the driver shall build every task of the batch whose status is `running` with the batch brief of the batch.
+
+### [g264] A task built is finished
+- [r264] When the implementers service completes the request to build a task, the driver shall finish the task.
+
+### [g265] A batch whose last task is finished is submitted
+- [r265] While a batch is `building` and every task of the batch is `done`, when the batches service completes the request to finish a task of the batch, the driver shall submit the batch.
+

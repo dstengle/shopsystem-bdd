@@ -12,7 +12,11 @@ reviewed`): the reply is a transcript of pr-reviewer whose prompt names the brie
 judgement (`fix task`, `look at failure`, `park item`, `abandon batch`) or `stop` is returned. A command the service
 runs that is refused is not run again: the step polled after it is returned with the refusal (`refused`), and of `finish
 task` with the tests its refused run failed, kept by batch_rerun (`failed tests`), the scenario that breaks in the
-task's workspace. Each step taken is returned under `steps taken`, as `<instruction>: <command>`."""
+task's workspace. Each step taken is returned under `steps taken`, as `<instruction>: <command>`.
+
+An implementer that refuses to build or repair a task with an open question (batches r259, r262, i1243) has the driver
+park the task's item: the question given (`--question <task> <text>`) parks it (`work batch park`) before any other step,
+taken as `park item`."""
 
 import batch_brief
 import batch_findings
@@ -87,6 +91,16 @@ def _brief(root, name, step):
     return "shop work batch brief %s" % name
 
 
+def _park(root, name, task, question):
+    import batch_tasks
+    batch = batch_plan.find(root, name)
+    found = next((t for t in batch.tasks if t.task == task), None)
+    if found is None:
+        raise Refused("work batch advance: %s has no task %s" % (batch.name, task))
+    batch_tasks.park(root, name, found.item, question)
+    return "shop work batch park %s %s --question %s" % (name, found.item, question)
+
+
 def action(root, name, step):
     """The command the service runs for the step, or None when the step needs a subagent or a judgement."""
     instruction = step["instruction"]
@@ -97,10 +111,16 @@ def action(root, name, step):
     return {"prepare task": _resume, "finish task": _done, "submit batch": _review}.get(instruction)
 
 
-def advance(root, name):
+def advance(root, name, questions=()):
     """The batch step of the batch `name` that needs a subagent or a judgement, as `poll` returns it, after every
-    step before it taken; with the steps taken and the refusal of the last command run, if it was refused."""
+    step before it taken, each item of a task of `questions` ((task, question)) parked first; with the steps taken and
+    the refusal of the last command run, if it was refused."""
     taken, refused = [], None
+    for task, question in questions:
+        try:
+            taken.append("park item: %s" % _park(root, name, task, question))
+        except Refused as why:
+            refused = str(why)
     for _ in range(LIMIT):
         step = batch_next.poll(root, name)
         act = None if refused else action(root, name, step)
@@ -127,7 +147,7 @@ def text(step):
 
 
 def cmd_advance(args):
-    found = advance(args.root, args.batch)
+    found = advance(args.root, args.batch, getattr(args, "question", None) or ())
     if not args.json:
         print(text(found), end="")
     return Response("returned", found)

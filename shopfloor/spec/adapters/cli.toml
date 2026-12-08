@@ -27,7 +27,7 @@ commands = ["work batch brief", "work directives", "work names", "spec construct
 
 [unexposed]
 # operations an agent performs when dispatched, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -2110,6 +2110,7 @@ requirements = [
 
 [operations."batches.advance"]
 command = "work batch advance"
+cli-only = { options = ["--question"] }
 requirements = [
   "batches#r211: While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running`, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running` and the batch brief of the batch.",
   "batches#r212: While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and no scenario of the item breaks in the workspace of the task and one task of the batch is `running` and no task of the batch is `pending` and no task of the batch is `failed` and no scenario breaks in the workspace of the batch, when the driver advances the batch, the batches service shall set the status of the task to `done`, submit the batch and return a batch step whose instruction is `review change`.",

@@ -1,0 +1,13 @@
+---
+id: vocabulary/missingmass.io/shopsystem/shopsystem-bdd/agents
+kind: vocabulary
+module: agents
+---
+
+# The words of agents
+
+## Terms
+
+- **the implementers service** (proper noun) → service implementers. The agents that write a batch's code, each building a task or repairing a task whose finish was refused, whichever adapter dispatches them.
+- **build** (verb, action) → operation implementers.build. An implementer writes a task's code in its workspace with the batch brief and commits it citing the task's item. Forms: builds, built. Frame: <actor> builds <task>.
+- **repair** (verb, action) → operation implementers.repair. An implementer changes the code of a task whose finish was refused until the task can be finished. Forms: repairs, repaired. Frame: <actor> repairs <task>.

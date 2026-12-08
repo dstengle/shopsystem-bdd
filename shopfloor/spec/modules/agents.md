@@ -1,0 +1,17 @@
+---
+id: module/missingmass.io/shopsystem/shopsystem-bdd/agents
+kind: port
+imports: [execution, specification, tracking, upgrades]
+---
+
+# Agents
+
+## Purpose
+
+The agents a batch dispatches, reached through a driven port: an implementer that builds a task with the batch brief or repairs a task whose finish was refused, whichever adapter dispatches it.
+
+```model
+service implementers
+  operation build(task, batch brief) by the driver  outcomes: done → the kept change | refused: open question
+  operation repair(task) by the driver  outcomes: done → the fix | refused: open question
+```
