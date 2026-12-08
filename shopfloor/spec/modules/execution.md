@@ -83,7 +83,7 @@ service batches
   operation reopen(batch, review finding)  outcomes: done → the review | refused: batch not awaiting merge
   operation poll(batch)  outcomes: returned → the batch step
   operation advance(batch)  outcomes: returned → the batch step
-  operation run(batch)  outcomes: done → the batch | refused
+  operation run(batch) by the person  outcomes: returned → the batch step | done → the batch | refused
 
 service reviews
   operation review(change)  outcomes: done → the review

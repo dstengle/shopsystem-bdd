@@ -46,6 +46,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop work batch run` answers with the run's outcome** (i1266): done once the batch stops `awaiting-merge`, its
+  review concluded with no finding to fix now, and refused, `batch abandoned`, once the batch is abandoned; returned with
+  the batch step while it builds or is in review (batches r275, r276).
 - **A program's edge evaluates its While condition of the object its run's request names** (i1273): `shop spec
   compile --target langgraph` gives each transition the referents its While clause and its trigger both name
   (`binds`), and the program binds each to the object of its kind that `--inputs '{"<kind>": "<id>"}'` names, never

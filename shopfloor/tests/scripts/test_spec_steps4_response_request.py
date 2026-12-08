@@ -55,5 +55,6 @@ def test_a_response_that_completes_another_request_names_its_requester(loaded):
 
 
 def test_a_request_answered_with_no_requester_is_refused_naming_its_operation(loaded):
-    with pytest.raises(spec_steps4.TraceError, match="batches.run"):
-        steps(loaded, ABANDONED, {"batches.abandon": DRIVER})
+    # batches.run is asked by the person (its model line), batches.abandon by no actor the model names
+    with pytest.raises(spec_steps4.TraceError, match="batches.abandon"):
+        steps(loaded, ABANDONED, {"batches.run": DRIVER})
