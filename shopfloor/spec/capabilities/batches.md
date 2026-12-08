@@ -423,3 +423,11 @@ graph: batches.run
 graph: batches.run
 - [r274] When the person runs a batch, the driver shall resume the batch.
 
+### [g275] A batch whose review is concluded with no finding to fix now ends its run done
+graph: batches.run
+- [r275] While a review of a batch holds no review finding whose triage is `fix now`, when the reviews service completes the request to conclude the review, the batches service shall complete the request to run the batch.
+
+### [g276] A batch abandoned ends its run refused
+graph: batches.run
+- [r276] When the batches service completes the request to abandon a batch, the batches service shall refuse the request to run the batch.
+
