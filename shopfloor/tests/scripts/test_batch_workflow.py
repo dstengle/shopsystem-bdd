@@ -85,3 +85,15 @@ def test_it_runs_each_agent_on_the_model_its_step_names():
         assert "model: step['agent model']" in body, fn
     assert "model: RUNNER" in source and "['agent models']" in source, "the runner's model is not the settings'"
     assert "model: 'haiku'" not in source, "a runner's model is fixed"
+
+
+def test_it_sends_a_fix_task_to_the_tasks_implementer():
+    """i1239: a fix task goes to a batch-implementer in the task's worktree on the step's model, with the merge or the
+    amend to make, never to the judge, and is told never to run work batch review nor the whole suite."""
+    source = text()
+    assert re.search(r"step\.instruction === 'fix task' && step\.task\) await settle\(step\)", source), "no fix task route"
+    body = source[source.index("async function settle("):]
+    body = body[:body.index("\n}\n")]
+    assert "agentType: 'shopfloor:batch-implementer'" in body and "model: step['agent model']" in body, body
+    assert "step['merge branch']" in body and "step['kept change']" in body, "the merge or the amend is not named"
+    assert "never work batch review, never the whole suite" in body, "the fix may rerun the review"
