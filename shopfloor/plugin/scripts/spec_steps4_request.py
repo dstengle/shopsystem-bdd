@@ -131,6 +131,15 @@ def reply(r, atom):
     return givens + [(kid(subject) + "_Does", ("PPos",), s, vp)]
 
 
+def answered(r, body):
+    """A response's body without each request it completes or refuses (a referent of kind request, `replied`,
+    i1272): that request brought in by the Givens a reply trigger's is (`reply`), its requester its subject ("the
+    driver runs the batch b1"), so the Then says it "the request to run the batch b1"."""
+    for atom in (i for i in body if replied(i)):
+        r.brought.extend(reply(r, atom))
+    return [i for i in body if not replied(i)]
+
+
 def requester(r, op):
     """The agent that made a request of the operation `op` (b728): the doer of the context's line whose response
     requests it (`r.asks`), else the first actor the operation's model line gives (`by`); refused naming the
