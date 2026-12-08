@@ -46,6 +46,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program refuses a run whose request does not name a While condition's shared referent** (i1277): `shop spec
+  compile --target langgraph --operation <op>` refuses a member line whose shared referent the operation takes no
+  parameter of, naming the requirement and the referent's kind, and the program refuses a run whose `--inputs` name no
+  object of that kind, naming the requirement and the kind, where it bound it to nothing so a negated While condition
+  held vacuously (graphs r43, r44).
 - **Every refusal of `shop work batch review` and `shop work batch done` names its declared reason** (i1270): `task not
   done`, `kept change citing no item`, `conflicting kept change` and `batch with no base merge` of a review, `chore
   breaking`, `file outside the chore`, `kept change touching a feature` and `Python file adding a layout path` of a

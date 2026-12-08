@@ -636,6 +636,37 @@ Feature: Graphs
     Then the specification service refuses this request
     And the specification service names the contract line c1
 
+  @g43 @r43
+  Scenario: A program compiled for an operation that does not take a shared referent of a member requirement is refused, naming the requirement and the referent
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a shared referent s2
+    And the operation o1 does not take the shared referent s2
+    And the requirement r1 has the shared referent s2
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the specification service refuses this request
+    And the specification service names the requirement r1
+    And the specification service names the shared referent s2
+
+  @g44 @r44
+  Scenario: A program run with a request that does not name a shared referent of a graph transition refuses it, naming the requirement and the referent, instead of binding it to nothing
+    Given a graph transition g1
+    And a requirement r1
+    And the graph transition g1 is for the requirement r1
+    And a program p1
+    And the program p1 holds the graph transition g1
+    And a shared referent s1
+    And the graph transition g1 binds the shared referent s1
+    When the person runs the program p1 without a shared referent
+    Then the program runtime refuses this request
+    And the program runtime names the requirement r1
+    And the program runtime names the shared referent s1
+
   @g45 @r45
   Scenario: A program compiled from a graph adapter contract with a read binding that supplies no model attribute is refused, naming its line
     Given a read binding r1

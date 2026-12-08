@@ -24,7 +24,9 @@ objects its read bindings return, and its `reads`, the model attributes the box 
 read binding supplies is refused, naming it (r35). A contract with a line out of that form (not UTF-8, not TOML, a node
 binding with no command nor agent, a read binding without its operation, its command or its supplies' list, or whose
 list supplies no model attribute (r45)) is refused before anything else, naming that line as `<the contract's
-path>:<line>` (r40, i1274)."""
+path>:<line>` (r40, i1274). A member line's shared referent (r39) the program binds to the thing the run's request
+names, so an operation that does not take its kind is refused, naming the requirement and the shared referent's kind
+(`untaken`, r43, i1277)."""
 import dataclasses
 import re
 import tomllib
@@ -38,6 +40,7 @@ CONTRACT = "graph.toml"
 UNBOUND = "operation with no node binding"
 UNREAD = "model attribute with no read binding"
 MALFORMED = "contract line not in the graph adapter contract form"
+UNTAKEN = "shared referent the operation does not take"
 
 
 def contract(root):
@@ -208,6 +211,30 @@ def binds(line):
     return [{"ref": r.name, "kind": r.kind} for r in line.condition.refs if r.name in named]
 
 
+def takes(model, operation, kind):
+    """Whether the operation has a parameter of the kind `kind` (or of a kind it is a kind of), so that a request of
+    it names a thing of that kind."""
+    service, _, name = operation.rpartition(".")
+    op = model.services[service].operation(name) if service in model.services else None
+    kinds, k = set(), kind
+    while k and k not in kinds:
+        kinds.add(k)
+        k = getattr(model.objects.get(k), "kind_of", "")
+    return bool(op) and any(p.type == "object" and set(p.targets) & kinds for p in op.parameters)
+
+
+def untaken(model, operation, shared):
+    """Refused naming each requirement and its shared referent's kind that the operation does not take (r43): the run's
+    request of the operation names the thing the program binds each shared referent to."""
+    names = []
+    for ident, refs in shared.items():
+        for kind in dict.fromkeys(r["kind"] for r in refs):
+            if not takes(model, operation, kind):
+                names += [n for n in (ident, kind) if n not in names]
+    if names:
+        raise Refused("%s: %s" % (UNTAKEN, ", ".join(names)), reason=UNTAKEN, names=names)
+
+
 def unread(conditions, reads):
     """Refused naming each model attribute a condition refers to that no read binding supplies."""
     supplied = {a for r in reads.values() for a in r.get("supplies", [])}
@@ -232,6 +259,7 @@ def program(root, operation):
     phrases = relations(vocab) if vocab else {}
     conditions = {x.ident: condition(x.condition, phrases) for x in read if x.condition is not None}
     shared = {x.ident: binds(x) for x in read}
+    untaken(model, operation, shared)
     unread(conditions, held["reads"])
     nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]])}
              for n in graph["nodes"]]
