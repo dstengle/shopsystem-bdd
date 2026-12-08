@@ -18,7 +18,11 @@ An implementer that refuses to build or repair a task with an open question (bat
 review finding (r270, i1246), has the driver park the item: the question given (`--question <task or item> <text>`)
 parks the task's item, or the finding's item, (`work batch park`) before any other step, taken as `park item`. A
 building batch every item of which is parked (`abandon batch`, r271) needs no judgement: the advance abandons it
-(`work batch abandon`)."""
+(`work batch abandon`).
+
+`work batch run <batch>` (batches.run, r274-r276) is the advance whose response is the run's: returned with the batch
+step while the batch builds or is in review, done once it stops `awaiting-merge` (its review concluded with no finding
+to fix now), refused, `batch abandoned`, once it stops abandoned."""
 
 import batch_brief
 import batch_findings
@@ -27,7 +31,7 @@ import batch_plan
 import batch_rerun
 import review_reply
 from batch_git import git
-from plumbing.domain_envelope import Response
+from plumbing.domain_envelope import Response, error
 from plumbing.shop_files import Refused
 
 LIMIT = 100        # steps taken at most in one advance: a batch of many tasks takes a few of each
@@ -161,3 +165,19 @@ def cmd_advance(args):
     if not args.json:
         print(text(found), end="")
     return Response("returned", found)
+
+
+def ended(step):
+    """The run's response of the step the advance returned (batches r275, r276)."""
+    if step["instruction"] == "stop" and step["status"] == "awaiting-merge":
+        return Response("done", step)
+    if step["instruction"] == "stop" and step["status"] == "abandoned":
+        return Response("refused", step, [error("batch abandoned", ["batch:%s" % step["batch"]])])
+    return Response("returned", step)
+
+
+def cmd_run(args):
+    found = advance(args.root, args.batch)
+    if not args.json:
+        print(text(found), end="")
+    return ended(found)
