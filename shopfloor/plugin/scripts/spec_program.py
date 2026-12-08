@@ -98,12 +98,12 @@ def _items(box):
 
 def refers(box, phrases):
     """The model attributes the box refers to, in order: `<object>.<attribute>` of an attribute's value or of a
-    comparison of it (`cmp`, spec_lf_order), `<object>.
-    <phrase>` of a relation a state verb says, `<object>.<word>` of a relation row."""
+    comparison of it (spec_lf_order's four-argument `cmp`; a time clause's three-argument one names no attribute),
+    `<object>.<phrase>` of a relation a state verb says, `<object>.<word>` of a relation row."""
     out = []
     for a in _items(box):
         said = None
-        if a.pred in ("attr", "cmp") and isinstance(a.args[0], Ref):     # a value, or a value compared
+        if (a.pred == "attr" or a.pred == "cmp" and len(a.args) == 4) and isinstance(a.args[0], Ref):
             said = "%s.%s" % (a.args[0].kind, a.args[1])
         elif a.pred == "state" and a.args[0] in phrases:
             subject = next((r[1] for r in a.args[2] if r[0] == "subject" and isinstance(r[1], Ref)), None)
