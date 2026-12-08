@@ -8,8 +8,9 @@ class, the entry node of a declared graph of the `entry` class. Each gap is name
 
 `--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
 named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
-a `done`; a target the compiler does not have refused, naming it and the compiler's targets (r18). `--operation`
-compiles the graph declared for an operation (i1256, spec_graph), its `entry` first."""
+a `done`; `langgraph`, with `--operation`, the program of the graph declared for the operation, a LangGraph state graph
+(`langgraph`, i1244); a target the compiler does not have refused, naming it and the compiler's targets (r18).
+`--operation` compiles the graph declared for an operation (i1256, spec_graph), its `entry` first."""
 import subprocess
 import sys
 from pathlib import Path
@@ -108,7 +109,19 @@ def gherkin(root, args):
     return Response("done", [line.split(" ", 1)[1] for line in out.splitlines() if line.startswith("wrote ")])
 
 
-TARGETS = {"gherkin": gherkin, "graph": None}
+def langgraph(root, args):
+    """The langgraph target (i1244): the program of the graph declared for `--operation` (spec_program), returned
+    with its source, the LangGraph program's Python text, which is what it prints without `--json`."""
+    import spec_program
+    import spec_program_source
+    program = spec_program.program(root, args.operation)
+    program["source"] = spec_program_source.source(root, program)
+    if not args.json:
+        print(program["source"], end="")
+    return Response("returned", program)
+
+
+TARGETS = {"gherkin": gherkin, "graph": None, "langgraph": langgraph}
 LACKED = "compile target the compiler does not have"
 
 
@@ -133,7 +146,8 @@ def add_parser(sub):
     c.add_argument("--operation", metavar="SERVICE.OPERATION",
                    help="compile the graph declared for this operation (its entry): the lines of its member groups")
     c.add_argument("--target", default="graph", metavar="TARGET",
-                   help="the compile target: graph (the default) or gherkin, the features `features generate` writes")
+                   help="the compile target: graph (the default), gherkin, the features `features generate` writes, "
+                   "or langgraph, the LangGraph program of the graph declared for --operation")
     c.add_argument("--Mermaid-format", dest="Mermaid_format", action="store_true",
                    help="render the graph as a Mermaid flowchart")
 
