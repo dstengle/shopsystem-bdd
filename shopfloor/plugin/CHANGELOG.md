@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program's edge evaluates its While condition of the object its run's request names** (i1273): `shop spec
+  compile --target langgraph` gives each transition the referents its While clause and its trigger both name
+  (`binds`), and the program binds each to the object of its kind that `--inputs '{"<kind>": "<id>"}'` names, never
+  to any object of that kind a read binding returns (graphs r39).
 - **`shop spec compile --operation <service>.<operation>` draws the graph's exits** (i1268): an exit node of each
   outcome of the entry operation, a member line that completes or refuses its request a transition ending there, and
   an outcome no member line reaches a missing exit, dashed in the Mermaid flowchart and named in a notice (graphs
