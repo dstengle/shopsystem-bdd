@@ -833,3 +833,69 @@ shall [x1: agent the person (constant), x3: compile target the gherkin target (c
     name(e3, subject: x4, object: x6)
     name(e4, subject: x4, object: x3)
 ```
+
+## r48
+From: i1283 r48.
+
+```reading
+While a requirement in a specification requests an operation that has a node binding that grants a permission mode, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that grants the permission mode.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x10: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: node binding, x5: permission mode]
+    in(x1, x2)
+    grant(subject: x4, object: x5)
+    of(x4, x3)
+    request(subject: x1, object: x3)
+  when [x8: operation, x9: graph declaration]
+    of(x9, x8)
+    in(x1, x9)
+    request(e1, specification.compile, subject: x6, object: x2)
+    param(e1, compile target, x7)
+    param(e1, operation, x8)
+  response [x11: program, x12: graph node]
+    grant#2(subject: x12, object: x5)
+    in(x12, x11)
+    return(e2, subject: x10, object: x11)
+```
+
+## r49
+From: i1283 r49.
+
+```reading
+While a requirement in a specification requests an operation that has a node binding that grants an allowed tool, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that grants the allowed tool.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x10: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: node binding, x5: allowed tool]
+    in(x1, x2)
+    grant(subject: x4, object: x5)
+    of(x4, x3)
+    request(subject: x1, object: x3)
+  when [x8: operation, x9: graph declaration]
+    of(x9, x8)
+    in(x1, x9)
+    request(e1, specification.compile, subject: x6, object: x2)
+    param(e1, compile target, x7)
+    param(e1, operation, x8)
+  response [x11: program, x12: graph node]
+    grant#2(subject: x12, object: x5)
+    in(x12, x11)
+    return(e2, subject: x10, object: x11)
+```
+
+## r50
+From: i1289 r50.
+
+```reading
+While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the operation outcome.
+shall [x5: agent the person (constant), x6: service the program runtime (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: program, x2: graph node, x3: operation outcome]
+    end with(subject: x2, object: x3)
+    in(x2, x1)
+    not [x4: graph transition]
+      leave(subject: x4, object: x2)
+      in(x3, x4)
+  if
+    request(e1, program runtime.run, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+    name(e4, subject: x6, object: x3)
+```

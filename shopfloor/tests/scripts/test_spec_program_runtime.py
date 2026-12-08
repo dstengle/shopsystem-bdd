@@ -63,6 +63,20 @@ def test_a_router_goes_to_the_end_when_no_condition_holds(monkeypatch):
     assert rt.router("a")({"last": {"outcome": "done"}}) == [rt.END]
 
 
+
+def test_a_router_refuses_an_outcome_no_transition_leaving_the_node_takes(monkeypatch):
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None},
+        {"leaves": "b", "reaches": "c", "outcome": "failed", "reason": None}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    assert rt.router("a")({"last": {"outcome": "done"}}) == ["b"]
+    with pytest.raises(rt.Refusal) as refused:      # r50: never a silent end
+        rt.router("a")({"last": {"outcome": "refused", "reason": "no text"}})
+    assert refused.value.reason == rt.UNTAKEN and refused.value.names == ["a", "refused: no text"]
+    with pytest.raises(rt.Refusal) as refused:
+        rt.router("c")({"last": {"outcome": "done"}})
+    assert refused.value.names == ["c", "done"]
+
 def test_a_shared_referent_is_the_object_the_run_s_request_names(monkeypatch):
     program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
         {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None, "binds": [{"ref": "x1", "kind": "note"}],
@@ -138,3 +152,21 @@ def test_a_compared_attribute_holds_in_its_order(monkeypatch):
     orders["note.release"] = {"order": "time", "values": []}
     found["note"][0]["release"] = "2026-12-08T10:00Z"
     assert cmp("release", "after", "`2026-12-08`") and cmp("release", "before", "`2026-12-09`")
+
+
+def test_a_plugin_agent_runs_with_the_permissions_its_node_grants(monkeypatch):
+    """r48, r49 (i1283): `--permission-mode` and `--allowedTools` given to its claude -p, none where it grants none."""
+    seen = []
+
+    class Process:
+        def __init__(self, args, **_):
+            seen.append(args)
+
+        def communicate(self, timeout=None):
+            return '{"result": "{\\"outcome\\": \\"done\\"}"}', ""
+    monkeypatch.setattr(rt.subprocess, "Popen", Process)
+    grants = {"permission mode": "dontAsk", "allowed tools": ["Bash(python3:*)", "Read"]}
+    assert rt.run_agent("a", "go", grants=grants)["outcome"] == "done"
+    assert seen[0][-5:] == ["--permission-mode", "dontAsk", "--allowedTools", "Bash(python3:*)", "Read"]
+    rt.run_agent("a", "go")
+    assert "--permission-mode" not in seen[1] and "--allowedTools" not in seen[1]

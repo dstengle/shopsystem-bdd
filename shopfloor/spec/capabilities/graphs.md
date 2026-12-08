@@ -140,3 +140,12 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g47] A specification compiled with the gherkin target in the Mermaid format is refused, naming the Mermaid format and the gherkin target
 - [r47] If the person compiles a specification with the gherkin target and the Mermaid format, then the specification service shall refuse the request and name the Mermaid format and the gherkin target.
 
+### [g48] A program's node runs its plugin agent with the permission mode its node binding grants
+- [r48] While a requirement in a specification requests an operation that has a node binding that grants a permission mode, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that grants the permission mode.
+
+### [g49] A program's node runs its plugin agent with the allowed tools its node binding grants
+- [r49] While a requirement in a specification requests an operation that has a node binding that grants an allowed tool, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that grants the allowed tool.
+
+### [g50] A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node and the outcome
+- [r50] While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the operation outcome.
+

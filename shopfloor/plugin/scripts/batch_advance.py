@@ -168,7 +168,7 @@ def cmd_advance(args):
 
 
 def ended(step):
-    """The run's response of the step the advance returned (batches r275, r276)."""
+    """The run's response of the step the advance returned (batches r282, r276)."""
     if step["instruction"] == "stop" and step["status"] == "awaiting-merge":
         return Response("done", step)
     if step["instruction"] == "stop" and step["status"] == "abandoned":

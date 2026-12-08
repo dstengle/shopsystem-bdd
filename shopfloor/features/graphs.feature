@@ -695,3 +695,60 @@ Feature: Graphs
     Then the specification service refuses this request
     And the specification service names the Mermaid format
     And the specification service names the gherkin target
+
+  @g48 @r48
+  Scenario: A program's node runs its plugin agent with the permission mode its node binding grants
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And a node binding n1
+    And a permission mode p1
+    And the node binding n1 grants the permission mode p1
+    And an operation o1
+    And the operation o1 has the node binding n1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a program p2
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the graph node g2 grants the permission mode p1
+    And the specification service returns the program p2
+    And the program p2 holds the graph node g2
+
+  @g49 @r49
+  Scenario: A program's node runs its plugin agent with the allowed tools its node binding grants
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And a node binding n1
+    And an allowed tool a1
+    And the node binding n1 grants the allowed tool a1
+    And an operation o1
+    And the operation o1 has the node binding n1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the graph node g2 grants the allowed tool a1
+    And the specification service returns the program p1
+    And the program p1 holds the graph node g2
+
+  @g50 @r50
+  Scenario: A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node and the outcome
+    Given a graph node g1
+    And an operation outcome o1
+    And the graph node g1 ends with the operation outcome o1
+    And a program p1
+    And the program p1 holds the graph node g1
+    And no graph transition leaves the graph node g1
+    When the person runs the program p1
+    Then the program runtime refuses this request
+    And the program runtime names the graph node g1
+    And the program runtime names the operation outcome o1

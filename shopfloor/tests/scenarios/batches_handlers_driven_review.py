@@ -1,5 +1,5 @@
-"""Handlers of batches' transition lines of the review flow (r266-r272, i1246): a reply of a node (the batches service's
-submit or park, the reviews service's review or conclusion, an implementer's correction) and the driver's next request.
+"""Handlers of batches' transition lines of the review flow (r266-r272 and r281, i1246, i1285): a reply of a node
+(the batches service's submit or park, the reviews service's review or conclusion, an implementer's correction) and the driver's next request.
 The driver is the batch workflow, plugin/workflows/batch.js, over `work batch advance --json`: the When leaves
 batches_world's batch as the reply does, through the batch's own commands (`work batch review` the submit, `brief`
 and the reviewer's reply saved at its findings file the review, `reviewed` the conclusion, a commit citing the
@@ -18,7 +18,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g266", "g267", "g268", "g269", "g270", "g271", "g272"}
+GROUPS = {"g266", "g267", "g269", "g270", "g271", "g272", "g281"}
 QUESTION = "Which of the two readings does the finding mean?"
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")

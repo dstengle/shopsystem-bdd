@@ -157,6 +157,7 @@ MEANT = {
     "scripts/test_tutorial_steps.py::hook": HOOK,
     "scenarios/migration_tools_handlers.py::hook": HOOK,
     "scenarios/graphs_handlers_wrapped_program_run.py::runs": "a program spec compile wrote, not a shop program",
+    "scenarios/graphs_handlers_wrapped_program_untaken.py::runs": "a program spec_program_source wrote, not a shop program",
 }
 
 
