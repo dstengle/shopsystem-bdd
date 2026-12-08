@@ -97,12 +97,13 @@ def _items(box):
 
 
 def refers(box, phrases):
-    """The model attributes the box refers to, in order: `<object>.<attribute>` of an attribute's value, `<object>.
+    """The model attributes the box refers to, in order: `<object>.<attribute>` of an attribute's value or of a
+    comparison of it (`cmp`, spec_lf_order), `<object>.
     <phrase>` of a relation a state verb says, `<object>.<word>` of a relation row."""
     out = []
     for a in _items(box):
         said = None
-        if a.pred == "attr" and isinstance(a.args[0], Ref):
+        if a.pred in ("attr", "cmp") and isinstance(a.args[0], Ref):     # a value, or a value compared
             said = "%s.%s" % (a.args[0].kind, a.args[1])
         elif a.pred == "state" and a.args[0] in phrases:
             subject = next((r[1] for r in a.args[2] if r[0] == "subject" and isinstance(r[1], Ref)), None)
@@ -111,6 +112,22 @@ def refers(box, phrases):
             said = "%s.%s" % (a.args[1].kind, a.args[0])
         if said and said not in out:
             out.append(said)
+    return out
+
+
+def orders(conditions, vocab):
+    """{`<object>.<attribute>`: {order, values}} of each attribute a condition compares: its entry's value order
+    (spec_lf_order's `order`) and its values bare, as the runtime orders the objects' values and the clause's."""
+    import spec_lf_order
+    out = {}
+    for c in conditions:
+        for a in (a for a in _items(c) if a.pred == "cmp" and len(a.args) == 4 and isinstance(a.args[0], Ref)):
+            x, term = a.args[0], a.args[1]
+            t = next((t for k in vocab.ancestors(x.kind) for t, ks in vocab.attributes if t.term == term and k in ks),
+                     None)
+            if t is not None:
+                out["%s.%s" % (x.kind, term)] = {"order": spec_lf_order.order(t),
+                                                  "values": [v.strip("`") for v in t.values]}
     return out
 
 
@@ -131,7 +148,7 @@ def unread(conditions, reads):
 
 
 def program(root, operation):
-    """The program of the graph declared for `operation`: {entry, nodes, transitions, reads, relations}."""
+    """The program of the graph declared for `operation`: {entry, nodes, transitions, reads, relations, orders}."""
     import domain_model
     import spec_grammar4
     model = domain_model.load(root)
@@ -140,7 +157,8 @@ def program(root, operation):
     graph = spec_graph.built(model, read, operation)
     held = contract(root)
     unbound(graph, read, held["nodes"], operation)
-    phrases = relations(spec_grammar4.load(root)[0]) if any(x.condition for x in read) else {}
+    vocab = spec_grammar4.load(root)[0] if any(x.condition for x in read) else None
+    phrases = relations(vocab) if vocab else {}
     conditions = {x.ident: condition(x.condition, phrases) for x in read if x.condition is not None}
     unread(conditions, held["reads"])
     nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]])}
@@ -148,4 +166,6 @@ def program(root, operation):
     transitions = [{**t, "condition": conditions.get(t["requirement"])} for t in graph["transitions"]]
     reads = {kind: {"operation": r.get("operation"), "command": r.get("command"), "supplies": r.get("supplies", [])}
              for kind, r in held["reads"].items()}
-    return {"entry": operation, "nodes": nodes, "transitions": transitions, "reads": reads, "relations": phrases}
+    compared = orders([x.condition for x in read if x.condition is not None], vocab) if vocab else {}
+    return {"entry": operation, "nodes": nodes, "transitions": transitions, "reads": reads, "relations": phrases,
+            "orders": compared}

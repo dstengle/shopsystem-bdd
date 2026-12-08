@@ -97,3 +97,20 @@ def test_the_source_runs_alone_and_builds_its_graph(monkeypatch, tmp_path):
     built = space.build()
     assert [n for n, _ in built.nodes] == ["a", "b"] and all(callable(f) for _, f in built.nodes) and built.edges[0] == ("__start__", "a")
     assert space.PROGRAM == program and space.CONTEXT == str(tmp_path.resolve())
+
+
+def test_a_compared_attribute_holds_in_its_order(monkeypatch):
+    orders = {"note.priority": {"order": "as listed", "values": ["low", "medium", "high"]},
+              "note.release": {"order": "by number", "values": []}}
+    monkeypatch.setattr(rt, "PROGRAM", {"relations": {}, "orders": orders})
+    found = {"note": [{"id": "n1", "priority": "medium", "release": "1.10.0"}]}
+
+    def cmp(attribute, op, value):
+        said = {"pred": "cmp", "args": [ref("x1", "note"), attribute, op, value]}
+        return rt.holds(box("while", [ref("x1", "note")], [said]), found)
+    assert cmp("priority", "after", "`low`") and not cmp("priority", "after", "`high`")
+    assert cmp("priority", "before", "`high`") and not cmp("priority", "before", "`medium`")
+    assert cmp("release", "after", "`1.9.0`") and not cmp("release", "before", "`1.9.0`")
+    orders["note.release"] = {"order": "time", "values": []}
+    found["note"][0]["release"] = "2026-12-08T10:00Z"
+    assert cmp("release", "after", "`2026-12-08`") and cmp("release", "before", "`2026-12-09`")

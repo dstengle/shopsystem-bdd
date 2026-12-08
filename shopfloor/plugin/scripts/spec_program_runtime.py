@@ -105,6 +105,35 @@ def value(x, env):
     return str(x).strip("`")
 
 
+def point(order, v):
+    """The point of the value `v` in an attribute's order (spec_lf_order's `key`, its order and values as the program
+    holds them), a tuple to compare, or None when it is no point of it."""
+    v, how = str(v).strip("`\""), order.get("order")
+    if how == "by number" and re.fullmatch(r"\d+(?:\.\d+)*", v):
+        parts = [int(n) for n in v.split(".")][:6]
+        return tuple(parts + [0] * (6 - len(parts)))
+    if how == "number" and re.fullmatch(r"-?\d+(?:\.\d+)?", v):
+        return (float(v),)
+    if how == "time" and re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?Z?)?", v):
+        return tuple(([int(n) for n in re.findall(r"\d+", v)] + [0] * 6)[:6])
+    if how == "text":
+        return (v,)
+    if how == "as listed" and v in order.get("values", []):
+        return (order["values"].index(v),)
+    return None
+
+
+def compared(args, env):
+    """Whether an attribute's value comes `after` or `before` the clause's value in the attribute's order."""
+    x, term, op, bound = args
+    order = PROGRAM.get("orders", {}).get("%s.%s" % (x["kind"], term), {})
+    held = (env.get(x["ref"]) or {}).get(term)
+    mine, theirs = point(order, held) if held is not None else None, point(order, value(bound, env))
+    if mine is None or theirs is None:
+        return False
+    return mine > theirs if op == "after" else mine < theirs if op == "before" else False
+
+
 def atom(a, env):
     pred, args = a["pred"], a["args"]
     if pred == "attr":
@@ -116,6 +145,8 @@ def atom(a, env):
         return matches(subject.get(phrase, []), value(roles["object"], env))
     if pred == "rel":
         return matches((env.get(args[1]["ref"]) or {}).get(args[0], []), value(args[2], env))
+    if pred == "cmp" and len(args) == 4:
+        return compared(args, env)
     raise ValueError("the program cannot evaluate %s" % pred)
 
 
