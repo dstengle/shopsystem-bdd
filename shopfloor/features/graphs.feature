@@ -554,3 +554,55 @@ Feature: Graphs
     When the person compiles the specification s1 with the langgraph target and the operation o1
     Then the specification service refuses this request
     And the specification service names the model attribute m1
+
+  @g36 @r36
+  Scenario: A member requirement that reaches an outcome of the graph's operation is a transition that reaches that outcome's exit node
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And an operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And the requirement r1 reaches the operation outcome o2
+    And a graph transition g2
+    And a graph g3
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the exit node e1 is for the operation outcome o2
+    And the graph transition g2 reaches the exit node e1
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph transition g2
+
+  @g37 @r37
+  Scenario: An outcome of the graph's operation that no member requirement reaches is drawn as a missing exit
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And an operation outcome o2
+    And no requirement in the graph declaration g1 reaches the operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And a specification s1
+    And a missing exit m1
+    And a graph g2
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the missing exit m1 is for the operation outcome o2
+    And the specification service returns the graph g2
+    And the graph g2 holds the missing exit m1
+
+  @g38 @r38
+  Scenario: A graph compiled for a graph declaration's operation holds an exit node for each outcome of that operation
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And an operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And a specification s1
+    And an exit node e1
+    And a graph g2
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the exit node e1 is for the operation outcome o2
+    And the specification service returns the graph g2
+    And the graph g2 holds the exit node e1

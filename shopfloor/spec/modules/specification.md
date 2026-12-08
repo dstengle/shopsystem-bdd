@@ -42,6 +42,7 @@ object requirement kind of text
   relations: has → replied reason (many)
   relations: has → replied operation (one)
   relations: requests → operation (many)
+  relations: reaches → operation outcome (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -653,4 +654,10 @@ object script command
 object plugin agent
 
 object model attribute kind of element
+
+object exit node kind of graph node
+  relations: for → operation outcome (one)
+
+object missing exit kind of graph node
+  relations: for → operation outcome (one)
 ```
