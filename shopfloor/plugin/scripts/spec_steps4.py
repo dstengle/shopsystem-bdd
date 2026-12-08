@@ -290,7 +290,7 @@ def read(vocab, forms, entailed=None, r=None):
                 found = request.trigger(r, part)
                 givens, when = givens + found[0], when + found[1]
             elif part.op == "response":
-                body = bring.bring_response(r, part)     # brought in before the When (b273, b286, b416)
+                body = request.answered(r, bring.bring_response(r, part))     # Givens (b273, b286, b416, i1272)
                 for act, tree in r.acts(body):
                     number += act is True
                     thens.append(("#", "entailed: %s" % gone[number]) if act and number in gone else ("then", tree))

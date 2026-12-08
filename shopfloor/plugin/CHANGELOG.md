@@ -46,6 +46,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop features generate` writes the steps of a response that completes or refuses another request** (i1272):
+  "the batches service shall refuse the request to run the batch" brings the request in by a Given with its requester
+  as subject ("the driver runs the batch b1") and says it in the Then, where it stopped with `no frame of run`.
 - **`shop spec compile --target langgraph --operation <service>.<operation>` writes a runnable program of a declared
   graph** (i1244), a LangGraph state graph, as an experiment beside the batch workflow. The graph adapter contract
   `spec/adapters/graph.toml` binds each node to a script command or a plugin agent (run as `claude -p`) and each object
