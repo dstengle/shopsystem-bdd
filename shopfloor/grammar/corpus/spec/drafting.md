@@ -1970,3 +1970,18 @@ shall [x1: agent the person (constant), x5: service the drafting service (consta
     in(x2, x4)
     keep(e2, subject: x5, object: x2)
 ```
+
+## r138
+From: i1260 r138.
+
+```reading
+When the person joins a requirement group to an operation with an item, the drafting service shall keep the item that holds the requirement group that joins the operation.
+shall [x1: agent the person (constant), x5: service the drafting service (constant)]
+  when [x2: requirement group, x3: operation, x4: item]
+    request(e1, drafting.join graph, subject: x1, object: x2, to: x3)
+    param(e1, item, x4)
+  response
+    join(subject: x2, object: x3)
+    in(x2, x4)
+    keep(e2, subject: x5, object: x4)
+```

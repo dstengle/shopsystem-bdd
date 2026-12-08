@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
-unbuilt: []
+unbuilt: [r138]
 ---
 
 # Drafting
@@ -408,4 +408,7 @@ capabilities, retirements, rewordings and chores.
 
 ### [g137] A term meaning no element retired in an item is kept
 - [r137] When the person retires a term that means no element in an item, the drafting service shall keep the term in the item.
+
+### [g138] A requirement group joined to an operation's graph on an item is kept with its graph line
+- [r138] When the person joins a requirement group to an operation with an item, the drafting service shall keep the item that holds the requirement group that joins the operation.
 

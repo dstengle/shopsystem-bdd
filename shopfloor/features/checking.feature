@@ -1754,3 +1754,39 @@ Feature: Checking
     And no requirement governs the operation o1
     When the person validates this specification
     Then the specification service completes this request
+
+  @g197 @r197
+  Scenario: A requirement group whose graph line names an operation with no graph declaration fails the check
+    Given an operation o1
+    And the operation o1 has no graph declaration
+    And a requirement group r1
+    And the requirement group r1 joins the operation o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the requirement group r1
+    And the specification service names the operation o1
+
+  @g199 @r199
+  Scenario: Two graph declarations of one operation fail the check
+    Given a graph declaration g1
+    And an operation o1
+    And the graph declaration g1 is for the operation o1
+    And this specification holds the graph declaration g1
+    And a graph declaration g2
+    And the graph declaration g2 is for the operation o1
+    And this specification holds the graph declaration g2
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the operation o1
+
+  @g200 @r200
+  Scenario: A graph declaration of an operation no service declares fails the check
+    Given a graph declaration g1
+    And an operation o1
+    And the graph declaration g1 is for the operation o1
+    And this specification holds the graph declaration g1
+    And no domain model holds the operation o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the graph declaration g1
+    And the specification service names the operation o1

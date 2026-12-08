@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r197, r199, r200]
 ---
 
 # Checking
@@ -537,6 +537,15 @@ the domain model `spec/modules/specification.md` holds:
 
 ### [g196] An operation requested only by a response without parameters is requested
 - [r196] While a requirement uses `response-request` and the requirement uses an operation and the response of the requirement has no parameter and no requirement governs the operation, when the person validates this specification, the specification service shall complete the request.
+
+### [g197] A requirement group whose graph line names an operation with no graph declaration fails the check
+- [r197] While a requirement group joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement group and the operation.
+
+### [g199] Two graph declarations of one operation fail the check
+- [r199] While this specification holds two graph declarations for an operation, if the person validates this specification, then the specification service shall fail the check and name the operation.
+
+### [g200] A graph declaration of an operation no service declares fails the check
+- [r200] While this specification holds a graph declaration for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the graph declaration and the operation.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

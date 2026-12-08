@@ -260,6 +260,7 @@ service drafting
   operation import module(module, capability, item)  outcomes: done | refused: module not in the domain model, module already imported
   operation write into shared vocabulary(term, shared vocabulary, item)  outcomes: done | refused: term in the shared vocabulary
   operation retire capability(capability, item, design-decision)  outcomes: done | refused: requirement of the capability, capability with no design-decision
+  operation join graph(requirement group, operation, item)  outcomes: done
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)
