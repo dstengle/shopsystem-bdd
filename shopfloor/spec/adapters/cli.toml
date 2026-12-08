@@ -2505,3 +2505,11 @@ requirements = [
 item = { positional = 1 }
 "requirement group" = { option = "--graph" }
 operation = { option = "--graph" }
+
+[operations."batches.run"]
+command = "work batch run"
+requirements = [
+  "batches#r274: When the person runs a batch, the driver shall resume the batch.",
+]
+[operations."batches.run".parameters]
+batch = { positional = 1, example = "batch-1" }

@@ -2304,3 +2304,9 @@ Feature: Batches
     Then the item i1 has the task t1
     And the workspace w1 has the branch b2
     And the driver repairs the task t1 with the file f1 and the branch b2
+
+  @g274 @r274
+  Scenario: A batch run is resumed
+    Given a batch b1
+    When the person runs the batch b1
+    Then the driver resumes the batch b1

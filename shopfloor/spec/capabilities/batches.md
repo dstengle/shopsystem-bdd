@@ -360,47 +360,66 @@ when the change is merged.
 - [r256] While a batch is `building` and every task of the batch is `done` and a workspace of a task of the batch holds a kept change that cites no item in the batch and no settings file holds an implementer, if the driver advances the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task, the kept change and an agent model whose variant is `opus`, and the batches service shall not submit the batch.
 
 ### [g259] An item whose task's build is refused with an open question is parked
+graph: batches.run
 - [r259] If the implementers service refuses the request to build a task of an item with the `open question` reason, then the driver shall park the item.
 
 ### [g260] A task whose finish is refused is repaired
+graph: batches.run
 - [r260] If the batches service refuses the request to finish a task, then the driver shall repair the task.
 
 ### [g261] A task repaired is finished again
+graph: batches.run
 - [r261] When the implementers service completes the request to repair a task, the driver shall finish the task.
 
 ### [g262] An item whose task's repair is refused with an open question is parked
+graph: batches.run
 - [r262] If the implementers service refuses the request to repair a task of an item with the `open question` reason, then the driver shall park the item.
 
 ### [g263] A batch resumed has every running task built with the batch brief
+graph: batches.run
 - [r263] When the batches service completes the request to resume a batch, the driver shall build every task of the batch whose status is `running` with the batch brief of the batch.
 
 ### [g264] A task built is finished
+graph: batches.run
 - [r264] When the implementers service completes the request to build a task, the driver shall finish the task.
 
 ### [g265] A batch whose last task is finished is submitted
+graph: batches.run
 - [r265] While a batch is `building` and every task of the batch is `done`, when the batches service completes the request to finish a task of the batch, the driver shall submit the batch.
 
 ### [g266] A batch submitted has its proposed change reviewed
+graph: batches.run
 - [r266] When the batches service completes the request to submit a batch and returns a proposed change, the driver shall review the proposed change.
 
 ### [g267] A proposed change reviewed has its review concluded
+graph: batches.run
 - [r267] When the reviews service completes the request to review a proposed change and returns a review, the driver shall conclude the review.
 
 ### [g268] A review concluded has each finding to fix now corrected
+graph: batches.run
 - [r268] While a review holds a review finding and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude the review, the driver shall correct the review finding.
 
 ### [g269] A batch whose finding is corrected is submitted again
+graph: batches.run
 - [r269] When the implementers service completes the request to correct a review finding on the proposed change of a batch, the driver shall submit the batch.
 
 ### [g270] An item whose finding's correction is refused with an open question is parked
+graph: batches.run
 - [r270] If the implementers service refuses the request to correct a review finding that cites an item with the `open question` reason, then the driver shall park the item.
 
 ### [g271] A building batch whose last item is parked is abandoned
+graph: batches.run
 - [r271] While a batch is `building` and the status of every item in the batch is `needs-input`, when the batches service completes the request to park an item in the batch, the driver shall abandon the batch.
 
 ### [g272] A task whose kept change cites no item of its batch is repaired when the submit is refused
+graph: batches.run
 - [r272] While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task.
 
 ### [g273] A later task whose kept change conflicts with an earlier task's is repaired with the file and the earlier task's branch when the submit is refused
+graph: batches.run
 - [r273] While a kept change that cites an item in a batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair the task of the item with the file and the branch of the workspace.
+
+### [g274] A batch run is resumed
+graph: batches.run
+- [r274] When the person runs a batch, the driver shall resume the batch.
 
