@@ -2507,9 +2507,9 @@ item = { positional = 1 }
 operation = { option = "--graph" }
 
 [operations."batches.run"]
-command = "work run"
+command = "work batch run"
 requirements = [
   "batches#r274: When the person runs a batch, the driver shall resume the batch.",
 ]
 [operations."batches.run".parameters]
-batch = { option = "--batch", example = "batch-1" }
+batch = { positional = 1, example = "batch-1" }
