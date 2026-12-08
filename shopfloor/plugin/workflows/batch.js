@@ -37,9 +37,30 @@ const SAVED = {
 
 const RULES = `Work from the base checkout ${ROOT} unless told a worktree. Run \`unset GH_TOKEN\` before any git push or gh call. Never use git stash or Claude Code's memory. Run only your own scenarios and the tests your change reaches, never the whole suite: work batch done runs the tests a change reaches and work batch review the whole suite, and several agents run at once on one machine. The person's live directives apply to you:\n${DIRECTIVES}`
 
-async function advance(round) {
+// A text quoted for the shell, single-quoted.
+const quoted = text => `'${String(text).replace(/'/g, `'\\''`)}'`
+
+// An implementer's reply: what it built (or repaired), or its one open question, which refuses the request.
+const REPLY = {
+  type: 'object',
+  properties: {
+    report: { type: 'string', description: 'what you built or fixed and your commits (short sha and subject)' },
+    question: { type: 'string', description: 'your one open question when you cannot go on without an answer; else empty' },
+  },
+  required: ['report'],
+}
+
+// Each task whose implementer refused its build or repair with an open question: [task, question] (batches r259, r262).
+function asked(replies, tasks) {
+  return tasks.map((t, k) => [t, replies[k]]).filter(([, r]) => r && r.question && r.question.trim())
+    .map(([t, r]) => [t.task, r.question.trim()])
+}
+
+// The advance, each open question passed to it so the driver parks its task's item before any other step.
+async function advance(round, questions = []) {
+  const asking = questions.map(([task, q]) => ` --question ${task} ${quoted(q)}`).join('')
   const r = await agent(
-    `Run this from ${ROOT}, with a Bash timeout of 600000 ms (it may run the whole test suite for minutes; wait for it in the foreground, never in the background):\n\nunset GH_TOKEN; ${SHOP} work batch advance ${B} --json\n\nIt prints one JSON object, then a line beginning "outcome:". Return that JSON object's text exactly, without the outcome line. Change nothing and run nothing else.`,
+    `Run this from ${ROOT}, with a Bash timeout of 600000 ms (it may run the whole test suite for minutes; wait for it in the foreground, never in the background):\n\nunset GH_TOKEN; ${SHOP} work batch advance ${B} --json${asking}\n\nIt prints one JSON object, then a line beginning "outcome:". Return that JSON object's text exactly, without the outcome line. Change nothing and run nothing else.`,
     { label: `${B} advance ${round}`, phase: 'Advance', schema: STEP, model: RUNNER, effort: 'low' })
   if (!r) throw new Error('the advance runner returned nothing')
   const printed = JSON.parse(r.json)
@@ -53,15 +74,19 @@ function implementerBrief(step, t) {
   return `You build task ${t.task} of ${B}: item ${t.item}, branch ${t.branch}. Your brief is the batch brief at ${step['batch brief']}: read it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore files and check, and its acceptance command are there; \`${SHOP} work batch resume ${B}\`, run from ${ROOT}, prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every commit ends with \`Item: ${t.item}\`.\n\n${RULES}\n\nReply with what you built and your commits, or with one question.`
 }
 
+// implementers.build of every running task with the batch brief (batches r263): its open questions returned.
 async function build(step) {
-  return parallel(step.tasks.map(t => () => agent(implementerBrief(step, t), {
-    label: `${B} ${t.task} ${t.item}`, phase: 'Build', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })))
+  const replies = await parallel(step.tasks.map(t => () => agent(implementerBrief(step, t), {
+    label: `${B} ${t.task} ${t.item}`, phase: 'Build', agentType: 'shopfloor:batch-implementer', schema: REPLY, model: step['agent model'] })))
+  return asked(replies || [], step.tasks)
 }
 
-async function refusedTask(step) {
+// implementers.repair of a task whose finish was refused (batches r260): its open question returned.
+async function repair(step) {
   const t = step.task
-  return agent(`Task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) was built, but \`work batch done\` refused it:\n\n${step.refused}\n\nFailed tests: ${JSON.stringify(step['failed tests'] || [])}\n\nFix what the refusal names on the task's branch, in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it), commits ending with \`Item: ${t.item}\`. The batch brief is ${step['batch brief'] || `.shop/worktrees/${B}-driver/brief.md under ${ROOT}`}.\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
-    { label: `${B} ${t.task} ${t.item} fix done`, phase: 'Build', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
+  const reply = await agent(`Task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) was built, but \`work batch done\` refused it:\n\n${step.refused}\n\nFailed tests: ${JSON.stringify(step['failed tests'] || [])}\n\nFix what the refusal names on the task's branch, in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it), commits ending with \`Item: ${t.item}\`. The batch brief is ${step['batch brief'] || `.shop/worktrees/${B}-driver/brief.md under ${ROOT}`}.\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
+    { label: `${B} ${t.task} ${t.item} fix done`, phase: 'Build', agentType: 'shopfloor:batch-implementer', schema: REPLY, model: step['agent model'] })
+  return asked([reply], [t])
 }
 
 async function review(step, k) {
@@ -115,15 +140,16 @@ while (step.instruction !== 'stop') {
   if (same >= 2) { log(`${B}: advance returned "${step.instruction}" three times with nothing taken; stopping for the session`); break }
   log(`${B} round ${round}: ${step.instruction}${(step['steps taken'] || []).length ? ` (taken: ${step['steps taken'].join('; ')})` : ''}`)
   log_.push({ round, instruction: step.instruction, taken: step['steps taken'] || [], refused: step.refused || null })
-  if (step.instruction === 'build task') await build(step)
-  else if (step.instruction === 'finish task' && step.refused) await refusedTask(step)
+  let questions = []
+  if (step.instruction === 'build task') questions = await build(step)
+  else if (step.instruction === 'finish task' && step.refused) questions = await repair(step)
   else if (step.instruction === 'review change') { reviews += 1; await review(step, reviews) }
   else if (step.instruction === 'fix finding') await fix(step)
   else if (step.instruction === 'fix task' && step.task) await settle(step)
   else await judge(step)
   round += 1
   if (round > 40) { log(`${B}: 40 rounds without stop; stopping for the session`); break }
-  step = await advance(round)
+  step = await advance(round, questions)
 }
 // What follows a merge is the session's, never this script's (it stops at awaiting-merge): after the person merges,
 // the session runs work batch merged, then rereads each started epic it names against what was delivered (decision 0185).
