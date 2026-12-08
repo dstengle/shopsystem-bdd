@@ -19,42 +19,6 @@ shall [x4: agent the person (constant), x5: service the batches service (constan
     keep(e2, subject: x5, object: x6)
 ```
 
-## r3
-From: batches#r29, reworded in request words (0.38.0).
-
-```reading
-While a task of a batch is not `done`, if the person submits the batch, then the batches service shall refuse the request and name the task.
-shall [x3: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical)]
-  while [x1: task, x2: batch]
-    of(x1, x2)
-    not
-      status(x1) = `done`
-  if
-    request(e1, batches.submit, subject: x3, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
-```
-
-## r4
-From: batches#r30, reworded in request words (0.38.0).
-
-```reading
-While a workspace of a task of a batch holds a kept change that cites no item, if the person submits the batch, then the batches service shall refuse the request and name the kept change.
-shall [x6: agent the person (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical)]
-  while [x1: workspace, x2: task, x3: batch, x4: kept change]
-    of(x2, x3)
-    of(x1, x2)
-    not [x5: item]
-      cite(subject: x4, object: x5)
-    in(x4, x1)
-  if
-    request(e1, batches.submit, subject: x6, object: x3)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-```
-
 ## r5
 From: batches#r35, reworded in request words (0.38.0).
 
@@ -130,37 +94,6 @@ shall [x10: agent the person (constant), x11: service the batches service (const
     initiates(e3, subject: x11, status(x1) = `in-review`)
 ```
 
-## r8
-From: b491 r8.
-
-```reading
-While an item in a batch is `in-batch` and a kept change cites the item and another item in the batch is `in-batch` and the kept change conflicts with another kept change that cites the item and the kept change touches a file, if the person submits the batch, then the batches service shall refuse the request and name the file, the item and every item in the batch that a kept change that conflicts with the kept change cites.
-shall [x7: agent the person (constant), x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical)]
-  while [x1: item, x2: batch, x3: kept change, x4: item, x5: kept change, x6: file]
-    in(x1, x2)
-    status(x1) = `in-batch`
-    cite(subject: x3, object: x1)
-    distinct(x4, x1)
-    in(x4, x2)
-    status(x4) = `in-batch`
-    distinct(x5, x3)
-    cite(subject: x5, object: x4)
-    conflict(subject: x3, with: x5)
-    touch(subject: x5, object: x6)
-  if
-    request(e1, batches.submit, subject: x7, object: x2)
-  response
-    refuse(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x6)
-    name(e4, subject: x8, object: x4)
-    every [x10: item, x11: kept change]
-      in(x10, x2)
-      conflict(subject: x11, with: x5)
-      cite(subject: x11, object: x10)
-      scope
-        name(e5, subject: x8, object: x10)
-```
-
 ## r9
 From: b492 r9.
 
@@ -177,24 +110,6 @@ shall [x4: agent the person (constant), x5: service the batches service (constan
     of(x6, x1)
     keep(e2, subject: x5, object: x6)
     initiates(e3, subject: x5, status(x1) = `in-review`)
-```
-
-## r10
-From: b492 r10.
-
-```reading
-While a batch is `awaiting-merge` and the workspace of the batch holds no base merge, if the person submits the batch, then the batches service shall refuse the request and name the batch.
-shall [x4: agent the person (constant), x5: service the batches service (constant), x6: request "the request the trigger makes" (indexical)]
-  while [x1: batch, x2: workspace]
-    status(x1) = `awaiting-merge`
-    of(x2, x1)
-    not [x3: base merge]
-      in(x3, x2)
-  if
-    request(e1, batches.submit, subject: x4, object: x1)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x1)
 ```
 
 ## r11
@@ -472,4 +387,93 @@ shall [x6: agent the person (constant), x7: service the batches service (constan
       succeed alone(subject: x9, in: x4)
       scope
         name(e4, subject: x7, object: x9)
+```
+
+## r24
+Retires: r3. From: i1270 r24.
+
+```reading
+While a task of a batch is not `done`, if the person submits the batch, then the batches service shall refuse the request and name the task and the `task not done` reason.
+shall [x3: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x6: reason `task not done` (parameter)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    not
+      status(x1) = `done`
+  if
+    request(e1, batches.submit, subject: x3, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+    name(e4, subject: x4, object: x6)
+```
+
+## r25
+Retires: r4. From: i1270 r25.
+
+```reading
+While a workspace of a task of a batch holds a kept change that cites no item, if the person submits the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
+shall [x6: agent the person (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change citing no item` (parameter)]
+  while [x1: workspace, x2: task, x3: batch, x4: kept change]
+    of(x2, x3)
+    of(x1, x2)
+    not [x5: item]
+      cite(subject: x4, object: x5)
+    in(x4, x1)
+  if
+    request(e1, batches.submit, subject: x6, object: x3)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
+```
+
+## r26
+Retires: r8. From: i1270 r26.
+
+```reading
+While an item in a batch is `in-batch` and a kept change cites the item and another item in the batch is `in-batch` and the kept change conflicts with another kept change that cites the item and the kept change touches a file, if the person submits the batch, then the batches service shall refuse the request and name the file, the item, every item in the batch that a kept change that conflicts with the kept change cites and the `conflicting kept change` reason.
+shall [x7: agent the person (constant), x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x12: reason `conflicting kept change` (parameter)]
+  while [x1: item, x2: batch, x3: kept change, x4: item, x5: kept change, x6: file]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    cite(subject: x3, object: x1)
+    distinct(x4, x1)
+    in(x4, x2)
+    status(x4) = `in-batch`
+    distinct(x5, x3)
+    cite(subject: x5, object: x4)
+    conflict(subject: x3, with: x5)
+    touch(subject: x5, object: x6)
+  if
+    request(e1, batches.submit, subject: x7, object: x2)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x6)
+    name(e4, subject: x8, object: x4)
+    every [x10: item, x11: kept change]
+      in(x10, x2)
+      conflict(subject: x11, with: x5)
+      cite(subject: x11, object: x10)
+      scope
+        name(e5, subject: x8, object: x10)
+    name(e6, subject: x8, object: x12)
+```
+
+## r27
+Retires: r10. From: i1270 r27.
+
+```reading
+While a batch is `awaiting-merge` and the workspace of the batch holds no base merge, if the person submits the batch, then the batches service shall refuse the request and name the batch and the `batch with no base merge` reason.
+shall [x4: agent the person (constant), x5: service the batches service (constant), x6: request "the request the trigger makes" (indexical), x7: reason `batch with no base merge` (parameter)]
+  while [x1: batch, x2: workspace]
+    status(x1) = `awaiting-merge`
+    of(x2, x1)
+    not [x3: base merge]
+      in(x3, x2)
+  if
+    request(e1, batches.submit, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+    name(e4, subject: x5, object: x7)
 ```

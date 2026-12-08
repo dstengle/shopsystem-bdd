@@ -15,30 +15,6 @@ Feature: Reviews
     And the batch b1 has the proposed change p1
     And the proposed change p1 does not hold the kept change k1
 
-  @g3 @r3
-  Scenario: A batch with a task not done is not submitted
-    Given a task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And the status of the task t1 is not `done`
-    When the person submits the batch b1
-    Then the batches service refuses this request
-    And the batches service names the task t1
-
-  @g4 @r4
-  Scenario: A batch with a kept change that cites no item is not submitted
-    Given a task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites no item
-    And the workspace w1 holds the kept change k1
-    When the person submits the batch b1
-    Then the batches service refuses this request
-    And the batches service names the kept change k1
-
   @g5 @r5
   Scenario: A batch whose tasks are done is submitted for review
     Given a batch b1
@@ -94,45 +70,6 @@ Feature: Reviews
     And the proposed change p1 holds the kept change k2
     And the batches service sets the status of the batch b1 to `in-review`
 
-  @g8 @r8
-  Scenario: A batch whose task branches conflict is not submitted, naming the file and both items
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is `in-batch`
-    And a kept change k1
-    And the kept change k1 cites the item i1
-    And an item i2
-    And the batch b1 holds the item i2
-    And the status of the item i2 is `in-batch`
-    And a kept change k2
-    And the kept change k2 cites the item i2
-    And the kept change k1 conflicts with the kept change k2
-    And a file f1
-    And the kept change k2 touches the file f1
-    And an item i3
-    And a kept change k3
-    And the batch b1 holds the item i3
-    And the kept change k3 conflicts with the kept change k2
-    And the kept change k3 cites the item i3
-    And an item i4
-    And a kept change k4
-    And the batch b1 holds the item i4
-    And the kept change k4 conflicts with the kept change k2
-    And the kept change k4 cites the item i4
-    And an item i5
-    And a kept change k5
-    And the batch b1 holds the item i5
-    And the kept change k5 conflicts with the kept change k2
-    And the kept change k5 does not cite the item i5
-    When the person submits the batch b1
-    Then the batches service refuses this request
-    And the batches service names the file f1
-    And the batches service names the item i2
-    And the batches service names the item i3
-    And the batches service names the item i4
-    And the batches service does not name the item i5
-
   @g9 @r9
   Scenario: A batch awaiting its merge whose branch merged its base is submitted for review again
     Given a batch b1
@@ -145,17 +82,6 @@ Feature: Reviews
     Then the batches service keeps the proposed change p1
     And the batch b1 has the proposed change p1
     And the batches service sets the status of the batch b1 to `in-review`
-
-  @g10 @r10
-  Scenario: A batch awaiting its merge with no base merge is not submitted
-    Given a batch b1
-    And the status of the batch b1 is `awaiting-merge`
-    And a workspace w1
-    And the batch b1 has the workspace w1
-    And the workspace w1 holds no base merge
-    When the person submits the batch b1
-    Then the batches service refuses this request
-    And the batches service names the batch b1
 
   @g11 @r11
   Scenario: A person's finding on a batch awaiting its merge reopens the batch
@@ -390,3 +316,81 @@ Feature: Reviews
     And the batches service names the scenario s2
     And the batches service names the scenario s3
     And the batches service does not name the scenario s4
+
+  @g24 @r24
+  Scenario: A batch with a task not done is not submitted, naming the task not done reason
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the status of the task t1 is not `done`
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the task t1
+    And the batches service names `task not done`
+
+  @g25 @r25
+  Scenario: A batch with a kept change that cites no item is not submitted, naming the kept change citing no item reason
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites no item
+    And the workspace w1 holds the kept change k1
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the kept change k1
+    And the batches service names `kept change citing no item`
+
+  @g26 @r26
+  Scenario: A batch whose task branches conflict is not submitted, naming the file, both items and the conflicting kept change reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And an item i2
+    And the batch b1 holds the item i2
+    And the status of the item i2 is `in-batch`
+    And a kept change k2
+    And the kept change k2 cites the item i2
+    And the kept change k1 conflicts with the kept change k2
+    And a file f1
+    And the kept change k2 touches the file f1
+    And an item i3
+    And a kept change k3
+    And the batch b1 holds the item i3
+    And the kept change k3 conflicts with the kept change k2
+    And the kept change k3 cites the item i3
+    And an item i4
+    And a kept change k4
+    And the batch b1 holds the item i4
+    And the kept change k4 conflicts with the kept change k2
+    And the kept change k4 cites the item i4
+    And an item i5
+    And a kept change k5
+    And the batch b1 holds the item i5
+    And the kept change k5 conflicts with the kept change k2
+    And the kept change k5 does not cite the item i5
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the file f1
+    And the batches service names the item i2
+    And the batches service names the item i3
+    And the batches service names the item i4
+    And the batches service does not name the item i5
+    And the batches service names `conflicting kept change`
+
+  @g27 @r27
+  Scenario: A batch awaiting its merge with no base merge is not submitted, naming the batch with no base merge reason
+    Given a batch b1
+    And the status of the batch b1 is `awaiting-merge`
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And the workspace w1 holds no base merge
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the batch b1
+    And the batches service names `batch with no base merge`
