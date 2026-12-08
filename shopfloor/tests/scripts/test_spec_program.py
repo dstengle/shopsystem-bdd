@@ -41,6 +41,8 @@ def test_a_contract_out_of_its_form_is_refused_naming_its_line(tmp_path):
     assert refused_line(tmp_path, ok + '[nodes."notes.file"]\nrun = "notes file"\n') == "3"
     assert refused_line(tmp_path, ok + '[reads.note]\noperation = "notes.list"\nsupplies = []\n') == "3"
     assert refused_line(tmp_path, ok + '[reads.note]\noperation = "x"\ncommand = "y"\nsupplies = "z"\n') == "3"
+    assert refused_line(tmp_path, ok + '[reads.note]\noperation = "x"\ncommand = "y"\n') == "3"
+    assert refused_line(tmp_path, ok + '[reads.note]\noperation = "x"\ncommand = "y"\nsupplies = []\n') == "3"
     assert refused_line(tmp_path, ok.encode() + b'agent = "\xff"\n') == "3"
 
 
