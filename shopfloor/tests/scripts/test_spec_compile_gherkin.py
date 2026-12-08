@@ -3,16 +3,14 @@ generate` gave, read off its envelope and never off its exit, since the adapter 
 a refusal of the generator is passed on as refused, a crash of it as broken, and only a done is done."""
 import json
 import subprocess
-import sys
 from types import SimpleNamespace
 
+import shop_run
 import spec_graph_render
-from plumbing import plugin_home
 
 
 def compiled(root, *more):
-    done = subprocess.run([sys.executable, str(plugin_home.script("shop")), "spec", "compile", "--json", "--target",
-                           "gherkin", "--specification", str(root), *more], capture_output=True, text=True)
+    done = shop_run.run("shop", "spec", "compile", "--json", "--target", "gherkin", "--specification", root, *more)
     return json.loads(done.stdout)
 
 
