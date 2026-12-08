@@ -46,6 +46,12 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A graph is declared behind a port and compiled by its entry operation** (i1256). `graph <service>.<operation>` in
+  a module's model block declares a graph whose entry is that operation and whose exits are its outcomes; a group's
+  `graph: <service>.<operation>` line makes its requirements the graph's. `shop spec compile --operation
+  <service>.<operation>` compiles that graph from its member lines alone, its entry node first; an operation a member
+  requests is one node, another graph behind it or not; an operation with no graph declaration is refused, naming
+  the declared graphs.
 - **`shop spec compile --target` names the compile target** (i1255). `--target graph`, the default, writes the graph
   as before (JSON, or a Mermaid flowchart with `--Mermaid-format`); `--target gherkin` writes the feature of each
   capability (or of `--capability`'s) as `shop features generate` does, which stays its own command. A target the

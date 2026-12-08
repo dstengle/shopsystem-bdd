@@ -1,6 +1,7 @@
 """The domain model of a bounded context (the domain contract design, §4.1): every `spec/modules/<module>.md` read once per
 state of its files (`load`) into a `Model`: its modules (frontmatter `id`, `kind`, `imports`, a module's name its
-file's stem), objects, services with their operations, events and actors, each block read by domain_model_parse. An operation acts on an
+file's stem), objects, services with their operations, events, actors and graph declarations (`graphs`, each by its
+entry operation, i1256), each block read by domain_model_parse. An operation acts on an
 object (the one its first done or returned outcome names, else its first parameter naming an object), and each
 parameter is typed: a flag when written `<name> (flag)`, by the values a parameter lists, else as an object when it
 names one (or a kind of an imported pack that an object's relation, attribute or `kind of` names, b618) or a relation
@@ -44,6 +45,7 @@ class Model:
     services: dict = field(default_factory=dict)
     events: list = field(default_factory=list)
     actors: dict = field(default_factory=dict)
+    graphs: dict = field(default_factory=dict)    # {operation: (module, where)} of each graph declaration (i1256)
     twice: list = field(default_factory=list)     # (kind, name, where) of an object, service or actor declared again
     asked: bool = False     # whether a parameter was looked up among the imported packs' kinds (b618)
 
@@ -173,6 +175,7 @@ def read(root):
                     model.twice.append((kind, item.name, item.where))
                 store.setdefault(item.name, item)
         model.events += reader.events
+        model.graphs.update((op, (module_name, where)) for op, module_name, where in reader.graphs)
     names = {a.strip() for op in model.operations() for name, _ in op.raw for a in name.split("|")}
     wanted = names & _named(model) - set(model.objects)
     if wanted:      # only then the index read, so that a model of none stats no more (b430)

@@ -1,6 +1,7 @@
 """The domain model's block read (the domain contract design, §4.1): the ` ```model ` block of a `spec/modules/<module>.md`
 file parsed line by line into its elements (objects with attributes, lifecycles and relations; services with
-operations, parameters and outcomes; events; actors), each a frozen record; a line that does not read refused through
+operations, parameters and outcomes; events; actors; graph declarations, `graph <service>.<operation>`, i1256), each a
+frozen record; a line that does not read refused through
 `shop_refused.Refused` naming the file and the line. A logical line is an element's header (no indentation), a member
 (two spaces: `attributes:`, `lifecycle`, `relations:`, `operation`) or `outcomes:` (four); a line indented deeper
 continues the one before; `#` to the end of a line is a comment. domain_model gathers the files into a Model and gives
@@ -139,7 +140,7 @@ class Reader:
 
     def __init__(self, path, module):
         self.path, self.module = path, module
-        self.objects, self.services, self.events, self.actors = [], [], [], []
+        self.objects, self.services, self.events, self.actors, self.graphs = [], [], [], [], []
         self.current = None
 
     def refuse(self, n, why):
@@ -178,8 +179,11 @@ class Reader:
             name, _, kind = rest.partition(" kind of ")
             self.actors.append(Actor(name.strip(), kind.strip(), self.module, self.where))
             self.current = None
+        elif word == "graph" and re.match(r"^\S+\.\S+$", rest):     # its entry operation, behind its port (i1256)
+            self.graphs.append((rest, self.module, self.where))
+            self.current = None
         else:
-            self.refuse(n, "not an object, a service, an event or an actor: %s" % body)
+            self.refuse(n, "not an object, a service, an event, an actor or a graph: %s" % body)
 
     def event(self, n, rest):
         rest, props, stray = domain_model_props.event(rest)

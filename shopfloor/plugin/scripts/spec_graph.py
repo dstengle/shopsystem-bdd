@@ -14,21 +14,50 @@ of the operations they name and the transitions between them, read from each lin
 - Its gaps (`gaps`): each outcome of a node that no line handles, no trigger being on it (r10, r14), and each operation
   a line triggered by a service governs that no line's response requests (r11).
 
-`compiled(root, capability)` gives the graph as a dict; spec_graph_render prints it as text, JSON or a Mermaid
+A graph declaration (the model element `graph <service>.<operation>`, i1256) is a graph behind a port: compiled for
+its operation (`operation`), the graph's lines are its members alone, the requirements of each group whose `graph:`
+line names the operation (r25, r26), its `entry` the node of that operation, whose outcomes are the graph's exits
+(r22); an operation a member line requests is one node, whatever is behind it (r23). An operation with no graph
+declaration is refused, naming it and every declared graph (r24).
+
+`compiled(root, capability, operation)` gives the graph as a dict; spec_graph_render prints it as text, JSON or a Mermaid
 flowchart. A line that does not parse is left out."""
 import re
 
+from plumbing import layout
+from plumbing.shop_refused import Refused
 from spec_lf_core import Atom, Box, Ref
 
 REPLIES = {"complete": "done", "return": "returned", "refuse": "refused", "fail": "failed"}
 REFUSED = "refused"
 
 
-def requirement_lines(root, capability=None):
-    """(id, line) of each requirement of the context, or of the capability `capability` alone."""
+UNDECLARED = "operation with no graph declaration"
+
+
+def requirement_lines(root, capability=None, members=None):
+    """(id, line) of each requirement of the context, or of the capability `capability` alone, or of `members` (ids)
+    alone."""
     import adapter_annotate
     return [(i, t) for i, t in adapter_annotate.requirement_lines(root)
-            if capability is None or i.split("#")[0] == capability]
+            if (capability is None or i.split("#")[0] == capability) and (members is None or i in members)]
+
+
+def members(root, operation):
+    """The ids of the requirements whose group's `graph:` line names `operation`: its graph declaration's."""
+    import spec_read
+    out = set()
+    for path in sorted(layout.located(root).capabilities.glob("*.md")):
+        doc = spec_read.capability(path)
+        out |= {"%s#%s" % (doc.name, q.id) for g in doc.groups if operation in g.graphs for q in g.requirements}
+    return out
+
+
+def declared(model, operation):
+    """Refused unless the model declares a graph of `operation`, naming it and every graph declaration."""
+    if operation not in model.graphs:
+        raise Refused("%s: %s (the declared graphs: %s)" % (UNDECLARED, operation, ", ".join(model.graphs) or "none"),
+                      reason=UNDECLARED, names=[operation, *model.graphs])
 
 
 def outcomes(model, op):
@@ -100,13 +129,13 @@ class Line:
         return found.group(1) if found else self.text
 
 
-def lines(root, capability=None):
-    """The Line of each requirement of the context (or of one capability) that parses."""
+def lines(root, capability=None, held=None):
+    """The Line of each requirement of the context (or of one capability, or of the ids `held`) that parses."""
     import spec_grammar4
     import spec_language
     import spec_lf
     vocab, out = None, []
-    for ident, text in requirement_lines(root, capability):
+    for ident, text in requirement_lines(root, capability, held):
         parsed = spec_language.parse(root, text)
         if parsed.tree is None:
             continue
@@ -115,11 +144,14 @@ def lines(root, capability=None):
     return out
 
 
-def compiled(root, capability=None):
-    """The graph of the context's lines, or of the capability's: {nodes, transitions, gaps}."""
+def compiled(root, capability=None, operation=None):
+    """The graph of the context's lines, or of the capability's, or of the graph declared for `operation`: {nodes,
+    transitions, gaps}, and with `operation` its `entry`."""
     import domain_model
     model = domain_model.load(root)
-    read = lines(root, capability)
+    if operation is not None:
+        declared(model, operation)
+    read = lines(root, capability, None if operation is None else members(root, operation))
     nodes = {}
 
     def node(op):
@@ -128,6 +160,8 @@ def compiled(root, capability=None):
         return op
 
     transitions = []
+    if operation is not None:
+        node(operation)
     for line in read:
         for op, _ in line.governs:
             node(op)
@@ -141,7 +175,8 @@ def compiled(root, capability=None):
         for op in line.requests:
             transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": op,
                                 "outcome": line.handled(), "reason": line.reason, "precondition": line.while_text()})
-    return {"nodes": list(nodes.values()), "transitions": transitions, "gaps": gaps(nodes, read)}
+    graph = {"nodes": list(nodes.values()), "transitions": transitions, "gaps": gaps(nodes, read)}
+    return graph if operation is None else {"entry": operation, **graph}
 
 
 def gaps(nodes, read):

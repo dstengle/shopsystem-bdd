@@ -4,11 +4,12 @@ one capability's (`--capability`), returned as the intermediate form (nodes, tra
 (`mermaid`, r12): a node of each operation labelled with its outcomes, an edge of each transition labelled with its
 requirement, its outcome, its reason and its guard, a transition of a trigger that is no request nor reply leaving the
 `start` node, each unhandled outcome a dotted edge to the `unhandled` node and each unreached node of the `gap`
-class. Each gap is named in a notice too. `--specification` is the context folder compiled (the root by default).
+class, the entry node of a declared graph of the `entry` class. Each gap is named in a notice too. `--specification` is the context folder compiled (the root by default).
 
 `--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
 named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
-a `done`; a target the compiler does not have refused, naming it and the compiler's targets (r18)."""
+a `done`; a target the compiler does not have refused, naming it and the compiler's targets (r18). `--operation`
+compiles the graph declared for an operation (i1256, spec_graph), its `entry` first."""
 import subprocess
 import sys
 from pathlib import Path
@@ -50,6 +51,8 @@ def mermaid(graph):
         out.append("  %s -->|%s| %s" % (source, _label(_guard(t)), ids[t["reaches"]]))
     for gap in graph["gaps"]["unhandled"]:
         out.append("  %s -.->|%s| unhandled" % (ids[gap["operation"]], _label(gap["outcome"])))
+    if graph.get("entry"):
+        out += ["  classDef entry stroke-width: 3px", "  class %s entry" % ids[graph["entry"]]]
     if graph["gaps"]["unreached"]:
         out.append("  classDef gap stroke-dasharray: 5 5")
         out.append("  class %s gap" % ",".join(ids[op] for op in graph["gaps"]["unreached"]))
@@ -58,7 +61,8 @@ def mermaid(graph):
 
 def text(graph):
     """The graph for a person: its nodes, its transitions and its gaps."""
-    out = ["nodes:"]
+    out = ["entry: %s" % graph["entry"]] if graph.get("entry") else []
+    out.append("nodes:")
     out += ["  %s: %s" % (n["operation"], ", ".join(n["outcomes"]) or "no outcome") for n in graph["nodes"]]
     out.append("transitions:")
     for t in graph["transitions"]:
@@ -115,7 +119,7 @@ def cmd(args):
                                    reason=LACKED, names=[args.target, *TARGETS])
     if TARGETS[args.target]:
         return TARGETS[args.target](root, args)
-    graph = spec_graph.compiled(root, args.capability)
+    graph = spec_graph.compiled(root, args.capability, args.operation)
     content = mermaid(graph) if args.Mermaid_format else graph
     if not args.json:
         print(content if args.Mermaid_format else text(graph), end="")
@@ -126,6 +130,8 @@ def add_parser(sub):
     c = sub.add_parser("compile", help="compile the requirement lines into a graph of operations and transitions")
     c.add_argument("--specification", metavar="FOLDER", help="the context folder compiled (the root by default)")
     c.add_argument("--capability", help="compile this capability's lines alone")
+    c.add_argument("--operation", metavar="SERVICE.OPERATION",
+                   help="compile the graph declared for this operation (its entry): the lines of its member groups")
     c.add_argument("--target", default="graph", metavar="TARGET",
                    help="the compile target: graph (the default) or gherkin, the features `features generate` writes")
     c.add_argument("--Mermaid-format", dest="Mermaid_format", action="store_true",
