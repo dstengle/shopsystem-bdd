@@ -2573,3 +2573,111 @@ shall [x9: agent the driver (constant), x10: service the batches service (consta
     not
       request(e6, batches.submit, subject: x10, object: x1)
 ```
+
+## r259
+From: i1243 r259.
+
+```reading
+If the implementers service refuses the request to build a task of an item with the `open question` reason, then the driver shall park the item.
+shall [x1: service the implementers service (constant), x5: agent the driver (constant)]
+  if [x2: request, x3: task, x4: item]
+    of(x3, x4)
+    request(x2, implementers.build, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "open question")
+  response
+    request(e2, batches.park, subject: x5, object: x4)
+```
+
+## r260
+From: i1243 r260.
+
+```reading
+If the batches service refuses the request to finish a task, then the driver shall repair the task.
+shall [x1: service the batches service (constant), x4: agent the driver (constant)]
+  if [x2: request, x3: task]
+    request(x2, batches.finish, object: x3)
+    refuse(e1, subject: x1, object: x2)
+  response
+    request(e2, implementers.repair, subject: x4, object: x3)
+```
+
+## r261
+From: i1243 r261.
+
+```reading
+When the implementers service completes the request to repair a task, the driver shall finish the task.
+shall [x1: service the implementers service (constant), x4: agent the driver (constant)]
+  when [x2: request, x3: task]
+    request(x2, implementers.repair, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response
+    request(e2, batches.finish, subject: x4, object: x3)
+```
+
+## r262
+From: i1243 r262.
+
+```reading
+If the implementers service refuses the request to repair a task of an item with the `open question` reason, then the driver shall park the item.
+shall [x1: service the implementers service (constant), x5: agent the driver (constant)]
+  if [x2: request, x3: task, x4: item]
+    of(x3, x4)
+    request(x2, implementers.repair, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "open question")
+  response
+    request(e2, batches.park, subject: x5, object: x4)
+```
+
+## r263
+From: i1243 r263.
+
+```reading
+When the batches service completes the request to resume a batch, the driver shall build every task of the batch whose status is `running` with the batch brief of the batch.
+shall [x1: service the batches service (constant), x4: agent the driver (constant)]
+  when [x2: request, x3: batch]
+    request(x2, batches.resume, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response
+    every [x5: task]
+      of(x5, x3)
+      status(x5) = `running`
+      scope [x6: batch brief]
+        of(x6, x3)
+        request(e2, implementers.build, subject: x4, object: x5)
+        param(e2, batch brief, x6)
+```
+
+## r264
+From: i1243 r264.
+
+```reading
+When the implementers service completes the request to build a task, the driver shall finish the task.
+shall [x1: service the implementers service (constant), x4: agent the driver (constant)]
+  when [x2: request, x3: task]
+    request(x2, implementers.build, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response
+    request(e2, batches.finish, subject: x4, object: x3)
+```
+
+## r265
+From: i1243 r265.
+
+```reading
+While a batch is `building` and every task of the batch is `done`, when the batches service completes the request to finish a task of the batch, the driver shall submit the batch.
+shall [x3: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: batch]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+  when [x4: request, x5: task]
+    of(x5, x1)
+    request(x4, batches.finish, object: x5)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, batches.submit, subject: x6, object: x1)
+```
