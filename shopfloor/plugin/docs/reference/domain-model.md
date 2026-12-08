@@ -57,7 +57,7 @@ actor the person kind of agent
 
 ```text
 block      = { element } ;
-element    = object | service | event | actor ;
+element    = object | service | event | actor | graph ;
 object     = "object" name [ "kind of" name ] NL { "  " ( attrs | lifecycle | relations ) NL } ;
 attrs      = "attributes:" attr { (";" | ",") attr } ;
 attr       = name [ ":" values | "(" type ")" | "→" name ] ;
@@ -77,6 +77,7 @@ outcome    = ( "done" | "returned" | "passed" | "failed" | "notifies" ) [ "→" 
            | "refused" [ ":" reason { "," reason } ] ;
 event      = "event" phrase ":" "raised by" service "." operation ;
 actor      = "actor" name [ "kind of" name ] ;
+graph      = "graph" service "." operation ;
 ```
 
 - **An object** is a thing of the domain. `kind of` places it under another object or a pack's kind (`object
@@ -100,6 +101,11 @@ actor      = "actor" name [ "kind of" name ] ;
   `no such note` by a line that names the note; a reason such as `not requested` names no parameter or kind, so no
   line can state it: word each reason after what a refusing line will name.
 - **An event** is something that happened, raised by an operation; **an actor** is someone who makes requests.
+- **A graph declaration** (`graph batches.start`) puts a graph behind a port: its entry is the operation it names
+  and its exits are that operation's outcomes. It holds the requirements of each group whose `graph:` line, under
+  the group's heading, names the operation (`graph: batches.start`), and names no executor. `shop spec compile
+  --operation batches.start` compiles its graph; an operation a member line requests is one node of it, whatever is
+  behind that operation, another graph among them.
 
 ### What `shop spec check` holds the model to
 

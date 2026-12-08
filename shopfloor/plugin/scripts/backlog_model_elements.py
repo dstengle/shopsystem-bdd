@@ -17,8 +17,9 @@ def restate(body, at, end, header, members):
 
 
 def lone(line):
-    """Whether a model line declares an event or an actor, an element of one line and no members (b647)."""
-    return line.startswith(("event ", "actor "))
+    """Whether a model line declares an event, an actor or a graph (i1256), an element of one line and no members
+    (b647)."""
+    return line.startswith(("event ", "actor ", "graph "))
 
 
 def key(line):

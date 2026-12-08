@@ -1794,7 +1794,7 @@ requests, with the outcome its trigger is on, the refusal reason and the line's 
 what the lines leave unsaid: each outcome of a node that no line handles, and each operation a line triggered by a
 service governs that no line requests, each also a notice under `--json`. `--specification <folder>` compiles another
 context folder.\
-Synopsis: `shop spec compile [--target graph|gherkin] [--capability <capability>] [--Mermaid-format] [--specification <folder>]`
+Synopsis: `shop spec compile [--target graph|gherkin] [--capability <capability>] [--operation <service>.<operation>] [--Mermaid-format] [--specification <folder>]`
 
 ```console
 $ shop spec compile --capability batches --Mermaid-format
@@ -1811,6 +1811,12 @@ outcome and guard, each unhandled outcome a dotted edge to the `unhandled` node,
 one written when no target is named, and `gherkin`, the feature of each capability (or of `--capability`'s) as
 `shop features generate` writes it, printing `wrote <feature>` for each, the content under `--json` the features
 written. A target the compiler does not have is refused, naming it and every target the compiler has.
+
+`--operation <service>.<operation>` compiles the graph that operation's graph declaration (`graph <service>.<operation>`
+in a module's model block) puts behind its port: its lines are the requirements of the groups whose `graph:` line
+names the operation, no other, and its entry (`entry` in the content, the `entry` class in the flowchart) is the
+operation's node, whose outcomes are the graph's exits. An operation a member line requests is one node, also when
+a graph is declared behind it. An operation with no graph declaration is refused, naming it and every declared graph.
 
 ### `shop spec assign`
 
