@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r46, r47]
 ---
 
 # Graphs
@@ -133,4 +133,10 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g45] A program compiled from a graph adapter contract with a read binding that supplies no model attribute is refused, naming its line
 - [r45] While the graph adapter contract holds a contract line that holds a read binding that supplies no model attribute, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
+
+### [g46] A specification compiled with the gherkin target and an operation is refused, naming the operation and the gherkin target
+- [r46] If the person compiles a specification with the gherkin target and an operation, then the specification service shall refuse the request and name the operation and the gherkin target.
+
+### [g47] A specification compiled with the gherkin target in the Mermaid format is refused, naming the Mermaid format and the gherkin target
+- [r47] If the person compiles a specification with the gherkin target and the Mermaid format, then the specification service shall refuse the request and name the Mermaid format and the gherkin target.
 
