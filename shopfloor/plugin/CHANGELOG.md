@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec compile --operation <service>.<operation>` draws the graph's exits** (i1268): an exit node of each
+  outcome of the entry operation, a member line that completes or refuses its request a transition ending there, and
+  an outcome no member line reaches a missing exit, dashed in the Mermaid flowchart and named in a notice (graphs
+  r36-r38). A request a response only names (`complete the request to add the note`) is no longer drawn as a request.
 - **`shop spec compile --target langgraph --operation <service>.<operation>` writes a runnable program of a declared
   graph** (i1244), a LangGraph state graph, as an experiment beside the batch workflow. The graph adapter contract
   `spec/adapters/graph.toml` binds each node to a script command or a plugin agent (run as `claude -p`) and each object
