@@ -137,3 +137,13 @@ def program_then(step):
     else:
         return False
     return None
+
+
+def untaken(step):
+    """The keys of `the graph node g2 invokes the script command s2` and `the graph transition g2 evaluates the logical
+    form l1`, which `features vocab --check` reads: what is left when `program_then` takes no step."""
+    raise AssertionError("no handler of the graphs scenarios took the step: %s" % step.text)
+
+
+sys.modules["vocab"].handler("ThenDoes", "invoke")(untaken)       # `features vocab --check`
+sys.modules["vocab"].handler("ThenDoes", "evaluate")(untaken)
