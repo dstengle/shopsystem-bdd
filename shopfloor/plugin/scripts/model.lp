@@ -57,6 +57,8 @@
 #defined sets/5.  #defined sets_from_any/4.
 #defined asks/3.  #defined op_object/2.  #defined on_refusal/2.     % a response's request (b543)
 % the bound check (model_bound; v_pb1-v_pb4, b549)
+% the graph declarations (model_graphs; v_graph_undeclared, v_graph_twice, v_graph_no_operation, i1260)
+#defined graph_decl/2.  #defined joins/2.     % graph_decl(D, O): D declares O's graph; joins(G, O): G's graph: line names O
 #defined port_op/1.  #defined outcome/3.  #defined outcome_reason/2.  #defined port_line/1.  #defined core_line/1.
 #defined on_outcome/3.  #defined denies/3.  #defined supports/2.  #defined on_reply/3.  #defined on_reason/3.
 % the product check (model_product, b643): the product file's jobs, actors, subdomains and contexts, and each job's trace
@@ -552,6 +554,19 @@ handled(X)    :- outcome(O, X, K), on_outcome(Q, K, Obj), core_line(Q), op_objec
 handled(X)    :- outcome(O, X, K), on_reply(Q, K, O), core_line(Q).     % a reply to O's request (reply-trigger, b724)
 handled(X)    :- outcome(O, X, "refused"), outcome_reason(X, R), on_reason(Q, O, R), core_line(Q).   % i1229
 excluded(X)   :- outcome(O, X, K), denies(P, O, K), port_line(P).
+label("v_graph_undeclared", "a requirement group joins an operation that has no graph declaration").
+% fail v_graph_undeclared: joins("c#g1","queue.start").
+% pass v_graph_undeclared: joins("c#g1","queue.start"). graph_decl("m.md:3: graph queue.start","queue.start").
+graph_for(O)   :- graph_decl(_, O).
+v_graph_undeclared(G, O) :- joins(G, O), not graph_for(O).
+label("v_graph_twice", "two graph declarations of one operation").
+% fail v_graph_twice: graph_decl("m.md:3: graph queue.start","queue.start"). graph_decl("m.md:4: graph queue.start","queue.start").
+% pass v_graph_twice: graph_decl("m.md:3: graph queue.start","queue.start").
+v_graph_twice(O) :- graph_decl(D, O), graph_decl(E, O), D != E.
+label("v_graph_no_operation", "a graph declaration of an operation no service of the domain model declares").
+% fail v_graph_no_operation: graph_decl("m.md:3: graph queue.start","queue.start").
+% pass v_graph_no_operation: graph_decl("m.md:3: graph queue.start","queue.start"). operation("queue.start").
+v_graph_no_operation(D, O) :- graph_decl(D, O), not operation(O).
 label("v_pb1", "a driven port holds an operation that no core line requests in its response").
 % fail v_pb1: port_op("stock.reserve").
 % pass v_pb1: port_op("stock.reserve"). asks("c#r1","stock.reserve","the notes service"). core_line("c#r1").
@@ -707,7 +722,7 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v17/1. #show v18d/1.
 #show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
 #show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2. #show w_unnamed_relation/2.
-#show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
+#show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_graph_undeclared/2. #show v_graph_twice/1. #show v_graph_no_operation/2. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
 #show v_p0/1. #show v_p1/2. #show v_p2/1. #show v_p3/2.
 #show v_job_elsewhere/2. #show v_need_cycle/2. #show w_unheld_job/1. #show w_unformed_product/2. #show w_untriggered_actor/2. #show w_unplayed_actor/2.
 #show w_unaddressed_sub/1. #show w_unaddressing_ctx/1. #show w_core_provider/2. #show w_unreached_sub/2.

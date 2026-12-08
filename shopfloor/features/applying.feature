@@ -593,3 +593,16 @@ Feature: Applying
     When the batches service applies the item i1 to the specification s1
     Then the specification service keeps the module m1
     And the module m1 does not hold the term t1
+
+  @g73 @r73
+  Scenario: A requirement group's graph line on an item is applied with the group
+    Given a requirement group r1
+    And an operation o1
+    And the requirement group r1 joins the operation o1
+    And an item i1
+    And the item i1 holds the requirement group r1
+    And a specification s1
+    When the batches service applies the item i1 to the specification s1
+    Then the requirement group r2 joins the operation o1
+    And the specification service keeps the capability c1
+    And the capability c1 has the requirement group r2

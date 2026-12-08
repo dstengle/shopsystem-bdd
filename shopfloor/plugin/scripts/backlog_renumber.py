@@ -5,6 +5,7 @@ that collides the next free in file order, the `retires:` pairs and the `serves:
 import re
 
 import backlog_forms
+import backlog_graph
 import backlog_relied
 import backlog_serves
 from backlog_section import SECTION, Blocks, Group, read, render
@@ -53,7 +54,8 @@ def renumber(root, item, taken):
                                 tuple((keys.get(r, r), ids) for r, ids in g.relied)))
         moved = {o.split("#")[1]: n.split("#")[1] for o, n in pairs if o.startswith(block.capability + "#r")}
         out.append(block._replace(groups=groups, retires=tuple((moved.get(r, r), old) for r, old in block.retires),
-                                  serves=backlog_serves.renumbered(block, pairs)))
+                                  serves=backlog_serves.renumbered(block, pairs),
+                                  graphs=backlog_graph.renumbered(block, pairs)))
         taken.setdefault(block.capability, set()).update(
             {g.id for g in groups} | {r for g in groups for r, _ in g.requirements})
     if blocks.universal:

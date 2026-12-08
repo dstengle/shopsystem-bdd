@@ -152,3 +152,6 @@ An item applied to a specification: its requirements, groups, capabilities, mode
 ### [g72] An item applied that retires a term meaning no element keeps a module without it
 - [r72] While an item retires a term that means no element, when the batches service applies the item to a specification, the specification service shall keep a module that does not hold the term.
 
+### [g73] A requirement group's graph line on an item is applied with the group
+- [r73] While an item holds a requirement group that joins an operation, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that joins the operation.
+

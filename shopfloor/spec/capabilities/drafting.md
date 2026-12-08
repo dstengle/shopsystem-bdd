@@ -409,3 +409,6 @@ capabilities, retirements, rewordings and chores.
 ### [g137] A term meaning no element retired in an item is kept
 - [r137] When the person retires a term that means no element in an item, the drafting service shall keep the term in the item.
 
+### [g138] A requirement group joined to an operation's graph on an item is kept with its graph line
+- [r138] When the person joins a requirement group to an operation with an item, the drafting service shall keep the item that holds the requirement group that joins the operation.
+

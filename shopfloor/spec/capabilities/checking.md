@@ -538,6 +538,15 @@ the domain model `spec/modules/specification.md` holds:
 ### [g196] An operation requested only by a response without parameters is requested
 - [r196] While a requirement uses `response-request` and the requirement uses an operation and the response of the requirement has no parameter and no requirement governs the operation, when the person validates this specification, the specification service shall complete the request.
 
+### [g197] A requirement group whose graph line names an operation with no graph declaration fails the check
+- [r197] While a requirement group joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement group and the operation.
+
+### [g199] Two graph declarations of one operation fail the check
+- [r199] While this specification holds two graph declarations for an operation, if the person validates this specification, then the specification service shall fail the check and name the operation.
+
+### [g200] A graph declaration of an operation no service declares fails the check
+- [r200] While this specification holds a graph declaration for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the graph declaration and the operation.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

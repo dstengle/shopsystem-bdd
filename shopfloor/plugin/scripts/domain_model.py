@@ -46,6 +46,7 @@ class Model:
     events: list = field(default_factory=list)
     actors: dict = field(default_factory=dict)
     graphs: dict = field(default_factory=dict)    # {operation: (module, where)} of each graph declaration (i1256)
+    declarations: list = field(default_factory=list)  # (operation, module, where) of each, one made twice too (i1260)
     twice: list = field(default_factory=list)     # (kind, name, where) of an object, service or actor declared again
     asked: bool = False     # whether a parameter was looked up among the imported packs' kinds (b618)
 
@@ -176,6 +177,7 @@ def read(root):
                 store.setdefault(item.name, item)
         model.events += reader.events
         model.graphs.update((op, (module_name, where)) for op, module_name, where in reader.graphs)
+        model.declarations += reader.graphs
     names = {a.strip() for op in model.operations() for name, _ in op.raw for a in name.split("|")}
     wanted = names & _named(model) - set(model.objects)
     if wanted:      # only then the index read, so that a model of none stats no more (b430)
