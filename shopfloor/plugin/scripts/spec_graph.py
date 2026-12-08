@@ -1,0 +1,164 @@
+"""`spec compile` (graphs r1-r14, i1223): a specification's requirement lines, or one capability's, compiled into a graph
+of the operations they name and the transitions between them, read from each line's logical form (spec_lf, the form
+`spec parse --form` prints), never from a second notation.
+
+- A node (`nodes`) of each operation a line's trigger requests (the line governs it, r1), its response requests (r2)
+  or its trigger replies to (the replied operation, r3), holding every operation outcome the domain model declares of
+  the operation: `done`, `returned`, `passed`, `failed`, and `refused` once for each of its reasons
+  (`refused: <reason>`), or once when it has none.
+- A transition (`transitions`) of each request a line's response makes, outside a `not` box, when the line has a
+  trigger (r6): for the requirement, leaving the node of the operation its trigger requests (r4) or replies to (r5),
+  no node of another trigger, reaching the node of the operation the response requests, and holding the operation
+  outcome its trigger is on (a complete `done`, a return `returned`, a refusal `refused` or `refused: <reason>`, a
+  failure `failed`, r7), the refusal's replied reason (r8) and the line's While clause, its precondition (r9).
+- Its gaps (`gaps`): each outcome of a node that no line handles, no trigger being on it (r10, r14), and each operation
+  a line triggered by a service governs that no line's response requests (r11).
+
+`compiled(root, capability)` gives the graph as a dict; spec_graph_render prints it as text, JSON or a Mermaid
+flowchart. A line that does not parse is left out."""
+import re
+
+from spec_lf_core import Atom, Box, Ref
+
+REPLIES = {"complete": "done", "return": "returned", "refuse": "refused", "fail": "failed"}
+REFUSED = "refused"
+
+
+def requirement_lines(root, capability=None):
+    """(id, line) of each requirement of the context, or of the capability `capability` alone."""
+    import adapter_annotate
+    return [(i, t) for i, t in adapter_annotate.requirement_lines(root)
+            if capability is None or i.split("#")[0] == capability]
+
+
+def outcomes(model, op):
+    """The operation outcomes the domain model declares of the operation `op` (`<service>.<operation>`)."""
+    service, _, name = op.rpartition(".")
+    found = model.services[service].operation(name) if service in model.services else None
+    out = []
+    for o in found.outcomes if found is not None else ():
+        out += ["%s: %s" % (REFUSED, r) for r in o.reasons] if o.kind == REFUSED and o.reasons else [o.kind]
+    return out
+
+
+def _atoms(items, inside_not=True):
+    for x in items:
+        if isinstance(x, Atom):
+            yield x
+        elif isinstance(x, Box) and (inside_not or x.op != "not"):
+            yield from _atoms(x.body, inside_not)
+            if x.scope:
+                yield from _atoms(x.scope.body, inside_not)
+
+
+def _replied(atom):
+    return atom.pred == "request" and isinstance(atom.args[0], Ref)
+
+
+def _by_service(atom):
+    """True of a request whose requester, its subject, is a service."""
+    who = next((r[1] for r in atom.args[4] if len(r) == 2 and r[0] == "subject"), None)
+    return isinstance(who, Ref) and who.kind == "service"
+
+
+class Line:
+    """What one line's logical form says to the graph: the operations its trigger requests (`governs`, with whether a
+    service requests it), the request its trigger replies to (`replied`, its outcome and reason), the operations its
+    response requests (`requests`), and whether it has a trigger and a precondition."""
+
+    def __init__(self, ident, text, form):
+        import spec_lf_reply
+        self.ident, self.text = ident, " ".join(text.split())
+        trigger = next((p for p in form.parts if p.op in ("when", "if")), None)
+        said = list(_atoms(trigger.body)) if trigger else []
+        self.trigger = trigger is not None
+        self.precondition = any(p.op == "while" for p in form.parts)
+        self.governs = [(a.args[1], _by_service(a)) for a in said if a.pred == "request" and not _replied(a)]
+        self.replied, self.outcome, self.reason = None, None, None
+        for a in (a for a in said if _replied(a)):
+            ref = a.args[0]
+            acts = [e for e in said if e.pred == "event" and e.args[1] in REPLIES
+                    and any(len(r) == 2 and r[1] == ref for r in e.args[3][1:])]
+            self.replied = a.args[1]
+            self.outcome = REPLIES[acts[0].args[1]] if acts else None
+            self.reason = next((spec_lf_reply.reason_text(r) for r in said
+                                if spec_lf_reply.reasoned(r) and r.args[1] == ref), None)
+        response = [a for p in form.parts if p.op == "response" for a in _atoms(p.body, inside_not=False)]
+        self.requests = [a.args[1] for a in response if a.pred == "request"]
+
+    def handled(self):
+        """The outcome its trigger is on, as a node holds it: `refused: <reason>` of a refusal on a reason."""
+        if self.outcome == REFUSED and self.reason:
+            return "%s: %s" % (REFUSED, self.reason)
+        return self.outcome
+
+    def while_text(self):
+        """The text of its While clause, read off the line once the form says it has one."""
+        if not self.precondition:
+            return None
+        found = re.match(r"While (.*?), (?:when|if) ", self.text) or re.match(r"While (.*?), the ", self.text)
+        return found.group(1) if found else self.text
+
+
+def lines(root, capability=None):
+    """The Line of each requirement of the context (or of one capability) that parses."""
+    import spec_grammar4
+    import spec_language
+    import spec_lf
+    vocab, out = None, []
+    for ident, text in requirement_lines(root, capability):
+        parsed = spec_language.parse(root, text)
+        if parsed.tree is None:
+            continue
+        vocab = vocab or spec_grammar4.load(root)[0]
+        out.append(Line(ident, text, spec_lf.form(vocab, parsed.tree)))
+    return out
+
+
+def compiled(root, capability=None):
+    """The graph of the context's lines, or of the capability's: {nodes, transitions, gaps}."""
+    import domain_model
+    model = domain_model.load(root)
+    read = lines(root, capability)
+    nodes = {}
+
+    def node(op):
+        if op not in nodes:
+            nodes[op] = {"operation": op, "outcomes": outcomes(model, op)}
+        return op
+
+    transitions = []
+    for line in read:
+        for op, _ in line.governs:
+            node(op)
+        for op in line.requests:
+            node(op)
+        if line.replied:
+            node(line.replied)
+        if not line.trigger:
+            continue
+        leaves = line.governs[0][0] if line.governs else line.replied
+        for op in line.requests:
+            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": op,
+                                "outcome": line.handled(), "reason": line.reason, "precondition": line.while_text()})
+    return {"nodes": list(nodes.values()), "transitions": transitions, "gaps": gaps(nodes, read)}
+
+
+def gaps(nodes, read):
+    """{unhandled: [{operation, outcome}] each outcome of a node no line's trigger is on, unreached: [operation] each
+    operation a line triggered by a service governs that no line's response requests}."""
+    handled = set()
+    for line in (x for x in read if x.replied and x.outcome):
+        held = nodes[line.replied]["outcomes"]
+        if line.outcome == REFUSED and not line.reason:
+            handled |= {(line.replied, o) for o in held if o.split(":")[0] == REFUSED}
+        else:
+            handled.add((line.replied, line.handled()))
+    unhandled = [{"operation": n["operation"], "outcome": o} for n in nodes.values() for o in n["outcomes"]
+                 if (n["operation"], o) not in handled]
+    requested = {op for x in read for op in x.requests}
+    unreached = []
+    for line in read:
+        unreached += [op for op, by_service in line.governs if by_service and op not in requested
+                      and op not in unreached]
+    return {"unhandled": unhandled, "unreached": unreached}
