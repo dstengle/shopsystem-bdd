@@ -22,8 +22,9 @@ prints, never its text): its `form` as printed, its `logic` the form's box as da
 objects its read bindings return, and its `reads`, the model attributes the box refers to (an attribute's value
 `<object>.<attribute>`, a relation `<object>.<phrase>`, a relation row `<object>.<word>`) (r34); a model attribute no
 read binding supplies is refused, naming it (r35). A contract with a line out of that form (not UTF-8, not TOML, a node
-binding with no command nor agent, a read binding without its operation, its command or its supplies' list) is refused
-before anything else, naming that line as `<the contract's path>:<line>` (r40, i1274)."""
+binding with no command nor agent, a read binding without its operation, its command or its supplies' list, or whose
+list supplies no model attribute (r45)) is refused before anything else, naming that line as `<the contract's
+path>:<line>` (r40, i1274)."""
 import dataclasses
 import re
 import tomllib
@@ -68,7 +69,7 @@ def malformed(lay, path, line, why):
 
 def form(held, lines):
     """(what is out of form, its line) of each binding out of the graph adapter contract form: `nodes` a table of an
-    operation's `command` or `agent`, `reads` one of an object's `operation`, `command` and `supplies`."""
+    operation's `command` or `agent`, `reads` one of an object's `operation`, `command` and `supplies`, a list of one model attribute or more (r45)."""
     def text(v):
         return isinstance(v, str) and v.strip() != ""
     for part in ("nodes", "reads"):
@@ -79,8 +80,8 @@ def form(held, lines):
         for key, b in table.items():
             ok = isinstance(b, dict) and (
                 (text(b.get("command")) or text(b.get("agent"))) if part == "nodes" else
-                text(b.get("operation")) and text(b.get("command")) and isinstance(b.get("supplies", []), list)
-                and all(text(x) for x in b.get("supplies", [])))
+                text(b.get("operation")) and text(b.get("command")) and isinstance(b.get("supplies"), list)
+                and b["supplies"] != [] and all(text(x) for x in b["supplies"]))
             if not ok:
                 yield "%s.%s" % (part, key), at(lines, part, key)
 
