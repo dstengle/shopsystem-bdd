@@ -434,3 +434,204 @@ shall [x5: agent the person (constant), x6: compile target the graph target (con
       in(x3, x8)
     return(e2, subject: x7, object: x8)
 ```
+
+## r27
+From: i1244 r27.
+
+```reading
+While a requirement in a specification requests an operation, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node for an operation that the requirement requests.
+shall [x4: agent the person (constant), x5: compile target the langgraph target (constant), x8: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation]
+    in(x1, x2)
+    request(subject: x1, object: x3)
+  when [x6: operation, x7: graph declaration]
+    of(x7, x6)
+    in(x1, x7)
+    request(e1, specification.compile, subject: x4, object: x2)
+    param(e1, compile target, x5)
+    param(e1, operation, x6)
+  response [x9: program, x10: graph node, x11: operation]
+    request(subject: x1, object: x11)
+    for(x10, x11)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+```
+
+## r28
+From: i1244 r28.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement.
+shall [x5: agent the person (constant), x6: compile target the langgraph target (constant), x7: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+  when
+    request(e1, specification.compile, subject: x5, object: x4)
+    param(e1, compile target, x6)
+    param(e1, operation, x2)
+  response [x8: program, x9: graph transition]
+    for(x9, x3)
+    in(x9, x8)
+    return(e2, subject: x7, object: x8)
+```
+
+## r29
+From: i1244 r29.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement handles an operation outcome, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the operation outcome.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: operation outcome]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    handle(subject: x3, object: x5)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: program, x10: graph transition]
+    for(x10, x3)
+    in(x5, x10)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+```
+
+## r30
+From: i1244 r30.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement has a replied reason, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the replied reason.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: replied reason]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    of(x5, x3)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: program, x10: graph transition]
+    for(x10, x3)
+    in(x5, x10)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+```
+
+## r31
+From: i1244 r31.
+
+```reading
+While a requirement in a specification requests an operation that has a node binding that invokes a script command, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that invokes the script command.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x10: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: node binding, x5: script command]
+    in(x1, x2)
+    invoke#2(subject: x4, object: x5)
+    of(x4, x3)
+    request(subject: x1, object: x3)
+  when [x8: operation, x9: graph declaration]
+    of(x9, x8)
+    in(x1, x9)
+    request(e1, specification.compile, subject: x6, object: x2)
+    param(e1, compile target, x7)
+    param(e1, operation, x8)
+  response [x11: program, x12: graph node]
+    invoke(subject: x12, object: x5)
+    in(x12, x11)
+    return(e2, subject: x10, object: x11)
+```
+
+## r32
+From: i1244 r32.
+
+```reading
+While a requirement in a specification requests an operation that has a node binding that invokes a plugin agent, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that invokes the plugin agent.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x10: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: node binding, x5: plugin agent]
+    in(x1, x2)
+    invoke#2(subject: x4, object: x5)
+    of(x4, x3)
+    request(subject: x1, object: x3)
+  when [x8: operation, x9: graph declaration]
+    of(x9, x8)
+    in(x1, x9)
+    request(e1, specification.compile, subject: x6, object: x2)
+    param(e1, compile target, x7)
+    param(e1, operation, x8)
+  response [x11: program, x12: graph node]
+    invoke(subject: x12, object: x5)
+    in(x12, x11)
+    return(e2, subject: x10, object: x11)
+```
+
+## r33
+From: i1244 r33.
+
+```reading
+While a requirement in a specification requests an operation that has no node binding, if the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, then the specification service shall refuse the request and name every operation that the requirement requests.
+shall [x5: agent the person (constant), x6: compile target the langgraph target (constant), x9: service the specification service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: specification, x3: operation]
+    in(x1, x2)
+    not [x4: node binding]
+      of(x4, x3)
+    request(subject: x1, object: x3)
+  if [x7: operation, x8: graph declaration]
+    of(x8, x7)
+    in(x1, x8)
+    request(e1, specification.compile, subject: x5, object: x2)
+    param(e1, compile target, x6)
+    param(e1, operation, x7)
+  response
+    refuse(e2, subject: x9, object: x10)
+    every [x11: operation]
+      request(subject: x1, object: x11)
+      scope
+        name(e3, subject: x9, object: x11)
+```
+
+## r34
+From: i1244 r34.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement has a precondition, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that evaluates the logical form of the precondition.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: precondition]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    of(x5, x3)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: program, x10: graph transition, x11: logical form]
+    for(x10, x3)
+    of(x11, x5)
+    evaluate(subject: x10, object: x11)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+```
+
+## r35
+From: i1244 r35.
+
+```reading
+If the person compiles a specification with the langgraph target and an operation whose graph declaration holds a requirement whose precondition refers to a model attribute that no read binding supplies, then the specification service shall refuse the request and name the model attribute.
+shall [x1: agent the person (constant), x3: compile target the langgraph target (constant), x10: service the specification service (constant), x11: request "the request the trigger makes" (indexical)]
+  if [x2: specification, x4: operation, x5: graph declaration, x6: requirement, x7: precondition, x8: model attribute]
+    of(x5, x4)
+    of(x7, x6)
+    not [x9: read binding]
+      supply(subject: x9, object: x8)
+    refer#6(subject: x7, to: x8)
+    in(x6, x5)
+    request(e1, specification.compile, subject: x1, object: x2)
+    param(e1, compile target, x3)
+    param(e1, operation, x4)
+  response
+    refuse(e2, subject: x10, object: x11)
+    name(e3, subject: x10, object: x8)
+```

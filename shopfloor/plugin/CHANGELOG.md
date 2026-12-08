@@ -46,6 +46,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec compile --target langgraph --operation <service>.<operation>` writes a runnable program of a declared
+  graph** (i1244), a LangGraph state graph, as an experiment beside the batch workflow. The graph adapter contract
+  `spec/adapters/graph.toml` binds each node to a script command or a plugin agent (run as `claude -p`) and each object
+  a While clause reads to the operation that returns it; each edge is taken on its outcome and refusal reason while the
+  clause's logical form holds. An unbound node and an unread model attribute are refused, naming them (graphs r27-r35).
 - **A batch's own graph is declared: `batches.run`, entered by `shop work batch run <batch>`** (i1264). The run's
   first request resumes the batch and takes every step that needs no subagent, printing the first that does, as
   `shop work batch advance` does; the batch workflow begins with it. Its graph joins batches' transition lines

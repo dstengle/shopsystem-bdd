@@ -1,0 +1,116 @@
+"""The runtime of a program `spec compile --target langgraph` writes (graphs r29, r30, r34, i1244): a condition is
+evaluated from its logical form over the objects the read bindings return (attribute values, relations, `every`,
+`not`), an edge is taken on its outcome and reason only, and the program's source runs alone, its graph built on a
+stand-in of LangGraph's StateGraph that records its nodes and edges."""
+import importlib.util
+import sys
+import types
+
+import spec_program_runtime as rt
+
+
+def ref(name, kind):
+    return {"ref": name, "kind": kind, "value": None}
+
+
+def box(op, refs, body, scope=None):
+    return {"op": op, "refs": refs, "body": body, "scope": scope, "count": None}
+
+
+def attr(name, attribute, value):
+    return {"pred": "attr", "args": [ref(name, "note"), attribute, value]}
+
+
+NOTES = {"note": [{"id": "n1", "status": "draft", "carries": ["t1"]}, {"id": "n2", "status": "active"}],
+         "tag": [{"id": "t1"}]}
+
+
+def test_an_attribute_s_value_holds_of_some_object():
+    assert rt.holds(box("while", [ref("x1", "note")], [attr("x1", "status", "`draft`")]), NOTES)
+    assert not rt.holds(box("while", [ref("x1", "note")], [attr("x1", "status", "`retired`")]), NOTES)
+
+
+def test_every_and_not_read_every_object():
+    every = box("every", [ref("x1", "note")], [], box("scope", [], [attr("x1", "status", "`draft`")]))
+    assert not rt.holds(every, NOTES)
+    assert rt.holds(box("not", [ref("x1", "note")], [attr("x1", "status", "`retired`")]), NOTES)
+
+
+def test_a_relation_holds_through_its_phrase(monkeypatch):
+    monkeypatch.setattr(rt, "PROGRAM", {"relations": {"carry": "carries"}})
+    roles = [["subject", ref("x1", "note")], ["object", ref("x2", "tag")]]
+    said = {"pred": "state", "args": ["carry", 1, roles]}
+    assert rt.holds(box("while", [ref("x1", "note"), ref("x2", "tag")], [said]), NOTES)
+
+
+def test_an_edge_is_taken_on_its_outcome_and_reason():
+    refused = {"outcome": "refused", "reason": "no text"}
+    assert rt.taken({"outcome": "refused: no text", "reason": "no text"}, refused)
+    assert not rt.taken({"outcome": "refused: other", "reason": "other"}, refused)
+    assert not rt.taken({"outcome": "done", "reason": None}, refused)
+    assert rt.taken({"outcome": None, "reason": None}, refused)
+
+
+def test_a_router_goes_to_the_end_when_no_condition_holds(monkeypatch):
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None,
+         "condition": {"logic": box("while", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    monkeypatch.setattr(rt, "objects", lambda: NOTES)
+    assert rt.router("a")({"last": {"outcome": "done"}}) == ["b"]
+    monkeypatch.setattr(rt, "objects", lambda: {"note": []})
+    assert rt.router("a")({"last": {"outcome": "done"}}) == [rt.END]
+
+
+class Graph:
+    def __init__(self, state):
+        self.nodes, self.edges = [], []
+
+    def add_node(self, name, fn):
+        self.nodes.append((name, fn))
+
+    def add_edge(self, a, b):
+        self.edges.append((a, b))
+
+    def add_conditional_edges(self, a, route):
+        self.edges.append((a, route))
+
+    def compile(self):
+        return self
+
+
+def test_the_source_runs_alone_and_builds_its_graph(monkeypatch, tmp_path):
+    import spec_program_source
+    program = {"entry": "a", "nodes": [{"operation": "a", "invokes": None},
+                                       {"operation": "b", "invokes": {"script command": "notes file"}}],
+               "transitions": [], "reads": {}, "relations": {}}
+    langgraph = types.ModuleType("langgraph")
+    langgraph.graph = types.ModuleType("langgraph.graph")
+    langgraph.graph.StateGraph = Graph
+    monkeypatch.setitem(sys.modules, "langgraph", langgraph)
+    monkeypatch.setitem(sys.modules, "langgraph.graph", langgraph.graph)
+    written = tmp_path / "program.py"
+    written.write_text(spec_program_source.source(tmp_path, program))
+    found = importlib.util.spec_from_file_location("program", written)
+    space = importlib.util.module_from_spec(found)
+    found.loader.exec_module(space)
+    built = space.build()
+    assert [n for n, _ in built.nodes] == ["a", "b"] and all(callable(f) for _, f in built.nodes) and built.edges[0] == ("__start__", "a")
+    assert space.PROGRAM == program and space.CONTEXT == str(tmp_path.resolve())
+
+
+def test_a_compared_attribute_holds_in_its_order(monkeypatch):
+    orders = {"note.priority": {"order": "as listed", "values": ["low", "medium", "high"]},
+              "note.release": {"order": "by number", "values": []}}
+    monkeypatch.setattr(rt, "PROGRAM", {"relations": {}, "orders": orders})
+    found = {"note": [{"id": "n1", "priority": "medium", "release": "1.10.0"}]}
+
+    def cmp(attribute, op, value):
+        said = {"pred": "cmp", "args": [ref("x1", "note"), attribute, op, value]}
+        return rt.holds(box("while", [ref("x1", "note")], [said]), found)
+    assert cmp("priority", "after", "`low`") and not cmp("priority", "after", "`high`")
+    assert cmp("priority", "before", "`high`") and not cmp("priority", "before", "`medium`")
+    assert cmp("release", "after", "`1.9.0`") and not cmp("release", "before", "`1.9.0`")
+    orders["note.release"] = {"order": "time", "values": []}
+    found["note"][0]["release"] = "2026-12-08T10:00Z"
+    assert cmp("release", "after", "`2026-12-08`") and cmp("release", "before", "`2026-12-09`")

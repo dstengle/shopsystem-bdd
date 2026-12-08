@@ -1,0 +1,51 @@
+"""The source of a program (graphs r27-r35, i1244): spec_program's program written as one Python file that runs alone
+as a LangGraph state graph, `python3 <file> [--inputs <json>] [--arguments <json>]`, printing its final state as JSON.
+
+The file holds spec_program_runtime's source as it is, then the constants it reads: the program as data
+(`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from (`PLUGIN`) and
+each program the CLI adapter contract names, as a path from the context folder (`PROGRAMS`), so a script command runs
+as the CLI adapter runs it."""
+import inspect
+import json
+import tomllib
+
+import spec_program_runtime
+from plumbing import layout, plugin_home
+
+HEAD = '''"""The program of the graph declared for %s, written by `shop spec compile --target langgraph`: a LangGraph state
+graph of its nodes and transitions. Run it as `python3 <this file> [--inputs <json>] [--arguments <json>]`."""
+'''
+
+MAIN = '''
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--inputs", default="{}", help="the inputs an agent node is given, as JSON")
+    parser.add_argument("--arguments", default="{}", help="{operation: [argument]} a script node is run with, as JSON")
+    args = parser.parse_args()
+    final = build().invoke({"inputs": json.loads(args.inputs), "arguments": json.loads(args.arguments),
+                            "cost": 0.0, "trace": []})
+    print(json.dumps(final, indent=2, default=str))
+
+
+if __name__ == "__main__":
+    main()
+'''
+
+
+def programs(root):
+    """{program: its path} of each program the CLI adapter contract of `root` names, from the context folder."""
+    lay = layout.located(root)
+    path = lay.adapter_contracts / "cli.toml"
+    held = tomllib.loads(path.read_text()).get("programs", {}) if path.is_file() else {}
+    return {name: str((lay.folder / where).resolve()) for name, where in held.items()}
+
+
+def source(root, program):
+    """The program's source: its head, the runtime, its constants and its main."""
+    lay = layout.located(root)
+    runtime = inspect.getsource(spec_program_runtime).split('"""', 2)[2].lstrip("\n")
+    constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\n"
+                 % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME)))
+    return HEAD % program["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN
