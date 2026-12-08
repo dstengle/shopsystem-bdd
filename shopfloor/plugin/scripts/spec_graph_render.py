@@ -4,7 +4,8 @@ one capability's (`--capability`), returned as the intermediate form (nodes, tra
 (`mermaid`, r12): a node of each operation labelled with its outcomes, an edge of each transition labelled with its
 requirement, its outcome, its reason and its guard, a transition of a trigger that is no request nor reply leaving the
 `start` node, each unhandled outcome a dotted edge to the `unhandled` node and each unreached node of the `gap`
-class, the entry node of a declared graph of the `entry` class. Each gap is named in a notice too. `--specification` is the context folder compiled (the root by default).
+class, the entry node of a declared graph of the `entry` class, each of its exits an `exit: <outcome>` node a
+transition that reaches it ends on, a missing exit of the dashed `missing` class (i1268). Each gap is named in a notice too. `--specification` is the context folder compiled (the root by default).
 
 `--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
 named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
@@ -21,6 +22,7 @@ from plumbing.domain_envelope import Response
 
 UNHANDLED = "an operation outcome that no requirement handles"
 UNREACHED = "an operation that no requirement requests"
+MISSING = "an operation outcome of the graph's operation that no requirement reaches"
 
 
 def _label(text):
@@ -47,9 +49,12 @@ def mermaid(graph):
         out.append('  start(("start"))')
     if graph["gaps"]["unhandled"]:
         out.append('  unhandled(("unhandled"))')
+    exits = {x["outcome"]: "x%d" % k for k, x in enumerate(graph.get("exits", []), 1)}
+    out += ["  %s((%s))" % (exits[o], _label("exit: %s" % o)) for o in exits]
     for t in graph["transitions"]:
         source = ids[t["leaves"]] if t["leaves"] else "start"
-        out.append("  %s -->|%s| %s" % (source, _label(_guard(t)), ids[t["reaches"]]))
+        target = exits[t["exit"]] if t.get("exit") else ids[t["reaches"]]
+        out.append("  %s -->|%s| %s" % (source, _label(_guard(t)), target))
     for gap in graph["gaps"]["unhandled"]:
         out.append("  %s -.->|%s| unhandled" % (ids[gap["operation"]], _label(gap["outcome"])))
     if graph.get("entry"):
@@ -57,6 +62,9 @@ def mermaid(graph):
     if graph["gaps"]["unreached"]:
         out.append("  classDef gap stroke-dasharray: 5 5")
         out.append("  class %s gap" % ",".join(ids[op] for op in graph["gaps"]["unreached"]))
+    if graph["gaps"].get("missing"):
+        out.append("  classDef missing stroke-dasharray: 5 5")
+        out.append("  class %s missing" % ",".join(exits[x["outcome"]] for x in graph["gaps"]["missing"]))
     return "\n".join(out) + "\n"
 
 
@@ -67,8 +75,14 @@ def text(graph):
     out += ["  %s: %s" % (n["operation"], ", ".join(n["outcomes"]) or "no outcome") for n in graph["nodes"]]
     out.append("transitions:")
     for t in graph["transitions"]:
-        out.append("  %s: %s -> %s%s" % (t["requirement"], t["leaves"] or "start", t["reaches"],
+        out.append("  %s: %s -> %s%s" % (t["requirement"], t["leaves"] or "start",
+                                         "exit: %s" % t["exit"] if t.get("exit") else t["reaches"],
                                          " [%s]" % _guard(t).split(" / ", 1)[1] if " / " in _guard(t) else ""))
+    if "exits" in graph:
+        out.append("exits:")
+        out += ["  %s: %s" % (x["operation"], x["outcome"]) for x in graph["exits"]]
+        out.append("%s:" % MISSING)
+        out += ["  %s: %s" % (x["operation"], x["outcome"]) for x in graph["gaps"]["missing"]]
     out.append("%s:" % UNHANDLED)
     out += ["  %s: %s" % (g["operation"], g["outcome"]) for g in graph["gaps"]["unhandled"]]
     out.append("%s:" % UNREACHED)
@@ -83,6 +97,9 @@ def notices(graph):
                                                    for g in graph["gaps"]["unhandled"]]})
     if graph["gaps"]["unreached"]:
         out.append({"reason": UNREACHED, "names": list(graph["gaps"]["unreached"])})
+    if graph["gaps"].get("missing"):
+        out.append({"reason": MISSING, "names": ["%s: %s" % (x["operation"], x["outcome"])
+                                                 for x in graph["gaps"]["missing"]]})
     return out
 
 

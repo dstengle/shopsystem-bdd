@@ -208,7 +208,7 @@ def router(operation):
                 found = objects() if found is None else found
                 if not holds(t["condition"]["logic"], found):
                     continue
-            out.append(t["reaches"])
+            out.append(END if t.get("exit") else t["reaches"])
         return list(dict.fromkeys(out)) or [END]
     return route
 

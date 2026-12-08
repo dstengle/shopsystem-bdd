@@ -18,7 +18,11 @@ A graph declaration (the model element `graph <service>.<operation>`, i1256) is 
 its operation (`operation`), the graph's lines are its members alone, the requirements of each group whose `graph:`
 line names the operation (r25, r26), its `entry` the node of that operation, whose outcomes are the graph's exits
 (r22); an operation a member line requests is one node, whatever is behind it (r23). An operation with no graph
-declaration is refused, naming it and every declared graph (r24).
+declaration is refused, naming it and every declared graph (r24). Its `exits` are an exit node of each outcome of
+that operation (r38); a member line whose response completes, returns, refuses or fails the request of the operation
+reaches that outcome (`Line.reaches`), a transition to its exit node (`exit`, its `reaches` none, r36), and an
+outcome no member line reaches is a missing exit (`gaps`' `missing`, r37, i1268). A request a response names (`the
+request to add the note`) is no request the response makes.
 
 `compiled(root, capability, operation)` gives the graph as a dict (`built`, of lines already read, spec_program's);
 spec_graph_render prints it as text, JSON or a Mermaid flowchart. A line that does not parse is left out."""
@@ -114,7 +118,8 @@ class Line:
             self.reason = next((spec_lf_reply.reason_text(r) for r in said
                                 if spec_lf_reply.reasoned(r) and r.args[1] == ref), None)
         response = [a for p in form.parts if p.op == "response" for a in _atoms(p.body, inside_not=False)]
-        self.requests = [a.args[1] for a in response if a.pred == "request"]
+        self.requests = [a.args[1] for a in response if a.pred == "request" and not isinstance(a.args[0], Ref)]
+        self.reaches = reached(said + response, response, self.governs)
 
     def handled(self):
         """The outcome its trigger is on, as a node holds it: `refused: <reason>` of a refusal on a reason."""
@@ -128,6 +133,26 @@ class Line:
             return None
         found = re.match(r"While (.*?), (?:when|if) ", self.text) or re.match(r"While (.*?), the ", self.text)
         return found.group(1) if found else self.text
+
+
+def reached(said, response, governs):
+    """(operation, outcome) of each request the response completes, returns, refuses or fails: the request a referent
+    names (`the request to add the note`), or the request the trigger makes; a refusal on a reason `refused: <r>`."""
+    import spec_lf_reply
+    out = []
+    for e in (e for e in response if e.pred == "event" and e.args[1] in REPLIES):
+        ref = next((r[1] for r in e.args[3] if len(r) == 2 and r[0] == "object" and isinstance(r[1], Ref)
+                    and r[1].kind == "request"), None)
+        if ref is None:
+            continue
+        op = next((a.args[1] for a in said if a.pred == "request" and a.args[0] == ref), None)
+        op = op or (governs[0][0] if ref.origin == "indexical" and governs else None)
+        reason = next((spec_lf_reply.reason_text(r) for r in said if spec_lf_reply.reasoned(r) and r.args[1] == ref),
+                      None)
+        outcome = REPLIES[e.args[1]]
+        if op is not None:
+            out.append((op, "%s: %s" % (outcome, reason) if outcome == REFUSED and reason else outcome))
+    return out
 
 
 def lines(root, capability=None, held=None):
@@ -178,10 +203,23 @@ def built(model, read, operation=None):
             continue
         leaves = line.governs[0][0] if line.governs else line.replied
         for op in line.requests:
-            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": op,
+            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": op, "exit": None,
+                                "outcome": line.handled(), "reason": line.reason, "precondition": line.while_text()})
+        for _, outcome in (r for r in line.reaches if operation is not None and r[0] == operation):
+            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": None, "exit": outcome,
                                 "outcome": line.handled(), "reason": line.reason, "precondition": line.while_text()})
     graph = {"nodes": list(nodes.values()), "transitions": transitions, "gaps": gaps(nodes, read)}
-    return graph if operation is None else {"entry": operation, **graph}
+    if operation is None:
+        return graph
+    graph["exits"] = [{"operation": operation, "outcome": o} for o in nodes[operation]["outcomes"]]
+    graph["gaps"]["missing"] = missing(graph["exits"], transitions)
+    return {"entry": operation, **graph}
+
+
+def missing(exits, transitions):
+    """Each exit no transition reaches: a refusal reached on no reason reaches every `refused: <reason>` exit."""
+    hit = {t["exit"] for t in transitions if t["exit"]}
+    return [x for x in exits if x["outcome"] not in hit and not (REFUSED in hit and x["outcome"].startswith(REFUSED))]
 
 
 def gaps(nodes, read):
