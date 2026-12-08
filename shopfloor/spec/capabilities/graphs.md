@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r15, r18, r19]
 ---
 
 # Graphs
@@ -58,4 +58,13 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g14] A graph names each outcome of the node of an operation a requirement's trigger requests that no transition leaves
 - [r14] While a requirement in a specification governs an operation that has an operation outcome that no requirement handles, when the person compiles the specification, the specification service shall return a graph and name the operation outcome.
+
+### [g15] A specification compiled with the gherkin target generates the feature of each of its capabilities, as features generate does
+- [r15] When the person compiles a specification with the gherkin target, the specification service shall generate the feature of every capability in the specification.
+
+### [g18] A compile target the compiler does not have is refused, naming it and the compile targets the compiler has
+- [r18] If the person compiles a specification with a compile target that the compiler does not have, then the specification service shall refuse the request and name the compile target and every compile target of the compiler.
+
+### [g19] A specification compiled with the graph target in the Mermaid format returns a graph that conforms to a Mermaid flowchart
+- [r19] When the person compiles a specification with the graph target and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart.
 
