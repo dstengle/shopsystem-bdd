@@ -45,6 +45,12 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A branch conflict or an uncited commit is settled by the task's implementer** (i1239). `work batch advance`
+  returns `fix task` for two conflicting task branches with the later task, the files and the earlier task's branch
+  (`merge branch`), and, once every task is done, for a task's commit that cites no item of the batch with that task
+  and the commit (`kept change`) in place of a refused submit; `fix task` runs on the implementer's model, and
+  `workflows/batch.js` sends it to a `shopfloor:batch-implementer` in the task's worktree that never reruns
+  `work batch review` nor the whole suite.
 - **The batch's agents leave the whole suite to `work batch review`** (i1240). `agents/batch-implementer.md`,
   building-a-batch step 4 and the prompts of `workflows/batch.js` say `work batch done` runs only the tests a change
   reaches, and tell implementers, fixers and judges to run their own scenarios and reached tests, never the whole suite.

@@ -11,14 +11,16 @@ file in it, `findings.md`, where the reviewer's reply is saved for `work batch r
 now` finding no commit cites yet), `park item` (a failed task), `fix task` (every task done, and the last whole-suite
 run of `work batch review` failed: the task of the item whose change broke it, batch_broken, b696; or two tasks'
 branches conflict in a file, which `work batch review` would refuse to merge: the later task, whose item's subagent
-merges the earlier branch and settles it, and the files, batch_merge's `clashes`, b710), `look at failure`
+merges the earlier branch and settles it, the files, batch_merge's `clashes`, b710, and the earlier task's branch,
+`merge branch`, i1239; or a kept change on a task's branch cites no item the task may cite, which `work batch review`
+would refuse: that task and the kept change, `kept change`, for its implementer to amend, i1239), `look at failure`
 (the same, but the tests are of no task's item: the failed tests and no task, b703), `abandon batch` (a building
 batch every item of which is parked, `needs-input`: nothing is left to build, so its driver abandons it, b722) or
 `stop`, with the agent role it dispatches and the agent model the settings give it (i1224); a fix of the refused
 submit (a commit on a task's branch since it, batch_broken's `fixed`, b713) makes it `submit batch` in place of `fix
 task` for the failure and `look at failure`. One step is picked,
 the first that applies in this order: stop, review change, abandon batch, fix finding, park item, finish task, build task, prepare
-task, fix task (a conflict first), look at failure, submit batch (`pick`). Only the tasks of an item still `in-batch` count; a building
+task, fix task (a conflict first, then an uncited commit), look at failure, submit batch (`pick`). Only the tasks of an item still `in-batch` count; a building
 batch with none of them stops. Each step names the command its result is reported through (`report`). The step is
 printed as lines, one `task:` line a task, and is the content of a `returned` response (the envelope under `--json`:
 `tasks`, and the first of them as `task`)."""
@@ -27,6 +29,7 @@ from pathlib import Path
 import agent_models
 import backlog_items
 import batch_broken
+import batch_commits
 import batch_driver
 import batch_findings
 import batch_fix
@@ -88,6 +91,20 @@ def _conflict(root, tasks):
     return None
 
 
+def _uncited(root, batch, tasks):
+    """(the task, its first kept change that cites no item it may cite) of the first task whose branch holds one since
+    its lines commit, in plan order, or None: what `work batch review` refuses (i1239)."""
+    for task in tasks:
+        try:
+            bare = batch_commits.uncited(root, batch_tasks.lines_commit(root, batch, task), task.branch,
+                                         batch_tasks.citable(root, batch, task))
+        except Refused:
+            continue
+        if bare:
+            return task, bare[0]
+    return None
+
+
 def _parked(root, batch):
     """Whether the batch holds items and every one of them is `needs-input` (b722)."""
     try:
@@ -96,13 +113,13 @@ def _parked(root, batch):
         return False
 
 
-def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, parked=False):
+def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, parked=False, bare=None):
     """(instruction, the tasks it is about, finding or None): the first step that applies, in the service's order.
     `tasks` are the batch's tasks of in-batch items, `unfixed` its open findings to fix, `built` the ids of its running
     tasks whose branch holds a kept change citing their item, `broken` the task to fix for a refused submit (or None),
     `kept` whether a refused submit's failed run is kept with no task to fix it (`look at failure`, b703), `clash`
     (later task, earlier task, files) of two task branches that conflict (b710), `parked` whether every item of the
-    batch is `needs-input` (`abandon batch`, b722).
+    batch is `needs-input` (`abandon batch`, b722), `bare` (task, kept change) of a commit citing no item (i1239).
     `build task` and `prepare task` are about every task that takes the step, so that they are built side by side
     (b702); `finish task` (the first built running task), `park item` and `fix task` about one."""
     if batch.status not in ("building", "in-review"):
@@ -127,6 +144,8 @@ def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, p
         return "prepare task", pending, None
     if clash is not None:
         return "fix task", [clash[0]], None
+    if bare is not None:
+        return "fix task", [bare[0]], None
     if broken is not None:
         return "fix task", [broken], None
     if kept:
@@ -134,13 +153,16 @@ def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, p
     return ("submit batch", [], None) if tasks else ("stop", [], None)
 
 
-def report(batch, instruction, tasks, finding, clash=None):
+def report(batch, instruction, tasks, finding, clash=None, bare=None):
     """The command the step's result is reported through, or None for `stop`: of `build task`, one for each task."""
     name = batch.name
     task = tasks[0] if tasks else None
     if instruction == "fix task" and clash:
         return "%s merged into %s with %s settled, a commit citing Item: %s, then shop work batch review %s" % (
             clash[1].branch, clash[0].branch, ", ".join(clash[2]), clash[0].item, name)
+    if instruction == "fix task" and bare:
+        return "%s on %s amended to end with Item: %s, the reached tests run, then shop work batch advance %s" % (
+            bare[1], bare[0].branch, bare[0].item, name)
     if instruction == "build task":
         return "; ".join("a commit on %s citing Item: %s, then shop work batch done %s %s" % (
             t.branch, t.item, name, t.task) for t in tasks)
@@ -176,9 +198,12 @@ def poll(root, name):
     unfixed_run = done and not batch_broken.fixed(root, batch, tasks)     # a fix is submitted (b713)
     broken = batch_broken.task_of(root, batch, tasks) if unfixed_run else None
     clash = _conflict(root, tasks) if done else None
+    bare = _uncited(root, batch, tasks) if done and clash is None else None
     kept = bool(unfixed_run and broken is None and batch_broken.failed(root, batch))
     instruction, picked, finding = pick(batch, tasks, unfixed, _built(root, batch, tasks), broken, kept, clash,
-                                   batch.status == "building" and _parked(root, batch))
+                                   batch.status == "building" and _parked(root, batch), bare)
+    clash = clash if instruction == "fix task" and picked and clash and picked[0] is clash[0] else None
+    bare = bare if instruction == "fix task" and picked and bare and picked[0] is bare[0] else None
     folder = None
     if instruction == "review change":
         folder = str(batch_findings.scratch(root, batch, len(batch_findings.reviews(root, batch)) + 1).resolve())
@@ -191,8 +216,10 @@ def poll(root, name):
             "review finding": {"finding": finding.fid, "title": finding.title, "item": finding.item,
                                "where": finding.where} if finding else None,
             "failed tests": batch_broken.failed(root, batch) if instruction in ("fix task", "look at failure") else None,
-            "files": clash[2] if clash and instruction == "fix task" else None,
-            "report": report(batch, instruction, picked, finding, clash),
+            "files": clash[2] if clash else None,
+            "merge branch": clash[1].branch if clash else None,
+            "kept change": bare[1] if bare else None,
+            "report": report(batch, instruction, picked, finding, clash, bare),
             **dispatched(root, instruction)}
 
 
@@ -215,7 +242,8 @@ def text(step):
         lines.append("file: %s" % path)
     for test in step.get("failed tests") or ():
         lines.append("failed test: %s" % test)
-    for key in ("batch brief", "review folder", "findings file", "agent role", "agent model", "report"):
+    for key in ("merge branch", "kept change", "batch brief", "review folder", "findings file", "agent role",
+                "agent model", "report"):
         if step.get(key):
             lines.append("%s: %s" % (key, step[key]))
     return "\n".join(lines) + "\n"

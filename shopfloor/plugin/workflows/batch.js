@@ -6,7 +6,7 @@ export const meta = {
     { title: 'Advance', detail: 'a runner agent runs work batch advance --json' },
     { title: 'Build', detail: 'one batch-implementer per running task' },
     { title: 'Review', detail: 'pr-reviewer, its review concluded from its transcript' },
-    { title: 'Fix', detail: 'one implementer per open finding' },
+    { title: 'Fix', detail: 'one implementer per open finding, or the task implementer of a fix task' },
     { title: 'Judge', detail: 'a stronger agent for a step that needs a judgement' },
   ],
 }
@@ -86,6 +86,20 @@ async function fix(step) {
     { label: `${B} fix ${f.finding}`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
 }
 
+// A fix task (i1239): the task's own implementer, in its worktree, merges the earlier task's branch that conflicts
+// (`merge branch`, `files`) or amends the kept change that cites no item (`kept change`), or fixes the failed tests;
+// advance then submits once. It never runs work batch review nor the whole suite.
+async function settle(step) {
+  const t = step.task
+  const what = step['merge branch']
+    ? `Its branch conflicts with ${step['merge branch']} in ${(step.files || []).join(', ')}: merge ${step['merge branch']} into ${t.branch} and settle each file so both items' changes hold, the merge commit ending with \`Item: ${t.item}\`.`
+    : step['kept change']
+    ? `The commit ${step['kept change']} on ${t.branch} cites no item of the batch: amend it (or reword it in a rebase of the task's own commits) so its message ends with the trailer \`Item: ${t.item}\` as its last paragraph.`
+    : `The whole-suite run of work batch review failed on ${t.branch}: fix the failed tests ${JSON.stringify(step['failed tests'] || [])}, commits ending with \`Item: ${t.item}\`.`
+  return agent(`You fix task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it). ${what} Run only the tests your change reaches; never work batch review, never the whole suite: advance submits the batch once you are done.\n\n${RULES}\n\nReply with what you did and your commits, or with one question.`,
+    { label: `${B} ${t.task} ${t.item} fix task`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
+}
+
 async function judge(step) {
   return agent(`You settle one step of ${B} that needs a judgement, as the building-a-batch skill (steps 5-7, under the plugin's skills/building-a-batch/SKILL.md beside ${SCRIPTS}/..) says for it. The step, as work batch advance returned it:\n\n${JSON.stringify(step, null, 2)}\n\nDo only what this step needs, with the batch's own commands run from ${ROOT} (\`${SHOP} work batch park ${B} <item> --question "<q>"\`, a merge in a task's worktree for a conflict, \`${SHOP} work batch abandon ${B}\` only when the skill says so). A question for the person goes onto its item with park, never to the person.\n\n${RULES}\n\nReply in a few lines with what you did.`,
     { label: `${B} judge ${step.instruction}`, phase: 'Judge', model: step['agent model'] })
@@ -105,6 +119,7 @@ while (step.instruction !== 'stop') {
   else if (step.instruction === 'finish task' && step.refused) await refusedTask(step)
   else if (step.instruction === 'review change') { reviews += 1; await review(step, reviews) }
   else if (step.instruction === 'fix finding') await fix(step)
+  else if (step.instruction === 'fix task' && step.task) await settle(step)
   else await judge(step)
   round += 1
   if (round > 40) { log(`${B}: 40 rounds without stop; stopping for the session`); break }
