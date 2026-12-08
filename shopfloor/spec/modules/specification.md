@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/specification
 kind: module
-imports: [tracking, upgrades, execution, analysis, registry]
+imports: [tracking, upgrades, execution, analysis, registry, measurement]
 ---
 
 # The specification
@@ -41,6 +41,7 @@ object requirement kind of text
   relations: has → reply result (many)
   relations: has → replied reason (many)
   relations: has → replied operation (one)
+  relations: requests → operation (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -323,6 +324,7 @@ service specification
     outcomes: done → the contract | refused: bounded context with no contract, id not in the context id form, bounded context unreachable, bounded context failing, bounded context not an upstream
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
+  operation compile(specification, capability, Mermaid format (flag))  outcomes: returned → the graph
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -595,4 +597,15 @@ object replied reason kind of text
 object response request kind of text
 
 object replied operation kind of operation
+
+object graph
+  relations: holds → graph node | graph transition (many)
+
+object graph node
+  relations: for → operation (one); holds → operation outcome (many)
+
+object graph transition
+  relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
+
+object Mermaid flowchart kind of artifact
 ```

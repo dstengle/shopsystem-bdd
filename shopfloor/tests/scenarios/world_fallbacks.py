@@ -47,6 +47,7 @@ for _template, _term in (("ThenDoes", "keep"), ("ThenDoes", "remove"), ("ThenR",
 for _template, _term in (("GivenDoes", "has"), ("ThenDoes", "has"), ("ThenDoes", "holds"), ("ThenDoes", "run"),
                          ("ThenDoes", "set"), ("ThenDoes", "on"), ("ThenDoes", "for"), ("ThenDoes", "from"),
                          ("ThenDoes", "list"), ("GivenK", "title"),
+                         ("ThenDoes", "leave"), ("ThenDoes", "reach"),     # graphs' (i1223): graphs_handlers takes them
                          ("GivenK_C", "universal condition")):     # readiness's nonexistent condition, kept from 3.x
     handler(_template, _term)(untaken)
 

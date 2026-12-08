@@ -46,6 +46,13 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec compile` compiles the requirement lines into a graph and renders it as a Mermaid flowchart** (i1223).
+  Each operation a line requests or replies to is a node with its outcomes, each line from one operation's request or
+  reply to another's request a transition with its outcome, refusal reason and guard; the graph names each outcome no
+  line handles and each operation a service's line governs that no line requests. `--capability` compiles one
+  capability (`--capability batches`, the batch graph), `--json` gives the intermediate form, `--Mermaid-format` the
+  flowchart.
+
 ## 0.61.0: agents leave the whole suite to review, a branch conflict settled by the task's implementer, and a response that names an operation read as its request
 
 - **A branch conflict or an uncited commit is settled by the task's implementer** (i1239). `work batch advance`
