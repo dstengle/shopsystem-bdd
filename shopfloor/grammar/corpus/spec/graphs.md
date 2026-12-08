@@ -700,3 +700,21 @@ shall [x4: agent the person (constant), x6: compile target the graph target (con
     in(x9, x8)
     return(e2, subject: x7, object: x8)
 ```
+
+## r40
+From: i1274 r40.
+
+```reading
+While the graph adapter contract holds a contract line that does not conform to the graph adapter contract form, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
+shall [x1: graph adapter contract "the graph adapter contract of the specification" (indexical), x3: artifact the graph adapter contract form (constant), x4: agent the person (constant), x6: compile target the langgraph target (constant), x7: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x2: contract line]
+    not
+      conforms(x2, x3)
+    in(x2, x1)
+  if [x5: specification]
+    request(e1, specification.compile, subject: x4, object: x5)
+    param(e1, compile target, x6)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```

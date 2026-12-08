@@ -606,3 +606,13 @@ Feature: Graphs
     Then the exit node e1 is for the operation outcome o2
     And the specification service returns the graph g2
     And the graph g2 holds the exit node e1
+
+  @g40 @r40
+  Scenario: A program compiled from a graph adapter contract with a line out of its form is refused, naming the line
+    Given a contract line c1
+    And the contract line c1 does not conform to the graph adapter contract form
+    And this graph adapter contract holds the contract line c1
+    And a specification s1
+    When the person compiles the specification s1 with the langgraph target
+    Then the specification service refuses this request
+    And the specification service names the contract line c1

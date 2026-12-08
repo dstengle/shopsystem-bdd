@@ -329,7 +329,7 @@ service specification
     outcomes: done → the contract | refused: bounded context with no contract, id not in the context id form, bounded context unreachable, bounded context failing, bounded context not an upstream
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
-  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation with no node binding, model attribute with no read binding
+  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation with no node binding, model attribute with no read binding, contract line not in the graph adapter contract form
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -642,6 +642,7 @@ object program
 
 object graph adapter contract kind of adapter contract
   relations: holds → node binding | read binding (many)
+  relations: holds → contract line (many)
 
 object node binding
   relations: for → operation (one); invokes → script command | plugin agent (one)
@@ -660,4 +661,8 @@ object exit node kind of graph node
 
 object missing exit kind of graph node
   relations: for → operation outcome (one)
+
+object contract line
+
+object graph adapter contract form kind of artifact
 ```

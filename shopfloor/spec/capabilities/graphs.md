@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r40]
 ---
 
 # Graphs
@@ -118,4 +118,7 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g38] A graph compiled for a graph declaration's operation holds an exit node for each outcome of that operation
 - [r38] While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.
+
+### [g40] A program compiled from a graph adapter contract with a line out of its form is refused, naming the line
+- [r40] While the graph adapter contract holds a contract line that does not conform to the graph adapter contract form, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
 
