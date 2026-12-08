@@ -151,3 +151,12 @@ def wrapped_then_not(step):
             w.get("line"), G.graph(step))
         return None
     return False
+
+
+def untaken(step):
+    """The key of `the requirement r1 requests the operation o3`, which `features vocab --check` reads: what is left
+    when `wrapped_then` takes no step."""
+    raise AssertionError("no handler of the graphs scenarios took the step: %s" % step.text)
+
+
+sys.modules["vocab"].handler("ThenDoes", "request")(untaken)     # `features vocab --check`
