@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/execution
 kind: module
-imports: [tracking, specification, upgrades, measurement, analysis]
+imports: [tracking, specification, upgrades, measurement, analysis, agents]
 ---
 
 # Work execution

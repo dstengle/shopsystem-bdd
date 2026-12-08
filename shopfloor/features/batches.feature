@@ -2149,3 +2149,69 @@ Feature: Batches
     And the batches service returns the agent model a1
     And the variant of the agent model a1 is `opus`
     And the batches service does not submit the batch b1
+
+  @g259 @r259
+  Scenario: An item whose task's build is refused with an open question is parked
+    Given a task t1
+    And the driver builds the task t1
+    And an item i1
+    And the item i1 has the task t1
+    When the implementers service refuses the request to build the task t1 with the `open question` reason
+    Then the driver parks the item i1
+
+  @g260 @r260
+  Scenario: A task whose finish is refused is repaired
+    Given a task t1
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1
+    Then the driver repairs the task t1
+
+  @g261 @r261
+  Scenario: A task repaired is finished again
+    Given a task t1
+    And the driver repairs the task t1
+    When the implementers service completes the request to repair the task t1
+    Then the driver finishes the task t1
+
+  @g262 @r262
+  Scenario: An item whose task's repair is refused with an open question is parked
+    Given a task t1
+    And the driver repairs the task t1
+    And an item i1
+    And the item i1 has the task t1
+    When the implementers service refuses the request to repair the task t1 with the `open question` reason
+    Then the driver parks the item i1
+
+  @g263 @r263
+  Scenario: A batch resumed has every running task built with the batch brief
+    Given a batch b1
+    And the batches service resumes the batch b1
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `running`
+    And a task t2
+    And the batch b1 has the task t2
+    And the status of the task t2 is `running`
+    When the batches service completes the request to resume the batch b1
+    Then the batch b1 has the batch brief b2
+    And the driver builds the task t1 with the batch brief b2
+    And the batch b1 has the batch brief b3
+    And the driver builds the task t2 with the batch brief b3
+
+  @g264 @r264
+  Scenario: A task built is finished
+    Given a task t1
+    And the driver builds the task t1
+    When the implementers service completes the request to build the task t1
+    Then the driver finishes the task t1
+
+  @g265 @r265
+  Scenario: A batch whose last task is finished is submitted
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the status of the task t1 is `done`
+    And the driver finishes the task t1
+    And the batch b1 has the task t1
+    When the batches service completes the request to finish the task t1
+    Then the driver submits the batch b1
