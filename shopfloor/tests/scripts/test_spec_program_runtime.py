@@ -152,3 +152,21 @@ def test_a_compared_attribute_holds_in_its_order(monkeypatch):
     orders["note.release"] = {"order": "time", "values": []}
     found["note"][0]["release"] = "2026-12-08T10:00Z"
     assert cmp("release", "after", "`2026-12-08`") and cmp("release", "before", "`2026-12-09`")
+
+
+def test_a_plugin_agent_runs_with_the_permissions_its_node_grants(monkeypatch):
+    """r48, r49 (i1283): `--permission-mode` and `--allowedTools` given to its claude -p, none where it grants none."""
+    seen = []
+
+    class Process:
+        def __init__(self, args, **_):
+            seen.append(args)
+
+        def communicate(self, timeout=None):
+            return '{"result": "{\\"outcome\\": \\"done\\"}"}', ""
+    monkeypatch.setattr(rt.subprocess, "Popen", Process)
+    grants = {"permission mode": "dontAsk", "allowed tools": ["Bash(python3:*)", "Read"]}
+    assert rt.run_agent("a", "go", grants=grants)["outcome"] == "done"
+    assert seen[0][-5:] == ["--permission-mode", "dontAsk", "--allowedTools", "Bash(python3:*)", "Read"]
+    rt.run_agent("a", "go")
+    assert "--permission-mode" not in seen[1] and "--allowedTools" not in seen[1]
