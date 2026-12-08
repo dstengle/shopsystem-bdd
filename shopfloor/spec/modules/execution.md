@@ -83,6 +83,7 @@ service batches
   operation reopen(batch, review finding)  outcomes: done → the review | refused: batch not awaiting merge
   operation poll(batch)  outcomes: returned → the batch step
   operation advance(batch)  outcomes: returned → the batch step
+  operation run(batch)  outcomes: done → the batch | refused
 
 service reviews
   operation review(change)  outcomes: done → the review
@@ -221,4 +222,6 @@ object runner kind of agent role
 
 object agent model kind of setting value
   attributes: variant: haiku | sonnet | opus
+
+graph batches.run
 ```

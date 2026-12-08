@@ -2821,3 +2821,15 @@ shall [x7: service the batches service (constant), x9: agent the driver (constan
     param(e2, file, x4)
     param(e2, branch, x11)
 ```
+
+## r274
+From: i1264 r274.
+
+```reading
+When the person runs a batch, the driver shall resume the batch.
+shall [x1: agent the person (constant), x3: agent the driver (constant)]
+  when [x2: batch]
+    request(e1, batches.run, subject: x1, object: x2)
+  response
+    request(e2, batches.resume, subject: x3, object: x2)
+```
