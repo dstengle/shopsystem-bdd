@@ -1782,6 +1782,31 @@ then a line of its words, its elements (`object note`), its requirement ids and 
 content is `{"couplings": [{"module", "by", "words", "elements", "requirements", "imports", "homonyms"}]}`; a context with no domain model
 has no coupling.
 
+### `shop spec compile`
+
+Compiles the requirement lines of the specification, or of one capability's with `--capability <capability>`, into a
+graph of the operations they name and the transitions between them, read from each line's logical form (the form
+`shop spec parse --form` prints), writing nothing. A node is each operation a line's trigger requests or replies to, or
+its response requests, with every outcome the domain model declares of it (`refused: <reason>` once for each reason).
+A transition is each request a line with a trigger makes in its response: for the requirement, from the node of the
+operation its trigger requests or replies to (from `start` for another trigger) to the node of the operation it
+requests, with the outcome its trigger is on, the refusal reason and the line's While clause. The graph also names
+what the lines leave unsaid: each outcome of a node that no line handles, and each operation a line triggered by a
+service governs that no line requests, each also a notice under `--json`. `--specification <folder>` compiles another
+context folder.\
+Synopsis: `shop spec compile [--capability <capability>] [--Mermaid-format] [--specification <folder>]`
+
+```console
+$ shop spec compile --capability batches --Mermaid-format
+```
+
+It prints the nodes, the transitions (`<requirement>: <operation> -> <operation> [<outcome> / while <clause>]`) and
+the two gaps; under `--json` the content is `{"nodes": [{"operation", "outcomes"}], "transitions": [{"requirement",
+"leaves", "reaches", "outcome", "reason", "precondition"}], "gaps": {"unhandled": [{"operation", "outcome"}],
+"unreached": [<operation>]}}`. With `--Mermaid-format` it prints a Mermaid flowchart (`flowchart TD`), the content its
+text: a node of each operation labelled with its outcomes, an edge of each transition labelled with its requirement,
+outcome and guard, each unhandled outcome a dotted edge to the `unhandled` node, each unreached node of the `gap` class.
+
 ### `shop spec assign`
 
 Assigns a job of the product to the one bounded context whose capabilities serve it, kept among the bounded
