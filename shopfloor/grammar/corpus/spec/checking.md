@@ -2746,3 +2746,59 @@ shall [x2: thing `response-request` (parameter), x7: agent the person (constant)
   response
     complete(e2, subject: x9, object: x10)
 ```
+
+## r197
+From: i1260 r197.
+
+```reading
+While a requirement group joins an operation that has no graph declaration, if the person validates this specification, then the specification service shall fail the check and name the requirement group and the operation.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: requirement group, x2: operation]
+    not [x3: graph declaration]
+      of(x3, x2)
+    join(subject: x1, object: x2)
+  if
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+    name(e4, subject: x6, object: x2)
+```
+
+## r199
+From: i1260 r199.
+
+```reading
+While this specification holds two graph declarations for an operation, if the person validates this specification, then the specification service shall fail the check and name the operation.
+shall [x1: specification "the specification of this bounded context" (indexical), x5: agent the person (constant), x6: service the specification service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x2: graph declaration, x3: operation, x4: graph declaration]
+    for(x2, x3)
+    in(x2, x1)
+    distinct(x4, x2)
+    for(x4, x3)
+    in(x4, x1)
+  if
+    request(e1, specification.check, subject: x5, object: x1)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+```
+
+## r200
+From: i1260 r200.
+
+```reading
+While this specification holds a graph declaration for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the graph declaration and the operation.
+shall [x1: specification "the specification of this bounded context" (indexical), x5: agent the person (constant), x6: service the specification service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x2: graph declaration, x3: operation]
+    for(x2, x3)
+    in(x2, x1)
+    not [x4: domain model]
+      in(x3, x4)
+  if
+    request(e1, specification.check, subject: x5, object: x1)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+    name(e4, subject: x6, object: x3)
+```

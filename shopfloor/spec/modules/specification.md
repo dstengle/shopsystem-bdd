@@ -47,6 +47,7 @@ object requirement group
   relations: has → requirement | scenario (many)
   relations: has → group title (one)
   relations: serves → job (many)
+  relations: joins → operation (one, optional)
 
 object universal condition kind of text
   relations: has → universal condition id | translation (many); entails → step (many)
@@ -624,6 +625,7 @@ object graph target kind of compile target
 
 object graph declaration
   relations: holds → requirement (many)
+  relations: for → operation (one)
 
 object entry node kind of graph node
 ```

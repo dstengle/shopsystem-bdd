@@ -298,3 +298,4 @@ module: tracking
 - **hand off** (verb, action) → operation conversation.hand off. A session keeps its summary and what is in flight as a handoff for the next session. Forms: hands off, handed off. Frame: <actor> hands off <handoff>.
 - **take up** (verb, action) → operation conversation.take up. A session that started from a handoff marks it acted on, so later sessions are not told it. Forms: takes up, taken up. Frame: <actor> takes up <handoff>.
 - **run** (verb, state) → relation session.runs. A session is running the release of the plugin it was started with. Forms: runs, ran. Frame: <session> runs <plugin>.
+- **join** (verb, action) → operation drafting.join graph. The person writes a requirement group's graph: line on an item, naming the operation whose graph declaration is to hold the group's requirements, for the batch to apply. Forms: joins, joined. Frame: <actor> joins <requirement group> to <operation>.

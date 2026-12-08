@@ -1435,3 +1435,13 @@ Feature: Drafting
     When the person retires the term t1 in the item i1
     Then the item i1 holds the term t1
     And the drafting service keeps the term t1
+
+  @g138 @r138
+  Scenario: A requirement group joined to an operation's graph on an item is kept with its graph line
+    Given a requirement group r1
+    And an operation o1
+    And an item i1
+    When the person joins the requirement group r1 to the operation o1 with the item i1
+    Then the requirement group r1 joins the operation o1
+    And the item i1 holds the requirement group r1
+    And the drafting service keeps the item i1
