@@ -52,6 +52,11 @@ been renamed or retired since.
   line handles and each operation a service's line governs that no line requests. `--capability` compiles one
   capability (`--capability batches`, the batch graph), `--json` gives the intermediate form, `--Mermaid-format` the
   flowchart.
+- **An implementer's open question parks its item without a judge** (i1243). `work batch advance --question <task>
+  "<question>"` parks the task's item with the question before any other step, taken as `park item`; `workflows/batch.js`
+  reads each implementer's reply, of a build or of a repair of a refused finish, and passes its question to the next
+  advance. The batch's build flow is written as transition lines (batches r259-r265) beside the agents port
+  `implementers` (build, repair).
 
 ## 0.61.0: agents leave the whole suite to review, a branch conflict settled by the task's implementer, and a response that names an operation read as its request
 
