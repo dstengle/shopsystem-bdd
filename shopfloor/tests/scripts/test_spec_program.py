@@ -72,3 +72,15 @@ def test_an_operation_takes_a_shared_referent_of_its_parameter_s_kind_or_a_kind_
     with pytest.raises(Refused) as refused:
         spec_program.untaken(model, "notes.add", shared)
     assert refused.value.reason == spec_program.UNTAKEN and refused.value.names == ["notebook#r1", "note"]
+
+
+def test_a_node_binding_grants_its_agent_a_permission_mode_and_allowed_tools(tmp_path):
+    """r48, r49 (i1283): a plugin agent's `permission_mode` and `allowed_tools`, the node's `grants`; a command's, or
+    ones out of their form, refused naming the binding's line."""
+    ok = '[nodes."notes.add"]\ncommand = "notes add"\n'
+    assert refused_line(tmp_path, ok + 'permission_mode = "dontAsk"\n') == "1"
+    assert refused_line(tmp_path, ok + '[nodes."notes.file"]\nagent = "a"\nallowed_tools = "Bash"\n') == "3"
+    assert refused_line(tmp_path, ok + '[nodes."notes.file"]\nagent = "a"\npermission_mode = 1\n') == "3"
+    binding = {"agent": "a", "permission_mode": "dontAsk", "allowed_tools": ["Bash(python3:*)"]}
+    assert spec_program.grants(binding) == {"permission mode": "dontAsk", "allowed tools": ["Bash(python3:*)"]}
+    assert spec_program.grants({"agent": "a"}) is None

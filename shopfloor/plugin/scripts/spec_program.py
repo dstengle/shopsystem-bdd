@@ -10,19 +10,23 @@ a node, and how the program reads the objects a While clause names, is the graph
     command = "work batch resume"          # a script command, as cli.toml binds the operation
     [nodes."implementers.build"]
     agent = "batch-implementer"            # a plugin agent, run headless as claude -p
+    permission_mode = "dontAsk"            # what the agent's claude -p runs with (r48, r49), both optional
+    allowed_tools = ["Bash(python3:*)"]
     [reads.task]
     operation = "batches.monitor"          # the declared operation that returns the object in its model form
     command = "work batch monitor"
     supplies = ["task.status", "task.of"]
 
-A node binding's script command runs that command (r31), its plugin agent runs that agent (r32); a node of an
+A node binding's script command runs that command (r31), its plugin agent runs that agent (r32), with the permission
+mode and the allowed tools the binding grants, the node's `grants` (r48, r49, i1283); a node of an
 operation with no node binding is refused, naming every operation a member line that requests it requests (r33). A
 transition's condition is its line's While clause read from the line's logical form (the form `spec parse --form`
 prints, never its text): its `form` as printed, its `logic` the form's box as data the program evaluates over the
 objects its read bindings return, and its `reads`, the model attributes the box refers to (an attribute's value
 `<object>.<attribute>`, a relation `<object>.<phrase>`, a relation row `<object>.<word>`) (r34); a model attribute no
 read binding supplies is refused, naming it (r35). A contract with a line out of that form (not UTF-8, not TOML, a node
-binding with no command nor agent, a read binding without its operation, its command or its supplies' list, or whose
+binding with no command nor agent, or granting a permission mode or allowed tools with no agent or out of
+their form, a read binding without its operation, its command or its supplies' list, or whose
 list supplies no model attribute (r45)) is refused before anything else, naming that line as `<the contract's
 path>:<line>` (r40, i1274). A member line's shared referent (r39) the program binds to the thing the run's request
 names, so an operation that does not take its kind is refused, naming the requirement and the shared referent's kind
@@ -82,11 +86,30 @@ def form(held, lines):
             continue
         for key, b in table.items():
             ok = isinstance(b, dict) and (
-                (text(b.get("command")) or text(b.get("agent"))) if part == "nodes" else
+                (text(b.get("command")) or text(b.get("agent"))) and granting(b, text) if part == "nodes" else
                 text(b.get("operation")) and text(b.get("command")) and isinstance(b.get("supplies"), list)
                 and b["supplies"] != [] and all(text(x) for x in b["supplies"]))
             if not ok:
                 yield "%s.%s" % (part, key), at(lines, part, key)
+
+
+def granting(binding, text):
+    """Whether a node binding's grants are in form (r48, r49): none, or a plugin agent's `permission_mode` text and
+    `allowed_tools` a list of text."""
+    mode, tools = binding.get("permission_mode"), binding.get("allowed_tools")
+    if mode is None and tools is None:
+        return True
+    return text(binding.get("agent")) and (mode is None or text(mode)) and (
+        tools is None or isinstance(tools, list) and all(text(x) for x in tools))
+
+
+def grants(binding):
+    """What a node binding grants the plugin agent it runs: {"permission mode": <mode>, "allowed tools": [<tool>]},
+    each only where the binding names it, else None."""
+    binding = binding or {}
+    out = {k: binding[key] for k, key in (("permission mode", "permission_mode"), ("allowed tools", "allowed_tools"))
+           if binding.get(key)}
+    return out or None
 
 
 def at(lines, part, key=None):
@@ -261,7 +284,8 @@ def program(root, operation):
     shared = {x.ident: binds(x) for x in read}
     untaken(model, operation, shared)
     unread(conditions, held["reads"])
-    nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]])}
+    nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
+              "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]])}
              for n in graph["nodes"]]
     transitions = [{**t, "condition": conditions.get(t["requirement"]), "binds": shared.get(t["requirement"], [])}
                    for t in graph["transitions"]]

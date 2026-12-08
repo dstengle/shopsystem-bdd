@@ -5,7 +5,8 @@ the constants the program sets before it (`CONTEXT`, `PLUGIN`, `PROGRAMS`, `PROG
 
 A node runs what its binding invokes: a script command as the CLI adapter runs it (`<program> <words> --json`, the
 outcome read off the envelope, never off the exit), or a plugin agent headless (`claude -p` isolated with
-`--setting-sources ""`, the agent applied with `--plugin-dir` and `--agent`, its outcome read from the JSON reply its
+`--setting-sources ""`, the agent applied with `--plugin-dir` and `--agent`, with the `--permission-mode` and the
+`--allowedTools` its node grants, its outcome read from the JSON reply its
 final result ends with, as exit 0 and success do not show the work done; stopped by SIGTERM on its timeout, its cost
 read from the result). A node's edges are taken on its outcome and refusal reason, each only while its condition, the
 logical form of its line's While clause, holds of the objects the read bindings return (`holds`), a referent its
@@ -38,10 +39,17 @@ def run_script(command, arguments=()):
     return reply(said.get("outcome"), first.get("reason"), said.get("content"))
 
 
-def run_agent(agent, prompt, timeout=AGENT_TIMEOUT):
-    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with."""
+def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None):
+    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with. It runs with
+    the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
+    without otherwise."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
             "--agent", agent]
+    grants = grants or {}
+    if grants.get("permission mode"):
+        args += ["--permission-mode", grants["permission mode"]]
+    if grants.get("allowed tools"):
+        args += ["--allowedTools", *grants["allowed tools"]]
     process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=CONTEXT)
     try:
         out, err = process.communicate(timeout=timeout)
@@ -74,7 +82,7 @@ def runner(node):
         if "script command" in bound:
             said = run_script(bound["script command"], state.get("arguments", {}).get(node["operation"], []))
         elif "plugin agent" in bound:
-            said = run_agent(bound["plugin agent"], prompt(node, state))
+            said = run_agent(bound["plugin agent"], prompt(node, state), grants=node.get("grants"))
         else:
             said = reply(None)
         return {"last": {"operation": node["operation"], **said}, "cost": state.get("cost", 0.0) + said["cost"],

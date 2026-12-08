@@ -4,7 +4,8 @@ graph adapter contract `graph.toml` beside the fixture's `cli.toml`, and `spec c
 
 The contract binds every operation of the notes service (graphs_handlers_wrapped's `POOL`) to its CLI command, but an
 operation the Givens say has no node binding; an operation that has a node binding the Givens name is bound to what
-that binding invokes, a script command its CLI command and a plugin agent `AGENT`. Its read binding of a note, by
+that binding invokes, a script command its CLI command and a plugin agent `AGENT`, the plugin agent too where
+the binding grants a permission mode or an allowed tool (`GRANTS`, r48, r49, i1283). Its read binding of a note, by
 `notes.list`, supplies every model attribute of a note (`ATTRIBUTES`) but one no read binding supplies. A model
 attribute the precondition refers to is the status of a note, the precondition then written `a note is \\`draft\\``
 (`STATUS`). The logical form of a precondition is the While box `spec parse --form` prints of the line. A handler takes
@@ -22,6 +23,7 @@ G = sys.modules[next(n for n, m in list(sys.modules.items())
 R = sys.modules[next(n for n, m in list(sys.modules.items()) if n.startswith("shop_handlers_")
                      and getattr(m, "__file__", "").endswith("graphs_handlers_wrapped.py"))]
 AGENT = "batch-implementer"
+GRANTS = {"permission mode": "dontAsk", "allowed tool": "Bash(python3:*)"}   # r48, r49
 ATTRIBUTES = ["note.status", "note.priority", "note.text", "note.carries"]
 NONE = re.compile(r"the operation (\w+) has no node binding$")
 STATUS = ("note.status", "a note is `draft`")
@@ -50,6 +52,13 @@ def contract(step, w):
         elif target is not None:
             bound[target] = "notes %s" % bound[op].split(".")[1]
             nodes[bound[op]] = 'command = "%s"' % bound[target]
+    for op, binding in R.facts(w, "has", "node binding"):
+        granted = {k: [bound.setdefault(o, GRANTS[k]) for s, o in R.facts(w, "grant", k) if s == binding]
+                   for k in GRANTS}
+        if any(granted.values()):         # a node binding that grants a permission mode or an allowed tool
+            nodes[bound[op]] = 'agent = "%s"' % AGENT + "".join(
+                '\npermission_mode = "%s"' % m for m in granted["permission mode"][:1]) + (
+                "\nallowed_tools = %s" % json.dumps(granted["allowed tool"]) if granted["allowed tool"] else "")
     unread = {bound[o] for s, t, o, pos in w["facts"] if s is None and t == "supply" and o in bound}
     supplies = [a for a in ATTRIBUTES if a not in unread]
     text = "".join('[nodes."%s"]\n%s\n' % (op, said) for op, said in nodes.items())
