@@ -21,6 +21,7 @@ HAD = ["gherkin", "graph"]
 LACKED = ["runnable", "statechart"]
 SECOND = "jotter"
 SAID = re.compile(r" with the (gherkin|graph) target| with the compile target (\w+)")
+NAMED = re.compile(r"^the (gherkin|graph) target$|^the `(--[\w-]+)` option$")
 
 
 def steps(step):
@@ -69,6 +70,9 @@ def compiles(step):
     args = ["compile", "--json", "--target", said.group(1) or w["bound"][said.group(2)]]
     if any("the Mermaid format" in s.name for s in steps(step)):
         args.append("--Mermaid-format")
+    for name in [n for n, k in w["kinds"].items() if k == "operation"]:     # with the gherkin target and the operation o1
+        w["bound"][name] = G.GOVERNED
+        args += ["--operation", G.GOVERNED]
     step.context["result"] = done = step.run("spec", *args)
     try:
         w["envelope"] = json.loads(done.stdout)
@@ -93,8 +97,11 @@ def target_then(step):
     envelope = w["envelope"]
     if step.term == "refuse":
         assert envelope["outcome"] == "refused", envelope
-    elif step.term == "name" and w["kinds"].get(step.names[-1]) == "compile target":
+    elif step.term == "name" and step.names and w["kinds"].get(step.names[-1]) in ("compile target", "operation"):
         assert w["bound"][step.names[-1]] in named(envelope), (w["bound"], envelope)
+    elif step.term == "name" and not step.names and len(step.nps) == 1 and NAMED.match(step.nps[0]):
+        found = NAMED.match(step.nps[0])          # names the gherkin target; the Mermaid format, its option
+        assert envelope["outcome"] == "refused" and (found.group(1) or found.group(2)) in named(envelope), envelope
     elif step.term == "generate":       # `spec` generates the feature f1: a feature the content names
         assert envelope["outcome"] == "done" and envelope["content"], envelope
         w["kinds"][step.names[-1]] = "feature"

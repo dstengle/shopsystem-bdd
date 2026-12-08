@@ -678,3 +678,20 @@ Feature: Graphs
     When the person compiles the specification s1 with the langgraph target
     Then the specification service refuses this request
     And the specification service names the contract line c1
+
+  @g46 @r46
+  Scenario: A specification compiled with the gherkin target and an operation is refused, naming the operation and the gherkin target
+    Given a specification s1
+    And an operation o1
+    When the person compiles the specification s1 with the gherkin target and the operation o1
+    Then the specification service refuses this request
+    And the specification service names the operation o1
+    And the specification service names the gherkin target
+
+  @g47 @r47
+  Scenario: A specification compiled with the gherkin target in the Mermaid format is refused, naming the Mermaid format and the gherkin target
+    Given a specification s1
+    When the person compiles the specification s1 with the gherkin target and the Mermaid format
+    Then the specification service refuses this request
+    And the specification service names the Mermaid format
+    And the specification service names the gherkin target
