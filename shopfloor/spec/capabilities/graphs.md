@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r45]
 ---
 
 # Graphs
@@ -124,4 +124,7 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g40] A program compiled from a graph adapter contract with a line out of its form is refused, naming the line
 - [r40] While the graph adapter contract holds a contract line that does not conform to the graph adapter contract form, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
+
+### [g45] A program compiled from a graph adapter contract with a read binding that supplies no model attribute is refused, naming its line
+- [r45] While the graph adapter contract holds a contract line that holds a read binding that supplies no model attribute, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
 

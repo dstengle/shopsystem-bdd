@@ -740,3 +740,22 @@ shall [x1: graph adapter contract "the graph adapter contract of the specificati
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x2)
 ```
+
+## r45
+From: i1278 r45.
+
+```reading
+While the graph adapter contract holds a contract line that holds a read binding that supplies no model attribute, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
+shall [x1: graph adapter contract "the graph adapter contract of the specification" (indexical), x5: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x2: contract line, x3: read binding]
+    not [x4: model attribute]
+      supply(subject: x3, object: x4)
+    in(x3, x2)
+    in(x2, x1)
+  if [x6: specification]
+    request(e1, specification.compile, subject: x5, object: x6)
+    param(e1, compile target, x7)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x2)
+```

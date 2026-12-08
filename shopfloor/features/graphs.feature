@@ -635,3 +635,15 @@ Feature: Graphs
     When the person compiles the specification s1 with the langgraph target
     Then the specification service refuses this request
     And the specification service names the contract line c1
+
+  @g45 @r45
+  Scenario: A program compiled from a graph adapter contract with a read binding that supplies no model attribute is refused, naming its line
+    Given a read binding r1
+    And the read binding r1 supplies no model attribute
+    And a contract line c1
+    And the contract line c1 holds the read binding r1
+    And this graph adapter contract holds the contract line c1
+    And a specification s1
+    When the person compiles the specification s1 with the langgraph target
+    Then the specification service refuses this request
+    And the specification service names the contract line c1

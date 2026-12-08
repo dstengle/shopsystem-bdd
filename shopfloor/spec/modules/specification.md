@@ -667,6 +667,7 @@ object missing exit kind of graph node
 object shared referent kind of referent
 
 object contract line
+  relations: holds → read binding (one)
 
 object graph adapter contract form kind of artifact
 ```
