@@ -15,7 +15,7 @@ shall [x4: service the conversation service (constant), x8: plugin "the plugin t
     number x6 of [x7: directive]
       status(x7) = `live`
     keep(e3, subject: x4, object: x6)
-    run#2(subject: x1, object: x8)
+    run#3(subject: x1, object: x8)
     keep(e4, subject: x4, object: x8)
     keep(e5, subject: x4, object: x9)
 ```

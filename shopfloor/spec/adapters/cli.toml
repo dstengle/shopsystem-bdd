@@ -26,8 +26,8 @@ options = ["--json", "--root", "--hook", "--python"]
 commands = ["work batch brief", "work directives", "work names", "spec constructs", "spec restates"]
 
 [unexposed]
-# operations an agent performs when dispatched, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct"]
+# operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "program runtime.run"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -2502,6 +2502,8 @@ requirements = [
   "graphs#r38: While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.",
   "graphs#r39: While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that binds the shared referent.",
   "graphs#r40: While the graph adapter contract holds a contract line that does not conform to the graph adapter contract form, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.",
+  "graphs#r43: While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, if the person compiles the specification with the langgraph target and the operation, then the specification service shall refuse the request and name the requirement and the shared referent.",
+  "graphs#r45: While the graph adapter contract holds a contract line that holds a read binding that supplies no model attribute, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.",
 ]
 [operations."specification.compile".parameters]
 specification = { option = "--specification", example = "specification-1" }

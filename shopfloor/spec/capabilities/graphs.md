@@ -125,3 +125,12 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g40] A program compiled from a graph adapter contract with a line out of its form is refused, naming the line
 - [r40] While the graph adapter contract holds a contract line that does not conform to the graph adapter contract form, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
 
+### [g43] A program compiled for an operation that does not take a shared referent of a member requirement is refused, naming the requirement and the referent
+- [r43] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, if the person compiles the specification with the langgraph target and the operation, then the specification service shall refuse the request and name the requirement and the shared referent.
+
+### [g44] A program run with a request that does not name a shared referent of a graph transition refuses it, naming the requirement and the referent, instead of binding it to nothing
+- [r44] While a program holds a graph transition for a requirement and the graph transition binds a shared referent, if the person runs the program without a shared referent, then the program runtime shall refuse the request and name the requirement and the shared referent.
+
+### [g45] A program compiled from a graph adapter contract with a read binding that supplies no model attribute is refused, naming its line
+- [r45] While the graph adapter contract holds a contract line that holds a read binding that supplies no model attribute, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
+

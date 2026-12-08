@@ -46,6 +46,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program refuses a run whose request does not name a While condition's shared referent** (i1277): `shop spec
+  compile --target langgraph --operation <op>` refuses a member line whose shared referent the operation takes no
+  parameter of, naming the requirement and the referent's kind, and the program refuses a run whose `--inputs` name no
+  object of that kind, naming the requirement and the kind, where it bound it to nothing so a negated While condition
+  held vacuously (graphs r43, r44).
 - **Every refusal of `shop work batch review` and `shop work batch done` names its declared reason** (i1270): `task not
   done`, `kept change citing no item`, `conflicting kept change` and `batch with no base merge` of a review, `chore
   breaking`, `file outside the chore`, `kept change touching a feature` and `Python file adding a layout path` of a
@@ -57,6 +62,9 @@ been renamed or retired since.
   compile --target langgraph` gives each transition the referents its While clause and its trigger both name
   (`binds`), and the program binds each to the object of its kind that `--inputs '{"<kind>": "<id>"}'` names, never
   to any object of that kind a read binding returns (graphs r39).
+- **`shop spec compile --target langgraph` refuses a read binding that supplies no model attribute** (i1278): a
+  `[reads.<object>]` table of `graph.toml` with no `supplies`, or an empty list of them, is refused naming its line
+  (`spec/adapters/graph.toml:<n>`), as the release that refused a malformed contract said (graphs r45).
 - **`shop spec compile --target langgraph` refuses a malformed graph adapter contract** (i1274): a `graph.toml` that is
   not UTF-8 or not TOML, a node binding with no `command` nor `agent`, or a read binding without its `operation`, its
   `command` or a list of `supplies` is refused naming its line (`spec/adapters/graph.toml:<n>`) instead of crashing

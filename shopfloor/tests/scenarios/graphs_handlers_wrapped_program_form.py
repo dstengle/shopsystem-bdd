@@ -4,7 +4,9 @@ say does not conform to the graph adapter contract form, and `spec compile --jso
 
 The contract binds the notes service's operations (graphs_handlers_wrapped's `POOL`) to their CLI commands, the
 contract line out of its form among them: a binding's command not a TOML value (`BROKEN`), so the contract is not TOML
-from that line on. The contract line is bound to the name the refusal gives it, `<the contract's path>:<line>`. A
+from that line on. A contract line that holds a read binding the Givens say supplies no model attribute (graphs r45,
+i1278) is the read binding of a note with no `supplies` (`UNSUPPLIED`), its table's header the line. The contract line
+is bound to the name the refusal gives it, `<the contract's path>:<line>`. A
 handler takes a step only in a scenario of the graphs capability that names a contract line (`mine`), and passes on
 every other; this module loads after graphs_handlers_wrapped_program, so its handlers are tried first."""
 import json
@@ -18,6 +20,7 @@ G = sys.modules[next(n for n, m in list(sys.modules.items())
 R = sys.modules[next(n for n, m in list(sys.modules.items()) if n.startswith("shop_handlers_")
                      and getattr(m, "__file__", "").endswith("graphs_handlers_wrapped.py"))]
 BROKEN = "command = notes file"
+UNSUPPLIED = ['[reads.note]', 'operation = "notes.list"', 'command = "notes list"']
 
 
 def mine(step):
@@ -39,6 +42,17 @@ def holds(step):
     if not mine(step) or step.term != "holds":
         return False
     G.world(step).setdefault("held", []).append(step.names[-1])
+    if len(step.names) > 1:                 # the contract line c1 holds the read binding r1
+        G.world(step).setdefault("holding", {})[step.names[0]] = step.names[-1]
+    return None
+
+
+@W.local("GivenDoes")
+def unsupplied(step):
+    """`the read binding r1 supplies no model attribute`."""
+    if not mine(step) or step.term != "supply" or not step.nps[-1].startswith("no "):
+        return False
+    G.world(step).setdefault("unsupplied", []).append(step.names[0])
     return None
 
 
@@ -53,6 +67,10 @@ def contract(step, w):
         lines += [BROKEN if broken else 'command = "notes %s"' % op.split(".")[1]]
         if broken:
             w["bound"].update({c: "%s:%d" % (lay.relative(path), len(lines)) for c in w["broken"]})
+    lacking = [c for c in w.get("held", []) if w.get("holding", {}).get(c) in w.get("unsupplied", [])]
+    if lacking:
+        w["bound"].update({c: "%s:%d" % (lay.relative(path), len(lines) + 1) for c in lacking})
+        lines += UNSUPPLIED
     path.write_text("\n".join(lines) + "\n")
 
 

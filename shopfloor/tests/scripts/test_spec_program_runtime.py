@@ -1,11 +1,12 @@
 """The runtime of a program `spec compile --target langgraph` writes (graphs r29, r30, r34, i1244): a condition is
 evaluated from its logical form over the objects the read bindings return (attribute values, relations, `every`,
-`not`), a referent the trigger names too bound to the object the run's request names, an edge is taken on its outcome and reason only, and the program's source runs alone, its graph built on a
-stand-in of LangGraph's StateGraph that records its nodes and edges."""
+`not`), a referent the trigger names too bound to the object the run's request names, a run whose request names none of them refused (r44, i1277), an edge is
+taken on its outcome and reason only, and the program's source runs alone, its graph built on a stand-in of LangGraph's StateGraph that records its nodes and edges."""
 import importlib.util
 import sys
 import types
 
+import pytest
 import spec_program_runtime as rt
 
 
@@ -70,7 +71,19 @@ def test_a_shared_referent_is_the_object_the_run_s_request_names(monkeypatch):
     monkeypatch.setattr(rt, "objects", lambda: NOTES)
     assert rt.router("a")({"last": {"outcome": "done"}, "inputs": {"note": "n1"}}) == ["b"]
     assert rt.router("a")({"last": {"outcome": "done"}, "inputs": {"note": "n2"}}) == [rt.END]
-    assert rt.router("a")({"last": {"outcome": "done"}, "inputs": {}}) == [rt.END]
+    with pytest.raises(rt.Refusal) as refused:      # r44: never bound to nothing, so `not` holds vacuously
+        rt.router("a")({"last": {"outcome": "done"}, "inputs": {}})
+    assert refused.value.reason == rt.UNNAMED and refused.value.names == ["note"]
+
+
+def test_a_run_whose_request_names_no_shared_referent_is_refused_naming_the_requirement(monkeypatch):
+    program = {"transitions": [{"requirement": "notebook#r1", "binds": [{"ref": "x1", "kind": "note"}]},
+                               {"requirement": "notebook#r2", "binds": []}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    rt.requested({"note": "n1"})
+    with pytest.raises(rt.Refusal) as refused:
+        rt.requested({"tag": "t1"})
+    assert refused.value.names == ["notebook#r1", "note"]
 
 
 class Graph:

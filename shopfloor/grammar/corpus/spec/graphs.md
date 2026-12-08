@@ -740,3 +740,64 @@ shall [x1: graph adapter contract "the graph adapter contract of the specificati
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x2)
 ```
+
+## r43
+From: i1277 r43.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, if the person compiles the specification with the langgraph target and the operation, then the specification service shall refuse the request and name the requirement and the shared referent.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: shared referent]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    not
+      take#2(subject: x2, object: x5)
+    of(x5, x3)
+  if
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+    name(e4, subject: x8, object: x5)
+```
+
+## r44
+From: i1277 r44.
+
+```reading
+While a program holds a graph transition for a requirement and the graph transition binds a shared referent, if the person runs the program without a shared referent, then the program runtime shall refuse the request and name the requirement and the shared referent.
+shall [x5: agent the person (constant), x6: service the program runtime (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: program, x2: graph transition, x3: requirement, x4: shared referent]
+    for(x2, x3)
+    in(x2, x1)
+    bind#2(subject: x2, object: x4)
+  if
+    request(e1, program runtime.run, subject: x5, object: x1)
+    noparam(e1, shared referent)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+    name(e4, subject: x6, object: x4)
+```
+
+## r45
+From: i1278 r45.
+
+```reading
+While the graph adapter contract holds a contract line that holds a read binding that supplies no model attribute, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
+shall [x1: graph adapter contract "the graph adapter contract of the specification" (indexical), x5: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x2: contract line, x3: read binding]
+    not [x4: model attribute]
+      supply(subject: x3, object: x4)
+    in(x3, x2)
+    in(x2, x1)
+  if [x6: specification]
+    request(e1, specification.compile, subject: x5, object: x6)
+    param(e1, compile target, x7)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x2)
+```
