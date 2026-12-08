@@ -2681,3 +2681,118 @@ shall [x3: service the batches service (constant), x6: agent the driver (constan
   response
     request(e2, batches.submit, subject: x6, object: x1)
 ```
+
+## r266
+From: i1246 r266.
+
+```reading
+When the batches service completes the request to submit a batch and returns a proposed change, the driver shall review the proposed change.
+shall [x1: service the batches service (constant), x5: agent the driver (constant)]
+  when [x2: request, x3: batch, x4: proposed change]
+    request(x2, batches.submit, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response
+    request(e2, reviews.review, subject: x5, object: x4)
+```
+
+## r267
+From: i1246 r267.
+
+```reading
+When the reviews service completes the request to review a proposed change and returns a review, the driver shall conclude the review.
+shall [x1: service the reviews service (constant), x5: agent the driver (constant)]
+  when [x2: request, x3: proposed change, x4: review]
+    request(x2, reviews.review, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response
+    request(e2, reviews.conclude, subject: x5, object: x4)
+```
+
+## r268
+From: i1246 r268.
+
+```reading
+While a review holds a review finding and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude the review, the driver shall correct the review finding.
+shall [x3: service the reviews service (constant), x5: agent the driver (constant)]
+  while [x1: review, x2: review finding]
+    in(x2, x1)
+    triage(x2) = `fix now`
+  when [x4: request]
+    request(x4, reviews.conclude, object: x1)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, implementers.correct, subject: x5, object: x2)
+```
+
+## r269
+From: i1246 r269.
+
+```reading
+When the implementers service completes the request to correct a review finding on the proposed change of a batch, the driver shall submit the batch.
+shall [x1: service the implementers service (constant), x6: agent the driver (constant)]
+  when [x2: request, x3: review finding, x4: batch, x5: proposed change]
+    of(x5, x4)
+    on(x3, x5)
+    request(x2, implementers.correct, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response
+    request(e2, batches.submit, subject: x6, object: x4)
+```
+
+## r270
+From: i1246 r270.
+
+```reading
+If the implementers service refuses the request to correct a review finding that cites an item with the `open question` reason, then the driver shall park the item.
+shall [x1: service the implementers service (constant), x5: agent the driver (constant)]
+  if [x2: request, x3: review finding, x4: item]
+    cite#2(subject: x3, object: x4)
+    request(x2, implementers.correct, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    reason(x2, "open question")
+  response
+    request(e2, batches.park, subject: x5, object: x4)
+```
+
+## r271
+From: i1246 r271.
+
+```reading
+While a batch is `building` and the status of every item in the batch is `needs-input`, when the batches service completes the request to park an item in the batch, the driver shall abandon the batch.
+shall [x3: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: batch]
+    status(x1) = `building`
+    every [x2: item]
+      in(x2, x1)
+      scope
+        status(x2) = `needs-input`
+  when [x4: request, x5: item]
+    in(x5, x1)
+    request(x4, batches.park, object: x5)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, batches.abandon, subject: x6, object: x1)
+```
+
+## r272
+From: i1246 r272.
+
+```reading
+While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: workspace, x2: task, x3: batch, x4: kept change]
+    of(x2, x3)
+    of(x1, x2)
+    not [x5: item]
+      in(x5, x3)
+      cite(subject: x4, object: x5)
+    in(x4, x1)
+  if [x7: request]
+    request(x7, batches.submit, object: x3)
+    refuse(e1, subject: x6, object: x7)
+    reason(x7, "kept change citing no item")
+  response
+    request(e2, implementers.repair, subject: x8, object: x2)
+```

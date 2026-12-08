@@ -380,3 +380,24 @@ when the change is merged.
 ### [g265] A batch whose last task is finished is submitted
 - [r265] While a batch is `building` and every task of the batch is `done`, when the batches service completes the request to finish a task of the batch, the driver shall submit the batch.
 
+### [g266] A batch submitted has its proposed change reviewed
+- [r266] When the batches service completes the request to submit a batch and returns a proposed change, the driver shall review the proposed change.
+
+### [g267] A proposed change reviewed has its review concluded
+- [r267] When the reviews service completes the request to review a proposed change and returns a review, the driver shall conclude the review.
+
+### [g268] A review concluded has each finding to fix now corrected
+- [r268] While a review holds a review finding and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude the review, the driver shall correct the review finding.
+
+### [g269] A batch whose finding is corrected is submitted again
+- [r269] When the implementers service completes the request to correct a review finding on the proposed change of a batch, the driver shall submit the batch.
+
+### [g270] An item whose finding's correction is refused with an open question is parked
+- [r270] If the implementers service refuses the request to correct a review finding that cites an item with the `open question` reason, then the driver shall park the item.
+
+### [g271] A building batch whose last item is parked is abandoned
+- [r271] While a batch is `building` and the status of every item in the batch is `needs-input`, when the batches service completes the request to park an item in the batch, the driver shall abandon the batch.
+
+### [g272] A task whose kept change cites no item of its batch is repaired when the submit is refused
+- [r272] While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task.
+
