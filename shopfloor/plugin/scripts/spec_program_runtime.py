@@ -8,7 +8,8 @@ outcome read off the envelope, never off the exit), or a plugin agent headless (
 `--setting-sources ""`, the agent applied with `--plugin-dir` and `--agent`, its outcome read from the JSON reply its
 final result ends with, as exit 0 and success do not show the work done; stopped by SIGTERM on its timeout, its cost
 read from the result). A node's edges are taken on its outcome and refusal reason, each only while its condition, the
-logical form of its line's While clause, holds of the objects the read bindings return (`holds`)."""
+logical form of its line's While clause, holds of the objects the read bindings return (`holds`), a referent its
+trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind."""
 import json
 import re
 import subprocess
@@ -186,6 +187,17 @@ def holds(box, found, env=None):
     return any(scope(e) for e in every)
 
 
+def seeded(binds, inputs, found):
+    """{ref: object} of each shared referent of a transition: the object of its kind the read bindings return whose
+    id the run's request names (`inputs[<kind>]`), None when the request names none of them, never any of its kind."""
+    out = {}
+    for b in binds or []:
+        named = inputs.get(b["kind"])
+        out[b["ref"]] = next((o for o in found.get(b["kind"], []) if named is not None
+                              and ident(o) == ident(named)), None)
+    return out
+
+
 def taken(t, last):
     outcome = t.get("outcome")
     if outcome is None:
@@ -197,7 +209,7 @@ def taken(t, last):
 
 def router(operation):
     """The edges out of the operation's node: each transition leaving it taken on the last reply, while its
-    condition holds; the end when none is."""
+    condition holds, its shared referents the objects the run's request names (`seeded`); the end when none is."""
     def route(state):
         last, found = state.get("last") or {}, None
         out = []
@@ -206,7 +218,8 @@ def router(operation):
                 continue
             if t.get("condition"):
                 found = objects() if found is None else found
-                if not holds(t["condition"]["logic"], found):
+                env = seeded(t.get("binds"), state.get("inputs") or {}, found)
+                if not holds(t["condition"]["logic"], found, env):
                     continue
             out.append(END if t.get("exit") else t["reaches"])
         return list(dict.fromkeys(out)) or [END]

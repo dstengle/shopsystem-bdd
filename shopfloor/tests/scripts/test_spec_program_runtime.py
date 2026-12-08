@@ -1,6 +1,6 @@
 """The runtime of a program `spec compile --target langgraph` writes (graphs r29, r30, r34, i1244): a condition is
 evaluated from its logical form over the objects the read bindings return (attribute values, relations, `every`,
-`not`), an edge is taken on its outcome and reason only, and the program's source runs alone, its graph built on a
+`not`), a referent the trigger names too bound to the object the run's request names, an edge is taken on its outcome and reason only, and the program's source runs alone, its graph built on a
 stand-in of LangGraph's StateGraph that records its nodes and edges."""
 import importlib.util
 import sys
@@ -60,6 +60,17 @@ def test_a_router_goes_to_the_end_when_no_condition_holds(monkeypatch):
     assert rt.router("a")({"last": {"outcome": "done"}}) == ["b"]
     monkeypatch.setattr(rt, "objects", lambda: {"note": []})
     assert rt.router("a")({"last": {"outcome": "done"}}) == [rt.END]
+
+
+def test_a_shared_referent_is_the_object_the_run_s_request_names(monkeypatch):
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None, "binds": [{"ref": "x1", "kind": "note"}],
+         "condition": {"logic": box("while", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    monkeypatch.setattr(rt, "objects", lambda: NOTES)
+    assert rt.router("a")({"last": {"outcome": "done"}, "inputs": {"note": "n1"}}) == ["b"]
+    assert rt.router("a")({"last": {"outcome": "done"}, "inputs": {"note": "n2"}}) == [rt.END]
+    assert rt.router("a")({"last": {"outcome": "done"}, "inputs": {}}) == [rt.END]
 
 
 class Graph:

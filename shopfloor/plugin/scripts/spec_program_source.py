@@ -21,7 +21,8 @@ MAIN = '''
 def main():
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--inputs", default="{}", help="the inputs an agent node is given, as JSON")
+    parser.add_argument("--inputs", default="{}", help="the inputs an agent node is given and the objects the run's request names "
+                        "({<kind>: <id>}), as JSON")
     parser.add_argument("--arguments", default="{}", help="{operation: [argument]} a script node is run with, as JSON")
     args = parser.parse_args()
     final = build().invoke({"inputs": json.loads(args.inputs), "arguments": json.loads(args.arguments),
