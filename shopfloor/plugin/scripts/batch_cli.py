@@ -53,7 +53,8 @@ def add_parsers(sub):
                    help="an implementer's open question on its task (or on a finding's item): the item parked with it "
                         "first (repeatable)")
     s = cmds.add_parser("run", help="run a batch (batches.run): resume it and take every step that needs no subagent and "
-                                   "no judgement, then print the first step that does, as work batch advance does")
+                                   "no judgement, then print the first step that does, as work batch advance does; done once "
+                                   "the batch awaits its merge, refused once it is abandoned")
     s.add_argument("batch", help="the batch to run, as batch-<n>")
     s = cmds.add_parser("reopen", help="take a batch awaiting its merge back to building with the person's findings "
                                        "file, kept as a review")
@@ -207,10 +208,10 @@ def advance(args):
 
 
 def run(args):
-    """`work batch run <batch>`: the batch run's entry, whose first request resumes the batch (batches r274)."""
+    """`work batch run <batch>`: the batch run's entry, whose first request resumes the batch (batches r274), done once
+    the batch awaits its merge and refused once it is abandoned (r275, r276)."""
     import batch_advance
-    args.question = ()
-    return batch_advance.cmd_advance(args)
+    return batch_advance.cmd_run(args)
 
 
 def cmd_batch(args):
