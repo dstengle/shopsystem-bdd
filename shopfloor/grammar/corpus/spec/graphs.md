@@ -801,3 +801,35 @@ shall [x1: graph adapter contract "the graph adapter contract of the specificati
     refuse(e2, subject: x8, object: x9)
     name(e3, subject: x8, object: x2)
 ```
+
+## r46
+From: i1261 r46.
+
+```reading
+If the person compiles a specification with the gherkin target and an operation, then the specification service shall refuse the request and name the operation and the gherkin target.
+shall [x1: agent the person (constant), x3: compile target the gherkin target (constant), x5: service the specification service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: specification, x4: operation]
+    request(e1, specification.compile, subject: x1, object: x2)
+    param(e1, compile target, x3)
+    param(e1, operation, x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x4)
+    name(e4, subject: x5, object: x3)
+```
+
+## r47
+From: i1261 r47.
+
+```reading
+If the person compiles a specification with the gherkin target and the Mermaid format, then the specification service shall refuse the request and name the Mermaid format and the gherkin target.
+shall [x1: agent the person (constant), x3: compile target the gherkin target (constant), x4: service the specification service (constant), x5: request "the request the trigger makes" (indexical), x6: parameter Mermaid format (constant)]
+  if [x2: specification]
+    request(e1, specification.compile, subject: x1, object: x2)
+    param(e1, compile target, x3)
+    param(e1, Mermaid format, on)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x6)
+    name(e4, subject: x4, object: x3)
+```

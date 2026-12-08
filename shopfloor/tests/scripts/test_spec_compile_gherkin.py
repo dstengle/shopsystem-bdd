@@ -27,3 +27,9 @@ def test_a_crash_of_the_generator_is_broken(tmp_path, monkeypatch):
     response = spec_graph_render.gherkin(tmp_path, SimpleNamespace(capability=None, json=True))
     assert response.outcome == "broken"
     assert "KeyError" in response.errors[0]["reason"]
+
+
+def test_the_langgraph_target_takes_the_Mermaid_format_as_before():
+    """Only the gherkin target refuses an option it does not read (graphs r46, r47; finding f1 of batch-298): the
+    langgraph target still ignores --Mermaid-format, as before, since no line asks it to refuse it."""
+    spec_graph_render.unread(SimpleNamespace(target="langgraph", operation="svc.op", Mermaid_format=True))
