@@ -29,3 +29,6 @@ def grants(step):
     assert found, (kind, w["bound"][obj], G.graph(step)["nodes"])
     w["bound"][subject], w["kinds"][subject] = found[0]["operation"], "graph node"
     return None
+
+
+sys.modules["vocab"].handler("ThenDoes", "grant")(P.untaken)       # `features vocab --check`
