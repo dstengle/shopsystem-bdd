@@ -2502,6 +2502,7 @@ requirements = [
   "graphs#r38: While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.",
   "graphs#r39: While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that binds the shared referent.",
   "graphs#r40: While the graph adapter contract holds a contract line that does not conform to the graph adapter contract form, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.",
+  "graphs#r43: While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, if the person compiles the specification with the langgraph target and the operation, then the specification service shall refuse the request and name the requirement and the shared referent.",
 ]
 [operations."specification.compile".parameters]
 specification = { option = "--specification", example = "specification-1" }
@@ -2527,3 +2528,12 @@ requirements = [
 ]
 [operations."batches.run".parameters]
 batch = { positional = 1, example = "batch-1" }
+
+[operations."program runtime.run"]
+command = "program runtime run"
+requirements = [
+  "graphs#r44: While a program holds a graph transition for a requirement and the graph transition binds a shared referent, if the person runs the program without a shared referent, then the program runtime shall refuse the request and name the requirement and the shared referent.",
+]
+[operations."program runtime.run".parameters]
+program = { option = "--program", example = "program-1" }
+"shared referent" = { option = "--shared-referent", example = "shared referent-1" }
