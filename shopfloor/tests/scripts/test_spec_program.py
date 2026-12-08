@@ -13,3 +13,9 @@ def test_a_compared_attribute_is_one_the_box_refers_to():
     with pytest.raises(Refused) as refused:
         spec_program.unread({"r1": {"reads": spec_program.refers(said, {})}}, {"note": {"supplies": ["note.status"]}})
     assert refused.value.names == ["note.priority"]
+
+
+def test_a_time_clause_comparison_refers_to_no_attribute():
+    x = Ref("x1", "note", "a note")
+    said = Box("while", (x,), (Atom("cmp", (x, "after", "`the deadline`")),))
+    assert spec_program.refers(said, {}) == []
