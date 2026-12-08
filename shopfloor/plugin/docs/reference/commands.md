@@ -1794,7 +1794,7 @@ requests, with the outcome its trigger is on, the refusal reason and the line's 
 what the lines leave unsaid: each outcome of a node that no line handles, and each operation a line triggered by a
 service governs that no line requests, each also a notice under `--json`. `--specification <folder>` compiles another
 context folder.\
-Synopsis: `shop spec compile [--capability <capability>] [--Mermaid-format] [--specification <folder>]`
+Synopsis: `shop spec compile [--target graph|gherkin] [--capability <capability>] [--Mermaid-format] [--specification <folder>]`
 
 ```console
 $ shop spec compile --capability batches --Mermaid-format
@@ -1806,6 +1806,11 @@ the two gaps; under `--json` the content is `{"nodes": [{"operation", "outcomes"
 "unreached": [<operation>]}}`. With `--Mermaid-format` it prints a Mermaid flowchart (`flowchart TD`), the content its
 text: a node of each operation labelled with its outcomes, an edge of each transition labelled with its requirement,
 outcome and guard, each unhandled outcome a dotted edge to the `unhandled` node, each unreached node of the `gap` class.
+
+`--target` names the compile target the compiler writes from the same parsed lines: `graph`, the graph above and the
+one written when no target is named, and `gherkin`, the feature of each capability (or of `--capability`'s) as
+`shop features generate` writes it, printing `wrote <feature>` for each, the content under `--json` the features
+written. A target the compiler does not have is refused, naming it and every target the compiler has.
 
 ### `shop spec assign`
 
