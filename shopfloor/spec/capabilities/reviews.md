@@ -7,8 +7,8 @@ group: service
 module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
-retired: [g13, r13, g1, r1]
-unbuilt: []
+retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10]
+unbuilt: [r24, r25, r26, r27]
 ---
 
 # Reviews
@@ -22,14 +22,6 @@ A batch's change submitted for review once its tasks are done, holding only the 
 - [r2] While the status of an item in a batch is `needs-input` and a kept change cites the item, when the person submits
   the batch, the batches service shall keep a proposed change of the batch that does not hold the kept change.
 
-### [g3] A batch with a task not done is not submitted
-- [r3] While a task of a batch is not `done`, if the person submits the batch, then the batches service shall refuse the
-  request and name the task.
-
-### [g4] A batch with a kept change that cites no item is not submitted
-- [r4] While a workspace of a task of a batch holds a kept change that cites no item, if the person submits the batch,
-  then the batches service shall refuse the request and name the kept change.
-
 ### [g5] A batch whose tasks are done is submitted for review
 - [r5] While a batch is `building` and every task of the batch is `done`, when the person submits the batch, the batches
   service shall keep a proposed change of the batch and set the status of the batch to `in-review`.
@@ -40,14 +32,8 @@ A batch's change submitted for review once its tasks are done, holding only the 
 ### [g7] A batch whose task branches touch one file without a conflict is submitted, merged in task order
 - [r7] While a batch is `building` and every task of the batch is `done` and an item in the batch is `in-batch` and a kept change that touches a file cites the item and another kept change touches the file and another item in the batch is `in-batch` and the kept change cites the item and no kept change conflicts with a kept change, when the person submits the batch, the batches service shall keep a proposed change of the batch that holds the kept change and set the status of the batch to `in-review`.
 
-### [g8] A batch whose task branches conflict is not submitted, naming the file and both items
-- [r8] While an item in a batch is `in-batch` and a kept change cites the item and another item in the batch is `in-batch` and the kept change conflicts with another kept change that cites the item and the kept change touches a file, if the person submits the batch, then the batches service shall refuse the request and name the file, the item and every item in the batch that a kept change that conflicts with the kept change cites.
-
 ### [g9] A batch awaiting its merge whose branch merged its base is submitted for review again
 - [r9] While a batch is `awaiting-merge` and the workspace of the batch holds a base merge, when the person submits the batch, the batches service shall keep a proposed change of the batch and set the status of the batch to `in-review`.
-
-### [g10] A batch awaiting its merge with no base merge is not submitted
-- [r10] While a batch is `awaiting-merge` and the workspace of the batch holds no base merge, if the person submits the batch, then the batches service shall refuse the request and name the batch.
 
 ### [g11] A person's finding on a batch awaiting its merge reopens the batch
 - [r11] While a batch is `awaiting-merge`, when the person reopens the batch with a review finding, the batches service shall keep a review of the batch that holds the review finding and set the status of the batch to `building`.
@@ -81,4 +67,16 @@ A batch's change submitted for review once its tasks are done, holding only the 
 
 ### [g23] A batch whose broken scenarios succeed alone when run again is submitted for review, naming them
 - [r23] While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and every scenario that breaks in the workspace of the batch succeeds alone in the workspace of the batch, when the person submits the batch, the batches service shall keep a proposed change of the batch, set the status of the batch to `in-review` and name every scenario that succeeds alone in the workspace of the batch.
+
+### [g24] A batch with a task not done is not submitted, naming the task not done reason
+- [r24] While a task of a batch is not `done`, if the person submits the batch, then the batches service shall refuse the request and name the task and the `task not done` reason.
+
+### [g25] A batch with a kept change that cites no item is not submitted, naming the kept change citing no item reason
+- [r25] While a workspace of a task of a batch holds a kept change that cites no item, if the person submits the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
+
+### [g26] A batch whose task branches conflict is not submitted, naming the file, both items and the conflicting kept change reason
+- [r26] While an item in a batch is `in-batch` and a kept change cites the item and another item in the batch is `in-batch` and the kept change conflicts with another kept change that cites the item and the kept change touches a file, if the person submits the batch, then the batches service shall refuse the request and name the file, the item, every item in the batch that a kept change that conflicts with the kept change cites and the `conflicting kept change` reason.
+
+### [g27] A batch awaiting its merge with no base merge is not submitted, naming the batch with no base merge reason
+- [r27] While a batch is `awaiting-merge` and the workspace of the batch holds no base merge, if the person submits the batch, then the batches service shall refuse the request and name the batch and the `batch with no base merge` reason.
 
