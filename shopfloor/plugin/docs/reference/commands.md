@@ -1842,7 +1842,11 @@ ends with. Each edge is taken on its line's outcome and refusal reason while its
 from the clause's logical form (`condition.form`, as `shop spec parse --form` prints it) over the objects the
 contract's `[reads.<object>]` return (`operation`, `command`, and the model attributes it `supplies`, as
 `note.status`). A node of an operation with no node binding is refused, naming every operation the line that requests
-it requests; a While clause reading a model attribute no read binding supplies is refused, naming the attribute.
+it requests; a While clause reading a model attribute no read binding supplies is refused, naming the attribute. A
+referent a member line's While clause and trigger both name is bound to the object of its kind the run's
+`--inputs '{"<kind>": "<id>"}'` names: an operation that takes no parameter of that kind is refused, naming the
+requirement and the kind, and a run whose inputs name no object of that kind is refused before any node runs, printing
+`{"outcome": "refused", "errors": [{"reason": "shared referent the request does not name", "names": [...]}]}`.
 
 `--operation <service>.<operation>` compiles the graph that operation's graph declaration (`graph <service>.<operation>`
 in a module's model block) puts behind its port: its lines are the requirements of the groups whose `graph:` line

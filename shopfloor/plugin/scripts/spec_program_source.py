@@ -1,5 +1,6 @@
 """The source of a program (graphs r27-r35, i1244): spec_program's program written as one Python file that runs alone
-as a LangGraph state graph, `python3 <file> [--inputs <json>] [--arguments <json>]`, printing its final state as JSON.
+as a LangGraph state graph, `python3 <file> [--inputs <json>] [--arguments <json>]`, printing its final state as JSON,
+or, when the run's request names no object of a shared referent's kind, its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "message"}]}` (r44).
 
 The file holds spec_program_runtime's source as it is, then the constants it reads: the program as data
 (`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from (`PLUGIN`) and
@@ -25,7 +26,15 @@ def main():
                         "({<kind>: <id>}), as JSON")
     parser.add_argument("--arguments", default="{}", help="{operation: [argument]} a script node is run with, as JSON")
     args = parser.parse_args()
-    final = build().invoke({"inputs": json.loads(args.inputs), "arguments": json.loads(args.arguments),
+    inputs = json.loads(args.inputs)
+    try:
+        requested(inputs)
+    except Refusal as e:
+        print(json.dumps({"outcome": "refused", "errors": [{"reason": e.reason, "names": e.names, "message": str(e)}]},
+                         indent=2))
+        print("refused: %s" % e, file=sys.stderr)
+        return
+    final = build().invoke({"inputs": inputs, "arguments": json.loads(args.arguments),
                             "cost": 0.0, "trace": []})
     print(json.dumps(final, indent=2, default=str))
 
