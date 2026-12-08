@@ -94,47 +94,6 @@ shall [x4: agent the person (constant), x5: service the batches service (constan
     return(e4, subject: x5, object: x6)
 ```
 
-## r66
-From: batches#r42, reworded in request words (0.38.0).
-
-```reading
-While a task of an item is `running` and the item holds a chore and the chore breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the chore.
-shall [x6: service the batches service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: task, x2: item, x3: chore, x4: workspace]
-    of(x1, x2)
-    status(x1) = `running`
-    in(x3, x2)
-    of(x4, x1)
-    break(subject: x3, in: x4)
-  if [x5: session]
-    request(e1, batches.finish, subject: x5, object: x1)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x3)
-```
-
-## r67
-From: batches#r43, reworded in request words (0.38.0).
-
-```reading
-While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if a session finishes the task, then the batches service shall refuse the request and name the file.
-shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical)]
-  while [x1: task, x2: item, x3: chore, x4: kept change, x5: workspace, x6: file]
-    of(x1, x2)
-    status(x1) = `running`
-    in(x3, x2)
-    of(x5, x1)
-    in(x4, x5)
-    not
-      in(x6, x3)
-    touch(subject: x4, object: x6)
-  if [x7: session]
-    request(e1, batches.finish, subject: x7, object: x1)
-  response
-    refuse(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x6)
-```
-
 ## r68
 From: batches#r41, reworded in request words (0.38.0).
 
@@ -1294,25 +1253,6 @@ shall [x6: agent the person (constant), x7: service the batches service (constan
     request(e2, specification.apply, subject: x7, object: x5, to: x9)
 ```
 
-## r205
-From: b889 r205.
-
-```reading
-While a task of an item is `running` and the workspace of the task holds a kept change that touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change.
-shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical)]
-  while [x1: task, x2: item, x3: workspace, x4: kept change, x5: feature]
-    of(x1, x2)
-    status(x1) = `running`
-    of(x3, x1)
-    touch(subject: x4, object: x5)
-    in(x4, x3)
-  if [x6: session]
-    request(e1, batches.finish, subject: x6, object: x1)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-```
-
 ## r206
 Retires: r192. From: b790 r206.
 
@@ -2018,29 +1958,6 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     of(x8, x6)
     parallelism(x8) = `serial`
     keep(e2, subject: x7, object: x8)
-```
-
-## r238
-Retires: r228. From: b1206 r238.
-
-```reading
-While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task, then the batches service shall refuse the request and name the layout path and the Python file.
-shall [x10: service the batches service (constant), x11: request "the request the trigger makes" (indexical)]
-  while [x1: task, x2: item, x3: kept change, x4: workspace, x5: Python file, x6: layout path, x7: settings file, x8: layout rule]
-    of(x1, x2)
-    status(x1) = `running`
-    of(x4, x1)
-    in(x3, x4)
-    touch(subject: x3, object: x5)
-    add(subject: x5, object: x6)
-    in(x8, x7)
-    in(x7, x4)
-  if [x9: session]
-    request(e1, batches.finish, subject: x9, object: x1)
-  response
-    refuse(e2, subject: x10, object: x11)
-    name(e3, subject: x10, object: x6)
-    name(e4, subject: x10, object: x5)
 ```
 
 ## r239
@@ -2865,4 +2782,91 @@ shall [x1: service the batches service (constant)]
   response [x4: request]
     request(x4, batches.run, object: x3)
     refuse(e2, subject: x1, object: x4)
+```
+
+## r277
+Retires: r205. From: i1270 r277.
+
+```reading
+While a task of an item is `running` and the workspace of the task holds a kept change that touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change touching a feature` (parameter)]
+  while [x1: task, x2: item, x3: workspace, x4: kept change, x5: feature]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x1)
+    touch(subject: x4, object: x5)
+    in(x4, x3)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
+```
+
+## r278
+Retires: r238. From: i1270 r278.
+
+```reading
+While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task, then the batches service shall refuse the request and name the layout path, the Python file and the `Python file adding a layout path` reason.
+shall [x10: service the batches service (constant), x11: request "the request the trigger makes" (indexical), x12: reason `Python file adding a layout path` (parameter)]
+  while [x1: task, x2: item, x3: kept change, x4: workspace, x5: Python file, x6: layout path, x7: settings file, x8: layout rule]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x4, x1)
+    in(x3, x4)
+    touch(subject: x3, object: x5)
+    add(subject: x5, object: x6)
+    in(x8, x7)
+    in(x7, x4)
+  if [x9: session]
+    request(e1, batches.finish, subject: x9, object: x1)
+  response
+    refuse(e2, subject: x10, object: x11)
+    name(e3, subject: x10, object: x6)
+    name(e4, subject: x10, object: x5)
+    name(e5, subject: x10, object: x12)
+```
+
+## r279
+Retires: r66. From: i1270 r279.
+
+```reading
+While a task of an item is `running` and the item holds a chore and the chore breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the chore and the `chore breaking` reason.
+shall [x6: service the batches service (constant), x7: request "the request the trigger makes" (indexical), x8: reason `chore breaking` (parameter)]
+  while [x1: task, x2: item, x3: chore, x4: workspace]
+    of(x1, x2)
+    status(x1) = `running`
+    in(x3, x2)
+    of(x4, x1)
+    break(subject: x3, in: x4)
+  if [x5: session]
+    request(e1, batches.finish, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+    name(e4, subject: x6, object: x8)
+```
+
+## r280
+Retires: r67. From: i1270 r280.
+
+```reading
+While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if a session finishes the task, then the batches service shall refuse the request and name the file and the `file outside the chore` reason.
+shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x10: reason `file outside the chore` (parameter)]
+  while [x1: task, x2: item, x3: chore, x4: kept change, x5: workspace, x6: file]
+    of(x1, x2)
+    status(x1) = `running`
+    in(x3, x2)
+    of(x5, x1)
+    in(x4, x5)
+    not
+      in(x6, x3)
+    touch(subject: x4, object: x6)
+  if [x7: session]
+    request(e1, batches.finish, subject: x7, object: x1)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x6)
+    name(e4, subject: x8, object: x10)
 ```

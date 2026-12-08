@@ -75,42 +75,6 @@ Feature: Batches
     And the batches service returns the task t1
     And the batches service returns the status of the task t1
 
-  @g66 @r66
-  Scenario: A task whose chore breaks is not finished
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a chore c1
-    And the item i1 holds the chore c1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And the chore c1 breaks in the workspace w1
-    And a session s1
-    When the session s1 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the chore c1
-
-  @g67 @r67
-  Scenario: A task that touches a file outside its chore is not finished
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a chore c1
-    And the item i1 holds the chore c1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the workspace w1 holds the kept change k1
-    And a file f1
-    And the chore c1 does not hold the file f1
-    And the kept change k1 touches the file f1
-    And a session s1
-    When the session s1 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the file f1
-
   @g68 @r68
   Scenario: A batch opened keeps a brief that holds each chore
     Given an item i1
@@ -1025,23 +989,6 @@ Feature: Batches
     And the batches service applies the item i2 to the specification s1
     And the workspace w1 has the specification s1
 
-  @g205 @r205
-  Scenario: A task whose change touches a feature is not finished
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And a feature f1
-    And the kept change k1 touches the feature f1
-    And the workspace w1 holds the kept change k1
-    And a session s1
-    When the session s1 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the kept change k1
-
   @g206 @r206
   Scenario: An item picked whose requirement id a capability holds keeps the term it moves once renumbered
     Given an item i1
@@ -1643,30 +1590,6 @@ Feature: Batches
     Then the batches service keeps the test run t1
     And the batch b1 has the test run t1
     And the parallelism of the test run t1 is `serial`
-
-  @g238 @r238
-  Scenario: A task whose kept change adds a layout path to a Python file is not finished where the context holds the layout rule
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the workspace w1 holds the kept change k1
-    And a Python file p1
-    And the kept change k1 touches the Python file p1
-    And a layout path l1
-    And the Python file p1 adds the layout path l1
-    And a layout rule l2
-    And a settings file s1
-    And the settings file s1 holds the layout rule l2
-    And the workspace w1 holds the settings file s1
-    And a session s2
-    When the session s2 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the layout path l1
-    And the batches service names the Python file p1
 
   @g239 @r239
   Scenario: A task whose kept change adds a layout path to a Python file finishes where the context holds no layout rule
@@ -2329,3 +2252,84 @@ Feature: Batches
     And the person runs the batch b1
     When the batches service completes the request to abandon the batch b1
     Then the batches service refuses the request to run the batch b1
+
+  @g277 @r277
+  Scenario: A task whose change touches a feature is not finished, naming the kept change touching a feature reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And a feature f1
+    And the kept change k1 touches the feature f1
+    And the workspace w1 holds the kept change k1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the kept change k1
+    And the batches service names `kept change touching a feature`
+
+  @g278 @r278
+  Scenario: A task whose kept change adds a layout path to a Python file is not finished, naming the Python file adding a layout path reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And a layout path l1
+    And the Python file p1 adds the layout path l1
+    And a layout rule l2
+    And a settings file s1
+    And the settings file s1 holds the layout rule l2
+    And the workspace w1 holds the settings file s1
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the layout path l1
+    And the batches service names the Python file p1
+    And the batches service names `Python file adding a layout path`
+
+  @g279 @r279
+  Scenario: A task whose chore breaks is not finished, naming the chore breaking reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the chore c1 breaks in the workspace w1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the chore c1
+    And the batches service names `chore breaking`
+
+  @g280 @r280
+  Scenario: A task that touches a file outside its chore is not finished, naming the file outside the chore reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the chore c1 does not hold the file f1
+    And the kept change k1 touches the file f1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the file f1
+    And the batches service names `file outside the chore`
