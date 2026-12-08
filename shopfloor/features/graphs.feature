@@ -376,3 +376,181 @@ Feature: Graphs
     When the person compiles the specification s1 with the graph target and the operation o1
     Then the specification service returns the graph g2
     And the graph g2 does not hold the requirement r1
+
+  @g27 @r27
+  Scenario: A program compiled for a graph declaration's operation holds a node for each operation a member requirement requests
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And an operation o1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the specification service returns the program p1
+    And the program p1 holds the graph node g2
+
+  @g28 @r28
+  Scenario: A program compiled for a graph declaration's operation holds an edge for each member requirement
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a graph transition g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the specification service returns the program p1
+    And the program p1 holds the graph transition g2
+
+  @g29 @r29
+  Scenario: A program's edge is taken on the outcome its requirement's trigger names
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And an operation outcome o2
+    And the requirement r1 handles the operation outcome o2
+    And a graph transition g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the graph transition g2 holds the operation outcome o2
+    And the specification service returns the program p1
+    And the program p1 holds the graph transition g2
+
+  @g30 @r30
+  Scenario: A program's edge is taken on the refusal reason its requirement's trigger names
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a replied reason r2
+    And the requirement r1 has the replied reason r2
+    And a graph transition g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the graph transition g2 holds the replied reason r2
+    And the specification service returns the program p1
+    And the program p1 holds the graph transition g2
+
+  @g31 @r31
+  Scenario: A program's node for a service operation runs the script command its node binding names
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And a node binding n1
+    And a script command s2
+    And the node binding n1 invokes the script command s2
+    And an operation o1
+    And the operation o1 has the node binding n1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a program p1
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the graph node g2 invokes the script command s2
+    And the specification service returns the program p1
+    And the program p1 holds the graph node g2
+
+  @g32 @r32
+  Scenario: A program's node for an agent operation runs the plugin agent its node binding names
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And a node binding n1
+    And a plugin agent p1
+    And the node binding n1 invokes the plugin agent p1
+    And an operation o1
+    And the operation o1 has the node binding n1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a program p2
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the graph node g2 invokes the plugin agent p1
+    And the specification service returns the program p2
+    And the program p2 holds the graph node g2
+
+  @g33 @r33
+  Scenario: A program with a node that has no node binding is refused, naming the operation
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And an operation o1
+    And the operation o1 has no node binding
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And an operation o3
+    And the requirement r1 requests the operation o3
+    And an operation o4
+    And the requirement r1 requests the operation o4
+    And an operation o5
+    And the requirement r1 does not request the operation o5
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the specification service refuses this request
+    And the specification service names the operation o3
+    And the specification service names the operation o4
+    And the specification service does not name the operation o5
+
+  @g34 @r34
+  Scenario: A program's edge evaluates its requirement's While condition from the condition's logical form
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a precondition p1
+    And the requirement r1 has the precondition p1
+    And a graph transition g2
+    And a program p2
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the precondition p1 has the logical form l1
+    And the graph transition g2 evaluates the logical form l1
+    And the specification service returns the program p2
+    And the program p2 holds the graph transition g2
+
+  @g35 @r35
+  Scenario: A program whose condition reads a model attribute no read binding supplies is refused, naming the attribute
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a precondition p1
+    And a requirement r1
+    And the requirement r1 has the precondition p1
+    And a model attribute m1
+    And no read binding supplies the model attribute m1
+    And the precondition p1 refers to the model attribute m1
+    And the graph declaration g1 holds the requirement r1
+    And a specification s1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the specification service refuses this request
+    And the specification service names the model attribute m1
