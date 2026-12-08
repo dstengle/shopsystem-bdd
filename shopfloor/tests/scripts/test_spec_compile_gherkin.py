@@ -23,7 +23,7 @@ def test_a_refusal_of_the_generator_is_refused_not_done(tmp_path):
 
 def test_a_crash_of_the_generator_is_broken(tmp_path, monkeypatch):
     crash = subprocess.CompletedProcess([], 1, "", "Traceback (most recent call last):\nKeyError: 'x'\n")
-    monkeypatch.setattr(spec_graph_render.subprocess, "run", lambda *a, **k: crash)
+    monkeypatch.setattr(spec_graph_render.subprocess, "run", lambda *_args, **_kwargs: crash)
     response = spec_graph_render.gherkin(tmp_path, SimpleNamespace(capability=None, json=True))
     assert response.outcome == "broken"
     assert "KeyError" in response.errors[0]["reason"]
