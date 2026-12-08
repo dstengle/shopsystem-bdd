@@ -25,6 +25,7 @@ AGENT = "batch-implementer"
 ATTRIBUTES = ["note.status", "note.priority", "note.text", "note.carries"]
 NONE = re.compile(r"the operation (\w+) has no node binding$")
 STATUS = ("note.status", "a note is `draft`")
+TAKER, UNTAKER = "notes.archive", "notes.add"     # notes.archive(note) takes a note; notes.add(text, ...) does not
 
 
 def mine(step):
@@ -67,6 +68,18 @@ def attribute(step, w):
     path.write_text(path.read_text().replace(G.PRECONDITION, STATUS[1]))
 
 
+def takes(w):
+    """The operation of a graph declaration bound to one that takes a note, the shared referent of a line whose While
+    clause and trigger both name the note (graphs_handlers' `line`), or to one that does not where the Givens say it
+    does not take the shared referent; the requirement bound to its id and the shared referent to its kind."""
+    bound, kinds = w["bound"], w["kinds"]
+    untaken = {s for s, o in R.facts(w, "take", "shared referent", positive=False)}
+    for op, _ in R.facts(w, "has", "graph declaration"):
+        bound.setdefault(op, UNTAKER if op in untaken else TAKER)
+    bound.update({n: "%s#r1" % G.CAPABILITY for n, k in kinds.items() if k == "requirement"})
+    bound.update({n: "note" for n, k in kinds.items() if k == "shared referent"})
+
+
 @W.local("WhenRuns")
 def compiles(step):
     """`spec compile --json --target langgraph --operation <op>`."""
@@ -75,6 +88,7 @@ def compiles(step):
     w = G.world(step)
     R.requested(step, w)
     G.build(step)
+    takes(w)
     declared, members = R.bind(w)
     G.outcomes(w)
     R.write(step, declared, members)

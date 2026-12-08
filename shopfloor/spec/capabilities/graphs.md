@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: [r43, r44]
+unbuilt: [r44]
 ---
 
 # Graphs
