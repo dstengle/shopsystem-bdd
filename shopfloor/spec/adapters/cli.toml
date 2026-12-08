@@ -2458,3 +2458,26 @@ requirements = [
 ]
 [operations."conversation.take up".parameters]
 handoff = { option = "--taken", example = "handoff-1" }
+
+[operations."specification.compile"]
+command = "spec compile"
+requirements = [
+  "graphs#r1: While a requirement in a specification governs an operation, when the person compiles the specification, the specification service shall return a graph that holds a graph node for the operation that holds every operation outcome of the operation.",
+  "graphs#r2: While a requirement in a specification requests an operation, when the person compiles the specification, the specification service shall return a graph that holds a graph node for the operation that holds every operation outcome of the operation.",
+  "graphs#r3: While a requirement in a specification has a replied operation, when the person compiles the specification, the specification service shall return a graph that holds a graph node for the replied operation that holds every operation outcome of the replied operation.",
+  "graphs#r4: While a requirement in a specification requests an operation and the requirement governs another operation, when the person compiles the specification, the specification service shall return a graph that holds a graph transition for the requirement that leaves a graph node for the operation.",
+  "graphs#r5: While a requirement in a specification requests an operation and the requirement has a replied operation, when the person compiles the specification, the specification service shall return a graph that holds a graph transition for the requirement that leaves a graph node for the replied operation.",
+  "graphs#r6: While a requirement in a specification requests an operation and the requirement has a trigger, when the person compiles the specification, the specification service shall return a graph that holds a graph transition for the requirement that reaches a graph node for the operation.",
+  "graphs#r7: While a requirement in a specification requests an operation and the requirement handles an operation outcome, when the person compiles the specification, the specification service shall return a graph that holds a graph transition for the requirement that holds the operation outcome.",
+  "graphs#r8: While a requirement in a specification requests an operation and the requirement has a replied reason, when the person compiles the specification, the specification service shall return a graph that holds a graph transition for the requirement that holds the replied reason.",
+  "graphs#r9: While a requirement in a specification requests an operation and the requirement has a precondition, when the person compiles the specification, the specification service shall return a graph that holds a graph transition for the requirement that holds the precondition.",
+  "graphs#r10: While a requirement in a specification requests an operation that has an operation outcome that no requirement handles, when the person compiles the specification, the specification service shall return a graph and name the operation outcome.",
+  "graphs#r11: While a service triggers a requirement in a specification and the requirement governs an operation that no requirement requests, when the person compiles the specification, the specification service shall return a graph and name the operation.",
+  "graphs#r12: When the person compiles a specification with the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart.",
+  "graphs#r13: While a requirement of a capability governs an operation, when the person compiles a specification with the capability, the specification service shall return a graph that holds a graph node for the operation that holds every operation outcome of the operation.",
+  "graphs#r14: While a requirement in a specification governs an operation that has an operation outcome that no requirement handles, when the person compiles the specification, the specification service shall return a graph and name the operation outcome.",
+]
+[operations."specification.compile".parameters]
+specification = { option = "--specification", example = "specification-1" }
+capability = { option = "--capability", example = "capability-1" }
+"Mermaid format" = { option = "--Mermaid-format", flag = true }
