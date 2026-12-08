@@ -46,6 +46,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program's plugin agent runs with the permissions its node binding grants** (i1283): a node binding of the graph
+  adapter contract `graph.toml` with an `agent` may name its `permission_mode` and its `allowed_tools`; `shop spec
+  compile --target langgraph` keeps them as the graph node's `grants`, and the program runs the agent's `claude -p`
+  with `--permission-mode` and `--allowedTools`, so an agent such as batch-implementer can run python3 in its worktree
+  (graphs r48, r49).
 - **`spec compile` refuses an option its target does not read** (i1261): `shop spec compile --target gherkin` with
   `--operation` or `--Mermaid-format` is refused, naming the option and the target, where the option was silently
   ignored (graphs r46, r47).
