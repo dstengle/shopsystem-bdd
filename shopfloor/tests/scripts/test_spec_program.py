@@ -2,6 +2,7 @@
 value compared among them, and the refusal naming one no read binding supplies."""
 import pytest
 import spec_program
+from plumbing import layout
 from plumbing.shop_refused import Refused
 from spec_lf_core import Atom, Box, Ref
 
@@ -19,3 +20,33 @@ def test_a_time_clause_comparison_refers_to_no_attribute():
     x = Ref("x1", "note", "a note")
     said = Box("while", (x,), (Atom("cmp", (x, "after", "`the deadline`")),))
     assert spec_program.refers(said, {}) == []
+
+
+def refused_line(tmp_path, text):
+    """The name a graph adapter contract holding `text` is refused with (i1274)."""
+    lay = layout.located(tmp_path)
+    lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
+    path = lay.adapter_contracts / spec_program.CONTRACT
+    path.write_bytes(text if isinstance(text, bytes) else text.encode())
+    with pytest.raises(Refused) as refused:
+        spec_program.contract(tmp_path)
+    assert refused.value.reason == spec_program.MALFORMED
+    return refused.value.names[0].rsplit(":", 1)[1]
+
+
+def test_a_contract_out_of_its_form_is_refused_naming_its_line(tmp_path):
+    ok = '[nodes."notes.add"]\ncommand = "notes add"\n'
+    assert refused_line(tmp_path, ok + "agent = \n") == "3"
+    assert refused_line(tmp_path, ok + '[nodes."notes.file"]\nrun = "notes file"\n') == "3"
+    assert refused_line(tmp_path, ok + '[reads.note]\noperation = "notes.list"\nsupplies = []\n') == "3"
+    assert refused_line(tmp_path, ok + '[reads.note]\noperation = "x"\ncommand = "y"\nsupplies = "z"\n') == "3"
+    assert refused_line(tmp_path, ok.encode() + b'agent = "\xff"\n') == "3"
+
+
+def test_a_contract_in_its_form_is_read(tmp_path):
+    lay = layout.located(tmp_path)
+    lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
+    (lay.adapter_contracts / spec_program.CONTRACT).write_text(
+        '[nodes."notes.add"]\nagent = "a"\n[reads.note]\noperation = "notes.list"\ncommand = "notes list"\n'
+        'supplies = ["note.status"]\n')
+    assert spec_program.contract(tmp_path)["nodes"] == {"notes.add": {"agent": "a"}}
