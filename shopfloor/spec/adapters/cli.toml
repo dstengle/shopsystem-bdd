@@ -2480,9 +2480,15 @@ requirements = [
   "graphs#r15: When the person compiles a specification with the gherkin target, the specification service shall generate the feature of every capability in the specification.",
   "graphs#r18: If the person compiles a specification with a compile target that the compiler does not have, then the specification service shall refuse the request and name the compile target and every compile target of the compiler.",
   "graphs#r19: When the person compiles a specification with the graph target and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart.",
+  "graphs#r22: While an operation has a graph declaration, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph whose entry node holds every operation outcome of the operation.",
+  "graphs#r23: While a requirement in a specification requests an operation that has a graph declaration, when the person compiles the specification with the graph target and an operation whose graph declaration holds the requirement, the specification service shall return a graph that holds a graph transition for the requirement that reaches a graph node for an operation that the requirement requests.",
+  "graphs#r24: If the person compiles a specification with the graph target and an operation that has no graph declaration, then the specification service shall refuse the request and name the operation and every graph declaration in the specification.",
+  "graphs#r25: While a graph declaration of an operation holds a requirement in a specification, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement.",
+  "graphs#r26: While an operation has a graph declaration and a requirement in a specification that the graph declaration does not hold exists, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that does not hold the requirement.",
 ]
 [operations."specification.compile".parameters]
 specification = { option = "--specification", example = "specification-1" }
 capability = { option = "--capability", example = "capability-1" }
 "Mermaid format" = { option = "--Mermaid-format", flag = true }
 "compile target" = { option = "--target", example = "graph" }
+operation = { option = "--operation", example = "batches.start" }

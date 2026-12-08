@@ -2,7 +2,8 @@
 
 `capability(path)` reads a capability file whose frontmatter has `language: codified-1` or `codified-2` (CNL 4's
 I19): the groups of its `## Behaviour` (`### [g<n>] <title>`, an optional `serves: <job>, ...` line, the jobs the group
-serves (decision 0140, b641), an optional `Restates:` line, `- [r<n>] <statement>`
+serves (decision 0140, b641), an optional `graph: <service>.<operation>` line, the graph declarations that hold its
+requirements (i1256), an optional `Restates:` line, `- [r<n>] <statement>`
 bullets, each with an optional `Relied on by: <cap>#r<n>, ...` line after it, a port line's ids of the requirements it
 supports (b548), and an optional fenced `given` block, read by spec_read_given), its `## Dropped` bullets and its `retired:`
 ids. A statement kept out of a group's requirements (no id,
@@ -25,8 +26,8 @@ MARKER4 = "codified-2"      # a file in the new language, read through grammar 4
 MARKERS = (MARKER, MARKER4)
 
 Capability = namedtuple("Capability", "path name frontmatter groups dropped retired problems")
-Group = namedtuple("Group", "id title restates given requirements line_no odd serves", defaults=((),))
-# odd: (line, r<n> or None, text); serves: the jobs a `serves:` line names (b641)
+Group = namedtuple("Group", "id title restates given requirements line_no odd serves graphs", defaults=((), ()))
+# odd: (line, r<n> or None, text); serves: the jobs a `serves:` line names (b641); graphs: a `graph:` line's (i1256)
 Requirement = namedtuple("Requirement", "id text line_no supports", defaults=((),))   # supports: `<cap>#r<n>` ids
 Universal = namedtuple("Universal", "id text line_no")
 UniversalFile = namedtuple("UniversalFile", "path frontmatter conditions problems")
@@ -39,6 +40,7 @@ OLD = re.compile(r"^(?:(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#)?r(?P<n>[1-9]\d*)@0\.2
 RELIED = re.compile(r"^(?:(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#)?r(?P<n>[1-9]\d*)$")
 JOB = re.compile(r"^(?:job/\S+/)?[a-z0-9]+(?:-[a-z0-9]+)*$")     # a job's name, or its id (decision 0140)
 SERVES = "serves:"
+GRAPH = "graph:"
 DROPPED = re.compile(r"^- (?:(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#)?r(?P<n>[1-9]\d*)@0\.29: (?P<why>\S.*)$")
 
 
@@ -111,6 +113,8 @@ class Reader(GivenLines):
                 self.restates(n, line)
             elif line.startswith(SERVES):
                 self.serves(n, line)
+            elif line.startswith(GRAPH):
+                self.graph(n, line)
             elif line.startswith("Relied on by:"):
                 self.relied(n, line)
             elif line.strip() == "```given":
@@ -130,7 +134,7 @@ class Reader(GivenLines):
         if not m:
             self.problem(n, "a group heading is not '### [g<n>] <title>'")
         else:
-            self.group = Group(m.group(1), m.group(2).strip(), [], [], [], n, [], [])
+            self.group = Group(m.group(1), m.group(2).strip(), [], [], [], n, [], [], [])
             if self.fresh(m.group(1), n):           # a second g<n> is read for its problems, and kept out
                 self.groups.append(self.group)
 
@@ -155,6 +159,13 @@ class Reader(GivenLines):
             if not JOB.match(job):
                 self.problem(n, f"serves: {job!r} is not a job's name or id")
         self.group.serves.extend(j for j in jobs if JOB.match(j))
+
+    def graph(self, n, line):
+        """`graph: <service>.<operation>, ...` (i1256): the operations whose graph declarations hold the group."""
+        if self.group is None:
+            self.problem(n, "a graph: line outside a group")
+            return
+        self.group.graphs.extend(t.strip() for t in line[len(GRAPH):].strip().rstrip(".").split(",") if t.strip())
 
     def relied(self, n, line):
         """`Relied on by: <cap>#r<n>, ...`: the ids the group's last requirement supports."""
