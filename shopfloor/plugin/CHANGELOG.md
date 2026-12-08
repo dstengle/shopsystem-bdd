@@ -45,6 +45,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The batch's agents leave the whole suite to `work batch review`** (i1240). `agents/batch-implementer.md`,
+  building-a-batch step 4 and the prompts of `workflows/batch.js` say `work batch done` runs only the tests a change
+  reaches, and tell implementers, fixers and judges to run their own scenarios and reached tests, never the whole suite.
 - **A response that names an operation is a request of it, with or without parameters** (i1230, construct
   `response-request`). "the batches service shall finish the task" now reads as `request(e, batches.finish, ...)` in
   `spec parse --form`, as "... with the summary `s1`" did, so a compiler reads the line as an edge; `spec check` counts
