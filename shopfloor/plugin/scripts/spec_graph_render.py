@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import spec_graph
-from plumbing import plugin_home, shop_refused
+from plumbing import domain_envelope, plugin_home, shop_refused
 from plumbing.domain_envelope import Response
 
 UNHANDLED = "an operation outcome that no requirement handles"
@@ -82,15 +82,26 @@ def notices(graph):
 
 
 def gherkin(root, args):
-    """The gherkin target: `features generate` of the capability (every one by default) in the context `root`."""
-    done = subprocess.run([sys.executable, str(plugin_home.script("features")), "generate", "--root", str(root)]
-                          + ([args.capability] if args.capability else []), capture_output=True, text=True)
-    if done.returncode:
-        raise shop_refused.Refused((done.stderr or done.stdout).strip().removeprefix("features: "))
+    """The gherkin target: `features generate` of the capability (every one by default) in the context `root`, its
+    outcome read off its envelope, never off its exit, which is 0 on a refusal too (decision 0156): a refusal passed
+    on with its reason and names, a crash (no envelope, or `broken`) broken."""
+    done = subprocess.run([sys.executable, str(plugin_home.script("features")), "generate", "--json", "--root",
+                           str(root)] + ([args.capability] if args.capability else []), capture_output=True, text=True)
+    try:
+        said = domain_envelope.read(done.stdout)
+    except (ValueError, KeyError, TypeError):
+        return domain_envelope.broken((done.stderr or done.stdout).strip() or "features generate exited %d"
+                                      % done.returncode)
+    if said.outcome == "refused":
+        first = (said.errors or [{}])[0]
+        raise shop_refused.Refused(str(first.get("reason") or "refused").removeprefix("features: "),
+                                   names=first.get("names") or [])
+    if said.outcome != "done":
+        return Response("broken", errors=said.errors or [domain_envelope.error("features generate: %s" % said.outcome)])
+    out = said.content if isinstance(said.content, str) else ""
     if not args.json:
-        print(done.stdout, end="")
-    written = [line.split(" ", 1)[1] for line in done.stdout.splitlines() if line.startswith("wrote ")]
-    return Response("done", written)
+        print(out, end="")
+    return Response("done", [line.split(" ", 1)[1] for line in out.splitlines() if line.startswith("wrote ")])
 
 
 TARGETS = {"gherkin": gherkin, "graph": None}
