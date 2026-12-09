@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from features_bindings import cmd_bindings
 from features_gherkin import load
 from features_report import cmd_count, cmd_deprecated, cmd_list
+import features_test
 from model_parse import frontmatter
 from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
@@ -66,6 +67,10 @@ contract:
     generated feature files (all of them when none is named) that does not
     parse in the step grammar 4 or has no handler, and each key two handlers claim. A scenario of a
     requirement its capability lists in `unbuilt:` needs no handler.
+
+  - test [<pytest argument>...] runs pytest with -p work_items and the
+    plugin's scripts on PYTHONPATH, by the interpreter that runs it, every
+    argument after `test` pytest's; its output and exit are pytest's.
 
 exit status: 0 success, 1 a check failed or a file was refused, 2 bad usage.
 """
@@ -207,6 +212,8 @@ def cmd_vocab(args):
 
 
 def main():
+    if sys.argv[1:2] == ["test"]:                   # pytest's own arguments, past argparse (i1341)
+        return features_test.run(sys.argv[2:])
     parser = argparse.ArgumentParser(
         prog="shop features", description=__doc__, epilog=CONTRACT,
         formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -242,6 +249,7 @@ def main():
     voc.add_argument("--tests", default="tests/scenarios")
     voc.add_argument("--root", default=layout.root_option(), help="the context folder (default: the nearest at or above the current directory that holds context.toml or spec/index.md)")
     voc.set_defaults(run=cmd_vocab, raw=True)
+    sub.add_parser("test", usage=features_test.USAGE, help=features_test.HELP)
     args = prepare(parser).parse_args()
     if getattr(args, "raw", False):
         return respond("features", args.run, args)

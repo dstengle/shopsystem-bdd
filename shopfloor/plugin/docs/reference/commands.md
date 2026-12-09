@@ -2107,6 +2107,20 @@ $ shop features deprecated
 none deprecated
 ```
 
+### `shop features test`
+
+Runs the scenarios by pytest with the plugin's pytest plugin (`-p work_items`, so a scenario of an `unbuilt:` id is a
+strict xfail) and the plugin's scripts on `PYTHONPATH`, by the interpreter that runs `shop`; every argument after `test`
+is pytest's (`-q`, `-m "r1 or r2"`), and its output and exit are pytest's. The batch brief gives each task's acceptance
+tests as this command, which holds no variable.\
+Synopsis: `shop features test [<pytest argument>...]`
+
+```console
+$ shop features test tests/scenarios/test_notes.py
+...                                                                      [100%]
+3 passed in 0.52s
+```
+
 ## shop tools: the grammar tools and code analysis
 
 `shop tools` installs and checks the grammar tools the plugin needs, and gives agents a few code-analysis commands. It

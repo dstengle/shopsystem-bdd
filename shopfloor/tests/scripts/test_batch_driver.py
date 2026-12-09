@@ -29,8 +29,8 @@ def _built(root):
 def test_the_acceptance_tests_load_the_plugins_pytest_plugin(tmp_path, monkeypatch):
     _built(tmp_path)
     text = _brief(tmp_path, monkeypatch)
-    assert ("`PYTHONPATH=%s python3 -m pytest -p work_items -q tests/scenarios/test_notes.py -m \"r1 or r2\"`"
-            % SCRIPTS) in text
+    assert ("`python3 %s features test -q tests/scenarios/test_notes.py -m \"r1 or r2\"`"
+            % (SCRIPTS / "shop")) in text
 
 
 def test_the_acceptance_tests_run_by_the_checkouts_virtual_environment(tmp_path, monkeypatch):
@@ -38,7 +38,7 @@ def test_the_acceptance_tests_run_by_the_checkouts_virtual_environment(tmp_path,
     python = tmp_path / "venv" / "bin" / "python"
     python.parent.mkdir(parents=True)
     python.write_text("", encoding="utf-8")
-    assert "`PYTHONPATH=%s %s -m pytest -p work_items " % (SCRIPTS, python) in _brief(tmp_path, monkeypatch)
+    assert "`%s %s features test -q " % (python, SCRIPTS / "shop") in _brief(tmp_path, monkeypatch)
 
 
 def test_a_context_with_its_bindings_and_contract_gets_no_first_batch_section(tmp_path, monkeypatch):

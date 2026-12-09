@@ -12,6 +12,8 @@ import re
 import shlex
 import sys
 
+from plumbing import plugin_home
+
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
@@ -117,23 +119,41 @@ def make_venv(step):
 T.BEFORE_RUN.append(make_venv)
 
 
-@four("ThenDoes", "holds", *BOTH)
-def brief_command_holds(step):
-    """The test command, the acceptance tests the run's batch brief gives the scenario's item, begins with the
-    checkout's virtual environment's python, its whole path, after its variable."""
-    (k1, command), (k2, _) = parts(step)
-    if (k1, k2) != ("test command", "virtual environment"):
-        return False
+def brief_command(step):
+    """The acceptance tests the run's batch brief gives the scenario's item, the run having succeeded."""
     done = step.context["result"]
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
     written = list((step.repo / ".shop" / "worktrees").glob("batch-*-driver/brief.md"))
     assert len(written) == 1, (step.text, written)
     item = '%s "' % B.ident(T.named(step, "item")[0])
     task = next(t for t in written[0].read_text().split("\n### ") if item in t.splitlines()[0])
-    given = re.search(r"- Acceptance tests \(in the worktree\): `([^`]+)`", task).group(1)
+    return re.search(r"- Acceptance tests \(in the worktree\): `([^`]+)`", task).group(1)
+
+
+@four("ThenDoes", "holds", *BOTH)
+def brief_command_holds(step):
+    """The test command, the acceptance tests the run's batch brief gives the scenario's item, begins with the
+    checkout's virtual environment's python, its whole path."""
+    (k1, command), (k2, _) = parts(step)
+    if (k1, k2) != ("test command", "virtual environment"):
+        return False
+    given = brief_command(step)
+    assert shlex.split(given)[0] == str(step.repo.resolve() / ".venv" / "bin" / "python"), (step.text, given)
+    step.context["brief_command"] = {command: given}
+
+
+@four("ThenDoes", "holds", *BOTH)
+def brief_command_holds_no_variable(step):
+    """The test command, the acceptance tests the run's batch brief gives the scenario's item, holds no variable: no
+    word of it sets one (`NAME=value`) or reads one (`$`), so a session granted its interpreter runs it as it is, and
+    it still runs the item's scenarios with the plugin's pytest plugin (`-p work_items` by a shop command)."""
+    (k1, command) = parts(step)[0]
+    if k1 != "test command" or step.nps != ["no variable"]:
+        return False
+    given = brief_command(step)
     words = shlex.split(given)
-    assert words[0].startswith("PYTHONPATH=") and words[1] == str(step.repo.resolve() / ".venv" / "bin" / "python"), (
-        step.text, given)
+    assert not any(re.match(r"[A-Za-z_][A-Za-z0-9_]*=", w) or "$" in w for w in words), (step.text, given)
+    assert words[1:4] == [str(plugin_home.script("shop")), "features", "test"], (step.text, given)
     step.context["brief_command"] = {command: given}
 
 

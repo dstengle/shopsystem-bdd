@@ -48,6 +48,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The batch brief's acceptance tests hold no variable** (i1341, batches r297): each task's test command is
+  `shop features test`, run by the base checkout's interpreter, which runs pytest with `-p work_items` and the plugin's
+  scripts on its path, so an agent granted only its interpreter runs the command as the brief gives it.
 - **batches.run carries a resumed batch on from where it stands** (i1339, batches r293, r294 retiring r263): its
   running tasks are built only while one is running, and a resumed building batch whose every task is done is
   submitted, so a rerun of a half-run batch is no longer refused at its fan-out.
