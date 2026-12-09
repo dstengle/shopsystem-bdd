@@ -56,6 +56,7 @@ with a `## Moved` table naming each id's new one (`spec/moves.json`).
 | analysis | module | toolchain, code-analysis, feature-reading |
 | upgrades | module | upgrades |
 | registry | port | contract-registry |
+| graph-runner | port | graph-runner |
 
 ## Testing
 

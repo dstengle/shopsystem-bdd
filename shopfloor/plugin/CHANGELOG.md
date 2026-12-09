@@ -47,6 +47,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A graph run refused at a fan-out names the node runs already done** (i1295): a program `spec compile --target
+  langgraph` writes, refused because a fan-out's trigger referent is not named or the fan-out holds no read object,
+  now prints the node runs that already ran with the outcome and cost of each, their trace and cost, as a refusal of
+  an outcome no transition takes does; graphs' run lines are now the graph runner's, capability graph-runner.
 - **A review finding has a status, open or corrected** (i1316): `work batch next --json` and `work batch advance
   --json` return every finding of the batch's reviews under `review findings`, each with its status, `corrected` once
   a commit citing it follows the last review or a later review says it is fixed.
