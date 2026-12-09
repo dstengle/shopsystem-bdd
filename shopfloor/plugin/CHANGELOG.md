@@ -51,6 +51,9 @@ been renamed or retired since.
 - **batches.run carries a resumed batch on from where it stands** (i1339, batches r293, r294 retiring r263): its
   running tasks are built only while one is running, and a resumed building batch whose every task is done is
   submitted, so a rerun of a half-run batch is no longer refused at its fan-out.
+- **`work batch done` keeps the count of a task's refused finishes** (i1340, batches r291, r292): each refusal of
+  the finish is kept with its reason and a finish done forgets them, so any driver, not only `work batch advance`, reads
+  how often a task's finish was refused in a row and parks its item at the third.
 - **A langgraph program refuses a node's outcome whose transition's condition does not hold** (i1338, graph-runner
   r13): where a transition takes the node's outcome but its While condition does not hold of the thing the run's
   request names, the run is refused naming the node and the outcome, with each node run's outcome and cost, rather
