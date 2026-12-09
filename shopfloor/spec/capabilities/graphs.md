@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59]
+retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56]
 unbuilt: []
 ---
 
@@ -83,24 +83,6 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g26] A graph compiled for a graph declaration's operation holds no transition for a requirement the declaration does not hold
 - [r26] While an operation has a graph declaration and a requirement in a specification that the graph declaration does not hold exists, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that does not hold the requirement.
 
-### [g27] A program compiled for a graph declaration's operation holds a node for each operation a member requirement requests
-- [r27] While a requirement in a specification requests an operation, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node for an operation that the requirement requests.
-
-### [g28] A program compiled for a graph declaration's operation holds an edge for each member requirement
-- [r28] While a graph declaration of an operation holds a requirement in a specification, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement.
-
-### [g31] A program's node for a service operation runs the script command its node binding names
-- [r31] While a requirement in a specification requests an operation that has a node binding that invokes a script command, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that invokes the script command.
-
-### [g32] A program's node for an agent operation runs the plugin agent its node binding names
-- [r32] While a requirement in a specification requests an operation that has a node binding that invokes a plugin agent, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that invokes the plugin agent.
-
-### [g33] A program with a node that has no node binding is refused, naming the operation
-- [r33] While a requirement in a specification requests an operation that has no node binding, if the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, then the specification service shall refuse the request and name every operation that the requirement requests.
-
-### [g35] A program whose condition reads a model attribute no read binding supplies is refused, naming the attribute
-- [r35] If the person compiles a specification with the langgraph target and an operation whose graph declaration holds a requirement whose precondition refers to a model attribute that no read binding supplies, then the specification service shall refuse the request and name the model attribute.
-
 ### [g36] A member requirement that reaches an outcome of the graph's operation is a transition that reaches that outcome's exit node
 - [r36] While a graph declaration of an operation holds a requirement in a specification and the requirement reaches an operation outcome of the operation, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that reaches an exit node for the operation outcome.
 
@@ -110,38 +92,11 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g38] A graph compiled for a graph declaration's operation holds an exit node for each outcome of that operation
 - [r38] While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.
 
-### [g40] A program compiled from a graph adapter contract with a line out of its form is refused, naming the line
-- [r40] While the graph adapter contract holds a contract line that does not conform to the graph adapter contract form, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
-
-### [g43] A program compiled for an operation that does not take a shared referent of a member requirement is refused, naming the requirement and the referent
-- [r43] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, if the person compiles the specification with the langgraph target and the operation, then the specification service shall refuse the request and name the requirement and the shared referent.
-
-### [g45] A program compiled from a graph adapter contract with a read binding that supplies no model attribute is refused, naming its line
-- [r45] While the graph adapter contract holds a contract line that holds a read binding that supplies no model attribute, if the person compiles a specification with the langgraph target, then the specification service shall refuse the request and name the contract line.
-
 ### [g46] A specification compiled with the gherkin target and an operation is refused, naming the operation and the gherkin target
 - [r46] If the person compiles a specification with the gherkin target and an operation, then the specification service shall refuse the request and name the operation and the gherkin target.
 
 ### [g47] A specification compiled with the gherkin target in the Mermaid format is refused, naming the Mermaid format and the gherkin target
 - [r47] If the person compiles a specification with the gherkin target and the Mermaid format, then the specification service shall refuse the request and name the Mermaid format and the gherkin target.
-
-### [g48] A program's node runs its plugin agent with the permission mode its node binding grants
-- [r48] While a requirement in a specification requests an operation that has a node binding that grants a permission mode, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that grants the permission mode.
-
-### [g49] A program's node runs its plugin agent with the allowed tools its node binding grants
-- [r49] While a requirement in a specification requests an operation that has a node binding that grants an allowed tool, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that grants the allowed tool.
-
-### [g52] A program's edge whose requirement requests an operation of every thing holds the fan-out
-- [r52] While a graph declaration of an operation holds a requirement in a specification and the logical form of the requirement holds a fan-out, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the fan-out.
-
-### [g53] A program's edge forwards the thing its trigger's request names to the node it reaches
-- [r53] While a graph declaration of an operation holds a requirement in a specification and the requirement has a forwarded referent, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that forwards the forwarded referent.
-
-### [g55] A program's agent prompt holds the node reply of the node its transition leaves
-- [r55] While a requirement in a specification requests an operation that has a node binding that invokes a plugin agent and the requirement has a trigger, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node for an operation that the requirement requests whose agent prompt holds the node reply of a graph transition for the requirement.
-
-### [g56] A program's node for an agent operation has an agent prompt of that operation that holds each referent the operation takes, not one prompt over the run's inputs
-- [r56] While a requirement in a specification requests an operation that takes a referent and the operation has a node binding that invokes a plugin agent, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that has an agent prompt for an operation that the requirement requests that holds the referent.
 
 ### [g60] A run of a graph is requested of the graph runner with the things the person's request names
 - [r60] When the person starts a graph with a shared referent and a trigger referent, the specification service shall run the graph with the shared referent and the trigger referent.
@@ -151,4 +106,7 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g62] A run the graph runner refuses keeps each node run of the graph
 - [r62] If the graph runner refuses the request to run a graph, then the specification service shall keep every node run of the graph.
+
+### [g63] A graph compiled for an operation that does not take a shared referent of a member requirement is refused, naming the requirement and the referent
+- [r63] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, if the person compiles the specification with the graph target and the operation, then the specification service shall refuse the request and name the requirement and the shared referent.
 
