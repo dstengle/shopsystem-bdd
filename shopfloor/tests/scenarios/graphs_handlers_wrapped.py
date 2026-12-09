@@ -1,6 +1,6 @@
-"""features/graphs.feature's graphs behind a port (graphs r22-r26, i1256, r63): a graph declaration written as the
-model element `graph <service>.<operation>` in the domain-model fixture's notes module, a requirement it holds by its
-group's `graph: <service>.<operation>` line, and `spec compile --json --target graph --operation <op>` run on it.
+"""features/graphs.feature's graphs behind a port (graphs r22-r26, i1256, r64, i1332): a graph declaration written as
+the model element `graph <service>.<operation>` in the domain-model fixture's notes module, a requirement it holds by
+its group's `graph: <service>.<operation>` line, and `spec compile --json --target graph --operation <op>` run on it.
 
 graphs_handlers keeps the Givens and builds the one line; this module binds each operation the Givens name and no
 line binds to one of the notes service's (`POOL`, in order), a graph declaration to its operation's or, when none
@@ -55,10 +55,10 @@ def bind(w):
 
 
 def takes(w):
-    """Where the Givens name a shared referent (r63): the operation of a graph declaration bound to one that takes a
+    """Where the Givens name a shared referent (r64): the operation of a graph declaration bound to one that takes a
     note, the shared referent of a line whose While clause and trigger both name the note (graphs_handlers' `line`),
     or to one that does not where the Givens say it does not take it; the requirement bound to its id and the shared
-    referent to its kind, as the refusal names them."""
+    referent to its kind, as a transition that inherits it holds them."""
     bound, kinds = w["bound"], w["kinds"]
     if "shared referent" not in kinds.values():
         return
@@ -144,6 +144,11 @@ def wrapped_then(step):
         said = G.said(w, "request")
         assert said and w.get("line"), (w["facts"], w.get("line"))
         w["bound"][step.names[-1]], w["kinds"][step.names[-1]] = w["bound"][said[0]], "operation"
+        return None
+    if step.term in ("inherit", "inherits"):     # the graph transition g2 inherits the shared referent s2 (r64)
+        found = [t for t in G.graph(step)["transitions"] if t["requirement"] == w["bound"][subject]]
+        kind = w["bound"][step.names[-1]]
+        assert found and all(kind in [r["kind"] for r in t.get("inherits") or []] for t in found), (kind, found)
         return None
     if step.term == "refuse":
         assert w["envelope"]["outcome"] == "refused", w["envelope"]

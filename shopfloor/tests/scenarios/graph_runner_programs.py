@@ -11,6 +11,7 @@ back, beside a transition leaving it on another (`decoy`), the node it reaches a
 replied when a node run of the entry has a replied reason (r11), binding a note and holding the precondition that the note
 is a draft when the Givens say so, the run's request naming the draft note when the note satisfies it, else the
 active one (`taken`: r1-r4, r7)."""
+import re
 import sys
 
 X = sys.modules["shop_graph_runner_world"]
@@ -133,8 +134,44 @@ def taken(step, w):
     return graph(ENTRY, nodes, transitions, READ if "precondition" in held else None), inputs, NOTES
 
 
+def note(text, default):
+    """A note the given data describes (`note-1, a note whose status is draft`), else `default`."""
+    found = re.search(r"(\S+), a note whose status is (\w+)", text or "")
+    return {"id": found.group(1), "status": found.group(2), "of": []} if found else default
+
+
+def inherited(step, w):
+    """(program, inputs, notes) of a graph whose transition inherits a note (r14, r15): its entry fans out over one
+    note, the read object, to the node the transition leaves, which goes on to another node while that note satisfies
+    the precondition, its status the one the precondition names; the run's request names the other note, of the
+    other status, so the transition is taken on the note the node run it leaves took, never on the request's."""
+    bound, kinds, data = w["bound"], w["kinds"], w.get("data", {})
+    unheld = any(" satisfies no precondition" in n for n in X.names(step))
+    found = re.search(r"the status of the note is (\w+)", data.get("p1", ""))
+    status = found.group(1) if found else NOTES[0]["status"]
+    took = note(data.get("r1"), NOTES[1 if unheld else 0])
+    asked = note(data.get(next((n for n, k in kinds.items() if k == "graph"), ""), ""), NOTES[0 if unheld else 1])
+    held = {"op": "some", "refs": [NOTE], "body": [{"pred": "attr", "args": [NOTE, "status", "`%s`" % status]}],
+            "scope": None, "count": None}
+    one = [{"pred": "attr", "args": [NOTE, "id", "`%s`" % took["id"]]}]
+    transitions = [{"requirement": "notebook#r1", "leaves": None, "reaches": FANNED, "exit": None, "outcome": None,
+                    "reason": None, "fan-outs": [ranges(one)], "forwards": []},
+                   {"requirement": "notebook#r2", "leaves": FANNED, "reaches": REACHED, "exit": None,
+                    "outcome": None, "reason": None, "fan-outs": [], "forwards": [], "condition": {"logic": held},
+                    "inherits": [{"ref": NOTE["ref"], "kind": "note"}]}, X.exit_of(REACHED)]
+    nodes = [{"operation": ENTRY, "invokes": None}, X.script(FANNED, parameters=TAKES), X.script(REACHED)]
+    bound.update({n: FANNED for s, n in X.facts(w, "leave", "graph node")})
+    bound.update({n: REACHED for s, n in X.facts(w, "reach", "graph node")})
+    for node, run in X.facts(w, "has", "node run", of="graph node"):
+        bound[run] = bound.get(node)
+    bound.update({n: took["id"] for n, k in kinds.items() if k == "read object"})
+    return graph(ENTRY, nodes, transitions, READ), {"note": asked["id"]}, [took, asked]
+
+
 def program(step, w):
     """(program, inputs, notes) of the scenario's graph."""
+    if X.facts(w, "inherit"):
+        return inherited(step, w)
     if X.facts(w, "has", "node run", of="graph"):
         return refused(step, w)
     if X.facts(w, "holds", "fan-out") or X.facts(w, "forward"):

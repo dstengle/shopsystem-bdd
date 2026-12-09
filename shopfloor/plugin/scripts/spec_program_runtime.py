@@ -2,30 +2,31 @@
 source by spec_program_source so that the program runs alone, with LangGraph and the standard library: it imports no
 module of the plugin and names no path of its own, taking the program as data from the constant the program sets
 after it (`PROGRAM`); what runs a node is spec_program_runtime_nodes', what a fan-out ranges over
-spec_program_runtime_fans', how a condition compares values (`cmp`, `cmp2`)
-spec_program_runtime_compare's, embedded before it.
+spec_program_runtime_fans', how a condition compares values (`cmp`, `cmp2`) spec_program_runtime_compare's, embedded
+before it.
 
 A node runs what its binding invokes: a script command as the CLI adapter runs it (`<program> <words> --json`, the
-outcome read off the envelope, never off the exit), or a plugin agent headless (`claude -p` isolated with
-`--setting-sources ""`, the agent applied with `--plugin-dir` and `--agent`, with the `--permission-mode` and the
-`--allowedTools` its node grants, its outcome read from the JSON reply its
-final result ends with, as exit 0 and success do not show the work done; stopped by SIGTERM on its timeout, its cost
-read from the result). A node's edges are taken on its outcome and refusal reason, each only while its condition, the
-logical form of its line's While clause, holds of the objects the read bindings return (`holds`), a referent its
-trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind; a run
-whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44), and a
-node's reply no transition leaving it takes refuses the run, naming the node and the outcome, and keeps the node runs
-that already ran (as does one whose transitions taken by its outcome all have conditions that do not hold,
-graph-runner r13), the outcome and cost of each, in its refusal (`router`, `Refusal`, r57), as does a fan-out whose
-trigger referent the request does not name (r58) or that holds no read object (r59), with its node runs too
-(graph-runner r9, r10, i1295). What the read bindings return is spec_program_runtime_reads': read with the things the
-run's request names that each one's operation takes, the read objects at each one's reply path, a read the shop
-refuses or a read object without a model attribute its binding supplies failing the run as broken (`Broken`, the
+outcome read off the envelope, never off the exit), or a plugin agent headless (`claude -p` isolated with `--setting-
+sources ""`, the agent applied with `--plugin-dir` and `--agent`, with the `--permission-mode` and the `--allowedTools`
+its node grants, its outcome read from the JSON reply its final result ends with, as exit 0 and success do not show the
+work done; stopped by SIGTERM on its timeout, its cost read from the result). A node's edges are taken on its outcome
+and refusal reason, each only while its condition, the logical form of its line's While clause, holds of the objects the
+read bindings return (`holds`), a referent its trigger names too bound to the object the run's request names (`seeded`),
+one it inherits to the read object the node run it leaves took (spec_program_runtime_inherits', graph-runner r14), never
+to any object of its kind; a run whose request names no object of a shared referent's kind is refused before any node
+runs (`requested`, r44), and a node's reply no transition leaving it takes refuses the run, naming the node and the
+outcome, and keeps the node runs that already ran (as does one whose transitions taken by its outcome all have
+conditions that do not hold, graph-runner r13), the outcome and cost of each, in its refusal (`router`, `Refusal`, r57),
+as does a fan-out whose trigger referent the request does not name (r58) or that holds no read object (r59), with its
+node runs too (graph-runner r9, r10, i1295). What the read bindings return is spec_program_runtime_reads': read with the
+things the run's request names that each one's operation takes, the read objects at each one's reply path, a read the
+shop refuses or a read object without a model attribute its binding supplies failing the run as broken (`Broken`, the
 LangGraph adapter's r9-r13, i1320, i1334)."""
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
 from spec_program_runtime_compare import compared, compared2, value
 from spec_program_runtime_fans import EMPTY, UNASKED, called, send, triggered, unasked
+from spec_program_runtime_inherits import inherited
 from spec_program_runtime_nodes import (
     arguments,
     asked,
@@ -249,7 +250,8 @@ def router(operation):
             env = {}
             if t.get("condition") or t.get("fan-outs"):
                 found = objects(state.get("inputs"), state) if found is None else found
-                env = seeded(t.get("binds"), state.get("inputs") or {}, found)
+                env = {**seeded(t.get("binds"), state.get("inputs") or {}, found),
+                       **inherited(t.get("inherits"), last, found)}     # graph-runner r14, r15
                 if t.get("condition") and not holds(t["condition"]["logic"], found, env):
                     unheld = unheld or t.get("outcome") is not None
                     continue

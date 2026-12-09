@@ -30,6 +30,7 @@ def mine(step):
 
 
 @W.local("GivenK")
+@W.local("GivenCode")
 @W.local("GivenDoes")
 @W.local("GivenDoesNot")
 def given(step):

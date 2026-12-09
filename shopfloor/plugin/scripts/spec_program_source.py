@@ -7,11 +7,11 @@ r59), its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "mes
 attribute its read binding supplies, its failure as broken in the same form, `"outcome": "broken"` (the LangGraph
 adapter's r10, decision 0115).
 
-The file holds spec_program_runtime_nodes', _fans', _reads', _compare' and spec_program_runtime's source, as they are
-but their imports of each other, then the constants it reads: the program as data
-(`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from (`PLUGIN`) and
-each program the CLI adapter contract names, as a path from the context folder (`PROGRAMS`), so a script command runs
-as the CLI adapter runs it."""
+The file holds spec_program_runtime_nodes', _fans', _inherits', _reads', _compare' and spec_program_runtime's
+source, as they are but their imports of each other, then the constants it reads: the program as data (`PROGRAM`),
+the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from (`PLUGIN`) and each program
+the CLI adapter contract names, as a path from the context folder (`PROGRAMS`), so a script command runs as the CLI
+adapter runs it."""
 import inspect
 import json
 import re
@@ -20,6 +20,7 @@ import tomllib
 import spec_program_runtime
 import spec_program_runtime_compare
 import spec_program_runtime_fans
+import spec_program_runtime_inherits
 import spec_program_runtime_nodes
 import spec_program_runtime_reads
 from plumbing import layout, plugin_home
@@ -81,8 +82,8 @@ def source(root, program):
     """The program's source: its head, the runtime, its constants and its main."""
     lay = layout.located(root)
     runtime = "".join(body(m) for m in (spec_program_runtime_nodes, spec_program_runtime_fans,
-                                        spec_program_runtime_reads, spec_program_runtime_compare,
-                                        spec_program_runtime))
+                                        spec_program_runtime_inherits, spec_program_runtime_reads,
+                                        spec_program_runtime_compare, spec_program_runtime))
     constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\n"
                  % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME)))
     return HEAD % program["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN
