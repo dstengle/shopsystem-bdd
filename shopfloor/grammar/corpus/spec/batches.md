@@ -3044,3 +3044,22 @@ shall [x8: service the batches service (constant)]
   response
     initiates(e2, subject: x8, status(x1) = `done`)
 ```
+
+## r297
+From: i1341 r297.
+
+```reading
+While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: item, x2: requirement]
+    status(x1) = `ready`
+    in(x2, x1)
+    meet(subject: x1, object: x3)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: batch brief, x8: test command]
+    not [x9: variable]
+      in(x9, x8)
+    in(x8, x7)
+    keep(e2, subject: x6, object: x7)
+```

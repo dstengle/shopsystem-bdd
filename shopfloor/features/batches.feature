@@ -2461,3 +2461,19 @@ Feature: Batches
     And a session s1
     When the session s1 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
+
+  @g297 @r297
+  Scenario: A batch opened keeps a brief whose test commands hold no variable
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the item i1 meets this readiness bar
+    And a batch b1
+    And a test command t1
+    And a batch brief b2
+    And a variable v1
+    When the person opens the batch b1
+    Then the test command t1 holds no variable
+    And the batches service keeps the batch brief b2
+    And the batch brief b2 holds the test command t1
