@@ -25,7 +25,8 @@ operation to, a node of an agent's operation runs the plugin agent headless thro
 outcome and cost are read from the command's envelope or the Claude CLI's final result. What runs each node and what
 reads each thing a precondition is of is the graph adapter contract, `spec/adapters/graph.toml` of the context
 compiled, beside its `cli.toml` (none on shopsystem-bdd's `main`): its form, its read bindings' reply path, and what
-the langgraph target refuses, are adapter decision 0006.
+the langgraph target refuses, are adapter decision 0006, with adapter decision 0007 adding the refusal of a
+condition's referent whose kind no read binding returns, naming the kind.
 
 ## Providers
 
