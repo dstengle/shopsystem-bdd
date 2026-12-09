@@ -8,7 +8,7 @@ module: graph-runner
 specifies: service graph runner
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r14, r15]
 ---
 
 # Graph runner
@@ -63,5 +63,19 @@ Relied on by: graphs#r60
 
 ### [g11] A node reached from a refused node run takes the refusal's reason as its question
 - [r11] While a graph holds a graph transition that leaves a graph node that has a node run that has a replied reason and the graph transition reaches another graph node, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that takes a question that holds the replied reason.
+Relied on by: graphs#r60
+
+### [g14] A run takes a graph transition that inherits a referent only while the thing the node it leaves acted on satisfies its precondition
+- [r14] While a graph transition leaves a graph node that has a node run that takes a read object and the graph transition inherits a shared referent and the graph transition holds a precondition that the shared referent satisfies and the graph transition reaches another graph node, when the specification service runs a graph that holds the graph transition, the graph runner shall keep a node run of the graph node.
+Relied on by: graphs#r60
+
+```given
+the precondition `p1` holds "the status of the note is draft"
+the read object `r1` holds "note-1, a note whose status is draft"
+the graph `g4` holds "a run whose request names note-2, a note whose status is active"
+```
+
+### [g15] A run does not take a graph transition that inherits a referent the thing the node it leaves acted on is, when that thing does not satisfy its precondition
+- [r15] While a graph transition inherits a shared referent and the graph transition holds a precondition and the shared referent satisfies no precondition that the graph transition holds and the graph transition reaches a graph node and one graph transition reaches the graph node, when the specification service runs a graph that holds the graph transition, the graph runner shall not keep a node run of the graph node.
 Relied on by: graphs#r60
 

@@ -484,8 +484,8 @@ Feature: Graphs
     And the specification service keeps the node run n2
     And the specification service does not keep the node run n3
 
-  @g63 @r63
-  Scenario: A graph compiled for an operation that does not take a shared referent of a member requirement is refused, naming the requirement and the referent
+  @g64 @r64
+  Scenario: A member requirement whose shared referent the graph's operation does not take is a transition that inherits the referent from the node it leaves
     Given a graph declaration g1
     And an operation o1
     And the operation o1 has the graph declaration g1
@@ -496,7 +496,10 @@ Feature: Graphs
     And a shared referent s2
     And the operation o1 does not take the shared referent s2
     And the requirement r1 has the shared referent s2
+    And a graph transition g2
+    And a graph g3
     When the person compiles the specification s1 with the graph target and the operation o1
-    Then the specification service refuses this request
-    And the specification service names the requirement r1
-    And the specification service names the shared referent s2
+    Then the graph transition g2 is for the requirement r1
+    And the graph transition g2 inherits the shared referent s2
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph transition g2

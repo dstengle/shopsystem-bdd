@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56]
+retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63]
+unbuilt: [r64]
 ---
 
 # Graphs
@@ -106,6 +107,6 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g62] A run the graph runner refuses keeps each node run of the graph
 - [r62] If the graph runner refuses the request to run a graph, then the specification service shall keep every node run of the graph.
 
-### [g63] A graph compiled for an operation that does not take a shared referent of a member requirement is refused, naming the requirement and the referent
-- [r63] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, if the person compiles the specification with the graph target and the operation, then the specification service shall refuse the request and name the requirement and the shared referent.
+### [g64] A member requirement whose shared referent the graph's operation does not take is a transition that inherits the referent from the node it leaves
+- [r64] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that inherits the shared referent.
 
