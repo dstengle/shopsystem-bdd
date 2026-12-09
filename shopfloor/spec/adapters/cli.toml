@@ -23,7 +23,7 @@ broken = { exit = 1, errors = "stderr" }
 [cli-only]
 options = ["--json", "--root", "--hook", "--python"]
 # commands no operation of the model names: the adapter's own (hooks' output, catalogues, reports)
-commands = ["work directives", "work names", "spec constructs", "spec restates"]
+commands = ["work directives", "work names", "spec constructs", "spec restates", "features test"]
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
@@ -989,6 +989,7 @@ requirements = [
   "batches#r242: While an epic whose status is `draft` holds an item whose status is `ready` and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic whose status is `draft`.",
   "batches#r243: While an epic whose status is `started` holds an item whose status is `ready` and the rank of the epic is after the rank of another epic whose status is `started` and the epic holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic that the epic outranks.",
   "batches#r245: While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.",
+  "batches#r297: While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable.",
 ]
 
 [operations."batches.resume"]
@@ -1017,6 +1018,7 @@ requirements = [
   "batches#r278: While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task, then the batches service shall refuse the request and name the layout path, the Python file and the `Python file adding a layout path` reason.",
   "batches#r279: While a task of an item is `running` and the item holds a chore and the chore breaks in the workspace of the task, if a session finishes the task, then the batches service shall refuse the request and name the chore and the `chore breaking` reason.",
   "batches#r280: While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if a session finishes the task, then the batches service shall refuse the request and name the file and the `file outside the chore` reason.",
+  "batches#r296: While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches the changelog entry of the task and the chore does not break in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.",
 ]
 [operations."batches.finish".parameters]
 task = { positional = 2 }
@@ -1050,6 +1052,7 @@ item = { positional = 1 }
 [operations."batches.submit"]
 command = "work batch review"
 requirements = [
+  "batches#r295: While a task of a batch has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.",
   "review-guarantees#r1: When the batches service submits a batch, `pr-reviewer` shall review the proposed change of the batch.",
   "reviews#r2: While the status of an item in a batch is `needs-input` and a kept change cites the item, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the kept change.",
   "reviews#r5: While a batch is `building` and every task of the batch is `done`, when the person submits the batch, the batches service shall keep a proposed change of the batch and set the status of the batch to `in-review`.",

@@ -3002,3 +3002,64 @@ shall [x3: service the batches service (constant), x5: agent the driver (constan
   response
     request(e2, batches.submit, subject: x5, object: x1)
 ```
+
+## r295
+From: b1185 r295.
+
+```reading
+While a task of a batch has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+shall [x4: agent the driver (constant), x5: service the batches service (constant)]
+  while [x1: task, x2: batch, x3: changelog entry]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, batches.submit, subject: x4, object: x2)
+  response [x6: changelog]
+    in(x3, x6)
+    keep(e2, subject: x5, object: x6)
+    not [x7: changelog entry, x8: task]
+      of(x8, x2)
+      of(x7, x8)
+      keep(e3, subject: x5, object: x7)
+```
+
+## r296
+From: b1185 r296.
+
+```reading
+While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches the changelog entry of the task and the chore does not break in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x8: service the batches service (constant)]
+  while [x1: task, x2: item, x3: chore, x4: kept change, x5: workspace, x6: changelog entry]
+    of(x1, x2)
+    status(x1) = `running`
+    in(x3, x2)
+    of(x5, x1)
+    in(x4, x5)
+    of(x6, x1)
+    touch(subject: x4, object: x6)
+    not
+      break(subject: x3, in: x5)
+  when [x7: session]
+    request(e1, batches.finish, subject: x7, object: x1)
+  response
+    initiates(e2, subject: x8, status(x1) = `done`)
+```
+
+## r297
+From: i1341 r297.
+
+```reading
+While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: item, x2: requirement]
+    status(x1) = `ready`
+    in(x2, x1)
+    meet(subject: x1, object: x3)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: batch brief, x8: test command]
+    not [x9: variable]
+      in(x9, x8)
+    in(x8, x7)
+    keep(e2, subject: x6, object: x7)
+```

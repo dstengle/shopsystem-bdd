@@ -764,7 +764,7 @@ Where `.shop/delivery.toml` holds the code rule `layout` (`[code] rules`), it re
 layout path to a Python file, naming it as `<path>:<line>: layout path <text>`; a context that holds no such rule may
 locate its files as it likes.
 For an item that holds a chore, it then runs the chore's check there and refuses while it exits non-zero or leaves a `refused`, `failed` or `broken`
-[outcome](#things-every-command-shares) unread (the tests are read the same way), and refuses a commit of the task that touches a path the chore does not name. A refusal names what is
+[outcome](#things-every-command-shares) unread (the tests are read the same way), and refuses a commit of the task that touches a path the chore does not name other than the task's own changelog entry (`changelog.d/batch-<n>-t<k>.md` beside the changelog). A refusal names what is
 missing:
 
 ```console
@@ -805,7 +805,9 @@ batch-35 b253 "work names prints every item" -> needs-input: Should work names p
 
 #### `shop work batch review`
 
-Merges the in-batch items' branches into `batch-<n>`, runs the tests, pushes, and opens the batch's draft pull
+Merges the in-batch items' branches into `batch-<n>`, writes each task's changelog entry
+(`changelog.d/batch-<n>-t<k>.md` beside the changelog, `plugin/changelog.d/` in shopfloor) at the end of the
+changelog's `## Unreleased` heading and removes the entries, runs the tests, pushes, and opens the batch's draft pull
 request. The batch goes `in-review`.\
 Synopsis: `shop work batch review batch`
 
@@ -2105,6 +2107,23 @@ Synopsis: `shop features deprecated [--json]`
 ```console
 $ shop features deprecated
 none deprecated
+```
+
+### `shop features test`
+
+Runs the scenarios by pytest with the plugin's pytest plugin (`-p work_items`, so a scenario of an `unbuilt:` id is a
+strict xfail) and the plugin's scripts on `PYTHONPATH`, by the interpreter that runs `shop`; every argument after `test`
+is pytest's (`-q`, `-m "r1 or r2"`), and its output is pytest's. Its outcome is `passed`, `failed` when a test failed
+or none was collected, or `broken` when pytest itself could not run (an interruption, an internal or a usage error);
+like every command it exits 0 but for `broken`. The batch brief gives each task's acceptance
+tests as this command, which holds no variable.\
+Synopsis: `shop features test [<pytest argument>...]`
+
+```console
+$ shop features test tests/scenarios/test_notes.py
+...                                                                      [100%]
+3 passed in 0.52s
+outcome: passed
 ```
 
 ## shop tools: the grammar tools and code analysis

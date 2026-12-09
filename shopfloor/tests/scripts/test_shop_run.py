@@ -144,6 +144,7 @@ MEANT = {
     "scripts/test_cpu_budget.py::twice": "the reference workload",
     "scripts/test_batch_reach.py::test_the_plugin_leaves_unreached_tests_out": "pytest",
     "scripts/test_work_items_unreached.py::run": "pytest",
+    "scripts/test_features_test.py::_run": "asserts the outcome line shop features test says last on stderr, and the exit",
     "scripts/test_worlds_response.py::scenario": "pytest",
     "scripts/test_conversation_names.py::hook": HOOK,
     "scripts/test_conversation_prompt.py::hook": HOOK,
