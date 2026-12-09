@@ -602,6 +602,7 @@ object reply result kind of text
 
 object fan-out kind of text
   relations: holds → read object (many)
+  relations: holds → trigger referent (one)
 
 object replied reason kind of text
 
@@ -651,6 +652,7 @@ object langgraph target kind of compile target
 
 object program
   relations: holds → graph node | graph transition (many)
+  relations: has → node run (many)
 
 object graph adapter contract kind of adapter contract
   relations: holds → node binding | read binding (many)
@@ -683,7 +685,7 @@ object contract line
 object graph adapter contract form kind of artifact
 
 service program runtime
-  operation run(program, shared referent)  outcomes: done | refused: shared referent the request does not name | refused: graph node outcome no graph transition takes
+  operation run(program, shared referent, trigger referent)  outcomes: done | refused: shared referent the request does not name | refused: graph node outcome no graph transition takes | refused: trigger referent the request does not name | refused: fan-out with no read object
 
 object permission mode
 
@@ -691,6 +693,8 @@ object allowed tool
 
 object node run
   relations: takes → read object (one)
+  relations: has → operation outcome (one)
+  relations: has → cost (one)
 
 object read object
 
@@ -701,4 +705,6 @@ object agent prompt kind of text
   relations: holds → referent | node reply (many)
 
 object node reply kind of text
+
+object trigger referent kind of referent
 ```
