@@ -2425,3 +2425,39 @@ Feature: Batches
     And the batches service resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the driver submits the batch b1
+
+  @g295 @r295
+  Scenario: A batch submitted writes each changelog entry of its tasks into the changelog and keeps none of them
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a changelog entry c3
+    And a task t2
+    And the batch b1 has the task t2
+    And the task t2 has the changelog entry c3
+    When the driver submits the batch b1
+    Then the batches service keeps the changelog c2
+    And the changelog c2 holds the changelog entry c1
+    And the batches service does not keep the changelog entry c3
+
+  @g296 @r296
+  Scenario: A chore task whose kept change touches its own changelog entry finishes
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a changelog entry c2
+    And the task t1 has the changelog entry c2
+    And the kept change k1 touches the changelog entry c2
+    And the chore c1 does not break in the workspace w1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
