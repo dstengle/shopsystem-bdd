@@ -173,7 +173,7 @@ def test_a_plugin_agent_runs_with_the_permissions_its_node_grants(monkeypatch):
         def __init__(self, args, **_):
             seen.append(args)
 
-        def communicate(self, timeout=None):
+        def communicate(self, **_):
             return '{"result": "{\\"outcome\\": \\"done\\"}"}', ""
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
     grants = {"permission mode": "dontAsk", "allowed tools": ["Bash(python3:*)", "Read"]}
