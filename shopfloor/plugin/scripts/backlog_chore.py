@@ -194,13 +194,13 @@ def _placed(path, prefix):
     return posixpath.relpath(path, prefix)
 
 
-def in_scope(root, since, branch, item, said_as):
-    """`work batch done`'s refusal of a chore item's commit that touches a path its chore does not name, naming it and
-    the `file outside the chore` reason (r280)."""
+def in_scope(root, since, branch, item, said_as, own=()):
+    """`work batch done`'s refusal of a chore item's commit that touches a path its chore does not name, nor `own`
+    (the task's own changelog entry, batches r296), naming it and the `file outside the chore` reason (r280)."""
     chore = read(item)
     if chore is None:
         return
-    found = outside(chore, touched(root, since, branch, item.name))
+    found = [p for p in outside(chore, touched(root, since, branch, item.name)) if p not in own]
     if found:
         raise Refused("%s: %s: a commit on %s touches %s, which %s does not name" % (
             said_as, OUTSIDE, branch, ", ".join(found), name(item, chore)),
