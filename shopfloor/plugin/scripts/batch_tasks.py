@@ -25,6 +25,7 @@ import batch_command
 import batch_fix
 import batch_plan
 import batch_reach
+import batch_refusals
 import batch_rerun
 import batch_serial
 import batch_timings
@@ -227,7 +228,13 @@ def checked(root, batch, task):
 
 def done(root, name, tid):
     """The task `done` (D16's `done`): checked and tested outside the lock, then, under it, committed if the task is
-    still running at the head that was tested."""
+    still running at the head that was tested. A refusal is kept as a refused finish of the task, a finish done
+    forgets them (batch_refusals, r291, r292)."""
+    with batch_refusals.finishing(root, "%s-%s" % (batch_plan.find(root, name).name, tid)):
+        return _done(root, name, tid)
+
+
+def _done(root, name, tid):
     command = "work batch done"
     batch = building(root, name, command)
     head = checked(root, batch, batch_plan.task(batch, tid, command))

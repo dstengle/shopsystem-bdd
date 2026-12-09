@@ -2,8 +2,9 @@
 graph_runner_world keeps; not a handler module itself, loaded by path as `shop_graph_runner_programs`.
 
 A graph whose node runs the Givens name for the graph is a chain of agent nodes before its last node (`refused`:
-r8-r10): the last node ends with an outcome no transition leaving it takes, or the chain's last transition fans out
-over notes to a node, its body relating each note to the notebook the run's request does not name, or over no note.
+r8-r10, r13): the last node ends with an outcome no transition leaving it takes, or one whose one transition binds
+a note and holds the precondition that it is a draft while the run's request names the active one, or the chain's
+last transition fans out over notes to a node, its body relating each note to the notebook the run's request does not name, or over no note.
 A graph whose transition holds a fan-out or forwards a referent fans out over two notes from its entry (`fanned`: r5,
 r6). Any other graph is a transition leaving its entry node on the outcome or the refusal reason the entry's run gives
 back, beside a transition leaving it on another (`decoy`), binding a note and holding the precondition that the note
@@ -14,6 +15,7 @@ import sys
 X = sys.modules["shop_graph_runner_world"]
 ENTRY, REACHED, DECOY = "notes.add", "notes.file", "notes.archive"
 FANNED, FORWARDED, ENDING = "notes.label", "notes.file", "notes.archive"     # ENDING: no chain node
+UNHELD = "notes.publish"     # no chain node either: what a transition whose precondition does not hold reaches
 FILED, REASON, FAILED = "filed", "no-text", "failed"
 NOTES = [{"id": "note-1", "status": "draft", "of": ["notebook-1"]},
          {"id": "note-2", "status": "active", "of": ["notebook-2"]}]
@@ -45,8 +47,15 @@ def refused(step, w):
     bound.update({n: ENDING for n, k in kinds.items() if k == "graph node"})
     bound.update({n: FAILED for n, k in kinds.items() if k == "operation outcome" and n not in bound})
     if not fans:
-        return graph(agents[0]["operation"] if agents else ENDING, agents + [X.script(ENDING, FAILED)],
-                     transitions), {}, ()
+        nodes, inputs, notes, reads = agents + [X.script(ENDING, FAILED)], {}, (), None
+        if X.facts(w, "bind", "shared referent"):     # r13: the outcome's one transition, its precondition unheld
+            transitions.append({"requirement": "notebook#r8", "leaves": ENDING, "reaches": UNHELD, "exit": None,
+                                "outcome": FAILED, "reason": None, "fan-outs": [], "forwards": [],
+                                "binds": [{"ref": NOTE["ref"], "kind": "note"}], "condition": {"logic": DRAFT}})
+            nodes, inputs, notes, reads = nodes + [X.script(UNHELD)], {"note": NOTES[1]["id"]}, NOTES, READ
+            transitions.append(X.exit_of(UNHELD))
+            bound.update({n: "note" for n, k in kinds.items() if k == "shared referent"})
+        return graph(agents[0]["operation"] if agents else ENDING, nodes, transitions, reads), inputs, notes
     bound.update({n: "notebook" for n, k in kinds.items() if k == "trigger referent"})
     bound.update({n: "every note" for n in fans})
     op, outcome, _ = ran[-1]
