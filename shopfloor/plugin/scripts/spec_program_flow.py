@@ -64,6 +64,18 @@ def fan_outs(line, operation):
     return out
 
 
+def named(line):
+    """{ref, kind} of each referent the line's trigger names, in its order: the program binds each to the object of its
+    kind the run's request names, so a fan-out's body can relate its referent to it (f1)."""
+    if getattr(line, "when", None) is None:
+        return []
+    out = []
+    for r in (r for a in _items(line.when.body) if isinstance(a, Atom) for r in _refs(a.args)):
+        if r.origin not in UNPASSED and all(f["ref"] != r.name for f in out):
+            out.append({"ref": r.name, "kind": r.kind})
+    return out
+
+
 def forwards(line, operation):
     """{ref, kind} of each referent the line's trigger names that its response's request of `operation` names too,
     in the trigger's order."""
@@ -95,10 +107,10 @@ def parameters(model, contract, operation):
 
 
 def passes(read, transition):
-    """{fan-outs, forwards} of a transition that reaches a node: its line's fan-outs and forwarded referents of the
-    operation it reaches."""
+    """{fan-outs, forwards, names} of a transition that reaches a node: its line's fan-outs and forwarded referents of
+    the operation it reaches, and the referents its trigger names (`named`)."""
     line = next((x for x in read if x.ident == transition["requirement"]), None)
     op = transition.get("reaches")
     if line is None or op is None:
-        return {"fan-outs": [], "forwards": []}
-    return {"fan-outs": fan_outs(line, op), "forwards": forwards(line, op)}
+        return {"fan-outs": [], "forwards": [], "names": []}
+    return {"fan-outs": fan_outs(line, op), "forwards": forwards(line, op), "names": named(line)}

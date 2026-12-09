@@ -201,6 +201,16 @@ def ended(last):
     return "%s: %s" % (outcome, reason) if outcome == "refused" and reason else str(outcome)
 
 
+def triggered(names, inputs, found, env):
+    """`env` with each referent the line's trigger names that it does not bind yet (f1): the object of its kind the
+    read bindings return whose id the run's request names (`inputs[<kind>]`), left unbound when it names none."""
+    out = dict(env)
+    for n in names or []:
+        if n["ref"] not in out and inputs.get(n["kind"]) is not None:
+            out[n["ref"]] = next((o for o in found.get(n["kind"], []) if ident(o) == ident(inputs[n["kind"]])), None)
+    return out
+
+
 def fanned(fan, found, env):
     """The read objects of a fan-out (r54): each object of its kind the read bindings return that its `every` box's
     body holds of, its other referents bound as `env` binds them."""
@@ -218,7 +228,8 @@ def send(node, state, takes):
 def router(operation):
     """The edges out of the operation's node: each transition leaving it taken on the last reply, while its
     condition holds, its shared referents the objects the run's request names (`seeded`); the end when none is.
-    A transition with a fan-out runs the node it reaches once for each of its read objects (`fanned`, r54), one
+    A transition with a fan-out runs the node it reaches once for each of its read objects (`fanned`, r54), its
+    trigger's referents the objects the run's request names (`triggered`); one
     that forwards a referent with the read object the node run it leaves took (r51).
     A reply no transition leaving the node takes is refused, naming the node and the outcome (r50)."""
     def route(state):
@@ -237,6 +248,7 @@ def router(operation):
                 if t.get("condition") and not holds(t["condition"]["logic"], found, env):
                     continue
             if t.get("fan-outs"):
+                env = triggered(t.get("names"), state.get("inputs") or {}, found, env)
                 out += [send(t["reaches"], state, {"kind": f["kind"], "object": o}) for f in t["fan-outs"]
                         for o in fanned(f, found, env)]
             elif t.get("forwards") and last.get("takes") and not t.get("exit"):
