@@ -1,0 +1,99 @@
+# LangGraph as the LangGraph adapter uses it, written from the adapter's side and no further (decision 0187): the
+# operations of its state graph the adapter's program asks for (add a node, add conditional edges, compile, invoke,
+# and Send for a fan-out) and the outcomes it relies on, never the whole library. LangGraph is a framework with no
+# published standard behind it; its version is the one installed, 1.3.0 (langgraph.graph.StateGraph,
+# langgraph.types.Send), named here in a comment as no key cites a standard. It has not surprised the adapter, so this
+# contract is described and not run against LangGraph. Kept under the product's id until a third-party provider has
+# an id of its own.
+context = "bounded-context/missingmass.io/shopsystem/langgraph"
+version = "1.3.0"
+requirements = [
+  "state-graphs#r1: When a client adds a node to a state graph, LangGraph shall complete the request.",
+  "state-graphs#r2: When a client connects a node in a state graph, LangGraph shall complete the request.",
+  "state-graphs#r3: When a client compiles a state graph, LangGraph shall return the compiled state graph.",
+  "state-graphs#r4: When a client invokes a compiled state graph, LangGraph shall run each node the routes reach and return the final state of the state graph.",
+  "state-graphs#r5: When a node's route sends a thing to a node, LangGraph shall run the node once for each thing it is sent.",
+]
+terms = [
+  "state graph (noun): A graph of named nodes, each a function of the state, and the routes between them: langgraph.graph.StateGraph over a typed state.",
+  "LangGraph (proper noun): The library that builds, compiles and runs a state graph, at the version installed, 1.3.0.",
+  "node (noun): A named function of a state graph, given the state and returning what it changes: StateGraph.add_node.",
+  "route (noun): A function of a node's state that names the node or nodes run next, or a Send of each: StateGraph.add_conditional_edges.",
+  "add (verb, action): Add a node to a state graph with StateGraph.add_node. Forms: adds, added. Frame: <actor> adds <node> to <state graph>.",
+  "connect (verb, action): Route a node of a state graph with StateGraph.add_conditional_edges. Forms: connects, connected. Frame: <actor> connects <node> in <state graph>.",
+  "compile (verb, action): Compile a state graph with StateGraph.compile, which returns the graph a client invokes. Forms: compiles, compiled. Frame: <actor> compiles <state graph>.",
+  "invoke (verb, action): Run a compiled state graph from its entry with an input state with invoke, returning the final state. Forms: invokes, invoked. Frame: <actor> invokes <state graph>.",
+  "send (verb, action): Name a node to run on a state of its own with langgraph.types.Send, returned by a route once for each thing of a fan-out. Forms: sends, sent. Frame: <actor> sends <node>.",
+]
+
+[objects."state graph"]
+module = "state-graphs"
+relations = [
+  "holds → node (many)",
+]
+
+[objects."node"]
+module = "state-graphs"
+relations = [
+  "has → route (one)",
+]
+
+[objects."route"]
+module = "state-graphs"
+
+[operations."langgraph.add"]
+parameters = [
+  "state graph (object: state graph)",
+  "node (object: node)",
+]
+outcomes = [
+  "done",
+]
+requirements = [
+  "state-graphs#r1: When a client adds a node to a state graph, LangGraph shall complete the request.",
+]
+
+[operations."langgraph.connect"]
+parameters = [
+  "state graph (object: state graph)",
+  "node (object: node)",
+]
+outcomes = [
+  "done",
+]
+requirements = [
+  "state-graphs#r2: When a client connects a node in a state graph, LangGraph shall complete the request.",
+]
+
+[operations."langgraph.compile"]
+parameters = [
+  "state graph (object: state graph)",
+]
+outcomes = [
+  "returned → the compiled state graph",
+]
+requirements = [
+  "state-graphs#r3: When a client compiles a state graph, LangGraph shall return the compiled state graph.",
+]
+
+[operations."langgraph.invoke"]
+parameters = [
+  "state graph (object: state graph)",
+]
+outcomes = [
+  "returned → the final state of the state graph",
+]
+requirements = [
+  "state-graphs#r4: When a client invokes a compiled state graph, LangGraph shall run each node the routes reach and return the final state of the state graph.",
+]
+
+[operations."langgraph.send"]
+parameters = [
+  "node (object: node)",
+]
+outcomes = [
+  "done",
+]
+requirements = [
+  "state-graphs#r5: When a node's route sends a thing to a node, LangGraph shall run the node once for each thing it is sent.",
+]
