@@ -1445,3 +1445,14 @@ Feature: Drafting
     Then the requirement group r1 joins the operation o1
     And the item i1 holds the requirement group r1
     And the drafting service keeps the item i1
+
+  @g139 @r139
+  Scenario: A chore assigned to a ready item that holds a chore is kept in place of it
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a chore c2
+    When the person assigns the chore c2 to the item i1
+    Then the item i1 holds the chore c2
+    And the drafting service keeps the chore c2

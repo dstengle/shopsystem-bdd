@@ -77,7 +77,7 @@ def work_chore(step):
         for req in owned:
             step.context.setdefault("says", {})[req] = "%s#r5" % R.CAPABILITY
     held = step.context.get("chore") == item
-    if step.context.get("item_fields", {}).get(item, {}).get("status") != "in-batch":
+    if step.context.get("item_fields", {}).get(item, {}).get("status") not in ("in-batch", "ready"):   # r130, r139
         B.write_item(step, item, status="shaped")
     files, check, section = (OTHER, OTHER_CHECK, OTHER_SECTION) if held else (FILES, CHECK, SECTION)
     step.context.setdefault("chores", {})[step.names[0]] = section

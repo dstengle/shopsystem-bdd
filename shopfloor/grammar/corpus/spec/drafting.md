@@ -1985,3 +1985,19 @@ shall [x1: agent the person (constant), x5: service the drafting service (consta
     in(x2, x4)
     keep(e2, subject: x5, object: x4)
 ```
+
+## r139
+From: i1328 r139.
+
+```reading
+While an item is `ready` and the item holds a chore, when the person assigns a chore to the item, the drafting service shall keep the chore in the item.
+shall [x3: agent the person (constant), x5: service the drafting service (constant)]
+  while [x1: item, x2: chore]
+    status(x1) = `ready`
+    in(x2, x1)
+  when [x4: chore]
+    request(e1, drafting.assign, subject: x3, object: x4, to: x1)
+  response
+    in(x4, x1)
+    keep(e2, subject: x5, object: x4)
+```

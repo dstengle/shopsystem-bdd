@@ -412,3 +412,6 @@ capabilities, retirements, rewordings and chores.
 ### [g138] A requirement group joined to an operation's graph on an item is kept with its graph line
 - [r138] When the person joins a requirement group to an operation with an item, the drafting service shall keep the item that holds the requirement group that joins the operation.
 
+### [g139] A chore assigned to a ready item that holds a chore is kept in place of it
+- [r139] While an item is `ready` and the item holds a chore, when the person assigns a chore to the item, the drafting service shall keep the chore in the item.
+

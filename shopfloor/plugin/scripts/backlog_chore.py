@@ -27,7 +27,8 @@ OWNED = ("spec", "features", ".shop")
 TAKES = ("idea", "shaped")
 # the refusals finish declares of a chore item's task (batches r279, r280)
 BREAKING, OUTSIDE = "chore breaking", "file outside the chore"
-HELD = TAKES + ("in-batch",)     # an in-batch item's chore is replaced, as `work batch amend` lays lines (b1165, r130)
+# a ready or in-batch item's chore is replaced (drafting r139, r130): widening it needs neither its batch nor reopen
+HELD = TAKES + ("ready", "in-batch")
 
 
 class Chore(NamedTuple):
@@ -86,8 +87,8 @@ def requirements(item):
 
 def write(root, item_name, files, check):
     """`work chore`: the item's `## Chore` written (or replaced) and the item committed; refused while the item holds
-    a requirement, naming it. An in-batch item takes one only in place of the chore it holds (r130): `work batch done`
-    reads the chore from the base's item."""
+    a requirement, naming it. A ready or in-batch item takes one only in place of the chore it holds (r139, r130):
+    `work batch done` reads the chore from the base's item."""
     item = find(root, item_name)
     takes(item, "work chore", HELD if read(item) is not None else TAKES)
     held = requirements(item)
