@@ -156,11 +156,7 @@ MEANT = {
     "scripts/test_hooks.py::test_the_requests_hook_exits_0_when_its_modules_are_missing": HOOK,
     "scripts/test_tutorial_steps.py::hook": HOOK,
     "scenarios/migration_tools_handlers.py::hook": HOOK,
-    "scenarios/graphs_handlers_wrapped_program_run.py::runs": "a program spec compile wrote, not a shop program",
-    "scenarios/graphs_handlers_wrapped_program_untaken.py::runs": "a program spec_program_source wrote, not a shop program",
-    "scenarios/graphs_handlers_wrapped_program_takes.py::runs": "a program spec_program_source wrote, not a shop program",
-    "scenarios/graphs_handlers_wrapped_program_unfanned.py::runs": "a program spec_program_source wrote, not a shop "
-                                                                    "program",
+    "scenarios/graph_runner_world.py::run": "a program spec_program_source wrote, not a shop program",
 }
 
 

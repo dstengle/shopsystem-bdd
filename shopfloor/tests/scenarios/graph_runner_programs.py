@@ -1,0 +1,127 @@
+"""The graph of each graph-runner scenario (i1295) as the program spec_program_source runs, built from the Givens
+graph_runner_world keeps; not a handler module itself, loaded by path as `shop_graph_runner_programs`.
+
+A graph whose node runs the Givens name for the graph is a chain of agent nodes before its last node (`refused`:
+r8-r10): the last node ends with an outcome no transition leaving it takes, or the chain's last transition fans out
+over notes to a node, its body relating each note to the notebook the run's request does not name, or over no note.
+A graph whose transition holds a fan-out or forwards a referent fans out over two notes from its entry (`fanned`: r5,
+r6). Any other graph is a transition leaving its entry node on the outcome or the refusal reason the entry's run gives
+back, beside a transition leaving it on another (`decoy`), binding a note and holding the precondition that the note
+is a draft when the Givens say so, the run's request naming the draft note when the note satisfies it, else the
+active one (`taken`: r1-r4, r7)."""
+import sys
+
+X = sys.modules["shop_graph_runner_world"]
+ENTRY, REACHED, DECOY = "notes.add", "notes.file", "notes.archive"
+FANNED, FORWARDED, ENDING = "notes.label", "notes.file", "notes.archive"     # ENDING: no chain node
+FILED, REASON, FAILED = "filed", "no-text", "failed"
+NOTES = [{"id": "note-1", "status": "draft", "of": ["notebook-1"]},
+         {"id": "note-2", "status": "active", "of": ["notebook-2"]}]
+NOTE, NOTEBOOK = {"ref": "x4", "kind": "note", "value": None}, {"ref": "x2", "kind": "notebook", "value": None}
+DRAFT = {"op": "some", "refs": [NOTE], "body": [{"pred": "attr", "args": [NOTE, "status", "`draft`"]}],
+         "scope": None, "count": None}
+OF = {"pred": "rel", "args": ["of", NOTE, NOTEBOOK]}
+TAKES = [{"name": "note", "positional": 1, "option": None, "flag": False, "kind": "note"}]
+READ = {"note": {"operation": "notes.list", "command": "%s note" % X.READS, "supplies": ["note.status", "note.of"]},
+        "notebook": {"operation": "notebooks.list", "command": "%s notebook" % X.READS, "supplies": []}}
+
+
+def graph(entry, nodes, transitions, reads=None):
+    return {"entry": entry, "nodes": nodes, "transitions": transitions, "reads": reads or {}, "relations": {}}
+
+
+def ranges(body):
+    return {"ref": NOTE["ref"], "kind": "note",
+            "logic": {"op": "every", "refs": [NOTE], "body": body, "scope": None, "count": None}}
+
+
+def refused(step, w):
+    """(program, inputs, notes) of a graph that has node runs: its chain, then its last node."""
+    bound, kinds = w["bound"], w["kinds"]
+    ran = X.chain(step, w)
+    fans = [o for s, o in X.facts(w, "holds", "fan-out", of="graph transition")]
+    asked = any(k == "trigger referent" for k in kinds.values())
+    agents, transitions = X.linked(ran[:-1], ran[-1][0]) if fans else X.linked(ran, ENDING)
+    bound.update({n: ENDING for n, k in kinds.items() if k == "graph node"})
+    bound.update({n: FAILED for n, k in kinds.items() if k == "operation outcome" and n not in bound})
+    if not fans:
+        return graph(agents[0]["operation"] if agents else ENDING, agents + [X.script(ENDING, FAILED)],
+                     transitions), {}, ()
+    bound.update({n: "notebook" for n, k in kinds.items() if k == "trigger referent"})
+    bound.update({n: "every note" for n in fans})
+    op, outcome, _ = ran[-1]
+    transitions += [{"requirement": "notebook#r8", "leaves": op, "reaches": ENDING, "exit": None, "outcome": outcome,
+                     "reason": None, "fan-outs": [ranges([OF] if asked else [])], "forwards": [],
+                     "names": [NOTEBOOK] if asked else []}, X.exit_of(ENDING)]
+    agents.append({"operation": op, "invokes": {"plugin agent": op}})
+    nodes = agents + [X.script(ENDING, parameters=TAKES)]
+    return graph(agents[0]["operation"], nodes, transitions, READ), {}, NOTES if asked else ()
+
+
+def fanned(step, w):
+    """(program, inputs, notes) of a graph whose entry's transition fans out over two notes to a node, and, where the
+    Givens say a transition leaves that node, forwards each note on to another."""
+    bound, kinds = w["bound"], w["kinds"]
+    left = [o for s, o in X.facts(w, "leave", "graph node")]
+    reached = [o for s, o in X.facts(w, "reach", "graph node") if o not in left]
+    transitions = [{"requirement": "notebook#r1", "leaves": None, "reaches": FANNED, "exit": None, "outcome": None,
+                    "reason": None, "fan-outs": [ranges([])], "forwards": []}]
+    nodes = [{"operation": ENTRY, "invokes": None}, X.script(FANNED, parameters=TAKES)]
+    if left:
+        bound.update({n: FANNED for n in left})
+        bound.update({n: FORWARDED for n in reached})
+        transitions += [{"requirement": "notebook#r2", "leaves": FANNED, "reaches": FORWARDED, "exit": None,
+                         "outcome": "done", "reason": None, "fan-outs": [],
+                         "forwards": [{"ref": "x2", "kind": "note"}]},
+                        X.exit_of(FORWARDED)]
+        nodes.append(X.script(FORWARDED, parameters=TAKES))
+    else:
+        bound.update({n: FANNED for n in reached})
+        transitions.append(X.exit_of(FANNED))
+    bound.update({n: NOTES[0]["id"] for n, k in kinds.items() if k == "read object"})
+    return graph(ENTRY, nodes, transitions, READ), {}, NOTES
+
+
+def taken(step, w):
+    """(program, inputs, notes) of a graph whose transition leaves its entry on the outcome, the refusal reason or
+    the condition the Givens name."""
+    bound, kinds = w["bound"], w["kinds"]
+    held = {kinds.get(o): o for s, o in X.facts(w, "holds", of="graph transition")}
+    bound.update({n: ENTRY for s, n in X.facts(w, "leave", "graph node")})
+    bound.update({n: REACHED for s, n in X.facts(w, "reach", "graph node")})
+    for node, run in X.facts(w, "has", "node run", of="graph node"):
+        bound[run] = bound.get(node)
+    said, outcome, reason, other = (), None, None, None
+    if "operation outcome" in held:
+        said, outcome, other = (FILED,), FILED, ("done", None)
+        bound[held["operation outcome"]] = FILED
+    elif "replied reason" in held:
+        said, outcome, reason, other = ("refused", REASON), "refused", REASON, ("refused", "other")
+        bound[held["replied reason"]] = REASON
+    transition = {"requirement": "notebook#r1", "leaves": ENTRY, "reaches": REACHED, "exit": None,
+                  "outcome": outcome, "reason": reason, "fan-outs": [], "forwards": []}
+    if X.facts(w, "bind", "shared referent"):
+        transition["binds"] = [{"ref": NOTE["ref"], "kind": "note"}]
+        bound.update({n: "note" for n, k in kinds.items() if k == "shared referent"})
+    if "precondition" in held:
+        transition["condition"] = {"logic": DRAFT}
+    bound.update({n: "notebook#r1" for n, k in kinds.items() if k in ("requirement", "graph transition")})
+    transitions = [transition, X.exit_of(REACHED)]
+    nodes = [X.script(ENTRY, *said), X.script(REACHED)]
+    if other:
+        transitions += [{**transition, "requirement": "notebook#r2", "reaches": DECOY, "outcome": other[0],
+                         "reason": other[1]}, X.exit_of(DECOY)]
+        nodes.append(X.script(DECOY))
+    satisfied = X.facts(w, "satisfy", "precondition")
+    named = any(" with the shared referent " in n for n in X.names(step))
+    inputs = {"note": NOTES[0 if satisfied else 1]["id"]} if named else {}
+    return graph(ENTRY, nodes, transitions, READ if "precondition" in held else None), inputs, NOTES
+
+
+def program(step, w):
+    """(program, inputs, notes) of the scenario's graph."""
+    if X.facts(w, "has", "node run", of="graph"):
+        return refused(step, w)
+    if X.facts(w, "holds", "fan-out") or X.facts(w, "forward"):
+        return fanned(step, w)
+    return taken(step, w)

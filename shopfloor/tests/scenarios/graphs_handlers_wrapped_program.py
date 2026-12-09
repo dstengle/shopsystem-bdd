@@ -1,6 +1,6 @@
-"""features/graphs.feature's programs (graphs r27-r35, i1244; r39, i1273): the graph declaration graphs_handlers_wrapped writes, a
-graph adapter contract `graph.toml` beside the fixture's `cli.toml`, and `spec compile --json --target langgraph
---operation <op>` run on it.
+"""features/graphs.feature's programs (graphs r27, r28, r31-r33, r35, i1244): the graph declaration
+graphs_handlers_wrapped writes, a graph adapter contract `graph.toml` beside the fixture's `cli.toml`, and `spec
+compile --json --target langgraph --operation <op>` run on it.
 
 The contract binds every operation of the notes service (graphs_handlers_wrapped's `POOL`) to its CLI command, but an
 operation the Givens say has no node binding; an operation that has a node binding the Givens name is bound to what
@@ -8,9 +8,8 @@ that binding invokes, a script command its CLI command and a plugin agent `AGENT
 the binding grants a permission mode or an allowed tool (`GRANTS`, r48, r49, i1283). Its read binding of a note, by
 `notes.list`, supplies every model attribute of a note (`ATTRIBUTES`) but one no read binding supplies. A model
 attribute the precondition refers to is the status of a note, the precondition then written `a note is \\`draft\\``
-(`STATUS`). The logical form of a precondition is the While box `spec parse --form` prints of the line. A handler takes
-a step only in a scenario of the graphs capability that names the langgraph target (`mine`), and passes on every
-other, and every step it does not read, to graphs_handlers_wrapped's."""
+(`STATUS`). A handler takes a step only in a scenario of the graphs capability that names the langgraph target
+(`mine`), and passes on every other, and every step it does not read, to graphs_handlers_wrapped's."""
 import json
 import re
 import sys
@@ -124,35 +123,6 @@ def returns(step):
     return None
 
 
-def while_box(step, w):
-    """The While box `spec parse --form` prints of the line, as the box's lines from its `while`."""
-    done = step.run("spec", "parse", "--form", "--json", w["line"])
-    lines = json.loads(done.stdout)["content"].splitlines()
-    start = next(k for k, x in enumerate(lines) if x.strip().startswith("while"))
-    pad = len(lines[start]) - len(lines[start].lstrip())
-    out = [lines[start]]
-    for x in lines[start + 1:]:
-        if len(x) - len(x.lstrip()) <= pad:
-            break
-        out.append(x)
-    return "\n".join(x[pad:] for x in out)
-
-
-def shared(step, w):
-    """(name, kind) of each referent of the While box `spec parse --form` prints of the line that its trigger (the
-    `when` or `if` part) names too, in the box's order."""
-    lines = json.loads(step.run("spec", "parse", "--form", "--json", w["line"]).stdout)["content"].splitlines()
-    head = next(x for x in lines if x.strip().startswith("while"))
-    start = next(k for k, x in enumerate(lines) if x.strip() in ("when", "if"))
-    pad = len(lines[start]) - len(lines[start].lstrip())
-    said = set()
-    for x in lines[start + 1:]:
-        if len(x) - len(x.lstrip()) <= pad:
-            break
-        said |= set(re.findall(r"\bx\d+\b", x))
-    return [(n, k) for n, k in re.findall(r"(x\d+): ([^,\]]+)", head) if n in said]
-
-
 @W.local("ThenDoes")
 def program_then(step):
     if not mine(step):
@@ -166,27 +136,15 @@ def program_then(step):
         found = [n for n in G.graph(step)["nodes"] if (n.get("invokes") or {}).get(key) == w["bound"][obj]]
         assert found, (key, w["bound"], G.graph(step)["nodes"])
         w["bound"][subject], w["kinds"][subject] = found[0]["operation"], "graph node"
-    elif step.term == "has" and kind_of(w, subject) == "precondition":     # the precondition p1 has the form l1
-        w["bound"][obj], w["kinds"][obj] = while_box(step, w), "logical form"
-    elif step.term == "bind":            # the graph transition g2 binds the shared referent s2
-        found, expected = G.transition(step, subject).get("binds"), shared(step, w)
-        assert expected and [(b["ref"], b["kind"]) for b in found or []] == expected, (found, expected)
-        w["bound"][obj], w["kinds"][obj] = expected[0], "shared referent"
-    elif step.term == "evaluate":        # the graph transition g2 evaluates the logical form l1
-        found = G.transition(step, subject)
-        assert (found.get("condition") or {}).get("form") == w["bound"][obj], (found, w["bound"][obj])
-        assert found["condition"]["logic"]["op"] == "while", found
     else:
         return False
     return None
 
 
 def untaken(step):
-    """The keys of `the graph node g2 invokes the script command s2` and `the graph transition g2 evaluates the logical
-    form l1` and `the graph transition g2 binds the shared referent s2`, which `features vocab --check` reads: what is left when `program_then` takes no step."""
+    """The key of `the graph node g2 invokes the script command s2`, which `features vocab --check` reads: what is
+    left when `program_then` takes no step."""
     raise AssertionError("no handler of the graphs scenarios took the step: %s" % step.text)
 
 
 sys.modules["vocab"].handler("ThenDoes", "invoke")(untaken)       # `features vocab --check`
-sys.modules["vocab"].handler("ThenDoes", "evaluate")(untaken)
-sys.modules["vocab"].handler("ThenDoes", "bind")(untaken)
