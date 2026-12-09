@@ -1,4 +1,4 @@
-"""Handlers of batches' transition lines of the review flow (r266-r272 and r281, i1246, i1285): a reply of a node
+"""Handlers of batches' transition lines of the review flow (r266-r272, r286 and r288, i1246, i1285, i1316): a reply of a node
 (the batches service's submit or park, the reviews service's review or conclusion, an implementer's correction) and the driver's next request.
 The driver is the batch workflow, plugin/workflows/batch.js, over `work batch advance --json`: the When leaves
 batches_world's batch as the reply does, through the batch's own commands (`work batch review` the submit, `brief`
@@ -18,7 +18,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g266", "g267", "g269", "g270", "g271", "g272", "g281"}
+GROUPS = {"g266", "g267", "g269", "g270", "g271", "g272", "g286", "g288"}
 QUESTION = "Which of the two readings does the finding mean?"
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")
@@ -267,3 +267,14 @@ def repairs(step):
     assert found["kept change"][:7] in world(step)["refusal"], (step.text, found, world(step)["refusal"])
     assert found["task"]["task"] == T.task_id(step, step.names[-1]), (step.text, found)
     assert _dispatches("fix task", "settle"), (step.text, "batch.js does not repair a task's kept change")
+
+
+@first("ThenDoes", "set")
+def sets_status(step):
+    """`the batches service sets the status of the review finding r2 to `corrected``: once the correction is committed
+    citing the finding, the advance's step reads every review finding with its status, `f1` `corrected` (i1316)."""
+    if not mine(step):
+        return False
+    found = {f["finding"]: f for f in _step(step)["review findings"]}
+    assert found.get("f1", {}).get("status") == step.values[-1].strip("`"), (step.text, found)
+    assert found["f1"]["item"] == _item(step), (step.text, found)
