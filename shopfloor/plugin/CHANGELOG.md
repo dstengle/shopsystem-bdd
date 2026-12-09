@@ -51,6 +51,11 @@ been renamed or retired since.
   note storage (store a note, fetch the notes), its port lines with their `Relied on by:`, the core lines that request
   it and handle each of its outcomes in place of two retired ones, and `notes.py` split into the core and `store.py`;
   the tutorial walks it as its steps 10 to 12, and the README's outputs follow.
+- **The notes example's file store has an adapter spec** (i1302): `docs/examples/notes-cli/adapters/file-store/`
+  realises the note storage port's lines through the file system, a third-party provider of the product's domain map
+  whose contract, written from the file store's side (writing a file whole, reading a file), cites POSIX.1-2017; its
+  realisation lines, its decision in `adr/` and its `uses:`. `store.py` now replaces `notes.json` whole through a
+  rename. The tutorial writes it by hand as its step 13, and the traces on the docs pages reach the file system's lines.
 
 ## 0.62.0: an overlap of two lines on one trigger found, and execution graphs compiled into runnable programs
 

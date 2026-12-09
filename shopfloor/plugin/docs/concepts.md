@@ -64,7 +64,15 @@ the trace of the job keep-notes:
   notes#r6 (served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
   notes#r9 (served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
   note-storage#r1 (governs the operation notes#r6 uses): When the notes service stores a note, the note storage service shall keep the note.
+  example.org/notes/file-system:files#r2 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
+  example.org/notes/file-system:files#r3 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
+  example.org/notes/file-system:files#r1 (governs the operation file-system.write of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
+  adapter spec bounded-context/example.org/notes/notes-cli/adapter/file-store (realises the port line note-storage#r1)
 ```
+
+Past the port, the trace goes through the file store's adapter spec into its provider, the file system: the lines of
+the file system's contract that govern each operation the file store uses to store a note (cut here to `...`; they are
+in [the example's adapter spec](examples/notes-cli/README.md#adaptersfile-store-the-file-stores-adapter-spec)).
 
 A job's groups are dedicated to it on an item; until a batch applies the item, `shop spec trace <job> --item b<n>` reads
 the trace with the item's pairs applied, as `shop spec check --item b<n>` checks it. The trace follows the requests its lines make to
@@ -248,6 +256,11 @@ requirements = [
 `shop spec annotate` writes those lists; `shop spec check` fails an operation that misses a line that governs it
 (`v_a5`) or holds one that no longer does (`v_a6`), so they never fall behind the spec. Read more:
 [Adapter contracts](reference/adapters.md).
+
+A driven port's adapter has a spec of its own, an **adapter spec**, nested at `adapters/<name>/`: the port lines it
+realises, its realisation lines, its own decisions in `adr/`, and its **providers**, each system it reaches, with the
+contract it holds of each, written from the adapter's side. The notes example's file store is one, its provider the
+file system, whose contract cites POSIX.1-2017 ([Adapter contracts](reference/adapters.md#an-adapter-spec)).
 
 ### Capability
 
