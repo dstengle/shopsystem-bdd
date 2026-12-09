@@ -6,8 +6,11 @@ A script command is run as the CLI adapter runs it (`run_script`), a plugin agen
 each with the arguments of the node run: the read object it takes, when it takes one, as each parameter of the node
 that names a thing of the object's kind (its id) or is named after an attribute of the object (that attribute's value)
 spells it, positionals in their places, then options (`arguments`), never an argument fixed per operation; an agent
-is given the read object in its prompt (`prompt`)."""
+is given the read object in its prompt (`prompt`). An agent run after the node that wrote a review brief keeps its
+reply byte for byte at the findings file the brief names (`findings`, `kept`, review-guarantees r15, i1288), so that
+`work batch reviewed` reads it there: a headless `claude -p` leaves no dispatch's transcript to read it from."""
 import json
+import os
 import re
 import subprocess
 import sys
@@ -33,10 +36,10 @@ def run_script(command, arguments=()):
     return reply(said.get("outcome"), first.get("reason"), said.get("content"))
 
 
-def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None):
+def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
     """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with. It runs with
     the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
-    without otherwise."""
+    without otherwise. With `keep`, a findings file, its reply is kept there (`kept`)."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
             "--agent", agent]
     grants = grants or {}
@@ -56,11 +59,41 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None):
     except ValueError:
         return reply("broken", (err or out).strip())
     cost = float(result.get("total_cost_usd") or 0.0)
+    if keep:
+        return kept(str(result.get("result") or ""), keep, cost)
     found = re.findall(r"\{[^{}]*\"outcome\"[^{}]*\}", str(result.get("result") or ""))
     if not found:
         return reply("broken", "no JSON reply", cost=cost)
     said = json.loads(found[-1])
     return reply(said.get("outcome"), said.get("reason"), said, cost)
+
+
+def findings(state):
+    """The findings file the review brief the last node run returned names (its `Findings file:` line), the brief the
+    last line of its reply's content; None when that reply names no such file."""
+    content = (state.get("last") or {}).get("content")
+    lines = [x.strip() for x in content.splitlines() if x.strip()] if isinstance(content, str) else []
+    brief = os.path.join(CONTEXT, lines[-1]) if lines else None
+    if not brief or not os.path.isfile(brief):
+        return None
+    with open(brief, encoding="utf-8", errors="replace") as f:
+        named = [x[len("Findings file: "):].strip() for x in f.read().splitlines() if x.startswith("Findings file: ")]
+    return named[-1] if named else None
+
+
+def kept(text, path, cost):
+    """An agent's reply kept at the findings file `path` (review-guarantees r15): its text, a JSON outcome it ends
+    with left out, and returned with the file; done, or the JSON's outcome, and broken when it replied nothing."""
+    found = re.search(r"\n?\s*(\{[^{}]*\"outcome\"[^{}]*\})\s*$", text)
+    said = json.loads(found.group(1)) if found else {}
+    text = text[:found.start()].rstrip("\n") + "\n" if found else text
+    if not text.strip():
+        return reply("broken", "no reply", cost=cost)
+    where = os.path.join(CONTEXT, path)
+    os.makedirs(os.path.dirname(where), exist_ok=True)
+    with open(where, "w", encoding="utf-8") as f:
+        f.write(text)
+    return reply(said.get("outcome") or "done", said.get("reason"), {"reply": text, "findings file": path}, cost)
 
 
 def prompt(node, state):

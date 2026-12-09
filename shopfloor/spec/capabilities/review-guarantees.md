@@ -8,7 +8,7 @@ module: execution
 specifies: guarantees of a review
 language: codified-2
 retired: [g2, r2]
-unbuilt: [r15]
+unbuilt: []
 ---
 
 # Review guarantees

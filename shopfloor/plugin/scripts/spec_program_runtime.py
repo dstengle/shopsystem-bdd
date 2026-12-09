@@ -18,6 +18,7 @@ import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
 from spec_program_runtime_nodes import (
     arguments,
+    findings,
     ident,
     prompt,
     reply,
@@ -39,7 +40,8 @@ def runner(node):
         if "script command" in bound:
             said = run_script(bound["script command"], words)
         elif "plugin agent" in bound:
-            said = run_agent(bound["plugin agent"], prompt(node, state), grants=node.get("grants"))
+            said = run_agent(bound["plugin agent"], prompt(node, state), grants=node.get("grants"),
+                             keep=findings(state))
         else:
             said = reply(None)
         kept = {"node": node["operation"], "takes": takes, "arguments": list(words), "outcome": said["outcome"],
