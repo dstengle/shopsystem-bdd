@@ -2,6 +2,7 @@
 model attribute of both things of `cmp2(x, T, op, y)`, so `unread` refuses it when no read binding supplies it, and
 `orders` gives each one's value order; the runtime's `holds` evaluates it with `after`, `before` and `same` over two
 read objects' values, as it does in a program's source."""
+import importlib.util
 import types
 
 import pytest
@@ -77,9 +78,12 @@ def test_a_comparison_of_two_things_values_holds_by_number(monkeypatch):
 def test_a_program_s_source_evaluates_a_comparison_of_two_things_values(tmp_path):
     program = {"entry": "a", "nodes": [], "transitions": [], "reads": {}, "relations": {},
                "orders": {"note.priority": {"order": "as listed", "values": ["low", "high"]}}}
-    space = {"__name__": "program"}
-    exec(compile(spec_program_source.source(tmp_path, program), "program.py", "exec"), space)
+    written = tmp_path / "program.py"
+    written.write_text(spec_program_source.source(tmp_path, program))
+    found_spec = importlib.util.spec_from_file_location("program", written)
+    space = importlib.util.module_from_spec(found_spec)
+    found_spec.loader.exec_module(space)
     said = {"pred": "cmp2", "args": [ref("x1"), "priority", "after", ref("x2")]}
     found = {"note": [{"id": "n1", "priority": "low"}, {"id": "n2", "priority": "high"}]}
-    assert space["holds"]({"op": "while", "refs": [ref("x1"), ref("x2")], "body": [said], "scope": None,
+    assert space.holds({"op": "while", "refs": [ref("x1"), ref("x2")], "body": [said], "scope": None,
                            "count": None}, found)
