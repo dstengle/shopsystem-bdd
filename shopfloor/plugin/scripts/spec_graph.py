@@ -18,11 +18,12 @@ A graph declaration (the model element `graph <service>.<operation>`, i1256) is 
 its operation (`operation`), the graph's lines are its members alone, the requirements of each group whose `graph:`
 line names the operation (r25, r26), its `entry` the node of that operation, whose outcomes are the graph's exits
 (r22); an operation a member line requests is one node, whatever is behind it (r23). An operation with no graph
-declaration is refused, naming it and every declared graph (r24). Its `exits` are an exit node of each outcome of
-that operation (r38); a member line whose response completes, returns, refuses or fails the request of the operation
-reaches that outcome (`Line.reaches`), a transition to its exit node (`exit`, its `reaches` none, r36), and an
-outcome no member line reaches is a missing exit (`gaps`' `missing`, r37, i1268). A request a response names (`the
-request to add the note`) is no request the response makes.
+declaration is refused, naming it and every declared graph (r24), and one that does not take a member line's shared
+referent naming the requirement and the referent's kind (spec_graph_taken's `untaken`, r63). Its `exits` are an
+exit node of each outcome of that operation (r38); a member line whose response completes, returns, refuses or
+fails the request of the operation reaches that outcome (`Line.reaches`), a transition to its exit node (`exit`, its
+`reaches` none, r36), and an outcome no member line reaches is a missing exit (`gaps`' `missing`, r37, i1268). A
+request a response names (`the request to add the note`) is no request the response makes.
 
 `compiled(root, capability, operation)` gives the graph as a dict (`built`, of lines already read, spec_program's);
 spec_graph_render prints it as text, JSON or a Mermaid flowchart. A line that does not parse is left out."""
@@ -179,7 +180,11 @@ def compiled(root, capability=None, operation=None):
     model = domain_model.load(root)
     if operation is not None:
         declared(model, operation)
-    return built(model, lines(root, capability, None if operation is None else members(root, operation)), operation)
+    read = lines(root, capability, None if operation is None else members(root, operation))
+    if operation is not None:
+        import spec_graph_taken
+        spec_graph_taken.untaken(model, operation, {x.ident: spec_graph_taken.binds(x) for x in read})
+    return built(model, read, operation)
 
 
 def built(model, read, operation=None):

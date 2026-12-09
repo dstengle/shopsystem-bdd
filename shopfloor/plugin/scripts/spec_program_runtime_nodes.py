@@ -38,7 +38,8 @@ def run_script(command, arguments=()):
 
 
 def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
-    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with. It runs with
+    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with, the run broken
+    naming its result when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
     the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
     without otherwise. With `keep`, a findings file, its reply is kept there (`kept`)."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
@@ -60,6 +61,8 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
     except ValueError:
         return reply("broken", (err or out).strip())
     cost = float(result.get("total_cost_usd") or 0.0)
+    if result.get("is_error") is True:
+        return reply("broken", str(result.get("result") or result.get("subtype") or "error"), cost=cost)
     if keep:
         return kept(str(result.get("result") or ""), keep, cost)
     found = re.findall(r"\{[^{}]*\"outcome\"[^{}]*\}", str(result.get("result") or ""))

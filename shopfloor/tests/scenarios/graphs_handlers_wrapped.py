@@ -1,5 +1,5 @@
-"""features/graphs.feature's graphs behind a port (graphs r22-r26, i1256): a graph declaration written as the model
-element `graph <service>.<operation>` in the domain-model fixture's notes module, a requirement it holds by its
+"""features/graphs.feature's graphs behind a port (graphs r22-r26, i1256, r63): a graph declaration written as the
+model element `graph <service>.<operation>` in the domain-model fixture's notes module, a requirement it holds by its
 group's `graph: <service>.<operation>` line, and `spec compile --json --target graph --operation <op>` run on it.
 
 graphs_handlers keeps the Givens and builds the one line; this module binds each operation the Givens name and no
@@ -16,6 +16,7 @@ W = sys.modules["shop_work_queue_world"]
 G = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("graphs_handlers.py"))]
 POOL = ["notes.add", "notes.file", "notes.archive", "notes.label", "notes.list"]
+TAKER, UNTAKER = "notes.archive", "notes.add"     # notes.archive(note) takes a note; notes.add(text, ...) does not
 FENCE = "```model\n"
 
 
@@ -53,6 +54,21 @@ def bind(w):
     return list(dict.fromkeys(declared)), members
 
 
+def takes(w):
+    """Where the Givens name a shared referent (r63): the operation of a graph declaration bound to one that takes a
+    note, the shared referent of a line whose While clause and trigger both name the note (graphs_handlers' `line`),
+    or to one that does not where the Givens say it does not take it; the requirement bound to its id and the shared
+    referent to its kind, as the refusal names them."""
+    bound, kinds = w["bound"], w["kinds"]
+    if "shared referent" not in kinds.values():
+        return
+    untaken = {s for s, o in facts(w, "take", "shared referent", positive=False)}
+    for op, _ in facts(w, "has", "graph declaration"):
+        bound.setdefault(op, UNTAKER if op in untaken else TAKER)
+    bound.update({n: "%s#r1" % G.CAPABILITY for n, k in kinds.items() if k == "requirement"})
+    bound.update({n: "note" for n, k in kinds.items() if k == "shared referent"})
+
+
 def requested(step, w):
     """A line that requests an operation, when the scenario says a transition or a graph's requirement and the
     Givens name no request nor a reached outcome: the line has a transition, so a graph that holds none of it is the compile's doing."""
@@ -85,6 +101,7 @@ def compiles(step):
     w = G.world(step)
     requested(step, w)
     G.build(step)
+    takes(w)
     declared, members = bind(w)
     G.outcomes(w)
     write(step, declared, members)
