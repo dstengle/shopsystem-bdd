@@ -79,23 +79,6 @@ shall [x3: thing `every` (parameter), x7: agent the person (constant), x8: speci
     return(e2, subject: x9, object: x10)
 ```
 
-## r5
-From: design-model-check#r249, reworded in request words (0.38.0).
-
-```reading
-While a requirement of a capability overrides another requirement of the capability, when the person examines this specification, the specification service shall complete the request.
-shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: requirement, x2: capability, x3: requirement]
-    of(x1, x2)
-    distinct(x3, x1)
-    of(x3, x2)
-    override(subject: x1, object: x3)
-  when
-    request(e1, specification.examine, subject: x4, object: x5)
-  response
-    complete(e2, subject: x6, object: x7)
-```
-
 ## r6
 From: design-model-check#r250, reworded in request words (0.38.0).
 
@@ -1107,4 +1090,48 @@ shall [x2: thing `reply-reason` (parameter), x7: agent the person (constant), x8
     request(e1, specification.examine, subject: x7, object: x8)
   response
     return(e2, subject: x9, object: x10)
+```
+
+## r58
+From: i1298 r58.
+
+```reading
+While a requirement of a capability precludes another requirement of the capability, when the person examines this specification, the specification service shall return `L1` and return the requirement and every requirement that precludes the requirement.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: agent `L1` (constant)]
+  while [x1: requirement, x2: capability, x3: requirement]
+    of(x1, x2)
+    distinct(x3, x1)
+    of(x3, x2)
+    preclude(subject: x1, object: x3)
+  when
+    request(e1, specification.examine, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x7)
+    return(e3, subject: x6, object: x3)
+    every [x8: requirement]
+      preclude(subject: x8, object: x3)
+      scope
+        return(e4, subject: x6, object: x8)
+```
+
+## r59
+Retires: r5. From: i1298 r59.
+
+```reading
+While a requirement of a capability overrides another requirement of the capability, when the person examines this specification, the specification service shall return the requirement and every requirement that overrides the requirement and complete the request.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: capability, x3: requirement]
+    of(x1, x2)
+    distinct(x3, x1)
+    of(x3, x2)
+    override(subject: x1, object: x3)
+  when
+    request(e1, specification.examine, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x3)
+    every [x7: requirement]
+      override(subject: x7, object: x3)
+      scope
+        return(e3, subject: x6, object: x7)
+    complete(e4, subject: x6, object: x8)
 ```

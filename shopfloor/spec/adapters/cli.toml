@@ -130,7 +130,6 @@ requirements = [
   "consistency#r2: While two requirements of a capability use a code that the specification service does not unify and a requirement of the capability obliges an act that another requirement of the capability forbids, when the person examines this specification, the specification service shall return a requirement and return `L1`.",
   "consistency#r3: While a requirement of a capability uses `only` and the requirement allows an act that another requirement of the capability obliges, when the person examines this specification, the specification service shall complete the request.",
   "consistency#r4: While a requirement of a capability uses `every` and the requirement obliges an act and another requirement of the capability that has the trigger of the requirement forbids the act, when the person examines this specification, the specification service shall return `L1`.",
-  "consistency#r5: While a requirement of a capability overrides another requirement of the capability, when the person examines this specification, the specification service shall complete the request.",
   "consistency#r6: While a universal condition forbids an act that a requirement of a capability obliges, when the person examines this specification, the specification service shall return the universal condition.",
   "consistency#r7: While a requirement has a consequence and the requirement adds no consequence, when the person examines this specification, the specification service shall return `L8`.",
   "consistency#r8: While a capability holds a count that contradicts a count, when the person examines this specification, the specification service shall return `L1`.",
@@ -177,6 +176,8 @@ requirements = [
   "consistency#r55: While a requirement of a capability uses `one` and the capability holds a count that contradicts a count, when the person examines this specification, the specification service shall return `L1`.",
   "consistency#r56: While a requirement that uses `reply-reason` has a trigger and the requirement obliges an act and another requirement that has the trigger forbids the act, when the person examines this specification, the specification service shall return `L1`.",
   "consistency#r57: While a requirement that uses `reply-reason` has a replied reason and the requirement obliges an act and another requirement that has a different replied reason forbids the act, when the person examines this specification, the specification service shall return `no findings`.",
+  "consistency#r58: While a requirement of a capability precludes another requirement of the capability, when the person examines this specification, the specification service shall return `L1` and return the requirement and every requirement that precludes the requirement.",
+  "consistency#r59: While a requirement of a capability overrides another requirement of the capability, when the person examines this specification, the specification service shall return the requirement and every requirement that overrides the requirement and complete the request.",
 ]
 [operations."specification.examine".parameters]
 capability = { positional = 1 }
