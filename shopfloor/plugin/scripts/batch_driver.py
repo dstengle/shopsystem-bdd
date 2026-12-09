@@ -105,7 +105,8 @@ LOOP = (
     ("build task", ("one subagent for every task in its `tasks` list at once, each in its task's worktree, with its "
                     "task below and the rules every subagent is given.")),
     ("finish task", ("returned only with `refused`, `shop work batch done` of its task refused: the refusal, with its "
-                     "`failed tests` when there are some, goes back to the task's subagent.")),
+                     "`failed tests` when there are some, goes back to the task's subagent; at the third refusal in a row "
+                     "for one reason, advance parks the item itself with the reason as its question.")),
     ("fix task", ("the task's subagent fixes its branch: merges the `merge branch` and settles the files named, amends "
                   "the `kept change` that cites no item, or fixes the failed tests named; it runs only the tests its "
                   "change reaches, never `work batch review` nor the whole suite, and advance submits once.")),

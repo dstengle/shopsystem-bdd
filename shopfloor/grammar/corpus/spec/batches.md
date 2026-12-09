@@ -2506,19 +2506,6 @@ shall [x1: service the implementers service (constant), x5: agent the driver (co
     request(e2, batches.park, subject: x5, object: x4)
 ```
 
-## r260
-From: i1243 r260.
-
-```reading
-If the batches service refuses the request to finish a task, then the driver shall repair the task.
-shall [x1: service the batches service (constant), x4: agent the driver (constant)]
-  if [x2: request, x3: task]
-    request(x2, batches.finish, object: x3)
-    refuse(e1, subject: x1, object: x2)
-  response
-    request(e2, implementers.repair, subject: x4, object: x3)
-```
-
 ## r261
 From: i1243 r261.
 
@@ -2921,4 +2908,42 @@ shall [x1: service the implementers service (constant), x4: service the batches 
     complete(e1, subject: x1, object: x2)
   response
     initiates(e2, subject: x4, status(x3) = `corrected`)
+```
+
+## r289
+Retires: r260. From: i1330 r289.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r290
+From: i1330 r290.
+
+```reading
+While a task of an item has at least three refused finishes and a refused finish of the task has a reason, if the batches service refuses the request to finish the task, then the driver shall park the item and name the reason.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: task, x2: item, x4: refused finish, x5: reason]
+    of(x1, x2)
+    count at least 3 [x3: refused finish]
+      scope
+        of(x3, x1)
+    of(x4, x1)
+    of(x5, x4)
+  if [x7: request]
+    request(x7, batches.finish, object: x1)
+    refuse(e1, subject: x6, object: x7)
+  response
+    request(e2, batches.park, subject: x8, object: x2)
+    name(e3, subject: x8, object: x5)
 ```

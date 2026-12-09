@@ -17,6 +17,9 @@ task's workspace. Each step taken is returned under `steps taken`, as `<instruct
 An implementer that refuses to build or repair a task with an open question (batches r259, r262, i1243), or to correct a
 review finding (r270, i1246), has the driver park the item: the question given (`--question <task or item> <text>`)
 parks the task's item, or the finding's item, (`work batch park`) before any other step, taken as `park item`. A
+task whose finish is refused for one reason a third time in a row (batches r289, r290, i1330) has its item parked
+by the advance, the reason its question (batch_refusals), taken as `park item`; before, the refusal is returned with
+`refused finishes`, the count in a row, for the driver to repair the task. A
 building batch every item of which is parked (`abandon batch`, r271) needs no judgement: the advance abandons it
 (`work batch abandon`).
 
@@ -28,6 +31,7 @@ import batch_brief
 import batch_findings
 import batch_next
 import batch_plan
+import batch_refusals
 import batch_rerun
 import review_reply
 from batch_git import git
@@ -77,7 +81,29 @@ def _done(root, name, step):
     import batch_tasks
     task = step["task"]["task"]
     batch_tasks.done(root, name, task)
+    batch_refusals.forget(root, "%s-%s" % (name, task))
     return "shop work batch done %s %s" % (name, task)
+
+
+def _refused(root, name, step, refusal, taken, counted):
+    """A refused finish of the step's task counted in a row with its reason (r289, r290): at the third for one
+    reason, the task's item parked with the reason, taken as `park item`, and None returned for the advance to go
+    on; else the refusal, the task repaired by the driver."""
+    if step["instruction"] != "finish task" or not step["task"]:
+        return refusal
+    key = "%s-%s" % (step["batch"], step["task"]["task"])
+    why = batch_refusals.reason(refusal, batch_rerun.kept(root, key))
+    n = batch_refusals.count(root, key, why)
+    counted["refused finishes"] = n
+    if n < batch_refusals.PARK_AT:
+        return refusal
+    try:
+        taken.append("park item: %s" % _park(root, name, step["task"]["task"],
+                                             batch_refusals.question(step["task"]["task"], n, why)))
+    except Refused as cannot:
+        return "%s\n%s" % (refusal, cannot)
+    batch_refusals.forget(root, key)
+    return None
 
 
 def _review(root, name, step):
@@ -129,7 +155,7 @@ def advance(root, name, questions=()):
     """The batch step of the batch `name` that needs a subagent or a judgement, as `poll` returns it, after every
     step before it taken, each item of a task of `questions` ((task, question)) parked first; with the steps taken and
     the refusal of the last command run, if it was refused."""
-    taken, refused = [], None
+    taken, refused, counted = [], None, {}
     for task, question in questions:
         try:
             taken.append("park item: %s" % _park(root, name, task, question))
@@ -143,11 +169,12 @@ def advance(root, name, questions=()):
         try:
             taken.append("%s: %s" % (step["instruction"], act(root, name, step)))
         except Refused as why:
-            refused = str(why)
+            refused = _refused(root, name, step, str(why), taken, counted)
     else:                       # the limit reached: the step as it now stands
         step = batch_next.poll(root, name)
     step["steps taken"] = taken
     step["refused"] = refused
+    step["refused finishes"] = counted.get("refused finishes") if refused else None
     if refused and step["instruction"] == "finish task" and step["task"]:
         step["failed tests"] = batch_rerun.kept(root, "%s-%s" % (step["batch"], step["task"]["task"])) or None
     return step

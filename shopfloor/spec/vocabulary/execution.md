@@ -144,3 +144,4 @@ module: execution
 - **status** (attribute) → attribute review finding.status. Whether a review finding is still to be dealt with or an implementer has corrected it.
 - **open** (adjective) → value review finding.status open.
 - **corrected** (adjective) → value review finding.status corrected.
+- **refused finish** (noun) → object refused finish. A refusal of the request to finish a task, counted among the task's refusals in a row with the reason of its latest refusal, that latest one among them: a refusal with another reason or a finish done starts the count again.
