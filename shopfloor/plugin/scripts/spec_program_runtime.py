@@ -15,7 +15,7 @@ trigger names too bound to the object the run's request names (`seeded`), never 
 whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44), and a
 node's reply no transition leaving it takes refuses the run, naming the node and the outcome, and keeps the node runs
 that already ran, the outcome and cost of each, in its refusal (`router`, `Refusal`, r57), as does a fan-out whose
-trigger referent the request does not name (r58) or that holds no read object (r59)."""
+trigger referent the request does not name (r60) or that holds no read object (r61)."""
 import re
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
@@ -162,7 +162,7 @@ def holds(box, found, env=None):
 
 class Refusal(Exception):
     """A run's request refused: its reason and the names it names, and, refused at a node, the node runs that already
-    ran, each with its outcome and cost, their trace and their cost (`spent`, r57)."""
+    ran, each with its outcome and cost, their trace and their cost (`spent`, r57, r60, r61)."""
     def __init__(self, reason, names, spent=None):
         super().__init__("%s: %s" % (reason, ", ".join(names)))
         self.reason, self.names = reason, names
@@ -224,10 +224,10 @@ def router(operation):
     condition holds, its shared referents the objects the run's request names (`seeded`); the end when none is.
     A transition with a fan-out runs the node it reaches once for each of its read objects (`fanned`, r54), its
     trigger's referents the objects the run's request names (`triggered`), refused naming the node and the trigger
-    referent the request does not name (r58) or the fan-out that holds no read object (r59); one
+    referent the request does not name (r60) or the fan-out that holds no read object (r61); one
     that forwards a referent with the read object the node run it leaves took (r51).
-    A reply no transition leaving the node takes is refused, naming the node and the outcome, with the node runs
-    that already ran, the outcome and cost of each (r57)."""
+    A reply no transition leaving the node takes is refused, naming the node and the outcome (r57); each refusal
+    here keeps the node runs that already ran, the outcome and cost of each."""
     def route(state):
         last, found = state.get("last") or {}, None
         leaving = [t for t in PROGRAM["transitions"] if (t["leaves"] or PROGRAM["entry"]) == operation]
@@ -248,10 +248,10 @@ def router(operation):
                 for f in t["fan-outs"]:
                     missing = unasked(f, t.get("names"), state.get("inputs") or {})
                     if missing:
-                        raise Refusal(UNASKED, [t["reaches"]] + missing)
+                        raise Refusal(UNASKED, [t["reaches"]] + missing, state)
                     ranged = fanned(f, found, env)
                     if not ranged:
-                        raise Refusal(EMPTY, [t["reaches"], called(f)])
+                        raise Refusal(EMPTY, [t["reaches"], called(f)], state)
                     out += [send(t["reaches"], state, {"kind": f["kind"], "object": o}) for o in ranged]
             elif t.get("forwards") and last.get("takes") and not t.get("exit"):
                 out.append(send(t["reaches"], state, last["takes"]))
