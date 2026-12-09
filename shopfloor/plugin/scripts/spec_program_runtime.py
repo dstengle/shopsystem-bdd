@@ -2,7 +2,8 @@
 source by spec_program_source so that the program runs alone, with LangGraph and the standard library: it imports no
 module of the plugin and names no path of its own, taking the program as data from the constant the program sets
 after it (`PROGRAM`); what runs a node is spec_program_runtime_nodes', what a fan-out ranges over
-spec_program_runtime_fans', embedded before it.
+spec_program_runtime_fans', how a condition compares values (`cmp`, `cmp2`)
+spec_program_runtime_compare's, embedded before it.
 
 A node runs what its binding invokes: a script command as the CLI adapter runs it (`<program> <words> --json`, the
 outcome read off the envelope, never off the exit), or a plugin agent headless (`claude -p` isolated with
@@ -19,9 +20,9 @@ trigger referent the request does not name (r58) or that holds no read object (r
 (graph-runner r9, r10, i1295). What the read bindings return is spec_program_runtime_reads': read with the things the
 run's request names, the read objects at each one's reply path, a read object without a model attribute its binding
 supplies failing the run as broken (`Broken`, the LangGraph adapter's r8-r10, i1320)."""
-import re
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
+from spec_program_runtime_compare import compared, compared2, value
 from spec_program_runtime_fans import EMPTY, UNASKED, called, send, triggered, unasked
 from spec_program_runtime_nodes import (
     arguments,
@@ -79,41 +80,6 @@ def matches(held, other):
     return any(ident(h) == ident(other) for h in held)
 
 
-def value(x, env):
-    if isinstance(x, dict) and "ref" in x:
-        return env.get(x["ref"], (x.get("value") or "").strip("`"))
-    return str(x).strip("`")
-
-
-def point(order, v):
-    """The point of the value `v` in an attribute's order (spec_lf_order's `key`, its order and values as the program
-    holds them), a tuple to compare, or None when it is no point of it."""
-    v, how = str(v).strip("`\""), order.get("order")
-    if how == "by number" and re.fullmatch(r"\d+(?:\.\d+)*", v):
-        parts = [int(n) for n in v.split(".")][:6]
-        return tuple(parts + [0] * (6 - len(parts)))
-    if how == "number" and re.fullmatch(r"-?\d+(?:\.\d+)?", v):
-        return (float(v),)
-    if how == "time" and re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?Z?)?", v):
-        return tuple(([int(n) for n in re.findall(r"\d+", v)] + [0] * 6)[:6])
-    if how == "text":
-        return (v,)
-    if how == "as listed" and v in order.get("values", []):
-        return (order["values"].index(v),)
-    return None
-
-
-def compared(args, env):
-    """Whether an attribute's value comes `after` or `before` the clause's value in the attribute's order."""
-    x, term, op, bound = args
-    order = PROGRAM.get("orders", {}).get("%s.%s" % (x["kind"], term), {})
-    held = (env.get(x["ref"]) or {}).get(term)
-    mine, theirs = point(order, held) if held is not None else None, point(order, value(bound, env))
-    if mine is None or theirs is None:
-        return False
-    return mine > theirs if op == "after" else mine < theirs if op == "before" else False
-
-
 def atom(a, env):
     pred, args = a["pred"], a["args"]
     if pred == "attr":
@@ -126,7 +92,9 @@ def atom(a, env):
     if pred == "rel":
         return matches((env.get(args[1]["ref"]) or {}).get(args[0], []), value(args[2], env))
     if pred == "cmp" and len(args) == 4:
-        return compared(args, env)
+        return compared(args, env, PROGRAM.get("orders", {}))
+    if pred == "cmp2":
+        return compared2(args, env, PROGRAM.get("orders", {}))
     raise ValueError("the program cannot evaluate %s" % pred)
 
 
