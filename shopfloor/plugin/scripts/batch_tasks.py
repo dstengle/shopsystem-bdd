@@ -21,6 +21,7 @@ import backlog_items
 import backlog_lifecycle
 import backlog_lines
 import backlog_moves
+import batch_changelog
 import batch_command
 import batch_fix
 import batch_plan
@@ -209,7 +210,8 @@ def checked(root, batch, task):
                       reason=LAID,
                       names=["layout path:%s" % laid[0][2], "Python file:%s" % laid[0][0]])
     item = backlog_items.find(root, task.item)
-    backlog_chore.in_scope(root, since, task.branch, item, "%s: %s" % (command, label))      # b316
+    backlog_chore.in_scope(root, since, task.branch, item, "%s: %s" % (command, label),      # b316
+                           own=[batch_changelog.entry(root, batch.name, task.task)])      # its changelog entry (b1185)
     left = spec_unbuilt.unbuilt(tree)
     ids = item_ids(root, item)
     unbuilt = [i for i in ids if i.split("#")[1] in left.get(i.split("#")[0], ())]
