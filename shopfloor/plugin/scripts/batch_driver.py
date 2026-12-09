@@ -4,8 +4,8 @@ the one fresh agent that runs the batch from `work batch resume` to `awaiting-me
 
 It names the batch and its base checkout, each task with its worktree, branch, item and requirement ids, the skill the
 agent follows (building-a-batch) by its loop on `work batch advance` and what each step it returns asks (b1004), each
-task's acceptance tests run with the plugin's pytest plugin (`-p work_items`) by the base checkout's virtual
-environment's whole path where it holds one (b940), and, for a context's first batch (a laid capability with no test
+task's acceptance tests run as `shop features test`, with the plugin's pytest plugin (`-p work_items`), by the base
+checkout's virtual environment's whole path where it holds one (b940), a command that holds no variable (i1341), and, for a context's first batch (a laid capability with no test
 module, or a domain model with no `spec/adapters/cli.toml`), how its first task makes the step bindings, the program
 and the adapter contract (b389), the command prefix every push and gh call takes when `[batch]
 push` of `.shop/delivery.toml` gives one, the rules every subagent is given (the plugin's own, then each batch rule of
@@ -77,8 +77,8 @@ def _tasks(root, batch, picked):
     for task, item in zip(batch.tasks, picked):
         ids = backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(root, item.name)))
         caps = sorted({i.split("#")[0] for i in ids})
-        tests = "; ".join("`PYTHONPATH=%s %s -m pytest -p work_items -q %s -m \"%s\"`" % (
-            SCRIPTS, python, _module(root, c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
+        tests = "; ".join("`%s %s features test -q %s -m \"%s\"`" % (       # no variable (i1341)
+            python, shlex.quote(str(SCRIPTS / "shop")), _module(root, c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
             for c in caps) or "none"
         unbound = [_module(root, c) for c in caps if not (root / _module(root, c)).exists()]
         chore = ["- %s" % said for said in backlog_chore.said(item)]       # in place of ids (b316)
