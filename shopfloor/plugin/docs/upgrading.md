@@ -48,6 +48,15 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.61 to 0.62
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**An overlap on one trigger is no longer silent (0.62.0).** `shop spec logic` reports two lines on one trigger, neither
+an If line over the other, that keep a thing and refuse or fail the request in a state both hold, as an L1; it also
+names each line an If line takes precedence over. A spec that passed before may now report such an L1.
+
 ## From 0.60 to 0.61
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository

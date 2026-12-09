@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.62 | [0.62.0](#0620-an-overlap-of-two-lines-on-one-trigger-found-and-execution-graphs-compiled-into-runnable-programs) |
 | 0.61 | [0.61.0](#0610-agents-leave-the-whole-suite-to-review-a-branch-conflict-settled-by-the-tasks-implementer-and-a-response-that-names-an-operation-read-as-its-request) |
 | 0.60 | [0.60.0](#0600-handoffs-between-sessions-agent-models-as-settings-and-grammar-for-execution-graphs) |
 | 0.59 | [0.59.0](#0590-epics-the-roadmap-and-work-that-flows-without-asking) |
@@ -45,6 +46,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.62.0: an overlap of two lines on one trigger found, and execution graphs compiled into runnable programs
 
 - **`shop spec logic` finds a change beside a refusal on one trigger, and names where an If line takes precedence**
   (i1298, dstengle/shopfloor#4): two lines on one trigger, neither an If line over the other, one refusing or failing
