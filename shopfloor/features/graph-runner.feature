@@ -248,3 +248,50 @@ Feature: Graph runner
     And the node run n6 has the cost c1
     And the graph runner names the cost c2
     And the node run n7 has the cost c2
+
+  @g13 @r13
+  Scenario: A node outcome whose one transition's precondition the thing its request names does not satisfy refuses the run, naming each node run with its outcome and cost
+    Given a graph transition g1
+    And a shared referent s1
+    And the graph transition g1 binds the shared referent s1
+    And a precondition p1
+    And the graph transition g1 holds the precondition p1
+    And the shared referent s1 satisfies no precondition in the graph transition g1
+    And a graph node g2
+    And the graph transition g1 leaves the graph node g2
+    And an operation outcome o1
+    And the graph transition g1 holds the operation outcome o1
+    And a node run n1
+    And the node run n1 has the operation outcome o1
+    And the graph node g2 has the node run n1
+    And a graph g3
+    And the graph g3 holds the graph transition g1
+    And a node run n2
+    And the graph g3 has the node run n2
+    And a node run n3
+    And the graph g3 has the node run n3
+    And a node run n4
+    And the graph g3 does not have the node run n4
+    And a node run n5
+    And the graph g3 has the node run n5
+    And a node run n6
+    And the graph g3 has the node run n6
+    And a node run n7
+    And the graph g3 has the node run n7
+    And a node run n8
+    And the graph g3 has the node run n8
+    When the specification service runs the graph g3 with the shared referent s1
+    Then the graph runner refuses this request
+    And the graph runner names the graph node g2
+    And the graph runner names the operation outcome o1
+    And the graph runner names the node run n2
+    And the graph runner names the node run n3
+    And the graph runner does not name the node run n4
+    And the graph runner names the operation outcome o2
+    And the node run n5 has the operation outcome o2
+    And the graph runner names the operation outcome o3
+    And the node run n6 has the operation outcome o3
+    And the graph runner names the cost c1
+    And the node run n7 has the cost c1
+    And the graph runner names the cost c2
+    And the node run n8 has the cost c2

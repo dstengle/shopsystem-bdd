@@ -15,7 +15,8 @@ logical form of its line's While clause, holds of the objects the read bindings 
 trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind; a run
 whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44), and a
 node's reply no transition leaving it takes refuses the run, naming the node and the outcome, and keeps the node runs
-that already ran, the outcome and cost of each, in its refusal (`router`, `Refusal`, r57), as does a fan-out whose
+that already ran (as does one whose transitions taken by its outcome all have conditions that do not hold,
+graph-runner r13), the outcome and cost of each, in its refusal (`router`, `Refusal`, r57), as does a fan-out whose
 trigger referent the request does not name (r58) or that holds no read object (r59), with its node runs too
 (graph-runner r9, r10, i1295). What the read bindings return is spec_program_runtime_reads': read with the things the
 run's request names that each one's operation takes, the read objects at each one's reply path, a read the shop
@@ -167,6 +168,7 @@ class Broken(Refusal):
 
 UNNAMED = "shared referent the request does not name"
 UNTAKEN = "graph node outcome no graph transition takes"
+UNHELD = "graph node outcome whose graph transition's condition does not hold"
 
 
 def requested(inputs, transitions=None):
@@ -223,13 +225,15 @@ def router(operation):
     already ran, the outcome and cost of each (graph-runner r9, r10); one that forwards a referent with the read
     object the node run it leaves took (r51).
     A reply no transition leaving the node takes is refused, naming the node and the outcome, with the node runs
-    that already ran, the outcome and cost of each (r57)."""
+    that already ran, the outcome and cost of each (r57); so is one that a transition takes by its outcome when no
+    transition it takes goes on, as the condition of each does not hold (graph-runner r13, i1338), where a
+    transition taken on any outcome whose condition does not hold ends the run (graph-runner r4)."""
     def route(state):
         last, found = state.get("last") or {}, None
         leaving = [t for t in PROGRAM["transitions"] if (t["leaves"] or PROGRAM["entry"]) == operation]
         if not any(taken(t, last) for t in leaving):
             raise Refusal(UNTAKEN, [operation, ended(last)], state)
-        out = []
+        out, unheld = [], False
         for t in leaving:
             if not taken(t, last):
                 continue
@@ -238,6 +242,7 @@ def router(operation):
                 found = objects(state.get("inputs"), state) if found is None else found
                 env = seeded(t.get("binds"), state.get("inputs") or {}, found)
                 if t.get("condition") and not holds(t["condition"]["logic"], found, env):
+                    unheld = unheld or t.get("outcome") is not None
                     continue
             if t.get("fan-outs"):
                 env = triggered(t.get("names"), state.get("inputs") or {}, found, env)
@@ -253,6 +258,8 @@ def router(operation):
                 out.append(send(t["reaches"], state, last["takes"]))
             elif (END if t.get("exit") else t["reaches"]) not in out:
                 out.append(END if t.get("exit") else t["reaches"])
+        if not out and unheld:
+            raise Refusal(UNHELD, [operation, ended(last)], state)
         return out or [END]
     return route
 
