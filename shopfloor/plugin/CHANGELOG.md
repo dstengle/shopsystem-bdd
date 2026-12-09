@@ -47,6 +47,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The LangGraph adapter has an adapter spec** (i1317): `adapters/langgraph/` realises the graph runner port's lines
+  through three providers, each contract written from the adapter's side: LangGraph 1.3.0 (described), the Claude CLI
+  2.1.340 (to be run against it) and the shop's own commands (their `--json` envelope); its realisation lines, its
+  `uses:` and four adapter decisions in `adr/` (the state graph, a service node's command, an agent node's `claude -p`,
+  an agent's prompt).
 - **A graph run refused at a fan-out names the node runs already done** (i1295): a program `spec compile --target
   langgraph` writes, refused because a fan-out's trigger referent is not named or the fan-out holds no read object,
   now prints the node runs that already ran with the outcome and cost of each, their trace and cost, as a refusal of

@@ -1,0 +1,22 @@
+---
+id: module/missingmass.io/shopsystem/shopsystem-bdd/adapter/langgraph/shop
+kind: port
+imports: [graph-runner]
+---
+
+# The shop's commands
+
+## Purpose
+
+The shop's own commands as the LangGraph adapter asks them, restated from its contract: a command run with `--json`
+and the envelope it replies with.
+
+```model
+object command
+
+object envelope
+  relations: has → operation outcome (one)
+
+service shop
+  operation request(command)  outcomes: returned → an envelope
+```
