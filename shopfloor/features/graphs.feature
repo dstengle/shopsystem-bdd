@@ -912,8 +912,8 @@ Feature: Graphs
     And the program runtime names the cost c2
     And the node run n7 has the cost c2
 
-  @g58 @r58
-  Scenario: A program run without a trigger referent of a fan-out is refused, naming the node the fan-out reaches and the referent, instead of ending as finished
+  @g60 @r60
+  Scenario: A program run without a trigger referent of a fan-out is refused, naming the node the fan-out reaches, the referent and the node runs that already ran with the outcome and cost of each
     Given a fan-out f1
     And a graph transition g1
     And the graph transition g1 holds the fan-out f1
@@ -923,13 +923,38 @@ Feature: Graphs
     And the graph transition g1 reaches the graph node g2
     And a trigger referent t1
     And the fan-out f1 holds the trigger referent t1
+    And a node run n1
+    And the program p1 has the node run n1
+    And a node run n2
+    And the program p1 has the node run n2
+    And a node run n3
+    And the program p1 does not have the node run n3
+    And a node run n4
+    And the program p1 has the node run n4
+    And a node run n5
+    And the program p1 has the node run n5
+    And a node run n6
+    And the program p1 has the node run n6
+    And a node run n7
+    And the program p1 has the node run n7
     When the person runs the program p1 without a trigger referent
     Then the program runtime refuses this request
     And the program runtime names the graph node g2
     And the program runtime names the trigger referent t1
+    And the program runtime names the node run n1
+    And the program runtime names the node run n2
+    And the program runtime does not name the node run n3
+    And the program runtime names the operation outcome o1
+    And the node run n4 has the operation outcome o1
+    And the program runtime names the operation outcome o2
+    And the node run n5 has the operation outcome o2
+    And the program runtime names the cost c1
+    And the node run n6 has the cost c1
+    And the program runtime names the cost c2
+    And the node run n7 has the cost c2
 
-  @g59 @r59
-  Scenario: A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches and the fan-out, instead of ending as finished
+  @g61 @r61
+  Scenario: A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches, the fan-out and the node runs that already ran with the outcome and cost of each
     Given a fan-out f1
     And a graph transition g1
     And the graph transition g1 holds the fan-out f1
@@ -938,10 +963,35 @@ Feature: Graphs
     And a graph node g2
     And the graph transition g1 reaches the graph node g2
     And the fan-out f1 holds no read object
+    And a node run n1
+    And the program p1 has the node run n1
+    And a node run n2
+    And the program p1 has the node run n2
+    And a node run n3
+    And the program p1 does not have the node run n3
+    And a node run n4
+    And the program p1 has the node run n4
+    And a node run n5
+    And the program p1 has the node run n5
+    And a node run n6
+    And the program p1 has the node run n6
+    And a node run n7
+    And the program p1 has the node run n7
     When the person runs the program p1
     Then the program runtime refuses this request
     And the program runtime names the graph node g2
     And the program runtime names the fan-out f1
+    And the program runtime names the node run n1
+    And the program runtime names the node run n2
+    And the program runtime does not name the node run n3
+    And the program runtime names the operation outcome o1
+    And the node run n4 has the operation outcome o1
+    And the program runtime names the operation outcome o2
+    And the node run n5 has the operation outcome o2
+    And the program runtime names the cost c1
+    And the node run n6 has the cost c1
+    And the program runtime names the cost c2
+    And the node run n7 has the cost c2
 
   @g62 @r62
   Scenario: A read whose object lacks a model attribute its read binding supplies is refused, naming the read binding, the object and the attribute, instead of binding a referent to nothing
