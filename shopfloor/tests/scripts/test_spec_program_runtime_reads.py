@@ -50,7 +50,7 @@ READ = ("import json, sys\nbatch = sys.argv[sys.argv.index('--json') + 1]\n"
         "[{'id': batch + '-t1', 'status': 'open'}, {'id': batch + '-t2'}]}}}))\n")
 
 
-def test_a_program_run_whose_read_object_lacks_a_supplied_attribute_ends_broken(tmp_path):
+def test_a_program_run_ends_broken_on_a_read_object_lacking_an_attribute(tmp_path):
     """The program's source run alone: its read given the batch the request names, the read objects at its reply
     path, and the one without a status the run's failure as broken, naming it, with the node run that already ran."""
     import json
