@@ -48,6 +48,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`work chore` replaces the chore of a ready item too** (i1328, drafting r139): a ready item that holds a chore
+  takes another in its place, so widening a ready chore waits neither for its batch to open nor for `work reopen`;
+  a ready item that holds requirement lines is still refused.
+
 ## 0.63.0: batches that stop instead of looping, the graph runner port and the first adapter specs
 
 - **A task's finish refused a third time in a row for one reason parks its item** (i1330, batches r289, r290):
