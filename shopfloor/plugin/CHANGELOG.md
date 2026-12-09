@@ -51,6 +51,9 @@ been renamed or retired since.
 - **The batch brief's acceptance tests hold no variable** (i1341, batches r297): each task's test command is
   `shop features test`, run by the base checkout's interpreter, which runs pytest with `-p work_items` and the plugin's
   scripts on its path, so an agent granted only its interpreter runs the command as the brief gives it.
+- **A run of a graph compiled with `--target langgraph` evaluates a condition whose state verb's frame has a
+  preposition** (i1336): batches r273's `the kept change conflicts with a kept change` is read by the roles its
+  frame names, its transition taken while it holds, rather than ending the run with `KeyError: 'object'`.
 - **A task's changelog line is a file of its own, and the batch writes them all** (b1185, batches r295, r296): a
   task writes its line as `plugin/changelog.d/batch-<n>-t<k>.md`, never `plugin/CHANGELOG.md`; `work batch review`
   writes every entry of the batch's tasks under `## Unreleased` and removes them, so task branches no longer conflict
