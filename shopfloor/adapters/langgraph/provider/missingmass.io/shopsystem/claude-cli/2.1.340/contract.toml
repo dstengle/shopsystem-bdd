@@ -3,7 +3,8 @@
 # whole CLI. Its version is the one installed, 2.1.340 (Claude Code), named here in a comment as no key cites one. The
 # CLI has no published standard behind it and has surprised the adapter (it exits 0 without success, and
 # `--setting-sources ""` drops every permission a settings file would grant), so this contract is the one the adapter
-# runs against the CLI (decision 0187's third rule). Kept under the product's id until a third-party provider has an id
+# runs against the CLI (decision 0187's third rule), by the adapter spec's features/claude-cli.feature, run against
+# 2.1.341 as installed. Kept under the product's id until a third-party provider has an id
 # of its own.
 context = "bounded-context/missingmass.io/shopsystem/claude-cli"
 version = "2.1.340"
@@ -15,7 +16,7 @@ requirements = [
 terms = [
   "the Claude CLI (proper noun): The command-line tool `claude`, at the version installed, 2.1.340, run in print mode.",
   "plugin agent (noun): An agent a plugin defines, loaded from the plugin's folder with --plugin-dir and chosen with --agent.",
-  "final result (noun): The one JSON object `claude -p --output-format json` prints on its standard output once the agent's turn ends: `result`, the agent's reply as text; `is_error`, whether the run ended in an error; `total_cost_usd`, the run's cost in dollars. The process exits 0 even when `is_error` is true, so the result is read, never the exit.",
+  "final result (noun): The one JSON object `claude -p --output-format json` prints on its standard output once the agent's turn ends: `result`, the agent's reply as text; `is_error`, whether the run ended in an error; `total_cost_usd`, the run's cost in dollars. `is_error` is true or false. The process exits 0 when a tool denied left the agent's work undone, `is_error` false and the tool in `permission_denials`, and exits 1 on a final result whose `is_error` is true, so the result is read, never the exit.",
   "permission mode (noun): The mode --permission-mode grants the agent's tool calls: default, acceptEdits, plan or bypassPermissions.",
   "allowed tool (noun): A tool, or a tool with its argument pattern, --allowedTools lets the agent call without asking.",
   "prompt (verb, action): Run a plugin agent headless with `claude -p <prompt> --output-format json --setting-sources '' --plugin-dir <plugin> --agent <agent>`, adding --permission-mode and --allowedTools when the request grants them; `--setting-sources ''` reads no user, project or local settings, so the agent has only the permissions the request grants. Forms: prompts, prompted. Frame: <actor> prompts <plugin agent>.",
@@ -28,7 +29,7 @@ module = "print"
 module = "print"
 attributes = [
   "result (text)",
-  "is_error (text)",
+  "is_error: true | false",
   "total_cost_usd (number)",
 ]
 

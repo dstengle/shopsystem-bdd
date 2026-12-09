@@ -1,0 +1,41 @@
+# written by hand from the Claude CLI's contract, provider/missingmass.io/shopsystem/claude-cli/2.1.340/contract.toml
+# (print#r1-r3), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
+# (decision 0187's third rule): skipped where no claude is installed or it has no credentials
+Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
+  A plugin agent is prompted as the adapter prompts it: claude -p <prompt> --output-format json --setting-sources ''
+  --plugin-dir <plugin> --agent <agent>, with --permission-mode and --allowedTools where the request grants them.
+
+  @r1 @r3
+  Scenario: A plugin agent prompted replies one final result with its reply, that it is no error and its cost
+    Given a plugin agent
+    When the client prompts the plugin agent to "Reply with the word ok."
+    Then the Claude CLI prints one final result
+    And the final result's is_error is false
+    And the final result's result is the plugin agent's reply
+    And the final result's total_cost_usd is a number
+    And the Claude CLI exits 0
+
+  @r1 @r3
+  Scenario: A run that ends in an error is a final result whose is_error is true
+    Given a plugin agent
+    When the client prompts the plugin agent to "Reply with the word ok." on the model "claude-no-such-model"
+    Then the Claude CLI prints one final result
+    And the final result's is_error is true
+    And the final result's total_cost_usd is a number
+
+  @r2
+  Scenario: A tool not in the allowed tools is denied, the run exiting 0 with no error though its work is not done
+    Given a plugin agent
+    When the client prompts the plugin agent to "Run the shell command: touch made.txt" with the permission mode "dontAsk" and the allowed tools "Bash(echo:*)"
+    Then the file "made.txt" is not made
+    And the final result's permission_denials name the tool "Bash"
+    And the final result's is_error is false
+    And the Claude CLI exits 0
+
+  @r2
+  Scenario: A tool in the allowed tools is allowed with the setting sources empty
+    Given a plugin agent
+    When the client prompts the plugin agent to "Run the shell command: touch made.txt" with the permission mode "dontAsk" and the allowed tools "Bash(touch:*)"
+    Then the file "made.txt" is made
+    And the final result's permission_denials are none
+    And the final result's is_error is false
