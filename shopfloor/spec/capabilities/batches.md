@@ -452,3 +452,12 @@ graph: batches.run
 graph: batches.run
 - [r294] While a batch is `building` and every task of the batch is `done`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
 
+### [g295] A batch submitted writes each changelog entry of its tasks into the changelog and keeps none of them
+- [r295] While a task of a batch has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+
+### [g296] A chore task whose kept change touches its own changelog entry finishes
+- [r296] While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches the changelog entry of the task and the chore does not break in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
+### [g297] A batch opened keeps a brief whose test commands hold no variable
+- [r297] While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable.
+

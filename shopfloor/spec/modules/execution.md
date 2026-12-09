@@ -53,6 +53,7 @@ object task
   relations: has → workspace (many)
   relations: has → test run (many)
   relations: has → refused finish (many)
+  relations: has → changelog entry (one)
 
 object proposed change
   relations: holds → kept change (many); has → review (many)
@@ -231,4 +232,9 @@ graph batches.run
 
 object refused finish
   relations: has → reason (one)
+
+object changelog kind of file
+  relations: holds → changelog entry (many)
+
+object changelog entry kind of file
 ```
