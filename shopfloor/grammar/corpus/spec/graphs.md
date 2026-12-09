@@ -880,26 +880,6 @@ shall [x6: agent the person (constant), x7: compile target the langgraph target 
     return(e2, subject: x10, object: x11)
 ```
 
-## r50
-From: i1289 r50.
-
-```reading
-While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the operation outcome.
-shall [x5: agent the person (constant), x6: service the program runtime (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: program, x2: graph node, x3: operation outcome]
-    end with(subject: x2, object: x3)
-    in(x2, x1)
-    not [x4: graph transition]
-      leave(subject: x4, object: x2)
-      in(x3, x4)
-  if
-    request(e1, program runtime.run, subject: x5, object: x1)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x2)
-    name(e4, subject: x6, object: x3)
-```
-
 ## r51
 From: i1286 r51.
 
@@ -1040,6 +1020,40 @@ shall [x7: agent the person (constant), x8: compile target the langgraph target 
     of(x14, x13)
     in(x13, x12)
     return(e2, subject: x11, object: x12)
+```
+
+## r57
+Retires: r50. From: i1290 r57.
+
+```reading
+While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node, the operation outcome, every node run of the program, the operation outcome of every node run of the program and the cost of every node run of the program.
+shall [x5: agent the person (constant), x6: service the program runtime (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: program, x2: graph node, x3: operation outcome]
+    end with(subject: x2, object: x3)
+    in(x2, x1)
+    not [x4: graph transition]
+      leave(subject: x4, object: x2)
+      in(x3, x4)
+  if
+    request(e1, program runtime.run, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+    name(e4, subject: x6, object: x3)
+    every [x8: node run]
+      of(x8, x1)
+      scope
+        name(e5, subject: x6, object: x8)
+    every [x9: node run]
+      of(x9, x1)
+      scope [x10: operation outcome]
+        of(x10, x9)
+        name(e6, subject: x6, object: x10)
+    every [x11: node run]
+      of(x11, x1)
+      scope [x12: cost]
+        of(x12, x11)
+        name(e7, subject: x6, object: x12)
 ```
 
 ## r58

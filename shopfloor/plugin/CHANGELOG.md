@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program refused at a node keeps what its earlier nodes ran and spent** (i1290): a program run whose node
+  ends with an outcome no transition leaving it takes prints its refusal with the node runs that already ran
+  (`runs`, each with its outcome and cost), their `trace` and their total `cost`, as a finished run's final state
+  holds them, not the node and the outcome alone.
 - **A program run whose fan-out has nothing to range over is refused, not finished** (i1291): a program `shop spec
   compile --target langgraph` writes refuses its run, naming the node the fan-out reaches, when the fan-out relates its
   objects to a trigger referent the run's `--inputs` does not name (`trigger referent the request does not name`,

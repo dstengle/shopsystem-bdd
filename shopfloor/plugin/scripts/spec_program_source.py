@@ -1,8 +1,9 @@
 """The source of a program (graphs r27-r35, i1244): spec_program's program written as one Python file that runs alone
 as a LangGraph state graph, `python3 <file> [--inputs <json>] [--arguments <json>]`, printing its final state as JSON,
 or, when the run's request names no object of a shared referent's kind (r44), a node's reply is one no transition
-leaving it takes (r50) or a fan-out names a trigger referent the request does not name or holds no read object (r58,
-r59), its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "message"}]}`.
+leaving it takes (r57) or a fan-out names a trigger referent the request does not name or holds no read object (r58,
+r59), its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "message"}], "runs", "trace",
+"cost"}`, with the node runs that already ran, the outcome and cost of each.
 
 The file holds spec_program_runtime_nodes', spec_program_runtime_fans' and spec_program_runtime's source, as they are
 but their imports of each other, then the constants it reads: the program as data
@@ -26,9 +27,11 @@ graph of its nodes and transitions. Run it as `python3 <this file> [--inputs <js
 MAIN = '''
 
 def refuse(e):
-    """The run's refusal printed: its reason and the names it names."""
-    print(json.dumps({"outcome": "refused", "errors": [{"reason": e.reason, "names": e.names, "message": str(e)}]},
-                     indent=2))
+    """The run's refusal printed: its reason and the names it names, and, refused at a node, the node runs that
+    already ran, the outcome and cost of each, their trace and their cost, as a finished run's final state holds them
+    (r57); a request refused before any node runs holds none."""
+    print(json.dumps({"outcome": "refused", "errors": [{"reason": e.reason, "names": e.names, "message": str(e)}],
+                      **e.spent}, indent=2, default=str))
     print("refused: %s" % e, file=sys.stderr)
 
 

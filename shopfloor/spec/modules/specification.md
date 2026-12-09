@@ -652,6 +652,7 @@ object langgraph target kind of compile target
 
 object program
   relations: holds → graph node | graph transition (many)
+  relations: has → node run (many)
 
 object graph adapter contract kind of adapter contract
   relations: holds → node binding | read binding (many)
@@ -692,6 +693,8 @@ object allowed tool
 
 object node run
   relations: takes → read object (one)
+  relations: has → operation outcome (one)
+  relations: has → cost (one)
 
 object read object
 
