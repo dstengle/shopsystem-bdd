@@ -1056,11 +1056,11 @@ shall [x5: agent the person (constant), x6: service the program runtime (constan
         name(e7, subject: x6, object: x12)
 ```
 
-## r58
-From: i1291 r58.
+## r60
+Retires: r58. From: i1294 r60.
 
 ```reading
-While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a trigger referent, if the person runs the program without a trigger referent, then the program runtime shall refuse the request and name the graph node and the trigger referent.
+While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a trigger referent, if the person runs the program without a trigger referent, then the program runtime shall refuse the request and name the graph node, the trigger referent, every node run of the program, the operation outcome of every node run of the program and the cost of every node run of the program.
 shall [x6: agent the person (constant), x7: service the program runtime (constant), x8: request "the request the trigger makes" (indexical)]
   while [x1: program, x2: graph transition, x3: fan-out, x4: graph node, x5: trigger referent]
     in(x3, x2)
@@ -1074,13 +1074,27 @@ shall [x6: agent the person (constant), x7: service the program runtime (constan
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x4)
     name(e4, subject: x7, object: x5)
+    every [x9: node run]
+      of(x9, x1)
+      scope
+        name(e5, subject: x7, object: x9)
+    every [x10: node run]
+      of(x10, x1)
+      scope [x11: operation outcome]
+        of(x11, x10)
+        name(e6, subject: x7, object: x11)
+    every [x12: node run]
+      of(x12, x1)
+      scope [x13: cost]
+        of(x13, x12)
+        name(e7, subject: x7, object: x13)
 ```
 
-## r59
-From: i1291 r59.
+## r61
+Retires: r59. From: i1294 r61.
 
 ```reading
-While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds no read object, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the fan-out.
+While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds no read object, if the person runs the program, then the program runtime shall refuse the request and name the graph node, the fan-out, every node run of the program, the operation outcome of every node run of the program and the cost of every node run of the program.
 shall [x6: agent the person (constant), x7: service the program runtime (constant), x8: request "the request the trigger makes" (indexical)]
   while [x1: program, x2: graph transition, x3: fan-out, x4: graph node]
     in(x3, x2)
@@ -1094,4 +1108,18 @@ shall [x6: agent the person (constant), x7: service the program runtime (constan
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x4)
     name(e4, subject: x7, object: x3)
+    every [x9: node run]
+      of(x9, x1)
+      scope
+        name(e5, subject: x7, object: x9)
+    every [x10: node run]
+      of(x10, x1)
+      scope [x11: operation outcome]
+        of(x11, x10)
+        name(e6, subject: x7, object: x11)
+    every [x12: node run]
+      of(x12, x1)
+      scope [x13: cost]
+        of(x13, x12)
+        name(e7, subject: x7, object: x13)
 ```

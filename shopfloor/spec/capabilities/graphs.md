@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g50, r50]
-unbuilt: []
+retired: [g50, r50, g58, r58, g59, r59]
+unbuilt: [r60, r61]
 ---
 
 # Graphs
@@ -167,9 +167,9 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g57] A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node, the outcome and the node runs that already ran with the outcome and cost of each
 - [r57] While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node, the operation outcome, every node run of the program, the operation outcome of every node run of the program and the cost of every node run of the program.
 
-### [g58] A program run without a trigger referent of a fan-out is refused, naming the node the fan-out reaches and the referent, instead of ending as finished
-- [r58] While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a trigger referent, if the person runs the program without a trigger referent, then the program runtime shall refuse the request and name the graph node and the trigger referent.
+### [g60] A program run without a trigger referent of a fan-out is refused, naming the node the fan-out reaches, the referent and the node runs that already ran with the outcome and cost of each
+- [r60] While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a trigger referent, if the person runs the program without a trigger referent, then the program runtime shall refuse the request and name the graph node, the trigger referent, every node run of the program, the operation outcome of every node run of the program and the cost of every node run of the program.
 
-### [g59] A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches and the fan-out, instead of ending as finished
-- [r59] While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds no read object, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the fan-out.
+### [g61] A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches, the fan-out and the node runs that already ran with the outcome and cost of each
+- [r61] While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds no read object, if the person runs the program, then the program runtime shall refuse the request and name the graph node, the fan-out, every node run of the program, the operation outcome of every node run of the program and the cost of every node run of the program.
 
