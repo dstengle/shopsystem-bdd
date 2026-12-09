@@ -48,6 +48,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A run of a graph compiled with `--target langgraph` evaluates a condition whose state verb's frame has a
+  preposition** (i1336): batches r273's `the kept change conflicts with a kept change` is read by the roles its
+  frame names, its transition taken while it holds, rather than ending the run with `KeyError: 'object'`.
 - **batches.run carries a resumed batch on from where it stands** (i1339, batches r293, r294 retiring r263): its
   running tasks are built only while one is running, and a resumed building batch whose every task is done is
   submitted, so a rerun of a half-run batch is no longer refused at its fan-out.
