@@ -170,3 +170,33 @@ def test_a_plugin_agent_runs_with_the_permissions_its_node_grants(monkeypatch):
     assert seen[0][-5:] == ["--permission-mode", "dontAsk", "--allowedTools", "Bash(python3:*)", "Read"]
     rt.run_agent("a", "go")
     assert "--permission-mode" not in seen[1] and "--allowedTools" not in seen[1]
+
+
+def test_a_fan_out_runs_its_node_once_for_each_read_object_its_box_holds_of(monkeypatch):
+    """r54 (i1286): one Send of the node reached for each object of the fan-out's kind its `every` body holds of."""
+    fan = {"ref": "x1", "kind": "note", "logic": box("every", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": None, "reason": None, "fan-outs": [fan]}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    monkeypatch.setattr(rt, "objects", lambda: NOTES)
+    sent = rt.router("a")({"last": {"outcome": None}, "inputs": {}})
+    assert [(s.node, s.arg["takes"]) for s in sent] == [("b", {"kind": "note", "object": NOTES["note"][0]})]
+
+
+def test_a_forwarding_transition_runs_its_node_with_the_read_object_the_run_it_leaves_took(monkeypatch):
+    """r51 (i1286): the node reached takes the object the last node run took; an exit is still the end."""
+    takes = {"kind": "note", "object": {"id": "n2"}}
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "b", "reaches": "c", "outcome": "done", "reason": None, "forwards": [{"ref": "x1", "kind": "note"}]}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    sent = rt.router("b")({"last": {"outcome": "done", "takes": takes}})
+    assert [(s.node, s.arg["takes"]) for s in sent] == [("c", takes)]
+
+
+def test_a_node_run_s_arguments_are_its_read_object_s():
+    """A parameter naming a thing of the object's kind is its id, one named after an attribute that attribute's value."""
+    node = {"parameters": [{"name": "note", "positional": 1, "option": None, "flag": False, "kind": "note"},
+                           {"name": "priority", "positional": None, "option": "--priority", "flag": False,
+                            "kind": None},
+                           {"name": "tag", "positional": None, "option": "--tag", "flag": False, "kind": "tag"}]}
+    assert rt.arguments(node, "note", {"id": "n1", "priority": "high"}) == ["n1", "--priority", "high"]

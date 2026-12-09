@@ -1,7 +1,7 @@
 """The runtime of a program `spec compile --target langgraph` writes (graphs r27-r35, i1244), embedded in the program's
 source by spec_program_source so that the program runs alone, with LangGraph and the standard library: it imports no
-module of the plugin and names no path of its own, taking the context folder, the plugin's home and its programs from
-the constants the program sets before it (`CONTEXT`, `PLUGIN`, `PROGRAMS`, `PROGRAM`).
+module of the plugin and names no path of its own, taking the program as data from the constant the program sets
+after it (`PROGRAM`); what runs a node is spec_program_runtime_nodes', embedded before it.
 
 A node runs what its binding invokes: a script command as the CLI adapter runs it (`<program> <words> --json`, the
 outcome read off the envelope, never off the exit), or a plugin agent headless (`claude -p` isolated with
@@ -13,81 +13,39 @@ logical form of its line's While clause, holds of the objects the read bindings 
 trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind; a run
 whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44), and a
 node's reply no transition leaving it takes refuses the run, naming the node and the outcome (`router`, r50)."""
-import json
 import re
-import subprocess
-import sys
+import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
-AGENT_TIMEOUT = 3600
+from spec_program_runtime_nodes import (
+    arguments,
+    ident,
+    prompt,
+    reply,
+    run_agent,
+    run_script,
+)
+
 START, END = "__start__", "__end__"     # LangGraph's own names of a graph's start and end
-PROGRAM, PROGRAMS, CONTEXT, PLUGIN = {}, {}, ".", "."     # the program sets them after this source
-
-
-def reply(outcome, reason=None, content=None, cost=0.0):
-    return {"outcome": outcome, "reason": reason, "content": content, "cost": cost}
-
-
-def run_script(command, arguments=()):
-    """A script command run in the context folder: its envelope's outcome, first reason and content."""
-    words = command.split()
-    found = subprocess.run([sys.executable, PROGRAMS.get(words[0], words[0]), *words[1:], "--json", *arguments],
-                           capture_output=True, text=True, cwd=CONTEXT)
-    try:
-        said = json.loads(found.stdout)
-    except ValueError:
-        return reply("broken", (found.stderr or found.stdout).strip())
-    first = (said.get("errors") or [{}])[0]
-    return reply(said.get("outcome"), first.get("reason"), said.get("content"))
-
-
-def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None):
-    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with. It runs with
-    the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
-    without otherwise."""
-    args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
-            "--agent", agent]
-    grants = grants or {}
-    if grants.get("permission mode"):
-        args += ["--permission-mode", grants["permission mode"]]
-    if grants.get("allowed tools"):
-        args += ["--allowedTools", *grants["allowed tools"]]
-    process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=CONTEXT)
-    try:
-        out, err = process.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        process.terminate()
-        process.communicate()
-        return reply("broken", "timed out")
-    try:
-        result = json.loads(out)
-    except ValueError:
-        return reply("broken", (err or out).strip())
-    cost = float(result.get("total_cost_usd") or 0.0)
-    found = re.findall(r"\{[^{}]*\"outcome\"[^{}]*\}", str(result.get("result") or ""))
-    if not found:
-        return reply("broken", "no JSON reply", cost=cost)
-    said = json.loads(found[-1])
-    return reply(said.get("outcome"), said.get("reason"), said, cost)
-
-
-def prompt(node, state):
-    return ("Carry out the operation %s with the inputs %s. End your reply with one JSON object: "
-            '{"outcome": "done" | "refused" | "failed", "reason": "<the reason of a refusal>"}.'
-            % (node["operation"], json.dumps(state.get("inputs", {}))))
+PROGRAM = {}     # the program sets it, and spec_program_runtime_nodes' constants, after this source
 
 
 def runner(node):
-    """The node's function: runs its binding, keeps its reply as the state's last."""
+    """The node's function: one node run, its binding run with the arguments of the read object it takes (a fan-out's
+    or a forwarding transition's, `takes`), else the run's for its operation; kept as the state's last and its run."""
     def run(state):
-        bound = node.get("invokes") or {}
+        bound, takes = node.get("invokes") or {}, state.get("takes")
+        words = (arguments(node, takes["kind"], takes["object"]) if takes
+                 else state.get("arguments", {}).get(node["operation"], []))
         if "script command" in bound:
-            said = run_script(bound["script command"], state.get("arguments", {}).get(node["operation"], []))
+            said = run_script(bound["script command"], words)
         elif "plugin agent" in bound:
             said = run_agent(bound["plugin agent"], prompt(node, state), grants=node.get("grants"))
         else:
             said = reply(None)
-        return {"last": {"operation": node["operation"], **said}, "cost": state.get("cost", 0.0) + said["cost"],
-                "trace": state.get("trace", []) + [[node["operation"], said["outcome"], said["reason"]]]}
+        kept = {"node": node["operation"], "takes": takes, "arguments": list(words), "outcome": said["outcome"],
+                "reason": said["reason"]}
+        return {"last": {"operation": node["operation"], **said, "takes": takes}, "cost": said["cost"],
+                "trace": [[node["operation"], said["outcome"], said["reason"]]], "runs": [kept]}
     return run
 
 
@@ -100,9 +58,6 @@ def objects():
         out[kind] = content if isinstance(content, list) else [] if content is None else [content]
     return out
 
-
-def ident(x):
-    return x.get("id", x.get("name", json.dumps(x, sort_keys=True))) if isinstance(x, dict) else x
 
 
 def matches(held, other):
@@ -246,9 +201,25 @@ def ended(last):
     return "%s: %s" % (outcome, reason) if outcome == "refused" and reason else str(outcome)
 
 
+def fanned(fan, found, env):
+    """The read objects of a fan-out (r54): each object of its kind the read bindings return that its `every` box's
+    body holds of, its other referents bound as `env` binds them."""
+    box = {**fan["logic"], "op": "some", "scope": None}
+    return [o for o in found.get(fan["kind"], []) if holds(box, found, {**env, fan["ref"]: o})]
+
+
+def send(node, state, takes):
+    """A run of the node `node` that takes the read object `takes` ({kind, object}): LangGraph's Send of it."""
+    from langgraph.types import Send
+    return Send(node, {"inputs": state.get("inputs") or {}, "arguments": state.get("arguments") or {},
+                       "takes": takes})
+
+
 def router(operation):
     """The edges out of the operation's node: each transition leaving it taken on the last reply, while its
     condition holds, its shared referents the objects the run's request names (`seeded`); the end when none is.
+    A transition with a fan-out runs the node it reaches once for each of its read objects (`fanned`, r54), one
+    that forwards a referent with the read object the node run it leaves took (r51).
     A reply no transition leaving the node takes is refused, naming the node and the outcome (r50)."""
     def route(state):
         last, found = state.get("last") or {}, None
@@ -259,28 +230,38 @@ def router(operation):
         for t in leaving:
             if not taken(t, last):
                 continue
-            if t.get("condition"):
+            env = {}
+            if t.get("condition") or t.get("fan-outs"):
                 found = objects() if found is None else found
                 env = seeded(t.get("binds"), state.get("inputs") or {}, found)
-                if not holds(t["condition"]["logic"], found, env):
+                if t.get("condition") and not holds(t["condition"]["logic"], found, env):
                     continue
-            out.append(END if t.get("exit") else t["reaches"])
-        return list(dict.fromkeys(out)) or [END]
+            if t.get("fan-outs"):
+                out += [send(t["reaches"], state, {"kind": f["kind"], "object": o}) for f in t["fan-outs"]
+                        for o in fanned(f, found, env)]
+            elif t.get("forwards") and last.get("takes") and not t.get("exit"):
+                out.append(send(t["reaches"], state, last["takes"]))
+            elif (END if t.get("exit") else t["reaches"]) not in out:
+                out.append(END if t.get("exit") else t["reaches"])
+        return out or [END]
     return route
 
 
 def build():
     """The LangGraph state graph of the program, compiled: entered at its entry node."""
-    from typing import TypedDict
+    import operator
+    from typing import Annotated, TypedDict
 
     from langgraph.graph import StateGraph
 
-    class State(TypedDict, total=False):
+    class State(TypedDict, total=False):     # node runs of one step each add their own, a fan-out's side by side
         inputs: dict
         arguments: dict
-        last: dict
-        cost: float
-        trace: list
+        takes: dict
+        last: Annotated[dict, lambda held, said: said]
+        cost: Annotated[float, operator.add]
+        trace: Annotated[list, operator.add]
+        runs: Annotated[list, operator.add]
     graph = StateGraph(State)
     for node in PROGRAM["nodes"]:
         graph.add_node(node["operation"], runner(node))

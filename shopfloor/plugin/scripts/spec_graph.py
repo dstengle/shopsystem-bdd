@@ -97,8 +97,8 @@ def _by_service(atom):
 class Line:
     """What one line's logical form says to the graph: the operations its trigger requests (`governs`, with whether a
     service requests it), the request its trigger replies to (`replied`, its outcome and reason), the operations its
-    response requests (`requests`), and whether it has a trigger and a precondition; its trigger's part (`when`) and
-    its While clause's box (`condition`)."""
+    response requests (`requests`), and whether it has a trigger and a precondition; its trigger's part (`when`), its
+    While clause's box (`condition`) and its response's part (`response`)."""
 
     def __init__(self, ident, text, form):
         import spec_lf_reply
@@ -118,6 +118,7 @@ class Line:
             self.outcome = REPLIES[acts[0].args[1]] if acts else None
             self.reason = next((spec_lf_reply.reason_text(r) for r in said
                                 if spec_lf_reply.reasoned(r) and r.args[1] == ref), None)
+        self.response = next((p for p in form.parts if p.op == "response"), None)
         response = [a for p in form.parts if p.op == "response" for a in _atoms(p.body, inside_not=False)]
         self.requests = [a.args[1] for a in response if a.pred == "request" and not isinstance(a.args[0], Ref)]
         self.reaches = reached(said + response, response, self.governs)
