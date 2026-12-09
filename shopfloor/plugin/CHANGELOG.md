@@ -48,6 +48,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`work batch done` keeps the count of a task's refused finishes** (i1340, batches r291, r292): each refusal of
+  the finish is kept with its reason and a finish done forgets them, so any driver, not only `work batch advance`, reads
+  how often a task's finish was refused in a row and parks its item at the third.
 - **`work chore` replaces the chore of a ready item too** (i1328, drafting r139): a ready item that holds a chore
   takes another in its place, so widening a ready chore waits neither for its batch to open nor for `work reopen`;
   a ready item that holds requirement lines is still refused.
