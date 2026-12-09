@@ -31,7 +31,7 @@ list supplies no model attribute (r45)) is refused before anything else, naming 
 path>:<line>` (r40, i1274). A member line's shared referent (r39) the program binds to the thing the run's request
 names, so an operation that does not take its kind is refused, naming the requirement and the shared referent's kind
 (`untaken`, r43, i1277). A transition's fan-out and forwarded referents (r52, r53), and each node's parameters, are
-spec_program_flow's."""
+spec_program_flow's; a transition's node reply and an agent node's prompt (r55, r56) spec_program_prompt's."""
 import dataclasses
 import re
 import tomllib
@@ -39,6 +39,7 @@ import tomllib
 import adapter_cli
 import spec_graph
 import spec_program_flow
+import spec_program_prompt
 from plumbing import layout
 from plumbing.shop_refused import Refused
 from spec_lf_core import Atom, Box, Ref
@@ -220,20 +221,12 @@ def condition(box, phrases):
     return {"form": "\n".join(spec_lf.box(box, 0)), "logic": data(box), "reads": refers(box, phrases)}
 
 
-def _refs(x):
-    if isinstance(x, Ref):
-        yield x
-    elif isinstance(x, (list, tuple)):
-        for y in x:
-            yield from _refs(y)
-
-
 def binds(line):
     """The shared referents of the line: each referent of its While box that its trigger names too, {ref, kind} in
     the box's order. The program binds each to the object the run's request names, never to any of its kind."""
     if line.condition is None or line.when is None:
         return []
-    named = {r.name for a in _items(line.when) for r in _refs(a.args)}
+    named = {r.name for a in _items(line.when) for r in spec_program_flow.refs(a.args)}
     return [{"ref": r.name, "kind": r.kind} for r in line.condition.refs if r.name in named]
 
 
@@ -292,7 +285,9 @@ def program(root, operation):
               "parameters": spec_program_flow.parameters(model, adapter_cli.read(root), n["operation"])}
              for n in graph["nodes"]]
     transitions = [{**t, "condition": conditions.get(t["requirement"]), "binds": shared.get(t["requirement"], []),
-                    **spec_program_flow.passes(read, t)} for t in graph["transitions"]]
+                    "reply": spec_program_prompt.reply(t, operation), **spec_program_flow.passes(read, t)}
+                   for t in graph["transitions"]]
+    nodes = [{**n, "prompt": spec_program_prompt.prompt(model, n, transitions, operation)} for n in nodes]
     reads = {kind: {"operation": r.get("operation"), "command": r.get("command"), "supplies": r.get("supplies", [])}
              for kind, r in held["reads"].items()}
     compared = orders([x.condition for x in read if x.condition is not None], vocab) if vocab else {}

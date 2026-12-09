@@ -2599,20 +2599,6 @@ shall [x3: service the batches service (constant), x6: agent the driver (constan
     request(e2, batches.submit, subject: x6, object: x1)
 ```
 
-## r266
-From: i1246 r266.
-
-```reading
-When the batches service completes the request to submit a batch and returns a proposed change, the driver shall review the proposed change.
-shall [x1: service the batches service (constant), x5: agent the driver (constant)]
-  when [x2: request, x3: batch, x4: proposed change]
-    request(x2, batches.submit, object: x3)
-    complete(e1, subject: x1, object: x2)
-    result(x2, x4)
-  response
-    request(e2, reviews.review, subject: x5, object: x4)
-```
-
 ## r267
 From: i1246 r267.
 
@@ -2873,4 +2859,52 @@ shall [x4: service the reviews service (constant), x7: service the batches servi
   response [x8: request]
     request(x8, batches.run, object: x1)
     complete(e2, subject: x7, object: x8)
+```
+
+## r283
+From: i1288 r283.
+
+```reading
+While a batch is `in-review` and the batch has a head, when the driver briefs the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head and return the review brief.
+shall [x3: agent the driver (constant), x4: service the batches service (constant)]
+  while [x1: batch, x2: head]
+    status(x1) = `in-review`
+    of(x2, x1)
+  when
+    request(e1, batches.brief, subject: x3, object: x1)
+  response [x5: review folder, x6: review brief]
+    of(x5, x1)
+    for(x6, x2)
+    in(x6, x5)
+    keep(e2, subject: x4, object: x5)
+    return(e3, subject: x4, object: x6)
+```
+
+## r284
+Retires: r266. From: i1288 r284.
+
+```reading
+When the batches service completes the request to submit a batch and returns a proposed change, the driver shall brief the batch.
+shall [x1: service the batches service (constant), x5: agent the driver (constant)]
+  when [x2: request, x3: batch, x4: proposed change]
+    request(x2, batches.submit, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response
+    request(e2, batches.brief, subject: x5, object: x3)
+```
+
+## r285
+From: i1288 r285.
+
+```reading
+When the batches service completes the request to brief a batch and returns a review brief, the driver shall review the proposed change of the batch.
+shall [x1: service the batches service (constant), x5: agent the driver (constant)]
+  when [x2: request, x3: batch, x4: review brief]
+    request(x2, batches.brief, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x4)
+  response [x6: proposed change]
+    of(x6, x3)
+    request(e2, reviews.review, subject: x5, object: x6)
 ```

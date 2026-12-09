@@ -620,6 +620,7 @@ object graph node
   relations: grants → permission mode | allowed tool (many)
   relations: ends with → operation outcome (one)
   relations: has → node run (many)
+  relations: has → agent prompt (one, optional)
 
 object graph transition
   relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
@@ -627,6 +628,7 @@ object graph transition
   relations: binds → shared referent (many)
   relations: holds → fan-out (many)
   relations: forwards → forwarded referent (many)
+  relations: has → node reply (one)
 
 object Mermaid flowchart kind of artifact
 
@@ -693,4 +695,10 @@ object node run
 object read object
 
 object forwarded referent kind of referent
+
+object agent prompt kind of text
+  relations: for → operation (one)
+  relations: holds → referent | node reply (many)
+
+object node reply kind of text
 ```

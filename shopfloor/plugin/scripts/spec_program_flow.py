@@ -17,12 +17,13 @@ from spec_lf_core import Atom, Box, Ref
 UNPASSED = ("constant", "parameter", "indexical")
 
 
-def _refs(x):
+def refs(x):
+    """Each referent of a logical form's argument, its lists walked."""
     if isinstance(x, Ref):
         yield x
     elif isinstance(x, (list, tuple)):
         for y in x:
-            yield from _refs(y)
+            yield from refs(y)
 
 
 def _items(items):
@@ -70,7 +71,7 @@ def named(line):
     if getattr(line, "when", None) is None:
         return []
     out = []
-    for r in (r for a in _items(line.when.body) if isinstance(a, Atom) for r in _refs(a.args)):
+    for r in (r for a in _items(line.when.body) if isinstance(a, Atom) for r in refs(a.args)):
         if r.origin not in UNPASSED and all(f["ref"] != r.name for f in out):
             out.append({"ref": r.name, "kind": r.kind})
     return out
@@ -81,9 +82,9 @@ def forwards(line, operation):
     in the trigger's order."""
     if line.when is None or line.response is None:
         return []
-    named = {r.name for a in _requests(line.response.body, operation) for r in _refs(a.args)}
+    named = {r.name for a in _requests(line.response.body, operation) for r in refs(a.args)}
     out = []
-    for r in (r for a in _items(line.when.body) if isinstance(a, Atom) for r in _refs(a.args)):
+    for r in (r for a in _items(line.when.body) if isinstance(a, Atom) for r in refs(a.args)):
         if r.origin not in UNPASSED and r.name in named and all(f["ref"] != r.name for f in out):
             out.append({"ref": r.name, "kind": r.kind})
     return out

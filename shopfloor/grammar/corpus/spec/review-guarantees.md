@@ -238,3 +238,27 @@ shall [x9: service the reviews service (constant)]
     notify(e3, subject: x9, object: x7, of: x11)
     notify(e4, subject: x9, object: x7, of: x6)
 ```
+
+## r15
+From: i1288 r15.
+
+```reading
+While a review folder of a batch holds a review brief for the head of the batch, when the driver reviews the proposed change of the batch, the reviews service shall keep a findings file in the review folder that holds a reply of `pr-reviewer` that follows the review brief and return a review that holds the reply.
+shall [x5: agent the driver (constant), x7: service the reviews service (constant), x10: dispatch `pr-reviewer` (constant)]
+  while [x1: review folder, x2: batch, x3: review brief, x4: head]
+    of(x1, x2)
+    of(x4, x2)
+    for(x3, x4)
+    in(x3, x1)
+  when [x6: proposed change]
+    of(x6, x2)
+    request(e1, reviews.review, subject: x5, object: x6)
+  response [x8: findings file, x9: reply, x11: review]
+    in(x8, x1)
+    of(x9, x10)
+    follow(subject: x9, object: x3)
+    in(x9, x8)
+    keep(e2, subject: x7, object: x8)
+    in(x9, x11)
+    return(e3, subject: x7, object: x11)
+```
