@@ -7,10 +7,10 @@ imports: [request]
 realises: [graph-runner#r1, graph-runner#r2, graph-runner#r3, graph-runner#r4, graph-runner#r5, graph-runner#r6, graph-runner#r7, graph-runner#r8, graph-runner#r9, graph-runner#r10]
 providers: [bounded-context/missingmass.io/shopsystem/langgraph@1.3.0, bounded-context/missingmass.io/shopsystem/claude-cli@2.1.340, bounded-context/missingmass.io/shopsystem/shopsystem-bdd@0.62.0]
 uses:
-  - graph-runner.run → langgraph.compile
-  - graph-runner.run → langgraph.invoke
-  - graph-runner.run → claude-cli.print
-  - graph-runner.run → shop.request
+  - graph runner.run → langgraph.compile
+  - graph runner.run → langgraph.invoke
+  - graph runner.run → claude-cli.print
+  - graph runner.run → shop.request
 ---
 
 # the LangGraph adapter

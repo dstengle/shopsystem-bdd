@@ -58,6 +58,12 @@ def test_an_operation_of_another_provider_is_not_declared(tmp_path, monkeypatch)
     assert ["inventory.hold" in p for p in adapter_uses.problems(root)] == [True]
 
 
+def test_a_port_service_named_with_spaces_or_hyphens_reads(tmp_path, monkeypatch):
+    root = spec(tmp_path, monkeypatch, "stock room.reserve → inventory.hold", "stock-room.reserve → inventory.hold")
+    assert adapter_uses.entries(root) == ([("stock room.reserve", "inventory.hold", None),
+                                           ("stock-room.reserve", "inventory.hold", None)], [])
+
+
 def test_an_entry_that_does_not_read_is_a_problem(tmp_path, monkeypatch):
     root = spec(tmp_path, monkeypatch, "stock.reserve → inventory.hold", "reserve with hold")
     assert [p for p in adapter_uses.problems(root) if "reserve with hold" in p]

@@ -16,7 +16,8 @@ from model_parse import as_list, frontmatter
 from plumbing import layout
 
 OP = r"[a-z0-9][\w-]*\.[a-z0-9][\w-]*"
-ENTRY = re.compile(rf"^(?P<port>{OP})\s*(?:→|->)\s*(?P<used>{OP})(?:\s+of\s+(?P<provider>\S+))?$")
+PORT_OP = r"[a-z0-9][\w-]*(?: [a-z0-9][\w-]*)*\.[a-z0-9][\w-]*"  # a port service as the model names it, spaces kept
+ENTRY = re.compile(rf"^(?P<port>{PORT_OP})\s*(?:→|->)\s*(?P<used>{OP})(?:\s+of\s+(?P<provider>\S+))?$")
 
 
 def _index(root):
