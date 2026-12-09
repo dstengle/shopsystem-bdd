@@ -21,5 +21,6 @@ module: graph-runner
 - **read object** (noun) → object read object. One thing a read binding returns, in its model form, whose model attributes a graph transition's precondition is evaluated over. Plural: read objects.
 - **model attribute** (noun) → object model attribute. An attribute or a relation of a thing of the domain model, as `<object>.<attribute>`, that a read binding supplies. Plural: model attributes.
 - **supply** (verb, state) → relation read binding.supplies. A read binding gives the graph runner a model attribute of the things it reads. Forms: supplies, supplied. Frame: <read binding> supplies <model attribute>.
+- **take** (verb, state) → relation read binding.takes. The operation a read binding reads with has a parameter that names a thing of the shared referent's kind, so its command is given the shared referent's id. Forms: takes, took. Frame: <read binding> takes <shared referent>.
 - **trigger referent** (noun) → object trigger referent. The thing a fan-out's trigger names, whose things the fan-out ranges over. Plural: trigger referents.
 - **run** (verb, action) → operation graph runner.run. A graph taken from its entry node with a request of its entry node's operation until no graph transition of it is taken. Forms: runs, ran. Frame: <actor> runs <graph>.
