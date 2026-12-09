@@ -1041,3 +1041,43 @@ shall [x7: agent the person (constant), x8: compile target the langgraph target 
     in(x13, x12)
     return(e2, subject: x11, object: x12)
 ```
+
+## r58
+From: i1291 r58.
+
+```reading
+While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a trigger referent, if the person runs the program without a trigger referent, then the program runtime shall refuse the request and name the graph node and the trigger referent.
+shall [x6: agent the person (constant), x7: service the program runtime (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: program, x2: graph transition, x3: fan-out, x4: graph node, x5: trigger referent]
+    in(x3, x2)
+    in(x2, x1)
+    reach#2(subject: x2, object: x4)
+    in(x5, x3)
+  if
+    request(e1, program runtime.run, subject: x6, object: x1)
+    noparam(e1, trigger referent)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x5)
+```
+
+## r59
+From: i1291 r59.
+
+```reading
+While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds no read object, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the fan-out.
+shall [x6: agent the person (constant), x7: service the program runtime (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: program, x2: graph transition, x3: fan-out, x4: graph node]
+    in(x3, x2)
+    in(x2, x1)
+    reach#2(subject: x2, object: x4)
+    not [x5: read object]
+      in(x5, x3)
+  if
+    request(e1, program runtime.run, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x3)
+```

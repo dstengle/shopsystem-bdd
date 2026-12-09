@@ -602,6 +602,7 @@ object reply result kind of text
 
 object fan-out kind of text
   relations: holds → read object (many)
+  relations: holds → trigger referent (one)
 
 object replied reason kind of text
 
@@ -683,7 +684,7 @@ object contract line
 object graph adapter contract form kind of artifact
 
 service program runtime
-  operation run(program, shared referent)  outcomes: done | refused: shared referent the request does not name | refused: graph node outcome no graph transition takes
+  operation run(program, shared referent, trigger referent)  outcomes: done | refused: shared referent the request does not name | refused: graph node outcome no graph transition takes | refused: trigger referent the request does not name | refused: fan-out with no read object
 
 object permission mode
 
@@ -701,4 +702,6 @@ object agent prompt kind of text
   relations: holds → referent | node reply (many)
 
 object node reply kind of text
+
+object trigger referent kind of referent
 ```

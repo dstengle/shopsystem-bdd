@@ -886,3 +886,34 @@ Feature: Graphs
     And the graph node g2 has the agent prompt a1
     And the specification service returns the program p2
     And the program p2 holds the graph node g2
+
+  @g58 @r58
+  Scenario: A program run without a trigger referent of a fan-out is refused, naming the node the fan-out reaches and the referent, instead of ending as finished
+    Given a fan-out f1
+    And a graph transition g1
+    And the graph transition g1 holds the fan-out f1
+    And a program p1
+    And the program p1 holds the graph transition g1
+    And a graph node g2
+    And the graph transition g1 reaches the graph node g2
+    And a trigger referent t1
+    And the fan-out f1 holds the trigger referent t1
+    When the person runs the program p1 without a trigger referent
+    Then the program runtime refuses this request
+    And the program runtime names the graph node g2
+    And the program runtime names the trigger referent t1
+
+  @g59 @r59
+  Scenario: A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches and the fan-out, instead of ending as finished
+    Given a fan-out f1
+    And a graph transition g1
+    And the graph transition g1 holds the fan-out f1
+    And a program p1
+    And the program p1 holds the graph transition g1
+    And a graph node g2
+    And the graph transition g1 reaches the graph node g2
+    And the fan-out f1 holds no read object
+    When the person runs the program p1
+    Then the program runtime refuses this request
+    And the program runtime names the graph node g2
+    And the program runtime names the fan-out f1
