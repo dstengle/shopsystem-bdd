@@ -136,7 +136,7 @@ def then_keeps(step):
     """`the batches service keeps the changelog c2`: the submit succeeded, and `batch-1` holds the changelog."""
     if not mine(step) or "result" not in step.context:
         return False
-    k, name = parts(step)[-1]
+    k, _ = parts(step)[-1]
     if k != "changelog":
         return False
     done = step.context["result"]
