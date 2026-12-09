@@ -109,6 +109,13 @@ def reading(reads):
                    "reply path": r.get("reply_path")} for kind, r in reads.items()}
 
 
+def taking(reads, model, cli):
+    """Each read binding with the parameters of its operation, as the CLI adapter contract `cli` spells them (the
+    LangGraph adapter's r11, r12, i1334): its command is given the things of the kinds they name, and no other."""
+    return {kind: {**r, "parameters": spec_program_flow.parameters(model, cli, r.get("operation"))}
+            for kind, r in reads.items()}
+
+
 def granting(binding, text):
     """Whether a node binding's grants are in form (r48, r49): none, or a plugin agent's `permission_mode` text and
     `allowed_tools` a list of text."""
@@ -278,15 +285,16 @@ def program(root, operation):
     untaken(model, operation, shared)
     unread(conditions, held["reads"])
     unreturned(conditions, held["reads"])
+    cli = adapter_cli.read(root)
     nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
               "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),
-              "parameters": spec_program_flow.parameters(model, adapter_cli.read(root), n["operation"])}
+              "parameters": spec_program_flow.parameters(model, cli, n["operation"])}
              for n in graph["nodes"]]
     transitions = [{**t, "condition": conditions.get(t["requirement"]), "binds": shared.get(t["requirement"], []),
                     "reply": spec_program_prompt.reply(t, operation), **spec_program_flow.passes(read, t)}
                    for t in graph["transitions"]]
     nodes = [{**n, "prompt": spec_program_prompt.prompt(model, n, transitions, operation)} for n in nodes]
-    reads = reading(held["reads"])
+    reads = taking(reading(held["reads"]), model, cli)
     compared = orders([x.condition for x in read if x.condition is not None], vocab) if vocab else {}
     return {"entry": operation, "nodes": nodes, "transitions": transitions, "reads": reads, "relations": phrases,
             "orders": compared}
