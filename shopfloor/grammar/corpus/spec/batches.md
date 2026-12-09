@@ -2534,25 +2534,6 @@ shall [x1: service the implementers service (constant), x5: agent the driver (co
     request(e2, batches.park, subject: x5, object: x4)
 ```
 
-## r263
-From: i1243 r263.
-
-```reading
-When the batches service completes the request to resume a batch, the driver shall build every task of the batch whose status is `running` with the batch brief of the batch.
-shall [x1: service the batches service (constant), x4: agent the driver (constant)]
-  when [x2: request, x3: batch]
-    request(x2, batches.resume, object: x3)
-    complete(e1, subject: x1, object: x2)
-  response
-    every [x5: task]
-      of(x5, x3)
-      status(x5) = `running`
-      scope [x6: batch brief]
-        of(x6, x3)
-        request(e2, implementers.build, subject: x4, object: x5)
-        param(e2, batch brief, x6)
-```
-
 ## r264
 From: i1243 r264.
 
@@ -2946,4 +2927,46 @@ shall [x6: service the batches service (constant), x8: agent the driver (constan
   response
     request(e2, batches.park, subject: x8, object: x2)
     name(e3, subject: x8, object: x5)
+```
+
+## r293
+Retires: r263. From: i1339 r293.
+
+```reading
+While a batch is `building` and a task of the batch is `running`, when the batches service completes the request to resume the batch, the driver shall build every task of the batch whose status is `running` with the batch brief of the batch.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: batch, x2: task]
+    status(x1) = `building`
+    of(x2, x1)
+    status(x2) = `running`
+  when [x4: request]
+    request(x4, batches.resume, object: x1)
+    complete(e1, subject: x3, object: x4)
+  response
+    every [x6: task]
+      of(x6, x1)
+      status(x6) = `running`
+      scope [x7: batch brief]
+        of(x7, x1)
+        request(e2, implementers.build, subject: x5, object: x6)
+        param(e2, batch brief, x7)
+```
+
+## r294
+From: i1339 r294.
+
+```reading
+While a batch is `building` and every task of the batch is `done`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: batch]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+  when [x4: request]
+    request(x4, batches.resume, object: x1)
+    complete(e1, subject: x3, object: x4)
+  response
+    request(e2, batches.submit, subject: x5, object: x1)
 ```

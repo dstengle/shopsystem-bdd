@@ -2098,22 +2098,6 @@ Feature: Batches
     When the implementers service refuses the request to repair the task t1 with the `open question` reason
     Then the driver parks the item i1
 
-  @g263 @r263
-  Scenario: A batch resumed has every running task built with the batch brief
-    Given a batch b1
-    And the batches service resumes the batch b1
-    And a task t1
-    And the batch b1 has the task t1
-    And the status of the task t1 is `running`
-    And a task t2
-    And the batch b1 has the task t2
-    And the status of the task t2 is `running`
-    When the batches service completes the request to resume the batch b1
-    Then the batch b1 has the batch brief b2
-    And the driver builds the task t1 with the batch brief b2
-    And the batch b1 has the batch brief b3
-    And the driver builds the task t2 with the batch brief b3
-
   @g264 @r264
   Scenario: A task built is finished
     Given a task t1
@@ -2390,3 +2374,34 @@ Feature: Batches
     When the batches service refuses the request to finish the task t1
     Then the driver parks the item i1
     And the driver names the reason r2
+
+  @g293 @r293
+  Scenario: A resumed batch with a running task has every running task built with the batch brief
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `running`
+    And the batches service resumes the batch b1
+    And a task t2
+    And the batch b1 has the task t2
+    And the status of the task t2 is `running`
+    And a task t3
+    And the batch b1 has the task t3
+    And the status of the task t3 is `running`
+    When the batches service completes the request to resume the batch b1
+    Then the batch b1 has the batch brief b2
+    And the driver builds the task t2 with the batch brief b2
+    And the batch b1 has the batch brief b3
+    And the driver builds the task t3 with the batch brief b3
+
+  @g294 @r294
+  Scenario: A resumed batch whose every task is done is submitted
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the driver submits the batch b1
