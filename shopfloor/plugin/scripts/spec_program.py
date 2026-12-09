@@ -30,7 +30,7 @@ their form, a read binding without its operation, its command or its supplies' l
 list supplies no model attribute (r45)) is refused before anything else, naming that line as `<the contract's
 path>:<line>` (r40, i1274). A member line's shared referent (r39) the program binds to the thing the run's request
 names, so an operation that does not take its kind is refused, naming the requirement and the shared referent's kind
-(`untaken`, r43, i1277). A transition's fan-out and forwarded referents (r52, r53), and each node's parameters, are
+(`untaken`, r63). A transition's fan-out and forwarded referents (r52, r53), and each node's parameters, are
 spec_program_flow's; a transition's node reply and an agent node's prompt (r55, r56) spec_program_prompt's."""
 import dataclasses
 import re
@@ -42,13 +42,14 @@ import spec_program_flow
 import spec_program_prompt
 from plumbing import layout
 from plumbing.shop_refused import Refused
+from spec_graph_taken import UNTAKEN, binds, takes, untaken  # noqa: F401 (graphs r63)
+from spec_graph_taken import items as _items
 from spec_lf_core import Atom, Box, Ref
 
 CONTRACT = "graph.toml"
 UNBOUND = "operation with no node binding"
 UNREAD = "model attribute with no read binding"
 MALFORMED = "contract line not in the graph adapter contract form"
-UNTAKEN = "shared referent the operation does not take"
 
 
 def contract(root):
@@ -173,13 +174,6 @@ def relations(vocab):
             if v.aspect == "state" and v.term.element.count(".") >= 2}
 
 
-def _items(box):
-    for x in box.body:
-        yield from _items(x) if isinstance(x, Box) else [x]
-    if box.scope is not None:
-        yield from _items(box.scope)
-
-
 def refers(box, phrases):
     """The model attributes the box refers to, in order: `<object>.<attribute>` of an attribute's value or of a
     comparison of it (spec_lf_order's four-argument `cmp`; a time clause's three-argument one names no attribute),
@@ -219,39 +213,6 @@ def condition(box, phrases):
     """A transition's condition: its While box's `form` as `spec parse --form` prints it, its `logic` and `reads`."""
     import spec_lf
     return {"form": "\n".join(spec_lf.box(box, 0)), "logic": data(box), "reads": refers(box, phrases)}
-
-
-def binds(line):
-    """The shared referents of the line: each referent of its While box that its trigger names too, {ref, kind} in
-    the box's order. The program binds each to the object the run's request names, never to any of its kind."""
-    if line.condition is None or line.when is None:
-        return []
-    named = {r.name for a in _items(line.when) for r in spec_program_flow.refs(a.args)}
-    return [{"ref": r.name, "kind": r.kind} for r in line.condition.refs if r.name in named]
-
-
-def takes(model, operation, kind):
-    """Whether the operation has a parameter of the kind `kind` (or of a kind it is a kind of), so that a request of
-    it names a thing of that kind."""
-    service, _, name = operation.rpartition(".")
-    op = model.services[service].operation(name) if service in model.services else None
-    kinds, k = set(), kind
-    while k and k not in kinds:
-        kinds.add(k)
-        k = getattr(model.objects.get(k), "kind_of", "")
-    return bool(op) and any(p.type == "object" and set(p.targets) & kinds for p in op.parameters)
-
-
-def untaken(model, operation, shared):
-    """Refused naming each requirement and its shared referent's kind that the operation does not take (r43): the run's
-    request of the operation names the thing the program binds each shared referent to."""
-    names = []
-    for ident, refs in shared.items():
-        for kind in dict.fromkeys(r["kind"] for r in refs):
-            if not takes(model, operation, kind):
-                names += [n for n in (ident, kind) if n not in names]
-    if names:
-        raise Refused("%s: %s" % (UNTAKEN, ", ".join(names)), reason=UNTAKEN, names=names)
 
 
 def unread(conditions, reads):

@@ -47,6 +47,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The graphs capability no longer names LangGraph** (i1318): its langgraph-target lines are retired into the LangGraph
+  adapter spec, and `spec compile --target graph --operation <op>` now refuses a graph whose operation does not take
+  a member line's shared referent, naming the requirement and the referent, as the langgraph target did.
 - **The LangGraph adapter has an adapter spec** (i1317): `adapters/langgraph/` realises the graph runner port's lines
   through three providers, each contract written from the adapter's side: LangGraph 1.3.0 (described), the Claude CLI
   2.1.340 (to be run against it) and the shop's own commands (their `--json` envelope); its realisation lines, its
