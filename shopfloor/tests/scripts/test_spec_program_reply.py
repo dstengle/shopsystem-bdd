@@ -5,7 +5,6 @@ node keeps nothing."""
 import json
 
 import pytest
-
 import spec_program_runtime as rt
 import spec_program_runtime_nodes as nodes
 
