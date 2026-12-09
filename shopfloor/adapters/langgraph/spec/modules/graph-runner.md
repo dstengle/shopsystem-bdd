@@ -34,6 +34,7 @@ object shared referent
 
 object read binding
   relations: has → reply path (one)
+  relations: takes → shared referent (many)
   relations: supplies → model attribute (many)
 
 object reply path

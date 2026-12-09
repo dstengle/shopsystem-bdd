@@ -25,7 +25,8 @@ operation to, a node of an agent's operation runs the plugin agent headless thro
 outcome and cost are read from the command's envelope or the Claude CLI's final result. What runs each node and what
 reads each thing a precondition is of is the graph adapter contract, `spec/adapters/graph.toml` of the context
 compiled, beside its `cli.toml` (none on shopsystem-bdd's `main`): its form, its read bindings' reply path, and what
-the langgraph target refuses, are adapter decision 0006.
+the langgraph target refuses, are adapter decision 0006, with adapter decision 0007 adding the refusal of a
+condition's referent whose kind no read binding returns, naming the kind.
 
 ## Providers
 
@@ -36,7 +37,9 @@ Each provider's contract is held under `provider/`, written from this adapter's 
   permissions dropped with `--setting-sources ""`), so its contract is the one to run against the CLI.
 - The shop's own commands, shopsystem-bdd itself at the plugin's version, 0.62.0: each operation's command as
   `spec/adapters/cli.toml` binds it, its envelope's outcome read under `--json`, exit 0 whatever the outcome (decision
-  0156), and the read of a read binding (`shop.read`): its command's `--json` reply read at the binding's reply path,
-  as `work batch status --json` gives a batch's tasks at `batch.tasks`. Written by hand from cli.toml: `spec obtain` obtains a contract of an upstream only.
+  0156), and the read of a read binding (`shop.read`): its command given the id of each thing the run's request names
+  that its operation takes, as `cli.toml` spells the operation's parameters, its `--json` reply read at the binding's
+  reply path, as `work batch status --json` gives a batch's tasks at `batch.tasks`, and a refused read the run's
+  failure as broken, naming the read binding and the envelope's error. Written by hand from cli.toml: `spec obtain` obtains a contract of an upstream only.
 
 LangGraph and the Claude CLI are kept under the product's id until a third-party provider has an id of its own.

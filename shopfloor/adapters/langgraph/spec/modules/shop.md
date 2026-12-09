@@ -16,8 +16,11 @@ object command
 
 object envelope
   relations: has → operation outcome (one)
+  relations: has → error (many)
+
+object error
 
 service shop
   operation request(command)  outcomes: returned → an envelope
-  operation read(read binding, shared referent)  outcomes: returned → an envelope
+  operation read(read binding, shared referent)  outcomes: returned → an envelope | refused: error
 ```

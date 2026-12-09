@@ -51,6 +51,9 @@ been renamed or retired since.
 - **batches.run carries a resumed batch on from where it stands** (i1339, batches r293, r294 retiring r263): its
   running tasks are built only while one is running, and a resumed building batch whose every task is done is
   submitted, so a rerun of a half-run batch is no longer refused at its fan-out.
+- **`spec compile --target langgraph` refuses a condition's referent whose kind no read binding returns**
+  (i1337, LangGraph adapter decision 0007): a While clause ranging over a kind graph.toml holds no `[reads.<kind>]`
+  of is refused, naming the kind, before anything is written, rather than compiling a condition that never holds.
 - **`work batch done` keeps the count of a task's refused finishes** (i1340, batches r291, r292): each refusal of
   the finish is kept with its reason and a finish done forgets them, so any driver, not only `work batch advance`, reads
   how often a task's finish was refused in a row and parks its item at the third.
@@ -65,6 +68,11 @@ been renamed or retired since.
   saying the T of one thing is after, before or the same as the T of another is refused when no read binding
   supplies either thing's attribute, and evaluated over the read objects' values in the attribute's order, where
   the program raised `cannot evaluate cmp2` before.
+- **A langgraph program's read binding is given only the things its operation takes, and a refused read fails the
+  run** (i1334, the LangGraph adapter's r11-r13): a read binding's command is given the id of each thing the run's
+  request names of a kind its operation's parameters name, as `cli.toml` spells them, where it was given every one
+  (`work batch status --json batch-313 t1`, bad usage); a read whose command is refused, fails or breaks ends the
+  run broken, naming the read binding and the error, where it read no objects and every condition read false.
 
 ## 0.63.0: batches that stop instead of looping, the graph runner port and the first adapter specs
 
