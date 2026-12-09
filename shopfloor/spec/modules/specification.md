@@ -170,7 +170,6 @@ object id kind of text
 
 object precondition kind of text
   relations: has → comparison (many); holds → count (many)
-  relations: refers to → model attribute (many)
   relations: has → logical form (one)
 
 object trigger kind of text
@@ -332,7 +331,7 @@ service specification
     outcomes: done → the contract | refused: bounded context with no contract, id not in the context id form, bounded context unreachable, bounded context failing, bounded context not an upstream
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
-  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation with no node binding, model attribute with no read binding, contract line not in the graph adapter contract form, shared referent the operation does not take, operation the compile target does not read, Mermaid format the compile target does not read
+  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, shared referent the operation does not take, operation the compile target does not read, Mermaid format the compile target does not read
   operation start(graph, shared referent, trigger referent) by the person  outcomes: done
 
 service decisions
@@ -365,7 +364,6 @@ object operation
   relations: performs → transition (many)
   relations: uses → operation (many)
   relations: has → graph declaration (one, optional)
-  relations: has → node binding (one, optional)
   relations: takes → referent (many)
 
 object reading rule kind of rule
@@ -620,19 +618,14 @@ object graph
 
 object graph node
   relations: for → operation (one); holds → operation outcome (many)
-  relations: invokes → script command | plugin agent (one)
-  relations: grants → permission mode | allowed tool (many)
   relations: ends with → operation outcome (one)
   relations: has → node run (many)
-  relations: has → agent prompt (one, optional)
 
 object graph transition
   relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
-  relations: evaluates → logical form (one)
   relations: binds → shared referent (many)
   relations: holds → fan-out (many)
   relations: forwards → forwarded referent (many)
-  relations: has → node reply (one)
 
 object Mermaid flowchart kind of artifact
 
@@ -651,29 +644,6 @@ object graph declaration
 
 object entry node kind of graph node
 
-object langgraph target kind of compile target
-
-object program
-  relations: holds → graph node | graph transition (many)
-  relations: has → node run (many)
-
-object graph adapter contract kind of adapter contract
-  relations: holds → node binding | read binding (many)
-  relations: holds → contract line (many)
-
-object node binding
-  relations: for → operation (one); invokes → script command | plugin agent (one)
-  relations: grants → permission mode | allowed tool (many)
-
-object read binding
-  relations: for → operation (one); supplies → model attribute (many)
-
-object script command
-
-object plugin agent
-
-object model attribute kind of element
-
 object exit node kind of graph node
   relations: for → operation outcome (one)
 
@@ -682,17 +652,6 @@ object missing exit kind of graph node
 
 object shared referent kind of referent
   relations: satisfies → precondition (many)
-
-object contract line
-  relations: holds → read binding (one)
-
-object graph adapter contract form kind of artifact
-
-service program runtime
-
-object permission mode
-
-object allowed tool
 
 object node run
   relations: takes → read object (one)
@@ -704,12 +663,6 @@ object node run
 object read object
 
 object forwarded referent kind of referent
-
-object agent prompt kind of text
-  relations: for → operation (one)
-  relations: holds → referent | node reply (many)
-
-object node reply kind of text
 
 object trigger referent kind of referent
 ```

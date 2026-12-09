@@ -377,126 +377,6 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the graph g2 does not hold the requirement r1
 
-  @g27 @r27
-  Scenario: A program compiled for a graph declaration's operation holds a node for each operation a member requirement requests
-    Given a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And an operation o1
-    And the requirement r1 requests the operation o1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And a graph node g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o2
-    Then the requirement r1 requests the operation o3
-    And the graph node g2 is for the operation o3
-    And the specification service returns the program p1
-    And the program p1 holds the graph node g2
-
-  @g28 @r28
-  Scenario: A program compiled for a graph declaration's operation holds an edge for each member requirement
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And a graph transition g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the graph transition g2 is for the requirement r1
-    And the specification service returns the program p1
-    And the program p1 holds the graph transition g2
-
-  @g31 @r31
-  Scenario: A program's node for a service operation runs the script command its node binding names
-    Given a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And a node binding n1
-    And a script command s2
-    And the node binding n1 invokes the script command s2
-    And an operation o1
-    And the operation o1 has the node binding n1
-    And the requirement r1 requests the operation o1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And a graph node g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o2
-    Then the graph node g2 invokes the script command s2
-    And the specification service returns the program p1
-    And the program p1 holds the graph node g2
-
-  @g32 @r32
-  Scenario: A program's node for an agent operation runs the plugin agent its node binding names
-    Given a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And a node binding n1
-    And a plugin agent p1
-    And the node binding n1 invokes the plugin agent p1
-    And an operation o1
-    And the operation o1 has the node binding n1
-    And the requirement r1 requests the operation o1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And a graph node g2
-    And a program p2
-    When the person compiles the specification s1 with the langgraph target and the operation o2
-    Then the graph node g2 invokes the plugin agent p1
-    And the specification service returns the program p2
-    And the program p2 holds the graph node g2
-
-  @g33 @r33
-  Scenario: A program with a node that has no node binding is refused, naming the operation
-    Given a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And an operation o1
-    And the operation o1 has no node binding
-    And the requirement r1 requests the operation o1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And an operation o3
-    And the requirement r1 requests the operation o3
-    And an operation o4
-    And the requirement r1 requests the operation o4
-    And an operation o5
-    And the requirement r1 does not request the operation o5
-    When the person compiles the specification s1 with the langgraph target and the operation o2
-    Then the specification service refuses this request
-    And the specification service names the operation o3
-    And the specification service names the operation o4
-    And the specification service does not name the operation o5
-
-  @g35 @r35
-  Scenario: A program whose condition reads a model attribute no read binding supplies is refused, naming the attribute
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a precondition p1
-    And a requirement r1
-    And the requirement r1 has the precondition p1
-    And a model attribute m1
-    And no read binding supplies the model attribute m1
-    And the precondition p1 refers to the model attribute m1
-    And the graph declaration g1 holds the requirement r1
-    And a specification s1
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the specification service refuses this request
-    And the specification service names the model attribute m1
-
   @g36 @r36
   Scenario: A member requirement that reaches an outcome of the graph's operation is a transition that reaches that outcome's exit node
     Given a graph declaration g1
@@ -549,45 +429,6 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the exit node e1
 
-  @g40 @r40
-  Scenario: A program compiled from a graph adapter contract with a line out of its form is refused, naming the line
-    Given a contract line c1
-    And the contract line c1 does not conform to the graph adapter contract form
-    And this graph adapter contract holds the contract line c1
-    And a specification s1
-    When the person compiles the specification s1 with the langgraph target
-    Then the specification service refuses this request
-    And the specification service names the contract line c1
-
-  @g43 @r43
-  Scenario: A program compiled for an operation that does not take a shared referent of a member requirement is refused, naming the requirement and the referent
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And a shared referent s2
-    And the operation o1 does not take the shared referent s2
-    And the requirement r1 has the shared referent s2
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the specification service refuses this request
-    And the specification service names the requirement r1
-    And the specification service names the shared referent s2
-
-  @g45 @r45
-  Scenario: A program compiled from a graph adapter contract with a read binding that supplies no model attribute is refused, naming its line
-    Given a read binding r1
-    And the read binding r1 supplies no model attribute
-    And a contract line c1
-    And the contract line c1 holds the read binding r1
-    And this graph adapter contract holds the contract line c1
-    And a specification s1
-    When the person compiles the specification s1 with the langgraph target
-    Then the specification service refuses this request
-    And the specification service names the contract line c1
-
   @g46 @r46
   Scenario: A specification compiled with the gherkin target and an operation is refused, naming the operation and the gherkin target
     Given a specification s1
@@ -604,148 +445,6 @@ Feature: Graphs
     Then the specification service refuses this request
     And the specification service names the Mermaid format
     And the specification service names the gherkin target
-
-  @g48 @r48
-  Scenario: A program's node runs its plugin agent with the permission mode its node binding grants
-    Given a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And a node binding n1
-    And a permission mode p1
-    And the node binding n1 grants the permission mode p1
-    And an operation o1
-    And the operation o1 has the node binding n1
-    And the requirement r1 requests the operation o1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And a graph node g2
-    And a program p2
-    When the person compiles the specification s1 with the langgraph target and the operation o2
-    Then the graph node g2 grants the permission mode p1
-    And the specification service returns the program p2
-    And the program p2 holds the graph node g2
-
-  @g49 @r49
-  Scenario: A program's node runs its plugin agent with the allowed tools its node binding grants
-    Given a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And a node binding n1
-    And an allowed tool a1
-    And the node binding n1 grants the allowed tool a1
-    And an operation o1
-    And the operation o1 has the node binding n1
-    And the requirement r1 requests the operation o1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And a graph node g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o2
-    Then the graph node g2 grants the allowed tool a1
-    And the specification service returns the program p1
-    And the program p1 holds the graph node g2
-
-  @g52 @r52
-  Scenario: A program's edge whose requirement requests an operation of every thing holds the fan-out
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And a logical form l1
-    And the requirement r1 has the logical form l1
-    And a fan-out f1
-    And the logical form l1 holds the fan-out f1
-    And a graph transition g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the graph transition g2 is for the requirement r1
-    And the graph transition g2 holds the fan-out f1
-    And the specification service returns the program p1
-    And the program p1 holds the graph transition g2
-
-  @g53 @r53
-  Scenario: A program's edge forwards the thing its trigger's request names to the node it reaches
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And a forwarded referent f1
-    And the requirement r1 has the forwarded referent f1
-    And a graph transition g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the graph transition g2 is for the requirement r1
-    And the graph transition g2 forwards the forwarded referent f1
-    And the specification service returns the program p1
-    And the program p1 holds the graph transition g2
-
-  @g55 @r55
-  Scenario: A program's agent prompt holds the node reply of the node its transition leaves
-    Given a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And a node binding n1
-    And a plugin agent p1
-    And the node binding n1 invokes the plugin agent p1
-    And an operation o1
-    And the operation o1 has the node binding n1
-    And the requirement r1 requests the operation o1
-    And a trigger t1
-    And the requirement r1 has the trigger t1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And a node reply n2
-    And an agent prompt a1
-    And a graph node g2
-    And a program p2
-    When the person compiles the specification s1 with the langgraph target and the operation o2
-    Then the requirement r1 requests the operation o3
-    And the graph node g2 is for the operation o3
-    And the graph node g2 has the agent prompt a1
-    And the graph transition g3 is for the requirement r1
-    And the graph transition g3 has the node reply n2
-    And the agent prompt a1 holds the node reply n2
-    And the specification service returns the program p2
-    And the program p2 holds the graph node g2
-
-  @g56 @r56
-  Scenario: A program's node for an agent operation has an agent prompt of that operation that holds each referent the operation takes, not one prompt over the run's inputs
-    Given a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And an operation o1
-    And a referent r2
-    And the operation o1 takes the referent r2
-    And the requirement r1 requests the operation o1
-    And a node binding n1
-    And a plugin agent p1
-    And the node binding n1 invokes the plugin agent p1
-    And the operation o1 has the node binding n1
-    And a graph declaration g1
-    And an operation o2
-    And the operation o2 has the graph declaration g1
-    And the graph declaration g1 holds the requirement r1
-    And a graph node g2
-    And a program p2
-    When the person compiles the specification s1 with the langgraph target and the operation o2
-    Then the requirement r1 requests the operation o3
-    And the agent prompt a1 is for the operation o3
-    And the agent prompt a1 holds the referent r2
-    And the graph node g2 has the agent prompt a1
-    And the specification service returns the program p2
-    And the program p2 holds the graph node g2
 
   @g60 @r60
   Scenario: A run of a graph is requested of the graph runner with the things the person's request names
@@ -784,3 +483,20 @@ Feature: Graphs
     Then the specification service keeps the node run n1
     And the specification service keeps the node run n2
     And the specification service does not keep the node run n3
+
+  @g63 @r63
+  Scenario: A graph compiled for an operation that does not take a shared referent of a member requirement is refused, naming the requirement and the referent
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And a shared referent s2
+    And the operation o1 does not take the shared referent s2
+    And the requirement r1 has the shared referent s2
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the specification service refuses this request
+    And the specification service names the requirement r1
+    And the specification service names the shared referent s2
