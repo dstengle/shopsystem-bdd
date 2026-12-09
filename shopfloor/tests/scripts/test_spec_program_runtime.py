@@ -53,8 +53,8 @@ def test_an_edge_is_taken_on_its_outcome_and_reason():
 
 
 def test_a_router_goes_to_the_end_when_no_condition_holds(monkeypatch):
-    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
-        {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None,
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [     # taken on any outcome (r4)
+        {"leaves": "a", "reaches": "b", "outcome": None, "reason": None,
          "condition": {"logic": box("while", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}}]}
     monkeypatch.setattr(rt, "PROGRAM", program)
     monkeypatch.setattr(rt, "objects", lambda *_: NOTES)
@@ -62,6 +62,19 @@ def test_a_router_goes_to_the_end_when_no_condition_holds(monkeypatch):
     monkeypatch.setattr(rt, "objects", lambda *_: {"note": []})
     assert rt.router("a")({"last": {"outcome": "done"}}) == [rt.END]
 
+
+def test_a_router_refuses_an_outcome_whose_transition_condition_does_not_hold(monkeypatch):
+    """graph-runner r13 (i1338): an outcome a transition takes, its condition unheld, refuses naming node and outcome."""
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None,
+         "condition": {"logic": box("while", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    monkeypatch.setattr(rt, "objects", lambda *_: {"note": []})
+    runs = [{"node": "a", "outcome": "done", "cost": 0.5}]
+    with pytest.raises(rt.Refusal) as refused:
+        rt.router("a")({"last": {"outcome": "done"}, "runs": runs})
+    assert refused.value.reason == rt.UNHELD and refused.value.names == ["a", "done"]
+    assert refused.value.spent["runs"] == runs
 
 
 def test_a_router_refuses_an_outcome_no_transition_leaving_the_node_takes(monkeypatch):
@@ -90,7 +103,7 @@ def test_a_refusal_at_a_node_keeps_the_node_runs_that_already_ran_with_their_out
 
 def test_a_shared_referent_is_the_object_the_run_s_request_names(monkeypatch):
     program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
-        {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None, "binds": [{"ref": "x1", "kind": "note"}],
+        {"leaves": "a", "reaches": "b", "outcome": None, "reason": None, "binds": [{"ref": "x1", "kind": "note"}],
          "condition": {"logic": box("while", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}}]}
     monkeypatch.setattr(rt, "PROGRAM", program)
     monkeypatch.setattr(rt, "objects", lambda *_: NOTES)
