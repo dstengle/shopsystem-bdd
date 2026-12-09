@@ -48,6 +48,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`spec compile --target langgraph` refuses a condition's referent whose kind no read binding returns**
+  (i1337, LangGraph adapter decision 0007): a While clause ranging over a kind graph.toml holds no `[reads.<kind>]`
+  of is refused, naming the kind, before anything is written, rather than compiling a condition that never holds.
 - **`work batch done` keeps the count of a task's refused finishes** (i1340, batches r291, r292): each refusal of
   the finish is kept with its reason and a finish done forgets them, so any driver, not only `work batch advance`, reads
   how often a task's finish was refused in a row and parks its item at the third.

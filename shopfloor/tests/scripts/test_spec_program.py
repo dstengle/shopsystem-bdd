@@ -100,6 +100,18 @@ def test_a_read_binding_names_the_reply_path_of_its_read_objects(tmp_path):
         "reply path": "batch.tasks"}}
 
 
+def test_a_referent_whose_kind_no_read_binding_returns_is_refused_naming_its_kind():
+    """i1337 (the LangGraph adapter's decision 0007): a referent of a condition, of its box or a box within it, whose
+    kind no read binding returns (no `[reads.<kind>]`) is refused, naming the kind, though it reads no attribute."""
+    x, f = Ref("x1", "task", "a task"), Ref("x2", "file", "a file")
+    inner = Box("some", (f,), (Atom("rel", ("of", f, x)),))
+    said = spec_program.condition(Box("while", (x,), (inner,)), {})
+    with pytest.raises(Refused) as refused:
+        spec_program.unreturned({"r1": said}, {"task": {"supplies": ["task.status"]}})
+    assert refused.value.reason == spec_program.UNRETURNED and refused.value.names == ["file"]
+    spec_program.unreturned({"r1": said}, {"task": {"supplies": ["task.status"]}, "file": {"supplies": ["file.of"]}})
+
+
 def test_a_read_binding_holds_the_parameters_of_its_operation():
     """The LangGraph adapter's r11, r12 (i1334): each read binding of a program holds its operation's parameters, as
     the CLI adapter contract spells them, each with the kind of thing it names, so its command is given only those."""

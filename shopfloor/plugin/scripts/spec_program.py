@@ -25,7 +25,8 @@ transition's condition is its line's While clause read from the line's logical f
 prints, never its text): its `form` as printed, its `logic` the form's box as data the program evaluates over the
 objects its read bindings return, and its `reads`, the model attributes the box refers to (an attribute's value
 `<object>.<attribute>`, a relation `<object>.<phrase>`, a relation row `<object>.<word>`) (r34); a model attribute no
-read binding supplies is refused, naming it (r35). A contract with a line out of that form (not UTF-8, not TOML, a node
+read binding supplies is refused, naming it (r35), and a referent of a kind no read binding returns, naming the kind
+(`unreturned`, the LangGraph adapter's decision 0007). A contract with a line out of that form (not UTF-8, not TOML, a node
 binding with no command nor agent, or granting a permission mode or allowed tools with no agent or out of
 their form, a read binding without its operation, its command or its supplies' list, or whose
 list supplies no model attribute (r45), or whose reply path is no text) is refused before anything else, naming that line as `<the contract's
@@ -50,6 +51,7 @@ from spec_lf_core import Atom, Box, Ref
 CONTRACT = "graph.toml"
 UNBOUND = "operation with no node binding"
 UNREAD = "model attribute with no read binding"
+UNRETURNED = "referent of a kind no read binding returns"
 MALFORMED = "contract line not in the graph adapter contract form"
 
 
@@ -253,6 +255,19 @@ def unread(conditions, reads):
         raise Refused("%s: %s" % (UNREAD, ", ".join(lacking)), reason=UNREAD, names=lacking)
 
 
+def unreturned(conditions, reads):
+    """Refused naming each kind of a condition's referent (of its box or a box within it) that no read binding
+    returns, no `[reads.<kind>]`: the runtime ranges the referent over the objects of its kind read, so it holds of
+    none (adapter decision 0007)."""
+    def kinds(box):
+        yield from (r["kind"] for r in box["refs"])
+        for x in [*box["body"], *([box["scope"]] if box["scope"] else [])]:
+            yield from kinds(x) if "op" in x else ()
+    lacking = list(dict.fromkeys(k for c in conditions.values() for k in kinds(c["logic"]) if k not in reads))
+    if lacking:
+        raise Refused("%s: %s" % (UNRETURNED, ", ".join(lacking)), reason=UNRETURNED, names=lacking)
+
+
 def program(root, operation):
     """The program of the graph declared for `operation`: {entry, nodes, transitions, reads, relations, orders}."""
     import domain_model
@@ -269,6 +284,7 @@ def program(root, operation):
     shared = {x.ident: binds(x) for x in read}
     untaken(model, operation, shared)
     unread(conditions, held["reads"])
+    unreturned(conditions, held["reads"])
     cli = adapter_cli.read(root)
     nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
               "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),
