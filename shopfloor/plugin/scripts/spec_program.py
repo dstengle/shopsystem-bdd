@@ -16,6 +16,7 @@ a node, and how the program reads the objects a While clause names, is the graph
     operation = "batches.monitor"          # the declared operation that returns the object in its model form
     command = "work batch monitor"
     supplies = ["task.status", "task.of"]
+    reply_path = "batch.tasks"             # where in the reply's content its objects are (r64), optional
 
 A node binding's script command runs that command (r31), its plugin agent runs that agent (r32), with the permission
 mode and the allowed tools the binding grants, the node's `grants` (r48, r49, i1283); a node of an
@@ -26,9 +27,9 @@ objects its read bindings return, and its `reads`, the model attributes the box 
 `<object>.<attribute>`, a relation `<object>.<phrase>`, a relation row `<object>.<word>`) (r34); a model attribute no
 read binding supplies is refused, naming it (r35). A contract with a line out of that form (not UTF-8, not TOML, a node
 binding with no command nor agent, or granting a permission mode or allowed tools with no agent or out of
-their form, a read binding without its operation, its command or its supplies' list, or whose
-list supplies no model attribute (r45)) is refused before anything else, naming that line as `<the contract's
-path>:<line>` (r40, i1274). A member line's shared referent (r39) the program binds to the thing the run's request
+their form, a read binding without its operation, its command or its supplies' list, or whose list supplies no
+model attribute (r45), or whose reply path is no text) is refused before anything else, naming that line as `<the
+contract's path>:<line>` (r40, i1274). A member line's shared referent (r39) the program binds to the thing the run's request
 names, so an operation that does not take its kind is refused, naming the requirement and the shared referent's kind
 (`untaken`, r43, i1277). A transition's fan-out and forwarded referents (r52, r53), and each node's parameters, are
 spec_program_flow's; a transition's node reply and an agent node's prompt (r55, r56) spec_program_prompt's."""
@@ -92,7 +93,8 @@ def form(held, lines):
             ok = isinstance(b, dict) and (
                 (text(b.get("command")) or text(b.get("agent"))) and granting(b, text) if part == "nodes" else
                 text(b.get("operation")) and text(b.get("command")) and isinstance(b.get("supplies"), list)
-                and b["supplies"] != [] and all(text(x) for x in b["supplies"]))
+                and b["supplies"] != [] and all(text(x) for x in b["supplies"])
+                and (b.get("reply_path") is None or text(b["reply_path"])))
             if not ok:
                 yield "%s.%s" % (part, key), at(lines, part, key)
 
@@ -288,8 +290,8 @@ def program(root, operation):
                     "reply": spec_program_prompt.reply(t, operation), **spec_program_flow.passes(read, t)}
                    for t in graph["transitions"]]
     nodes = [{**n, "prompt": spec_program_prompt.prompt(model, n, transitions, operation)} for n in nodes]
-    reads = {kind: {"operation": r.get("operation"), "command": r.get("command"), "supplies": r.get("supplies", [])}
-             for kind, r in held["reads"].items()}
+    reads = {kind: {"operation": r.get("operation"), "command": r.get("command"), "supplies": r.get("supplies", []),
+                    "reply path": r.get("reply_path")} for kind, r in held["reads"].items()}
     compared = orders([x.condition for x in read if x.condition is not None], vocab) if vocab else {}
     return {"entry": operation, "nodes": nodes, "transitions": transitions, "reads": reads, "relations": phrases,
             "orders": compared}
