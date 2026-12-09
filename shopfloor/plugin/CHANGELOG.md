@@ -47,6 +47,12 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A langgraph program's read bindings read the run's thing at their reply path** (i1320): `graph.toml`'s
+  `[reads.<object>]` gains an optional `reply_path` (`batch.tasks`); each read binding's command is given the id of
+  the thing the run's request names, its read objects are those at its reply path in the reply, and a read object
+  without a model attribute the binding supplies ends the run `broken`, naming the read binding, the object and the
+  attribute. The LangGraph adapter spec writes these as its r8-r10 and adapter decision 0006, and keeps the Claude
+  CLI's contract scenarios beside its contract.
 - **The graphs capability no longer names LangGraph** (i1318): its langgraph-target lines are retired into the LangGraph
   adapter spec, and `spec compile --target graph --operation <op>` now refuses a graph whose operation does not take
   a member line's shared referent, naming the requirement and the referent, as the langgraph target did.

@@ -72,3 +72,46 @@ Feature: The LangGraph adapter
     And the node run n1 has the operation outcome o1
     And the graph runner keeps the cost c1
     And the final result f1 has the cost c1
+
+  @g8 @r8
+  Scenario: A read binding is read with the thing the run's request names
+    Given a read binding r1
+    And a graph g1
+    And the graph g1 holds the read binding r1
+    And a shared referent s1
+    When the specification service runs the graph g1 with the shared referent s1
+    Then the graph runner reads the read binding r1 with the shared referent s1
+
+  @g9 @r9
+  Scenario: The read objects are those at the read binding's reply path, not the whole reply
+    Given the read binding `r1` holds:
+      """
+      {"command": "work batch status --json", "reply path": "batch.tasks", "reply": {"batch": {"id": "batch-303", "status": "open", "tasks": [{"id": "batch-303-t1", "item": "i1290"}, {"id": "batch-303-t2", "item": "i1291"}]}}}
+      """
+    And a reply path r2
+    And a read binding r1
+    And the read binding r1 has the reply path r2
+    And a read object r3
+    And the reply path r2 holds the read object r3
+    And the graph runner reads the read binding r1
+    When the shop completes the request to read the read binding r1 and returns an envelope e1
+    Then the graph runner keeps the read object r3
+
+  @g10 @r10
+  Scenario: A read object without a model attribute its read binding supplies fails the run as broken, naming them
+    Given a read binding r1
+    And a model attribute m1
+    And the read binding r1 supplies the model attribute m1
+    And a reply path r2
+    And the read binding r1 has the reply path r2
+    And a read object r3
+    And the read object r3 does not have the model attribute m1
+    And the reply path r2 holds the read object r3
+    And a graph g1
+    And the graph g1 holds the read binding r1
+    And a shared referent s1
+    When the specification service runs the graph g1 with the shared referent s1
+    Then the graph runner fails this request
+    And the graph runner names the read binding r1
+    And the graph runner names the read object r3
+    And the graph runner names the model attribute m1

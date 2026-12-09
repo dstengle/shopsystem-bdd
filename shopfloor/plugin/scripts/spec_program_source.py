@@ -3,9 +3,11 @@ as a LangGraph state graph, `python3 <file> [--inputs <json>] [--arguments <json
 or, when the run's request names no object of a shared referent's kind (r44), a node's reply is one no transition
 leaving it takes (r57) or a fan-out names a trigger referent the request does not name or holds no read object (r58,
 r59), its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "message"}], "runs", "trace",
-"cost"}`, with the node runs that already ran, the outcome and cost of each.
+"cost"}`, with the node runs that already ran, the outcome and cost of each; when a read object lacks a model
+attribute its read binding supplies, its failure as broken in the same form, `"outcome": "broken"` (the LangGraph
+adapter's r10, decision 0115).
 
-The file holds spec_program_runtime_nodes', spec_program_runtime_fans' and spec_program_runtime's source, as they are
+The file holds spec_program_runtime_nodes', _fans', _reads' and spec_program_runtime's source, as they are
 but their imports of each other, then the constants it reads: the program as data
 (`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from (`PLUGIN`) and
 each program the CLI adapter contract names, as a path from the context folder (`PROGRAMS`), so a script command runs
@@ -18,6 +20,7 @@ import tomllib
 import spec_program_runtime
 import spec_program_runtime_fans
 import spec_program_runtime_nodes
+import spec_program_runtime_reads
 from plumbing import layout, plugin_home
 
 HEAD = '''"""The program of the graph declared for %s, written by `shop spec compile --target langgraph`: a LangGraph state
@@ -27,12 +30,12 @@ graph of its nodes and transitions. Run it as `python3 <this file> [--inputs <js
 MAIN = '''
 
 def refuse(e):
-    """The run's refusal printed: its reason and the names it names, and, refused at a node, the node runs that
-    already ran, the outcome and cost of each, their trace and their cost, as a finished run's final state holds them
-    (r57); a request refused before any node runs holds none."""
-    print(json.dumps({"outcome": "refused", "errors": [{"reason": e.reason, "names": e.names, "message": str(e)}],
+    """The run's refusal printed, or its failure as broken (`Broken`): its reason and the names it names, and, at a
+    node, the node runs that already ran, the outcome and cost of each, their trace and their cost, as a finished
+    run's final state holds them (r57); a request refused before any node runs holds none."""
+    print(json.dumps({"outcome": e.outcome, "errors": [{"reason": e.reason, "names": e.names, "message": str(e)}],
                       **e.spent}, indent=2, default=str))
-    print("refused: %s" % e, file=sys.stderr)
+    print("%s: %s" % (e.outcome, e), file=sys.stderr)
 
 
 def main():
@@ -77,7 +80,7 @@ def source(root, program):
     """The program's source: its head, the runtime, its constants and its main."""
     lay = layout.located(root)
     runtime = "".join(body(m) for m in (spec_program_runtime_nodes, spec_program_runtime_fans,
-                                        spec_program_runtime))
+                                        spec_program_runtime_reads, spec_program_runtime))
     constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\n"
                  % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME)))
     return HEAD % program["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN

@@ -23,7 +23,7 @@ def program(body, names):
 
 def test_a_trigger_referent_the_request_does_not_name_refuses_the_run(monkeypatch):
     monkeypatch.setattr(rt, "PROGRAM", program([OF], [{"ref": "x2", "kind": "notebook"}]))
-    monkeypatch.setattr(rt, "objects", lambda: FOUND)
+    monkeypatch.setattr(rt, "objects", lambda *_: FOUND)
     with pytest.raises(rt.Refusal) as refused:
         rt.router("a")({"last": {"outcome": None}, "inputs": {}})
     assert refused.value.reason == fans.UNASKED and refused.value.names == ["b", "notebook"]
@@ -38,7 +38,7 @@ def test_a_trigger_referent_the_fan_out_does_not_hold_is_not_asked_for():
 
 def test_a_fan_out_that_holds_no_read_object_refuses_the_run(monkeypatch):
     monkeypatch.setattr(rt, "PROGRAM", program([OF], [{"ref": "x2", "kind": "notebook"}]))
-    monkeypatch.setattr(rt, "objects", lambda: FOUND)
+    monkeypatch.setattr(rt, "objects", lambda *_: FOUND)
     with pytest.raises(rt.Refusal) as refused:
         rt.router("a")({"last": {"outcome": None}, "inputs": {"notebook": "k2"}})
     assert refused.value.reason == fans.EMPTY and refused.value.names == ["b", "every note"]
