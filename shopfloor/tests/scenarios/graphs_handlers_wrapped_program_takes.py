@@ -113,3 +113,12 @@ def run_then(step):
     else:
         return False
     return None
+
+
+def untaken(step):
+    """The key of `the node run n2 takes the read object r1`, which `features vocab --check` reads: what is left when
+    `run_then` takes no step."""
+    raise AssertionError("no handler of the graphs scenarios took the step: %s" % step.text)
+
+
+sys.modules["vocab"].handler("ThenDoes", "take")(untaken)       # `features vocab --check`
