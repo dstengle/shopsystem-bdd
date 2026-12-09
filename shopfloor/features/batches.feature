@@ -2082,13 +2082,6 @@ Feature: Batches
     When the implementers service refuses the request to build the task t1 with the `open question` reason
     Then the driver parks the item i1
 
-  @g260 @r260
-  Scenario: A task whose finish is refused is repaired
-    Given a task t1
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1
-    Then the driver repairs the task t1
-
   @g261 @r261
   Scenario: A task repaired is finished again
     Given a task t1
@@ -2368,3 +2361,32 @@ Feature: Batches
     And the driver corrects the review finding r2
     When the implementers service completes the request to correct the review finding r2
     Then the batches service sets the status of the review finding r2 to `corrected`
+
+  @g289 @r289
+  Scenario: A task whose finish is refused, at most twice in a row for one reason, is repaired
+    Given a refused finish r2
+    And a task t1
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1
+    Then the driver repairs the task t1
+
+  @g290 @r290
+  Scenario: An item whose task's finish is refused a third time in a row for one reason is parked, naming the reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And a refused finish r4
+    And the task t1 has the refused finish r4
+    And a refused finish r5
+    And the task t1 has the refused finish r5
+    And a refused finish r1
+    And the task t1 has the refused finish r1
+    And a reason r2
+    And the refused finish r1 has the reason r2
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1
+    Then the driver parks the item i1
+    And the driver names the reason r2
