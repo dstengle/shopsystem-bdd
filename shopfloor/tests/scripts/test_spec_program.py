@@ -98,3 +98,18 @@ def test_a_read_binding_names_the_reply_path_of_its_read_objects(tmp_path):
     assert spec_program.reading({"task": {**spec_program.contract(tmp_path)["reads"]["task"]}}) == {"task": {
         "operation": "batches.status", "command": "work batch status", "supplies": ["task.status"],
         "reply path": "batch.tasks"}}
+
+
+def test_a_read_binding_holds_the_parameters_of_its_operation():
+    """The LangGraph adapter's r11, r12 (i1334): each read binding of a program holds its operation's parameters, as
+    the CLI adapter contract spells them, each with the kind of thing it names, so its command is given only those."""
+    from types import SimpleNamespace as N
+    batch = N(name="batch", type="object", targets=["batch"])
+    model = N(services={"batches": N(operation=lambda name: N(parameters=(batch,)) if name == "status" else None)})
+    cli = N(operations={"batches.status": N(parameters={"batch": N(positional=0, option=None, flag=False)})})
+    reads = {"task": {"operation": "batches.status", "command": "work batch status"},
+             "note": {"operation": "notes.list", "command": "notes list"}}
+    taken = spec_program.taking(reads, model, cli)
+    assert taken["task"]["parameters"] == [{"name": "batch", "positional": 0, "option": None, "flag": False,
+                                            "kind": "batch"}]
+    assert taken["note"]["parameters"] == [] and taken["task"]["command"] == "work batch status"

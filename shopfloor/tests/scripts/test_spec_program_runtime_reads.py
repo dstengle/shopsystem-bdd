@@ -1,15 +1,16 @@
-"""A langgraph program's reads (the LangGraph adapter's r8-r10, i1320): every read binding's command given the id of
-each thing the run's request names, the read objects at its reply path in its reply's content, and a read object
-without a model attribute its binding supplies failing the run as broken (decision 0115), naming the read binding,
-the object and the attribute."""
+"""A langgraph program's reads (the LangGraph adapter's r9-r13, i1320, i1334): every read binding's command given the
+id of each thing the run's request names that its operation takes, and no other, the read objects at its reply path in
+its reply's content, and a read the shop refuses, or a read object without a model attribute its binding supplies,
+failing the run as broken (decision 0115), naming the read binding and the error, or the object and the attribute."""
 import pytest
 import spec_program_runtime as rt
 import spec_program_runtime_reads as reads
 
+BATCH = {"name": "batch", "positional": 0, "option": None, "flag": False, "kind": "batch"}
 REPLY = {"batch": {"id": "batch-303", "tasks": [{"id": "t1", "status": "open"}, {"id": "t2", "status": "done"}]}}
 PROGRAM = {"transitions": [{"binds": [{"ref": "x1", "kind": "batch"}]}, {"binds": [{"ref": "x2", "kind": "batch"}]},
                            {}], "reads": {"task": {"command": "work batch status", "reply path": "batch.tasks",
-                                                    "supplies": ["task.status"]}}}
+                                                    "supplies": ["task.status"], "parameters": [BATCH]}}}
 
 
 def test_the_reply_path_names_the_read_objects_in_the_reply():
@@ -20,8 +21,34 @@ def test_the_reply_path_names_the_read_objects_in_the_reply():
 
 
 def test_each_thing_the_request_names_is_given_once():
-    assert reads.referents(PROGRAM, {"batch": "batch-303", "note": "n1"}) == ["batch-303"]
-    assert reads.referents(PROGRAM, {}) == []
+    binding = PROGRAM["reads"]["task"]
+    assert reads.referents(binding, {"batch": "batch-303", "note": "n1"}) == ["batch-303"]
+    assert reads.referents(binding, {}) == []
+
+
+def test_a_read_binding_is_given_only_the_things_its_operation_takes():
+    """r11, r12 (i1334): of the things the run's request names, a read binding's command is given those of a kind its
+    operation's parameters name, as cli.toml spells them, positionals in their places then options; none other, and
+    nothing for a binding whose operation takes none."""
+    task = {"name": "task", "positional": None, "option": "--task", "flag": False, "kind": "task"}
+    binding = {"command": "work batch status", "parameters": [task, BATCH]}
+    inputs = {"batch": "batch-313", "task": {"id": "t1"}, "item": "i1"}
+    assert reads.referents(binding, inputs) == ["batch-313", "--task", "t1"]
+    assert reads.referents({"command": "work batch status", "parameters": [BATCH]}, inputs) == ["batch-313"]
+    assert reads.referents({"command": "work items"}, inputs) == []
+
+
+def test_a_refused_read_fails_the_run_as_broken(monkeypatch):
+    """r13 (i1334): a read binding's command the shop refuses, or whose reply is broken, fails the run as broken,
+    naming the read binding and the envelope's error, rather than reading no objects."""
+    monkeypatch.setattr(rt, "PROGRAM", PROGRAM)
+    for outcome in ("refused", "failed", "broken"):
+        monkeypatch.setattr(reads, "run_script", lambda command, words, o=outcome: rt.reply(o, "bad usage"))
+        with pytest.raises(rt.Broken) as broken:
+            rt.objects({"batch": "batch-303"}, {"runs": [{"node": "a"}], "trace": [], "cost": 0.5})
+        assert broken.value.outcome == "broken" and broken.value.reason == reads.REFUSED
+        assert broken.value.names == ["reads.task", "bad usage"]
+        assert broken.value.spent["runs"] == [{"node": "a"}]
 
 
 def test_every_read_binding_is_run_with_the_things_the_request_names(monkeypatch):
@@ -68,7 +95,7 @@ def test_a_program_run_ends_broken_on_a_read_object_lacking_an_attribute(tmp_pat
                "transitions": [{"leaves": "a", "reaches": "b", "outcome": "done", "reason": None, "exit": None,
                                 "binds": [x1], "condition": {"logic": condition}}],
                "reads": {"task": {"operation": "batches.status", "command": "read.py", "supplies": ["task.status"],
-                                  "reply path": "batch.tasks"}}}
+                                  "reply path": "batch.tasks", "parameters": [BATCH]}}}
     path = tmp_path / "program.py"
     path.write_text(spec_program_source.source(tmp_path, program))
     ran = subprocess.run([sys.executable, str(path), "--inputs", json.dumps({"batch": "batch-9"})],

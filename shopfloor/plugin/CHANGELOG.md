@@ -55,6 +55,11 @@ been renamed or retired since.
   saying the T of one thing is after, before or the same as the T of another is refused when no read binding
   supplies either thing's attribute, and evaluated over the read objects' values in the attribute's order, where
   the program raised `cannot evaluate cmp2` before.
+- **A langgraph program's read binding is given only the things its operation takes, and a refused read fails the
+  run** (i1334, the LangGraph adapter's r11-r13): a read binding's command is given the id of each thing the run's
+  request names of a kind its operation's parameters name, as `cli.toml` spells them, where it was given every one
+  (`work batch status --json batch-313 t1`, bad usage); a read whose command is refused, fails or breaks ends the
+  run broken, naming the read binding and the error, where it read no objects and every condition read false.
 
 ## 0.63.0: batches that stop instead of looping, the graph runner port and the first adapter specs
 

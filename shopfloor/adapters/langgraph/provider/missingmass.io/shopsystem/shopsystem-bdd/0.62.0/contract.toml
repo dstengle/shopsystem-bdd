@@ -5,8 +5,10 @@
 # provider is the adapter spec's own parent. Each command's own requirements are those cli.toml lists under its
 # operation; this contract keeps only what the adapter relies on of every one: its envelope, and its exit (decision
 # 0156). The read (shop.read) is a command's --json reply read at a path in its content, as `work batch status
-# --json` gives a batch's tasks at `batch.tasks`: the command graph.toml's read binding names, given the id of the
-# thing the run's request names, and the things at the binding's reply path, each in its model form.
+# --json` gives a batch's tasks at `batch.tasks`: the command graph.toml's read binding names, given the id of each
+# thing the run's request names of a kind its binding's operation takes, as cli.toml spells that operation's
+# parameters, and no other, and the things at the binding's reply path, each in its model form. A read the command
+# refuses, or whose reply is no envelope, is refused with the envelope's error.
 context = "bounded-context/missingmass.io/shopsystem/shopsystem-bdd"
 version = "0.62.0"
 requirements = [
@@ -20,7 +22,8 @@ terms = [
   "envelope (noun): The one JSON object a command prints on its standard output under --json: `outcome`, one of done, returned, refused, passed, failed or broken; `content`, what the operation gives; `errors`, each `{reason, names}`, given exactly when the outcome is refused, failed or broken; `notices`.",
   "call (verb, action): Run a command with python3 and --json in the context folder and read its envelope, never its exit. Forms: calls, called. Frame: <actor> calls <command>.",
   "reply path (noun): Where a command's things are in its envelope's content, each key a step into it, as `batch.tasks` in what `work batch status --json` prints.",
-  "read (verb, action): Call a read binding's command with the id of the thing a run's request names and take the things at its reply path in the envelope's content, each in its model form, never the whole content as one thing. Forms: reads, read. Frame: <actor> reads <read binding>.",
+  "error (noun): One of an envelope's `errors`: its `reason` and the `names` it names.",
+  "read (verb, action): Call a read binding's command with the id of each thing a run's request names of a kind its operation takes, and no other, and take the things at its reply path in the envelope's content, each in its model form, never the whole content as one thing. Forms: reads, read. Frame: <actor> reads <read binding>.",
 ]
 
 [objects."command"]
@@ -50,6 +53,7 @@ requirements = [
 [objects."read binding"]
 module = "commands"
 attributes = [
+  "operation (text)",
   "command (text)",
   "reply path (text)",
 ]
@@ -61,6 +65,7 @@ parameters = [
 ]
 outcomes = [
   "returned → an envelope",
+  "refused: error",
 ]
 requirements = [
   "commands#r1: When a client calls a command with --json, the shop shall return an envelope that has the outcome of the request.",
