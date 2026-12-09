@@ -46,6 +46,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program gives each agent node a prompt of its own operation** (i1287): `shop spec compile --target langgraph`
+  gives each node that invokes a plugin agent an agent prompt (`prompt`) with the referents its operation takes and the
+  node reply each transition reaching it carries (`reply`, the node it leaves and the outcome it is taken on); the
+  program keeps each node's reply and writes the agent's prompt from the objects those referents are bound to and what
+  those nodes gave back, not one generic prompt over the run's inputs.
 - **A program runs a node once for each task a fan-out names, its arguments from that task** (i1286): `shop spec compile
   --target langgraph` keeps on each transition the fan-out of its line (a request of an operation of `every` thing) and
   its forwarded referents (a thing both its trigger and its response's request name), and each node's parameters from

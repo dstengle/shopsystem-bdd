@@ -6,7 +6,8 @@ A script command is run as the CLI adapter runs it (`run_script`), a plugin agen
 each with the arguments of the node run: the read object it takes, when it takes one, as each parameter of the node
 that names a thing of the object's kind (its id) or is named after an attribute of the object (that attribute's value)
 spells it, positionals in their places, then options (`arguments`), never an argument fixed per operation; an agent
-is given the read object in its prompt (`prompt`)."""
+is given its node's agent prompt with the objects its referents are bound to and the earlier nodes' replies
+(`prompt`, r55, r56, i1287)."""
 import json
 import re
 import subprocess
@@ -64,12 +65,22 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None):
 
 
 def prompt(node, state):
-    """An agent node's prompt: its operation, the run's inputs and the read object its node run takes, if any."""
-    takes = state.get("takes")
-    on = " on the %s %s" % (takes["kind"], json.dumps(takes["object"])) if takes else ""
-    return ("Carry out the operation %s%s with the inputs %s. End your reply with one JSON object: "
+    """An agent node's prompt, of its own operation (r55, r56): the object each referent of its agent prompt is bound
+    to, the read object its node run takes when of the referent's kind, else the one the run's request names, and
+    what the node of each node reply it holds returned when it ran (`replies`), never the run's inputs as a whole."""
+    held, takes = node.get("prompt") or {}, state.get("takes")
+    inputs, replied = state.get("inputs") or {}, state.get("replies") or {}
+    said = []
+    for r in held.get("referents") or []:
+        got = takes["object"] if takes and takes["kind"] == r["kind"] else inputs.get(r["name"], inputs.get(r["kind"]))
+        if got is not None:
+            said.append("the %s %s" % (r["name"], json.dumps(got)))
+    on = " on %s" % ", ".join(said) if said else ""
+    gave = "".join(" The %s node gave back %s." % (x["node"], json.dumps(replied[x["node"]]))
+                   for x in held.get("replies") or [] if x["node"] in replied)
+    return ("Carry out the operation %s%s.%s End your reply with one JSON object: "
             '{"outcome": "done" | "refused" | "failed", "reason": "<the reason of a refusal>"}.'
-            % (node["operation"], on, json.dumps(state.get("inputs", {}))))
+            % (node["operation"], on, gave))
 
 
 def ident(x):
