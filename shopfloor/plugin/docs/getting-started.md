@@ -152,7 +152,8 @@ The item "A command-line notes tool" is ready, with four lines in a new capabili
 
 This page follows these first four. The example kept in [`docs/examples/notes-cli/`](examples/notes-cli/README.md),
 and the tutorial, go on with a fifth, r5, which refuses to remove a note already removed, and then with a driven port,
-note storage, that the notes are stored through: its lines retire r1 and r3 by lines that request it.
+note storage, that the notes are stored through: its lines retire r1 and r3 by lines that request it. Last comes the
+adapter spec of the file store that answers the port, its provider the file system.
 
 No line names a command, an option or an exit code: those belong to the program the first batch writes (step 6).
 Each line parses to exactly one meaning, no two lines clash, and each group can be written as a scenario; a line that

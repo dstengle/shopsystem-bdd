@@ -132,6 +132,58 @@ re-keyed to the earlier CLI handlers, which read the printed text and the exit c
 driver). The [tutorial](../tutorial.md#7-the-batch)'s step bindings run the program by hand and read its exit,
 its output and the notes it kept.
 
+## An adapter spec
+
+The contract above says how an interface asks the core; an **adapter spec** says how an adapter meets what the core
+asks of a driven port. It is a context of its own, nested in the context's folder at `adapters/<name>/`, with its own
+`spec/` (index, model, words, capabilities), `features/`, `adr/` (its decisions, which nothing checks) and `provider/`
+(its providers' contracts). It is never part of the context's model. The example's file store, at
+[`docs/examples/notes-cli/adapters/file-store/`](../examples/notes-cli/README.md#adaptersfile-store-the-file-stores-adapter-spec),
+has this index:
+
+```markdown
+---
+id: bounded-context/example.org/notes/notes-cli/adapter/file-store
+kind: adapter
+title: the file store
+language: codified-2
+imports: [request]
+realises: [note-storage#r1, note-storage#r2]
+providers: [bounded-context/example.org/notes/file-system@2017]
+uses:
+  - note-storage.store → file-system.read
+  - note-storage.store → file-system.write
+  - note-storage.fetch → file-system.read
+---
+
+# the file store
+
+## Purpose
+
+The adapter that answers the notes service's note storage port with the machine's file system: every note kept in
+one file, `notes.json`, read whole and written whole.
+```
+
+- **`kind: adapter`**, its id the context's followed by `/adapter/<name>`, `<name>` its folder.
+- **`realises:`** the port lines it meets, each a live line of the parent's spec.
+- **`providers:`** each system it reaches, `<bounded context id>[@<version>]`, whose contract it holds at
+  `provider/<the id after bounded-context/>/<version>/contract.toml`, in the contract form `shop spec publish` keeps.
+- **`uses:`** for each port operation, the provider operations it is realised with, `<port service>.<operation> →
+  <provider service>.<operation> [of <provider id>]`; several entries of one port operation are its set.
+
+Every system an adapter reaches through an API is a provider: a context of the same product, or a **third-party
+provider** that no shop keeps (the file system, a library, a command-line tool), which the product file lists as a
+bounded context with no shop (`shop spec context <id> --addresses <subdomain>`). A provider's contract is written from
+the adapter's side only: the operations it uses and the outcomes it relies on. Where the provider implements a published
+standard, the contract cites it and the clauses relied on, and is not run against the provider: the file system's
+cites POSIX.1-2017. `shop spec obtain` keeps the contract of a provider a shop publishes; a third-party provider's is
+written by hand.
+
+`shop spec --root adapters/<name> check` checks it: its id, each id it realises a live line of the parent's, each
+provider's contract held and in the contract form, each operation of `uses:` declared by a contract it holds, and each
+port operation it realises using one. A job's trace follows each provider operation used into the lines its contract
+lists under it. No command writes an adapter spec, its capabilities or its decisions yet: they are written by hand.
+
 ## Other ports
 
 A port is anything the domain talks through: the CLI and hooks (driving: they make requests), and git as the store,

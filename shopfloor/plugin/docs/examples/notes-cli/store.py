@@ -1,15 +1,22 @@
 """store: the note storage port's file store (spec/modules/note-storage.md). `store` keeps a note at its number in
-notes.json, in the folder it is given, and `fetch` returns every note kept there; notes.py asks nothing else of it."""
+notes.json, in the folder it is given, written whole to notes.json.new and renamed over notes.json, so a reader never
+sees half a file; `fetch` returns every note kept there, none when there is no notes.json. notes.py asks nothing else
+of it."""
 import json
+import os
 from pathlib import Path
 
 
 def fetch(root):
-    path = Path(root) / "notes.json"
-    return json.loads(path.read_text()) if path.is_file() else []
+    try:
+        return json.loads((Path(root) / "notes.json").read_text())
+    except FileNotFoundError:
+        return []
 
 
 def store(root, number, note):
     notes = fetch(root)
     notes[number - 1:number] = [note]
-    (Path(root) / "notes.json").write_text(json.dumps(notes, indent=1) + "\n")
+    new = Path(root) / "notes.json.new"
+    new.write_text(json.dumps(notes, indent=1) + "\n")
+    os.replace(new, Path(root) / "notes.json")

@@ -156,6 +156,18 @@
         ],
         "means": "the merge is recorded and i2 delivered"
       }
+    },
+    {
+      "heading": "13. The file store's adapter spec",
+      "say": "Describe the file store as an adapter spec: it keeps the notes with the machine's file system, so say what it asks of the file system, as far as it uses it.",
+      "check": {
+        "run": "shop spec --root adapters/file-store check",
+        "outcome": "passed",
+        "expect": [
+          "0 violations, 0 warnings, 0 unresolved references, 0 file problems"
+        ],
+        "means": "the adapter spec of the file store, its provider the file system, passes its check"
+      }
     }
   ]
 }

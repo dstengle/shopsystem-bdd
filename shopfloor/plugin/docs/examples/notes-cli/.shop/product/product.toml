@@ -22,6 +22,10 @@ needs = ["keep-notes"]
 type = "core"
 serves = ["keep-notes", "find-notes", "clear-notes"]
 
+[subdomains."file-storage"]
+type = "generic"
+serves = []
+
 [contexts."bounded-context/example.org/notes/notes-cli"]
 addresses = ["note-keeping"]
 shop = "example.org/notes/shop"
@@ -29,3 +33,6 @@ jobs = ["keep-notes", "find-notes", "clear-notes"]
 
 [contexts."bounded-context/example.org/notes/notes-cli".actors]
 "the writer" = "the person"
+
+[contexts."bounded-context/example.org/notes/file-system"]
+addresses = ["file-storage"]
