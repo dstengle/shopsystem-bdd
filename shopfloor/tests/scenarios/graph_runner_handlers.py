@@ -51,14 +51,14 @@ def runs(step):
     return None
 
 
-def refusal(w):
+def refusal(step, w):
     """The run refused for the reason its Givens give: a fan-out's trigger referent or its read objects missing."""
     ran = w["ran"]
     assert ran.get("outcome") == "refused", ran
     if X.facts(w, "holds", "fan-out"):
         want = UNASKED if any(k == "trigger referent" for k in w["kinds"].values()) else EMPTY
         assert [e.get("reason") for e in ran.get("errors", [])] == [want], ran
-    if X.facts(w, "bind", "shared referent"):
+    if X.facts(w, "bind", "shared referent") and any(" without a shared referent" in n for n in X.names(step)):
         assert "trace" not in ran, ran      # refused before any node ran
 
 
@@ -72,7 +72,7 @@ def run_then(step):
     w, positive = X.world(step), step.template == "ThenDoes"
     subject = step.names[0] if step.names else None
     if step.term in ("refuse", "refuses") and positive:
-        refusal(w)
+        refusal(step, w)
     elif step.term == "name":
         assert X.named(w, step, step.names[-1]) == positive, (step.text, w["bound"], w["ran"])
     elif step.term in X.keeps():       # keep is tried as each verb of a thing kept, so each fails alike

@@ -48,6 +48,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A langgraph program refuses a node's outcome whose transition's condition does not hold** (i1338, graph-runner
+  r13): where a transition takes the node's outcome but its While condition does not hold of the thing the run's
+  request names, the run is refused naming the node and the outcome, with each node run's outcome and cost, rather
+  than ending with no outcome.
 - **`work chore` replaces the chore of a ready item too** (i1328, drafting r139): a ready item that holds a chore
   takes another in its place, so widening a ready chore waits neither for its batch to open nor for `work reopen`;
   a ready item that holds requirement lines is still refused.
