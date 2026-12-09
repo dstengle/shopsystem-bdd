@@ -84,3 +84,17 @@ def test_a_node_binding_grants_its_agent_a_permission_mode_and_allowed_tools(tmp
     binding = {"agent": "a", "permission_mode": "dontAsk", "allowed_tools": ["Bash(python3:*)"]}
     assert spec_program.grants(binding) == {"permission mode": "dontAsk", "allowed tools": ["Bash(python3:*)"]}
     assert spec_program.grants({"agent": "a"}) is None
+
+
+def test_a_read_binding_names_the_reply_path_of_its_read_objects(tmp_path):
+    """The LangGraph adapter's r9 (i1320): graph.toml's read binding holds an optional `reply_path`, text, kept as the
+    read's `reply path`; one that is no text refused naming the binding's line."""
+    read = '[reads.task]\noperation = "batches.status"\ncommand = "work batch status"\nsupplies = ["task.status"]\n'
+    assert refused_line(tmp_path, '[nodes."a"]\ncommand = "a"\n' + read + "reply_path = 1\n") == "3"
+    assert refused_line(tmp_path, read + 'reply_path = ""\n') == "1"
+    contract = layout.located(tmp_path).adapter_contracts / spec_program.CONTRACT
+    contract.write_text(read + 'reply_path = "batch.tasks"\n')
+    assert spec_program.contract(tmp_path)["reads"]["task"]["reply_path"] == "batch.tasks"
+    assert spec_program.reading({"task": {**spec_program.contract(tmp_path)["reads"]["task"]}}) == {"task": {
+        "operation": "batches.status", "command": "work batch status", "supplies": ["task.status"],
+        "reply path": "batch.tasks"}}
