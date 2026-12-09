@@ -259,6 +259,28 @@ shall [x6: service the specification service (constant), x7: service the graph r
         name(e7, subject: x7, object: x13)
 ```
 
+## r11
+From: i1335 r11.
+
+```reading
+While a graph holds a graph transition that leaves a graph node that has a node run that has a replied reason and the graph transition reaches another graph node, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that takes a question that holds the replied reason.
+shall [x7: service the specification service (constant), x8: service the graph runner (constant)]
+  while [x1: graph, x2: graph transition, x3: graph node, x4: node run, x5: replied reason, x6: graph node]
+    of(x5, x4)
+    of(x4, x3)
+    leave(subject: x2, object: x3)
+    in(x2, x1)
+    distinct(x6, x3)
+    reach#2(subject: x2, object: x6)
+  when
+    request(e1, graph runner.run, subject: x7, object: x1)
+  response [x9: node run, x10: question]
+    of(x9, x6)
+    in(x5, x10)
+    take#4(subject: x9, object: x10)
+    keep(e2, subject: x8, object: x9)
+```
+
 ## r13
 From: i1338 r13.
 

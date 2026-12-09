@@ -659,6 +659,7 @@ object node run
   relations: has → cost (one)
   relations: for → graph node (one)
   relations: has → replied reason (one, optional)
+  relations: takes → question (one, optional)
 
 object read object
 

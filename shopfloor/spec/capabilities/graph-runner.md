@@ -8,7 +8,7 @@ module: graph-runner
 specifies: service graph runner
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r11]
 ---
 
 # Graph runner
@@ -59,5 +59,9 @@ Relied on by: graphs#r60
 
 ### [g13] A node outcome whose one transition's precondition the thing its request names does not satisfy refuses the run, naming each node run with its outcome and cost
 - [r13] While a graph transition binds a shared referent and the graph transition holds a precondition and the shared referent satisfies no precondition that the graph transition holds and the graph transition leaves a graph node and the graph transition holds an operation outcome and the graph node has a node run that has the operation outcome and one graph transition that leaves the graph node holds the operation outcome, if the specification service runs a graph that holds the graph transition with the shared referent, then the graph runner shall refuse the request and name the graph node, the operation outcome, every node run of the graph, the operation outcome of every node run of the graph and the cost of every node run of the graph.
+Relied on by: graphs#r60
+
+### [g11] A node reached from a refused node run takes the refusal's reason as its question
+- [r11] While a graph holds a graph transition that leaves a graph node that has a node run that has a replied reason and the graph transition reaches another graph node, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that takes a question that holds the replied reason.
 Relied on by: graphs#r60
 

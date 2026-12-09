@@ -2477,3 +2477,32 @@ Feature: Batches
     Then the test command t1 holds no variable
     And the batches service keeps the batch brief b2
     And the batch brief b2 holds the test command t1
+
+  @g298 @r298
+  Scenario: A task finished with its batch is done
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g299 @r299
+  Scenario: An item parked with its batch and a question is suspended with the question
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a session s1
+    And a question q1
+    When the session s1 parks the item i1 with the batch b1 and the question q1
+    Then the batches service suspends the item i1 with the question q1
