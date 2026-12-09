@@ -31,7 +31,8 @@ PROGRAM = {}     # the program sets it, and spec_program_runtime_nodes' constant
 
 def runner(node):
     """The node's function: one node run, its binding run with the arguments of the read object it takes (a fan-out's
-    or a forwarding transition's, `takes`), else the run's for its operation; kept as the state's last and its run."""
+    or a forwarding transition's, `takes`), else the run's for its operation; kept as the state's last, its run and
+    its node's reply, which an agent prompt holding it gives the agent (r55)."""
     def run(state):
         bound, takes = node.get("invokes") or {}, state.get("takes")
         words = (arguments(node, takes["kind"], takes["object"]) if takes
@@ -45,7 +46,8 @@ def runner(node):
         kept = {"node": node["operation"], "takes": takes, "arguments": list(words), "outcome": said["outcome"],
                 "reason": said["reason"]}
         return {"last": {"operation": node["operation"], **said, "takes": takes}, "cost": said["cost"],
-                "trace": [[node["operation"], said["outcome"], said["reason"]]], "runs": [kept]}
+                "trace": [[node["operation"], said["outcome"], said["reason"]]], "runs": [kept],
+                "replies": {node["operation"]: {k: said[k] for k in ("outcome", "reason", "content")}}}
     return run
 
 
@@ -222,7 +224,7 @@ def send(node, state, takes):
     """A run of the node `node` that takes the read object `takes` ({kind, object}): LangGraph's Send of it."""
     from langgraph.types import Send
     return Send(node, {"inputs": state.get("inputs") or {}, "arguments": state.get("arguments") or {},
-                       "takes": takes})
+                       "takes": takes, "replies": state.get("replies") or {}})
 
 
 def router(operation):
@@ -274,6 +276,7 @@ def build():
         cost: Annotated[float, operator.add]
         trace: Annotated[list, operator.add]
         runs: Annotated[list, operator.add]
+        replies: Annotated[dict, lambda held, said: {**(held or {}), **(said or {})}]   # each node's last reply
     graph = StateGraph(State)
     for node in PROGRAM["nodes"]:
         graph.add_node(node["operation"], runner(node))
