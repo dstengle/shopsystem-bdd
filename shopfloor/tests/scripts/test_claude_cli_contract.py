@@ -1,5 +1,6 @@
 """The Claude CLI's contract, as the LangGraph adapter prompts a plugin agent (i1319, decision 0187's third rule): the
-hand-written scenarios of the adapter spec's claude-cli.feature run against the installed claude, each prompting a
+hand-written scenarios kept beside its contract, the adapter spec's provider/<the Claude CLI's id>/<version>/
+contract.feature (contract_registry_folder's `held`), run against the installed claude, each prompting a
 plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as spec_program_runtime_nodes'
 `run_agent` prompts one. Marked provider, so the default run, which leaves that marker out, spends no model call; run
 with `-m provider`. Skipped where no claude is on the PATH or `claude auth status` says it is not logged in."""
@@ -7,12 +8,14 @@ import json
 import shutil
 import subprocess
 
+import contract_registry_folder
 import pytest
 from plumbing import layout, plugin_home
 from pytest_bdd import given, parsers, scenarios, then, when
 
 pytestmark = pytest.mark.provider
 
+PROVIDER = "bounded-context/missingmass.io/shopsystem/claude-cli"
 TIMEOUT = 300
 AGENT = "---\nname: runner\ndescription: Runs what the prompt asks, briefly.\nmodel: haiku\n---\n\n" \
         "Do exactly what the prompt asks, with as few words as you can.\n"
@@ -20,7 +23,7 @@ AGENT = "---\nname: runner\ndescription: Runs what the prompt asks, briefly.\nmo
 
 def _feature():
     held = [s for s in layout.located(plugin_home.PLACE).adapter_specs() if s.folder.name == "langgraph"]
-    return str(held[0].feature("claude-cli"))
+    return str(contract_registry_folder.held(held[0].folder, PROVIDER)[-1].with_suffix(".feature"))
 
 
 scenarios(_feature())

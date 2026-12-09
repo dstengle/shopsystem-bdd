@@ -14,6 +14,7 @@ answers and the things a run keeps.
 ```model
 object graph
   relations: holds → graph node (many)
+  relations: holds → read binding (many)
   relations: has → node run (many)
 
 object graph node
@@ -30,6 +31,18 @@ object operation outcome
 object cost
 
 object shared referent
+
+object read binding
+  relations: has → reply path (one)
+  relations: supplies → model attribute (many)
+
+object reply path
+  relations: holds → read object (many)
+
+object read object
+  relations: has → model attribute (many)
+
+object model attribute
 
 object trigger referent
 

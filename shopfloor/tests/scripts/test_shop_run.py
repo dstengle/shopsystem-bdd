@@ -157,6 +157,8 @@ MEANT = {
     "scripts/test_tutorial_steps.py::hook": HOOK,
     "scenarios/migration_tools_handlers.py::hook": HOOK,
     "scenarios/graph_runner_world.py::run": "a program spec_program_source wrote, not a shop program",
+    "scripts/test_spec_program_runtime_reads.py::test_a_program_run_ends_broken_on_a_read_object_lacking_an_attribute":
+        "a program spec_program_source wrote, not a shop program",
     "scripts/test_claude_cli_contract.py::claude": "the installed claude, its auth status",
     "scripts/test_claude_cli_contract.py::prompt": "the installed claude, given a prompt",
 }
