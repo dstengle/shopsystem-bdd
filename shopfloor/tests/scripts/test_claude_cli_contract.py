@@ -1,0 +1,129 @@
+"""The Claude CLI's contract, as the LangGraph adapter prompts a plugin agent (i1319, decision 0187's third rule): the
+hand-written scenarios of the adapter spec's claude-cli.feature run against the installed claude, each prompting a
+plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as spec_program_runtime_nodes'
+`run_agent` prompts one. Marked provider, so the default run, which leaves that marker out, spends no model call; run
+with `-m provider`. Skipped where no claude is on the PATH or `claude auth status` says it is not logged in."""
+import json
+import shutil
+import subprocess
+
+import pytest
+from plumbing import layout, plugin_home
+from pytest_bdd import given, parsers, scenarios, then, when
+
+pytestmark = pytest.mark.provider
+
+TIMEOUT = 300
+AGENT = "---\nname: runner\ndescription: Runs what the prompt asks, briefly.\nmodel: haiku\n---\n\n" \
+        "Do exactly what the prompt asks, with as few words as you can.\n"
+
+
+def _feature():
+    held = [s for s in layout.located(plugin_home.PLACE).adapter_specs() if s.folder.name == "langgraph"]
+    return str(held[0].feature("claude-cli"))
+
+
+scenarios(_feature())
+
+
+@pytest.fixture(scope="session")
+def claude():
+    """The installed claude, skipped where there is none or it holds no credentials."""
+    found = shutil.which("claude")
+    if not found:
+        pytest.skip("no claude on the PATH")
+    status = subprocess.run([found, "auth", "status"], capture_output=True, text=True, timeout=60)
+    try:
+        logged = json.loads(status.stdout).get("loggedIn") is True
+    except ValueError:
+        logged = False
+    if not logged:
+        pytest.skip("claude holds no credentials")
+    return found
+
+
+@given("a plugin agent", target_fixture="plugin")
+def plugin(tmp_path, claude):
+    made = tmp_path / "plugin"
+    (made / ".claude-plugin").mkdir(parents=True)
+    (made / ".claude-plugin" / "plugin.json").write_text('{"name": "contract", "version": "0.0.1"}\n')
+    (made / "agents").mkdir()
+    (made / "agents" / "runner.md").write_text(AGENT)
+    (tmp_path / "work").mkdir()
+    return {"claude": claude, "folder": made, "agent": "contract:runner", "work": tmp_path / "work"}
+
+
+def prompt(plugin, words, more=()):
+    """claude -p as run_agent runs it: its standard output read as the final result, with its exit."""
+    args = [plugin["claude"], "-p", words, "--output-format", "json", "--setting-sources", "",
+            "--plugin-dir", str(plugin["folder"]), "--agent", plugin["agent"], *more]
+    done = subprocess.run(args, capture_output=True, text=True, cwd=plugin["work"], timeout=TIMEOUT)
+    return {"exit": done.returncode, "out": done.stdout, "err": done.stderr}
+
+
+@when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)"'), target_fixture="run")
+def prompts(plugin, words):
+    return prompt(plugin, words)
+
+
+@when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)" on the model "(?P<model>[^"]+)"'),
+      target_fixture="run")
+def prompts_on(plugin, words, model):
+    return prompt(plugin, words, ["--model", model])
+
+
+@when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)" with the permission mode "(?P<mode>[^"]+)" '
+                 r'and the allowed tools "(?P<tools>[^"]+)"'), target_fixture="run")
+def prompts_granted(plugin, words, mode, tools):
+    return prompt(plugin, words, ["--permission-mode", mode, "--allowedTools", tools])
+
+
+@pytest.fixture
+def result(run):
+    return json.loads(run["out"])
+
+
+@then("the Claude CLI prints one final result")
+def one_result(run, result):
+    assert isinstance(result, dict) and result.get("type") == "result", run
+
+
+@then(parsers.parse("the final result's is_error is {value}"))
+def is_error(result, value):
+    assert result.get("is_error") is {"true": True, "false": False}[value], result
+
+
+@then("the final result's result is the plugin agent's reply")
+def replied(result):
+    assert isinstance(result.get("result"), str) and "ok" in result["result"].lower(), result
+
+
+@then("the final result's total_cost_usd is a number")
+def costed(result):
+    cost = result.get("total_cost_usd")
+    assert isinstance(cost, (int, float)) and not isinstance(cost, bool) and cost >= 0, result
+
+
+@then(parsers.parse("the Claude CLI exits {code:d}"))
+def exits(run, code):
+    assert run["exit"] == code, run
+
+
+@then(parsers.parse('the file "{name}" is made'))
+def made(plugin, name):
+    assert (plugin["work"] / name).is_file()
+
+
+@then(parsers.parse('the file "{name}" is not made'))
+def not_made(plugin, name):
+    assert not (plugin["work"] / name).exists()
+
+
+@then(parsers.parse('the final result\'s permission_denials name the tool "{tool}"'))
+def denied(result, tool):
+    assert tool in [d.get("tool_name") for d in result.get("permission_denials") or []], result
+
+
+@then("the final result's permission_denials are none")
+def none_denied(result):
+    assert not result.get("permission_denials"), result

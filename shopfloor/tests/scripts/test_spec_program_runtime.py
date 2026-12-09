@@ -183,6 +183,21 @@ def test_a_plugin_agent_runs_with_the_permissions_its_node_grants(monkeypatch):
     assert "--permission-mode" not in seen[1] and "--allowedTools" not in seen[1]
 
 
+def test_a_final_result_that_is_an_error_is_the_node_run_broken_naming_its_result(monkeypatch):
+    """i1319: claude exits 0 with is_error true; the node run is broken with the final result's result, its cost kept,
+    though the result ends with a JSON outcome."""
+    class Process:
+        def __init__(self, args, **_):
+            pass
+
+        def communicate(self, **_):
+            return ('{"is_error": true, "subtype": "error_max_turns", "total_cost_usd": 0.5, '
+                    '"result": "stopped {\\"outcome\\": \\"done\\"}"}'), ""
+    monkeypatch.setattr(rt.subprocess, "Popen", Process)
+    assert rt.run_agent("a", "go") == rt.reply("broken", 'stopped {"outcome": "done"}', cost=0.5)
+    assert rt.run_agent("a", "go", keep="f.md")["outcome"] == "broken"
+
+
 def test_a_fan_out_runs_its_node_once_for_each_read_object_its_box_holds_of(monkeypatch):
     """r54 (i1286): one Send of the node reached for each object of the fan-out's kind its `every` body holds of."""
     fan = {"ref": "x1", "kind": "note", "logic": box("every", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}
