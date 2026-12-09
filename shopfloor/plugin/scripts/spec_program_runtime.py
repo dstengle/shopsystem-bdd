@@ -28,6 +28,7 @@ from spec_program_runtime_compare import compared, compared2, value
 from spec_program_runtime_fans import EMPTY, UNASKED, called, send, triggered, unasked
 from spec_program_runtime_nodes import (
     arguments,
+    asked,
     findings,
     ident,
     prompt,
@@ -57,6 +58,7 @@ def runner(node):
         bound, takes = node.get("invokes") or {}, state.get("takes")
         words = (arguments(node, takes["kind"], takes["object"]) if takes
                  else state.get("arguments", {}).get(node["operation"], []))
+        question, words = asked(node, state, words)     # the reason of the node run it is reached from (r11)
         if "script command" in bound:
             said = run_script(bound["script command"], words)
         elif "plugin agent" in bound:
@@ -64,8 +66,8 @@ def runner(node):
                              keep=findings(state))
         else:
             said = reply(None)
-        kept = {"node": node["operation"], "takes": takes, "arguments": list(words), "outcome": said["outcome"],
-                "reason": said["reason"], "cost": said["cost"]}
+        kept = {"node": node["operation"], "takes": takes, "question": question, "arguments": list(words),
+                "outcome": said["outcome"], "reason": said["reason"], "cost": said["cost"]}
         return {"last": {"operation": node["operation"], **said, "takes": takes}, "cost": said["cost"],
                 "trace": [[node["operation"], said["outcome"], said["reason"]]], "runs": [kept],
                 "replies": {node["operation"]: {k: said[k] for k in ("outcome", "reason", "content")}}}

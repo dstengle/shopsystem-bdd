@@ -8,7 +8,7 @@ module: graph-runner
 specifies: service graph runner
 language: codified-2
 retired: []
-unbuilt: [r11]
+unbuilt: []
 ---
 
 # Graph runner

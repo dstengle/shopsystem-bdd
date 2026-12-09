@@ -66,7 +66,8 @@ def refusal(step, w):
 @W.local("ThenDoesNot")
 def run_then(step):
     """The graph runner keeps the node run n2, refuses this request, names the requirement r1; the graph node g3 has
-    the node run n2; the node run n2 takes the read object r1; the node run n4 has the operation outcome o2."""
+    the node run n2; the node run n2 takes the read object r1 (or the question q1, which holds the replied reason r1);
+    the node run n4 has the operation outcome o2."""
     if not mine(step):
         return False
     w, positive = X.world(step), step.template == "ThenDoes"
@@ -87,8 +88,12 @@ def run_then(step):
         w["runs"][step.names[-1]] = held
     elif step.term in ("has", "have") and w["kinds"].get(subject) == "node run":
         X.has_run(w, step)
+    elif step.term in ("take", "takes") and X.kind(w, step, step.names[-1]) == "question":
+        asks(w, subject, step.names[-1])
     elif step.term in ("take", "takes"):
         takes(w, subject, step.names[-1])
+    elif step.term in ("hold", "holds") and (step.subject or "").startswith("the question ") and positive:
+        w["bound"][subject] = w["bound"][step.names[-1]]      # the question q1 holds the replied reason r1 (r11)
     else:
         return False
     return None
@@ -101,6 +106,14 @@ def takes(w, run, obj):
     taking = [r for r in held if ((r.get("takes") or {}).get("object") or {}).get("id") == want]
     assert taking and all(r["arguments"] == [want] for r in taking), (want, held)
     assert all(r["arguments"] != [want] for r in held if r not in taking), held   # never one fixed per operation
+
+
+def asks(w, run, question):
+    """Each run of the node run's node takes the question, the replied reason it holds, and spells it as its
+    `--question` (r11)."""
+    want, held = w["bound"][question], w["runs"][run]
+    assert held and all(r.get("question") == want and r["arguments"][-2:] == ["--question", want]
+                        for r in held), (want, held)
 
 
 @handler("WhenRequests", "graph runner.run")
