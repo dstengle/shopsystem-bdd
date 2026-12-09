@@ -48,6 +48,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A task's changelog line is a file of its own, and the batch writes them all** (b1185, batches r295, r296): a
+  task writes its line as `plugin/changelog.d/batch-<n>-t<k>.md`, never `plugin/CHANGELOG.md`; `work batch review`
+  writes every entry of the batch's tasks under `## Unreleased` and removes them, so task branches no longer conflict
+  on the changelog, and `work batch done` lets a chore's commit touch its own task's entry.
 - **batches.run carries a resumed batch on from where it stands** (i1339, batches r293, r294 retiring r263): its
   running tasks are built only while one is running, and a resumed building batch whose every task is done is
   submitted, so a rerun of a half-run batch is no longer refused at its fan-out.

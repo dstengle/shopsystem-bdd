@@ -1,11 +1,12 @@
 """Where the plugin keeps its own parts (decisions 0165 and 0170, b1021, b1062, b1020), found here alone: its home, the
 folder above the scripts this module is in when it holds the plugin's grammar, else the folder `$CLAUDE_PLUGIN_ROOT`
-names (`HOME`); its scripts, grammar, packs, docs, skills, agents, hooks, manifest, README and CHANGELOG, and a script
-by its name (`script`). The context folder the plugin is developed in (`PLACE`: shopfloor's, whose plugin is its
-plugin/ folder; the home itself for a plugin installed alone) keeps the grammar's corpus beside the plugin (`CORPUS`),
-never installed; a path as text from there (`in_context`), and as a context's tree keeps it (`in_tree`). A context's own
-folders, its tests among them, are plumbing/layout's; the folder a context's layout keeps a plugin in is read from that
-layout (`plugin_folder`). Standard library only, and plumbing/layout there."""
+names (`HOME`); its scripts, grammar, packs, docs, skills, agents, hooks, manifest, README, CHANGELOG and its tasks'
+changelog entries' folder, and a script by its name (`script`). The context folder the plugin is developed in
+(`PLACE`: shopfloor's, whose plugin is its plugin/ folder; the home itself for a plugin installed alone) keeps the
+grammar's corpus beside the plugin (`CORPUS`), never installed; a path as text from there (`in_context`), and as a
+context's tree keeps it (`in_tree`). A context's own folders, its tests among them, are plumbing/layout's; the folder
+a context's layout keeps a plugin in is read from that layout (`plugin_folder`). Standard library only, and
+plumbing/layout there."""
 import os
 from pathlib import Path
 
@@ -49,6 +50,7 @@ HOOKS = HOME / "hooks"
 MANIFEST = HOME / ".claude-plugin" / "plugin.json"
 README = HOME / "README.md"
 CHANGELOG = HOME / "CHANGELOG.md"
+CHANGELOG_ENTRIES = HOME / "changelog.d"     # a task's changelog entry, `batch-<n>-t<k>.md` (b1185)
 
 
 def relative(path):
