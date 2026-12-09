@@ -16,7 +16,9 @@ whose request names no object of a shared referent's kind is refused before any 
 node's reply no transition leaving it takes refuses the run, naming the node and the outcome, and keeps the node runs
 that already ran, the outcome and cost of each, in its refusal (`router`, `Refusal`, r57), as does a fan-out whose
 trigger referent the request does not name (r58) or that holds no read object (r59), with its node runs too
-(graph-runner r9, r10, i1295)."""
+(graph-runner r9, r10, i1295). What the read bindings return is spec_program_runtime_reads': read with the things the
+run's request names, the read objects at each one's reply path, a read object without a model attribute its binding
+supplies failing the run as broken (`Broken`, the LangGraph adapter's r8-r10, i1320)."""
 import re
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
@@ -30,6 +32,7 @@ from spec_program_runtime_nodes import (
     run_agent,
     run_script,
 )
+from spec_program_runtime_reads import LACKING, lacking, read, referents
 
 START, END = "__start__", "__end__"     # LangGraph's own names of a graph's start and end
 PROGRAM = {}     # the program sets it, and spec_program_runtime_nodes' constants, after this source
@@ -58,15 +61,17 @@ def runner(node):
     return run
 
 
-def objects():
-    """{kind: [object]} of every read binding: its operation's command run, its content the objects in model form."""
-    out = {}
-    for kind, read in PROGRAM["reads"].items():
-        said = run_script(read["command"]) if read.get("command") else reply(None)
-        content = said["content"]
-        out[kind] = content if isinstance(content, list) else [] if content is None else [content]
+def objects(inputs=None, spent=None):
+    """{kind: [object]} of every read binding, read with the things the run's request names (r8): the read objects at
+    its reply path in its command's reply (r9); the run broken naming the read binding (`reads.<kind>`), the read
+    object and the model attribute when a read object lacks one the binding supplies (r10)."""
+    out, ids = {}, referents(PROGRAM, inputs or {})
+    for kind, binding in PROGRAM["reads"].items():
+        out[kind] = read(binding, ids)
+        missing = lacking(binding, out[kind])
+        if missing:
+            raise Broken(LACKING, ["reads.%s" % kind, *missing], spent)
     return out
-
 
 
 def matches(held, other):
@@ -164,11 +169,18 @@ def holds(box, found, env=None):
 class Refusal(Exception):
     """A run's request refused: its reason and the names it names, and, refused at a node, the node runs that already
     ran, each with its outcome and cost, their trace and their cost (`spent`, r57)."""
+    outcome = "refused"
+
     def __init__(self, reason, names, spent=None):
         super().__init__("%s: %s" % (reason, ", ".join(names)))
         self.reason, self.names = reason, names
         self.spent = {} if spent is None else {k: spent.get(k, d) for k, d in (("runs", []), ("trace", []),
                                                                               ("cost", 0.0))}
+
+
+class Broken(Refusal):
+    """A run failed as broken where a provider cannot answer what the adapter asks (decision 0115), never refused."""
+    outcome = "broken"
 
 
 UNNAMED = "shared referent the request does not name"
@@ -241,7 +253,7 @@ def router(operation):
                 continue
             env = {}
             if t.get("condition") or t.get("fan-outs"):
-                found = objects() if found is None else found
+                found = objects(state.get("inputs"), state) if found is None else found
                 env = seeded(t.get("binds"), state.get("inputs") or {}, found)
                 if t.get("condition") and not holds(t["condition"]["logic"], found, env):
                     continue
