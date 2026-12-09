@@ -51,6 +51,10 @@ been renamed or retired since.
 - **batches.run carries a resumed batch on from where it stands** (i1339, batches r293, r294 retiring r263): its
   running tasks are built only while one is running, and a resumed building batch whose every task is done is
   submitted, so a rerun of a half-run batch is no longer refused at its fan-out.
+- **A langgraph program refuses a node's outcome whose transition's condition does not hold** (i1338, graph-runner
+  r13): where a transition takes the node's outcome but its While condition does not hold of the thing the run's
+  request names, the run is refused naming the node and the outcome, with each node run's outcome and cost, rather
+  than ending with no outcome.
 - **`work chore` replaces the chore of a ready item too** (i1328, drafting r139): a ready item that holds a chore
   takes another in its place, so widening a ready chore waits neither for its batch to open nor for `work reopen`;
   a ready item that holds requirement lines is still refused.

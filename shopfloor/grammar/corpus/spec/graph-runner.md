@@ -258,3 +258,47 @@ shall [x6: service the specification service (constant), x7: service the graph r
         of(x13, x12)
         name(e7, subject: x7, object: x13)
 ```
+
+## r13
+From: i1338 r13.
+
+```reading
+While a graph transition binds a shared referent and the graph transition holds a precondition and the shared referent satisfies no precondition that the graph transition holds and the graph transition leaves a graph node and the graph transition holds an operation outcome and the graph node has a node run that has the operation outcome and one graph transition that leaves the graph node holds the operation outcome, if the specification service runs a graph that holds the graph transition with the shared referent, then the graph runner shall refuse the request and name the graph node, the operation outcome, every node run of the graph, the operation outcome of every node run of the graph and the cost of every node run of the graph.
+shall [x9: service the specification service (constant), x11: service the graph runner (constant), x12: request "the request the trigger makes" (indexical)]
+  while [x1: graph transition, x2: shared referent, x3: precondition, x5: graph node, x6: operation outcome, x7: node run]
+    bind#2(subject: x1, object: x2)
+    in(x3, x1)
+    not [x4: precondition]
+      in(x4, x1)
+      satisfy#2(subject: x2, object: x4)
+    leave(subject: x1, object: x5)
+    in(x6, x1)
+    of(x6, x7)
+    of(x7, x5)
+    count exactly 1 [x8: graph transition]
+      leave(subject: x8, object: x5)
+      scope
+        in(x6, x8)
+  if [x10: graph]
+    in(x1, x10)
+    request(e1, graph runner.run, subject: x9, object: x10)
+    param(e1, shared referent, x2)
+  response
+    refuse(e2, subject: x11, object: x12)
+    name(e3, subject: x11, object: x5)
+    name(e4, subject: x11, object: x6)
+    every [x13: node run]
+      of(x13, x10)
+      scope
+        name(e5, subject: x11, object: x13)
+    every [x14: node run]
+      of(x14, x10)
+      scope [x15: operation outcome]
+        of(x15, x14)
+        name(e6, subject: x11, object: x15)
+    every [x16: node run]
+      of(x16, x10)
+      scope [x17: cost]
+        of(x17, x16)
+        name(e7, subject: x11, object: x17)
+```
