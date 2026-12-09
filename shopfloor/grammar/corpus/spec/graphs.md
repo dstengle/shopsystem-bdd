@@ -985,3 +985,59 @@ shall [x6: agent the person (constant), x7: service the program runtime (constan
     take#3(subject: x8, object: x5)
     keep(e2, subject: x7, object: x8)
 ```
+
+## r55
+From: i1287 r55.
+
+```reading
+While a requirement in a specification requests an operation that has a node binding that invokes a plugin agent and the requirement has a trigger, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node for an operation that the requirement requests whose agent prompt holds the node reply of a graph transition for the requirement.
+shall [x7: agent the person (constant), x8: compile target the langgraph target (constant), x11: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: node binding, x5: plugin agent, x6: trigger]
+    in(x1, x2)
+    invoke#2(subject: x4, object: x5)
+    of(x4, x3)
+    request(subject: x1, object: x3)
+    of(x6, x1)
+  when [x9: operation, x10: graph declaration]
+    of(x10, x9)
+    in(x1, x10)
+    request(e1, specification.compile, subject: x7, object: x2)
+    param(e1, compile target, x8)
+    param(e1, operation, x9)
+  response [x12: program, x13: graph node, x14: operation, x15: agent prompt, x16: graph transition, x17: node reply]
+    request(subject: x1, object: x14)
+    for(x13, x14)
+    of(x15, x13)
+    for(x16, x1)
+    of(x17, x16)
+    in(x17, x15)
+    in(x13, x12)
+    return(e2, subject: x11, object: x12)
+```
+
+## r56
+From: i1287 r56.
+
+```reading
+While a requirement in a specification requests an operation that takes a referent and the operation has a node binding that invokes a plugin agent, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that has an agent prompt for an operation that the requirement requests that holds the referent.
+shall [x7: agent the person (constant), x8: compile target the langgraph target (constant), x11: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: referent, x5: node binding, x6: plugin agent]
+    in(x1, x2)
+    take#2(subject: x3, object: x4)
+    request(subject: x1, object: x3)
+    invoke#2(subject: x5, object: x6)
+    of(x5, x3)
+  when [x9: operation, x10: graph declaration]
+    of(x10, x9)
+    in(x1, x10)
+    request(e1, specification.compile, subject: x7, object: x2)
+    param(e1, compile target, x8)
+    param(e1, operation, x9)
+  response [x12: program, x13: graph node, x14: agent prompt, x15: operation]
+    request(subject: x1, object: x15)
+    for(x14, x15)
+    in(x4, x14)
+    of(x14, x13)
+    in(x13, x12)
+    return(e2, subject: x11, object: x12)
+```

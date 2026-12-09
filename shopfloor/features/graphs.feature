@@ -828,3 +828,61 @@ Feature: Graphs
     Then the program runtime keeps the node run n1
     And the graph node g2 has the node run n1
     And the node run n1 takes the read object r1
+
+  @g55 @r55
+  Scenario: A program's agent prompt holds the node reply of the node its transition leaves
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And a node binding n1
+    And a plugin agent p1
+    And the node binding n1 invokes the plugin agent p1
+    And an operation o1
+    And the operation o1 has the node binding n1
+    And the requirement r1 requests the operation o1
+    And a trigger t1
+    And the requirement r1 has the trigger t1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a node reply n2
+    And an agent prompt a1
+    And a graph node g2
+    And a program p2
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the graph node g2 is for the operation o3
+    And the graph node g2 has the agent prompt a1
+    And the graph transition g3 is for the requirement r1
+    And the graph transition g3 has the node reply n2
+    And the agent prompt a1 holds the node reply n2
+    And the specification service returns the program p2
+    And the program p2 holds the graph node g2
+
+  @g56 @r56
+  Scenario: A program's node for an agent operation has an agent prompt of that operation that holds each referent the operation takes, not one prompt over the run's inputs
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And an operation o1
+    And a referent r2
+    And the operation o1 takes the referent r2
+    And the requirement r1 requests the operation o1
+    And a node binding n1
+    And a plugin agent p1
+    And the node binding n1 invokes the plugin agent p1
+    And the operation o1 has the node binding n1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And a graph node g2
+    And a program p2
+    When the person compiles the specification s1 with the langgraph target and the operation o2
+    Then the requirement r1 requests the operation o3
+    And the agent prompt a1 is for the operation o3
+    And the agent prompt a1 holds the referent r2
+    And the graph node g2 has the agent prompt a1
+    And the specification service returns the program p2
+    And the program p2 holds the graph node g2

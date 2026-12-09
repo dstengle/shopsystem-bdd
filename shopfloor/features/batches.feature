@@ -2139,13 +2139,6 @@ Feature: Batches
     When the batches service completes the request to finish the task t1
     Then the driver submits the batch b1
 
-  @g266 @r266
-  Scenario: A batch submitted has its proposed change reviewed
-    Given a batch b1
-    And the batches service submits the batch b1
-    When the batches service completes the request to submit the batch b1 and returns a proposed change p1
-    Then the driver reviews the proposed change p1
-
   @g267 @r267
   Scenario: A proposed change reviewed has its review concluded
     Given a proposed change p1
@@ -2339,3 +2332,31 @@ Feature: Batches
     And the person runs the batch b1
     When the reviews service completes the request to conclude the review r2
     Then the batches service completes the request to run the batch b1
+
+  @g283 @r283
+  Scenario: A batch in review has a review brief for its head written
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And a head h1
+    And the batch b1 has the head h1
+    When the driver briefs the batch b1
+    Then the batches service keeps the review folder r1
+    And the batch b1 has the review folder r1
+    And the batches service returns the review brief r2
+    And the review brief r2 is for the head h1
+    And the review folder r1 holds the review brief r2
+
+  @g284 @r284
+  Scenario: A batch submitted has its review brief written
+    Given a batch b1
+    And the batches service submits the batch b1
+    When the batches service completes the request to submit the batch b1 and returns a proposed change p1
+    Then the driver briefs the batch b1
+
+  @g285 @r285
+  Scenario: A batch whose review brief is written has its proposed change reviewed
+    Given a batch b1
+    And the driver briefs the batch b1
+    When the batches service completes the request to brief the batch b1 and returns a review brief r2
+    Then the driver reviews the proposed change p1
+    And the batch b1 has the proposed change p1
