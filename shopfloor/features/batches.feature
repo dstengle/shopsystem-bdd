@@ -2306,33 +2306,6 @@ Feature: Batches
     And the batches service names the file f1
     And the batches service names `file outside the chore`
 
-  @g281 @r281
-  Scenario: A review of a batch concluded has each finding to fix now on its proposed change corrected
-    Given a proposed change p1
-    And a batch b1
-    And the batch b1 has the proposed change p1
-    And a review finding r1
-    And the review finding r1 is on the proposed change p1
-    And the triage of the review finding r1 is `fix now`
-    And a review r3
-    And the batches service concludes the review r3
-    And the batch b1 has the review r3
-    When the reviews service completes the request to conclude the review r3
-    Then the driver corrects the review finding r1
-
-  @g282 @r282
-  Scenario: A batch whose review is concluded with no finding to fix now on its proposed change ends its run done
-    Given a proposed change p1
-    And a batch b1
-    And the batch b1 has the proposed change p1
-    And no review finding is on the proposed change p1
-    And a review r2
-    And the batches service concludes the review r2
-    And the batch b1 has the review r2
-    And the person runs the batch b1
-    When the reviews service completes the request to conclude the review r2
-    Then the batches service completes the request to run the batch b1
-
   @g283 @r283
   Scenario: A batch in review has a review brief for its head written
     Given a batch b1
@@ -2360,3 +2333,38 @@ Feature: Batches
     When the batches service completes the request to brief the batch b1 and returns a review brief r2
     Then the driver reviews the proposed change p1
     And the batch b1 has the proposed change p1
+
+  @g286 @r286
+  Scenario: A review of a batch concluded has each open finding to fix now on its proposed change corrected
+    Given a proposed change p1
+    And a batch b1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the status of the review finding r1 is `open`
+    And the triage of the review finding r1 is `fix now`
+    And a review r3
+    And the batches service concludes the review r3
+    And the batch b1 has the review r3
+    When the reviews service completes the request to conclude the review r3
+    Then the driver corrects the review finding r1
+
+  @g287 @r287
+  Scenario: A batch whose review is concluded with no open finding to fix now on its proposed change ends its run done
+    Given a proposed change p1
+    And a batch b1
+    And the batch b1 has the proposed change p1
+    And no review finding is on the proposed change p1
+    And a review r2
+    And the batches service concludes the review r2
+    And the batch b1 has the review r2
+    And the person runs the batch b1
+    When the reviews service completes the request to conclude the review r2
+    Then the batches service completes the request to run the batch b1
+
+  @g288 @r288
+  Scenario: A completed correction of a review finding sets its status to corrected
+    Given a review finding r2
+    And the driver corrects the review finding r2
+    When the implementers service completes the request to correct the review finding r2
+    Then the batches service sets the status of the review finding r2 to `corrected`
