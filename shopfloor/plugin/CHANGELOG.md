@@ -46,6 +46,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program gives each agent node a prompt of its own operation** (i1287): `shop spec compile --target langgraph`
+  gives each node that invokes a plugin agent an agent prompt (`prompt`) with the referents its operation takes and the
+  node reply each transition reaching it carries (`reply`, the node it leaves and the outcome it is taken on); the
+  program keeps each node's reply and writes the agent's prompt from the objects those referents are bound to and what
+  those nodes gave back, not one generic prompt over the run's inputs.
 - **A batch's graph writes the review brief before its review, and a program keeps the reviewer's reply at the brief's findings file** (i1288):
   `batches.run` now goes from the submit to `shop work batch brief` (the operation `batches.brief`) and from the brief to the
   review; a program `shop spec compile --target langgraph` writes keeps the reply of an agent run after the brief byte for
