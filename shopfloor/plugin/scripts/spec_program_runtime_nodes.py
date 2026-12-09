@@ -138,3 +138,14 @@ def arguments(node, kind, taken):
         else:
             options += [p["option"], str(held)]
     return [v for _, v in sorted(positionals)] + options
+
+
+def asked(node, state, words):
+    """The question a node run takes and its words (graph-runner r11, i1335): the reason the node run it is reached
+    from replied, its refusal's, spelled as each of the node's parameters of the kind question (`park`'s
+    `--question`) after the words it has; none, and the words alone, when that run replied no reason."""
+    question = (state.get("last") or {}).get("reason")
+    if not question:
+        return None, list(words)
+    return question, list(words) + arguments({"parameters": [p for p in node.get("parameters") or []
+                                                            if p.get("kind") == "question"]}, "question", question)

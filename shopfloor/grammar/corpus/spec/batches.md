@@ -3063,3 +3063,42 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     in(x8, x7)
     keep(e2, subject: x6, object: x7)
 ```
+
+## r298
+From: i1335 r298.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+shall [x7: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: task, x4: scenario, x5: workspace]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x1)
+    of(x5, x3)
+    succeed(subject: x4, in: x5)
+  when [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response
+    initiates(e2, subject: x7, status(x3) = `done`)
+```
+
+## r299
+From: i1335 r299.
+
+```reading
+While an item in a batch is `in-batch`, when a session parks the item with the batch and a question, the batches service shall suspend the item with the question.
+shall [x5: service the batches service (constant)]
+  while [x1: item, x2: batch]
+    in(x1, x2)
+    status(x1) = `in-batch`
+  when [x3: session, x4: question]
+    request(e1, batches.park, subject: x3, object: x1)
+    param(e1, batch, x2)
+    param(e1, question, x4)
+  response
+    request(e2, backlog.suspend, subject: x5, object: x1)
+    param(e2, question, x4)
+```

@@ -7,7 +7,8 @@ a note and holds the precondition that it is a draft while the run's request nam
 last transition fans out over notes to a node, its body relating each note to the notebook the run's request does not name, or over no note.
 A graph whose transition holds a fan-out or forwards a referent fans out over two notes from its entry (`fanned`: r5,
 r6). Any other graph is a transition leaving its entry node on the outcome or the refusal reason the entry's run gives
-back, beside a transition leaving it on another (`decoy`), binding a note and holding the precondition that the note
+back, beside a transition leaving it on another (`decoy`), the node it reaches asking the question its entry's run
+replied when a node run of the entry has a replied reason (r11), binding a note and holding the precondition that the note
 is a draft when the Givens say so, the run's request naming the draft note when the note satisfies it, else the
 active one (`taken`: r1-r4, r7)."""
 import sys
@@ -24,6 +25,7 @@ DRAFT = {"op": "some", "refs": [NOTE], "body": [{"pred": "attr", "args": [NOTE, 
          "scope": None, "count": None}
 OF = {"pred": "rel", "args": ["of", NOTE, NOTEBOOK]}
 TAKES = [{"name": "note", "positional": 1, "option": None, "flag": False, "kind": "note"}]
+ASKS = [{"name": "question", "positional": None, "option": "--question", "flag": False, "kind": "question"}]
 READ = {"note": {"operation": "notes.list", "command": "%s note" % X.READS, "supplies": ["note.status", "note.of"]},
         "notebook": {"operation": "notebooks.list", "command": "%s notebook" % X.READS, "supplies": []}}
 
@@ -107,6 +109,10 @@ def taken(step, w):
     elif "replied reason" in held:
         said, outcome, reason, other = ("refused", REASON), "refused", REASON, ("refused", "other")
         bound[held["replied reason"]] = REASON
+    replied = X.facts(w, "has", "replied reason", of="node run")      # r11: the entry's run replied it
+    if replied:
+        said = ("refused", REASON)
+        bound.update({r: REASON for s, r in replied})
     transition = {"requirement": "notebook#r1", "leaves": ENTRY, "reaches": REACHED, "exit": None,
                   "outcome": outcome, "reason": reason, "fan-outs": [], "forwards": []}
     if X.facts(w, "bind", "shared referent"):
@@ -116,7 +122,7 @@ def taken(step, w):
         transition["condition"] = {"logic": DRAFT}
     bound.update({n: "notebook#r1" for n, k in kinds.items() if k in ("requirement", "graph transition")})
     transitions = [transition, X.exit_of(REACHED)]
-    nodes = [X.script(ENTRY, *said), X.script(REACHED)]
+    nodes = [X.script(ENTRY, *said), X.script(REACHED, parameters=ASKS if replied else None)]
     if other:
         transitions += [{**transition, "requirement": "notebook#r2", "reaches": DECOY, "outcome": other[0],
                          "reason": other[1]}, X.exit_of(DECOY)]

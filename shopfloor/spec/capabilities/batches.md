@@ -461,3 +461,9 @@ graph: batches.run
 ### [g297] A batch opened keeps a brief whose test commands hold no variable
 - [r297] While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable.
 
+### [g298] A task finished with its batch is done
+- [r298] While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+
+### [g299] An item parked with its batch and a question is suspended with the question
+- [r299] While an item in a batch is `in-batch`, when a session parks the item with the batch and a question, the batches service shall suspend the item with the question.
+

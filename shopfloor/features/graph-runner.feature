@@ -249,6 +249,25 @@ Feature: Graph runner
     And the graph runner names the cost c2
     And the node run n7 has the cost c2
 
+  @g11 @r11
+  Scenario: A node reached from a refused node run takes the refusal's reason as its question
+    Given a replied reason r1
+    And a node run n1
+    And the node run n1 has the replied reason r1
+    And a graph node g3
+    And the graph node g3 has the node run n1
+    And a graph transition g2
+    And the graph transition g2 leaves the graph node g3
+    And a graph g1
+    And the graph g1 holds the graph transition g2
+    And a graph node g4
+    And the graph transition g2 reaches the graph node g4
+    When the specification service runs the graph g1
+    Then the question q1 holds the replied reason r1
+    And the graph runner keeps the node run n2
+    And the graph node g4 has the node run n2
+    And the node run n2 takes the question q1
+
   @g13 @r13
   Scenario: A node outcome whose one transition's precondition the thing its request names does not satisfy refuses the run, naming each node run with its outcome and cost
     Given a graph transition g1

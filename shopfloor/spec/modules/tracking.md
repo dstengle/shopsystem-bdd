@@ -24,6 +24,7 @@ object request line kind of text
 
 object question kind of text
   relations: on → item | context request (many)
+  relations: holds → replied reason (one, optional)
 
 object answer kind of text
 
