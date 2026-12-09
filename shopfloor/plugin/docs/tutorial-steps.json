@@ -120,6 +120,42 @@
         ],
         "means": "the writer is played and spec check is clean"
       }
+    },
+    {
+      "heading": "10. A driven port",
+      "say": "Keep the notes behind a port of their own, note storage, so the file they're kept in can be swapped for another store later.",
+      "check": {
+        "run": "shop work show i2",
+        "outcome": "returned",
+        "expect": [
+          "status: ready"
+        ],
+        "means": "the port, its lines and the core lines that request it are on i2, and it is ready"
+      }
+    },
+    {
+      "heading": "11. The port's batch",
+      "say": null,
+      "check": {
+        "run": "shop work batch status",
+        "outcome": "returned",
+        "expect": [
+          "batch-2 awaiting-merge, base main, pull request ..."
+        ],
+        "means": "batch-2 is built and reviewed, its pull request waiting for the merge"
+      }
+    },
+    {
+      "heading": "12. The port's merge",
+      "say": "The pull request is merged.",
+      "check": {
+        "run": "shop work show i2",
+        "outcome": "returned",
+        "expect": [
+          "status: delivered"
+        ],
+        "means": "the merge is recorded and i2 delivered"
+      }
     }
   ]
 }

@@ -47,6 +47,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The notes example stores its notes through a driven port** (b865): `docs/examples/notes-cli/` has a port module,
+  note storage (store a note, fetch the notes), its port lines with their `Relied on by:`, the core lines that request
+  it and handle each of its outcomes in place of two retired ones, and `notes.py` split into the core and `store.py`;
+  the tutorial walks it as its steps 10 to 12, and the README's outputs follow.
+
 ## 0.62.0: an overlap of two lines on one trigger found, and execution graphs compiled into runnable programs
 
 - **`shop spec logic` finds a change beside a refusal on one trigger, and names where an If line takes precedence**

@@ -2,26 +2,11 @@
 Feature: Notes
   Narrator: the person
 
-  @g1 @r1
-  Scenario: A note added with a title and a tag is kept
-    Given a tag t1
-    When the person adds a note n1 with a title and the tag t1
-    Then the note n1 is under the tag t1
-    And the notes service keeps the note n1
-
   @g2 @r2
   Scenario: A note added without a title is refused
     When the person adds a note n1 without a title
     Then the notes service refuses this request
     And the notes service names the title
-
-  @g3 @r3
-  Scenario: Listing the notes returns every note
-    Given a note n1
-    And a note n2
-    When the person lists the notes
-    Then the notes service returns the note n1
-    And the notes service returns the note n2
 
   @g4 @r4
   Scenario: Removing a note sets its status to removed
@@ -35,3 +20,38 @@ Feature: Notes
     And the status of the note n1 is `removed`
     When the person removes the note n1
     Then the notes service refuses this request
+
+  @g6 @r6
+  Scenario: A note added with a title and a tag is stored
+    Given a tag t1
+    When the person adds a note n1 with a title and the tag t1
+    Then the note n1 is under the tag t1
+    And the notes service stores the note n1
+
+  @g7 @r7
+  Scenario: Listing the notes fetches them
+    When the person lists the notes
+    Then the notes service fetches the notes
+
+  @g8 @r8
+  Scenario: Removing a kept note stores it
+    Given a note n1
+    And the status of the note n1 is `kept`
+    When the person removes the note n1
+    Then the notes service stores the note n1
+
+  @g9 @r9
+  Scenario: A stored note is kept
+    Given a note n1
+    And the notes service stores the note n1
+    When the note storage service completes the request to store the note n1
+    Then the notes service keeps the note n1
+
+  @g10 @r10
+  Scenario: The fetched notes are returned
+    Given the notes service fetches the notes
+    And a note n1
+    And a note n2
+    When the note storage service returns the request to fetch the notes
+    Then the notes service returns the note n1
+    And the notes service returns the note n2

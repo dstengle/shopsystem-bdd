@@ -1,7 +1,7 @@
 ---
 id: module/example.org/notes/notes-cli/notes-cli
 kind: module
-imports: []
+imports: [note-storage]
 ---
 
 # notes

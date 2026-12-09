@@ -4,7 +4,7 @@ shows refused is refused by `shop spec parse` in the notes example, with the out
 after it parses to the logical form the page shows (b1216); the two lines it shows clashing each parse there and, laid
 in a copy of the example, give the `shop spec logic` output the page shows, the L1 alone; the single line it shows
 moving a note to a state the lifecycle does not allow gives the L3 the page shows; and each line the page gives as the
-fix, laid in place of its r6, passes the logic check with the output the page shows; the note's lifecycle the page
+fix, laid as its r11, passes the logic check with the output the page shows; the note's lifecycle the page
 shows before them is the example module's object note block word for word (b1078); its
 basic flow has Claude ready the item, no approval waited on; its Install section has the install lines; and the Skills
 and Agents tables are on docs/index.md, not on the README. Every output the page shows is one a command prints."""
@@ -31,7 +31,7 @@ BACKWARD = ("While the status of a note is `removed`, when the person lists the 
             "status of the note to `kept`.")
 ALLOWED = ("While the status of a note is `removed`, when the person lists the notes, the notes service shall return "
            "the status of the note.")
-GROUP = "### [g6] A removed note is kept\nserves: clear-notes\n- [r6] %s\n\n"
+GROUP = "### [g11] A removed note is kept\nserves: clear-notes\n- [r11] %s\n\n"
 MODULE = spec_modules.path(EXAMPLE, "notes-cli")
 INSTALL = ("/plugin marketplace add dstengle/shopfloor", "/plugin install shopfloor@shopfloor", "shop tools install")
 
@@ -62,7 +62,7 @@ def follows(text, output):
 
 
 def laid(tmp_path_factory, line):
-    """A copy of the notes example with a line laid as its group g6."""
+    """A copy of the notes example with a line laid as its group g11."""
     toolchain.require()
     copy = tmp_path_factory.mktemp("pitch") / "notes-cli"
     shutil.copytree(EXAMPLE, copy)
@@ -74,7 +74,7 @@ def laid(tmp_path_factory, line):
 
 @pytest.fixture(scope="module")
 def clashing(tmp_path_factory):
-    """A copy of the notes example with the clashing line laid as its group g6."""
+    """A copy of the notes example with the clashing line laid as its group g11."""
     return laid(tmp_path_factory, CLASHING)
 
 
@@ -104,13 +104,13 @@ def test_the_clashing_lines_each_parse(clashing):
     for line in (KEPT, CLASHING):
         ran = shop_run.run("spec", "--root", str(clashing), "parse", line)
         assert ran.gave("returned") or ran.gave("done"), (line, ran.stdout, ran.stderr)
-        assert "- [r%s] %s" % ("4" if line == KEPT else "6", line) in readme()
+        assert "- [r%s] %s" % ("4" if line == KEPT else "11", line) in readme()
 
 
 def test_the_clash_is_shown_as_spec_logic_finds_it(clashing):
     ran = shop_run.run("spec", "--root", str(clashing), "logic")
     assert ran.gave("failed"), ran.stdout
-    assert "L1 notes#r4 and #r6 clash" in ran.stdout
+    assert "L1 notes#r4 and #r11 clash" in ran.stdout
     assert "L3 " not in ran.stdout, ran.stdout
     assert follows(readme(), shown(ran)), "\n".join(shown(ran))
 
@@ -118,8 +118,8 @@ def test_the_clash_is_shown_as_spec_logic_finds_it(clashing):
 def test_the_line_against_the_lifecycle_is_shown_as_spec_logic_finds_it(tmp_path_factory):
     ran = shop_run.run("spec", "--root", str(laid(tmp_path_factory, BACKWARD)), "logic")
     assert ran.gave("failed"), ran.stdout
-    assert "L3 notes#r6 sets the status of a note from `removed` to `kept`" in ran.stdout
-    assert "- [r6] %s" % BACKWARD in readme()
+    assert "L3 notes#r11 sets the status of a note from `removed` to `kept`" in ran.stdout
+    assert "- [r11] %s" % BACKWARD in readme()
     assert follows(readme(), shown(ran)), "\n".join(shown(ran))
 
 
@@ -128,8 +128,8 @@ def test_each_fix_shown_passes_the_logic_check_with_the_output_shown(tmp_path_fa
     ran = shop_run.run("spec", "--root", str(laid(tmp_path_factory, fixed)), "logic")
     assert ran.gave("passed"), ran.stdout
     text = readme()
-    at = text.index("- [r6] %s" % fixed)
-    assert text.index("- [r6] %s" % refused) < at
+    at = text.index("- [r11] %s" % fixed)
+    assert text.index("- [r11] %s" % refused) < at
     assert follows(text[at:], shown(ran)), "\n".join(shown(ran))
 
 
@@ -152,7 +152,7 @@ def test_the_note_lifecycle_is_shown_from_the_module_before_the_clashing_lines()
     at, body = fences[0]
     assert "lifecycle status: kept → removed" in body
     assert "```model\n%s\n" % body in MODULE.read_text(encoding="utf-8")
-    assert at < next(i for i, row in enumerate(rows) if row.startswith("- [r6] "))
+    assert at < next(i for i, row in enumerate(rows) if row.startswith("- [r11] "))
     assert MODULE.relative_to(plugin_home.HOME).as_posix() in "\n".join(rows[:at])
 
 
