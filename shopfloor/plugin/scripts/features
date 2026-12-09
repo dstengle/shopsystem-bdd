@@ -70,7 +70,9 @@ contract:
 
   - test [<pytest argument>...] runs pytest with -p work_items and the
     plugin's scripts on PYTHONPATH, by the interpreter that runs it, every
-    argument after `test` pytest's; its output and exit are pytest's.
+    argument after `test` pytest's; its output is pytest's, its outcome
+    passed, failed (a test failed or none was collected) or broken (pytest
+    could not run), its exit 0 but for broken.
 
 exit status: 0 success, 1 a check failed or a file was refused, 2 bad usage.
 """
