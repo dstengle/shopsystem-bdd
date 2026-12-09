@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r55, r56]
 ---
 
 # Graphs
@@ -160,4 +160,10 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g51] A program runs the node a forwarding edge reaches with the read object the node run it leaves took, not an argument fixed per operation
 - [r51] While a program holds a graph transition that forwards a forwarded referent and the graph transition leaves a graph node that has a node run that takes a read object and the graph transition reaches another graph node, when the person runs the program, the program runtime shall keep a node run of the graph node that takes the read object.
+
+### [g55] A program's agent prompt holds the node reply of the node its transition leaves
+- [r55] While a requirement in a specification requests an operation that has a node binding that invokes a plugin agent and the requirement has a trigger, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node for an operation that the requirement requests whose agent prompt holds the node reply of a graph transition for the requirement.
+
+### [g56] A program's node for an agent operation has an agent prompt of that operation that holds each referent the operation takes, not one prompt over the run's inputs
+- [r56] While a requirement in a specification requests an operation that takes a referent and the operation has a node binding that invokes a plugin agent, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that has an agent prompt for an operation that the requirement requests that holds the referent.
 
