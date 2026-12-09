@@ -4,6 +4,8 @@ that `work batch reviewed` reads it there, and returned as the node run's conten
 node keeps nothing."""
 import json
 
+import pytest
+
 import spec_program_runtime as rt
 import spec_program_runtime_nodes as nodes
 
@@ -37,6 +39,7 @@ def _node():
     return {"operation": "reviews.review", "invokes": {"plugin agent": "pr-reviewer"}, "grants": None}
 
 
+@pytest.mark.requirement("review-guarantees#r15")
 def test_the_reviewer_s_reply_is_kept_at_the_findings_file_its_brief_names(monkeypatch, tmp_path):
     findings, state = _briefed(tmp_path, monkeypatch)
     _claude(monkeypatch, REPLY)
