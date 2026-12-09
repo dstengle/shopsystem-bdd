@@ -51,6 +51,11 @@ been renamed or retired since.
   node reply each transition reaching it carries (`reply`, the node it leaves and the outcome it is taken on); the
   program keeps each node's reply and writes the agent's prompt from the objects those referents are bound to and what
   those nodes gave back, not one generic prompt over the run's inputs.
+- **A batch's graph writes the review brief before its review, and a program keeps the reviewer's reply at the brief's findings file** (i1288):
+  `batches.run` now goes from the submit to `shop work batch brief` (the operation `batches.brief`) and from the brief to the
+  review; a program `shop spec compile --target langgraph` writes keeps the reply of an agent run after the brief byte for
+  byte at the `Findings file:` the brief names, where `shop work batch reviewed` reads it, as a headless `claude -p` leaves
+  no dispatch's transcript.
 - **A program runs a node once for each task a fan-out names, its arguments from that task** (i1286): `shop spec compile
   --target langgraph` keeps on each transition the fan-out of its line (a request of an operation of `every` thing) and
   its forwarded referents (a thing both its trigger and its response's request name), and each node's parameters from
