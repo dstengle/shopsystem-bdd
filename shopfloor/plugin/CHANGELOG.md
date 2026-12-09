@@ -51,6 +51,10 @@ been renamed or retired since.
 - **`work chore` replaces the chore of a ready item too** (i1328, drafting r139): a ready item that holds a chore
   takes another in its place, so widening a ready chore waits neither for its batch to open nor for `work reopen`;
   a ready item that holds requirement lines is still refused.
+- **A langgraph program checks and evaluates a comparison of two things' values** (i1275): a While condition
+  saying the T of one thing is after, before or the same as the T of another is refused when no read binding
+  supplies either thing's attribute, and evaluated over the read objects' values in the attribute's order, where
+  the program raised `cannot evaluate cmp2` before.
 
 ## 0.63.0: batches that stop instead of looping, the graph runner port and the first adapter specs
 
