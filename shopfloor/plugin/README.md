@@ -116,6 +116,8 @@ is caught by the logic check the session runs on every line:
 
 ```text
 L1 notes#r4 and #r6 clash: on "the person removes a note" with a note that is `kept`, r4 sets the status of a note to `removed` and r6 to `kept`
+precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
+precedence notes#r6: the If line notes#r5 takes precedence over it on its trigger
 1 finding: 1 L1
 outcome: failed
 ```
@@ -129,9 +131,14 @@ build, or never. What r6 meant, that a removed note is still kept, is said witho
 ```
 
 ```text
+precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
+precedence notes#r6: the If line notes#r5 takes precedence over it on its trigger
 no findings
 outcome: passed
 ```
+
+The check also names each line that an If line takes precedence over, here r5's refusal of a note already removed:
+where both could fire, only the If line's response happens, so the pair is no clash.
 
 A single line can also ask for what the model does not allow. The lifecycle has no way back from `removed`, so this
 line, laid alone as r6, which would bring a removed note back whenever the notes are listed:
@@ -145,6 +152,7 @@ is caught against the model:
 
 ```text
 L3 notes#r6 sets the status of a note from `removed` to `kept`, which no transition allows
+precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
 1 finding: 1 L3
 outcome: failed
 ```
@@ -158,6 +166,7 @@ lifecycle allows, the removed note listed with its status:
 ```
 
 ```text
+precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
 no findings
 outcome: passed
 ```

@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
-retired: []
+retired: [g5, r5]
 unbuilt: []
 ---
 
@@ -35,10 +35,6 @@ The requirements examined together: contradictions, what a line adds over the ot
 - [r4] While a requirement of a capability uses `every` and the requirement obliges an act and another requirement of
   the capability that has the trigger of the requirement forbids the act, when the person examines this specification,
   the specification service shall return `L1`.
-
-### [g5] `model logic` reads an If line as taking precedence over a When line
-- [r5] While a requirement of a capability overrides another requirement of the capability, when the person examines
-  this specification, the specification service shall complete the request.
 
 ### [g6] `model logic` pairs a universal condition with the lines it bears on
 - [r6] While a universal condition forbids an act that a requirement of a capability obliges, when the person examines
@@ -238,4 +234,10 @@ The requirements examined together: contradictions, what a line adds over the ot
 
 ### [g57] spec logic finds no clash between lines on different refusal reasons
 - [r57] While a requirement that uses `reply-reason` has a replied reason and the requirement obliges an act and another requirement that has a different replied reason forbids the act, when the person examines this specification, the specification service shall return `no findings`.
+
+### [g58] spec logic finds two lines on one trigger whose responses cannot both happen
+- [r58] While a requirement of a capability precludes another requirement of the capability, when the person examines this specification, the specification service shall return `L1` and return the requirement and every requirement that precludes the requirement.
+
+### [g59] spec logic names each pair where an If line takes precedence and completes the request
+- [r59] While a requirement of a capability overrides another requirement of the capability, when the person examines this specification, the specification service shall return the requirement and every requirement that overrides the requirement and complete the request.
 

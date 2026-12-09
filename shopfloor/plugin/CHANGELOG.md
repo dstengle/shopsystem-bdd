@@ -46,6 +46,11 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop spec logic` finds a change beside a refusal on one trigger, and names where an If line takes precedence**
+  (i1298, dstengle/shopfloor#4): two lines on one trigger, neither an If line over the other, one refusing or failing
+  the request and the other keeping or setting a thing in a state both hold, are an L1 naming both and the state; and
+  each line an If line takes precedence over is printed as `precedence <id>: the If line(s) ... take(s) precedence
+  over it on its trigger` (and under `precedence` in `--json`), no finding, so an overlap is never silent.
 - **A program refused at a node keeps what its earlier nodes ran and spent** (i1290): a program run whose node
   ends with an outcome no transition leaving it takes prints its refusal with the node runs that already ran
   (`runs`, each with its outcome and cost), their `trace` and their total `cost`, as a finished run's final state

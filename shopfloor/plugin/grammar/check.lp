@@ -3,7 +3,7 @@
 % one generic instance per noun phrase. A conflict is SEARCHED FOR: a witness of two requirements that fire on one
 % trigger in one consistent pre-state and demand opposite things, found by one brave solve over every candidate pair.
 % Shown: clash(A,B,Why) (L1), maybe(A,B,Why,C) (L6: a clash that depends on the prose condition C),
-% forbid(A,B) (L7: a "shall not" line that forbids what a "may" line permits), bad_set(R,A,From,To) (L3), unreachable(R,A,V) (L4), lint(R,E,T) (L5), coded(A,B) and fit(A,B) (a pair set aside);
+% forbid(A,B) (L7: a "shall not" line that forbids what a "may" line permits), takes(I,W) (the If line I over W, no finding), bad_set(R,A,From,To) (L3), unreachable(R,A,V) (L4), lint(R,E,T) (L5), coded(A,B) and fit(A,B) (a pair set aside);
 % in the part `witness`, with focus(A,B), pre(A,B,X,Attr,Val,Pol), the merged pre-state of one witness.
 % THE RULE OF THIS FILE: never join two requirement-level facts on a vocabulary word (an event, a kind, a code, an
 % attribute); copy each to the pair, or join on a whole key, first. The grounder orders a body's literals by their
@@ -85,6 +85,11 @@ dem(R,ev(neg,E1)) :- key(R,ev(pos,E2)), kcov(E1,E2).  dem(R,ev(pos,E2)) :- key(R
 % a permission is forbidden by a "shall not" of its act, and nothing else (L7)
 dem(R,ev(neg,E)) :- key(R,ev(may,E)).  dem(R,ev(may,E)) :- key(R,ev(neg,E)).
 dem(R,ev(pos,E)) :- key(R,ev(pos,change_nothing)), posev(E), not quiet(E), not own(R,E).
+% a refusal or a failure of the request ends it with nothing changed: it precludes any change on its trigger, as
+% keeping a thing (i1298, consistency r58); one key of every change (`chg`), so no join ranges over the events, of
+% a capability's triggered lines only: the pair is two lines on one trigger, never one untriggered or universal
+halt(refused). halt(failed).  onone(R) :- trg(R), not universal(R).
+key(R,chg) :- onone(R), resp(R,_,pos,E,_,_), not quiet(E).  dem(R,chg) :- onone(R), key(R,ev(pos,H)), halt(H).
 % "D shall V only Ks that P" (`only`, spec_lf_facts) obliges no V: it can clash only with a V, by the V's keys
 key(R,ev(only,E)) :- only(R,_,E,_,_).  dem(R,ev(pos,E)) :- key(R,ev(only,E)).  dem(R,ev(only,E)) :- key(R,ev(pos,E)).
 % an order (`ordered`, b275) can clash only with an order of its act E
@@ -113,6 +118,7 @@ do(R,ev(neg,E1),O) :- keyo(R,ev(pos,E2),O), kcov(E1,E2).  do(R,ev(pos,E2),O) :- 
 dfree(R,ev(pos,exit_error)) :- key(R,ev(pos,exit_ok)).
 dfree(R,ev(pos,O2)) :- key(R,ev(pos,O1)), oclash(O1,O2).
 dfree(R,ev(pos,E)) :- key(R,ev(pos,change_nothing)), posev(E), not quiet(E), not own(R,E).
+dfree(R,chg) :- dem(R,chg).  keyo(R,chg,any) :- key(R,chg).
 tdem(A,P,E,K,O) :- trig(A,P,E,_,_), do(A,K,O).  tdem(A,P,E,K,any) :- trig(A,P,E,_,_), dfree(A,K).
 tkey(B,P,E,K,O) :- trig(B,P,E,_,_), keyo(B,K,O).
 tcd(A,B,P,E) :- tdem(A,P,E,K,any), tkey(B,P,E,K,_), A != B.
@@ -161,6 +167,9 @@ four(A,B) :- cand(A,B), cnl4(A).  four(A,B) :- cand(A,B), cnl4(B).
 lone(A,B) :- cand(A,B), not four(A,B).
 lone(A,B) :- four(A,B), tc(A,B,_,_), not universal(A), not universal(B).
 over(A,B) :- lone(A,B), exc(A), not exc(B).  over(A,B) :- lone(A,B), exc(B), not exc(A).
+% each pair the If tag decides, named (consistency r59): `takes(I,W)`, the If line I takes precedence over W
+takes(A,B) :- over(A,B), exc(A).  takes(B,A) :- over(A,B), exc(B).
+#show takes/2.
 pair(A,B) :- cand(A,B), A < B, not over(A,B).  pair(A,B) :- cand(B,A), A < B, not over(B,A).
 
 % ---- unification: each role of B is one of A's roles of a compatible kind, or its own instance b(Y) -------------
@@ -513,6 +522,8 @@ cl(A,B,change) :- ok(A,B), ra(A,B,pos,change_nothing,D1,_), rb(A,B,pos,E,D2,_), 
                      not own(A,E), doer(A,B,D1,D2).
 cl(A,B,change) :- ok(A,B), rb(A,B,pos,change_nothing,D2,_), ra(A,B,pos,E,D1,_), not quiet(E),
                      not own(B,E), doer(A,B,D1,D2).
+cl(A,B,halt) :- ok(A,B), ra(A,B,pos,H,D1,_), halt(H), rb(A,B,pos,E,D2,_), not quiet(E), doer(A,B,D1,D2).
+cl(A,B,halt) :- ok(A,B), rb(A,B,pos,H,D2,_), halt(H), ra(A,B,pos,E,D1,_), not quiet(E), doer(A,B,D1,D2).
 % only: a V by its agent of a thing known to fall outside its restrictor (an attribute of another value there)
 oa1(A,B,E,D,X) :- pair(A,B), only(A,_,E,D,X).  ob1(A,B,E,D,Y) :- pair(A,B), only(B,_,E,D,Y).
 zval(A,B,Z,T,W) :- side(A,B,S), oattr(S,Y,T,W), at(A,B,S,Y,Z).  zval(A,B,Z,T,W) :- pos(A,B,_,Z,T,W).

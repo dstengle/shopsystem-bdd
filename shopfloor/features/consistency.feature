@@ -62,17 +62,6 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service returns `L1`
 
-  @g5 @r5
-  Scenario: `model logic` reads an If line as taking precedence over a When line
-    Given a requirement r1
-    And a capability c1
-    And the capability c1 has the requirement r1
-    And a requirement r2
-    And the capability c1 has the requirement r2
-    And the requirement r1 overrides the requirement r2
-    When the person examines this specification
-    Then the specification service completes this request
-
   @g6 @r6
   Scenario: `model logic` pairs a universal condition with the lines it bears on
     Given a requirement r1
@@ -842,3 +831,45 @@ Feature: Consistency
     And the requirement r3 forbids the act a1
     When the person examines this specification
     Then the specification service returns `no findings`
+
+  @g58 @r58
+  Scenario: spec logic finds two lines on one trigger whose responses cannot both happen
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a requirement r2
+    And the capability c1 has the requirement r2
+    And the requirement r1 precludes the requirement r2
+    And a requirement r3
+    And the requirement r3 precludes the requirement r2
+    And a requirement r4
+    And the requirement r4 precludes the requirement r2
+    And a requirement r5
+    And the requirement r5 does not preclude the requirement r2
+    When the person examines this specification
+    Then the specification service returns `L1`
+    And the specification service returns the requirement r2
+    And the specification service returns the requirement r3
+    And the specification service returns the requirement r4
+    And the specification service does not return the requirement r5
+
+  @g59 @r59
+  Scenario: spec logic names each pair where an If line takes precedence and completes the request
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And a requirement r2
+    And the capability c1 has the requirement r2
+    And the requirement r1 overrides the requirement r2
+    And a requirement r3
+    And the requirement r3 overrides the requirement r2
+    And a requirement r4
+    And the requirement r4 overrides the requirement r2
+    And a requirement r5
+    And the requirement r5 does not override the requirement r2
+    When the person examines this specification
+    Then the specification service returns the requirement r2
+    And the specification service returns the requirement r3
+    And the specification service returns the requirement r4
+    And the specification service does not return the requirement r5
+    And the specification service completes this request
