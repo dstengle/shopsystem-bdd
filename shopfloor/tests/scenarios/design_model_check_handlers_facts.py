@@ -97,8 +97,8 @@ def fact(step, name, had):
 
 
 OWN = {"GivenDoes": ("add", "allow", "contradict", "exist", "forbid", "import", "lack", "mean", "mention", "oblige", "override",
-                     "permit", "redefine", "refer", "take", "use"),
-       "GivenDoesNot": ("import", "unify", "use")}
+                     "permit", "preclude", "redefine", "refer", "take", "use"),
+       "GivenDoesNot": ("import", "override", "preclude", "unify", "use")}
 for _template, _verbs in OWN.items():
     for _verb in _verbs:
         handler(_template, _verb)(state)

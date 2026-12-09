@@ -15,6 +15,9 @@ OUTCOME = {"refused": "refuse", "returned": "return", "done": "complete", "faile
            "kept": "keep", "named": "name"}
 ENDS = {"refused": "refuses the request", "returned": "returns its content", "done": "completes the request",
         "failed": "fails the check"}
+# the ends that change nothing, beside which no change on their trigger can happen (i1298)
+HALTS = {"refused": "refuses the request", "failed": "fails the request"}
+OUTCOME_QUIET = ("refused", "returned", "done", "failed", "notified", "named")     # check.lp's quiet outcomes
 BOUNDS = {"least": "at least", "most": "at most", "exactly": "exactly", "more": "more than", "fewer": "fewer than"}
 
 
@@ -183,6 +186,13 @@ class Words:
                         if p.name == "pos" and e.name not in QUIET)
             return ("%s changes nothing and %s obliges %s" % (lx, ly, what) if quiet else
                     "%s obliges %s and %s changes nothing" % (lx, what, ly))
+        if kind == "halt":     # a refusal or failure of the request beside a change on its trigger (i1298)
+            ends = [r[2].name for r in rx if r[1].name == "pos" and r[2].name in HALTS]
+            rid, other, lh, lc = (y, ry, lx, ly) if ends else (x, rx, ly, lx)
+            end = ends[0] if ends else next(r[2].name for r in ry if r[1].name == "pos" and r[2].name in HALTS)
+            what = next(self.does(rid, e, d, o) for _, p, e, d, o in other
+                        if p.name == "pos" and e.name not in QUIET and e.name not in OUTCOME_QUIET)
+            return "%s %s and %s obliges %s, which cannot both happen" % (lh, HALTS[end], lc, what)
         if kind == "use":
             uses = self.of(x, "uses")
             d, o = (uses or self.of(x, "nouse"))[0]

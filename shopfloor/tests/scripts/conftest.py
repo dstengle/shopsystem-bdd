@@ -30,6 +30,14 @@ EXPECTED: dict[str, str] = {
     # the domain model says `entry: on → context request (many)`, so an entry on two requests, held by one of them and
     # not the other, is both notified (r6) and not (r7); is an entry on one context request (`(one)`)?
     "L1 request-watch#r6 request-watch#r7": "is an entry on one context request, not any number of them?",
+    # i1298: a refusal of a request beside a change on its trigger, neither an If line over the other (consistency r58)
+    **{"L1 batches#r%d batches#r%d" % pair: "which of opening a batch's refusals (no shared store, an issue host "
+       "denying access, an unreachable store) takes precedence over reopening or allocating an item?"
+       for pair in ((109, 229), (109, 230), (109, 235), (229, 232), (229, 233), (229, 234), (230, 232), (230, 233),
+                    (230, 234), (232, 235), (233, 235), (234, 235))},
+    "L1 directives#r3 directives#r6": "is a live directive promoted to an item that does not exist refused, not "
+                                      "promoted?",
+    "L1 handoffs#r7 handoffs#r9": "can an open handoff not exist, or is taking up one that does not exist an If line?",
 }
 
 
