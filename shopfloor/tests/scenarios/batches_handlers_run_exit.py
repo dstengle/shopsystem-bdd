@@ -1,4 +1,4 @@
-"""Handlers of the batch run's exit lines (batches r276 and r282, i1266, i1285): the reply that ends `work batch run`.
+"""Handlers of the batch run's exit lines (batches r276 and r287, i1266, i1285, i1316): the reply that ends `work batch run`.
 The run is `work batch run <batch> --json` over batches_world's batch as the reply leaves it: a review concluded with no finding
 to fix now (the batch submitted, its review's brief written and the reviewer's reply saved at its findings file, no
 finding in it, which the run concludes), or the batch abandoned (`work batch abandon`, before the run, which then changes
@@ -10,7 +10,7 @@ import sys
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g276", "g282"}
+GROUPS = {"g276", "g287"}
 NONE = "## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\nNone.\n"
 FACTS = (("GivenK", "review"), ("GivenDoes", "has"), ("GivenNo", "review finding"))
 
