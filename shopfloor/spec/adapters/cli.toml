@@ -2545,3 +2545,13 @@ requirements = [
 ]
 [operations."batches.brief".parameters]
 batch = { positional = 1, example = "batch-1" }
+
+[operations."program runtime.read"]
+command = "program runtime read"
+requirements = [
+  "graphs#r62: While a read binding supplies a model attribute and the reply path of the read binding holds a read object that does not have the model attribute, if the program runtime reads the read binding with a shared referent, then the program runtime shall refuse the request and name the read binding, the read object and the model attribute.",
+  "graphs#r64: When the program runtime reads a read binding with a shared referent, the program runtime shall return every read object in the reply path of the read binding.",
+]
+[operations."program runtime.read".parameters]
+"read binding" = { option = "--read-binding", example = "read binding-1" }
+"shared referent" = { option = "--shared-referent", example = "shared referent-1" }

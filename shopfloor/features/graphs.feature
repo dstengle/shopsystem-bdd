@@ -912,8 +912,8 @@ Feature: Graphs
     And the program runtime names the cost c2
     And the node run n7 has the cost c2
 
-  @g58 @r58
-  Scenario: A program run without a trigger referent of a fan-out is refused, naming the node the fan-out reaches and the referent, instead of ending as finished
+  @g60 @r60
+  Scenario: A program run without a trigger referent of a fan-out is refused, naming the node the fan-out reaches, the referent and the node runs that already ran with the outcome and cost of each
     Given a fan-out f1
     And a graph transition g1
     And the graph transition g1 holds the fan-out f1
@@ -923,13 +923,38 @@ Feature: Graphs
     And the graph transition g1 reaches the graph node g2
     And a trigger referent t1
     And the fan-out f1 holds the trigger referent t1
+    And a node run n1
+    And the program p1 has the node run n1
+    And a node run n2
+    And the program p1 has the node run n2
+    And a node run n3
+    And the program p1 does not have the node run n3
+    And a node run n4
+    And the program p1 has the node run n4
+    And a node run n5
+    And the program p1 has the node run n5
+    And a node run n6
+    And the program p1 has the node run n6
+    And a node run n7
+    And the program p1 has the node run n7
     When the person runs the program p1 without a trigger referent
     Then the program runtime refuses this request
     And the program runtime names the graph node g2
     And the program runtime names the trigger referent t1
+    And the program runtime names the node run n1
+    And the program runtime names the node run n2
+    And the program runtime does not name the node run n3
+    And the program runtime names the operation outcome o1
+    And the node run n4 has the operation outcome o1
+    And the program runtime names the operation outcome o2
+    And the node run n5 has the operation outcome o2
+    And the program runtime names the cost c1
+    And the node run n6 has the cost c1
+    And the program runtime names the cost c2
+    And the node run n7 has the cost c2
 
-  @g59 @r59
-  Scenario: A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches and the fan-out, instead of ending as finished
+  @g61 @r61
+  Scenario: A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches, the fan-out and the node runs that already ran with the outcome and cost of each
     Given a fan-out f1
     And a graph transition g1
     And the graph transition g1 holds the fan-out f1
@@ -938,7 +963,90 @@ Feature: Graphs
     And a graph node g2
     And the graph transition g1 reaches the graph node g2
     And the fan-out f1 holds no read object
+    And a node run n1
+    And the program p1 has the node run n1
+    And a node run n2
+    And the program p1 has the node run n2
+    And a node run n3
+    And the program p1 does not have the node run n3
+    And a node run n4
+    And the program p1 has the node run n4
+    And a node run n5
+    And the program p1 has the node run n5
+    And a node run n6
+    And the program p1 has the node run n6
+    And a node run n7
+    And the program p1 has the node run n7
     When the person runs the program p1
     Then the program runtime refuses this request
     And the program runtime names the graph node g2
     And the program runtime names the fan-out f1
+    And the program runtime names the node run n1
+    And the program runtime names the node run n2
+    And the program runtime does not name the node run n3
+    And the program runtime names the operation outcome o1
+    And the node run n4 has the operation outcome o1
+    And the program runtime names the operation outcome o2
+    And the node run n5 has the operation outcome o2
+    And the program runtime names the cost c1
+    And the node run n6 has the cost c1
+    And the program runtime names the cost c2
+    And the node run n7 has the cost c2
+
+  @g62 @r62
+  Scenario: A read whose object lacks a model attribute its read binding supplies is refused, naming the read binding, the object and the attribute, instead of binding a referent to nothing
+    Given a read binding r1
+    And a model attribute m1
+    And the read binding r1 supplies the model attribute m1
+    And a reply path r2
+    And the read binding r1 has the reply path r2
+    And a read object r3
+    And the read object r3 does not have the model attribute m1
+    And the reply path r2 holds the read object r3
+    And a shared referent s1
+    When the program runtime reads the read binding r1 with the shared referent s1
+    Then the program runtime refuses this request
+    And the program runtime names the read binding r1
+    And the program runtime names the read object r3
+    And the program runtime names the model attribute m1
+
+  @g63 @r63
+  Scenario: A program run with a shared referent reads each of its read bindings with that referent, so each read's command is given the id of the thing the run's request names
+    Given a program p1
+    And a shared referent s1
+    And a read binding r1
+    And the program p1 holds the read binding r1
+    And a read binding r2
+    And the program p1 holds the read binding r2
+    And a read binding r3
+    And the program p1 does not hold the read binding r3
+    When the person runs the program p1 with the shared referent s1
+    Then the program runtime reads the read binding r1 with the shared referent s1
+    And the program runtime reads the read binding r2 with the shared referent s1
+    And the program runtime does not read the read binding r3 with the shared referent s1
+
+  @g64 @r64
+  Scenario: A read returns the objects at its read binding's reply path in the command's reply, each in its model form, not the whole reply as one object
+    Given the read binding `r1` holds:
+      """
+      {"command": "work batch status --json", "reply path": "batch.tasks", "reply": {"batch": {"id": "batch-303", "status": "open", "tasks": [{"id": "batch-303-t1", "item": "i1290"}, {"id": "batch-303-t2", "item": "i1291"}]}}}
+      """
+    And the shared referent `s1` holds "batch-303"
+    And a read binding r1
+    And a shared referent s1
+    And a read object r2
+    And a reply path r3
+    And the read binding r1 has the reply path r3
+    And the reply path r3 holds the read object r2
+    And a read object r4
+    And a reply path r5
+    And the read binding r1 has the reply path r5
+    And the reply path r5 holds the read object r4
+    And a read object r6
+    And a reply path r7
+    And the read binding r1 has the reply path r7
+    And the reply path r7 does not hold the read object r6
+    When the program runtime reads the read binding r1 with the shared referent s1
+    Then the program runtime returns the read object r2
+    And the program runtime returns the read object r4
+    And the program runtime does not return the read object r6

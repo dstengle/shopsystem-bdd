@@ -653,6 +653,7 @@ object langgraph target kind of compile target
 object program
   relations: holds → graph node | graph transition (many)
   relations: has → node run (many)
+  relations: holds → read binding (many)
 
 object graph adapter contract kind of adapter contract
   relations: holds → node binding | read binding (many)
@@ -664,6 +665,7 @@ object node binding
 
 object read binding
   relations: for → operation (one); supplies → model attribute (many)
+  relations: has → reply path (one)
 
 object script command
 
@@ -686,6 +688,7 @@ object graph adapter contract form kind of artifact
 
 service program runtime
   operation run(program, shared referent, trigger referent)  outcomes: done | refused: shared referent the request does not name | refused: graph node outcome no graph transition takes | refused: trigger referent the request does not name | refused: fan-out with no read object
+  operation read(read binding, shared referent)  outcomes: returned → each read object | refused: read object without a model attribute the read binding supplies
 
 object permission mode
 
@@ -697,6 +700,7 @@ object node run
   relations: has → cost (one)
 
 object read object
+  relations: has → model attribute (many)
 
 object forwarded referent kind of referent
 
@@ -707,4 +711,7 @@ object agent prompt kind of text
 object node reply kind of text
 
 object trigger referent kind of referent
+
+object reply path kind of text
+  relations: holds → read object (many)
 ```
