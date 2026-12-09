@@ -5,7 +5,9 @@ A bounded context's specification has four parts: the **domain model** (`spec/mo
 (`spec/decisions/`). Beside them sit the **adapter contracts** (`spec/adapters/`, [adapter contracts](adapters.md)).
 This page is the reference of the first two. The example context
 [`docs/examples/notes-cli/`](../examples/notes-cli/README.md) has one of each, and a driven port beside its
-module.
+module. An adapter spec (`adapters/<name>/`, [adapter contracts](adapters.md#an-adapter-spec)) has a model and words of
+its own in the same forms: the example's file store restates the port it answers and its provider's operations as
+modules of its own.
 
 The model says what there is and what can be asked: objects, their attributes and lifecycles, relations, services
 with their operations, events and actors. It holds **no rules**. Every rule (what an operation does, when it

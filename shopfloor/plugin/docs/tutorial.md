@@ -13,7 +13,7 @@ This tutorial builds a small product, a command-line notes tool, from an empty f
 [`docs/examples/notes-cli/`](examples/notes-cli/README.md). It goes in the order the work goes: the product, its actor
 and jobs, the bounded context that does them, a capability, its domain model, its requirement lines, the batch that
 builds them, the merge, and the actor the context plays; then a driven port the notes are stored through, its lines
-retiring two of the first ones, built in a second batch.
+retiring two of the first ones, built in a second batch, and the adapter spec of the file store that answers it.
 
 Each step has three parts:
 
@@ -907,25 +907,32 @@ Feature: Note storage
 ```
 
 The agent splits the program in two. The store, `store.py`, is what answers the port: it keeps each note at its
-number in `notes.json` and fetches them all. Its text, at `.shop/worktrees/batch-2-t1/store.py`:
+number in `notes.json`, written whole to a new file and renamed over the old one, and fetches them all. Its text, at `.shop/worktrees/batch-2-t1/store.py`:
 
 <!-- tutorial: file .shop/worktrees/batch-2-t1/store.py -->
 ```python
 """store: the note storage port's file store (spec/modules/note-storage.md). `store` keeps a note at its number in
-notes.json, in the folder it is given, and `fetch` returns every note kept there; notes.py asks nothing else of it."""
+notes.json, in the folder it is given, written whole to notes.json.new and renamed over notes.json, so a reader never
+sees half a file; `fetch` returns every note kept there, none when there is no notes.json. notes.py asks nothing else
+of it."""
 import json
+import os
 from pathlib import Path
 
 
 def fetch(root):
-    path = Path(root) / "notes.json"
-    return json.loads(path.read_text()) if path.is_file() else []
+    try:
+        return json.loads((Path(root) / "notes.json").read_text())
+    except FileNotFoundError:
+        return []
 
 
 def store(root, number, note):
     notes = fetch(root)
     notes[number - 1:number] = [note]
-    (Path(root) / "notes.json").write_text(json.dumps(notes, indent=1) + "\n")
+    new = Path(root) / "notes.json.new"
+    new.write_text(json.dumps(notes, indent=1) + "\n")
+    os.replace(new, Path(root) / "notes.json")
 ```
 
 `notes.py`, the core and still the program `cli.toml` names, asks the store and nothing else for the notes. Its text,
@@ -1353,9 +1360,342 @@ the trace of the job clear-notes:
 
 **The files:** `main` holds the port and its store; `.shop/backlog/i2.md` is `delivered`.
 
+## 13. The file store's adapter spec
+
+**You type:**
+
+> Describe the file store as an adapter spec: it keeps the notes with the machine's file system, so say what it asks
+> of the file system, as far as it uses it.
+
+**The session does:** the port says what the notes service needs; how `store.py` meets it is an **adapter**'s
+business, kept in an **adapter spec**: a context of its own, nested in the context's folder at `adapters/<name>/`,
+with its own `spec/` and features, the port lines it realises, its providers and its own decisions. The file store
+reaches the file system, and every system an adapter reaches is a **provider**. The file system is no context of this
+product's: it is a **third-party provider**, a bounded context of the domain map that no shop keeps, addressing a
+generic subdomain:
+
+```console
+$ shop spec subdomain file-storage --type generic
+declared the subdomain file-storage
+$ shop spec context bounded-context/example.org/notes/file-system --addresses file-storage
+declared the bounded context bounded-context/example.org/notes/file-system, a third-party provider
+```
+
+The adapter spec holds the provider's **contract**, the provider's operations and lines in its own words, at
+`adapters/file-store/provider/<the provider's id after bounded-context/>/<version>/contract.toml`, where `shop spec obtain` keeps a
+contract a shop publishes. No shop publishes the file system's, so the session writes it, from the file store's side
+only: the two operations it uses, writing a file whole and reading one, and what it relies on of each. The file system
+implements a published standard, POSIX.1-2017, which is the kept contract: the contract cites it and the clauses it
+relies on, and is not run against the file system. Its text, at
+`adapters/file-store/provider/example.org/notes/file-system/2017/contract.toml`:
+
+<!-- tutorial: file adapters/file-store/provider/example.org/notes/file-system/2017/contract.toml -->
+```toml
+# The file system as the file store uses it, written from the file store's side and no further (decision 0187): the
+# two operations it asks for and the outcomes it relies on, never the whole interface. The file system implements a
+# published standard, POSIX.1-2017 (IEEE Std 1003.1-2017), which is the kept contract; this file cites it, the
+# clauses relied on are those of its System Interfaces volume named in each term, and it is not run against the file
+# system.
+context = "bounded-context/example.org/notes/file-system"
+version = "2017"
+requirements = [
+  "files#r1: When a client writes a file, the file system shall replace the file whole.",
+  "files#r2: When a client reads a file, the file system shall return the content of the file.",
+  "files#r3: If a client reads a file that the file system does not hold, then the file system shall refuse the request.",
+]
+terms = [
+  "file (noun): A named sequence of bytes the file system holds at a path. POSIX.1-2017, Base Definitions, 3.164 File.",
+  "the file system (proper noun): What holds the files of the machine the notes service runs on, as POSIX.1-2017 specifies it.",
+  "content (attribute of file): The bytes a file holds.",
+  "write (verb, action): Replace a file whole: a new file written with POSIX.1-2017's write() and renamed over the old one with rename(), so that a reader sees the old file or the new one, never part of each. Forms: writes, written. Frame: <actor> writes <file>.",
+  "read (verb, action): Read a file's content with POSIX.1-2017's open() and read(); open() fails with ENOENT when no file is held at the path. Forms: reads, read. Frame: <actor> reads <file>.",
+]
+
+[objects."file"]
+module = "files"
+attributes = [
+  "path (text)",
+  "content (text)",
+]
+
+[operations."file-system.write"]
+parameters = [
+  "file (object: file)",
+]
+outcomes = [
+  "done",
+]
+requirements = [
+  "files#r1: When a client writes a file, the file system shall replace the file whole.",
+]
+
+[operations."file-system.read"]
+parameters = [
+  "file (object: file)",
+]
+outcomes = [
+  "returned → the content of the file",
+  "refused",
+]
+reasons = [
+  "no such file",
+]
+requirements = [
+  "files#r2: When a client reads a file, the file system shall return the content of the file.",
+  "files#r3: If a client reads a file that the file system does not hold, then the file system shall refuse the request.",
+]
+```
+
+No command writes an adapter spec yet, so the session writes its files by hand. Its index is of kind `adapter`, its id
+the context's followed by `/adapter/file-store`; it names the port lines it realises, its provider at the contract's
+version, and under `uses:` the provider operations each port operation uses: storing a note reads the file and writes
+it, fetching the notes reads it. Its text, at `adapters/file-store/spec/index.md`:
+
+<!-- tutorial: file adapters/file-store/spec/index.md -->
+```markdown
+---
+id: bounded-context/example.org/notes/notes-cli/adapter/file-store
+kind: adapter
+title: the file store
+language: codified-2
+imports: [request]
+realises: [note-storage#r1, note-storage#r2]
+providers: [bounded-context/example.org/notes/file-system@2017]
+uses:
+  - note-storage.store → file-system.read
+  - note-storage.store → file-system.write
+  - note-storage.fetch → file-system.read
+---
+
+# the file store
+
+## Purpose
+
+The adapter that answers the notes service's note storage port with the machine's file system: every note kept in
+one file, `notes.json`, read whole and written whole.
+```
+
+Its lines say how the file store meets each port line with the file system's operations, in the port's words and the
+file system's together. They are parsed in the adapter spec's own model, which restates the port the file store
+answers, `adapters/file-store/spec/modules/note-storage.md`:
+
+<!-- tutorial: file adapters/file-store/spec/modules/note-storage.md -->
+<!-- docs: context docs/examples/notes-cli/adapters/file-store -->
+````markdown
+---
+id: module/example.org/notes/notes-cli/adapter/file-store/note-storage
+kind: module
+imports: [file-system]
+---
+
+# Note storage
+
+## Purpose
+
+The notes service's note storage port, as the file store reads it from its parent's spec: the operations it answers.
+
+```model
+object note
+
+service notes
+
+service note-storage
+  operation store(note)  outcomes: done
+  operation fetch()  outcomes: returned → every note
+```
+````
+
+and the file system as the contract describes it, a port of the adapter's own, `adapters/file-store/spec/modules/file-system.md`:
+
+<!-- tutorial: file adapters/file-store/spec/modules/file-system.md -->
+<!-- docs: context docs/examples/notes-cli/adapters/file-store -->
+````markdown
+---
+id: module/example.org/notes/notes-cli/adapter/file-store/file-system
+kind: port
+imports: []
+---
+
+# The file system
+
+## Purpose
+
+The file system as the file store asks it, restated from its contract.
+
+```model
+object file
+  attributes: content (text)
+
+service file-system
+  operation write(file)  outcomes: done
+  operation read(file)  outcomes: returned → the content of the file | refused
+```
+````
+
+with the words of each, `adapters/file-store/spec/vocabulary/note-storage.md`:
+
+<!-- tutorial: file adapters/file-store/spec/vocabulary/note-storage.md -->
+<!-- docs: context docs/examples/notes-cli/adapters/file-store -->
+```markdown
+---
+id: vocabulary/example.org/notes/notes-cli/adapter/file-store/note-storage
+kind: vocabulary
+module: note-storage
+---
+
+# The words of note-storage
+
+## Terms
+
+- **the notes service** (proper noun) → service notes. What asks the note storage service to store and fetch the notes.
+- **the note storage service** (proper noun) → service note-storage. What keeps the notes for the notes service.
+- **note** (noun) → object note. One short text the person keeps, with a title.
+- **store** (verb, action) → operation note-storage.store. Forms: stores, stored. Frame: <actor> stores <note>.
+- **fetch** (verb, action) → operation note-storage.fetch. Forms: fetches, fetched. Frame: <actor> fetches the notes.
+```
+
+and `adapters/file-store/spec/vocabulary/file-system.md`:
+
+<!-- tutorial: file adapters/file-store/spec/vocabulary/file-system.md -->
+<!-- docs: context docs/examples/notes-cli/adapters/file-store -->
+```markdown
+---
+id: vocabulary/example.org/notes/notes-cli/adapter/file-store/file-system
+kind: vocabulary
+module: file-system
+---
+
+# The words of file-system
+
+## Terms
+
+- **the file system** (proper noun) → service file-system. What holds the files of the machine the notes service runs on.
+- **file** (noun) → object file. A named sequence of bytes the file system holds at a path.
+- **content** (attribute) → attribute file.content. The bytes a file holds.
+- **write** (verb, action) → operation file-system.write. Forms: writes, written. Frame: <actor> writes <file>.
+- **read** (verb, action) → operation file-system.read. Forms: reads, read. Frame: <actor> reads <file>.
+```
+
+The realisation lines, one group for each operation of the port and one for each outcome of the file system's that the
+file store handles, at `adapters/file-store/spec/capabilities/file-store.md`:
+
+<!-- tutorial: file adapters/file-store/spec/capabilities/file-store.md -->
+<!-- docs: context docs/examples/notes-cli/adapters/file-store -->
+````markdown
+---
+id: capability/example.org/notes/notes-cli/adapter/file-store/file-store
+kind: capability
+title: The file store
+narrator: the notes service
+group: service
+module: note-storage
+specifies: service note-storage
+language: codified-2
+retired: []
+unbuilt: []
+---
+
+# The file store
+
+## Purpose
+
+How the file store answers each operation of the note storage port with the file system's: every note kept in one
+file, read whole and written whole.
+
+## Behaviour
+
+### [g1] Storing a note reads the file and writes it whole
+- [r1] When the notes service stores a note, the note storage service shall read a file and write the file.
+
+### [g2] A file written keeps every note
+- [r2] When the file system completes the request to write a file, the note storage service shall keep every note.
+
+### [g3] Fetching the notes reads the file
+- [r3] When the notes service fetches the notes, the note storage service shall read a file.
+
+### [g4] A file read returns every note
+- [r4] When the file system returns the request to read a file, the note storage service shall return every note.
+
+### [g5] A file the file system does not hold is no note
+- [r5] If the file system refuses the request to read a file, then the note storage service shall return no note.
+````
+
+And its one decision, why the notes are kept in one file replaced whole, in its `adr/`, at
+`adapters/file-store/adr/0001-every-note-is-kept-in-one-file-replaced-whole.md`:
+
+<!-- tutorial: file adapters/file-store/adr/0001-every-note-is-kept-in-one-file-replaced-whole.md -->
+```markdown
+# 0001. Every note is kept in one file, replaced whole
+
+Status: accepted. Scope: this adapter only.
+
+## Context
+
+The note storage port asks for two operations, storing a note and fetching every note. The file store answers them
+with the machine's file system, a third-party provider whose contract the adapter spec holds at
+`provider/example.org/notes/file-system/2017/contract.toml`, written from the file store's side: the two operations it
+uses, writing a file whole and reading a file, and the outcomes it relies on. The file system implements POSIX.1-2017
+(IEEE Std 1003.1-2017), so the contract cites the standard and its System Interfaces clauses (`open()`, `read()`,
+`write()`, `rename()`) instead of restating them.
+
+## Decision
+
+Every note is kept in one file, `notes.json`, in the folder the program is given. Storing a note reads the file,
+puts the note at its number and writes the file whole: a new file, `notes.json.new`, written and renamed over
+`notes.json` with `rename()`, which POSIX.1-2017 makes atomic, so a reader sees the old notes or the new ones, never
+part of each. Fetching the notes reads the file; a read the file system refuses because no file is held at the path
+(`open()` failing with `ENOENT`) is no note. The contract is described and not run against the file system: the
+standard is the kept contract, and no file system has surprised the file store yet.
+
+## Alternatives
+
+- One file per note: listing a directory as well as reading and writing, and a half-written note still possible.
+- `notes.json` written in place: a reader, or a store that stops half-way, could find part of a file.
+```
+
+Then it generates the adapter spec's scenarios, checks it on its own (its id, the port lines it realises, its
+provider's contract held and in the contract form, each operation it uses declared by the contract and each port
+operation it realises using one), commits, and checks the context with it:
+
+```console
+$ shop features generate --root adapters/file-store
+wrote features/file-store.feature
+$ shop spec --root adapters/file-store check
+0 violations, 0 warnings, 0 unresolved references, 0 file problems
+$ git add adapters/file-store
+$ git commit -q -m "The file store's adapter spec, its provider the file system"
+$ shop spec check
+0 violations, 0 warnings, 0 unresolved references, 0 file problems
+```
+
+A job's trace now goes through the port into the file system: after the port line that governs what the core
+requests, the file system's lines that govern each operation the file store uses for it (`files#r1` to `files#r3` of
+the contract above, cut here to `...`), and the adapter spec that realises the port line:
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop spec trace clear-notes
+the trace of the job clear-notes:
+  coordination: port request
+  notes#r4 (served by notes#g4): When the person removes a note, the notes service shall set the status of the note to `removed`.
+  notes#r5 (served by notes#g5): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+  notes#r8 (served by notes#g8): When the person removes a note whose status is `kept`, the notes service shall store the note.
+  note-storage#r1 (governs the operation notes#r8 uses): When the notes service stores a note, the note storage service shall keep the note.
+  example.org/notes/file-system:files#r2 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
+  example.org/notes/file-system:files#r3 (governs the operation file-system.read of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
+  example.org/notes/file-system:files#r1 (governs the operation file-system.write of bounded-context/example.org/notes/file-system@2017, which bounded-context/example.org/notes/notes-cli/adapter/file-store uses for note-storage.store): ...
+  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (needed job keep-notes: served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (needed job keep-notes: served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  adapter spec bounded-context/example.org/notes/notes-cli/adapter/file-store (realises the port line note-storage#r1)
+```
+
+**The files:** the provider and its subdomain in `.shop/product/product.toml`, one commit each, and the adapter spec,
+`adapters/file-store/`: its index, model, words, lines, scenarios, decision and the file system's contract.
+
 ## Where you are
 
-Your folder's `spec/`, `features/`, `notes.py`, `store.py` and `.shop/product/product.toml` are now
+Your folder's `spec/`, `features/`, `adapters/`, `notes.py`, `store.py` and `.shop/product/product.toml` are now
 [`docs/examples/notes-cli/`](examples/notes-cli/README.md)'s, file for file; the example reads each of them through.
 From here it is the same loop: type what you want ("listing the notes should give their tags too"), and the session
 shapes an item, readies it and builds it in a batch that ends in one pull request for you to merge.

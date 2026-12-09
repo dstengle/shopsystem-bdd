@@ -3,8 +3,9 @@ from an empty folder to docs/examples/notes-cli. Each `$ ` line of its ```consol
 repository's scripts/, with tests/scripts/stub_gh.py as $SHOPSYSTEM_WORK_GH and a bare repository standing for the
 GitHub remote the page names) and prints what the page shows; each file the page shows whole (an HTML comment naming
 its path before the block) is written, the batch's work among them (notes.py, the laid capability, the feature's
-steps, cli.toml, the port's store.py), since no agent runs in a test; the person's merges are made on the stand-in. Then
-`spec check` passes, and the folder's spec/, features/, notes.py, store.py, .shop/product/product.toml and .shop/contexts.toml are
+steps, cli.toml, the port's store.py), since no agent runs in a test, and the adapter spec, which no command writes yet; the
+person's merges are made on the stand-in. Then `spec check` passes, and the folder's spec/, features/, adapters/, notes.py,
+store.py, .shop/product/product.toml and .shop/contexts.toml are
 docs/examples/notes-cli's: the same files with the same text, the `.gitkeep` placeholders aside and `spec/universal.md`, which `migrate init` writes and
 which holds no condition. The grammar tools come from toolchain.require(), never a skip. docs_tutorial reads and
 runs the page."""
@@ -25,6 +26,7 @@ PAGE = "docs/tutorial.md"
 REMOTE = "https://github.com/example/notes-cli.git"
 COMPARED = ("spec", "features", "notes.py", ".shop/product/product.toml", ".shop/contexts.toml")
 COMPARED += ("store.py",)     # the file store of the example's note storage port (b865)
+COMPARED += ("adapters",)     # the file store's adapter spec, its provider the file system (i1302)
 
 
 @pytest.fixture
