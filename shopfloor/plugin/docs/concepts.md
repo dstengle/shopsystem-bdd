@@ -59,8 +59,11 @@ it is:
 ```console
 $ shop spec --root docs/examples/notes-cli trace keep-notes
 the trace of the job keep-notes:
-  notes#r1 (served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  coordination: port request
   notes#r2 (served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  note-storage#r1 (governs the operation notes#r6 uses): When the notes service stores a note, the note storage service shall keep the note.
 ```
 
 A job's groups are dedicated to it on an item; until a batch applies the item, `shop spec trace <job> --item b<n>` reads
@@ -195,7 +198,8 @@ where each came from. Here's the small example context of [getting started](gett
 
 ```console
 $ shop spec --root docs/examples/notes-cli lexicon
-actor (2)
+actor (3)
+  the note storage service
   the notes service
   the person
 kind (9)
@@ -204,9 +208,11 @@ kind (9)
   note
   tag
 ...
-event (13)
+event (15)
   refuse  [pack request]
   ...
+  store
+  fetch
   add
   list
   remove
@@ -234,8 +240,8 @@ reads its business rules where they use it:
 [operations."notes.add"]
 command = "notes add"
 requirements = [
-  "notes#r1: When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.",
   "notes#r2: If the person adds a note without a title, then the notes service shall refuse the request and name the title.",
+  "notes#r6: When the person adds a note with a title and a tag, the notes service shall store the note under the tag.",
 ]
 ```
 

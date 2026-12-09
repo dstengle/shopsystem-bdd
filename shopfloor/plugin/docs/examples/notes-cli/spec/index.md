@@ -18,3 +18,4 @@ and not a sync service.
 | module | kind | capabilities |
 |---|---|---|
 | notes-cli | module | notes |
+| note-storage | port | note-storage |

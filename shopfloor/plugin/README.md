@@ -109,30 +109,32 @@ notes example, beside its r4, this second line of what removing a note does:
 <!-- docs: context docs/examples/notes-cli -->
 ```markdown
 - [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
-- [r6] While the status of a note is `kept`, when the person removes the note, the notes service shall set the status of the note to `kept`.
+- [r11] While the status of a note is `kept`, when the person removes the note, the notes service shall set the status of the note to `kept`.
 ```
 
 is caught by the logic check the session runs on every line:
 
 ```text
-L1 notes#r4 and #r6 clash: on "the person removes a note" with a note that is `kept`, r4 sets the status of a note to `removed` and r6 to `kept`
+L1 notes#r4 and #r11 clash: on "the person removes a note" with a note that is `kept`, r4 sets the status of a note to `removed` and r11 to `kept`
 precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
-precedence notes#r6: the If line notes#r5 takes precedence over it on its trigger
+precedence notes#r8: the If line notes#r5 takes precedence over it on its trigger
+precedence notes#r11: the If line notes#r5 takes precedence over it on its trigger
 1 finding: 1 L1
 outcome: failed
 ```
 
 Without it, both scenarios would be generated, no code could pass them both, and the clash would be found in a red
-build, or never. What r6 meant, that a removed note is still kept, is said without undoing r4:
+build, or never. What r11 meant, that a removed note is still kept, is said without undoing r4:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```markdown
-- [r6] When the person removes a note, the notes service shall keep the note.
+- [r11] When the person removes a note, the notes service shall keep the note.
 ```
 
 ```text
 precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
-precedence notes#r6: the If line notes#r5 takes precedence over it on its trigger
+precedence notes#r8: the If line notes#r5 takes precedence over it on its trigger
+precedence notes#r11: the If line notes#r5 takes precedence over it on its trigger
 no findings
 outcome: passed
 ```
@@ -141,18 +143,19 @@ The check also names each line that an If line takes precedence over, here r5's 
 where both could fire, only the If line's response happens, so the pair is no clash.
 
 A single line can also ask for what the model does not allow. The lifecycle has no way back from `removed`, so this
-line, laid alone as r6, which would bring a removed note back whenever the notes are listed:
+line, laid alone as r11, which would bring a removed note back whenever the notes are listed:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```markdown
-- [r6] While the status of a note is `removed`, when the person lists the notes, the notes service shall set the status of the note to `kept`.
+- [r11] While the status of a note is `removed`, when the person lists the notes, the notes service shall set the status of the note to `kept`.
 ```
 
 is caught against the model:
 
 ```text
-L3 notes#r6 sets the status of a note from `removed` to `kept`, which no transition allows
+L3 notes#r11 sets the status of a note from `removed` to `kept`, which no transition allows
 precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
+precedence notes#r8: the If line notes#r5 takes precedence over it on its trigger
 1 finding: 1 L3
 outcome: failed
 ```
@@ -162,11 +165,12 @@ lifecycle allows, the removed note listed with its status:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```markdown
-- [r6] While the status of a note is `removed`, when the person lists the notes, the notes service shall return the status of the note.
+- [r11] While the status of a note is `removed`, when the person lists the notes, the notes service shall return the status of the note.
 ```
 
 ```text
 precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
+precedence notes#r8: the If line notes#r5 takes precedence over it on its trigger
 no findings
 outcome: passed
 ```
@@ -200,6 +204,12 @@ command and each parameter to its option, and lists under each operation the req
 fallen behind the lines, or that names a command or an option the program does not have. An HTTP service in front of
 the same model would be one more adapter, with the same lines.
 
+What the core asks of the world outside is a driven port: a module of kind `port`, whose service's operations the
+core's lines request, and whose own lines say what it does when asked. The notes example stores its notes through one,
+[note storage](docs/examples/notes-cli/spec/modules/note-storage.md), answered by a file store. `shop spec check` holds
+the core and the port to each other: every operation of the port requested by a core line, every outcome of it handled
+by one, and every port line relied on by a core line that requests its operation.
+
 ## Three kinds of decisions
 
 A design choice is kept as a decision, `spec/decisions/<nnnn>-<slug>.md`, and its tier says what holds it:
@@ -226,8 +236,11 @@ Ask the session "Trace the job keep-notes" and it reads the chain back from the 
 <!-- docs: context docs/examples/notes-cli -->
 ```text
 the trace of the job keep-notes:
-  notes#r1 (served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  coordination: port request
   notes#r2 (served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  note-storage#r1 (governs the operation notes#r6 uses): When the notes service stores a note, the note storage service shall keep the note.
 ```
 
 ## Other distinctive features

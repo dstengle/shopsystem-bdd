@@ -528,9 +528,10 @@ was Claude, checked at each step by a tool that could refuse it.
 The tour above served no declared job. This walk is the machinery under
 [the conversation about your product and its jobs](working-with-claude.md#your-product-and-its-jobs), on the notes
 tool, as [`docs/examples/notes-cli/`](examples/notes-cli/README.md) keeps it. That folder is where these steps
-**end**: its product file and the `serves:` lines of its capability are what they write. To replay them from their
-start, copy the folder into a git repository of its own, take out `.shop/product/`, every `serves:` line and the group
-g5 of `spec/capabilities/notes.md`, run `shop spec annotate` and `shop features generate`, and commit.
+**end**, before the driven port it went on with ([the tutorial's step 10](tutorial.md#10-a-driven-port)): its product
+file and the `serves:` lines of its first groups are what they write. To replay them from their start, take the folder
+as the tutorial's step 9 leaves it into a git repository of its own, take out `.shop/product/`, every `serves:` line
+and the group g5 of `spec/capabilities/notes.md`, run `shop spec annotate` and `shop features generate`, and commit.
 
 ### The product, its actor and its jobs
 
@@ -679,19 +680,28 @@ batch brief: .../.shop/worktrees/batch-1-driver/brief.md
 ```
 
 The batch writes each pair as its group's `serves:` line in `spec/capabilities/notes.md`, and r5 with its scenario.
-Once its pull request is merged, the trace needs no `--item`. On the example as it's kept:
+Once its pull request is merged, the trace needs no `--item`. On the example as it's kept, since its driven port, the
+traces hold the lines that request the port and the port lines that govern what they request:
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console
 $ shop spec --root docs/examples/notes-cli trace keep-notes
 the trace of the job keep-notes:
-  notes#r1 (served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  coordination: port request
   notes#r2 (served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  note-storage#r1 (governs the operation notes#r6 uses): When the notes service stores a note, the note storage service shall keep the note.
 $ shop spec --root docs/examples/notes-cli trace find-notes
 the trace of the job find-notes:
-  notes#r3 (served by notes#g3): When the person lists the notes, the notes service shall return every note.
-  notes#r1 (needed job keep-notes: served by notes#g1): When the person adds a note with a title and a tag, the notes service shall keep the note under the tag.
+  coordination: port request
+  notes#r7 (served by notes#g7): When the person lists the notes, the notes service shall fetch the notes.
+  notes#r10 (served by notes#g10): When the note storage service returns the request to fetch the notes, the notes service shall return every note.
+  note-storage#r2 (governs the operation notes#r7 uses): When the notes service fetches the notes, the note storage service shall return every note.
   notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (needed job keep-notes: served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (needed job keep-notes: served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+  note-storage#r1 (needed job keep-notes: governs the operation notes#r6 uses): When the notes service stores a note, the note storage service shall keep the note.
 ```
 
 **What happened.** Nothing was written: the trace is derived from the `serves:` lines and the jobs' needs each time.

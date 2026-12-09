@@ -4,7 +4,8 @@ A bounded context's specification has four parts: the **domain model** (`spec/mo
 (`spec/vocabulary/`), the **requirements** (`spec/capabilities/` and `spec/universal.md`) and the **design-decisions**
 (`spec/decisions/`). Beside them sit the **adapter contracts** (`spec/adapters/`, [adapter contracts](adapters.md)).
 This page is the reference of the first two. The example context
-[`docs/examples/notes-cli/`](../examples/notes-cli/README.md) has one of each.
+[`docs/examples/notes-cli/`](../examples/notes-cli/README.md) has one of each, and a driven port beside its
+module.
 
 The model says what there is and what can be asked: objects, their attributes and lifecycles, relations, services
 with their operations, events and actors. It holds **no rules**. Every rule (what an operation does, when it
@@ -20,7 +21,7 @@ One file per module of the context, a cohesive part of its domain model, or per 
 ---
 id: module/example.org/notes/notes-cli/notes-cli
 kind: module
-imports: []
+imports: [note-storage]
 ---
 
 # notes
@@ -43,6 +44,28 @@ service notes
   operation remove(note)  outcomes: done
 
 actor the person kind of agent
+```
+````
+
+and the example's driven port, the note storage service its notes are stored through, a module of kind `port`:
+
+````markdown
+---
+id: module/example.org/notes/notes-cli/note-storage
+kind: port
+imports: [notes-cli]
+---
+
+# Note storage
+
+## Purpose
+
+Storing and fetching the notes the notes service keeps.
+
+```model
+service note-storage
+  operation store(note)  outcomes: done
+  operation fetch()  outcomes: returned → every note
 ```
 ````
 
