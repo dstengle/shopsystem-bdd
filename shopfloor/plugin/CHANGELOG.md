@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program refused at a fan-out keeps what its earlier nodes ran and spent** (i1294): a program run refused
+  because its fan-out's trigger referent is not named or its fan-out holds no read object prints its refusal with the
+  node runs that already ran (`runs`, each with its outcome and cost), their `trace` and their total `cost`, as a
+  refusal at a node does.
 - **A program refused at a node keeps what its earlier nodes ran and spent** (i1290): a program run whose node
   ends with an outcome no transition leaving it takes prints its refusal with the node runs that already ran
   (`runs`, each with its outcome and cost), their `trace` and their total `cost`, as a finished run's final state

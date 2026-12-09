@@ -1,7 +1,7 @@
-"""What a langgraph program's fan-out ranges over (graphs r54, r58, r59, i1286, i1291), embedded in the program's source
+"""What a langgraph program's fan-out ranges over (graphs r54, r60, r61, i1286, i1291, i1294), embedded in the program's source
 before spec_program_runtime's: the referents its line's trigger names bound to the objects the run's request names
-(`triggered`), the trigger referents a fan-out holds that the request does not name (`unasked`, r58), how a refusal
-names a fan-out (`called`, r59), and LangGraph's Send of one node run that takes a read object (`send`)."""
+(`triggered`), the trigger referents a fan-out holds that the request does not name (`unasked`, r60), how a refusal
+names a fan-out (`called`, r61), and LangGraph's Send of one node run that takes a read object (`send`)."""
 from spec_program_runtime_nodes import ident
 
 UNASKED = "trigger referent the request does not name"
@@ -32,14 +32,14 @@ def held(x):
 
 def unasked(fan, names, inputs):
     """The kind of each referent the line's trigger names (`names`) that the fan-out's box holds and the run's request
-    (`inputs[<kind>]`) does not name, so the fan-out is never read over every object of its kind (r58)."""
+    (`inputs[<kind>]`) does not name, so the fan-out is never read over every object of its kind (r60)."""
     inside = set(held(fan["logic"]))
     return [n["kind"] for n in names or [] if n["ref"] in inside and n["ref"] != fan["ref"]
             and inputs.get(n["kind"]) is None]
 
 
 def called(fan):
-    """The fan-out as a refusal names it: `every <kind>` of the objects it ranges over (r59)."""
+    """The fan-out as a refusal names it: `every <kind>` of the objects it ranges over (r61)."""
     return "every %s" % fan["kind"]
 
 
