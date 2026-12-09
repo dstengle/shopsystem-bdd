@@ -83,6 +83,10 @@ been renamed or retired since.
   request names of a kind its operation's parameters name, as `cli.toml` spells them, where it was given every one
   (`work batch status --json batch-313 t1`, bad usage); a read whose command is refused, fails or breaks ends the
   run broken, naming the read binding and the error, where it read no objects and every condition read false.
+- **A graph run's `batches.finish` and `batches.park` nodes spell the commands the CLI accepts** (i1335, batches r298,
+  r299, graph-runner r11): cli.toml binds `work batch done` with its batch and task and `work batch park` with its
+  batch, item and `--question`, and a node reached from a refused node run takes the refusal's reason as its
+  question, so a park after a third refused finish names the reason instead of failing as bad usage.
 
 ## 0.63.0: batches that stop instead of looping, the graph runner port and the first adapter specs
 
