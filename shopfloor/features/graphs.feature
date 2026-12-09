@@ -412,44 +412,6 @@ Feature: Graphs
     And the specification service returns the program p1
     And the program p1 holds the graph transition g2
 
-  @g29 @r29
-  Scenario: A program's edge is taken on the outcome its requirement's trigger names
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And an operation outcome o2
-    And the requirement r1 handles the operation outcome o2
-    And a graph transition g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the graph transition g2 is for the requirement r1
-    And the graph transition g2 holds the operation outcome o2
-    And the specification service returns the program p1
-    And the program p1 holds the graph transition g2
-
-  @g30 @r30
-  Scenario: A program's edge is taken on the refusal reason its requirement's trigger names
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And a replied reason r2
-    And the requirement r1 has the replied reason r2
-    And a graph transition g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the graph transition g2 is for the requirement r1
-    And the graph transition g2 holds the replied reason r2
-    And the specification service returns the program p1
-    And the program p1 holds the graph transition g2
-
   @g31 @r31
   Scenario: A program's node for a service operation runs the script command its node binding names
     Given a requirement r1
@@ -517,26 +479,6 @@ Feature: Graphs
     And the specification service names the operation o3
     And the specification service names the operation o4
     And the specification service does not name the operation o5
-
-  @g34 @r34
-  Scenario: A program's edge evaluates its requirement's While condition from the condition's logical form
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And a precondition p1
-    And the requirement r1 has the precondition p1
-    And a graph transition g2
-    And a program p2
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the graph transition g2 is for the requirement r1
-    And the precondition p1 has the logical form l1
-    And the graph transition g2 evaluates the logical form l1
-    And the specification service returns the program p2
-    And the program p2 holds the graph transition g2
 
   @g35 @r35
   Scenario: A program whose condition reads a model attribute no read binding supplies is refused, naming the attribute
@@ -607,25 +549,6 @@ Feature: Graphs
     And the specification service returns the graph g2
     And the graph g2 holds the exit node e1
 
-  @g39 @r39
-  Scenario: A program's edge evaluates its requirement's While condition of the thing its trigger names, not of any thing a read binding returns
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And a shared referent s2
-    And the requirement r1 has the shared referent s2
-    And a graph transition g2
-    And a program p1
-    When the person compiles the specification s1 with the langgraph target and the operation o1
-    Then the graph transition g2 is for the requirement r1
-    And the graph transition g2 binds the shared referent s2
-    And the specification service returns the program p1
-    And the program p1 holds the graph transition g2
-
   @g40 @r40
   Scenario: A program compiled from a graph adapter contract with a line out of its form is refused, naming the line
     Given a contract line c1
@@ -652,20 +575,6 @@ Feature: Graphs
     Then the specification service refuses this request
     And the specification service names the requirement r1
     And the specification service names the shared referent s2
-
-  @g44 @r44
-  Scenario: A program run with a request that does not name a shared referent of a graph transition refuses it, naming the requirement and the referent, instead of binding it to nothing
-    Given a graph transition g1
-    And a requirement r1
-    And the graph transition g1 is for the requirement r1
-    And a program p1
-    And the program p1 holds the graph transition g1
-    And a shared referent s1
-    And the graph transition g1 binds the shared referent s1
-    When the person runs the program p1 without a shared referent
-    Then the program runtime refuses this request
-    And the program runtime names the requirement r1
-    And the program runtime names the shared referent s1
 
   @g45 @r45
   Scenario: A program compiled from a graph adapter contract with a read binding that supplies no model attribute is refused, naming its line
@@ -740,26 +649,6 @@ Feature: Graphs
     And the specification service returns the program p1
     And the program p1 holds the graph node g2
 
-  @g51 @r51
-  Scenario: A program runs the node a forwarding edge reaches with the read object the node run it leaves took, not an argument fixed per operation
-    Given a graph transition g1
-    And a forwarded referent f1
-    And the graph transition g1 forwards the forwarded referent f1
-    And a program p1
-    And the program p1 holds the graph transition g1
-    And a node run n1
-    And a read object r1
-    And the node run n1 takes the read object r1
-    And a graph node g2
-    And the graph node g2 has the node run n1
-    And the graph transition g1 leaves the graph node g2
-    And a graph node g3
-    And the graph transition g1 reaches the graph node g3
-    When the person runs the program p1
-    Then the program runtime keeps the node run n2
-    And the graph node g3 has the node run n2
-    And the node run n2 takes the read object r1
-
   @g52 @r52
   Scenario: A program's edge whose requirement requests an operation of every thing holds the fan-out
     Given a graph declaration g1
@@ -799,22 +688,6 @@ Feature: Graphs
     And the graph transition g2 forwards the forwarded referent f1
     And the specification service returns the program p1
     And the program p1 holds the graph transition g2
-
-  @g54 @r54
-  Scenario: A program runs the node an edge with a fan-out reaches once for each read object of the fan-out
-    Given a fan-out f1
-    And a graph transition g1
-    And the graph transition g1 holds the fan-out f1
-    And a program p1
-    And the program p1 holds the graph transition g1
-    And a graph node g2
-    And the graph transition g1 reaches the graph node g2
-    And a read object r1
-    And the fan-out f1 holds the read object r1
-    When the person runs the program p1
-    Then the program runtime keeps the node run n1
-    And the graph node g2 has the node run n1
-    And the node run n1 takes the read object r1
 
   @g55 @r55
   Scenario: A program's agent prompt holds the node reply of the node its transition leaves
@@ -874,71 +747,40 @@ Feature: Graphs
     And the specification service returns the program p2
     And the program p2 holds the graph node g2
 
-  @g57 @r57
-  Scenario: A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node, the outcome and the node runs that already ran with the outcome and cost of each
-    Given a graph node g1
-    And an operation outcome o1
-    And the graph node g1 ends with the operation outcome o1
-    And a program p1
-    And the program p1 holds the graph node g1
-    And no graph transition leaves the graph node g1
-    And a node run n1
-    And the program p1 has the node run n1
-    And a node run n2
-    And the program p1 has the node run n2
-    And a node run n3
-    And the program p1 does not have the node run n3
-    And a node run n4
-    And the program p1 has the node run n4
-    And a node run n5
-    And the program p1 has the node run n5
-    And a node run n6
-    And the program p1 has the node run n6
-    And a node run n7
-    And the program p1 has the node run n7
-    When the person runs the program p1
-    Then the program runtime refuses this request
-    And the program runtime names the graph node g1
-    And the program runtime names the operation outcome o1
-    And the program runtime names the node run n1
-    And the program runtime names the node run n2
-    And the program runtime does not name the node run n3
-    And the program runtime names the operation outcome o2
-    And the node run n4 has the operation outcome o2
-    And the program runtime names the operation outcome o3
-    And the node run n5 has the operation outcome o3
-    And the program runtime names the cost c1
-    And the node run n6 has the cost c1
-    And the program runtime names the cost c2
-    And the node run n7 has the cost c2
-
-  @g58 @r58
-  Scenario: A program run without a trigger referent of a fan-out is refused, naming the node the fan-out reaches and the referent, instead of ending as finished
-    Given a fan-out f1
-    And a graph transition g1
-    And the graph transition g1 holds the fan-out f1
-    And a program p1
-    And the program p1 holds the graph transition g1
-    And a graph node g2
-    And the graph transition g1 reaches the graph node g2
+  @g60 @r60
+  Scenario: A run of a graph is requested of the graph runner with the things the person's request names
+    Given a graph g1
+    And a shared referent s1
     And a trigger referent t1
-    And the fan-out f1 holds the trigger referent t1
-    When the person runs the program p1 without a trigger referent
-    Then the program runtime refuses this request
-    And the program runtime names the graph node g2
-    And the program runtime names the trigger referent t1
+    When the person starts the graph g1 with the shared referent s1 and the trigger referent t1
+    Then the specification service runs the graph g1 with the shared referent s1 and the trigger referent t1
 
-  @g59 @r59
-  Scenario: A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches and the fan-out, instead of ending as finished
-    Given a fan-out f1
-    And a graph transition g1
-    And the graph transition g1 holds the fan-out f1
-    And a program p1
-    And the program p1 holds the graph transition g1
-    And a graph node g2
-    And the graph transition g1 reaches the graph node g2
-    And the fan-out f1 holds no read object
-    When the person runs the program p1
-    Then the program runtime refuses this request
-    And the program runtime names the graph node g2
-    And the program runtime names the fan-out f1
+  @g61 @r61
+  Scenario: A run the graph runner completes keeps each node run of the graph
+    Given a graph g1
+    And the specification service runs the graph g1
+    And a node run n1
+    And the graph g1 has the node run n1
+    And a node run n2
+    And the graph g1 has the node run n2
+    And a node run n3
+    And the graph g1 does not have the node run n3
+    When the graph runner completes the request to run the graph g1
+    Then the specification service keeps the node run n1
+    And the specification service keeps the node run n2
+    And the specification service does not keep the node run n3
+
+  @g62 @r62
+  Scenario: A run the graph runner refuses keeps each node run of the graph
+    Given a graph g1
+    And the specification service runs the graph g1
+    And a node run n1
+    And the graph g1 has the node run n1
+    And a node run n2
+    And the graph g1 has the node run n2
+    And a node run n3
+    And the graph g1 does not have the node run n3
+    When the graph runner refuses the request to run the graph g1
+    Then the specification service keeps the node run n1
+    And the specification service keeps the node run n2
+    And the specification service does not keep the node run n3
