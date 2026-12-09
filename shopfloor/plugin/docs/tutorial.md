@@ -4,7 +4,7 @@ temporary folder: each `$ ` line runs and prints what is shown (`...` cuts a pat
 each block after a `tutorial: file` comment is written whole at the path it names, and the `tutorial: merge` comment
 is the person's merge, made on a stand-in for GitHub (tests/scripts/stub_gh.py, whose pull request URLs are
 github.com/ex/ctx's). The folder it ends with is compared with docs/examples/notes-cli/. Outputs are from those runs,
-on 2026-11-28, from the plugin's main.
+on 2026-12-09, from the plugin's main.
 -->
 
 # Tutorial: the notes product from an empty folder
@@ -12,7 +12,8 @@ on 2026-11-28, from the plugin's main.
 This tutorial builds a small product, a command-line notes tool, from an empty folder to the context kept whole in
 [`docs/examples/notes-cli/`](examples/notes-cli/README.md). It goes in the order the work goes: the product, its actor
 and jobs, the bounded context that does them, a capability, its domain model, its requirement lines, the batch that
-builds them, the merge, and the actor the context plays.
+builds them, the merge, and the actor the context plays; then a driven port the notes are stored through, its lines
+retiring two of the first ones, built in a second batch.
 
 Each step has three parts:
 
@@ -788,9 +789,573 @@ the trace of the job clear-notes:
 
 **The files:** the context's actor mapping in `.shop/product/product.toml`.
 
+## 10. A driven port
+
+**You type:**
+
+> Keep the notes behind a port of their own, note storage, so the file they're kept in can be swapped for another
+> store later.
+
+**The session does:** it shapes a second item and opens on it a capability of a new kind of module: a **driven port**,
+`note-storage`, what the notes service asks of whatever stores the notes, made a port by `--port`. Its model is the
+note storage service with two operations, store a note and fetch the notes, each with its outcome, and its words:
+
+```console
+$ shop work idea "The notes kept by a note storage port"
+i2 "The notes kept by a note storage port" idea
+$ shop work shape i2 --note "the notes service stores and fetches the notes through a driven port, note storage, so the store can be swapped"
+i2 "The notes kept by a note storage port" shaped
+$ shop work line i2 --capability note-storage --narrator "the notes service" --module note-storage --port "Storing and fetching the notes the notes service keeps."
+i2 "The notes kept by a note storage port": a new capability note-storage
+$ shop work line i2 --into note-storage --model "service note-storage
+  operation store(note)  outcomes: done
+  operation fetch()  outcomes: returned → every note"
+i2 "The notes kept by a note storage port": model lines of note-storage
+$ shop work line i2 --into note-storage --term="- **the note storage service** (proper noun) → service note-storage. What keeps the notes for the notes service." --term="- **store** (verb, action) → operation note-storage.store. Forms: stores, stored. Frame: <actor> stores <note>." --term="- **fetch** (verb, action) → operation note-storage.fetch. Forms: fetches, fetched. Frame: <actor> fetches the notes."
+i2 "The notes kept by a note storage port": 3 vocabulary entries of note-storage:
+...
+```
+
+Then the core lines that request the port. A requirement is never edited in place: the lines of adding and listing a
+note get new ids that **retire** the old ones (`--retires`), their responses now requests of the note storage service,
+and removing a kept note gets a line of its own that stores it. Each outcome of the port's operations is handled by a
+core line on the service's reply (*completes the request to store*, *returns the request to fetch*): `shop work ready`
+fails an outcome of a driven port that no core line handles. Each new group is dedicated to its job:
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop work line i2 --into notes --retires notes#r1 --group "A note added with a title and a tag is stored" "When the person adds a note with a title and a tag, the notes service shall store the note under the tag."
+i2 "The notes kept by a note storage port": notes#r6 When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+i2 "The notes kept by a note storage port": notes#r6 retires notes#r1
+$ shop work line i2 --into notes --retires notes#r3 --group "Listing the notes fetches them" "When the person lists the notes, the notes service shall fetch the notes."
+i2 "The notes kept by a note storage port": notes#r7 When the person lists the notes, the notes service shall fetch the notes.
+i2 "The notes kept by a note storage port": notes#r7 retires notes#r3
+$ shop work line i2 --into notes --group "Removing a kept note stores it" 'When the person removes a note whose status is `kept`, the notes service shall store the note.'
+i2 "The notes kept by a note storage port": notes#r8 When the person removes a note whose status is `kept`, the notes service shall store the note.
+$ shop work line i2 --into notes --group "A stored note is kept" "When the note storage service completes the request to store a note, the notes service shall keep the note."
+i2 "The notes kept by a note storage port": notes#r9 When the note storage service completes the request to store a note, the notes service shall keep the note.
+$ shop work line i2 --into notes --group "The fetched notes are returned" "When the note storage service returns the request to fetch the notes, the notes service shall return every note."
+i2 "The notes kept by a note storage port": notes#r10 When the note storage service returns the request to fetch the notes, the notes service shall return every note.
+$ shop work line i2 --serves notes#g6 keep-notes
+i2 "The notes kept by a note storage port": notes#g6 serves keep-notes
+$ shop work line i2 --serves notes#g7 find-notes
+i2 "The notes kept by a note storage port": notes#g7 serves find-notes
+$ shop work line i2 --serves notes#g8 clear-notes
+i2 "The notes kept by a note storage port": notes#g8 serves clear-notes
+$ shop work line i2 --serves notes#g9 keep-notes
+i2 "The notes kept by a note storage port": notes#g9 serves keep-notes
+$ shop work line i2 --serves notes#g10 find-notes
+i2 "The notes kept by a note storage port": notes#g10 serves find-notes
+```
+
+And the port's own lines, what the note storage service does when the notes service asks, each naming the core lines
+that rely on it (`--relied-on-by`): a port line no core line relies on is refused too.
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop work line i2 --into note-storage --group "Storing a note keeps it" "When the notes service stores a note, the note storage service shall keep the note." --relied-on-by notes#r6,notes#r8
+i2 "The notes kept by a note storage port": note-storage#r1 When the notes service stores a note, the note storage service shall keep the note.
+i2 "The notes kept by a note storage port": note-storage#r1 relied on by notes#r6, notes#r8
+$ shop work line i2 --into note-storage --group "Fetching the notes returns every note" "When the notes service fetches the notes, the note storage service shall return every note." --relied-on-by notes#r7
+i2 "The notes kept by a note storage port": note-storage#r2 When the notes service fetches the notes, the note storage service shall return every note.
+i2 "The notes kept by a note storage port": note-storage#r2 relied on by notes#r7
+$ shop work rate i2 --value medium-value --urgency low-urgency --size small
+i2 "The notes kept by a note storage port" shaped
+$ shop work ready i2
+i2 "The notes kept by a note storage port" ready
+```
+
+**The files:** `.shop/backlog/i2.md`, the item: the port capability's block, its model lines and words, the notes
+lines with the two ids they retire, and the port lines.
+
+## 11. The port's batch
+
+**The session does:** it starts the second batch. The start's commit writes the port's module, `spec/modules/note-storage.md`
+(of kind `port`), its words and its capability, the port's row in `## Composition`, the retired ids in the notes
+capability's `retired:`, the CLI contract's `requirements` kept to the new ids, and both feature files.
+
+```console
+$ shop work batch start
+batch-2 building: t1 i2 "The notes kept by a note storage port"
+batch brief: .../.shop/worktrees/batch-2-driver/brief.md
+$ shop work batch resume batch-2
+batch-2 building: plan .shop/batches/2/plan.md
+t1 i2 "The notes kept by a note storage port": running in .shop/worktrees/batch-2-t1 on batch-2-i2: build note-storage#r1, note-storage#r2, notes#r6, notes#r7, notes#r8, notes#r9, notes#r10; then shop work batch done batch-2 t1, or shop work batch park batch-2 i2 --question <text>
+```
+
+The port's scenarios, `features/note-storage.feature`, narrated by the notes service:
+
+<!-- docs: context docs/examples/notes-cli -->
+```gherkin
+# generated from spec/capabilities/note-storage.md by features generate; do not edit
+Feature: Note storage
+  Narrator: the notes service
+
+  @g1 @r1
+  Scenario: Storing a note keeps it
+    Given a note n1
+    When the notes service stores the note n1
+    Then the note storage service keeps the note n1
+
+  @g2 @r2
+  Scenario: Fetching the notes returns every note
+    Given a note n1
+    And a note n2
+    When the notes service fetches the notes
+    Then the note storage service returns the note n1
+    And the note storage service returns the note n2
+```
+
+The agent splits the program in two. The store, `store.py`, is what answers the port: it keeps each note at its
+number in `notes.json` and fetches them all. Its text, at `.shop/worktrees/batch-2-t1/store.py`:
+
+<!-- tutorial: file .shop/worktrees/batch-2-t1/store.py -->
+```python
+"""store: the note storage port's file store (spec/modules/note-storage.md). `store` keeps a note at its number in
+notes.json, in the folder it is given, and `fetch` returns every note kept there; notes.py asks nothing else of it."""
+import json
+from pathlib import Path
+
+
+def fetch(root):
+    path = Path(root) / "notes.json"
+    return json.loads(path.read_text()) if path.is_file() else []
+
+
+def store(root, number, note):
+    notes = fetch(root)
+    notes[number - 1:number] = [note]
+    (Path(root) / "notes.json").write_text(json.dumps(notes, indent=1) + "\n")
+```
+
+`notes.py`, the core and still the program `cli.toml` names, asks the store and nothing else for the notes. Its text,
+at `.shop/worktrees/batch-2-t1/notes.py`:
+
+<!-- tutorial: file .shop/worktrees/batch-2-t1/notes.py -->
+```python
+#!/usr/bin/env python3
+"""notes: the example's program, the CLI adapter of the notes service. Each command is a request of one operation
+(spec/adapters/cli.toml): `notes add --title T --tag G`, `notes list`, `notes remove N`. The notes are stored and
+fetched through the note storage port, store.py beside it; a refusal exits 1 and names what is missing."""
+import argparse
+import sys
+
+import store
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="notes")
+    parser.add_argument("--root", default=".")
+    sub = parser.add_subparsers(dest="command", required=True)
+    add = sub.add_parser("add")
+    add.add_argument("--title")
+    add.add_argument("--tag", action="append", default=[])
+    sub.add_parser("list")
+    sub.add_parser("remove").add_argument("note", type=int)
+    args = parser.parse_args(argv)
+    notes = store.fetch(args.root)
+    if args.command == "add":
+        if not args.title:
+            print("notes add: a note needs --title", file=sys.stderr)
+            return 1
+        store.store(args.root, len(notes) + 1, {"title": args.title, "tags": args.tag, "status": "kept"})
+    elif args.command == "list":
+        for n, note in enumerate(notes, 1):
+            if note["status"] == "kept":
+                print("%d %s %s" % (n, note["title"], " ".join("#" + t for t in note["tags"])))
+    else:
+        note = notes[args.note - 1]
+        if note["status"] == "removed":
+            print("notes remove: note %d is removed already" % args.note, file=sys.stderr)
+            return 1
+        note["status"] = "removed"
+        store.store(args.root, args.note, note)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
+
+The steps of the notes scenarios now run the program in the test's own process, so a Then can see what it asked of
+the port: each request of `store` and `fetch` is recorded on its way to the store. Their text, at
+`.shop/worktrees/batch-2-t1/tests/scenarios/test_notes.py`:
+
+<!-- tutorial: file .shop/worktrees/batch-2-t1/tests/scenarios/test_notes.py -->
+```python
+import contextlib
+import io
+
+import pytest
+from pytest_bdd import given, parsers, scenarios, then, when
+
+scenarios("../../features/notes.feature")
+
+
+@pytest.fixture
+def world(tmp_path, request, monkeypatch):
+    """The program run in this process, each request of the note storage port it makes recorded in `asked`."""
+    monkeypatch.syspath_prepend(str(request.config.rootpath))
+    import notes as program
+    import store
+    world = {"dir": tmp_path, "program": program, "store": store, "asked": [],
+             "notes": [], "tags": {}, "removed": []}
+    for name in ("store", "fetch"):
+        monkeypatch.setattr(store, name, recorded(world, name, getattr(store, name)))
+    return world
+
+
+def recorded(world, name, operation):
+    def asked(root, *args):
+        world["asked"].append((name, *args))
+        return operation(root, *args)
+    return asked
+
+
+def notes(world, *args):
+    out, err = io.StringIO(), io.StringIO()
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        code = world["program"].main(["--root", str(world["dir"]), *args])
+    world["run"] = {"code": code, "stdout": out.getvalue(), "stderr": err.getvalue()}
+    return world["run"]
+
+
+def saved(world):
+    return world["store"].fetch(world["dir"])
+
+
+def kept(world):
+    """The notes the Givens name, added before a request that reads them; what the When asks of the port is
+    recorded from here on."""
+    for n in world["notes"]:
+        notes(world, "add", "--title", "Note " + n)
+    for n in world["removed"]:
+        notes(world, "remove", str(world["notes"].index(n) + 1))
+    world["asked"].clear()
+
+
+@given(parsers.parse("a note {n}"))
+def a_note(world, n):
+    world["notes"].append(n)
+
+
+@given(parsers.parse("the status of the note {n} is `{value}`"))
+def status_already(world, n, value):
+    if value == "removed":
+        world["removed"].append(n)
+
+
+@given(parsers.parse("a tag {t}"))
+def a_tag(world, t):
+    world["tags"][t] = "tag-" + t
+
+
+@given(parsers.parse("the notes service stores the note {n}"))
+def storing(world, n):
+    """The request the reply of the When is to: the note's add, which the When makes."""
+    assert n in world["notes"]
+
+
+@given("the notes service fetches the notes")
+def fetching(world):
+    """The request the reply of the When is to: the list, which the When makes."""
+
+
+@when(parsers.parse("the person adds a note {n} with a title and the tag {t}"))
+def add_with_tag(world, n, t):
+    notes(world, "add", "--title", "Note " + n, "--tag", world["tags"][t])
+
+
+@when(parsers.parse("the person adds a note {n} without a title"))
+def add_without_title(world, n):
+    notes(world, "add")
+
+
+@when("the person lists the notes")
+def list_notes(world):
+    kept(world)
+    notes(world, "list")
+
+
+@when(parsers.parse("the person removes the note {n}"))
+def remove(world, n):
+    kept(world)
+    notes(world, "remove", str(world["notes"].index(n) + 1))
+
+
+@when(parsers.parse("the note storage service completes the request to store the note {n}"))
+def stored(world, n):
+    kept(world)
+
+
+@when("the note storage service returns the request to fetch the notes")
+def fetched(world):
+    kept(world)
+    notes(world, "list")
+
+
+@then(parsers.parse("the note {n} is under the tag {t}"))
+def under_tag(world, n, t):
+    assert saved(world)[-1]["tags"] == [world["tags"][t]]
+
+
+@then(parsers.parse("the notes service stores the note {n}"))
+def stores(world, n):
+    assert world["run"]["code"] == 0
+    asked = [a for a in world["asked"] if a[0] == "store"]
+    assert asked and asked[-1][2]["title"] == "Note " + n
+
+
+@then("the notes service fetches the notes")
+def fetches(world):
+    assert world["run"]["code"] == 0 and ("fetch",) in world["asked"]
+
+
+@then(parsers.parse("the notes service keeps the note {n}"))
+def keeps(world, n):
+    notes(world, "list")
+    assert world["run"]["code"] == 0 and "Note " + n in world["run"]["stdout"]
+
+
+@then("the notes service refuses this request")
+def refuses(world):
+    assert world["run"]["code"] == 1
+
+
+@then("the notes service names the title")
+def names_title(world):
+    assert "--title" in world["run"]["stderr"]
+
+
+@then(parsers.parse("the notes service returns the note {n}"))
+def returns(world, n):
+    assert world["run"]["code"] == 0 and "Note " + n in world["run"]["stdout"]
+
+
+@then(parsers.parse("the notes service sets the status of the note {n} to `{value}`"))
+def sets_status(world, n, value):
+    assert saved(world)[world["notes"].index(n)]["status"] == value
+```
+
+The port's steps call the store alone, as any store that answers the port would be called. Their text, at
+`.shop/worktrees/batch-2-t1/tests/scenarios/test_note_storage.py`:
+
+<!-- tutorial: file .shop/worktrees/batch-2-t1/tests/scenarios/test_note_storage.py -->
+```python
+import pytest
+from pytest_bdd import given, parsers, scenarios, then, when
+
+scenarios("../../features/note-storage.feature")
+
+
+@pytest.fixture
+def world(tmp_path, request, monkeypatch):
+    monkeypatch.syspath_prepend(str(request.config.rootpath))
+    import store
+    return {"dir": tmp_path, "store": store, "notes": {}}
+
+
+@given(parsers.parse("a note {n}"))
+def a_note(world, n):
+    world["notes"][n] = {"title": "Note " + n, "tags": [], "status": "kept"}
+
+
+@when(parsers.parse("the notes service stores the note {n}"))
+def stores(world, n):
+    world["store"].store(world["dir"], list(world["notes"]).index(n) + 1, world["notes"][n])
+
+
+@when("the notes service fetches the notes")
+def fetches(world):
+    for k, note in enumerate(world["notes"].values(), 1):
+        world["store"].store(world["dir"], k, note)
+    world["fetched"] = world["store"].fetch(world["dir"])
+
+
+@then(parsers.parse("the note storage service keeps the note {n}"))
+def keeps(world, n):
+    assert world["notes"][n] in world["store"].fetch(world["dir"])
+
+
+@then(parsers.parse("the note storage service returns the note {n}"))
+def returns(world, n):
+    assert world["notes"][n] in world["fetched"]
+```
+
+With each scenario red first and then green, it takes the ids out of both capabilities' `unbuilt:`. The notes
+capability it leaves, the retired groups gone from `## Behaviour` and their ids in `retired:`, at
+`.shop/worktrees/batch-2-t1/spec/capabilities/notes.md`:
+
+<!-- tutorial: file .shop/worktrees/batch-2-t1/spec/capabilities/notes.md -->
+<!-- docs: context docs/examples/notes-cli -->
+````markdown
+---
+id: capability/example.org/notes/notes-cli/notes
+kind: capability
+title: Notes
+narrator: the person
+group: service
+module: notes-cli
+specifies: service notes
+language: codified-2
+rests_on: []
+retired: [g1, r1, g3, r3]
+unbuilt: []
+---
+
+# Notes
+
+## Purpose
+
+Adding, listing and removing notes.
+
+## Behaviour
+
+### [g2] A note added without a title is refused
+serves: keep-notes
+- [r2] If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+
+### [g4] Removing a note sets its status to removed
+serves: clear-notes
+- [r4] When the person removes a note, the notes service shall set the status of the note to `removed`.
+
+### [g5] A removed note is not removed again
+serves: clear-notes
+- [r5] If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+
+### [g6] A note added with a title and a tag is stored
+serves: keep-notes
+- [r6] When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+
+### [g7] Listing the notes fetches them
+serves: find-notes
+- [r7] When the person lists the notes, the notes service shall fetch the notes.
+
+### [g8] Removing a kept note stores it
+serves: clear-notes
+- [r8] When the person removes a note whose status is `kept`, the notes service shall store the note.
+
+### [g9] A stored note is kept
+serves: keep-notes
+- [r9] When the note storage service completes the request to store a note, the notes service shall keep the note.
+
+### [g10] The fetched notes are returned
+serves: find-notes
+- [r10] When the note storage service returns the request to fetch the notes, the notes service shall return every note.
+
+## Dropped
+````
+
+and the port's, at `.shop/worktrees/batch-2-t1/spec/capabilities/note-storage.md`:
+
+<!-- tutorial: file .shop/worktrees/batch-2-t1/spec/capabilities/note-storage.md -->
+<!-- docs: context docs/examples/notes-cli -->
+````markdown
+---
+id: capability/example.org/notes/notes-cli/note-storage
+kind: capability
+title: Note storage
+narrator: the notes service
+group: service
+module: note-storage
+specifies: service note-storage
+language: codified-2
+retired: []
+unbuilt: []
+---
+
+# Note storage
+
+## Purpose
+
+Storing and fetching the notes the notes service keeps.
+
+## Behaviour
+
+### [g1] Storing a note keeps it
+- [r1] When the notes service stores a note, the note storage service shall keep the note.
+Relied on by: notes#r6, notes#r8
+
+### [g2] Fetching the notes returns every note
+- [r2] When the notes service fetches the notes, the note storage service shall return every note.
+Relied on by: notes#r7
+````
+
+It commits, the driver marks the task done, and the review goes as the first batch's did:
+
+```console
+$ git -C .shop/worktrees/batch-2-t1 add -A
+$ git -C .shop/worktrees/batch-2-t1 commit -q -m "The note storage port: store.py, notes.py through it and the steps of both features" --trailer "Item: i2"
+$ shop work batch done batch-2 t1
+batch-2 t1 i2 "The notes kept by a note storage port": done
+$ shop work batch review batch-2
+next: shop work batch brief batch-2, the pr-reviewer on it, then shop work batch reviewed batch-2
+https://github.com/.../pull/2
+$ shop work batch brief batch-2
+.shop/worktrees/batch-2-review-1/brief.md
+```
+
+The reviewer's reply, at `.shop/worktrees/batch-2-review-1/findings.md`:
+
+<!-- tutorial: file .shop/worktrees/batch-2-review-1/findings.md -->
+```markdown
+## Verdict
+
+The batch builds i2: the note storage port, the store that answers it and the steps of both features, which pass. No finding holds the merge.
+
+## Findings
+```
+
+```console
+$ shop work batch reviewed batch-2
+batch-2 review 1: 0 findings -> awaiting-merge; the pull request https://github.com/.../pull/2 is ready for the person's merge
+```
+
+**The files:** on the batch's branch, `store.py`, `notes.py`, the two step files, the port's module, words and
+capability, the notes capability and both feature files.
+
+## 12. The port's merge
+
+**You do:** read the pull request and merge it.
+
+<!-- tutorial: merge batch-2 -->
+
+**You type:**
+
+> The pull request is merged.
+
+**The session does:** it records the merge as before, and checks the merged spec. The port has its part in a job's
+trace now: the core lines that request it and the port line that governs what they request.
+
+```console
+$ git pull -q origin main
+$ shop work batch merged batch-2
+batch-2 merged
+batch summary of batch-2
+...
+$ shop spec check
+0 violations, 0 warnings, 0 unresolved references, 0 file problems
+```
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop spec trace clear-notes
+the trace of the job clear-notes:
+  coordination: port request
+  notes#r4 (served by notes#g4): When the person removes a note, the notes service shall set the status of the note to `removed`.
+  notes#r5 (served by notes#g5): If the person removes a note whose status is `removed`, then the notes service shall refuse the request.
+  notes#r8 (served by notes#g8): When the person removes a note whose status is `kept`, the notes service shall store the note.
+  note-storage#r1 (governs the operation notes#r8 uses): When the notes service stores a note, the note storage service shall keep the note.
+  notes#r2 (needed job keep-notes: served by notes#g2): If the person adds a note without a title, then the notes service shall refuse the request and name the title.
+  notes#r6 (needed job keep-notes: served by notes#g6): When the person adds a note with a title and a tag, the notes service shall store the note under the tag.
+  notes#r9 (needed job keep-notes: served by notes#g9): When the note storage service completes the request to store a note, the notes service shall keep the note.
+```
+
+**The files:** `main` holds the port and its store; `.shop/backlog/i2.md` is `delivered`.
+
 ## Where you are
 
-Your folder's `spec/`, `features/`, `notes.py` and `.shop/product/product.toml` are now
+Your folder's `spec/`, `features/`, `notes.py`, `store.py` and `.shop/product/product.toml` are now
 [`docs/examples/notes-cli/`](examples/notes-cli/README.md)'s, file for file; the example reads each of them through.
 From here it is the same loop: type what you want ("listing the notes should give their tags too"), and the session
 shapes an item, readies it and builds it in a batch that ends in one pull request for you to merge.
