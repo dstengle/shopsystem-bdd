@@ -36,6 +36,7 @@ import spec_entail
 import spec_findings
 import spec_lf_modal
 import spec_solve_pairs
+import spec_solve_precedence
 from plumbing import plugin_home
 from spec_lf_core import split
 from spec_solve_pairs import Finding
@@ -127,7 +128,8 @@ def run(root, capability=None, extra=None, entail=True):
     """The findings of the codified capabilities of the context at `root`, with drafted capability files `extra` laid
     over it (a draft replacing the capability of its name). The solve is always the whole context; `capability`
     keeps the findings that name one of its requirements; a requirement's id, those that name it. With `entail`
-    false, no L2 and no L8 (the readiness bar's, decision 0112)."""
+    false, no L2 and no L8 (the readiness bar's, decision 0112). The pairs an If line decides in that scope ride
+    beside them (spec_solve_precedence, i1298)."""
     requirement = capability if capability and "#" in capability else None
     capability = capability.rpartition("#")[0] if requirement else capability
     ctx = spec_context.load(root, extra or ())
@@ -148,7 +150,9 @@ def run(root, capability=None, extra=None, entail=True):
     if not sat and scope:
         found.append(Finding("L0", [], "the check of %s is unsatisfiable: grammar/check.lp has no model of its facts, "
                              "so no finding of it can be listed" % ", ".join(sorted(scope))))
-    return sorted(found, key=lambda f: (f.code, _order(f.ids[0]) if f.ids else ()))
+    keep = (lambda i: i == requirement) if requirement else lambda i: i.rpartition("#")[0] in scope
+    return spec_solve_precedence.Findings(sorted(found, key=lambda f: (f.code, _order(f.ids[0]) if f.ids else ())),
+                                          spec_solve_precedence.taken(atoms, keep))
 
 
 def unread(root, capability=None, extra=None, necessities=False):
@@ -168,16 +172,17 @@ def unread(root, capability=None, extra=None, necessities=False):
 
 
 def report(findings, as_json, unread=()):
-    """(text, exit code): one line a finding, one an unread requirement and a count, or one JSON object; exit 1 on an
-    L0, L1 or L3."""
+    """(text, exit code): one line a finding, one an unread requirement, one a requirement an If line takes precedence
+    over, and a count, or one JSON object; exit 1 on an L0, L1 or L3."""
     code = 1 if any(f.code in ERRORS for f in findings) else 0
     if as_json:
         return json.dumps({"findings": [f._asdict() for f in findings],
-                           "unread": [{"id": i, "text": why} for i, why in unread], "exit": code}), code
-    lines = ["unread %s: %s" % (i, why) for i, why in unread]
+                           "unread": [{"id": i, "text": why} for i, why in unread],
+                           **spec_solve_precedence.as_json(findings), "exit": code}), code
+    lines = ["unread %s: %s" % (i, why) for i, why in unread] + spec_solve_precedence.said(findings)
     more = "%d requirement%s unread" % (len(unread), "" if len(unread) == 1 else "s") if unread else ""
     if not findings:
-        return "\n".join(lines + ["0 findings; " + more] if unread else ["no findings"]), code
+        return "\n".join(lines + (["0 findings; " + more] if unread else ["no findings"])), code
     counts = Counter(f.code for f in findings)
     tail = "%d finding%s: %s" % (len(findings), "" if len(findings) == 1 else "s",
                                  ", ".join("%d %s" % (counts[c], c) for c in sorted(counts)))

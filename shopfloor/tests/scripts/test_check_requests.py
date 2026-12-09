@@ -68,3 +68,20 @@ def test_a_refusal_fires_the_universal_condition_with_no_bridge(tmp_path):
                                 "shall not change the note.", universal=True)
     assert "L8 notebook#r10 says nothing other requirements do not: Then 1 by U1" in out
     assert "definition of refuse" not in out
+
+
+def test_a_failure_beside_a_kept_thing_on_one_trigger_clashes(tmp_path):
+    """i1298: a failed request changes nothing, so a When line keeping a thing on its trigger cannot happen beside it."""
+    code, out = logic(tmp_path, "When the person lists the notes, the notes service shall fail the request.",
+                      "When the person lists the notes, the notes service shall keep a tag.")
+    assert code == 1
+    assert "L1 notebook#r10 and #r11 clash: on \"the person lists the notes\", r10 fails the request and r11 obliges " \
+           "the notes service to keep a tag, which cannot both happen" in out
+
+
+def test_an_if_refusal_over_a_kept_thing_is_named_and_no_finding(tmp_path):
+    """i1298: an If line takes precedence over a When line on its trigger: the pair is named, not an L1."""
+    code, out = logic(tmp_path, "If the person lists the notes, then the notes service shall refuse the request.",
+                      "When the person lists the notes, the notes service shall keep a tag.")
+    assert "precedence notebook#r11: the If line notebook#r10 takes precedence over it on its trigger" in out
+    assert code == 0 and "notebook#r10 and #r11 clash" not in out

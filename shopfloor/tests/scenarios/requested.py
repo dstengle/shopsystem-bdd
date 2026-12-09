@@ -66,7 +66,7 @@ def capability(node):
 # groups added since the move whose scenarios an old capability's handlers take, as its moved groups' (b309); a
 # group whose own capability has handlers of its own is not listed
 ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-model-check",     # b418
-         **{"consistency#g%d" % n: "design-model-check" for n in (36, 50, 51, 53, 54, 55, 56, 57)},  # b543; b233; b196; b192; i1229
+         **{"consistency#g%d" % n: "design-model-check" for n in (36, 50, 51, 53, 54, 55, 56, 57, 58, 59)},  # b543; b233; b196; b192; i1229; i1298
          **{"consistency#g%d" % n: "design-model-check" for n in (37, 38, 39)},  # b545: a request followed
          "consistency#g40": "design-model-check",                                # b571: a request with none
          **{"consistency#g%d" % n: "design-model-check" for n in range(41, 50)},  # b579 b569 b724 b742 b751 b756 b187

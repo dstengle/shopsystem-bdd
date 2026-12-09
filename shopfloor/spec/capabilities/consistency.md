@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
 retired: [g5, r5]
-unbuilt: [r58, r59]
+unbuilt: []
 ---
 
 # Consistency
