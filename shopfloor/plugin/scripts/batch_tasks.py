@@ -11,8 +11,8 @@ only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each chan
 (and the item) on the base branch, made under the lock. The checks shared with
 `work batch review` are here: the lines commit and the tests, and from batch_commits uncited commits and commits that
 change `.shop/`; `done` refuses a kept change that touches a feature (batches r277, b889), naming it, and one that
-adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming both, each with the
-reason finish declares."""
+adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming both, and one that
+leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, each with its reason."""
 import shlex
 from pathlib import Path
 
@@ -34,6 +34,7 @@ import delivery_settings
 import outcome_read
 import spec_unbuilt
 import tools_layout
+import tools_size
 from batch_commits import touching_feature, uncited, under_shop
 from batch_git import (
     delivery,
@@ -48,6 +49,7 @@ from batch_git import (
 from plumbing.shop_files import Refused
 
 TOUCHING, LAID = "kept change touching a feature", "Python file adding a layout path"     # finish's (r277, r278)
+OVER = "Python file exceeding the size limit"     # finish's (r300)
 
 TESTS = "python3 -m pytest -q -p work_items"
 
@@ -201,14 +203,19 @@ def checked(root, batch, task):
                       "apply writes (the batch's are rebuilt from the base at submit): %s" % (
                           command, label, TOUCHING, task.branch, "; ".join(touching)),
                       reason=TOUCHING, names=["kept change:%s" % touching[0].split()[0]])
-    laid = (tools_layout.adding(tree, since)       # the layout rule, where the task's settings hold it (r278, r239)
-            if "layout" in delivery_settings.code_rules(delivery(tree)) else [])
+    rules = delivery_settings.code_rules(delivery(tree))
+    laid = tools_layout.adding(tree, since) if "layout" in rules else []     # where the settings hold it (r278, r239)
     if laid:
         raise Refused("%s: %s: %s: a kept change on %s adds a layout path to a Python file, which takes its paths "
                       "from plumbing/layout: %s" % (command, label, LAID, task.branch, "; ".join(
                           "%s:%d: layout path %s" % found for found in laid)),
                       reason=LAID,
                       names=["layout path:%s" % laid[0][2], "Python file:%s" % laid[0][0]])
+    over = tools_size.exceeding(tree, since) if "size" in rules else []      # the size rule likewise (r300)
+    if over:
+        raise Refused("%s: %s: %s: a kept change on %s leaves a Python file over %d lines: %s" % (
+            command, label, OVER, task.branch, tools_size.DEFAULT_LIMIT, "; ".join("%s %d" % f for f in over)),
+            reason=OVER, names=["Python file:%s" % over[0][0]])
     item = backlog_items.find(root, task.item)
     backlog_chore.in_scope(root, since, task.branch, item, "%s: %s" % (command, label),      # b316
                            own=[batch_changelog.entry(root, batch.name, task.task)])      # its changelog entry (b1185)
