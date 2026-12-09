@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: []
-unbuilt: []
+retired: [g50, r50]
+unbuilt: [r57]
 ---
 
 # Graphs
@@ -146,9 +146,6 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g49] A program's node runs its plugin agent with the allowed tools its node binding grants
 - [r49] While a requirement in a specification requests an operation that has a node binding that grants an allowed tool, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that grants the allowed tool.
 
-### [g50] A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node and the outcome
-- [r50] While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the operation outcome.
-
 ### [g52] A program's edge whose requirement requests an operation of every thing holds the fan-out
 - [r52] While a graph declaration of an operation holds a requirement in a specification and the logical form of the requirement holds a fan-out, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the fan-out.
 
@@ -166,4 +163,7 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g56] A program's node for an agent operation has an agent prompt of that operation that holds each referent the operation takes, not one prompt over the run's inputs
 - [r56] While a requirement in a specification requests an operation that takes a referent and the operation has a node binding that invokes a plugin agent, when the person compiles the specification with the langgraph target and an operation whose graph declaration holds the requirement, the specification service shall return a program that holds a graph node that has an agent prompt for an operation that the requirement requests that holds the referent.
+
+### [g57] A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node, the outcome and the node runs that already ran with the outcome and cost of each
+- [r57] While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node, the operation outcome, every node run of the program, the operation outcome of every node run of the program and the cost of every node run of the program.
 

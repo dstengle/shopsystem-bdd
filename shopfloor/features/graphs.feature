@@ -740,19 +740,6 @@ Feature: Graphs
     And the specification service returns the program p1
     And the program p1 holds the graph node g2
 
-  @g50 @r50
-  Scenario: A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node and the outcome
-    Given a graph node g1
-    And an operation outcome o1
-    And the graph node g1 ends with the operation outcome o1
-    And a program p1
-    And the program p1 holds the graph node g1
-    And no graph transition leaves the graph node g1
-    When the person runs the program p1
-    Then the program runtime refuses this request
-    And the program runtime names the graph node g1
-    And the program runtime names the operation outcome o1
-
   @g51 @r51
   Scenario: A program runs the node a forwarding edge reaches with the read object the node run it leaves took, not an argument fixed per operation
     Given a graph transition g1
@@ -886,3 +873,41 @@ Feature: Graphs
     And the graph node g2 has the agent prompt a1
     And the specification service returns the program p2
     And the program p2 holds the graph node g2
+
+  @g57 @r57
+  Scenario: A program run whose node ends with an outcome no transition leaving the node takes is refused, naming the node, the outcome and the node runs that already ran with the outcome and cost of each
+    Given a graph node g1
+    And an operation outcome o1
+    And the graph node g1 ends with the operation outcome o1
+    And a program p1
+    And the program p1 holds the graph node g1
+    And no graph transition leaves the graph node g1
+    And a node run n1
+    And the program p1 has the node run n1
+    And a node run n2
+    And the program p1 has the node run n2
+    And a node run n3
+    And the program p1 does not have the node run n3
+    And a node run n4
+    And the program p1 has the node run n4
+    And a node run n5
+    And the program p1 has the node run n5
+    And a node run n6
+    And the program p1 has the node run n6
+    And a node run n7
+    And the program p1 has the node run n7
+    When the person runs the program p1
+    Then the program runtime refuses this request
+    And the program runtime names the graph node g1
+    And the program runtime names the operation outcome o1
+    And the program runtime names the node run n1
+    And the program runtime names the node run n2
+    And the program runtime does not name the node run n3
+    And the program runtime names the operation outcome o2
+    And the node run n4 has the operation outcome o2
+    And the program runtime names the operation outcome o3
+    And the node run n5 has the operation outcome o3
+    And the program runtime names the cost c1
+    And the node run n6 has the cost c1
+    And the program runtime names the cost c2
+    And the node run n7 has the cost c2
