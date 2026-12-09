@@ -200,3 +200,31 @@ def test_a_node_run_s_arguments_are_its_read_object_s():
                             "kind": None},
                            {"name": "tag", "positional": None, "option": "--tag", "flag": False, "kind": "tag"}]}
     assert rt.arguments(node, "note", {"id": "n1", "priority": "high"}) == ["n1", "--priority", "high"]
+
+
+def test_a_fan_out_s_body_relates_its_object_to_the_thing_the_run_s_request_names(monkeypatch):
+    """f1 (r54): a referent only the trigger names is the object of its kind the run's request names, so `every note
+    of the notebook` holds the notes of the notebook `--inputs` names, one node run each."""
+    of = {"pred": "rel", "args": ["of", ref("x1", "note"), ref("x2", "notebook")]}
+    fan = {"ref": "x1", "kind": "note", "logic": box("every", [ref("x1", "note")], [of])}
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": None, "reason": None, "fan-outs": [fan],
+         "names": [{"ref": "x2", "kind": "notebook"}]}]}
+    found = {"note": [{"id": "n1", "of": ["k1"]}, {"id": "n2", "of": ["k2"]}, {"id": "n3", "of": ["k1"]}],
+             "notebook": [{"id": "k1"}, {"id": "k2"}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    monkeypatch.setattr(rt, "objects", lambda: found)
+    sent = rt.router("a")({"last": {"outcome": None}, "inputs": {"notebook": "k1"}})
+    assert [s.arg["takes"]["object"]["id"] for s in sent] == ["n1", "n3"]
+
+
+def test_a_transition_holds_the_referents_its_line_s_trigger_names():
+    """f1: compile carries each referent the trigger names onto the transition, so the fan-out's body can name it."""
+    import types as t
+
+    import spec_program_flow as flow
+    from spec_lf_core import Atom, Box, Ref
+    batch, actor = Ref("x1", "batch", "np"), Ref("x2", "actor", "constant", "the driver")
+    when = Box("when", (batch,), (Atom("rel", ("of", actor, batch)),))
+    assert flow.named(t.SimpleNamespace(when=when)) == [{"ref": "x1", "kind": "batch"}]
+    assert flow.named(t.SimpleNamespace(when=None)) == []
