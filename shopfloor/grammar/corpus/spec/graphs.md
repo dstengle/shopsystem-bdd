@@ -477,50 +477,6 @@ shall [x5: agent the person (constant), x6: compile target the langgraph target 
     return(e2, subject: x7, object: x8)
 ```
 
-## r29
-From: i1244 r29.
-
-```reading
-While a graph declaration of an operation holds a requirement in a specification and the requirement handles an operation outcome, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the operation outcome.
-shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
-  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: operation outcome]
-    of(x1, x2)
-    in(x3, x4)
-    in(x3, x1)
-    handle(subject: x3, object: x5)
-  when
-    request(e1, specification.compile, subject: x6, object: x4)
-    param(e1, compile target, x7)
-    param(e1, operation, x2)
-  response [x9: program, x10: graph transition]
-    for(x10, x3)
-    in(x5, x10)
-    in(x10, x9)
-    return(e2, subject: x8, object: x9)
-```
-
-## r30
-From: i1244 r30.
-
-```reading
-While a graph declaration of an operation holds a requirement in a specification and the requirement has a replied reason, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that holds the replied reason.
-shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
-  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: replied reason]
-    of(x1, x2)
-    in(x3, x4)
-    in(x3, x1)
-    of(x5, x3)
-  when
-    request(e1, specification.compile, subject: x6, object: x4)
-    param(e1, compile target, x7)
-    param(e1, operation, x2)
-  response [x9: program, x10: graph transition]
-    for(x10, x3)
-    in(x5, x10)
-    in(x10, x9)
-    return(e2, subject: x8, object: x9)
-```
-
 ## r31
 From: i1244 r31.
 
@@ -590,29 +546,6 @@ shall [x5: agent the person (constant), x6: compile target the langgraph target 
       request(subject: x1, object: x11)
       scope
         name(e3, subject: x9, object: x11)
-```
-
-## r34
-From: i1244 r34.
-
-```reading
-While a graph declaration of an operation holds a requirement in a specification and the requirement has a precondition, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that evaluates the logical form of the precondition.
-shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
-  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: precondition]
-    of(x1, x2)
-    in(x3, x4)
-    in(x3, x1)
-    of(x5, x3)
-  when
-    request(e1, specification.compile, subject: x6, object: x4)
-    param(e1, compile target, x7)
-    param(e1, operation, x2)
-  response [x9: program, x10: graph transition, x11: logical form]
-    for(x10, x3)
-    of(x11, x5)
-    evaluate(subject: x10, object: x11)
-    in(x10, x9)
-    return(e2, subject: x8, object: x9)
 ```
 
 ## r35
@@ -701,28 +634,6 @@ shall [x4: agent the person (constant), x6: compile target the graph target (con
     return(e2, subject: x7, object: x8)
 ```
 
-## r39
-From: i1273 r39.
-
-```reading
-While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a program that holds a graph transition for the requirement that binds the shared referent.
-shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant)]
-  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: shared referent]
-    of(x1, x2)
-    in(x3, x4)
-    in(x3, x1)
-    of(x5, x3)
-  when
-    request(e1, specification.compile, subject: x6, object: x4)
-    param(e1, compile target, x7)
-    param(e1, operation, x2)
-  response [x9: program, x10: graph transition]
-    for(x10, x3)
-    bind#2(subject: x10, object: x5)
-    in(x10, x9)
-    return(e2, subject: x8, object: x9)
-```
-
 ## r40
 From: i1274 r40.
 
@@ -762,25 +673,6 @@ shall [x6: agent the person (constant), x7: compile target the langgraph target 
     refuse(e2, subject: x8, object: x9)
     name(e3, subject: x8, object: x3)
     name(e4, subject: x8, object: x5)
-```
-
-## r44
-From: i1277 r44.
-
-```reading
-While a program holds a graph transition for a requirement and the graph transition binds a shared referent, if the person runs the program without a shared referent, then the program runtime shall refuse the request and name the requirement and the shared referent.
-shall [x5: agent the person (constant), x6: service the program runtime (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: program, x2: graph transition, x3: requirement, x4: shared referent]
-    for(x2, x3)
-    in(x2, x1)
-    bind#2(subject: x2, object: x4)
-  if
-    request(e1, program runtime.run, subject: x5, object: x1)
-    noparam(e1, shared referent)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x3)
-    name(e4, subject: x6, object: x4)
 ```
 
 ## r45
@@ -880,28 +772,6 @@ shall [x6: agent the person (constant), x7: compile target the langgraph target 
     return(e2, subject: x10, object: x11)
 ```
 
-## r51
-From: i1286 r51.
-
-```reading
-While a program holds a graph transition that forwards a forwarded referent and the graph transition leaves a graph node that has a node run that takes a read object and the graph transition reaches another graph node, when the person runs the program, the program runtime shall keep a node run of the graph node that takes the read object.
-shall [x8: agent the person (constant), x9: service the program runtime (constant)]
-  while [x1: program, x2: graph transition, x3: forwarded referent, x4: graph node, x5: node run, x6: read object, x7: graph node]
-    forward(subject: x2, object: x3)
-    in(x2, x1)
-    take#3(subject: x5, object: x6)
-    of(x5, x4)
-    leave(subject: x2, object: x4)
-    distinct(x7, x4)
-    reach#2(subject: x2, object: x7)
-  when
-    request(e1, program runtime.run, subject: x8, object: x1)
-  response [x10: node run]
-    of(x10, x7)
-    take#3(subject: x10, object: x6)
-    keep(e2, subject: x9, object: x10)
-```
-
 ## r52
 From: i1286 r52.
 
@@ -945,25 +815,6 @@ shall [x6: agent the person (constant), x7: compile target the langgraph target 
     forward(subject: x10, object: x5)
     in(x10, x9)
     return(e2, subject: x8, object: x9)
-```
-
-## r54
-From: i1286 r54.
-
-```reading
-While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a read object, when the person runs the program, the program runtime shall keep a node run of the graph node that takes the read object.
-shall [x6: agent the person (constant), x7: service the program runtime (constant)]
-  while [x1: program, x2: graph transition, x3: fan-out, x4: graph node, x5: read object]
-    in(x3, x2)
-    in(x2, x1)
-    reach#2(subject: x2, object: x4)
-    in(x5, x3)
-  when
-    request(e1, program runtime.run, subject: x6, object: x1)
-  response [x8: node run]
-    of(x8, x4)
-    take#3(subject: x8, object: x5)
-    keep(e2, subject: x7, object: x8)
 ```
 
 ## r55
@@ -1022,76 +873,50 @@ shall [x7: agent the person (constant), x8: compile target the langgraph target 
     return(e2, subject: x11, object: x12)
 ```
 
-## r57
-Retires: r50. From: i1290 r57.
+## r60
+From: i1295 r60.
 
 ```reading
-While a program holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the person runs the program, then the program runtime shall refuse the request and name the graph node, the operation outcome, every node run of the program, the operation outcome of every node run of the program and the cost of every node run of the program.
-shall [x5: agent the person (constant), x6: service the program runtime (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: program, x2: graph node, x3: operation outcome]
-    end with(subject: x2, object: x3)
-    in(x2, x1)
-    not [x4: graph transition]
-      leave(subject: x4, object: x2)
-      in(x3, x4)
-  if
-    request(e1, program runtime.run, subject: x5, object: x1)
+When the person starts a graph with a shared referent and a trigger referent, the specification service shall run the graph with the shared referent and the trigger referent.
+shall [x1: agent the person (constant), x5: service the specification service (constant)]
+  when [x2: graph, x3: shared referent, x4: trigger referent]
+    request(e1, specification.start, subject: x1, object: x2)
+    param(e1, shared referent, x3)
+    param(e1, trigger referent, x4)
   response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x2)
-    name(e4, subject: x6, object: x3)
-    every [x8: node run]
-      of(x8, x1)
+    request(e2, graph runner.run, subject: x5, object: x2)
+    param(e2, shared referent, x3)
+    param(e2, trigger referent, x4)
+```
+
+## r61
+From: i1295 r61.
+
+```reading
+When the graph runner completes the request to run a graph, the specification service shall keep every node run of the graph.
+shall [x1: service the graph runner (constant), x4: service the specification service (constant)]
+  when [x2: request, x3: graph]
+    request(x2, graph runner.run, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response
+    every [x5: node run]
+      of(x5, x3)
       scope
-        name(e5, subject: x6, object: x8)
-    every [x9: node run]
-      of(x9, x1)
-      scope [x10: operation outcome]
-        of(x10, x9)
-        name(e6, subject: x6, object: x10)
-    every [x11: node run]
-      of(x11, x1)
-      scope [x12: cost]
-        of(x12, x11)
-        name(e7, subject: x6, object: x12)
+        keep(e2, subject: x4, object: x5)
 ```
 
-## r58
-From: i1291 r58.
+## r62
+From: i1295 r62.
 
 ```reading
-While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a trigger referent, if the person runs the program without a trigger referent, then the program runtime shall refuse the request and name the graph node and the trigger referent.
-shall [x6: agent the person (constant), x7: service the program runtime (constant), x8: request "the request the trigger makes" (indexical)]
-  while [x1: program, x2: graph transition, x3: fan-out, x4: graph node, x5: trigger referent]
-    in(x3, x2)
-    in(x2, x1)
-    reach#2(subject: x2, object: x4)
-    in(x5, x3)
-  if
-    request(e1, program runtime.run, subject: x6, object: x1)
-    noparam(e1, trigger referent)
+If the graph runner refuses the request to run a graph, then the specification service shall keep every node run of the graph.
+shall [x1: service the graph runner (constant), x4: service the specification service (constant)]
+  if [x2: request, x3: graph]
+    request(x2, graph runner.run, object: x3)
+    refuse(e1, subject: x1, object: x2)
   response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-    name(e4, subject: x7, object: x5)
-```
-
-## r59
-From: i1291 r59.
-
-```reading
-While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds no read object, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the fan-out.
-shall [x6: agent the person (constant), x7: service the program runtime (constant), x8: request "the request the trigger makes" (indexical)]
-  while [x1: program, x2: graph transition, x3: fan-out, x4: graph node]
-    in(x3, x2)
-    in(x2, x1)
-    reach#2(subject: x2, object: x4)
-    not [x5: read object]
-      in(x5, x3)
-  if
-    request(e1, program runtime.run, subject: x6, object: x1)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-    name(e4, subject: x7, object: x3)
+    every [x5: node run]
+      of(x5, x3)
+      scope
+        keep(e2, subject: x4, object: x5)
 ```

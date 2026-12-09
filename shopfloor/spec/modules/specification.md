@@ -1,7 +1,7 @@
 ---
 id: module/missingmass.io/shopsystem/shopsystem-bdd/specification
 kind: module
-imports: [tracking, upgrades, execution, analysis, registry, measurement]
+imports: [tracking, upgrades, execution, analysis, registry, measurement, graph-runner]
 ---
 
 # The specification
@@ -333,6 +333,7 @@ service specification
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
   operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation with no node binding, model attribute with no read binding, contract line not in the graph adapter contract form, shared referent the operation does not take, operation the compile target does not read, Mermaid format the compile target does not read
+  operation start(graph, shared referent, trigger referent) by the person  outcomes: done
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -615,6 +616,7 @@ object graph
   relations: holds → graph node | graph transition (many)
   relations: has → entry node (one)
   relations: holds → requirement (many)
+  relations: has → node run (many)
 
 object graph node
   relations: for → operation (one); holds → operation outcome (many)
@@ -679,6 +681,7 @@ object missing exit kind of graph node
   relations: for → operation outcome (one)
 
 object shared referent kind of referent
+  relations: satisfies → precondition (many)
 
 object contract line
   relations: holds → read binding (one)
@@ -696,6 +699,8 @@ object node run
   relations: takes → read object (one)
   relations: has → operation outcome (one)
   relations: has → cost (one)
+  relations: for → graph node (one)
+  relations: has → replied reason (one, optional)
 
 object read object
 
