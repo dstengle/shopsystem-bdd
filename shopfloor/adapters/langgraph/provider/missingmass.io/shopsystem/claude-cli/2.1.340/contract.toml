@@ -3,7 +3,7 @@
 # whole CLI. Its version is the one installed, 2.1.340 (Claude Code), named here in a comment as no key cites one. The
 # CLI has no published standard behind it and has surprised the adapter (it exits 0 without success, and
 # `--setting-sources ""` drops every permission a settings file would grant), so this contract is the one the adapter
-# runs against the CLI (decision 0187's third rule), by the adapter spec's features/claude-cli.feature, run against
+# runs against the CLI (decision 0187's third rule), by contract.feature beside it, run against
 # 2.1.341 as installed. Kept under the product's id until a third-party provider has an id
 # of its own.
 context = "bounded-context/missingmass.io/shopsystem/claude-cli"
