@@ -75,8 +75,8 @@ object shared workspace kind of workspace
 service batches
   operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access, shared store unreachable
   operation resume(batch)  outcomes: done
-  operation finish(task)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path
-  operation park(item)  outcomes: done
+  operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path
+  operation park(item, batch, question)  outcomes: done
   operation submit(batch)  outcomes: done → the proposed change | refused: task not done, kept change citing no item, batch with no base merge, conflicting kept change
   operation merge(proposed change)  outcomes: done
   operation abandon(batch)  outcomes: done
