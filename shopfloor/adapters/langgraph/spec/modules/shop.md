@@ -19,4 +19,5 @@ object envelope
 
 service shop
   operation request(command)  outcomes: returned → an envelope
+  operation read(read binding, shared referent)  outcomes: returned → an envelope
 ```

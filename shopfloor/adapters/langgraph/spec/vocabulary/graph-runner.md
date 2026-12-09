@@ -16,5 +16,10 @@ module: graph-runner
 - **operation outcome** (noun) → object operation outcome. One outcome that an operation of the domain model declares: `done`, `returned`, `passed`, `failed`, or `refused` with one of its reasons. Plural: operation outcomes.
 - **cost** (noun) → object cost. What the tokens of a node run cost, in dollars.
 - **shared referent** (noun) → object shared referent. The thing a run's request names, which a graph transition's precondition is of. Plural: shared referents.
+- **read binding** (noun) → object read binding. A binding of `graph.toml`'s `reads`: the command that reads the things of one kind, the model attributes they supply and the reply path where they are in the command's reply. Plural: read bindings.
+- **reply path** (noun) → object reply path. Where a read binding's things are in its command's reply, each key a step into the envelope's content, as `batch.tasks`. Plural: reply paths.
+- **read object** (noun) → object read object. One thing a read binding returns, in its model form, whose model attributes a graph transition's precondition is evaluated over. Plural: read objects.
+- **model attribute** (noun) → object model attribute. An attribute or a relation of a thing of the domain model, as `<object>.<attribute>`, that a read binding supplies. Plural: model attributes.
+- **supply** (verb, state) → relation read binding.supplies. A read binding gives the graph runner a model attribute of the things it reads. Forms: supplies, supplied. Frame: <read binding> supplies <model attribute>.
 - **trigger referent** (noun) → object trigger referent. The thing a fan-out's trigger names, whose things the fan-out ranges over. Plural: trigger referents.
 - **run** (verb, action) → operation graph runner.run. A graph taken from its entry node with a request of its entry node's operation until no graph transition of it is taken. Forms: runs, ran. Frame: <actor> runs <graph>.
