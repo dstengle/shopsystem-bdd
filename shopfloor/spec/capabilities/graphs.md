@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g50, r50]
-unbuilt: []
+unbuilt: [r63, r64, r62]
 ---
 
 # Graphs
@@ -172,4 +172,19 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g59] A program run whose fan-out holds no read object is refused, naming the node the fan-out reaches and the fan-out, instead of ending as finished
 - [r59] While a program holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds no read object, if the person runs the program, then the program runtime shall refuse the request and name the graph node and the fan-out.
+
+### [g63] A program run with a shared referent reads each of its read bindings with that referent, so each read's command is given the id of the thing the run's request names
+- [r63] When the person runs a program with a shared referent, the program runtime shall read every read binding in the program with the shared referent.
+
+### [g64] A read returns the objects at its read binding's reply path in the command's reply, each in its model form, not the whole reply as one object
+- [r64] When the program runtime reads a read binding with a shared referent, the program runtime shall return every read object in the reply path of the read binding.
+
+```given
+the read binding `r1` holds:
+  {"command": "work batch status --json", "reply path": "batch.tasks", "reply": {"batch": {"id": "batch-303", "status": "open", "tasks": [{"id": "batch-303-t1", "item": "i1290"}, {"id": "batch-303-t2", "item": "i1291"}]}}}
+the shared referent `s1` holds "batch-303"
+```
+
+### [g62] A read whose object lacks a model attribute its read binding supplies is refused, naming the read binding, the object and the attribute, instead of binding a referent to nothing
+- [r62] While a read binding supplies a model attribute and the reply path of the read binding holds a read object that does not have the model attribute, if the program runtime reads the read binding with a shared referent, then the program runtime shall refuse the request and name the read binding, the read object and the model attribute.
 

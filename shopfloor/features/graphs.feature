@@ -942,3 +942,61 @@ Feature: Graphs
     Then the program runtime refuses this request
     And the program runtime names the graph node g2
     And the program runtime names the fan-out f1
+
+  @g62 @r62
+  Scenario: A read whose object lacks a model attribute its read binding supplies is refused, naming the read binding, the object and the attribute, instead of binding a referent to nothing
+    Given a read binding r1
+    And a model attribute m1
+    And the read binding r1 supplies the model attribute m1
+    And a reply path r2
+    And the read binding r1 has the reply path r2
+    And a read object r3
+    And the read object r3 does not have the model attribute m1
+    And the reply path r2 holds the read object r3
+    And a shared referent s1
+    When the program runtime reads the read binding r1 with the shared referent s1
+    Then the program runtime refuses this request
+    And the program runtime names the read binding r1
+    And the program runtime names the read object r3
+    And the program runtime names the model attribute m1
+
+  @g63 @r63
+  Scenario: A program run with a shared referent reads each of its read bindings with that referent, so each read's command is given the id of the thing the run's request names
+    Given a program p1
+    And a shared referent s1
+    And a read binding r1
+    And the program p1 holds the read binding r1
+    And a read binding r2
+    And the program p1 holds the read binding r2
+    And a read binding r3
+    And the program p1 does not hold the read binding r3
+    When the person runs the program p1 with the shared referent s1
+    Then the program runtime reads the read binding r1 with the shared referent s1
+    And the program runtime reads the read binding r2 with the shared referent s1
+    And the program runtime does not read the read binding r3 with the shared referent s1
+
+  @g64 @r64
+  Scenario: A read returns the objects at its read binding's reply path in the command's reply, each in its model form, not the whole reply as one object
+    Given the read binding `r1` holds:
+      """
+      {"command": "work batch status --json", "reply path": "batch.tasks", "reply": {"batch": {"id": "batch-303", "status": "open", "tasks": [{"id": "batch-303-t1", "item": "i1290"}, {"id": "batch-303-t2", "item": "i1291"}]}}}
+      """
+    And the shared referent `s1` holds "batch-303"
+    And a read binding r1
+    And a shared referent s1
+    And a read object r2
+    And a reply path r3
+    And the read binding r1 has the reply path r3
+    And the reply path r3 holds the read object r2
+    And a read object r4
+    And a reply path r5
+    And the read binding r1 has the reply path r5
+    And the reply path r5 holds the read object r4
+    And a read object r6
+    And a reply path r7
+    And the read binding r1 has the reply path r7
+    And the reply path r7 does not hold the read object r6
+    When the program runtime reads the read binding r1 with the shared referent s1
+    Then the program runtime returns the read object r2
+    And the program runtime returns the read object r4
+    And the program runtime does not return the read object r6

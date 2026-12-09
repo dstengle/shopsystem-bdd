@@ -1095,3 +1095,59 @@ shall [x6: agent the person (constant), x7: service the program runtime (constan
     name(e3, subject: x7, object: x4)
     name(e4, subject: x7, object: x3)
 ```
+
+## r62
+From: i1284 r62.
+
+```reading
+While a read binding supplies a model attribute and the reply path of the read binding holds a read object that does not have the model attribute, if the program runtime reads the read binding with a shared referent, then the program runtime shall refuse the request and name the read binding, the read object and the model attribute.
+shall [x5: service the program runtime (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: read binding, x2: model attribute, x3: reply path, x4: read object]
+    supply(subject: x1, object: x2)
+    of(x3, x1)
+    not
+      of(x2, x4)
+    in(x4, x3)
+  if [x6: shared referent]
+    request(e1, program runtime.read, subject: x5, object: x1)
+    param(e1, shared referent, x6)
+  response
+    refuse(e2, subject: x5, object: x7)
+    name(e3, subject: x5, object: x1)
+    name(e4, subject: x5, object: x4)
+    name(e5, subject: x5, object: x2)
+```
+
+## r63
+From: i1284 r63.
+
+```reading
+When the person runs a program with a shared referent, the program runtime shall read every read binding in the program with the shared referent.
+shall [x1: agent the person (constant), x4: service the program runtime (constant)]
+  when [x2: program, x3: shared referent]
+    request(e1, program runtime.run, subject: x1, object: x2)
+    param(e1, shared referent, x3)
+  response
+    every [x5: read binding]
+      in(x5, x2)
+      scope
+        request(e2, program runtime.read, subject: x4, object: x5)
+        param(e2, shared referent, x3)
+```
+
+## r64
+From: i1284 r64.
+
+```reading
+When the program runtime reads a read binding with a shared referent, the program runtime shall return every read object in the reply path of the read binding.
+shall [x1: service the program runtime (constant)]
+  when [x2: read binding, x3: shared referent]
+    request(e1, program runtime.read, subject: x1, object: x2)
+    param(e1, shared referent, x3)
+  response
+    every [x4: read object, x5: reply path]
+      of(x5, x2)
+      in(x4, x5)
+      scope
+        return(e2, subject: x1, object: x4)
+```
