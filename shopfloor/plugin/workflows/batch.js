@@ -102,10 +102,11 @@ async function build(step) {
   return asked(replies || [], step.tasks)
 }
 
-// implementers.repair of a task whose finish was refused (batches r260): its open question returned.
+// implementers.repair of a task whose finish was refused at most twice in a row for one reason (batches r289): its open
+// question returned. At the third, advance parks the item itself, the reason its question (r290).
 async function repair(step) {
   const t = step.task
-  const reply = await agent(`Task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) was built, but \`work batch done\` refused it:\n\n${step.refused}\n\nFailed tests: ${JSON.stringify(step['failed tests'] || [])}\n\nFix what the refusal names on the task's branch, in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it), commits ending with \`Item: ${t.item}\`. The batch brief is ${step['batch brief'] || `.shop/worktrees/${B}-driver/brief.md under ${ROOT}`}.\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
+  const reply = await agent(`Task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) was built, but \`work batch done\` refused it${step['refused finishes'] > 1 ? ` (${step['refused finishes']} times in a row for this reason; a third parks the item)` : ''}:\n\n${step.refused}\n\nFailed tests: ${JSON.stringify(step['failed tests'] || [])}\n\nFix what the refusal names on the task's branch, in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it), commits ending with \`Item: ${t.item}\`. The batch brief is ${step['batch brief'] || `.shop/worktrees/${B}-driver/brief.md under ${ROOT}`}.\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
     { label: `${B} ${t.task} ${t.item} fix done`, phase: 'Build', agentType: 'shopfloor:batch-implementer', schema: REPLY, model: step['agent model'] })
   return asked([reply], [t])
 }
@@ -158,8 +159,11 @@ async function judge(step) {
 }
 
 let round = 1, reviews = 0, same = 0, last = ''
-let step = await advance(round, [], RUN)
-const log_ = []
+const log_ = [], parked = []
+// Each item an advance parked (an open question, or a task's finish refused a third time in a row for one reason,
+// batches r290), with its question: passed on in the run's result.
+const noteParks = s => { for (const t of s['steps taken'] || []) if (t.startsWith('park item: ')) parked.push(t.slice('park item: '.length)); return s }
+let step = noteParks(await advance(round, [], RUN))
 while (step.instruction !== 'stop') {
   const key = step.instruction + '|' + JSON.stringify(step.tasks || []) + '|' + (step.refused || '') + '|' + JSON.stringify(step['review finding'] || '')
   same = (key === last && !(step['steps taken'] || []).length) ? same + 1 : 0
@@ -176,9 +180,9 @@ while (step.instruction !== 'stop') {
   else await judge(step)
   round += 1
   if (round > 40) { log(`${B}: 40 rounds without stop; stopping for the session`); break }
-  step = await advance(round, questions)
+  step = noteParks(await advance(round, questions))
 }
 // What follows a merge is the session's, never this script's (it stops at awaiting-merge): after the person merges,
 // the session runs work batch merged, then rereads each started epic it names against what was delivered (decision 0185).
 const AFTER_MERGE = `After the person merges the pull request: from ${ROOT}, ${SHOP} work batch merged ${B}, then ${SHOP} measure batch ${B}; then reread each started epic that work batch merged names, with each of its items still to deliver, against what was delivered: reshape (work retitle, work line), split (work split), withdraw (work withdraw) or add (work idea, then work epic join --to <epic>) its items, and report each change to the person without asking (building-a-batch, step 7).`
-return { batch: B, final: step.instruction, report: step.report || null, rounds: round, reviews, log: log_, afterMerge: AFTER_MERGE }
+return { batch: B, final: step.instruction, report: step.report || null, rounds: round, reviews, log: log_, parked, afterMerge: AFTER_MERGE }

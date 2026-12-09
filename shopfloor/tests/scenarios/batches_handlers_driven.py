@@ -19,7 +19,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g259", "g260", "g261", "g262", "g263", "g264", "g265", "g274"}
+GROUPS = {"g259", "g260", "g261", "g262", "g263", "g264", "g265", "g274", "g289", "g290"}
 QUESTION = "Which of the two step forms does the line mean?"
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
@@ -107,6 +107,9 @@ def replies(step):
     asked = []
     if step.term == "refuse" and step.text.endswith(" with the `open question` reason"):
         asked = ["--question", T.task_id(step, step.names[0]), QUESTION]
+    for _ in world(step).get("refused finishes", [])[1:]:   # the task's earlier refusals in a row (r289, r290)
+        earlier = T.run_batch(step, "advance", n, "--json")
+        world(step).setdefault("earlier", []).append(json.loads(earlier.stdout)["content"])
     done = T.run_batch(step, "advance", n, "--json", *asked)
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
     world(step)["step"] = json.loads(done.stdout)["content"]

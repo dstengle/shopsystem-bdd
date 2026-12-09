@@ -47,6 +47,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A task's finish refused a third time in a row for one reason parks its item** (i1330, batches r289, r290):
+  `work batch advance` keeps a task's refused `work batch done` runs in a row with their reason (a done, or a refusal
+  for another reason, starts the count again) and returns the first two for repair, with `refused finishes`; at the
+  third it parks the item with the reason as its question, and `workflows/batch.js` passes each park on in its result.
 - **The batch workflow reads a question an implementer asks in its own words** (i1305): `workflows/batch.js` takes
   a reply whose report has a `QUESTION:` line, or ends in a question naming no commit, as the task's open question and
   passes it to `work batch advance --question`, so the item is parked instead of its build being dispatched again.
