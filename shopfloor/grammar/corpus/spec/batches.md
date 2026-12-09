@@ -2947,3 +2947,35 @@ shall [x6: service the batches service (constant), x8: agent the driver (constan
     request(e2, batches.park, subject: x8, object: x2)
     name(e3, subject: x8, object: x5)
 ```
+
+## r291
+From: i1340 r291.
+
+```reading
+If the batches service refuses the request to finish a task, then the batches service shall keep a refused finish of the task that has a reason.
+shall [x1: service the batches service (constant)]
+  if [x2: request, x3: task]
+    request(x2, batches.finish, object: x3)
+    refuse(e1, subject: x1, object: x2)
+  response [x4: refused finish, x5: reason]
+    of(x4, x3)
+    of(x5, x4)
+    keep(e2, subject: x1, object: x4)
+```
+
+## r292
+From: i1340 r292.
+
+```reading
+While a task has a refused finish, when the batches service completes the request to finish the task, the batches service shall keep no refused finish of the task.
+shall [x3: service the batches service (constant)]
+  while [x1: task, x2: refused finish]
+    of(x2, x1)
+  when [x4: request]
+    request(x4, batches.finish, object: x1)
+    complete(e1, subject: x3, object: x4)
+  response
+    not [x5: refused finish]
+      of(x5, x1)
+      keep(e2, subject: x3, object: x5)
+```

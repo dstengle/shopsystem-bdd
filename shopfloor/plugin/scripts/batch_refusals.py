@@ -6,11 +6,15 @@ A refusal's reason is its first line, the tests command it ran left out (a focus
 same failure would read as another reason), with the tests its run failed (batch_rerun's kept ids), sorted. The count is kept with
 the reason in the git dir, `<git common dir>/shopsystem-bdd/refused/<key>`, never committed: a refusal with the same
 reason as the one kept counts one more, a refusal with another reason starts the count again at one, and a finish
-done forgets it."""
+done forgets it. `work batch done` itself keeps it (`finishing`, batches r291, r292, i1340), so any driver reads the
+count, not only `work batch advance`."""
 import json
 import re
+from contextlib import contextmanager
 
+import batch_rerun
 from batch_git import common_dir
+from plumbing.shop_files import Refused
 
 PARK_AT = 3         # the refusals in a row for one reason at which the task's item is parked
 RAN = re.compile(r"the tests `[^`]*` failed in ")     # batch_tasks.tests_pass's refusal, the words it ran in it
@@ -27,17 +31,36 @@ def where(root, key):
     return common_dir(root) / "shopsystem-bdd" / "refused" / key
 
 
+def kept(root, key):
+    """{"reason", "count"} of the task `key`'s refused finishes in a row kept, the count 0 and no reason if none."""
+    path = where(root, key)
+    try:
+        found = json.loads(path.read_text()) if path.is_file() else {}
+    except ValueError:
+        found = {}
+    return {"reason": found.get("reason"), "count": found.get("count", 0)}
+
+
 def count(root, key, why):
     """The task `key`'s refused finishes in a row, this one, whose reason is `why`, among them; kept."""
     path = where(root, key)
-    try:
-        kept = json.loads(path.read_text()) if path.is_file() else {}
-    except ValueError:
-        kept = {}
-    n = kept.get("count", 0) + 1 if kept.get("reason") == why else 1
+    found = kept(root, key)
+    n = found["count"] + 1 if found["reason"] == why else 1
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps({"reason": why, "count": n}))
     return n
+
+
+@contextmanager
+def finishing(root, key):
+    """`work batch done` of the task `key`: a refusal of it counted with its reason before it is raised again (r291),
+    and the count forgotten once the finish is done (r292)."""
+    try:
+        yield
+    except Refused as why:
+        count(root, key, reason(why, batch_rerun.kept(root, key)))
+        raise
+    forget(root, key)
 
 
 def forget(root, key):

@@ -17,7 +17,8 @@ task's workspace. Each step taken is returned under `steps taken`, as `<instruct
 An implementer that refuses to build or repair a task with an open question (batches r259, r262, i1243), or to correct a
 review finding (r270, i1246), has the driver park the item: the question given (`--question <task or item> <text>`)
 parks the task's item, or the finding's item, (`work batch park`) before any other step, taken as `park item`. A
-task whose finish is refused for one reason a third time in a row (batches r289, r290, i1330) has its item parked
+task whose finish is refused for one reason a third time in a row (batches r289, r290, i1330), as `work batch done`
+keeps the count (r291), has its item parked
 by the advance, the reason its question (batch_refusals), taken as `park item`; before, the refusal is returned with
 `refused finishes`, the count in a row, for the driver to repair the task. A
 building batch every item of which is parked (`abandon batch`, r271) needs no judgement: the advance abandons it
@@ -80,20 +81,19 @@ def _resume(root, name, step):
 def _done(root, name, step):
     import batch_tasks
     task = step["task"]["task"]
-    batch_tasks.done(root, name, task)
-    batch_refusals.forget(root, "%s-%s" % (name, task))
+    batch_tasks.done(root, name, task)        # its refused finishes forgotten by it (batch_refusals, r292)
     return "shop work batch done %s %s" % (name, task)
 
 
 def _refused(root, name, step, refusal, taken, counted):
-    """A refused finish of the step's task counted in a row with its reason (r289, r290): at the third for one
-    reason, the task's item parked with the reason, taken as `park item`, and None returned for the advance to go
-    on; else the refusal, the task repaired by the driver."""
+    """The refused finishes in a row of the step's task, which `work batch done` kept with their reason (r289-r291):
+    at the third for one reason, the task's item parked with the reason, taken as `park item`, and None returned for
+    the advance to go on; else the refusal, the task repaired by the driver."""
     if step["instruction"] != "finish task" or not step["task"]:
         return refusal
     key = "%s-%s" % (step["batch"], step["task"]["task"])
-    why = batch_refusals.reason(refusal, batch_rerun.kept(root, key))
-    n = batch_refusals.count(root, key, why)
+    found = batch_refusals.kept(root, key)
+    why, n = found["reason"] or batch_refusals.reason(refusal, batch_rerun.kept(root, key)), found["count"]
     counted["refused finishes"] = n
     if n < batch_refusals.PARK_AT:
         return refusal

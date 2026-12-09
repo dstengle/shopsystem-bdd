@@ -442,3 +442,9 @@ graph: batches.run
 graph: batches.run
 - [r290] While a task of an item has at least three refused finishes and a refused finish of the task has a reason, if the batches service refuses the request to finish the task, then the driver shall park the item and name the reason.
 
+### [g291] A refused finish of a task is kept by the batches service, so any driver reads the count
+- [r291] If the batches service refuses the request to finish a task, then the batches service shall keep a refused finish of the task that has a reason.
+
+### [g292] A finish done of a task starts the count of its refused finishes again
+- [r292] While a task has a refused finish, when the batches service completes the request to finish the task, the batches service shall keep no refused finish of the task.
+
