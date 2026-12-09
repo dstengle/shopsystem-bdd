@@ -30,12 +30,15 @@ their form, a read binding without its operation, its command or its supplies' l
 list supplies no model attribute (r45)) is refused before anything else, naming that line as `<the contract's
 path>:<line>` (r40, i1274). A member line's shared referent (r39) the program binds to the thing the run's request
 names, so an operation that does not take its kind is refused, naming the requirement and the shared referent's kind
-(`untaken`, r43, i1277)."""
+(`untaken`, r43, i1277). A transition's fan-out and forwarded referents (r52, r53), and each node's parameters, are
+spec_program_flow's."""
 import dataclasses
 import re
 import tomllib
 
+import adapter_cli
 import spec_graph
+import spec_program_flow
 from plumbing import layout
 from plumbing.shop_refused import Refused
 from spec_lf_core import Atom, Box, Ref
@@ -285,10 +288,11 @@ def program(root, operation):
     untaken(model, operation, shared)
     unread(conditions, held["reads"])
     nodes = [{**n, "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
-              "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]])}
+              "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),
+              "parameters": spec_program_flow.parameters(model, adapter_cli.read(root), n["operation"])}
              for n in graph["nodes"]]
-    transitions = [{**t, "condition": conditions.get(t["requirement"]), "binds": shared.get(t["requirement"], [])}
-                   for t in graph["transitions"]]
+    transitions = [{**t, "condition": conditions.get(t["requirement"]), "binds": shared.get(t["requirement"], []),
+                    **spec_program_flow.passes(read, t)} for t in graph["transitions"]]
     reads = {kind: {"operation": r.get("operation"), "command": r.get("command"), "supplies": r.get("supplies", [])}
              for kind, r in held["reads"].items()}
     compared = orders([x.condition for x in read if x.condition is not None], vocab) if vocab else {}

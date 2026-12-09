@@ -170,3 +170,61 @@ def test_a_plugin_agent_runs_with_the_permissions_its_node_grants(monkeypatch):
     assert seen[0][-5:] == ["--permission-mode", "dontAsk", "--allowedTools", "Bash(python3:*)", "Read"]
     rt.run_agent("a", "go")
     assert "--permission-mode" not in seen[1] and "--allowedTools" not in seen[1]
+
+
+def test_a_fan_out_runs_its_node_once_for_each_read_object_its_box_holds_of(monkeypatch):
+    """r54 (i1286): one Send of the node reached for each object of the fan-out's kind its `every` body holds of."""
+    fan = {"ref": "x1", "kind": "note", "logic": box("every", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": None, "reason": None, "fan-outs": [fan]}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    monkeypatch.setattr(rt, "objects", lambda: NOTES)
+    sent = rt.router("a")({"last": {"outcome": None}, "inputs": {}})
+    assert [(s.node, s.arg["takes"]) for s in sent] == [("b", {"kind": "note", "object": NOTES["note"][0]})]
+
+
+def test_a_forwarding_transition_runs_its_node_with_the_read_object_the_run_it_leaves_took(monkeypatch):
+    """r51 (i1286): the node reached takes the object the last node run took; an exit is still the end."""
+    takes = {"kind": "note", "object": {"id": "n2"}}
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "b", "reaches": "c", "outcome": "done", "reason": None, "forwards": [{"ref": "x1", "kind": "note"}]}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    sent = rt.router("b")({"last": {"outcome": "done", "takes": takes}})
+    assert [(s.node, s.arg["takes"]) for s in sent] == [("c", takes)]
+
+
+def test_a_node_run_s_arguments_are_its_read_object_s():
+    """A parameter naming a thing of the object's kind is its id, one named after an attribute that attribute's value."""
+    node = {"parameters": [{"name": "note", "positional": 1, "option": None, "flag": False, "kind": "note"},
+                           {"name": "priority", "positional": None, "option": "--priority", "flag": False,
+                            "kind": None},
+                           {"name": "tag", "positional": None, "option": "--tag", "flag": False, "kind": "tag"}]}
+    assert rt.arguments(node, "note", {"id": "n1", "priority": "high"}) == ["n1", "--priority", "high"]
+
+
+def test_a_fan_out_s_body_relates_its_object_to_the_thing_the_run_s_request_names(monkeypatch):
+    """f1 (r54): a referent only the trigger names is the object of its kind the run's request names, so `every note
+    of the notebook` holds the notes of the notebook `--inputs` names, one node run each."""
+    of = {"pred": "rel", "args": ["of", ref("x1", "note"), ref("x2", "notebook")]}
+    fan = {"ref": "x1", "kind": "note", "logic": box("every", [ref("x1", "note")], [of])}
+    program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
+        {"leaves": "a", "reaches": "b", "outcome": None, "reason": None, "fan-outs": [fan],
+         "names": [{"ref": "x2", "kind": "notebook"}]}]}
+    found = {"note": [{"id": "n1", "of": ["k1"]}, {"id": "n2", "of": ["k2"]}, {"id": "n3", "of": ["k1"]}],
+             "notebook": [{"id": "k1"}, {"id": "k2"}]}
+    monkeypatch.setattr(rt, "PROGRAM", program)
+    monkeypatch.setattr(rt, "objects", lambda: found)
+    sent = rt.router("a")({"last": {"outcome": None}, "inputs": {"notebook": "k1"}})
+    assert [s.arg["takes"]["object"]["id"] for s in sent] == ["n1", "n3"]
+
+
+def test_a_transition_holds_the_referents_its_line_s_trigger_names():
+    """f1: compile carries each referent the trigger names onto the transition, so the fan-out's body can name it."""
+    import types as t
+
+    import spec_program_flow as flow
+    from spec_lf_core import Atom, Box, Ref
+    batch, actor = Ref("x1", "batch", "np"), Ref("x2", "actor", "constant", "the driver")
+    when = Box("when", (batch,), (Atom("rel", ("of", actor, batch)),))
+    assert flow.named(t.SimpleNamespace(when=when)) == [{"ref": "x1", "kind": "batch"}]
+    assert flow.named(t.SimpleNamespace(when=None)) == []

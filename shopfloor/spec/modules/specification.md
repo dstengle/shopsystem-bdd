@@ -44,6 +44,7 @@ object requirement kind of text
   relations: requests → operation (many)
   relations: reaches → operation outcome (many)
   relations: has → shared referent (many)
+  relations: has → forwarded referent (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -600,6 +601,7 @@ object zero count kind of count
 object reply result kind of text
 
 object fan-out kind of text
+  relations: holds → read object (many)
 
 object replied reason kind of text
 
@@ -617,11 +619,14 @@ object graph node
   relations: invokes → script command | plugin agent (one)
   relations: grants → permission mode | allowed tool (many)
   relations: ends with → operation outcome (one)
+  relations: has → node run (many)
 
 object graph transition
   relations: for → requirement (one); holds → operation outcome | replied reason | precondition (many); leaves → graph node (one); reaches → graph node (one)
   relations: evaluates → logical form (one)
   relations: binds → shared referent (many)
+  relations: holds → fan-out (many)
+  relations: forwards → forwarded referent (many)
 
 object Mermaid flowchart kind of artifact
 
@@ -681,4 +686,11 @@ service program runtime
 object permission mode
 
 object allowed tool
+
+object node run
+  relations: takes → read object (one)
+
+object read object
+
+object forwarded referent kind of referent
 ```

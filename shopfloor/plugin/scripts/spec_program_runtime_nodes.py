@@ -1,0 +1,93 @@
+"""What runs one node of a program `spec compile --target langgraph` writes (graphs r31, r32, r48, r49, r51, r54,
+i1286), embedded in the program's source before spec_program_runtime's by spec_program_source, so that it imports no
+module of the plugin either and reads the constants the program sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`).
+
+A script command is run as the CLI adapter runs it (`run_script`), a plugin agent headless as `claude -p` (`run_agent`),
+each with the arguments of the node run: the read object it takes, when it takes one, as each parameter of the node
+that names a thing of the object's kind (its id) or is named after an attribute of the object (that attribute's value)
+spells it, positionals in their places, then options (`arguments`), never an argument fixed per operation; an agent
+is given the read object in its prompt (`prompt`)."""
+import json
+import re
+import subprocess
+import sys
+
+AGENT_TIMEOUT = 3600
+PROGRAMS, CONTEXT, PLUGIN = {}, ".", "."     # the program sets them after this source
+
+
+def reply(outcome, reason=None, content=None, cost=0.0):
+    return {"outcome": outcome, "reason": reason, "content": content, "cost": cost}
+
+
+def run_script(command, arguments=()):
+    """A script command run in the context folder: its envelope's outcome, first reason and content."""
+    words = command.split()
+    found = subprocess.run([sys.executable, PROGRAMS.get(words[0], words[0]), *words[1:], "--json", *arguments],
+                           capture_output=True, text=True, cwd=CONTEXT)
+    try:
+        said = json.loads(found.stdout)
+    except ValueError:
+        return reply("broken", (found.stderr or found.stdout).strip())
+    first = (said.get("errors") or [{}])[0]
+    return reply(said.get("outcome"), first.get("reason"), said.get("content"))
+
+
+def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None):
+    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with. It runs with
+    the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
+    without otherwise."""
+    args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
+            "--agent", agent]
+    grants = grants or {}
+    if grants.get("permission mode"):
+        args += ["--permission-mode", grants["permission mode"]]
+    if grants.get("allowed tools"):
+        args += ["--allowedTools", *grants["allowed tools"]]
+    process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=CONTEXT)
+    try:
+        out, err = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        process.terminate()
+        process.communicate()
+        return reply("broken", "timed out")
+    try:
+        result = json.loads(out)
+    except ValueError:
+        return reply("broken", (err or out).strip())
+    cost = float(result.get("total_cost_usd") or 0.0)
+    found = re.findall(r"\{[^{}]*\"outcome\"[^{}]*\}", str(result.get("result") or ""))
+    if not found:
+        return reply("broken", "no JSON reply", cost=cost)
+    said = json.loads(found[-1])
+    return reply(said.get("outcome"), said.get("reason"), said, cost)
+
+
+def prompt(node, state):
+    """An agent node's prompt: its operation, the run's inputs and the read object its node run takes, if any."""
+    takes = state.get("takes")
+    on = " on the %s %s" % (takes["kind"], json.dumps(takes["object"])) if takes else ""
+    return ("Carry out the operation %s%s with the inputs %s. End your reply with one JSON object: "
+            '{"outcome": "done" | "refused" | "failed", "reason": "<the reason of a refusal>"}.'
+            % (node["operation"], on, json.dumps(state.get("inputs", {}))))
+
+
+def ident(x):
+    return x.get("id", x.get("name", json.dumps(x, sort_keys=True))) if isinstance(x, dict) else x
+
+
+def arguments(node, kind, taken):
+    """The words of a node run that takes the read object `taken` of the kind `kind`: each of the node's parameters
+    that names a thing of that kind its id, one named after an attribute of the object that attribute's value."""
+    positionals, options = [], []
+    for p in node.get("parameters") or []:
+        held = ident(taken) if p.get("kind") == kind else taken.get(p["name"]) if isinstance(taken, dict) else None
+        if held is None or held is False:
+            continue
+        if p.get("positional") is not None:
+            positionals.append((p["positional"], str(held)))
+        elif p.get("flag"):
+            options.append(p["option"])
+        else:
+            options += [p["option"], str(held)]
+    return [v for _, v in sorted(positionals)] + options

@@ -3,15 +3,18 @@ as a LangGraph state graph, `python3 <file> [--inputs <json>] [--arguments <json
 or, when the run's request names no object of a shared referent's kind (r44) or a node's reply is one no transition
 leaving it takes (r50), its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "message"}]}`.
 
-The file holds spec_program_runtime's source as it is, then the constants it reads: the program as data
+The file holds spec_program_runtime_nodes' source and spec_program_runtime's, as they are but the import of the one
+in the other, then the constants it reads: the program as data
 (`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from (`PLUGIN`) and
 each program the CLI adapter contract names, as a path from the context folder (`PROGRAMS`), so a script command runs
 as the CLI adapter runs it."""
 import inspect
 import json
+import re
 import tomllib
 
 import spec_program_runtime
+import spec_program_runtime_nodes
 from plumbing import layout, plugin_home
 
 HEAD = '''"""The program of the graph declared for %s, written by `shop spec compile --target langgraph`: a LangGraph state
@@ -58,10 +61,17 @@ def programs(root):
     return {name: str((lay.folder / where).resolve()) for name, where in held.items()}
 
 
+def body(module):
+    """A runtime module's source after its docstring, its import of another runtime module (embedded before it) left
+    out."""
+    text = inspect.getsource(module).split('"""', 2)[2].lstrip("\n")
+    return re.sub(r"^from spec_program_runtime\w* import (\([^)]*\)|.*)\n", "", text, flags=re.MULTILINE)
+
+
 def source(root, program):
     """The program's source: its head, the runtime, its constants and its main."""
     lay = layout.located(root)
-    runtime = inspect.getsource(spec_program_runtime).split('"""', 2)[2].lstrip("\n")
+    runtime = "".join(body(m) for m in (spec_program_runtime_nodes, spec_program_runtime))
     constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\n"
                  % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME)))
     return HEAD % program["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN
