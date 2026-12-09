@@ -48,6 +48,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **batches.run carries a resumed batch on from where it stands** (i1339, batches r293, r294 retiring r263): its
+  running tasks are built only while one is running, and a resumed building batch whose every task is done is
+  submitted, so a rerun of a half-run batch is no longer refused at its fan-out.
 - **`work chore` replaces the chore of a ready item too** (i1328, drafting r139): a ready item that holds a chore
   takes another in its place, so widening a ready chore waits neither for its batch to open nor for `work reopen`;
   a ready item that holds requirement lines is still refused.
