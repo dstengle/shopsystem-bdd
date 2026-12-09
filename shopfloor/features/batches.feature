@@ -2390,3 +2390,23 @@ Feature: Batches
     When the batches service refuses the request to finish the task t1
     Then the driver parks the item i1
     And the driver names the reason r2
+
+  @g291 @r291
+  Scenario: A refused finish of a task is kept by the batches service, so any driver reads the count
+    Given a task t1
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1
+    Then the batches service keeps the refused finish r2
+    And the task t1 has the refused finish r2
+    And the refused finish r2 has the reason r3
+
+  @g292 @r292
+  Scenario: A finish done of a task starts the count of its refused finishes again
+    Given a refused finish r1
+    And a task t1
+    And the task t1 has the refused finish r1
+    And the driver finishes the task t1
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    When the batches service completes the request to finish the task t1
+    Then the batches service does not keep the refused finish r3
