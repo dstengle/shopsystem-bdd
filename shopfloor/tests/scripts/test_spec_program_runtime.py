@@ -77,6 +77,17 @@ def test_a_router_refuses_an_outcome_no_transition_leaving_the_node_takes(monkey
         rt.router("c")({"last": {"outcome": "done"}})
     assert refused.value.names == ["c", "done"]
 
+
+def test_a_refusal_at_a_node_keeps_the_node_runs_that_already_ran_with_their_outcome_and_cost(monkeypatch):
+    """r57 (i1290): the refusal holds the runs, trace and cost the state holds; one of a request holds none."""
+    monkeypatch.setattr(rt, "PROGRAM", {"entry": "a", "relations": {}, "reads": {}, "transitions": []})
+    runs = [{"node": "a", "outcome": "failed", "cost": 0.25}]
+    with pytest.raises(rt.Refusal) as refused:
+        rt.router("a")({"last": {"outcome": "failed"}, "runs": runs, "trace": [["a", "failed", None]], "cost": 0.25})
+    assert refused.value.spent == {"runs": runs, "trace": [["a", "failed", None]], "cost": 0.25}
+    assert rt.Refusal(rt.UNNAMED, ["note"]).spent == {}
+
+
 def test_a_shared_referent_is_the_object_the_run_s_request_names(monkeypatch):
     program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
         {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None, "binds": [{"ref": "x1", "kind": "note"}],

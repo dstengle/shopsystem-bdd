@@ -12,7 +12,8 @@ read from the result). A node's edges are taken on its outcome and refusal reaso
 logical form of its line's While clause, holds of the objects the read bindings return (`holds`), a referent its
 trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind; a run
 whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44), and a
-node's reply no transition leaving it takes refuses the run, naming the node and the outcome (`router`, r50)."""
+node's reply no transition leaving it takes refuses the run, naming the node and the outcome, and keeps the node runs
+that already ran, the outcome and cost of each, in its refusal (`router`, `Refusal`, r57)."""
 import re
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
@@ -46,7 +47,7 @@ def runner(node):
         else:
             said = reply(None)
         kept = {"node": node["operation"], "takes": takes, "arguments": list(words), "outcome": said["outcome"],
-                "reason": said["reason"]}
+                "reason": said["reason"], "cost": said["cost"]}
         return {"last": {"operation": node["operation"], **said, "takes": takes}, "cost": said["cost"],
                 "trace": [[node["operation"], said["outcome"], said["reason"]]], "runs": [kept],
                 "replies": {node["operation"]: {k: said[k] for k in ("outcome", "reason", "content")}}}
@@ -157,10 +158,13 @@ def holds(box, found, env=None):
 
 
 class Refusal(Exception):
-    """A run's request refused: its reason and the names it names."""
-    def __init__(self, reason, names):
+    """A run's request refused: its reason and the names it names, and, refused at a node, the node runs that already
+    ran, each with its outcome and cost, their trace and their cost (`spent`, r57)."""
+    def __init__(self, reason, names, spent=None):
         super().__init__("%s: %s" % (reason, ", ".join(names)))
         self.reason, self.names = reason, names
+        self.spent = {} if spent is None else {k: spent.get(k, d) for k, d in (("runs", []), ("trace", []),
+                                                                              ("cost", 0.0))}
 
 
 UNNAMED = "shared referent the request does not name"
@@ -235,12 +239,13 @@ def router(operation):
     A transition with a fan-out runs the node it reaches once for each of its read objects (`fanned`, r54), its
     trigger's referents the objects the run's request names (`triggered`); one
     that forwards a referent with the read object the node run it leaves took (r51).
-    A reply no transition leaving the node takes is refused, naming the node and the outcome (r50)."""
+    A reply no transition leaving the node takes is refused, naming the node and the outcome, with the node runs
+    that already ran, the outcome and cost of each (r57)."""
     def route(state):
         last, found = state.get("last") or {}, None
         leaving = [t for t in PROGRAM["transitions"] if (t["leaves"] or PROGRAM["entry"]) == operation]
         if not any(taken(t, last) for t in leaving):
-            raise Refusal(UNTAKEN, [operation, ended(last)])
+            raise Refusal(UNTAKEN, [operation, ended(last)], state)
         out = []
         for t in leaving:
             if not taken(t, last):

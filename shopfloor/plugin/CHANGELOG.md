@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program refused at a node keeps what its earlier nodes ran and spent** (i1290): a program run whose node
+  ends with an outcome no transition leaving it takes prints its refusal with the node runs that already ran
+  (`runs`, each with its outcome and cost), their `trace` and their total `cost`, as a finished run's final state
+  holds them, not the node and the outcome alone.
 - **A program gives each agent node a prompt of its own operation** (i1287): `shop spec compile --target langgraph`
   gives each node that invokes a plugin agent an agent prompt (`prompt`) with the referents its operation takes and the
   node reply each transition reaching it carries (`reply`, the node it leaves and the outcome it is taken on); the
