@@ -140,3 +140,4 @@ module: execution
 - **opus** (noun) → value agent model.variant opus.
 - **cite** (verb, state) → relation review finding.cites. A review finding names the item it is about. Forms: cites, cited. Frame: <review finding> cites <item>.
 - **run** (verb, action) → operation batches.run. A batch taken through its graph, from resuming it until it awaits its merge or is abandoned. Forms: runs, ran. Frame: <actor> runs <batch>.
+- **brief** (verb, action) → operation batches.brief. The driver has the review brief of a batch written for the head of its branch. Forms: briefs, briefed, briefing. Frame: <actor> briefs <batch>.

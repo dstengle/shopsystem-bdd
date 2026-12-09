@@ -8,7 +8,7 @@ module: execution
 specifies: guarantees of a review
 language: codified-2
 retired: [g2, r2]
-unbuilt: []
+unbuilt: [r15]
 ---
 
 # Review guarantees
@@ -63,4 +63,7 @@ What `pr-reviewer` reads and writes in reviewing a batch's change, and where its
 
 ### [g14] A review concluded with a finding that names an item outside the batch keeps the finding with no item and names both
 - [r14] While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the triage of the review finding is not `fix now` and the review finding cites an item that the batch does not hold, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites no item and notify the session of the review finding and the item.
+
+### [g15] A proposed change the driver has reviewed keeps the reply of pr-reviewer in the findings file of its review folder
+- [r15] While a review folder of a batch holds a review brief for the head of the batch, when the driver reviews the proposed change of the batch, the reviews service shall keep a findings file in the review folder that holds a reply of `pr-reviewer` that follows the review brief and return a review that holds the reply.
 

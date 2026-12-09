@@ -84,6 +84,7 @@ service batches
   operation poll(batch)  outcomes: returned → the batch step
   operation advance(batch)  outcomes: returned → the batch step
   operation run(batch) by the person  outcomes: returned → the batch step | done → the batch | refused
+  operation brief(batch)  outcomes: done → the review brief
 
 service reviews
   operation review(change)  outcomes: done → the review
