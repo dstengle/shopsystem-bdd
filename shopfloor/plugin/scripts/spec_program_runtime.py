@@ -1,7 +1,8 @@
 """The runtime of a program `spec compile --target langgraph` writes (graphs r27-r35, i1244), embedded in the program's
 source by spec_program_source so that the program runs alone, with LangGraph and the standard library: it imports no
 module of the plugin and names no path of its own, taking the program as data from the constant the program sets
-after it (`PROGRAM`); what runs a node is spec_program_runtime_nodes', embedded before it.
+after it (`PROGRAM`); what runs a node is spec_program_runtime_nodes', what a fan-out ranges over
+spec_program_runtime_fans', embedded before it.
 
 A node runs what its binding invokes: a script command as the CLI adapter runs it (`<program> <words> --json`, the
 outcome read off the envelope, never off the exit), or a plugin agent headless (`claude -p` isolated with
@@ -12,10 +13,12 @@ read from the result). A node's edges are taken on its outcome and refusal reaso
 logical form of its line's While clause, holds of the objects the read bindings return (`holds`), a referent its
 trigger names too bound to the object the run's request names (`seeded`), never to any object of its kind; a run
 whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44), and a
-node's reply no transition leaving it takes refuses the run, naming the node and the outcome (`router`, r50)."""
+node's reply no transition leaving it takes refuses the run, naming the node and the outcome (`router`, r50), as does a
+fan-out whose trigger referent the request does not name (r58) or that holds no read object (r59)."""
 import re
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
+from spec_program_runtime_fans import EMPTY, UNASKED, called, send, triggered, unasked
 from spec_program_runtime_nodes import (
     arguments,
     findings,
@@ -205,16 +208,6 @@ def ended(last):
     return "%s: %s" % (outcome, reason) if outcome == "refused" and reason else str(outcome)
 
 
-def triggered(names, inputs, found, env):
-    """`env` with each referent the line's trigger names that it does not bind yet (f1): the object of its kind the
-    read bindings return whose id the run's request names (`inputs[<kind>]`), left unbound when it names none."""
-    out = dict(env)
-    for n in names or []:
-        if n["ref"] not in out and inputs.get(n["kind"]) is not None:
-            out[n["ref"]] = next((o for o in found.get(n["kind"], []) if ident(o) == ident(inputs[n["kind"]])), None)
-    return out
-
-
 def fanned(fan, found, env):
     """The read objects of a fan-out (r54): each object of its kind the read bindings return that its `every` box's
     body holds of, its other referents bound as `env` binds them."""
@@ -222,18 +215,12 @@ def fanned(fan, found, env):
     return [o for o in found.get(fan["kind"], []) if holds(box, found, {**env, fan["ref"]: o})]
 
 
-def send(node, state, takes):
-    """A run of the node `node` that takes the read object `takes` ({kind, object}): LangGraph's Send of it."""
-    from langgraph.types import Send
-    return Send(node, {"inputs": state.get("inputs") or {}, "arguments": state.get("arguments") or {},
-                       "takes": takes, "replies": state.get("replies") or {}})
-
-
 def router(operation):
     """The edges out of the operation's node: each transition leaving it taken on the last reply, while its
     condition holds, its shared referents the objects the run's request names (`seeded`); the end when none is.
     A transition with a fan-out runs the node it reaches once for each of its read objects (`fanned`, r54), its
-    trigger's referents the objects the run's request names (`triggered`); one
+    trigger's referents the objects the run's request names (`triggered`), refused naming the node and the trigger
+    referent the request does not name (r58) or the fan-out that holds no read object (r59); one
     that forwards a referent with the read object the node run it leaves took (r51).
     A reply no transition leaving the node takes is refused, naming the node and the outcome (r50)."""
     def route(state):
@@ -253,8 +240,14 @@ def router(operation):
                     continue
             if t.get("fan-outs"):
                 env = triggered(t.get("names"), state.get("inputs") or {}, found, env)
-                out += [send(t["reaches"], state, {"kind": f["kind"], "object": o}) for f in t["fan-outs"]
-                        for o in fanned(f, found, env)]
+                for f in t["fan-outs"]:
+                    missing = unasked(f, t.get("names"), state.get("inputs") or {})
+                    if missing:
+                        raise Refusal(UNASKED, [t["reaches"]] + missing)
+                    ranged = fanned(f, found, env)
+                    if not ranged:
+                        raise Refusal(EMPTY, [t["reaches"], called(f)])
+                    out += [send(t["reaches"], state, {"kind": f["kind"], "object": o}) for o in ranged]
             elif t.get("forwards") and last.get("takes") and not t.get("exit"):
                 out.append(send(t["reaches"], state, last["takes"]))
             elif (END if t.get("exit") else t["reaches"]) not in out:

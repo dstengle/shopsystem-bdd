@@ -46,6 +46,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program run whose fan-out has nothing to range over is refused, not finished** (i1291): a program `shop spec
+  compile --target langgraph` writes refuses its run, naming the node the fan-out reaches, when the fan-out relates its
+  objects to a trigger referent the run's `--inputs` does not name (`trigger referent the request does not name`,
+  naming the referent's kind) or when it holds no read object (`fan-out with no read object`, naming `every <kind>`).
 - **A program gives each agent node a prompt of its own operation** (i1287): `shop spec compile --target langgraph`
   gives each node that invokes a plugin agent an agent prompt (`prompt`) with the referents its operation takes and the
   node reply each transition reaching it carries (`reply`, the node it leaves and the outcome it is taken on); the
