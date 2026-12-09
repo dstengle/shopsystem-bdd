@@ -48,6 +48,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A run of a graph compiled with `--target langgraph` evaluates a condition whose state verb's frame has a
+  preposition** (i1336): batches r273's `the kept change conflicts with a kept change` is read by the roles its
+  frame names, its transition taken while it holds, rather than ending the run with `KeyError: 'object'`.
 - **A task's changelog line is a file of its own, and the batch writes them all** (b1185, batches r295, r296): a
   task writes its line as `plugin/changelog.d/batch-<n>-t<k>.md`, never `plugin/CHANGELOG.md`; `work batch review`
   writes every entry of the batch's tasks under `## Unreleased` and removes them, so task branches no longer conflict

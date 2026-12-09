@@ -95,15 +95,22 @@ def matches(held, other):
     return any(ident(h) == ident(other) for h in held)
 
 
+def related(args, env):
+    """Whether a state verb's relation holds: its subject's relation phrase holds the thing of the other role its
+    frame names, its object or its preposition's (`<kept change> conflicts with <kept change>`, i1336)."""
+    roles = {r[0]: r[1] for r in args[2] if len(r) == 2}
+    other = roles.get("object", next((v for k, v in roles.items() if k != "subject"), None))
+    subject = env.get((roles.get("subject") or {}).get("ref")) or {}
+    phrase = PROGRAM["relations"].get(args[0], args[0])
+    return other is not None and matches(subject.get(phrase, []), value(other, env))
+
+
 def atom(a, env):
     pred, args = a["pred"], a["args"]
     if pred == "attr":
         return value(args[2], env) == str((env.get(args[0]["ref"]) or {}).get(args[1], ""))
     if pred == "state":
-        roles = {r[0]: r[1] for r in args[2] if len(r) == 2}
-        phrase = PROGRAM["relations"].get(args[0], args[0])
-        subject = env.get(roles["subject"]["ref"]) or {}
-        return matches(subject.get(phrase, []), value(roles["object"], env))
+        return related(args, env)
     if pred == "rel":
         return matches((env.get(args[1]["ref"]) or {}).get(args[0], []), value(args[2], env))
     if pred == "cmp" and len(args) == 4:
