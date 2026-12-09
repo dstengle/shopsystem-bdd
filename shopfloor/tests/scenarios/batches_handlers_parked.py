@@ -115,19 +115,24 @@ def failing_tests(step):
     return "[batch]\ntests = '''python3 -c \"%s\"'''\n" % check
 
 
+def _task(step):
+    """The task the When names, with or without its batch (batches r298)."""
+    return next((name for name in step.names if name in step.context["given"].get("task", {})), step.names[-1])
+
+
 @handler("WhenRuns", "`work batch done`")
 def batch_done(step):
     """`work batch done` on the task, each running task given its worktree on its branch first."""
+    task = _task(step)
     if step.context.get("failing"):
         step.context["delivery"] = failing_tests(step)
     if step.context.get("passing"):
-        step.context["delivery"] = passing_tests(step, step.names[-1])
+        step.context["delivery"] = passing_tests(step, task)
     if step.context.get("venv"):            # the default tests, which the virtual environment runs (b449)
         step.context["delivery"] = step.context.get("venv_delivery", "")      # or those the settings hold (b940)
     T.prepare(step)
     T.ensure_batch(step)
     T.batch_git.trees_dir(step.repo)        # its `.gitignore`, as `work batch resume` leaves it
-    task = step.names[-1]
     for name, found in step.context["given"]["task"].items():
         if found["status"] == "running":
             batch = T.batch_name(step, found["batch"])
