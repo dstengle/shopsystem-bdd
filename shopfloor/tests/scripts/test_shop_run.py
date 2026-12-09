@@ -161,6 +161,8 @@ MEANT = {
     "scenarios/graphs_handlers_wrapped_program_takes.py::runs": "a program spec_program_source wrote, not a shop program",
     "scenarios/graphs_handlers_wrapped_program_unfanned.py::runs": "a program spec_program_source wrote, not a shop "
                                                                     "program",
+    "scenarios/graphs_handlers_wrapped_program_with_reads.py::runs": "a program spec_program_source wrote, not a shop "
+                                                                      "program",
 }
 
 

@@ -57,9 +57,9 @@ def test_a_router_goes_to_the_end_when_no_condition_holds(monkeypatch):
         {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None,
          "condition": {"logic": box("while", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}}]}
     monkeypatch.setattr(rt, "PROGRAM", program)
-    monkeypatch.setattr(rt, "objects", lambda: NOTES)
+    monkeypatch.setattr(rt, "objects", lambda *_: NOTES)
     assert rt.router("a")({"last": {"outcome": "done"}}) == ["b"]
-    monkeypatch.setattr(rt, "objects", lambda: {"note": []})
+    monkeypatch.setattr(rt, "objects", lambda *_: {"note": []})
     assert rt.router("a")({"last": {"outcome": "done"}}) == [rt.END]
 
 
@@ -93,7 +93,7 @@ def test_a_shared_referent_is_the_object_the_run_s_request_names(monkeypatch):
         {"leaves": "a", "reaches": "b", "outcome": "done", "reason": None, "binds": [{"ref": "x1", "kind": "note"}],
          "condition": {"logic": box("while", [ref("x1", "note")], [attr("x1", "status", "`draft`")])}}]}
     monkeypatch.setattr(rt, "PROGRAM", program)
-    monkeypatch.setattr(rt, "objects", lambda: NOTES)
+    monkeypatch.setattr(rt, "objects", lambda *_: NOTES)
     assert rt.router("a")({"last": {"outcome": "done"}, "inputs": {"note": "n1"}}) == ["b"]
     assert rt.router("a")({"last": {"outcome": "done"}, "inputs": {"note": "n2"}}) == [rt.END]
     with pytest.raises(rt.Refusal) as refused:      # r44: never bound to nothing, so `not` holds vacuously
@@ -189,7 +189,7 @@ def test_a_fan_out_runs_its_node_once_for_each_read_object_its_box_holds_of(monk
     program = {"entry": "a", "relations": {}, "reads": {}, "transitions": [
         {"leaves": "a", "reaches": "b", "outcome": None, "reason": None, "fan-outs": [fan]}]}
     monkeypatch.setattr(rt, "PROGRAM", program)
-    monkeypatch.setattr(rt, "objects", lambda: NOTES)
+    monkeypatch.setattr(rt, "objects", lambda *_: NOTES)
     sent = rt.router("a")({"last": {"outcome": None}, "inputs": {}})
     assert [(s.node, s.arg["takes"]) for s in sent] == [("b", {"kind": "note", "object": NOTES["note"][0]})]
 
@@ -224,7 +224,7 @@ def test_a_fan_out_s_body_relates_its_object_to_the_thing_the_run_s_request_name
     found = {"note": [{"id": "n1", "of": ["k1"]}, {"id": "n2", "of": ["k2"]}, {"id": "n3", "of": ["k1"]}],
              "notebook": [{"id": "k1"}, {"id": "k2"}]}
     monkeypatch.setattr(rt, "PROGRAM", program)
-    monkeypatch.setattr(rt, "objects", lambda: found)
+    monkeypatch.setattr(rt, "objects", lambda *_: found)
     sent = rt.router("a")({"last": {"outcome": None}, "inputs": {"notebook": "k1"}})
     assert [s.arg["takes"]["object"]["id"] for s in sent] == ["n1", "n3"]
 

@@ -46,6 +46,12 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program's read binding is read with the run's object and names where its objects are** (i1284): a read
+  binding's command is given the id of each shared referent the run's request names (`--inputs '{"batch":
+  "batch-303"}'` runs `work batch status batch-303`), the graph adapter contract's `reply_path` (`batch.tasks`) names
+  where in the reply's content its objects are, so the read returns each task in model form, not the whole reply as
+  one object, and a read object lacking a model attribute the binding `supplies` refuses the run, naming the read
+  binding, the object and the attribute.
 - **A program refused at a fan-out keeps what its earlier nodes ran and spent** (i1294): a program run refused
   because its fan-out's trigger referent is not named or its fan-out holds no read object prints its refusal with the
   node runs that already ran (`runs`, each with its outcome and cost), their `trace` and their total `cost`, as a

@@ -5,7 +5,7 @@ leaving it takes (r57) or a fan-out names a trigger referent the request does no
 r61), its refusal as `{"outcome": "refused", "errors": [{"reason", "names", "message"}], "runs", "trace",
 "cost"}`, with the node runs that already ran, the outcome and cost of each.
 
-The file holds spec_program_runtime_nodes', spec_program_runtime_fans' and spec_program_runtime's source, as they are
+The file holds spec_program_runtime_nodes', _fans', _reads' and spec_program_runtime's source, as they are
 but their imports of each other, then the constants it reads: the program as data
 (`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from (`PLUGIN`) and
 each program the CLI adapter contract names, as a path from the context folder (`PROGRAMS`), so a script command runs
@@ -18,6 +18,7 @@ import tomllib
 import spec_program_runtime
 import spec_program_runtime_fans
 import spec_program_runtime_nodes
+import spec_program_runtime_reads
 from plumbing import layout, plugin_home
 
 HEAD = '''"""The program of the graph declared for %s, written by `shop spec compile --target langgraph`: a LangGraph state
@@ -77,7 +78,7 @@ def source(root, program):
     """The program's source: its head, the runtime, its constants and its main."""
     lay = layout.located(root)
     runtime = "".join(body(m) for m in (spec_program_runtime_nodes, spec_program_runtime_fans,
-                                        spec_program_runtime))
+                                        spec_program_runtime_reads, spec_program_runtime))
     constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\n"
                  % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME)))
     return HEAD % program["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN

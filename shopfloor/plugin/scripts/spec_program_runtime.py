@@ -15,7 +15,9 @@ trigger names too bound to the object the run's request names (`seeded`), never 
 whose request names no object of a shared referent's kind is refused before any node runs (`requested`, r44), and a
 node's reply no transition leaving it takes refuses the run, naming the node and the outcome, and keeps the node runs
 that already ran, the outcome and cost of each, in its refusal (`router`, `Refusal`, r57), as does a fan-out whose
-trigger referent the request does not name (r60) or that holds no read object (r61)."""
+trigger referent the request does not name (r60) or that holds no read object (r61). What the read bindings return
+is spec_program_runtime_reads': read with the run's shared referents, the read objects at each one's reply path, a
+read object lacking a model attribute its binding supplies refusing the run (r62-r64)."""
 import re
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 
@@ -29,6 +31,7 @@ from spec_program_runtime_nodes import (
     run_agent,
     run_script,
 )
+from spec_program_runtime_reads import LACKING, lacking, read, referents
 
 START, END = "__start__", "__end__"     # LangGraph's own names of a graph's start and end
 PROGRAM = {}     # the program sets it, and spec_program_runtime_nodes' constants, after this source
@@ -57,15 +60,17 @@ def runner(node):
     return run
 
 
-def objects():
-    """{kind: [object]} of every read binding: its operation's command run, its content the objects in model form."""
-    out = {}
-    for kind, read in PROGRAM["reads"].items():
-        said = run_script(read["command"]) if read.get("command") else reply(None)
-        content = said["content"]
-        out[kind] = content if isinstance(content, list) else [] if content is None else [content]
+def objects(inputs=None, spent=None):
+    """{kind: [object]} of every read binding, read with the shared referents the run's request names (r63): the
+    read objects at its reply path in its command's reply (r64); refused naming the read binding (`reads.<kind>`),
+    the read object and the model attribute when a read object lacks one the binding supplies (r62)."""
+    out, ids = {}, referents(PROGRAM, inputs or {})
+    for kind, binding in PROGRAM["reads"].items():
+        out[kind] = read(binding, ids)
+        missing = lacking(binding, out[kind])
+        if missing:
+            raise Refusal(LACKING, ["reads.%s" % kind, *missing], spent)
     return out
-
 
 
 def matches(held, other):
@@ -239,7 +244,7 @@ def router(operation):
                 continue
             env = {}
             if t.get("condition") or t.get("fan-outs"):
-                found = objects() if found is None else found
+                found = objects(state.get("inputs"), state) if found is None else found
                 env = seeded(t.get("binds"), state.get("inputs") or {}, found)
                 if t.get("condition") and not holds(t["condition"]["logic"], found, env):
                     continue
