@@ -46,6 +46,12 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A program runs a node once for each task a fan-out names, its arguments from that task** (i1286): `shop spec compile
+  --target langgraph` keeps on each transition the fan-out of its line (a request of an operation of `every` thing) and
+  its forwarded referents (a thing both its trigger and its response's request name), and each node's parameters from
+  the CLI adapter contract; the program runs the node a fan-out reaches once for each read object it holds, and the node
+  a forwarding transition reaches with the read object the node run it leaves took, each node run's arguments taken from
+  that object, never fixed per operation, and keeps every node run in its final state's `runs`.
 - **A program's plugin agent runs with the permissions its node binding grants** (i1283): a node binding of the graph
   adapter contract `graph.toml` with an `agent` may name its `permission_mode` and its `allowed_tools`; `shop spec
   compile --target langgraph` keeps them as the graph node's `grants`, and the program runs the agent's `claude -p`
