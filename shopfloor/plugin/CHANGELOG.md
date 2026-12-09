@@ -47,6 +47,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The batch workflow reads a question an implementer asks in its own words** (i1305): `workflows/batch.js` takes
+  a reply whose report has a `QUESTION:` line, or ends in a question naming no commit, as the task's open question and
+  passes it to `work batch advance --question`, so the item is parked instead of its build being dispatched again.
 - **A langgraph program's read bindings read the run's thing at their reply path** (i1320): `graph.toml`'s
   `[reads.<object>]` gains an optional `reply_path` (`batch.tasks`); each read binding's command is given the id of
   the thing the run's request names, its read objects are those at its reply path in the reply, and a read object

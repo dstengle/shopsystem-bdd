@@ -50,10 +50,28 @@ const REPLY = {
   required: ['report'],
 }
 
-// Each task whose implementer refused its build or repair with an open question: [task, question] (batches r259, r262).
+// A commit's short or full sha, with a digit so a hex-only word ("defaced") is not one.
+const COMMIT = /\b(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b/
+// A question an implementer asks in its own words (i1305): a line of its report beginning QUESTION: (with the lines
+// that follow it), or a report ending in a question that names no commit; else empty.
+function ownQuestion(r) {
+  const said = String(typeof r === 'string' ? r : (r && r.report) || '')
+  const line = said.match(/^[\s*_]*QUESTION[*_]*\s*:\s*([\s\S]+)$/m)
+  if (line && line[1].trim()) return line[1].trim()
+  const text = said.trim()
+  return text.endsWith('?') && !COMMIT.test(text) ? text : ''
+}
+
+// A reply's open question: its question field, or the one it asks in its own words.
+function question(r) {
+  if (r && typeof r === 'object' && typeof r.question === 'string' && r.question.trim()) return r.question.trim()
+  return ownQuestion(r)
+}
+
+// Each task whose implementer refused its build or repair with an open question: [task, question] (batches r259, r262),
+// passed to the advance, so the task is parked, never built again past the question unread.
 function asked(replies, tasks) {
-  return tasks.map((t, k) => [t, replies[k]]).filter(([, r]) => r && r.question && r.question.trim())
-    .map(([t, r]) => [t.task, r.question.trim()])
+  return tasks.map((t, k) => [t.task, question(replies[k])]).filter(([, q]) => q)
 }
 
 // The run's first request, work batch run, which resumes the batch (batches.run, r274); then the advance, each open question
