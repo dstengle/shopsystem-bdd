@@ -52,6 +52,7 @@ object task
   attributes: status: pending | running | done | failed
   relations: has → workspace (many)
   relations: has → test run (many)
+  relations: has → refused finish (many)
 
 object proposed change
   relations: holds → kept change (many); has → review (many)
@@ -227,4 +228,7 @@ object agent model kind of setting value
   attributes: variant: haiku | sonnet | opus
 
 graph batches.run
+
+object refused finish
+  relations: has → reason (one)
 ```
