@@ -48,6 +48,15 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.62 to 0.63
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**Batches that stop instead of looping (0.63.0).** The batch workflow parks an item whose implementer asks a question
+in its own words, and parks an item whose task's finish is refused a third time in a row for one reason, instead of
+dispatching it again.
+
 ## From 0.61 to 0.62
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
