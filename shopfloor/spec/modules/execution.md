@@ -19,6 +19,8 @@ object review finding kind of text
   attributes: grade: Critical | Important | Minor; triage: fix now | observation | drop
   relations: on → proposed change (many)
   relations: cites → item (one)
+  attributes: status: open | corrected
+  lifecycle status: open → corrected
 
 object workspace
   relations: holds → file | repository | kept change | requirement (many); has → workspace name | shared workspace (many)
