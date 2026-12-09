@@ -106,7 +106,8 @@ def passes_given(step):
 
 @four("WhenRuns", "`work batch park`", *BOTH)
 def batch_park(step):
-    item = step.names[-1]
+    """`work batch park` of the item the When names, with or without its batch and a question (batches r299)."""
+    item = next((name for name in step.names if name in step.context["given"].get("item", {})), step.names[-1])
     batch = T.given(step, "item", item).get("batch", "b1")
     T.prepare(step)
     T.ensure_batch(step)
