@@ -31,6 +31,7 @@ import backlog_items
 import batch_broken
 import batch_commits
 import batch_driver
+import batch_finding_status
 import batch_findings
 import batch_fix
 import batch_git
@@ -190,7 +191,8 @@ def _task(task):
 def poll(root, name):
     """The batch step of the batch `name`, as a dict: its batch, status, instruction, the tasks it is about (`tasks`,
     the first of them `task`), batch brief, review
-    folder, findings file (where `work batch reviewed` reads the reviewer's reply) and review finding it is about (None where it is about none) and the command to report through."""
+    folder, findings file (where `work batch reviewed` reads the reviewer's reply) and review finding it is about (None where it is about none), every review finding with its status (`review findings`,
+    i1316) and the command to report through."""
     batch = batch_plan.find(root, name)
     tasks = [t for t in batch.tasks if _in_batch(root, t)]
     unfixed = _unfixed(root, batch) if batch.status == "building" else []
@@ -215,6 +217,7 @@ def poll(root, name):
             "findings file": str(Path(folder) / "findings.md") if folder else None,
             "review finding": {"finding": finding.fid, "title": finding.title, "item": finding.item,
                                "where": finding.where} if finding else None,
+            "review findings": batch_finding_status.statuses(root, batch),
             "failed tests": batch_broken.failed(root, batch) if instruction in ("fix task", "look at failure") else None,
             "files": clash[2] if clash else None,
             "merge branch": clash[1].branch if clash else None,

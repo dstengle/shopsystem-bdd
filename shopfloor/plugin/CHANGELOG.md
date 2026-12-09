@@ -47,6 +47,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A review finding has a status, open or corrected** (i1316): `work batch next --json` and `work batch advance
+  --json` return every finding of the batch's reviews under `review findings`, each with its status, `corrected` once
+  a commit citing it follows the last review or a later review says it is fixed.
 - **The notes example stores its notes through a driven port** (b865): `docs/examples/notes-cli/` has a port module,
   note storage (store a note, fetch the notes), its port lines with their `Relied on by:`, the core lines that request
   it and handle each of its outcomes in place of two retired ones, and `notes.py` split into the core and `store.py`;
