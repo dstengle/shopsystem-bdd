@@ -97,3 +97,21 @@ def test_it_sends_a_fix_task_to_the_tasks_implementer():
     assert "agentType: 'shopfloor:batch-implementer'" in body and "model: step['agent model']" in body, body
     assert "step['merge branch']" in body and "step['kept change']" in body, "the merge or the amend is not named"
     assert "never work batch review, never the whole suite" in body, "the fix may rerun the review"
+
+
+def test_it_takes_a_question_in_the_implementers_own_words():
+    """i1305: a reply whose report asks in its own words, a `QUESTION:` line or a report ending in a question that names
+    no commit, is its open question, passed to the advance (`--question`), never dispatched as a build again."""
+    source = text()
+    asked = source[source.index("function asked("):]
+    asked = asked[:asked.index("\n}\n")]
+    assert "question(" in asked and "r.question" not in asked, "asked reads only the reply's question field"
+    words = source[source.index("function ownQuestion("):]
+    words = words[:words.index("\n}\n")]
+    assert "QUESTION" in words and ".report" in words, "a QUESTION: line in the report is not read"
+    assert "endsWith('?')" in words and "COMMIT.test(" in words, "a closing question with no commit is not read"
+    assert re.search(r"(?m)^const COMMIT = /.*\[0-9a-f\]\{7,40\}.*/$", source), "no commit pattern"
+    for fn in ("build", "repair", "fix"):
+        body = source[source.index("async function %s(" % fn):]
+        body = body[:body.index("\n}\n")]
+        assert "return asked(" in body, fn

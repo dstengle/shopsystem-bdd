@@ -47,6 +47,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The batch workflow reads a question an implementer asks in its own words** (i1305): `workflows/batch.js` takes
+  a reply whose report has a `QUESTION:` line, or ends in a question naming no commit, as the task's open question and
+  passes it to `work batch advance --question`, so the item is parked instead of its build being dispatched again.
 - **The graphs capability no longer names LangGraph** (i1318): its langgraph-target lines are retired into the LangGraph
   adapter spec, and `spec compile --target graph --operation <op>` now refuses a graph whose operation does not take
   a member line's shared referent, naming the requirement and the referent, as the langgraph target did.
