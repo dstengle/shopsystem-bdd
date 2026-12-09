@@ -48,6 +48,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **batches.run carries a resumed batch on from where it stands** (i1339, batches r293, r294 retiring r263): its
+  running tasks are built only while one is running, and a resumed building batch whose every task is done is
+  submitted, so a rerun of a half-run batch is no longer refused at its fan-out.
 - **`spec compile --target langgraph` refuses a condition's referent whose kind no read binding returns**
   (i1337, LangGraph adapter decision 0007): a While clause ranging over a kind graph.toml holds no `[reads.<kind>]`
   of is refused, naming the kind, before anything is written, rather than compiling a condition that never holds.
