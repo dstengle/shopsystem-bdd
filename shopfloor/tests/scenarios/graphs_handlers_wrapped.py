@@ -182,3 +182,4 @@ def untaken(step):
 
 
 sys.modules["vocab"].handler("ThenDoes", "request")(untaken)     # `features vocab --check`
+sys.modules["vocab"].handler("ThenDoes", "inherit")(untaken)     # `the graph transition g2 inherits ...` (r64)
