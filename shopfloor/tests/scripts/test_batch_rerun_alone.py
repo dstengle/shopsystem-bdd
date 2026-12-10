@@ -66,3 +66,22 @@ def test_kept_ids_failing_focused_are_refused_not_run_alone_again(repo, monkeypa
         batch_tasks.tests_pass(repo, repo, "work batch review", key="batch-1", alone=True)
     assert calls == [["tests/x.py::test_a", "tests/x.py::test_b"]]
     assert batch_rerun.kept(repo, "batch-1") == ["tests/x.py::test_a", "tests/x.py::test_b"]
+
+
+def test_a_run_alone_that_fails_names_each_broken_alone_its_failure_and_each_that_succeeded_alone():
+    """reviews r30: of the whole run's test_a and test_b, test_a fails alone too: it is named with its failure in the
+    run alone, test_b as succeeded alone."""
+    again = done(1, "___ test_a ___\nE   assert False, 'alone too'\n=== short test summary info ===\n"
+                    "FAILED tests/x.py::test_a - alone too\n")
+    names, said = batch_rerun.breaking_alone(done(1, FAILED), again)
+    assert names == ["scenario:tests/x.py::test_a", "failure:E   assert False, 'alone too'",
+                     "alone:tests/x.py::test_b"]
+    assert said == ("\n\nsucceeded alone: tests/x.py::test_b\n\nfailure of tests/x.py::test_a:\n"
+                    "E   assert False, 'alone too'")
+    assert batch_rerun.breaking_alone(done(1, FAILED), done(4, "usage error\n")) == ([], "")
+
+
+def test_tried_alone_gives_the_run_alone_that_failed(repo):
+    calls = []
+    assert batch_rerun.tried_alone(repo, "batch-1", runner(1, calls), done(1, FAILED))[1].returncode == 1
+    assert batch_rerun.tried_alone(repo, "batch-1", runner(0, calls), done(1, FAILED))[1] is None
