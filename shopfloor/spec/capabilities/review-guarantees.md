@@ -67,3 +67,17 @@ What `pr-reviewer` reads and writes in reviewing a batch's change, and where its
 ### [g15] A proposed change the driver has reviewed keeps the reply of pr-reviewer in the findings file of its review folder
 - [r15] While a review folder of a batch holds a review brief for the head of the batch, when the driver reviews the proposed change of the batch, the reviews service shall keep a findings file in the review folder that holds a reply of `pr-reviewer` that follows the review brief and return a review that holds the reply.
 
+### [g16] A review that confirms an earlier finding with a status reason after its status fixes the finding and keeps the reason
+- [r16] While a review of a batch confirms a review finding and the review holds a status reason for the review finding, when a session concludes the review, the reviews service shall keep the review that holds the status reason and set the status of the review finding to `fixed`.
+
+```given
+the findings file findings.md holds "- f1: fixed. Commit 84dd3e9e6 adds the missing check"
+```
+
+### [g17] A review whose reply does not conform to the findings form is not concluded, naming the reply
+- [r17] While a review folder of a batch holds a findings file that holds a reply and the reply does not conform to the findings form, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the reply and the `reply outside the findings form` reason.
+
+```given
+the findings file findings.md holds "- f1: done"
+```
+
