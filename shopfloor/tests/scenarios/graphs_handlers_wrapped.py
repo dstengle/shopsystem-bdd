@@ -124,7 +124,8 @@ def nodes(step, entry):
 
 @W.local("WhenRuns")
 def compiles(step):
-    """`spec compile --json --target graph --operation <op>`, the langgraph target when the When names it."""
+    """`spec compile --json --target graph --operation <op>`, the langgraph target when the When names it, with
+    `--Mermaid-format` when it names the Mermaid format."""
     if not mine(step):
         return False
     w = G.world(step)
@@ -142,6 +143,9 @@ def compiles(step):
         nodes(step, w["operation"])
     target = "langgraph" if langgraph else "graph"
     args = ["compile", "--json", "--target", target, "--operation", w["operation"]]
+    if any(s.name.startswith("the person compiles ") and s.name.endswith(" and the Mermaid format")
+           for s in steps(step)):      # r78
+        args.append("--Mermaid-format")
     step.context["result"] = done = step.run("spec", *args)
     try:
         w["envelope"] = json.loads(done.stdout)

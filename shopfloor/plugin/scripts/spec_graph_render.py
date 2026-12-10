@@ -5,7 +5,9 @@ one capability's (`--capability`), returned as the intermediate form (nodes, tra
 requirement, its outcome, its reason and its guard, a transition of a trigger that is no request nor reply leaving the
 `start` node, each unhandled outcome a dotted edge to the `unhandled` node and each unreached node of the `gap`
 class, the entry node of a declared graph of the `entry` class, each of its exits an `exit: <outcome>` node a
-transition that reaches it ends on, a missing exit of the dashed `missing` class (i1268). Each gap is named in a notice too, an outcome of the entry
+transition that reaches it ends on, a missing exit of the dashed `missing` class (i1268), and an exit of an outcome
+a member line reaches that the operation does not have, drawn and named in a notice (r77, r78, i1276). Each gap is
+named in a notice too, an outcome of the entry
 operation never: its outcomes are the graph's exits, a missing one shown in the graph alone (r75, i1406). `--specification` is the context folder compiled (the root by default).
 
 `--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
@@ -29,6 +31,7 @@ from plumbing.domain_envelope import Response
 UNHANDLED = "an operation outcome that no requirement handles"
 UNREACHED = "an operation that no requirement requests"
 MISSING = "an operation outcome of the graph's operation that no requirement reaches"
+UNDECLARED = "an operation outcome that a requirement reaches and the graph's operation does not have"
 
 
 def _label(text):
@@ -89,6 +92,8 @@ def text(graph):
         out += ["  %s: %s" % (x["operation"], x["outcome"]) for x in graph["exits"]]
         out.append("%s:" % MISSING)
         out += ["  %s: %s" % (x["operation"], x["outcome"]) for x in graph["gaps"]["missing"]]
+        out.append("%s:" % UNDECLARED)
+        out += ["  %s: %s" % (x["operation"], x["outcome"]) for x in graph["gaps"]["undeclared"]]
     if "unrouted" in graph["gaps"]:
         out.append("%s:" % spec_graph_routes.UNROUTED)
         out += ["  %s" % r for r in graph["gaps"]["unrouted"]]
@@ -115,6 +120,9 @@ def notices(graph):
     if graph["gaps"].get("unheld"):       # r67
         out.append({"reason": spec_graph_routes.UNHELD, "names": [n for d in graph["gaps"]["unheld"]
                                                                    for n in (d["decision"], d["line"])]})
+    if graph["gaps"].get("undeclared"):     # r77, r78: drawn as an exit node, and named
+        out.append({"reason": UNDECLARED, "names": ["%s: %s" % (g["operation"], g["outcome"])
+                                                    for g in graph["gaps"]["undeclared"]]})
     out += spec_graph_answers.notices(graph["gaps"])      # r71, r72; a missing exit is the graph's, never named (r75)
     return out
 

@@ -91,8 +91,10 @@ def line(w):
     bound.update({o: GOVERNED for o in said(w, "govern")})
     requests = said(w, "request")
     bound.update({o: REQUESTED for o in requests})
+    lacked = {o for s, t, o, pos in w["facts"] if t == "has" and not pos and w["kinds"].get(o) == "operation outcome"}
+    reply = "return" if set(said(w, "reach")) & lacked else "complete"     # r77: an outcome its operation lacks
     response = ("the notes service shall file the note" if requests else "the notes service shall keep the note"
-                if replied or reasoned or handles else "the notes service shall complete the request to add the note"
+                if replied or reasoned or handles else "the notes service shall %s the request to add the note" % reply
                 if said(w, "reach") else "the notes service shall complete the request")
     fans = [n for n, k in w["kinds"].items() if k == "restriction"]
     if "fan-out" in w["kinds"].values():     # r65: a request of every note, one "whose" clause of each restriction
