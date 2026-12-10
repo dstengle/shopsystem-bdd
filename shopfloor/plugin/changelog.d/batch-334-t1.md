@@ -1,1 +1,0 @@
-- **work batch done names the `kept change citing no item` reason, and batches.run repairs it** (i1394): a finish refused for a commit of the task's own that cites no item names the commit and its reason, and `work batch route` repairs the task with that kept change and its branch, at most twice in a row, so the run no longer ends with no exit.
