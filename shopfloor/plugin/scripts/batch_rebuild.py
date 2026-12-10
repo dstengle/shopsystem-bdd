@@ -37,10 +37,11 @@ def taken(tree, commit, owned):
     there, owned = batch_merge.top(tree), batch_merge.placed(tree, owned)     # git's paths, the top's (b1063)
     held = set(git(there, "ls-tree", "-r", "--name-only", commit).stdout.splitlines())
     here = set(git(there, "ls-files").stdout.splitlines())
-    mine = sorted(p for p in held if batch_merge.is_owned(tree, p, owned))
+    owns = batch_merge.owner(tree, owned)        # the owned paths read once, not per path (i1400)
+    mine = sorted(p for p in held if owns(p))
     for k in range(0, len(mine), 200):
         git(there, "checkout", commit, "--", *mine[k:k + 200])
-    gone = sorted(p for p in here - held if batch_merge.is_owned(tree, p, owned))
+    gone = sorted(p for p in here - held if owns(p))
     if gone:
         git(there, "rm", "-q", "-f", "--", *gone)
 
