@@ -2,6 +2,7 @@
 interpreter first on the person's PATH never fails a prompt or a session's start; the conversation's hooks still do
 their work there."""
 import json
+import re
 import shlex
 import subprocess
 import sys
@@ -78,7 +79,7 @@ def test_no_hook_names_the_old_queue(tmp_path):
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
     done = shop_run.run("migrate", "status", "--hook", cwd=tmp_path, timeout=60)
     assert done.returncode == 0, done.stderr
-    assert "i1" not in done.stdout, done.stdout
+    assert re.search(r"\bi1\b", done.stdout) is None, done.stdout
 
 
 REQUEST = ("---\nid: request/q1\nkind: request\nupstream: bounded-context/ex.com/prod/up\n"

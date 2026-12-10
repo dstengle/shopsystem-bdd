@@ -511,3 +511,9 @@ graph: batches.run
 ### [g317] A batch monitored gives a review finding a later review confirms as fixed
 - [r317] While a review of a batch confirms a review finding, when the person monitors the batch, the batches service shall return the review finding whose status is `fixed`.
 
+### [g318] A node run routed returns a next request for each transition it takes, holding every thing the next operation takes
+- [r318] While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches another graph node for an operation and the operation takes a referent, when the driver routes the node run with a batch, the batches service shall return a next request for the operation that holds the referent.
+
+### [g319] A node run routed on an outcome no transition takes is refused, naming the node and the outcome
+- [r319] While a node run for a graph node has an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome and the `graph node outcome no graph transition takes` reason.
+

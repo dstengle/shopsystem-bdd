@@ -742,6 +742,16 @@ taken: prepare task: shop work batch resume batch-34
 batch-34 building: build task
 ```
 
+#### `shop work batch route`
+
+Routes a node run of the batch's own graph (`batches.run`): given the operation the node ran (`--from`), the outcome
+it ended with (`--outcome`: `done`, `returned` or `refused`) and the file holding its reply (`--reply`), it returns the
+next requests the routing decisions make, each naming every thing its operation takes, from the same queries `shop
+work batch next` reads. `--task`, `--item` and `--finding` name what the node run was about. With `--lines` it lists
+every routing decision with its requirement id instead.\
+Synopsis: `shop work batch route [--from NODE] [--outcome OUTCOME] [--reply REPLY] [--task TASK] [--item ITEM]
+[--finding FINDING] [--lines] [--json] [batch]`
+
 #### `shop work batch resume`
 
 Gives each pending task its worktree, `batch-<n>-t<k>` on the branch `batch-<n>-i<j>` (`batch-<n>-b<j>` for an item `b<j>`), and prints what each running

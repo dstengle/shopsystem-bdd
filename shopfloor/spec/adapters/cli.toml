@@ -2555,3 +2555,14 @@ requirements = [
 batch = { positional = 1, example = "batch-1" }
 item = { positional = 2 }
 question = { option = "--question", example = "Which reading is meant?" }
+
+[operations."batches.route"]
+command = "work batch route"
+cli-only = { options = ["--outcome", "--reply", "--task", "--item", "--finding", "--lines"] }
+requirements = [
+  "batches#r318: While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches another graph node for an operation and the operation takes a referent, when the driver routes the node run with a batch, the batches service shall return a next request for the operation that holds the referent.",
+  "batches#r319: While a node run for a graph node has an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome and the `graph node outcome no graph transition takes` reason.",
+]
+[operations."batches.route".parameters]
+batch = { positional = 1, example = "batch-1" }
+"node run" = { option = "--from", example = "implementers.build" }
