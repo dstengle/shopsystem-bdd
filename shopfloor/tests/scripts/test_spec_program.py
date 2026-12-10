@@ -1,6 +1,6 @@
 """spec_program's conditions (graphs r34, r35, i1244): the model attributes a While box refers to, an attribute's
-value compared among them, and the refusal naming one no read binding supplies; a shared referent the operation does not
-take, inherited (r43, i1277, r64, i1332)."""
+value compared among them, and the refusal naming one no read binding supplies; the things a program's entry operation
+takes (i1383)."""
 import pytest
 import spec_program
 from plumbing import layout
@@ -55,24 +55,18 @@ def test_a_contract_in_its_form_is_read(tmp_path):
     assert spec_program.contract(tmp_path)["nodes"] == {"notes.add": {"agent": "a"}}
 
 
-def test_an_operation_takes_a_shared_referent_of_its_parameter_s_kind_or_a_kind_of_it(monkeypatch):
-    """r43 (i1277), r64 (i1332): a member line's shared referent of a kind the graph's operation takes a parameter of
-    (or a kind it is a kind of) is bound to what the run's request names; one of a kind it does not take is
-    inherited by the line's transition."""
+def test_a_program_takes_the_things_its_entry_operation_takes():
+    """graph-runner r20 (i1383): each parameter of the graph's operation, its name and the kind of thing it names, is
+    what a run's request names; an operation the model does not hold takes none."""
     import domain_model
-    import spec_graph_taken
     from domain_model_parse import Object, Operation, Parameter, Service
-    archive, add = Operation("notes", "archive"), Operation("notes", "add")
-    archive.parameters = (Parameter("note", "object", targets=("note",)),)
-    add.parameters = (Parameter("text", "text"),)
-    model = domain_model.Model(objects={"note": Object("note"), "memo": Object("memo", kind_of="note")},
-                               services={"notes": Service("notes", operations=[archive, add])})
-    assert spec_program.takes(model, "notes.archive", "note") and spec_program.takes(model, "notes.archive", "memo")
-    assert not spec_program.takes(model, "notes.add", "note") and not spec_program.takes(model, "notes.file", "note")
-    shared = [{"ref": "x1", "kind": "note"}]
-    monkeypatch.setattr(spec_graph_taken, "binds", lambda line: shared)
-    assert spec_graph_taken.inherits(model, "notes.archive", "a line") == []
-    assert spec_graph_taken.inherits(model, "notes.add", "a line") == shared
+    archive = Operation("notes", "archive")
+    archive.parameters = (Parameter("note", "object", targets=("note",)), Parameter("text", "text"))
+    model = domain_model.Model(objects={"note": Object("note")},
+                               services={"notes": Service("notes", operations=[archive])})
+    assert spec_program.entered(model, "notes.archive") == [{"name": "note", "kind": "note"},
+                                                            {"name": "text", "kind": None}]
+    assert spec_program.entered(model, "notes.file") == []
 
 
 def test_a_node_binding_grants_its_agent_a_permission_mode_and_allowed_tools(tmp_path):
