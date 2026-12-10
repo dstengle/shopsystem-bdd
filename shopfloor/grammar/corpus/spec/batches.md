@@ -2788,29 +2788,6 @@ shall [x3: service the batches service (constant)]
       keep(e2, subject: x3, object: x5)
 ```
 
-## r293
-Retires: r263. From: i1339 r293.
-
-```reading
-While a batch is `building` and a task of the batch is `running`, when the batches service completes the request to resume the batch, the driver shall build every task of the batch whose status is `running` with the batch brief of the batch.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: batch, x2: task]
-    status(x1) = `building`
-    of(x2, x1)
-    status(x2) = `running`
-  when [x4: request]
-    request(x4, batches.resume, object: x1)
-    complete(e1, subject: x3, object: x4)
-  response
-    every [x6: task]
-      of(x6, x1)
-      status(x6) = `running`
-      scope [x7: batch brief]
-        of(x7, x1)
-        request(e2, implementers.build, subject: x5, object: x6)
-        param(e2, batch brief, x7)
-```
-
 ## r295
 From: b1185 r295.
 
@@ -4224,4 +4201,52 @@ shall [x7: service the batches service (constant), x9: agent the driver (constan
     request(e2, implementers.look at, subject: x9, object: x10, in: x4)
     param(e2, scenario, x3)
     param(e2, batch brief, x11)
+```
+
+## r369
+Retires: r293. From: i1420 r369.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall build the task with the batch brief of the batch.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: batch, x2: task, x3: item]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    or
+      case [x4: requirement]
+        in(x4, x3)
+      case [x5: chore]
+        in(x5, x3)
+  when [x7: request]
+    request(x7, batches.resume, object: x1)
+    complete(e1, subject: x6, object: x7)
+  response [x9: batch brief]
+    of(x9, x1)
+    request(e2, implementers.build, subject: x8, object: x2)
+    param(e2, batch brief, x9)
+```
+
+## r370
+From: i1420 r370.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the item holds no requirement and the item holds no chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: batch, x2: task, x3: item]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    not [x4: requirement]
+      in(x4, x3)
+    not [x5: chore]
+      in(x5, x3)
+  when [x7: request]
+    request(x7, batches.resume, object: x1)
+    complete(e1, subject: x6, object: x7)
+  response
+    request(e2, batches.finish, subject: x8, object: x2)
+    param(e2, batch, x1)
 ```

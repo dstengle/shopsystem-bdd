@@ -27,7 +27,7 @@ import batch_plan
 import langgraph_target
 import shop_run
 from backlog_testing import git, item_text
-from batch_testing import commit_on
+from batch_testing import block, commit_on
 from batches_run_paths_stubs import BATCH, Stubs
 from plumbing import layout, plugin_home
 
@@ -82,7 +82,8 @@ class World(Stubs):
     """A building fixture batch of one running task an item (`items`), each on its branch `batch-1-<item>` after its
     lines commit, and the path's script: the refusals each task's finish gives first (`refusals`, {task: [(reason,
     names)]}), the question each item's build asks (`asks`, {item: question}) and the fix-now findings each review
-    round leaves ([[item]]); a review round past the last is clean."""
+    round leaves ([[item]]); a review round past the last is clean. Each item holds one requirement line, so its task
+    is built (batches r369), never finished with nothing to build (r370)."""
 
     def __init__(self, folder, items, refusals=None, asks=None, rounds=()):
         self.lay = context(folder)
@@ -91,8 +92,9 @@ class World(Stubs):
         self.lock, self.calls, self.reviews = threading.RLock(), [], 0
         self.lay.backlog.mkdir(parents=True, exist_ok=True)
         for item in items:
-            self.lay.backlog.joinpath("%s.md" % item).write_text(item_text(item, title="Item %s" % item,
-                                                                           status="in-batch"))
+            self.lay.backlog.joinpath("%s.md" % item).write_text(item_text(
+                item, title="Item %s" % item, status="in-batch",
+                body="\n## Requirements\n\n%s\n" % block("Item %s" % item, "A line of %s." % item)))
         git(self.root, "add", "-A")
         git(self.root, "commit", "-q", "-m", "the backlog")
         forked = git(self.root, "rev-parse", "HEAD").strip()
