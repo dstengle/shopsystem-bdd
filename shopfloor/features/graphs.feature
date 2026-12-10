@@ -527,3 +527,63 @@ Feature: Graphs
     And the graph transition g3 holds the fan-out f1
     And the specification service returns the graph g2
     And the graph g2 holds the graph transition g3
+
+  @g66 @r66
+  Scenario: A graph compiled for a graph declaration's operation names each member requirement that no routing decision of the declaration takes
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And no routing decision of the graph declaration g1 takes the requirement r1
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the specification service returns the graph g2
+    And the specification service names the requirement r1
+
+  @g67 @r67
+  Scenario: A graph compiled for a graph declaration's operation names each routing decision of the declaration that takes no member requirement
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r2
+    And the graph declaration g1 does not hold the requirement r2
+    And a routing decision r1
+    And the routing decision r1 takes the requirement r2
+    And the graph declaration g1 has the routing decision r1
+    And a specification s1
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the specification service returns the graph g2
+    And the specification service names the routing decision r1
+    And the specification service names the requirement r2
+
+  @g68 @r68
+  Scenario: The langgraph target refuses a graph declaration's operation with a member requirement that no routing decision takes, naming the requirement
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And no routing decision of the graph declaration g1 takes the requirement r1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the specification service refuses this request
+    And the specification service names the requirement r1
+
+  @g69 @r69
+  Scenario: The langgraph target refuses a graph declaration's operation with a routing decision that takes no member requirement, naming the routing decision
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r2
+    And the graph declaration g1 does not hold the requirement r2
+    And a routing decision r1
+    And the routing decision r1 takes the requirement r2
+    And the graph declaration g1 has the routing decision r1
+    And a specification s1
+    When the person compiles the specification s1 with the langgraph target and the operation o1
+    Then the specification service refuses this request
+    And the specification service names the routing decision r1
+    And the specification service names the requirement r2
