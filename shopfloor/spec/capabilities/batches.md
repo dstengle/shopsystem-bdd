@@ -591,3 +591,14 @@ graph: batches.run
 graph: batches.run
 - [r351] While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and the workspace of the task holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
 
+### [g352] A running task whose scenario breaks is not finished, naming the scenario and the breaking scenario reason
+- [r352] While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario and the `breaking scenario` reason.
+
+### [g353] A task whose finish is refused for a breaking scenario, at most twice in a row, is repaired
+graph: batches.run
+- [r353] While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task.
+
+### [g354] A run of a batch awaiting merge ends at once
+graph: batches.run
+- [r354] While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.
+

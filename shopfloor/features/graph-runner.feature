@@ -2,44 +2,6 @@
 Feature: Graph runner
   Narrator: the person
 
-  @g8 @r8
-  Scenario: A node outcome no transition takes refuses the run, naming each node run with its outcome and cost
-    Given a graph node g2
-    And an operation outcome o1
-    And the graph node g2 ends with the operation outcome o1
-    And a graph g1
-    And the graph g1 holds the graph node g2
-    And no graph transition leaves the graph node g2
-    And a node run n1
-    And the graph g1 has the node run n1
-    And a node run n2
-    And the graph g1 has the node run n2
-    And a node run n3
-    And the graph g1 does not have the node run n3
-    And a node run n4
-    And the graph g1 has the node run n4
-    And a node run n5
-    And the graph g1 has the node run n5
-    And a node run n6
-    And the graph g1 has the node run n6
-    And a node run n7
-    And the graph g1 has the node run n7
-    When the specification service runs the graph g1
-    Then the graph runner refuses this request
-    And the graph runner names the graph node g2
-    And the graph runner names the operation outcome o1
-    And the graph runner names the node run n1
-    And the graph runner names the node run n2
-    And the graph runner does not name the node run n3
-    And the graph runner names the operation outcome o2
-    And the node run n4 has the operation outcome o2
-    And the graph runner names the operation outcome o3
-    And the node run n5 has the operation outcome o3
-    And the graph runner names the cost c1
-    And the node run n6 has the cost c1
-    And the graph runner names the cost c2
-    And the node run n7 has the cost c2
-
   @g18 @r18
   Scenario: A run keeps a node run for each next request its routing returns, taking the things it holds and the reply it follows
     Given a node run n1
@@ -107,3 +69,41 @@ Feature: Graph runner
     And the graph runner names the node run n2
     And the graph runner does not name the node run n3
     And the graph runner names `run ending with no exit`
+
+  @g23 @r23
+  Scenario: graph-runner's node-outcome refusal (r8) is relied on by graphs#r70, the line a run is started by, not the retired graphs#r60, so spec check's v_pb3 and v_pb4 pass
+    Given a graph node g2
+    And an operation outcome o1
+    And the graph node g2 ends with the operation outcome o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    And no graph transition leaves the graph node g2
+    And a node run n1
+    And the graph g1 has the node run n1
+    And a node run n2
+    And the graph g1 has the node run n2
+    And a node run n3
+    And the graph g1 does not have the node run n3
+    And a node run n4
+    And the graph g1 has the node run n4
+    And a node run n5
+    And the graph g1 has the node run n5
+    And a node run n6
+    And the graph g1 has the node run n6
+    And a node run n7
+    And the graph g1 has the node run n7
+    When the specification service runs the graph g1
+    Then the graph runner refuses this request
+    And the graph runner names the graph node g2
+    And the graph runner names the operation outcome o1
+    And the graph runner names the node run n1
+    And the graph runner names the node run n2
+    And the graph runner does not name the node run n3
+    And the graph runner names the operation outcome o2
+    And the node run n4 has the operation outcome o2
+    And the graph runner names the operation outcome o3
+    And the node run n5 has the operation outcome o3
+    And the graph runner names the cost c1
+    And the node run n6 has the cost c1
+    And the graph runner names the cost c2
+    And the node run n7 has the cost c2
