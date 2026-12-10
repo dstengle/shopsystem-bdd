@@ -2656,3 +2656,26 @@ Feature: Batches
     Then the driver corrects the review finding r4
     And the driver corrects the review finding r5
     And the driver does not correct the review finding r6
+
+  @g315 @r315
+  Scenario: A task finishes while the tests of another task of its batch run
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And a test run t2
+    And the test run t2 has no duration
+    And the task t1 has the test run t2
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t3
+    And the item i1 has the task t3
+    And the status of the task t3 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t3 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t3
+    Then the batches service sets the status of the task t3 to `done`

@@ -2535,6 +2535,7 @@ requirements = [
   "batches#r296: While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches the changelog entry of the task and the chore does not break in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r298: While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.",
   "batches#r300: While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file and the `Python file exceeding the size limit` reason.",
+  "batches#r315: While a batch is `building` and a task of the batch has a test run that has no duration and another task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.",
 ]
 [operations."batches.finish".parameters]
 batch = { positional = 1, example = "batch-1" }
