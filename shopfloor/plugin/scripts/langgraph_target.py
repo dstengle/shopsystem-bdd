@@ -191,7 +191,14 @@ def program(root, operation):
     """The graph declared for `operation` as a run is wired (decision 0193): {entry, nodes, route, takes},
     each node but the entry with what runs it, the grants of its agent and its parameters, the route command of its
     service and the things the entry operation takes; no transition and no condition, which the route decides."""
+    return wired(root, operation)[0]
+
+
+def wired(root, operation):
+    """(`program`'s wiring, the gaps of what its member lines request and do not answer): spec_graph_answers'
+    unanswered outcomes and unreplied reasons (graphs r73, r74), which the langgraph target names as notices."""
     import domain_model
+    import spec_graph_answers
     held = contract(root)
     model = domain_model.load(root)
     spec_graph.declared(model, operation or "")
@@ -204,5 +211,6 @@ def program(root, operation):
               "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),
               "parameters": parameters(model, cli, n["operation"])}
              for n in graph["nodes"]]
-    return {"entry": operation, "nodes": nodes, "route": routing(model, cli, operation),
-            "takes": entered(model, operation)}
+    wiring = {"entry": operation, "nodes": nodes, "route": routing(model, cli, operation),
+              "takes": entered(model, operation)}
+    return wiring, spec_graph_answers.gaps({n["operation"]: n for n in graph["nodes"]}, read, operation)

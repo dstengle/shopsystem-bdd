@@ -146,18 +146,20 @@ def gherkin(root, args):
 
 def langgraph(root, args):
     """The langgraph target (i1244): the program of the graph declared for `--operation` (langgraph_target), returned
-    with its source, the LangGraph program's Python text, which is what it prints without `--json`."""
+    with its source, the LangGraph program's Python text, which is what it prints without `--json`, and the outcomes
+    and refusal reasons its member lines request and do not answer as notices, as the graph target names them (r73,
+    r74)."""
     import domain_model
     import langgraph_source
     import langgraph_target
     langgraph_target.contract(root)
     spec_graph.declared(domain_model.load(root), args.operation or "")
     spec_graph_routes.refuse(root, args.operation, spec_graph.members(root, args.operation))    # r68, r69
-    program = langgraph_target.program(root, args.operation)
+    program, unanswered = langgraph_target.wired(root, args.operation)
     program["source"] = langgraph_source.source(root, program)
     if not args.json:
         print(program["source"], end="")
-    return Response("returned", program)
+    return Response("returned", program, notices=spec_graph_answers.notices(unanswered))
 
 
 TARGETS = {"gherkin": gherkin, "graph": None, "langgraph": langgraph}
