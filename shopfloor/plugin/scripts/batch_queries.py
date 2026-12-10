@@ -3,8 +3,9 @@ batch route`'s routing decisions (batch_route_build) read a batch through these 
 read one batch alike. Each reads the batch's tasks, branches and items as they stand and changes nothing: the tasks of
 an item still `in-batch` (`in_batch`, `tasks`), the open `fix now` findings no commit cites (`unfixed`), the running
 tasks whose branch holds a kept change citing their item (`built`), the first two tasks whose branches conflict
-(`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), whether every item
-of the batch is parked (`parked`) and whether every task is done (`all_done`)."""
+(`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), every task
+whose branch holds a kept change no task has of its own that cites no item of the batch (`held_uncited`), whether every
+item of the batch is parked (`parked`) and whether every task is done (`all_done`)."""
 import backlog_items
 import batch_commits
 import batch_findings
@@ -87,6 +88,27 @@ def uncited(root, batch, held):
             continue
         bare = [b for b in bare if b.split()[0] not in seen]
         seen.update(b.split()[0] for b in bare)
+        if bare:
+            found.append((task, bare[0]))
+    return found or None
+
+
+def held_uncited(root, batch, held):
+    """[(the task, the first kept change its branch holds that no task of `held` has on its own first-parent line and
+    that cites no item of the batch)] of every such task, in plan order, or None: a kept change merged into the tasks'
+    branches from a side branch, which `uncited` gives no task (r350, r351)."""
+    names = [t.item for t in batch.tasks]
+    since, own = {}, set()
+    for task in held:
+        try:
+            since[task.task] = batch_tasks.lines_commit(root, batch, task)
+            own.update(b.split()[0] for b in batch_commits.uncited(root, since[task.task], task.branch, [], own=True))
+        except Refused:
+            continue
+    found = []
+    for task in [t for t in held if t.task in since]:
+        bare = [b for b in batch_commits.uncited(root, since[task.task], task.branch, names)
+                if b.split()[0] not in own]
         if bare:
             found.append((task, bare[0]))
     return found or None
