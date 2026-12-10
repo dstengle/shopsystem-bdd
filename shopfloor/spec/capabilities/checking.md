@@ -547,6 +547,15 @@ the domain model `spec/modules/specification.md` holds:
 ### [g200] A graph declaration of an operation no service declares fails the check
 - [r200] While this specification holds a graph declaration for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the graph declaration and the operation.
 
+### [g201] An operation a graph declaration's requirement requests with no node binding fails the check
+- [r201] While a graph declaration holds a requirement that requests an operation that has no graph declaration and no adapter contract holds a node binding for the operation, if the person validates this specification, then the specification service shall fail the check and name the operation.
+
+### [g202] A node binding of an operation no domain model holds fails the check
+- [r202] While an adapter contract holds a node binding for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the node binding and the operation.
+
+### [g203] A node binding of an operation no graph declaration's requirement requests fails the check
+- [r203] While an adapter contract holds a node binding for an operation and no graph declaration holds a requirement that requests the operation, if the person validates this specification, then the specification service shall fail the check and name the node binding.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

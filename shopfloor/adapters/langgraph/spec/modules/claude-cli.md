@@ -19,5 +19,5 @@ object final result
   relations: has → cost (one)
 
 service claude-cli
-  operation print(plugin agent)  outcomes: returned → a final result
+  operation print(plugin agent, template, next request, reply)  outcomes: returned → a final result
 ```

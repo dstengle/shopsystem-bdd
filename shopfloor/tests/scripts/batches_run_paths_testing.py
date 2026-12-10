@@ -32,12 +32,6 @@ from batches_run_paths_stubs import BATCH, Stubs
 from plumbing import layout, plugin_home
 
 OPERATION = "batches.run"
-COMMANDS = {"batches.resume": "work batch resume", "batches.finish": "work batch done",
-            "batches.submit": "work batch review", "batches.brief": "work batch brief",
-            "reviews.conclude": "work batch reviewed", "batches.park": "work batch park",
-            "batches.abandon": "work batch abandon"}
-AGENTS = {"implementers.build": "batch-implementer", "implementers.repair": "batch-implementer",
-          "implementers.correct": "batch-implementer", "reviews.review": "pr-reviewer"}
 
 
 def context(folder):
@@ -51,13 +45,11 @@ def context(folder):
 
 def compiled(folder):
     """The program `spec compile --target langgraph` writes for batches.run in a copy of this context, the plugin at
-    its place there and a graph adapter contract binding each node to its command or agent: its source."""
+    its place there and its graph adapter contract as the repository holds it (spec/adapters/graph.toml, i1413):
+    its source."""
     lay = context(folder)
     os.symlink(plugin_home.HOME, lay.folder / Path(plugin_home.HOME).relative_to(plugin_home.PLACE))
-    lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
-    (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(
-        "".join('[nodes."%s"]\ncommand = "%s"\n' % b for b in COMMANDS.items())
-        + "".join('[nodes."%s"]\nagent = "%s"\n' % b for b in AGENTS.items()))
+    assert (lay.adapter_contracts / langgraph_target.CONTRACT).is_file(), lay.adapter_contracts
     done = shop_run.run("shop", "spec", "compile", "--target", "langgraph", "--operation", OPERATION, "--json",
                         cwd=lay.folder)
     said = json.loads(done.stdout)

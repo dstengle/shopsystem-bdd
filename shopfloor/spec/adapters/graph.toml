@@ -1,0 +1,49 @@
+# The graph adapter contract (langgraph_target, decision 0193): what runs each node of a declared graph that
+# `shop spec compile --target langgraph --operation <service>.<operation>` wires, a script command or a plugin agent
+# run headless as `claude -p` with the grants below; the agent's model is its plugin agent definition's.
+# `shop spec check` keeps it to the model both ways (v_graph_unbound, v_graph_binding_no_operation,
+# v_graph_binding_unrequested).
+
+# batches.run: the batch's commands
+[nodes."batches.resume"]
+command = "work batch resume"
+
+[nodes."batches.finish"]
+command = "work batch done"
+
+[nodes."batches.submit"]
+command = "work batch review"
+
+[nodes."batches.brief"]
+command = "work batch brief"
+
+[nodes."reviews.conclude"]
+command = "work batch reviewed"
+
+[nodes."batches.park"]
+command = "work batch park"
+
+[nodes."batches.abandon"]
+command = "work batch abandon"
+
+# batches.run: the plugin agents; an implementer edits its task's worktree and runs python3 and git there
+[nodes."implementers.build"]
+agent = "batch-implementer"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
+
+[nodes."implementers.repair"]
+agent = "batch-implementer"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
+
+[nodes."implementers.correct"]
+agent = "batch-implementer"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
+
+# the reviewer reads only
+[nodes."reviews.review"]
+agent = "pr-reviewer"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep"]
