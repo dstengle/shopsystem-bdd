@@ -1,12 +1,15 @@
 """The routing decisions of batches.run's submit, brief, review, conclude and correct lines (decision 0193, i1381,
-batches r267, r269, r284, r285, r287, r311, r312, r334): one function a transition line, registered with
+batches r267, r269, r284, r285, r287, r312, r339, r341-r343, i1361): one function a transition line, registered with
 batch_route_build's `decides` beside the entry, build, repair, finish and park lines. A refused submit's repairs are the
 ones `work batch next`'s `fix task` names, through the queries it shares (batch_queries): every task of the later of two
-conflicting tasks' item, with the files and the earlier task's branch (r311), and every task whose branch holds a kept
-change citing no item, with that kept change and its branch (r334). A concluded review's open `fix now` findings no
-commit cites are corrected (r312); one that leaves none open ends the run done, its exit node (r287)."""
+conflicting tasks' item, with the files and the earlier task's branch (r341), and only the task whose own kept change
+cites no item, with that kept change and its branch (r342), while the batch's submit is refused at most twice in a row
+for one reason (`work batch review` keeps the count, r340); at the third the item they name is parked, naming the
+reason (r343, r339). A concluded review's open `fix now` findings no commit cites are corrected (r312); one that
+leaves none open ends the run done, its exit node (r287)."""
 import batch_findings
 import batch_queries
+import batch_refusals
 from batch_route_build import decides, ends, request
 
 CONFLICTING, UNCITED = "conflicting kept change", "kept change citing no item"     # batch_review's refusals
@@ -55,11 +58,27 @@ def submit_corrected(run):
     return [request("batches.submit", batch=run.batch.name)]
 
 
-@decides("batches.submit", "refused", "batches#r311", "implementers.repair", reason=CONFLICTING, precondition=True)
+def _refusals(run):
+    """{"reason", "count"} of the batch's refused submits in a row, as `work batch review` keeps them (r340)."""
+    return batch_refusals.kept(run.root, batch_refusals.submit_key(run.batch.name))
+
+
+def _repairing(run):
+    """Whether the batch's submit is refused at most twice in a row (r341, r342): its repairs hold."""
+    return _refusals(run)["count"] < batch_refusals.PARK_AT
+
+
+def _conflict(run):
+    """(the later task, the earlier one, the files) of the batch's first two conflicting tasks, or None."""
+    return batch_queries.conflict(run.root, batch_queries.tasks(run.root, run.batch))
+
+
+@decides("batches.submit", "refused", "batches#r341", "implementers.repair", reason=CONFLICTING, precondition=True)
 def repair_conflicting(run):
-    """r311: every task of the later of two conflicting tasks' item is repaired with the files they conflict on and
-    the earlier task's branch, its kept change the later task's branch's."""
-    clash = batch_queries.conflict(run.root, batch_queries.tasks(run.root, run.batch))
+    """r341: while the batch's submit is refused at most twice in a row, every task of the later of two conflicting
+    tasks' item is repaired with the files they conflict on and the earlier task's branch, its kept change the later
+    task's branch's."""
+    clash = _conflict(run) if _repairing(run) else None
     if clash is None:
         return None
     later, earlier, files = clash
@@ -69,12 +88,40 @@ def repair_conflicting(run):
             for t in batch_queries.tasks(run.root, run.batch) if t.item == later.item]
 
 
-@decides("batches.submit", "refused", "batches#r334", "implementers.repair", reason=UNCITED, precondition=True)
+@decides("batches.submit", "refused", "batches#r342", "implementers.repair", reason=UNCITED, precondition=True)
 def repair_uncited(run):
-    """r334: every task whose branch holds a kept change citing no item is repaired with that kept change, its short
-    sha, and the task's branch."""
-    bare = batch_queries.uncited(run.root, run.batch, batch_queries.tasks(run.root, run.batch))
+    """r342: while the batch's submit is refused at most twice in a row, only the task whose own kept change cites no
+    item is repaired, with that kept change, its short sha, and the task's branch; a task whose branch merged it is
+    not."""
+    bare = batch_queries.uncited(run.root, run.batch, batch_queries.tasks(run.root, run.batch)) if _repairing(
+        run) else None
     if not bare:
         return None
     return [request("implementers.repair", batch=run.batch.name, task=t.task, item=t.item, file=[], branch=t.branch,
                     kept_change=kept.split()[0]) for t, kept in bare]
+
+
+def _park(run, items):
+    """The items `items` parked, each with the reason the batch's submit was refused three times in a row."""
+    found = _refusals(run)
+    why = found["reason"] or "; ".join(run.reasons)
+    return [request("batches.park", batch=run.batch.name, item=item,
+                    question=batch_refusals.question(run.batch.name, found["count"], why, "work batch review"))
+            for item in dict.fromkeys(items)]
+
+
+@decides("batches.submit", "refused", "batches#r343", "batches.park", reason=CONFLICTING, precondition=True)
+def park_conflicting(run):
+    """r343: the later of two conflicting tasks' item is parked, naming the reason, when the batch's submit is refused
+    a third time in a row."""
+    clash = None if _repairing(run) else _conflict(run)
+    return _park(run, [clash[0].item]) if clash else None
+
+
+@decides("batches.submit", "refused", "batches#r339", "batches.park", reason=UNCITED, precondition=True)
+def park_uncited(run):
+    """r339: the item of the task whose own kept change cites no item is parked, naming the reason, when the batch's
+    submit is refused a third time in a row."""
+    bare = None if _repairing(run) else batch_queries.uncited(run.root, run.batch,
+                                                                batch_queries.tasks(run.root, run.batch))
+    return _park(run, [t.item for t, _ in bare]) if bare else None

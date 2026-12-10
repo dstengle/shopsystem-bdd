@@ -12,10 +12,12 @@ from plumbing import layout
 FEATURES = "features"
 
 
-def uncited(root, since, branch, names):
+def uncited(root, since, branch, names, own=False):
     """`<short sha> "<subject>"` of each commit on `branch` after `since` with no `Item: <item>` line for one of the
-    item names `names` (D10)."""
-    out = git(root, "log", "--format=%h%x00%s%x00%(trailers:key=Item,valueonly,separator=%x2c)%x00%B%x1e",
+    item names `names` (D10); `own`, only the branch's own commits, on its first-parent line, not one a merge brought
+    in from another branch (batches r342)."""
+    out = git(root, "log", *(["--first-parent"] if own else []),
+              "--format=%h%x00%s%x00%(trailers:key=Item,valueonly,separator=%x2c)%x00%B%x1e",
               "%s..%s" % (since, branch)).stdout
     found = []
     for entry in filter(str.strip, out.split("\x1e")):

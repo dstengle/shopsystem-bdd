@@ -1,20 +1,24 @@
-"""Handlers of batches' submit lines routed (r334, i1381, decision 0193), first in their keys' chains: over
-batches_handlers_driven_review's Givens (the kept change citing no item on the workspace's branch, the submit the
-When's reply is on), the When leaves the batch as the reply does, `work batch review` refused, and runs `work batch
-route <batch> --from batches.submit --outcome refused --reply <file> --json`, the reply the refused submit's own
-envelope; the Thens read the route's next requests: `the workspace w2 has the branch b2` binds the branch of the
-workspace's task, and `the driver repairs the task t2 with the kept change k1 and the branch b2` is a repair of the
-task holding the kept change's short sha and that branch."""
+"""Handlers of batches' submit lines of a kept change citing no item routed (r339, r342, i1381, i1361, decision
+0193), first in their keys' chains: over batches_handlers_driven_review's Givens (the task's kept change citing no item
+on its branch, the submit the When's reply is on) and batches_handlers_submit_refused's (the batch's refused submits in
+a row), the When leaves the batch as the reply does, `work batch review` refused once for each refused submit (the
+last the When's own, kept by the review), and runs `work batch route <batch> --from batches.submit --outcome refused
+--reply <file> --json`, the reply the refused submit's own envelope; the Thens read the route's next requests: `the
+task t1 has the workspace w1` and `the workspace w1 has the branch b2` bind the branch of the task, `the driver repairs
+the task t1 with the kept change k1 and the branch b2` is a repair of the task alone holding the kept change's short
+sha and that branch, and `the driver parks the item i1` and `names the reason r2` the park of the task's item with the
+reason of the refused submits kept."""
 import json
 import re
 import sys
 from pathlib import Path
 
 import batch_git
+import batch_refusals
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g334"}
+GROUPS = {"g339", "g342"}
 
 
 def mine(step):
@@ -59,13 +63,19 @@ def submit_refused(step):
         return False
     _shape(step)
     batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
+    before = step.context.get("submit refused", {}).get("before", [])
+    for _ in before[1:]:     # the batch's earlier refused submits in a row (r342, r339)
+        earlier = T.run_batch(step, "review", batch, "--json")
+        assert earlier.returncode != 0, (earlier.stdout, earlier.stderr)
     done = T.run_batch(step, "review", batch, "--json")
     assert done.returncode != 0, (done.stdout, done.stderr)
     envelope = T.outside(step) / "submit-refused.json"
     envelope.write_text(done.stdout, encoding="utf-8")
     routed = T.run_batch(step, "route", batch, "--from", "batches.submit", "--outcome", "refused", "--reply",
                          str(envelope), "--json")
-    world(step).update(refusal=json.loads(done.stdout), response=json.loads(routed.stdout))
+    kept = batch_refusals.kept(step.repo, batch_refusals.submit_key(batch))
+    assert kept["count"] == max(len(before), 1), (step.text, kept)
+    world(step).update(refusal=json.loads(done.stdout), response=json.loads(routed.stdout), kept=kept)
 
 
 def _task_of(step, workspace):
@@ -81,6 +91,9 @@ def has_branch(step):
     if not mine(step):
         return False
     (k1, workspace), (k2, branch) = F.parts(step)
+    if (k1, k2) == ("task", "worktree"):        # `the task t1 has the workspace w1`: the task's branch in the plan
+        assert T.task_row(step, workspace)[1], (step.text, workspace)
+        return None
     assert (k1, k2) in (("worktree", "branch"), ("worktree", "git branch")), (step.text, F.parts(step))
     found = T.task_row(step, _task_of(step, workspace))[1]
     assert found, (step.text, workspace)
@@ -90,7 +103,7 @@ def has_branch(step):
 @first("ThenDoes", "repair")
 def repairs(step):
     """`the driver repairs the task t2 with the kept change k1 and the branch b2`: the route returned a repair of the
-    task, made by r334's routing decision, holding the kept change's short sha, the one the refusal names, and the
+    task, made by r342's routing decision, holding the kept change's short sha, the one the refusal names, and the
     branch b2 is bound to."""
     if not mine(step):
         return False
@@ -103,5 +116,37 @@ def repairs(step):
     assert named and sha.startswith(named[0]), (step.text, w["refusal"])
     task = T.task_id(step, task)
     held = [r for r in found["content"]["requests"] if r["operation"] == "implementers.repair" and r["task"] == task]
-    assert held and all(r["lines"] == ["batches#r334"] and r["branch"] == branch and sha.startswith(r["kept change"])
+    assert held and all(r["lines"] == ["batches#r342"] and r["branch"] == branch and sha.startswith(r["kept change"])
                         and r["kept change"] for r in held), (step.text, found)
+    others = [r for r in found["content"]["requests"] if r not in held]
+    assert not others, (step.text, found)      # only the task whose own kept change it is (r342)
+
+
+def _parks(step):
+    """The route's requests to park, each of r339 alone, and no repair."""
+    found = world(step)["response"]
+    assert found["outcome"] == "returned", (step.text, found)
+    requests = found["content"]["requests"]
+    held = [r for r in requests if r["operation"] == "batches.park"]
+    assert held and held == requests and all(r["lines"] == ["batches#r339"] for r in held), (step.text, found)
+    return held
+
+
+@first("ThenDoes", "park")
+def parks(step):
+    """`the driver parks the item i1`: the batch's submit refused a third time in a row for one reason, the route
+    requested the park of the item of the task whose own kept change cites no item (r339)."""
+    if not mine(step):
+        return False
+    assert [r["item"] for r in _parks(step)] == [B.ident(step.names[-1])], (step.text, _parks(step))
+
+
+@first("ThenDoes", "name")
+def names(step):
+    """`the driver names the reason r2`: the park's question names the reason of the latest refused submit, the one
+    `work batch review` kept with the count of three."""
+    if not mine(step):
+        return False
+    kept = world(step)["kept"]
+    assert kept["count"] == 3 and kept["reason"], (step.text, kept)
+    assert all(kept["reason"] in r["question"] for r in _parks(step)), (step.text, _parks(step), kept)

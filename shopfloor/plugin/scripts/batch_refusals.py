@@ -63,12 +63,31 @@ def finishing(root, key):
     forget(root, key)
 
 
+def submit_key(batch):
+    """The key a batch's refused submits in a row are kept under: `<batch>-submit`, beside its tasks' `<batch>-t<k>`."""
+    return "%s-submit" % batch
+
+
+@contextmanager
+def submitting(root, batch):
+    """`work batch review` of the batch `batch`: a refusal of it counted with its reason before it is raised again
+    (batches r340), the reason with the tests its run failed (batch_rerun keeps them under the batch's name), and the
+    count forgotten once the submit is done, so a refusal with another reason or a submit done starts it again."""
+    try:
+        yield
+    except Refused as why:
+        count(root, submit_key(batch), reason(why, batch_rerun.kept(root, batch)))
+        raise
+    forget(root, submit_key(batch))
+
+
 def forget(root, key):
     """The task `key`'s refused finishes forgotten: its finish done, or its item parked."""
     where(root, key).unlink(missing_ok=True)
 
 
-def question(task, n, why):
-    """The question its item is parked with: the reason its finish was refused `n` times in a row."""
-    return "work batch done refused %s %d times in a row for one reason, which its repairs did not reach: %s" % (
-        task, n, why)
+def question(task, n, why, command="work batch done"):
+    """The question its item is parked with: the reason its finish (or, `command` `work batch review`, its batch's
+    submit) was refused `n` times in a row."""
+    return "%s refused %s %d times in a row for one reason, which its repairs did not reach: %s" % (
+        command, task, n, why)
