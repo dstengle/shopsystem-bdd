@@ -145,18 +145,16 @@ async function fix(step) {
 // then submits once. It never runs work batch review nor the whole suite.
 async function settle(step) {
   const tasks = (step.tasks && step.tasks.length) ? step.tasks : [step.task]
-  return parallel(tasks.map(t => () => settleTask(step, t)))
-}
-
-async function settleTask(step, t) {
-  const kept = t['kept change'] || step['kept change']
-  const what = step['merge branch']
-    ? `Its branch conflicts with ${step['merge branch']} in ${(step.files || []).join(', ')}: merge ${step['merge branch']} into ${t.branch} and settle each file so both items' changes hold, the merge commit ending with \`Item: ${t.item}\`.`
-    : kept
-    ? `The commit ${kept} on ${t.branch} cites no item of the batch: amend it (or reword it in a rebase of the task's own commits) so its message ends with the trailer \`Item: ${t.item}\` as its last paragraph.`
-    : `The whole-suite run of work batch review failed on ${t.branch}: fix the failed tests ${JSON.stringify(step['failed tests'] || [])}, commits ending with \`Item: ${t.item}\`.`
-  return agent(`You fix task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it). ${what} Run only the tests your change reaches; never work batch review, never the whole suite: advance submits the batch once you are done.\n\n${RULES}\n\nReply with what you did and your commits, or with one question.`,
-    { label: `${B} ${t.task} ${t.item} fix task`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
+  return parallel(tasks.map(t => () => {
+    const kept = t['kept change'] || step['kept change']
+    const what = step['merge branch']
+      ? `Its branch conflicts with ${step['merge branch']} in ${(step.files || []).join(', ')}: merge ${step['merge branch']} into ${t.branch} and settle each file so both items' changes hold, the merge commit ending with \`Item: ${t.item}\`.`
+      : kept
+      ? `The commit ${kept} on ${t.branch} cites no item of the batch: amend it (or reword it in a rebase of the task's own commits) so its message ends with the trailer \`Item: ${t.item}\` as its last paragraph.`
+      : `The whole-suite run of work batch review failed on ${t.branch}: fix the failed tests ${JSON.stringify(step['failed tests'] || [])}, commits ending with \`Item: ${t.item}\`.`
+    return agent(`You fix task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it). ${what} Run only the tests your change reaches; never work batch review, never the whole suite: advance submits the batch once you are done.\n\n${RULES}\n\nReply with what you did and your commits, or with one question.`,
+      { label: `${B} ${t.task} ${t.item} fix task`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
+  }))
 }
 
 async function judge(step) {

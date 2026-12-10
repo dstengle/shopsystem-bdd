@@ -8,6 +8,7 @@ and the step it returned, and how the workflow dispatches that step. A correctio
 implementer's question passed to the advance as the finding's item's (`--question <item> <text>`). A submit refused:
 a kept change on the task's branch that cites no item, `work batch review` refused naming it."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,7 +19,8 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g266", "g267", "g269", "g270", "g271", "g272", "g286", "g288"}
+GROUPS = {"g266", "g267", "g269", "g270", "g271", "g288", "g310", "g312"}
+OTHER = "i94"                # r310's item whose task's workspace holds no uncited kept change
 QUESTION = "Which of the two readings does the finding mean?"
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")
@@ -71,6 +73,34 @@ for _key in FACTS:
     first(*_key)(given_fact)
 
 
+@first("GivenDoesNot", "holds")
+def given_unheld(step):
+    """`the workspace w4 does not hold the kept change k1`: the workspace's task is of another item, whose branch holds
+    only kept changes that cite it."""
+    if not mine(step):
+        return False
+    world(step).setdefault("unheld", []).append(parts(step)[0][1])
+
+
+def _of_workspace(step, workspace):
+    """The task the scenario gives the workspace `workspace` (`the task t4 has the workspace w4`)."""
+    texts = " ".join(W.scenario_texts(step))
+    return next(m.group(1) for m in re.finditer(r"the task (\w+) has the workspace (\w+)", texts)
+                if m.group(2) == workspace)
+
+
+def _unheld(step, items):
+    """Each task whose workspace holds no kept change citing no item made a task of `OTHER`, the world's own in-batch
+    item `OWN_IN` kept for the rest (r310)."""
+    if not world(step).get("unheld"):
+        return
+    for name, title in ((T.OWN_IN, "an item the world builds"), (OTHER, "an item whose kept changes cite it")):
+        B.write_item(step, name, title=title, status="in-batch")
+        items.setdefault(name, {})
+    for workspace in world(step)["unheld"]:
+        T.given(step, "task", _of_workspace(step, workspace))["item"] = OTHER
+
+
 def _batch(step):
     return T.batch_name(step, next(iter(step.context["given"]["batch"])))
 
@@ -120,6 +150,7 @@ def _shape(step):
     for name in list(step.context.get("items", {})):
         B.write_item(step, name, status="in-batch")
         items.setdefault(name, {})
+    _unheld(step, items)
     for found in step.context["given"].get("commit", {}).values():     # batches_handlers_settle's kept change
         if found.get("uncited"):
             found.setdefault("item", next(iter(items), T.OWN_IN))
@@ -255,18 +286,41 @@ def abandons(step):
     assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "status") == "abandoned", step.text
 
 
-@first("ThenDoes", "repair")
-def repairs(step):
-    """`the driver repairs the task t1`: the submit refused naming the kept change that cites no item, the advance
-    returned `fix task` with the task and the kept change, which batch.js dispatches to the task's implementer."""
-    if not mine(step):
-        return False
+def _repaired(step):
+    """The ids of the tasks the step's `fix task` repairs, each with its kept change named in the refusal (r310)."""
     found = _step(step)
     assert "cites no item" in world(step).get("refusal", ""), (step.text, world(step))
     assert found["instruction"] == "fix task" and found["kept change"], (step.text, found)
-    assert found["kept change"][:7] in world(step)["refusal"], (step.text, found, world(step)["refusal"])
-    assert found["task"]["task"] == T.task_id(step, step.names[-1]), (step.text, found)
+    for task in found["tasks"]:
+        assert task["kept change"][:7] in world(step)["refusal"], (step.text, found, world(step)["refusal"])
+    return [t["task"] for t in found["tasks"]]
+
+
+def _fans_out(call):
+    """Whether batch.js's function `call` dispatches one agent for each task of the step (`step.tasks`) in parallel."""
+    body = _source().split("async function %s(step)" % call, 1)[-1].split("\n}\n", 1)[0]
+    return "parallel(" in body and "step.tasks" in body
+
+
+@first("ThenDoes", "repair")
+def repairs(step):
+    """`the driver repairs the task t2`: the submit refused naming the kept change that cites no item, the advance
+    returned `fix task` fanned out over every task whose workspace holds one (`tasks`, each with its `kept change`),
+    which batch.js dispatches to each task's implementer."""
+    if not mine(step):
+        return False
+    assert T.task_id(step, step.names[-1]) in _repaired(step), (step.text, _step(step))
     assert _dispatches("fix task", "settle"), (step.text, "batch.js does not repair a task's kept change")
+    assert _fans_out("settle"), (step.text, "batch.js does not repair every task of the step")
+
+
+@first("ThenDoesNot", "repair")
+def repairs_not(step):
+    """`the driver does not repair the task t4`: the task whose workspace holds no such kept change is not among the
+    step's tasks."""
+    if not mine(step):
+        return False
+    assert T.task_id(step, step.names[-1]) not in _repaired(step), (step.text, _step(step))
 
 
 @first("ThenDoes", "set")

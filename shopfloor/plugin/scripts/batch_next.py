@@ -93,8 +93,9 @@ def _conflict(root, tasks):
 
 
 def _uncited(root, batch, tasks):
-    """(the task, its first kept change that cites no item it may cite) of the first task whose branch holds one since
-    its lines commit, in plan order, or None: what `work batch review` refuses (i1239)."""
+    """[(the task, its first kept change that cites no item it may cite)] of every task whose branch holds one since
+    its lines commit, in plan order, or None: what `work batch review` refuses (i1239, r310)."""
+    found = []
     for task in tasks:
         try:
             bare = batch_commits.uncited(root, batch_tasks.lines_commit(root, batch, task), task.branch,
@@ -102,8 +103,8 @@ def _uncited(root, batch, tasks):
         except Refused:
             continue
         if bare:
-            return task, bare[0]
-    return None
+            found.append((task, bare[0]))
+    return found or None
 
 
 def _parked(root, batch):
@@ -120,7 +121,8 @@ def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, p
     tasks whose branch holds a kept change citing their item, `broken` the task to fix for a refused submit (or None),
     `kept` whether a refused submit's failed run is kept with no task to fix it (`look at failure`, b703), `clash`
     (later task, earlier task, files) of two task branches that conflict (b710), `parked` whether every item of the
-    batch is `needs-input` (`abandon batch`, b722), `bare` (task, kept change) of a commit citing no item (i1239).
+    batch is `needs-input` (`abandon batch`, b722), `bare` [(task, kept change)] of each task's commit citing no item
+    (i1239, r310).
     `build task` and `prepare task` are about every task that takes the step, so that they are built side by side
     (b702); `finish task` (the first built running task), `park item` and `fix task` about one."""
     if batch.status not in ("building", "in-review"):
@@ -145,8 +147,8 @@ def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, p
         return "prepare task", pending, None
     if clash is not None:     # every task of the later item (r311)
         return "fix task", [t for t in tasks if t.item == clash[0].item] or [clash[0]], None
-    if bare is not None:
-        return "fix task", [bare[0]], None
+    if bare is not None:     # every task whose branch holds one (r310)
+        return "fix task", [task for task, _ in bare], None
     if broken is not None:
         return "fix task", [broken], None
     if kept:
@@ -162,8 +164,8 @@ def report(batch, instruction, tasks, finding, clash=None, bare=None):
         return "%s merged into %s with %s settled, a commit citing Item: %s, then shop work batch review %s" % (
             clash[1].branch, clash[0].branch, ", ".join(clash[2]), clash[0].item, name)
     if instruction == "fix task" and bare:
-        return "%s on %s amended to end with Item: %s, the reached tests run, then shop work batch advance %s" % (
-            bare[1], bare[0].branch, bare[0].item, name)
+        return "; ".join("%s on %s amended to end with Item: %s, the reached tests run" % (
+            sha, task.branch, task.item) for task, sha in bare) + ", then shop work batch advance %s" % name
     if instruction == "build task":
         return "; ".join("a commit on %s citing Item: %s, then shop work batch done %s %s" % (
             t.branch, t.item, name, t.task) for t in tasks)
@@ -205,13 +207,14 @@ def poll(root, name):
     instruction, picked, finding = pick(batch, tasks, unfixed, _built(root, batch, tasks), broken, kept, clash,
                                    batch.status == "building" and _parked(root, batch), bare)
     clash = clash if instruction == "fix task" and clash and clash[0] in picked else None
-    bare = bare if instruction == "fix task" and picked and bare and picked[0] is bare[0] else None
+    bare = bare if instruction == "fix task" and clash is None and bare and bare[0][0] in picked else None
+    held = dict((task.task, sha) for task, sha in bare or ())
     folder = None
     if instruction == "review change":
         folder = str(batch_findings.scratch(root, batch, len(batch_findings.reviews(root, batch)) + 1).resolve())
     return {"batch": batch.name, "status": batch.status, "instruction": instruction,
             "task": _task(picked[0]) if picked else None,
-            "tasks": [_task(t) for t in picked],
+            "tasks": [dict(_task(t), **({"kept change": held[t.task]} if t.task in held else {})) for t in picked],
             "batch brief": str(batch_driver.path(root, batch.name)) if instruction == "build task" else None,
             "review folder": folder,
             "findings file": str(Path(folder) / "findings.md") if folder else None,
@@ -221,7 +224,7 @@ def poll(root, name):
             "failed tests": batch_broken.failed(root, batch) if instruction in ("fix task", "look at failure") else None,
             "files": clash[2] if clash else None,
             "merge branch": clash[1].branch if clash else None,
-            "kept change": bare[1] if bare else None,
+            "kept change": bare[0][1] if bare else None,
             "report": report(batch, instruction, picked, finding, clash, bare),
             **dispatched(root, instruction)}
 
