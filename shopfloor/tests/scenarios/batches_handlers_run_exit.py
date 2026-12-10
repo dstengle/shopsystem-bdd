@@ -1,4 +1,4 @@
-"""Handlers of the batch run's exit lines (batches r276 and r287, i1266, i1285, i1316, i1381): the reply that ends the
+"""Handlers of the batch run's exit lines (batches r337 and r287, i1266, i1285, i1316, i1381): the reply that ends the
 run. A review concluded with no finding to fix now (the batch submitted, its review's brief written and the reviewer's
 reply saved at its findings file, no finding in it, concluded by `work batch reviewed --json`) is routed (decision
 0193): `work batch route <batch> --from reviews.conclude --outcome done --reply <file> --json`, the reply the
@@ -11,7 +11,7 @@ import sys
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g276", "g287"}
+GROUPS = {"g337", "g287"}
 NONE = "## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\nNone.\n"
 FACTS = (("GivenK", "review"), ("GivenDoes", "has"), ("GivenNo", "review finding"))
 
@@ -138,3 +138,23 @@ def refuses(step):
     assert found["errors"] == [{"reason": "batch abandoned", "names": ["batch:%s" % n]}], (step.text, found)
     assert found["content"]["status"] == "abandoned" and found["content"]["instruction"] == "stop", (step.text, found)
     assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "status") == "abandoned", step.text
+
+
+@first("ThenDoes", "name")
+def names(step):
+    """`the batches service names `batch abandoned``: the run's refusal gives the reason, and the route of the abandon
+    ends the run refused with it (r337)."""
+    if not mine(step):
+        return False
+    reason = step.nps[0].strip("`")
+    assert reason in [e["reason"] for e in _response(step)["errors"]], (step.text, _response(step))
+    n = _batch(step)
+    reply = T.outside(step) / "abandoned.json"
+    reply.write_text(json.dumps({"outcome": "done", "errors": [], "content": {}}), encoding="utf-8")
+    routed = json.loads(_run(step, "route", n, "--from", "batches.abandon", "--outcome", "done", "--reply", str(reply),
+                             "--json").stdout)
+    ends = routed["content"]["ends"]
+    assert ends == {"outcome": "refused", "reason": reason}, (step.text, routed)
+    lines = json.loads(_run(step, "route", "--lines", "--json").stdout)["content"]
+    exits = [d["line"] for d in lines if d["node"] == "batches.abandon" and d["outcome"] == "done" and d["exit"]]
+    assert exits == ["batches#r337"], (step.text, exits)

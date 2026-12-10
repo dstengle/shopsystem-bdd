@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r261, r264, r271, r276, r290, r293, r320-r332): one function a transition line,
+batches r261, r264, r271, r290, r293, r320-r332, r337): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -212,7 +212,7 @@ def submit_parked(run):
     return _submit(run)
 
 
-@decides("batches.abandon", "done", "batches#r276", None, exit="refused")
+@decides("batches.abandon", "done", "batches#r337", None, exit="refused")
 def abandoned(run):
-    """r276: a batch abandoned ends its run refused."""
+    """r337: a batch abandoned ends its run refused, naming the `batch abandoned` reason."""
     return ends("refused", "batch abandoned")
