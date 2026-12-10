@@ -467,3 +467,6 @@ graph: batches.run
 ### [g299] An item parked with its batch and a question is suspended with the question
 - [r299] While an item in a batch is `in-batch`, when a session parks the item with the batch and a question, the batches service shall suspend the item with the question.
 
+### [g300] A task whose kept change pushes a Python file over the size limit is not finished, naming the Python file exceeding the size limit reason
+- [r300] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file and the `Python file exceeding the size limit` reason.
+

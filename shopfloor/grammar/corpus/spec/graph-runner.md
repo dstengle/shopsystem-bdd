@@ -324,3 +324,51 @@ shall [x9: service the specification service (constant), x11: service the graph 
         of(x17, x16)
         name(e7, subject: x11, object: x17)
 ```
+
+## r14
+From: i1332 r14.
+
+```reading
+While a graph transition leaves a graph node that has a node run that takes a read object and the graph transition inherits a shared referent and the graph transition holds a precondition that the shared referent satisfies and the graph transition reaches another graph node, when the specification service runs a graph that holds the graph transition, the graph runner shall keep a node run of the graph node.
+shall [x8: service the specification service (constant), x10: service the graph runner (constant)]
+  while [x1: graph transition, x2: graph node, x3: node run, x4: read object, x5: shared referent, x6: precondition, x7: graph node]
+    take#3(subject: x3, object: x4)
+    of(x3, x2)
+    leave(subject: x1, object: x2)
+    inherit(subject: x1, object: x5)
+    satisfy#2(subject: x5, object: x6)
+    in(x6, x1)
+    distinct(x7, x2)
+    reach#2(subject: x1, object: x7)
+  when [x9: graph]
+    in(x1, x9)
+    request(e1, graph runner.run, subject: x8, object: x9)
+  response [x11: node run]
+    of(x11, x7)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r15
+From: i1332 r15.
+
+```reading
+While a graph transition inherits a shared referent and the graph transition holds a precondition and the shared referent satisfies no precondition that the graph transition holds and the graph transition reaches a graph node and one graph transition reaches the graph node, when the specification service runs a graph that holds the graph transition, the graph runner shall not keep a node run of the graph node.
+shall [x7: service the specification service (constant), x9: service the graph runner (constant)]
+  while [x1: graph transition, x2: shared referent, x3: precondition, x5: graph node]
+    inherit(subject: x1, object: x2)
+    in(x3, x1)
+    not [x4: precondition]
+      in(x4, x1)
+      satisfy#2(subject: x2, object: x4)
+    reach#2(subject: x1, object: x5)
+    count exactly 1 [x6: graph transition]
+      scope
+        reach#2(subject: x6, object: x5)
+  when [x8: graph]
+    in(x1, x8)
+    request(e1, graph runner.run, subject: x7, object: x8)
+  response
+    not [x10: node run]
+      of(x10, x5)
+      keep(e2, subject: x9, object: x10)
+```

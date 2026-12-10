@@ -580,12 +580,12 @@ shall [x1: service the graph runner (constant), x4: service the specification se
         keep(e2, subject: x4, object: x5)
 ```
 
-## r63
-Retires: r43. From: i1318 r63.
+## r64
+Retires: r63. From: i1332 r64.
 
 ```reading
-While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, if the person compiles the specification with the graph target and the operation, then the specification service shall refuse the request and name the requirement and the shared referent.
-shall [x6: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that inherits the shared referent.
+shall [x6: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant)]
   while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: shared referent]
     of(x1, x2)
     in(x3, x4)
@@ -593,12 +593,13 @@ shall [x6: agent the person (constant), x7: compile target the graph target (con
     not
       take#2(subject: x2, object: x5)
     of(x5, x3)
-  if
+  when
     request(e1, specification.compile, subject: x6, object: x4)
     param(e1, compile target, x7)
     param(e1, operation, x2)
-  response
-    refuse(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x3)
-    name(e4, subject: x8, object: x5)
+  response [x9: graph, x10: graph transition]
+    for(x10, x3)
+    inherit(subject: x10, object: x5)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
 ```

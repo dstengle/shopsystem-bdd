@@ -61,10 +61,14 @@ def facts(w, term, kind=None, of=None, positive=True):
 
 
 def given(step):
-    """A Given kept: `a graph node g1` as a kind, `the graph g1 has the node run n1` as a fact."""
+    """A Given kept: `a graph node g1` as a kind, `the graph g1 has the node run n1` as a fact, the given data of an
+    instance (`the precondition `p1` holds "..."`) as its text under `data`."""
     w = world(step)
     if step.template == "GivenK":
         w["kinds"][step.names[0]] = step.kind
+        return
+    if step.template == "GivenCode":     # given data: `the read object `r1` holds "note-1, ..."`
+        w.setdefault("data", {})[step.names[0].strip("`")] = step.quoted[0].strip('"')
         return
     subject = None if (step.subject or "").startswith("no ") else step.names[0]
     w["facts"].append((subject, step.term, step.names[-1] if len(step.names) > 1 else None,

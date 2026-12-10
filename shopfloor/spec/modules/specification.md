@@ -331,7 +331,7 @@ service specification
     outcomes: done → the contract | refused: bounded context with no contract, id not in the context id form, bounded context unreachable, bounded context failing, bounded context not an upstream
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
-  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, shared referent the operation does not take, operation the compile target does not read, Mermaid format the compile target does not read
+  operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation the compile target does not read, Mermaid format the compile target does not read
   operation start(graph, shared referent, trigger referent) by the person  outcomes: done
 
 service decisions
@@ -626,6 +626,7 @@ object graph transition
   relations: binds → shared referent (many)
   relations: holds → fan-out (many)
   relations: forwards → forwarded referent (many)
+  relations: inherits → shared referent (many)
 
 object Mermaid flowchart kind of artifact
 

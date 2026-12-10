@@ -314,3 +314,45 @@ Feature: Graph runner
     And the node run n7 has the cost c1
     And the graph runner names the cost c2
     And the node run n8 has the cost c2
+
+  @g14 @r14
+  Scenario: A run takes a graph transition that inherits a referent only while the thing the node it leaves acted on satisfies its precondition
+    Given the precondition `p1` holds "the status of the note is draft"
+    And the read object `r1` holds "note-1, a note whose status is draft"
+    And the graph `g4` holds "a run whose request names note-2, a note whose status is active"
+    And a node run n1
+    And a read object r1
+    And the node run n1 takes the read object r1
+    And a graph node g2
+    And the graph node g2 has the node run n1
+    And a graph transition g1
+    And the graph transition g1 leaves the graph node g2
+    And a shared referent s1
+    And the graph transition g1 inherits the shared referent s1
+    And a precondition p1
+    And the shared referent s1 satisfies the precondition p1
+    And the graph transition g1 holds the precondition p1
+    And a graph node g3
+    And the graph transition g1 reaches the graph node g3
+    And a graph g4
+    And the graph g4 holds the graph transition g1
+    When the specification service runs the graph g4
+    Then the graph runner keeps the node run n2
+    And the graph node g3 has the node run n2
+
+  @g15 @r15
+  Scenario: A run does not take a graph transition that inherits a referent the thing the node it leaves acted on is, when that thing does not satisfy its precondition
+    Given a graph transition g1
+    And a shared referent s1
+    And the graph transition g1 inherits the shared referent s1
+    And a precondition p1
+    And the graph transition g1 holds the precondition p1
+    And the shared referent s1 satisfies no precondition in the graph transition g1
+    And a graph node g2
+    And the graph transition g1 reaches the graph node g2
+    And a graph g3
+    And the graph g3 holds the graph transition g1
+    And a node run n1
+    And the graph node g2 has the node run n1
+    When the specification service runs the graph g3
+    Then the graph runner does not keep the node run n1
