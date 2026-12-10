@@ -93,9 +93,23 @@ def test_every_implementer_prompt_names_what_its_node_s_grants_allow():
     refused = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking", "errors": []}
     submit = dict(refused, node="batches.submit", reason="breaking scenario")
     for operation, because in (("implementers.build", None), ("implementers.repair", refused),
-                               ("implementers.repair", submit), ("implementers.correct", None)):
+                               ("implementers.repair", submit), ("implementers.correct", None),
+                               ("implementers.look at", submit)):
         said = filled(operation, {"review finding": "f3"}, because)
         assert lp.PROMPT_TOOLS in said, operation
     assert "one python3 or git command a call" in lp.PROMPT_TOOLS and "no cd" in lp.PROMPT_TOOLS
     assert "Read, Grep and Glob" in lp.PROMPT_TOOLS and "Edit and Write" in lp.PROMPT_TOOLS
     assert filled("reviews.review", {}, brief="/ctx/review/brief.md") == "/ctx/review/brief.md"
+
+
+def test_a_look_at_is_asked_as_the_workflow_s_judge_of_its_look_at_failure_step():
+    """r374 (i1417): the failed tests of no item, each one's failure, the batch's workspace and the batch brief, as
+    work batch advance's `look at failure` step gives them to batch.js's judge; its reply done or failed."""
+    submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
+    said = filled("implementers.look at", {"scenario": ["t.py::s"], "failure": ["E  assert 1 == 2"],
+                                           "workspace": "/w/batch-7", "batch brief": "/b/brief.md"}, submit)
+    assert said.startswith("You settle one step of batch-7 that needs a judgement, as the building-a-batch skill "
+                           "(steps 5-7, under the plugin's skills/building-a-batch/SKILL.md beside /s/..)")
+    assert '"instruction": "look at failure"' in said and '"failed tests": [\n    "t.py::s"' in said
+    assert "E  assert 1 == 2" in said and '"workspace": "/w/batch-7"' in said and "/b/brief.md" in said
+    assert said.endswith(lp.PROMPT_LOOKED) and '"outcome": "failed"' in lp.PROMPT_LOOKED

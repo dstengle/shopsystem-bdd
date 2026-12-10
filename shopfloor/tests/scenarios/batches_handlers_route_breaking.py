@@ -10,11 +10,12 @@ naming the scenario's test."""
 import json
 import sys
 
+import batch_refusals
 from plumbing import layout
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g344", "g345"}
+GROUPS = {"g344", "g373", "g374"}
 BREAKING = "breaking scenario"
 
 
@@ -88,6 +89,10 @@ def submit_refused(step):
         return False
     _shape(step)
     batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
+    before = step.context.get("submit refused", {}).get("before", [])
+    for _ in before[1:]:     # the batch's earlier refused submits in a row (r373, r374)
+        earlier = T.run_batch(step, "review", batch, "--json")
+        assert earlier.returncode != 0, (earlier.stdout, earlier.stderr)
     done = T.run_batch(step, "review", batch, "--json")
     assert done.returncode != 0, (done.stdout, done.stderr)
     refusal = json.loads(done.stdout)
@@ -96,6 +101,8 @@ def submit_refused(step):
     envelope.write_text(done.stdout, encoding="utf-8")
     routed = T.run_batch(step, "route", batch, "--from", "batches.submit", "--outcome", "refused", "--reply",
                          str(envelope), "--json")
+    kept = batch_refusals.kept(step.repo, batch_refusals.submit_key(batch))
+    assert kept["count"] == max(len(before), 1), (step.text, kept)
     world(step).update(refusal=refusal, response=json.loads(routed.stdout))
 
 
@@ -128,7 +135,7 @@ def repairs(step):
 @first("ThenDoes", "refuse")
 def refuses_run(step):
     """`the batches service refuses the request to run the batch b1`: the route repaired no task and ended the run
-    refused with the `breaking scenario` reason, the end r345 alone gives the refused submit."""
+    refused with the `breaking scenario` reason, the end r373 alone gives the refused submit."""
     if not mine(step):
         return False
     content = _content(step)
@@ -137,7 +144,7 @@ def refuses_run(step):
     assert content["ends"]["reason"] == BREAKING, (step.text, content)
     lines = json.loads(T.run_batch(step, "route", "--lines", "--json").stdout)["content"]
     exits = [d["line"] for d in lines if d["node"] == "batches.submit" and d["reason"] == BREAKING and d["exit"]]
-    assert exits == ["batches#r345"], (step.text, exits)
+    assert exits == ["batches#r373"], (step.text, exits)
 
 
 @first("ThenDoes", "name")

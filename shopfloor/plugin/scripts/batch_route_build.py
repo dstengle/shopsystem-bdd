@@ -70,7 +70,7 @@ def request(operation, **things):
 
 def ends(outcome, reason=None, names=()):
     """The run's end: its outcome, the reason it is refused with and, where it names any, what the refusal names
-    (`scenario:<id>`, r345)."""
+    (`scenario:<id>`, r372, r373)."""
     return {"ends": dict({"outcome": outcome, "reason": reason}, **({"names": list(names)} if names else {}))}
 
 

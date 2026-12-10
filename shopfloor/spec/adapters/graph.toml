@@ -42,6 +42,11 @@ agent = "batch-implementer"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
 
+[nodes."implementers.look at"]
+agent = "batch-implementer"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
+
 # the reviewer reads only
 [nodes."reviews.review"]
 agent = "pr-reviewer"

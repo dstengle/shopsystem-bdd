@@ -157,7 +157,8 @@ def prompt(node, request, because):
     live directives; else each thing of the request and that reply, never the run's inputs as a whole."""
     work = PROGRAMS.get("work")
     shop = "python3 %s" % os.path.join(os.path.dirname(work), "shop") if work else "shop"
-    if node["operation"] in ("implementers.build", "implementers.repair", "implementers.correct", "reviews.review"):
+    if node["operation"] in ("implementers.build", "implementers.repair", "implementers.correct", "implementers.look at",
+                             "reviews.review"):
         said = prompt_of(node["operation"], request, because, os.path.abspath(CONTEXT), shop,
                          "" if node["operation"] == "reviews.review" else directives(), briefed(because))
         if said:
