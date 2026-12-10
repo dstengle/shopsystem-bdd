@@ -27,6 +27,7 @@ import batch_fix
 import batch_merge
 import batch_plan
 import batch_rebuild
+import batch_refusals
 import batch_timings
 from batch_git import (
     git,
@@ -148,7 +149,13 @@ def _put_back(root, tree, before, name, branch, remote_before, pushed):
 
 def review(root, name):
     """(the pull request's URL (r8), the ids of the tests that failed in the whole run and succeeded alone, reviews
-    r23): the batch merged, tested, pushed and published, and `in-review`."""
+    r23): the batch merged, tested, pushed and published, and `in-review`; a refusal kept as one of the batch's
+    refused submits in a row with its reason, and a submit done forgets them (batch_refusals, batches r340)."""
+    with batch_refusals.submitting(root, batch_plan.find(root, name).name):
+        return _review(root, name)
+
+
+def _review(root, name):
     with locked(root):
         if batch_plan.find(root, name).status == "awaiting-merge":     # its branch merged its base (b492)
             return batch_base_merge.resubmit(root, batch_plan.find(root, name), COMMAND, tests_pass), []

@@ -262,3 +262,43 @@ shall [x5: agent the driver (constant), x7: service the reviews service (constan
     in(x9, x11)
     return(e3, subject: x7, object: x11)
 ```
+
+## r16
+From: i1387 r16.
+
+```reading
+While a review of a batch confirms a review finding and the review holds a status reason for the review finding, when a session concludes the review, the reviews service shall keep the review that holds the status reason and set the status of the review finding to `fixed`.
+shall [x6: service the reviews service (constant)]
+  while [x1: review, x2: batch, x3: review finding, x4: status reason]
+    of(x1, x2)
+    confirm(subject: x1, object: x3)
+    for(x4, x3)
+    in(x4, x1)
+  when [x5: session]
+    request(e1, reviews.conclude, subject: x5, object: x1)
+  response
+    in(x4, x1)
+    keep(e2, subject: x6, object: x1)
+    initiates(e3, subject: x6, status(x3) = `fixed`)
+```
+
+## r17
+From: i1387 r17.
+
+```reading
+While a review folder of a batch holds a findings file that holds a reply and the reply does not conform to the findings form, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the reply and the `reply outside the findings form` reason.
+shall [x5: artifact the findings form (constant), x8: service the reviews service (constant), x9: request "the request the trigger makes" (indexical), x10: reason `reply outside the findings form` (parameter)]
+  while [x1: review folder, x2: batch, x3: findings file, x4: reply]
+    of(x1, x2)
+    in(x4, x3)
+    in(x3, x1)
+    not
+      conforms(x4, x5)
+  if [x6: session, x7: review]
+    of(x7, x2)
+    request(e1, reviews.conclude, subject: x6, object: x7)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x4)
+    name(e4, subject: x8, object: x10)
+```

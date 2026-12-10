@@ -207,3 +207,53 @@ def test_an_item_line_git_does_not_read_is_explained(fixing, batch_outside):
     """Review M3: `-m "Item: b1" -m "Finding: f1"` leaves `Item:` out of the last paragraph."""
     fix(fixing, "fix b1\n\nItem: b1\n\nFinding: f1")
     refused_with_nothing_done(fixing, batch_outside, ["cites no item", "git reads trailers from the last paragraph"])
+
+
+REASON = "- f1: fixed. Commit 84dd3e9e6 adds the missing check"
+
+
+@pytest.mark.requirement("review-guarantees#r16")
+def test_a_fixed_finding_with_a_status_reason_closes_and_the_review_keeps_the_reason(fixing):
+    """i1387: a reviewer's reason after `fixed` is kept, and the finding is fixed."""
+    import batch_finding_status
+    fix(fixing)
+    ok(work(fixing, "batch", "review", "batch-1"))
+    brief_text(fixing)
+    findings(fixing, 2).write_text(CLEAN + "\n## Earlier findings\n%s\n" % REASON)
+    ok(work(fixing, "batch", "reviewed", "batch-1"))
+    assert batch_plan.find(fixing, "batch-1").status == "awaiting-merge"
+    assert REASON in (fixing / batch_findings.rel_of(fixing, "batch-1", 2)).read_text()
+    assert batch_findings.open_findings(fixing, "batch-1") == []
+    batch = batch_plan.find(fixing, "batch-1")
+    assert [s["status"] for s in batch_finding_status.statuses(fixing, batch)] == ["fixed", "open"]
+
+
+@pytest.mark.requirement("review-guarantees#r17")
+def test_a_reply_outside_the_findings_form_is_refused_naming_it(fixing):
+    """i1387: a status neither fixed nor not fixed is refused, naming the line and the reason."""
+    fix(fixing)
+    ok(work(fixing, "batch", "review", "batch-1"))
+    brief_text(fixing)
+    findings(fixing, 2).write_text(CLEAN + "\n## Earlier findings\n- f1: done\n")
+    before = state(fixing)
+    done = work(fixing, "batch", "reviewed", "batch-1")
+    assert done.returncode == 1 and "- f1: done" in done.stderr and "findings.md" in done.stderr, done.stderr
+    assert "reply outside the findings form" in done.stderr, done.stderr
+    assert state(fixing) == before
+
+
+def test_reviewed_refuses_a_reply_with_no_verdict_with_the_reason(fixing):
+    """batch-328 f1: a reply with no `## Verdict` is refused with the reason and the reply named, not only in text."""
+    import batch_reviewed
+    from plumbing.shop_files import Refused
+    fix(fixing)
+    ok(work(fixing, "batch", "review", "batch-1"))
+    brief_text(fixing)
+    findings(fixing, 2).write_text("## Findings\n\nNone.\n\n## Earlier findings\n- f1: fixed\n")
+    before = state(fixing)
+    with pytest.raises(Refused) as refused:
+        batch_reviewed.reviewed(fixing, "batch-1")
+    assert refused.value.reason == "reply outside the findings form", str(refused.value)
+    assert refused.value.names == ["file:%s" % findings(fixing, 2)], refused.value.names
+    assert "## Verdict" in str(refused.value), str(refused.value)
+    assert state(fixing) == before

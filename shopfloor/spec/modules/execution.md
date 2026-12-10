@@ -15,6 +15,7 @@ object review kind of text
   relations: holds → review finding (many)
   relations: holds → reply (one)
   relations: confirms → review finding (many)
+  relations: holds → status reason (many)
 
 object review finding kind of text
   attributes: grade: Critical | Important | Minor; triage: fix now | observation | drop
@@ -46,6 +47,7 @@ object batch kind of file
   relations: has → head (one)
   relations: has → dispatch (many)
   relations: has → test run (many)
+  relations: has → refused submit (many)
 
 object batch plan kind of file
 
@@ -55,6 +57,7 @@ object task
   relations: has → test run (many)
   relations: has → refused finish (many)
   relations: has → changelog entry (one)
+  relations: has → kept change (many)
 
 object proposed change
   relations: holds → kept change (many); has → review (many)
@@ -94,7 +97,7 @@ service batches
 
 service reviews
   operation review(change)  outcomes: done → the review
-  operation conclude(review, batch)  outcomes: done
+  operation conclude(review, batch)  outcomes: done | refused: reply outside the findings form
 
 object capability form kind of artifact
 
@@ -247,4 +250,12 @@ object next request
   relations: holds → referent (many)
 
 object open question kind of question
+
+object refused submit
+  relations: has → reason (one)
+
+object findings form kind of artifact
+
+object status reason kind of text
+  relations: for → review finding (one)
 ```

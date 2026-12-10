@@ -83,11 +83,11 @@ def test_batches_run_compiles_with_the_langgraph_target(tmp_path):
 
 
 def test_batches_run_holds_its_repair_and_correct_transitions_with_their_fan_outs(tmp_path):
-    """r334, r311 and r312 (i1342, i1381) repair and correct inside batches.run, each fanned out over what its agent
-    acts on."""
+    """r341 and r312 (i1342, i1381, i1361) repair and correct inside batches.run, each fanned out over what its agent
+    acts on; r342 repairs the one task whose own kept change cites no item, no fan-out of its line."""
     graph = spec_graph.compiled(context(tmp_path).folder, operation=OPERATION)
     taken = {t["requirement"]: t for t in graph["transitions"]}
-    for rid, reaches in (("r334", "implementers.repair"), ("r311", "implementers.repair"),
-                         ("r312", "implementers.correct")):
+    assert taken["batches#r342"]["reaches"] == "implementers.repair", taken.get("batches#r342")
+    for rid, reaches in (("r341", "implementers.repair"), ("r312", "implementers.correct")):
         assert "batches#" + rid in taken, sorted(taken)
         assert taken["batches#" + rid]["reaches"] == reaches and taken["batches#" + rid]["fan-outs"], taken["batches#" + rid]

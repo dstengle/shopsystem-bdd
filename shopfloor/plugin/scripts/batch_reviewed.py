@@ -44,7 +44,7 @@ def _label(root, finding):
 
 
 def _open_after(review, before):
-    still = [f for f in before if review.earlier.get(f.fid) != "fixed"]
+    still = [f for f in before if not batch_findings.fixed(review.earlier.get(f.fid, ""))]
     return still + [f for f in review.findings if f.triage == "fix now"]
 
 
@@ -84,7 +84,8 @@ def reviewed(root, name, transcript=None):
             verdict, found, earlier = batch_findings.parse_findings(
                 text, source, set(items), in_batch, {f.fid for f in before}, unnamed)
         except Refused as refused:
-            raise Refused("%s: %s: %s" % (COMMAND, batch.name, refused)) from None
+            raise Refused("%s: %s: %s" % (COMMAND, batch.name, refused), reason=refused.reason,
+                          names=refused.names) from None
         first = batch_findings.next_fid(root, batch.name)
         for m, finding in enumerate(found, first):
             finding.fid = "f%d" % m

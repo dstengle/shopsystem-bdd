@@ -3,7 +3,7 @@ batch route`'s routing decisions (batch_route_build) read a batch through these 
 read one batch alike. Each reads the batch's tasks, branches and items as they stand and changes nothing: the tasks of
 an item still `in-batch` (`in_batch`, `tasks`), the open `fix now` findings no commit cites (`unfixed`), the running
 tasks whose branch holds a kept change citing their item (`built`), the first two tasks whose branches conflict
-(`conflict`), every task whose branch holds a kept change citing no item it may cite (`uncited`), whether every item
+(`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), whether every item
 of the batch is parked (`parked`) and whether every task is done (`all_done`)."""
 import backlog_items
 import batch_commits
@@ -74,15 +74,19 @@ def conflict(root, held):
 
 
 def uncited(root, batch, held):
-    """[(the task, its first kept change that cites no item it may cite)] of every task whose branch holds one since
-    its lines commit, in plan order, or None: what `work batch review` refuses (i1239, r334)."""
-    found = []
+    """[(the task, its first own kept change that cites no item it may cite)] of every task whose branch holds one of
+    its own since its lines commit, in plan order, or None: what `work batch review` refuses (i1239, r342). A kept change
+    is the task's own on its branch's first-parent line, so a task whose branch merged another's holding one is not
+    told to amend it too (i1361); one on two tasks' first-parent lines (a fast-forward) is the first task's."""
+    found, seen = [], set()
     for task in held:
         try:
             bare = batch_commits.uncited(root, batch_tasks.lines_commit(root, batch, task), task.branch,
-                                         batch_tasks.citable(root, batch, task))
+                                         batch_tasks.citable(root, batch, task), own=True)
         except Refused:
             continue
+        bare = [b for b in bare if b.split()[0] not in seen]
+        seen.update(b.split()[0] for b in bare)
         if bare:
             found.append((task, bare[0]))
     return found or None
