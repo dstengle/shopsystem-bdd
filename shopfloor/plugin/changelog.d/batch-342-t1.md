@@ -1,1 +1,0 @@
-- `work batch route` of a resumed batch finishes a running task whose item holds no requirement and no chore (only model lines or terms) instead of asking an implementer to build it, as `work batch advance` does, so a LangGraph run spends no build on a model-only item (i1420).
