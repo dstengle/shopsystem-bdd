@@ -56,9 +56,9 @@ def test_a_repair_after_a_refused_submit_settles_by_its_reason():
     said = filled("implementers.repair", {"kept change": "abc1234", "file": []}, uncited)
     assert "The commit abc1234 on batch-7-i9 cites no item of the batch" in said
     breaking = dict(conflict, reason="breaking scenario",
-                    errors=[{"reason": "breaking scenario", "names": ["scenario:tests/f.py::s"]}])
-    said = filled("implementers.repair", {"file": ["tests/f.py"]}, breaking)
-    assert 'fix the failed tests ["tests/f.py::s"]' in said
+                    errors=[{"reason": "breaking scenario", "names": ["scenario:pkg/f.py::s"]}])
+    said = filled("implementers.repair", {"file": ["pkg/f.py"]}, breaking)
+    assert 'fix the failed tests ["pkg/f.py::s"]' in said
 
 
 def test_a_correction_names_its_finding_and_a_review_its_brief_alone():
