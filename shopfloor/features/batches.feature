@@ -2509,34 +2509,6 @@ Feature: Batches
     Then the reason r2 conforms to the read object form
     And the batches service returns the reason r2
 
-  @g310 @r310
-  Scenario: Every task whose kept change cites no item of its batch is repaired when the submit is refused
-    Given a task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites no item in the batch b1
-    And the workspace w1 holds the kept change k1
-    And the batches service submits the batch b1
-    And a task t2
-    And a workspace w2
-    And the task t2 has the workspace w2
-    And the workspace w2 holds the kept change k1
-    And a task t3
-    And a workspace w3
-    And the task t3 has the workspace w3
-    And the workspace w3 holds the kept change k1
-    And a task t4
-    And a workspace w4
-    And the task t4 has the workspace w4
-    And the workspace w4 does not hold the kept change k1
-    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
-    Then the driver repairs the task t2
-    And the driver repairs the task t3
-    And the driver does not repair the task t4
-
   @g311 @r311
   Scenario: Every task of an item whose kept change conflicts is repaired with the file and the branch when the submit is refused
     Given an item i1
@@ -2848,3 +2820,45 @@ Feature: Batches
     And the review finding r2 cites the item i1
     When the implementers service refuses the request to correct the review finding r2 with an open question o1
     Then the driver parks the item i1 with the open question o1
+
+  @g333 @r333
+  Scenario: A node run routed on a transition to an exit node returns the exit node, which ends the run
+    Given a node run n1
+    And a graph node g1
+    And the node run n1 is for the graph node g1
+    And an operation outcome o1
+    And the node run n1 has the operation outcome o1
+    And a graph transition g2
+    And the graph transition g2 leaves the graph node g1
+    And the graph transition g2 holds the operation outcome o1
+    And the graph transition g2 holds no precondition
+    And an exit node e1
+    And the graph transition g2 reaches the exit node e1
+    And a batch b1
+    When the driver routes the node run n1 with the batch b1
+    Then the batches service returns the exit node e1
+
+  @g334 @r334
+  Scenario: Every task whose kept change cites no item of its batch is repaired with the kept change and the branch when the submit is refused
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the workspace w1 holds the kept change k1
+    And the batches service submits the batch b1
+    And a task t2
+    And a workspace w2
+    And the task t2 has the workspace w2
+    And the workspace w2 holds the kept change k1
+    And a task t3
+    And a workspace w3
+    And the task t3 has the workspace w3
+    And the workspace w3 holds the kept change k1
+    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
+    Then the workspace w2 has the branch b2
+    And the driver repairs the task t2 with the kept change k1 and the branch b2
+    And the workspace w3 has the branch b3
+    And the driver repairs the task t3 with the kept change k1 and the branch b3

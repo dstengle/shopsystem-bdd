@@ -3090,31 +3090,6 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
     return(e2, subject: x6, object: x4)
 ```
 
-## r310
-Retires: r272. From: i1342 r310.
-
-```reading
-While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair every task whose workspace holds the kept change.
-shall [x6: service the batches service (constant), x8: agent the driver (constant)]
-  while [x1: workspace, x2: task, x3: batch, x4: kept change]
-    of(x2, x3)
-    of(x1, x2)
-    not [x5: item]
-      in(x5, x3)
-      cite(subject: x4, object: x5)
-    in(x4, x1)
-  if [x7: request]
-    request(x7, batches.submit, object: x3)
-    refuse(e1, subject: x6, object: x7)
-    reason(x7, "kept change citing no item")
-  response
-    every [x9: task, x10: workspace]
-      of(x10, x9)
-      in(x4, x10)
-      scope
-        request(e2, implementers.repair, subject: x8, object: x9)
-```
-
 ## r311
 Retires: r273. From: i1342 r311.
 
@@ -3574,4 +3549,53 @@ shall [x1: service the implementers service (constant), x6: agent the driver (co
   response
     request(e2, batches.park, subject: x6, object: x4)
     param(e2, question, x5)
+```
+
+## r333
+From: i1381 r333.
+
+```reading
+While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches an exit node, when the driver routes the node run with a batch, the batches service shall return the exit node.
+shall [x7: agent the driver (constant), x9: service the batches service (constant)]
+  while [x1: node run, x2: graph node, x3: operation outcome, x4: graph transition, x6: exit node]
+    for(x1, x2)
+    of(x3, x1)
+    leave(subject: x4, object: x2)
+    in(x3, x4)
+    not [x5: precondition]
+      in(x5, x4)
+    reach#2(subject: x4, object: x6)
+  when [x8: batch]
+    request(e1, batches.route, subject: x7, object: x1)
+    param(e1, batch, x8)
+  response
+    return(e2, subject: x9, object: x6)
+```
+
+## r334
+Retires: r310. From: i1381 r334.
+
+```reading
+While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair every task whose workspace holds the kept change with the kept change and the branch of the workspace.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: workspace, x2: task, x3: batch, x4: kept change]
+    of(x2, x3)
+    of(x1, x2)
+    not [x5: item]
+      in(x5, x3)
+      cite(subject: x4, object: x5)
+    in(x4, x1)
+  if [x7: request]
+    request(x7, batches.submit, object: x3)
+    refuse(e1, subject: x6, object: x7)
+    reason(x7, "kept change citing no item")
+  response
+    every [x9: task, x10: workspace]
+      of(x10, x9)
+      in(x4, x10)
+      scope [x11: branch]
+        of(x11, x10)
+        request(e2, implementers.repair, subject: x8, object: x9)
+        param(e2, kept change, x4)
+        param(e2, branch, x11)
 ```
