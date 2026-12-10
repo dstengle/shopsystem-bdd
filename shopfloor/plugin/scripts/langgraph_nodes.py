@@ -1,5 +1,5 @@
 """What runs one node of a program `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the
-program's source before spec_program_runtime's by spec_program_source, so that it imports no module of the plugin either
+program's source before langgraph_runtime's by langgraph_source, so that it imports no module of the plugin either
 and reads the constants the program sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`).
 
 A script command is run as the CLI adapter runs it (`run_script`), its reply the envelope as printed, its outcome, its

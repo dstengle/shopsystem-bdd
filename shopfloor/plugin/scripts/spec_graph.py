@@ -25,7 +25,7 @@ refuses or fails the request of the operation reaches that outcome (`Line.reache
 i1268); a member requirement no routing decision of its service takes and a routing decision taking no member
 requirement are its gaps too (`unrouted`, `unheld`, spec_graph_routes', r66, r67, i1382). A request a response names (`the request to add the note`) is no request the response makes.
 
-`compiled(root, capability, operation)` gives the graph as a dict (`built`, of lines already read, spec_program's);
+`compiled(root, capability, operation)` gives the graph as a dict (`built`, of lines already read, langgraph_target's);
 spec_graph_render prints it as text, JSON or a Mermaid flowchart. A line that does not parse is left out."""
 import re
 

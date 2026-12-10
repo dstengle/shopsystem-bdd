@@ -1,6 +1,6 @@
 # 0006. graph.toml, the graph adapter contract: where it lives, its form, and what the langgraph target refuses
 
-Status: accepted. Scope: this adapter only.
+Status: superseded by adapter decision 0010 (i1384). Scope: this adapter only.
 
 ## Context
 

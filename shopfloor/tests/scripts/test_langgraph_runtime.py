@@ -11,8 +11,8 @@ import json
 import sys
 import types
 
+import langgraph_runtime as rt
 import pytest
-import spec_program_runtime as rt
 
 ROUTE = {"command": "work batch route",
          "parameters": [{"name": "batch", "positional": 1, "option": None, "flag": False, "kind": "batch"},
@@ -137,7 +137,7 @@ class Graph:
 
 
 def test_the_source_runs_alone_and_builds_its_graph(monkeypatch, tmp_path):
-    import spec_program_source
+    import langgraph_source
     program = {"entry": "a", "nodes": [{"operation": "a", "invokes": None},
                                        {"operation": "b", "invokes": {"script command": "notes file"}}],
                "route": ROUTE, "takes": []}
@@ -147,7 +147,7 @@ def test_the_source_runs_alone_and_builds_its_graph(monkeypatch, tmp_path):
     monkeypatch.setitem(sys.modules, "langgraph", langgraph)
     monkeypatch.setitem(sys.modules, "langgraph.graph", langgraph.graph)
     written = tmp_path / "program.py"
-    written.write_text(spec_program_source.source(tmp_path, program))
+    written.write_text(langgraph_source.source(tmp_path, program))
     found = importlib.util.spec_from_file_location("program", written)
     space = importlib.util.module_from_spec(found)
     found.loader.exec_module(space)

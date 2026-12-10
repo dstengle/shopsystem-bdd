@@ -22,6 +22,5 @@ object error
 
 service shop
   operation request(command)  outcomes: returned → an envelope
-  operation read(read binding, shared referent)  outcomes: returned → an envelope | refused: error
   operation route(node run)  outcomes: returned → every next request and the exit node | refused: error
 ```

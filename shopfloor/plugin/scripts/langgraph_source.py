@@ -1,4 +1,4 @@
-"""The source of a program (decision 0193, i1383): spec_program's program written as one Python file that runs alone
+"""The source of a program (decision 0193, i1383): langgraph_target's program written as one Python file that runs alone
 as a LangGraph state graph, `python3 <file> --inputs <json> [--run-folder <folder>]`, printing its final state as JSON,
 the outcome of the exit node it ended at its `outcome` (graph-runner r21); or, when the run's request lacks a thing its
 entry operation takes (r20), the route refuses a node run (r8) or the run ends with no exit (r22), its refusal as
@@ -6,7 +6,7 @@ entry operation takes (r20), the route refuses a node run (r8) or the run ends w
 already ran, the outcome and cost of each; a script command's bad usage or a route that does not answer its failure
 as broken in the same form, `"outcome": "broken"` (decision 0115).
 
-The file holds spec_program_runtime_nodes' and spec_program_runtime's source, as they are but their import of each
+The file holds langgraph_nodes' and langgraph_runtime's source, as they are but their import of each
 other, and no condition evaluator: the route command decides every next request. Then the constants it reads: the
 program as data (`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its agents are applied from
 (`PLUGIN`) and each program the CLI adapter contract names, as a path from the context folder (`PROGRAMS`), so a script
@@ -17,8 +17,8 @@ import json
 import re
 import tomllib
 
-import spec_program_runtime
-import spec_program_runtime_nodes
+import langgraph_nodes
+import langgraph_runtime
 from plumbing import layout, plugin_home
 
 HEAD = '''"""The program of the graph declared for %s, written by `shop spec compile --target langgraph`: a LangGraph state
@@ -75,13 +75,13 @@ def body(module):
     """A runtime module's source after its docstring, its import of another runtime module (embedded before it) left
     out."""
     text = inspect.getsource(module).split('"""', 2)[2].lstrip("\n")
-    return re.sub(r"^from spec_program_runtime\w* import (\([^)]*\)|.*)\n", "", text, flags=re.MULTILINE)
+    return re.sub(r"^from langgraph_\w+ import (\([^)]*\)|.*)\n", "", text, flags=re.MULTILINE)
 
 
 def source(root, program):
     """The program's source: its head, the runtime, its constants and its main."""
     lay = layout.located(root)
-    runtime = "".join(body(m) for m in (spec_program_runtime_nodes, spec_program_runtime))
+    runtime = "".join(body(m) for m in (langgraph_nodes, langgraph_runtime))
     constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\n"
                  % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME)))
     return HEAD % program["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN

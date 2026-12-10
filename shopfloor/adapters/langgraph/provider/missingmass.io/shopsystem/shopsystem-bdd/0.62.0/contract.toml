@@ -4,15 +4,11 @@
 # the plugin's, 0.62.0. Written by hand from cli.toml: `spec obtain` obtains the contract of an upstream only, and this
 # provider is the adapter spec's own parent. Each command's own requirements are those cli.toml lists under its
 # operation; this contract keeps only what the adapter relies on of every one: its envelope, and its exit (decision
-# 0156). The read (shop.read) is a command's --json reply read at a path in its content, as `work batch status
-# --json` gives a batch's tasks at `batch.tasks`: the command graph.toml's read binding names, given the id of each
-# thing the run's request names of a kind its binding's operation takes, as cli.toml spells that operation's
-# parameters, and no other, and the things at the binding's reply path, each in its model form. A read the command
-# refuses, or whose reply is no envelope, is refused with the envelope's error. The route (shop.route, decision 0193)
-# is the command cli.toml binds to `<service>.route`, `work batch route` of the batches service: given the run's
-# things, the node run's graph node (`--from`), its outcome, the file of its reply and the things its request holds that
-# the route takes, its envelope's content the next requests, each holding every thing its operation takes, and the exit
-# node; a node run whose outcome no routing decision takes refused, naming the graph node and the outcome.
+# 0156). The route (shop.route, decision 0193) is the command cli.toml binds to `<service>.route`, `work batch
+# route` of the batches service: given the run's things, the node run's graph node (`--from`), its outcome, the
+# file of its reply and the things its request holds that the route takes, its envelope's content the next requests,
+# each holding every thing its operation takes, and the exit node; a node run whose outcome no routing decision
+# takes refused, naming the graph node and the outcome.
 context = "bounded-context/missingmass.io/shopsystem/shopsystem-bdd"
 version = "0.62.0"
 requirements = [
@@ -26,12 +22,10 @@ terms = [
   "command (noun): A program's words and its arguments, as spec/adapters/cli.toml's `command` of an operation names them, run with --json.",
   "envelope (noun): The one JSON object a command prints on its standard output under --json: `outcome`, one of done, returned, refused, passed, failed or broken; `content`, what the operation gives; `errors`, each `{reason, names}`, given exactly when the outcome is refused, failed or broken; `notices`.",
   "call (verb, action): Run a command with python3 and --json in the context folder and read its envelope, never its exit. Forms: calls, called. Frame: <actor> calls <command>.",
-  "reply path (noun): Where a command's things are in its envelope's content, each key a step into it, as `batch.tasks` in what `work batch status --json` prints.",
   "error (noun): One of an envelope's `errors`: its `reason` and the `names` it names.",
   "node run (noun): One request of a graph node's operation in a run of a graph, with its outcome and its reply, as the route command is given it.",
   "next request (noun): A request of an operation the route command returns for a node run, `{operation, <thing>..., lines}`, holding every thing the operation takes.",
   "exit node (noun): The end of a graph at an outcome of its operation, `{outcome, reason}`, which the route command returns as `ends`.",
-  "read (verb, action): Call a read binding's command with the id of each thing a run's request names of a kind its operation takes, and no other, and take the things at its reply path in the envelope's content, each in its model form, never the whole content as one thing. Forms: reads, read. Frame: <actor> reads <read binding>.",
 ]
 
 [objects."command"]
@@ -55,28 +49,6 @@ outcomes = [
 requirements = [
   "commands#r1: When a client calls a command with --json, the shop shall return an envelope that has the outcome of the request.",
   "commands#r2: When the shop refuses or fails the request of a command with --json, the shop shall return an envelope that has the reason of each error.",
-  "commands#r3: When a command ends its request with any outcome, the shop shall exit 0; it exits 1 only when the program crashes, the outcome broken.",
-]
-
-[objects."read binding"]
-module = "commands"
-attributes = [
-  "operation (text)",
-  "command (text)",
-  "reply path (text)",
-]
-
-[operations."shop.read"]
-parameters = [
-  "read binding (object: read binding)",
-  "shared referent (text)",
-]
-outcomes = [
-  "returned → an envelope",
-  "refused: error",
-]
-requirements = [
-  "commands#r1: When a client calls a command with --json, the shop shall return an envelope that has the outcome of the request.",
   "commands#r3: When a command ends its request with any outcome, the shop shall exit 0; it exits 1 only when the program crashes, the outcome broken.",
 ]
 

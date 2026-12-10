@@ -1,6 +1,6 @@
 # 0001. A run is a LangGraph state graph, written by the langgraph target and run with python3
 
-Status: accepted. Scope: this adapter only.
+Status: superseded by adapter decision 0008 (i1384). Scope: this adapter only.
 
 ## Context
 
