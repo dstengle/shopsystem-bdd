@@ -2491,21 +2491,6 @@ shall [x9: agent the driver (constant), x10: service the batches service (consta
       request(e6, batches.submit, subject: x10, object: x1)
 ```
 
-## r259
-From: i1243 r259.
-
-```reading
-If the implementers service refuses the request to build a task of an item with the `open question` reason, then the driver shall park the item.
-shall [x1: service the implementers service (constant), x5: agent the driver (constant)]
-  if [x2: request, x3: task, x4: item]
-    of(x3, x4)
-    request(x2, implementers.build, object: x3)
-    refuse(e1, subject: x1, object: x2)
-    reason(x2, "open question")
-  response
-    request(e2, batches.park, subject: x5, object: x4)
-```
-
 ## r261
 From: i1243 r261.
 
@@ -2517,21 +2502,6 @@ shall [x1: service the implementers service (constant), x4: agent the driver (co
     complete(e1, subject: x1, object: x2)
   response
     request(e2, batches.finish, subject: x4, object: x3)
-```
-
-## r262
-From: i1243 r262.
-
-```reading
-If the implementers service refuses the request to repair a task of an item with the `open question` reason, then the driver shall park the item.
-shall [x1: service the implementers service (constant), x5: agent the driver (constant)]
-  if [x2: request, x3: task, x4: item]
-    of(x3, x4)
-    request(x2, implementers.repair, object: x3)
-    refuse(e1, subject: x1, object: x2)
-    reason(x2, "open question")
-  response
-    request(e2, batches.park, subject: x5, object: x4)
 ```
 
 ## r264
@@ -2574,21 +2544,6 @@ shall [x1: service the implementers service (constant), x6: agent the driver (co
     complete(e1, subject: x1, object: x2)
   response
     request(e2, batches.submit, subject: x6, object: x4)
-```
-
-## r270
-From: i1246 r270.
-
-```reading
-If the implementers service refuses the request to correct a review finding that cites an item with the `open question` reason, then the driver shall park the item.
-shall [x1: service the implementers service (constant), x5: agent the driver (constant)]
-  if [x2: request, x3: review finding, x4: item]
-    cite#2(subject: x3, object: x4)
-    request(x2, implementers.correct, object: x3)
-    refuse(e1, subject: x1, object: x2)
-    reason(x2, "open question")
-  response
-    request(e2, batches.park, subject: x5, object: x4)
 ```
 
 ## r271
@@ -3571,4 +3526,52 @@ shall [x9: service the batches service (constant), x11: agent the driver (consta
     complete(e1, subject: x9, object: x10)
   response
     request(e2, batches.submit, subject: x11, object: x1)
+```
+
+## r330
+Retires: r259. From: i1373 r330.
+
+```reading
+If the implementers service refuses the request to build a task of an item with an open question, then the driver shall park the item with the open question.
+shall [x1: service the implementers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: task, x4: item, x5: open question]
+    of(x3, x4)
+    request(x2, implementers.build, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    result(x2, x5)
+  response
+    request(e2, batches.park, subject: x6, object: x4)
+    param(e2, question, x5)
+```
+
+## r331
+Retires: r262. From: i1373 r331.
+
+```reading
+If the implementers service refuses the request to repair a task of an item with an open question, then the driver shall park the item with the open question.
+shall [x1: service the implementers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: task, x4: item, x5: open question]
+    of(x3, x4)
+    request(x2, implementers.repair, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    result(x2, x5)
+  response
+    request(e2, batches.park, subject: x6, object: x4)
+    param(e2, question, x5)
+```
+
+## r332
+Retires: r270. From: i1373 r332.
+
+```reading
+If the implementers service refuses the request to correct a review finding that cites an item with an open question, then the driver shall park the item with the open question.
+shall [x1: service the implementers service (constant), x6: agent the driver (constant)]
+  if [x2: request, x3: review finding, x4: item, x5: open question]
+    cite#2(subject: x3, object: x4)
+    request(x2, implementers.correct, object: x3)
+    refuse(e1, subject: x1, object: x2)
+    result(x2, x5)
+  response
+    request(e2, batches.park, subject: x6, object: x4)
+    param(e2, question, x5)
 ```
