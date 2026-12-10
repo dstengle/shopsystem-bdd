@@ -446,14 +446,6 @@ Feature: Graphs
     And the specification service names the Mermaid format
     And the specification service names the gherkin target
 
-  @g60 @r60
-  Scenario: A run of a graph is requested of the graph runner with the things the person's request names
-    Given a graph g1
-    And a shared referent s1
-    And a trigger referent t1
-    When the person starts the graph g1 with the shared referent s1 and the trigger referent t1
-    Then the specification service runs the graph g1 with the shared referent s1 and the trigger referent t1
-
   @g61 @r61
   Scenario: A run the graph runner completes keeps each node run of the graph
     Given a graph g1
@@ -483,26 +475,6 @@ Feature: Graphs
     Then the specification service keeps the node run n1
     And the specification service keeps the node run n2
     And the specification service does not keep the node run n3
-
-  @g64 @r64
-  Scenario: A member requirement whose shared referent the graph's operation does not take is a transition that inherits the referent from the node it leaves
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a requirement r1
-    And a specification s1
-    And the specification s1 holds the requirement r1
-    And the graph declaration g1 holds the requirement r1
-    And a shared referent s2
-    And the operation o1 does not take the shared referent s2
-    And the requirement r1 has the shared referent s2
-    And a graph transition g2
-    And a graph g3
-    When the person compiles the specification s1 with the graph target and the operation o1
-    Then the graph transition g2 is for the requirement r1
-    And the graph transition g2 inherits the shared referent s2
-    And the specification service returns the graph g3
-    And the graph g3 holds the graph transition g2
 
   @g65 @r65
   Scenario: A graph compiled from a fan-out with two whose clauses keeps both as the fan-out's restrictions
@@ -587,3 +559,10 @@ Feature: Graphs
     Then the specification service refuses this request
     And the specification service names the routing decision r1
     And the specification service names the requirement r2
+
+  @g70 @r70
+  Scenario: A graph is started with the things its entry operation takes
+    Given a graph g1
+    And a shared referent s1
+    When the person starts the graph g1 with the shared referent s1
+    Then the specification service runs the graph g1 with the shared referent s1

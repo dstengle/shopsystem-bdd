@@ -7,7 +7,8 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63]
+retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63, g60, r60, g64, r64]
+unbuilt: [r70]
 ---
 
 # Graphs
@@ -97,17 +98,11 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g47] A specification compiled with the gherkin target in the Mermaid format is refused, naming the Mermaid format and the gherkin target
 - [r47] If the person compiles a specification with the gherkin target and the Mermaid format, then the specification service shall refuse the request and name the Mermaid format and the gherkin target.
 
-### [g60] A run of a graph is requested of the graph runner with the things the person's request names
-- [r60] When the person starts a graph with a shared referent and a trigger referent, the specification service shall run the graph with the shared referent and the trigger referent.
-
 ### [g61] A run the graph runner completes keeps each node run of the graph
 - [r61] When the graph runner completes the request to run a graph, the specification service shall keep every node run of the graph.
 
 ### [g62] A run the graph runner refuses keeps each node run of the graph
 - [r62] If the graph runner refuses the request to run a graph, then the specification service shall keep every node run of the graph.
-
-### [g64] A member requirement whose shared referent the graph's operation does not take is a transition that inherits the referent from the node it leaves
-- [r64] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that inherits the shared referent.
 
 ### [g65] A graph compiled from a fan-out with two whose clauses keeps both as the fan-out's restrictions
 - [r65] While a graph declaration of an operation holds a requirement in a specification and the requirement uses `fan-out-request` and `rc-whose-and`, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that holds a fan-out that holds two restrictions.
@@ -123,4 +118,7 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g69] The langgraph target refuses a graph declaration's operation with a routing decision that takes no member requirement, naming the routing decision
 - [r69] While a graph declaration of an operation has a routing decision that takes a requirement that the graph declaration does not hold, if the person compiles a specification with the langgraph target and the operation, then the specification service shall refuse the request and name the routing decision and the requirement.
+
+### [g70] A graph is started with the things its entry operation takes
+- [r70] When the person starts a graph with a shared referent, the specification service shall run the graph with the shared referent.
 
