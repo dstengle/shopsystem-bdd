@@ -8,7 +8,7 @@ module: graph-runner
 specifies: service graph runner
 language: codified-2
 retired: [r8]
-unbuilt: []
+unbuilt: [r9, r10, r11, r12, r13]
 ---
 
 # The LangGraph adapter
@@ -17,14 +17,12 @@ unbuilt: []
 
 How the LangGraph adapter answers the graph runner port's run with LangGraph, the Claude CLI and the shop's own
 commands: a graph run as a LangGraph state graph, each node of a service's operation calling its command and each node
-of an agent's operation prompting its plugin agent, each node run's outcome and cost read from what they reply, and
-the things a graph transition's precondition is of read through the shop's read: each read binding's command given
-the id of each thing the run's request names that its binding's operation takes, and no other, the read objects those
-at its reply path in the command's reply, and a read the shop refuses, or a read object without a model attribute its
-read binding supplies, failing the run as broken, naming them (decision 0115). Since decision 0193 each node run is
-routed by the shop's route command, `work batch route` of the batches service: a next request carrying a thing beyond
-the run's own is sent with the reply it follows, an exit node it returns sets the run's outcome, its refusal refuses the
-run, and a command's `bad usage` fails the run as broken, never routed; the read bindings stay until i1384 retires them.
+of an agent's operation prompting its plugin agent, and each node run's outcome and cost read from what they reply.
+Since decision 0193 each node run is routed by the shop's route command, `work batch route` of the batches service: a
+next request carrying a thing beyond the run's own is sent with the reply it follows, an exit node it returns sets the
+run's outcome, its refusal refuses the run, and a command's `bad usage` fails the run as broken, never routed. The
+runtime reads nothing any more (i1383): the read binding lines, r9-r13, are unbuilt, no code performs them, until
+i1384 retires them.
 
 ## Behaviour
 

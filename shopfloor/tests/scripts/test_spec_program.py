@@ -1,26 +1,10 @@
-"""spec_program's conditions (graphs r34, r35, i1244): the model attributes a While box refers to, an attribute's
-value compared among them, and the refusal naming one no read binding supplies; the things a program's entry operation
+"""spec_program's graph adapter contract (i1244, i1274): a contract out of its form refused naming its line, one in it
+read, a node binding's grants and a read binding's reply path in their form; the things a program's entry operation
 takes (i1383)."""
 import pytest
 import spec_program
 from plumbing import layout
 from plumbing.shop_refused import Refused
-from spec_lf_core import Atom, Box, Ref
-
-
-def test_a_compared_attribute_is_one_the_box_refers_to():
-    x = Ref("x1", "note", "a note")
-    said = Box("while", (x,), (Atom("cmp", (x, "priority", "after", "`low`")),))
-    assert spec_program.refers(said, {}) == ["note.priority"]
-    with pytest.raises(Refused) as refused:
-        spec_program.unread({"r1": {"reads": spec_program.refers(said, {})}}, {"note": {"supplies": ["note.status"]}})
-    assert refused.value.names == ["note.priority"]
-
-
-def test_a_time_clause_comparison_refers_to_no_attribute():
-    x = Ref("x1", "note", "a note")
-    said = Box("while", (x,), (Atom("cmp", (x, "after", "`the deadline`")),))
-    assert spec_program.refers(said, {}) == []
 
 
 def refused_line(tmp_path, text):
@@ -82,41 +66,11 @@ def test_a_node_binding_grants_its_agent_a_permission_mode_and_allowed_tools(tmp
 
 
 def test_a_read_binding_names_the_reply_path_of_its_read_objects(tmp_path):
-    """The LangGraph adapter's r9 (i1320): graph.toml's read binding holds an optional `reply_path`, text, kept as the
-    read's `reply path`; one that is no text refused naming the binding's line."""
+    """i1320: graph.toml's read binding holds an optional `reply_path`, text, in the contract's form; one that is no
+    text refused naming the binding's line (the program reads nothing since i1383, until i1384 retires the bindings)."""
     read = '[reads.task]\noperation = "batches.status"\ncommand = "work batch status"\nsupplies = ["task.status"]\n'
     assert refused_line(tmp_path, '[nodes."a"]\ncommand = "a"\n' + read + "reply_path = 1\n") == "3"
     assert refused_line(tmp_path, read + 'reply_path = ""\n') == "1"
     contract = layout.located(tmp_path).adapter_contracts / spec_program.CONTRACT
     contract.write_text(read + 'reply_path = "batch.tasks"\n')
     assert spec_program.contract(tmp_path)["reads"]["task"]["reply_path"] == "batch.tasks"
-    assert spec_program.reading({"task": {**spec_program.contract(tmp_path)["reads"]["task"]}}) == {"task": {
-        "operation": "batches.status", "command": "work batch status", "supplies": ["task.status"],
-        "reply path": "batch.tasks"}}
-
-
-def test_a_referent_whose_kind_no_read_binding_returns_is_refused_naming_its_kind():
-    """i1337 (the LangGraph adapter's decision 0007): a referent of a condition, of its box or a box within it, whose
-    kind no read binding returns (no `[reads.<kind>]`) is refused, naming the kind, though it reads no attribute."""
-    x, f = Ref("x1", "task", "a task"), Ref("x2", "file", "a file")
-    inner = Box("some", (f,), (Atom("rel", ("of", f, x)),))
-    said = spec_program.condition(Box("while", (x,), (inner,)), {})
-    with pytest.raises(Refused) as refused:
-        spec_program.unreturned({"r1": said}, {"task": {"supplies": ["task.status"]}})
-    assert refused.value.reason == spec_program.UNRETURNED and refused.value.names == ["file"]
-    spec_program.unreturned({"r1": said}, {"task": {"supplies": ["task.status"]}, "file": {"supplies": ["file.of"]}})
-
-
-def test_a_read_binding_holds_the_parameters_of_its_operation():
-    """The LangGraph adapter's r11, r12 (i1334): each read binding of a program holds its operation's parameters, as
-    the CLI adapter contract spells them, each with the kind of thing it names, so its command is given only those."""
-    from types import SimpleNamespace as N
-    batch = N(name="batch", type="object", targets=["batch"])
-    model = N(services={"batches": N(operation=lambda name: N(parameters=(batch,)) if name == "status" else None)})
-    cli = N(operations={"batches.status": N(parameters={"batch": N(positional=0, option=None, flag=False)})})
-    reads = {"task": {"operation": "batches.status", "command": "work batch status"},
-             "note": {"operation": "notes.list", "command": "notes list"}}
-    taken = spec_program.taking(reads, model, cli)
-    assert taken["task"]["parameters"] == [{"name": "batch", "positional": 0, "option": None, "flag": False,
-                                            "kind": "batch"}]
-    assert taken["note"]["parameters"] == [] and taken["task"]["command"] == "work batch status"
