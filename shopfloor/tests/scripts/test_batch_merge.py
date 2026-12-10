@@ -148,3 +148,33 @@ def test_a_recorded_resolution_is_used_again(tmp_path):
     batch_merge.merge(tmp_path, "theirs", "merge theirs")
     assert shared.read_text() == "ours and theirs\nb\n"
     assert git(tmp_path, "log", "-1", "--format=%s") == "merge theirs\n"
+
+
+def test_conflict_refusal_names_the_file_and_the_items(tmp_path):
+    """i1279: the conflict's refusal names each file left and, by name, the item and each other item clashing there."""
+    _two_sides(tmp_path)
+    with pytest.raises(Refused) as refused:
+        batch_merge.merge(tmp_path, "theirs", "merge theirs", 'b2 "Two"', [('b1 "One"', "main", "b1")], name="b2")
+    assert refused.value.names == ["file:shared.txt", "item:b2", "item:b1"]
+
+
+def test_conflict_refusal_of_a_lost_path_names_the_file_and_the_item(tmp_path):
+    since = _rebuilt(tmp_path, body="body rebuilt")
+    with pytest.raises(Refused) as refused:
+        batch_merge.merge(tmp_path, "theirs", "merge theirs", 'b2 "Two"', since=since, name="b2")
+    assert refused.value.names == ["file:spec/cap.md", "item:b2"]
+
+
+def test_no_conflict_refusal_for_a_merge_git_refuses_with_no_path_in_conflict(tmp_path):
+    """i1279: git's merge failing with nothing left in conflict is a failure outside the domain, not a refusal."""
+    _two_sides(tmp_path)
+    git(tmp_path, "checkout", "-q", "theirs")
+    (tmp_path / "added.txt").write_text("theirs\n")
+    git(tmp_path, "add", "added.txt")
+    git(tmp_path, "commit", "-q", "-m", "theirs adds")
+    git(tmp_path, "checkout", "-q", "main")
+    git(tmp_path, "reset", "-q", "--hard", "HEAD~1")
+    (tmp_path / "added.txt").write_text("in the way\n")
+    with pytest.raises(Exception) as failed:
+        batch_merge.merge(tmp_path, "theirs", "merge theirs", 'b2 "Two"', name="b2")
+    assert not isinstance(failed.value, Refused) and "theirs does not merge: " in str(failed.value)

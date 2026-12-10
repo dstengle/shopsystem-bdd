@@ -11,7 +11,9 @@ decision, a catalogue row, features of a generator it changed) merged onto it (`
 submit, its branch merged before too (b983), a change that does not merge refused naming the path; only the ids a task
 built leave `unbuilt:` (`built`, reviews r15, b600). Any other conflict
 aborts the merge and is refused, naming each file left unsettled, the item merged and every other item whose branch
-conflicts with its branch in that file (`clashing`, of code paths only). Every path is git's, relative to the top
+conflicts with its branch in that file (`clashing`, of code paths only); each refusal names them as `file:<path>` and
+`item:<name>` too (i1279). A merge git refuses with no path in conflict (an untracked file in the way) is no conflict:
+it is `Unmerged`, a failure outside the domain, git's words kept. Every path is git's, relative to the top
 level of the worktree, which holds the context folder at the place the base checkout does (`placed`, b1063)."""
 import re
 import subprocess
@@ -24,6 +26,12 @@ from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
 
 CONFLICT = object()
+
+
+class Unmerged(Exception):
+    """git's merge failed with no path left in conflict: a failure outside the domain, not a refusal (i1279)."""
+
+
 RERERE = ("-c", "rerere.enabled=true", "-c", "rerere.autoUpdate=true")
 
 UNBUILT = re.compile(r"(?m)^unbuilt:[ \t]*\[(.*)\][ \t]*$")
@@ -160,19 +168,26 @@ def _kept(tree, branch, since, owned):
     return left
 
 
-def merge(tree, branch, message, item=None, others=(), owned=(), since=None):
-    """`branch` (of `item`, a label) merged into the worktree's branch, the paths the apply writes kept as the
-    worktree's branch holds them with what `branch` changed there after `since` (its last apply's commit) merged onto
-    them, a branch merged before giving those changes again (b983: the batch was rebuilt since), in a commit of
-    `message` when it adds any; refused, when such a change does not merge, naming each path and the item, and when
-    another conflict is left, naming each file, the item and each of `others` ((label, branch) of the batch's other
-    items) whose branch conflicts with `branch` there."""
+def _named(lost, items):
+    """The names of a merge's refusal: `file:<path>` of each path, then `item:<name>` of each item, once each."""
+    return list(dict.fromkeys(["file:%s" % p for p in lost] + ["item:%s" % i for i in items]))
+
+
+def merge(tree, branch, message, item=None, others=(), owned=(), since=None, name=None):
+    """`branch` (of `item`, a label, whose name is `name`) merged into the worktree's branch, the paths the apply writes
+    kept as the worktree's branch holds them with what `branch` changed there after `since` (its last apply's commit)
+    merged onto them, a branch merged before giving those changes again (b983: the batch was rebuilt since), in a
+    commit of `message` when it adds any; refused, when such a change does not merge, naming each path and the item,
+    and when another conflict is left, naming each file, the item and each of `others` ((label, branch) or (label,
+    branch, name) of the batch's other items) whose branch conflicts with `branch` there; `Unmerged` when git's merge
+    fails with no path in conflict."""
+    name = name or item or branch
     done = subprocess.run(["git", *RERERE, "merge", "-q", "--no-ff", "--no-commit", branch], cwd=tree,
                           capture_output=True, text=True)
     merging = _merging(tree)
     if not merging and done.returncode != 0:
         said = [line for line in (done.stdout + done.stderr).splitlines() if line.strip()]
-        raise Refused("%s does not merge: %s" % (branch, said[0] if said else "exit %d" % done.returncode))
+        raise Unmerged("%s does not merge: %s" % (branch, said[0] if said else "exit %d" % done.returncode))
     owned = placed(tree, owned)
     if merging:
         _ours(tree, owned)
@@ -182,7 +197,7 @@ def merge(tree, branch, message, item=None, others=(), owned=(), since=None):
         subprocess.run(["git", *undo], cwd=tree, capture_output=True)
         raise Refused("%s does not merge: %s" % (branch, "; ".join(
             "%s, as %s changed it after its lines, conflicts with the batch's rebuilt specification" % (
-                path, item or branch) for path in lost)))
+                path, item or branch) for path in lost)), names=_named(lost, [name]))
     if not merging:         # merged before: only what it changed on the rebuilt paths is left to keep
         if git(tree, "diff", "--cached", "--name-only").stdout.strip():
             git(tree, "commit", "-q", "-m", message)
@@ -192,10 +207,12 @@ def merge(tree, branch, message, item=None, others=(), owned=(), since=None):
         git(tree, *RERERE, "commit", "-q", "-m", message)
         return
     subprocess.run(["git", "merge", "--abort"], cwd=tree, capture_output=True)
+    clash = {path: [(o[0], (o[2:] or o[:1])[0]) for o in others if clashing(tree, branch, o[1], path)]
+             for path in left}
     raise Refused("%s does not merge: %s" % (branch, "; ".join(
         "%s conflicts between %s and %s" % (path, item or branch, ", ".join(
-            [label for label, other in others if clashing(tree, branch, other, path)]) or "the batch's branch")
-        for path in left)))
+            label for label, _ in clash[path]) or "the batch's branch") for path in left)),
+        names=_named(left, [name] + [n for path in left for _, n in clash[path]]))
 
 
 def built(tree, branch, ids):

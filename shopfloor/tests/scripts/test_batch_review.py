@@ -3,11 +3,15 @@ their branches merged into `batch-<n>` in plan order, the tests run there, the b
 created citing each item; a parked item's commits left out; a review that fails halfway leaves things as they were."""
 import json
 
+import batch_git
 import batch_plan
 import pytest
 from backlog_testing import git, state, work
-from batch_testing import commit_on, gh_calls
-from test_batch_tasks import build, resumed, started  # noqa: F401  (the fixture)
+from batch_testing import commit_on, gh_calls, ready_item
+from plumbing import layout
+from test_backlog_lines import ABANDON
+from test_batch_pick import SECOND, THIRD
+from test_batch_tasks import build, resumed, started, toolchain  # noqa: F401  (the fixture)
 
 URL = "https://github.com/ex/ctx/pull/1"
 
@@ -177,3 +181,42 @@ def test_a_pull_request_created_by_a_failing_gh_is_kept(both_done, batch_outside
     assert batch_plan.find(both_done, "batch-1").pull_request == URL
     assert remote_head(both_done) == git(both_done, "rev-parse", "batch-1").strip()
     assert len(creates(batch_outside)) == 1
+
+
+@pytest.fixture
+def three_done(batch_repo, batch_outside):
+    """A batch of three items, each task built and done."""
+    toolchain.require()
+    delivery = layout.located(batch_repo).delivery
+    delivery.write_text(delivery.read_text().replace("[review]\n", "[review]\nsize = 5000\n"))
+    git(batch_repo, "commit", "-q", "-am", "the review limit")
+    for name, title, text in (("b1", "Abandon", ABANDON), ("b2", "Exit", SECOND), ("b3", "Stay", THIRD)):
+        ready_item(batch_repo, name, title, text, value="high-value" if name == "b1" else "medium-value")
+    assert work(batch_repo, "batch", "start").returncode == 0
+    resumed(batch_repo)
+    for k, item in enumerate(("b1", "b2", "b3")):
+        build(batch_repo, "t%d" % (k + 1), item, ["r%d" % (k + 5)])
+        done = work(batch_repo, "batch", "done", "batch-1", "t%d" % (k + 1))
+        assert done.returncode == 0, done.stderr
+    return batch_repo
+
+
+def test_review_s_conflict_refusal_names_the_file_and_the_items_in_conflict(three_done):
+    conflict(three_done)
+    commit_on(three_done, "batch-1-b3", "src/b3.txt", "three\n", "b3 alone\n\nItem: b3")
+    done = work(three_done, "batch", "review", "batch-1", "--json")
+    error, = json.loads(done.stdout)["errors"]
+    assert error["reason"] == "conflicting kept change", done.stdout
+    assert error["names"] == ["item:b2", "file:src/shared.txt", "item:b1"]
+
+
+def test_no_conflict_refusal_for_a_review_s_merge_git_refuses_with_no_path_in_conflict(both_done):
+    commit_on(both_done, "batch-1-b2", "src/b2.txt", "two\n", "b2 adds\n\nItem: b2")
+    tree = batch_git.tree_path(both_done, "batch-1")
+    git(both_done, "worktree", "add", "-q", str(tree), "batch-1")
+    (tree / "src").mkdir(exist_ok=True)
+    (tree / "src" / "b2.txt").write_text("in the way\n")
+    done = work(both_done, "batch", "review", "batch-1", "--json")
+    response = json.loads(done.stdout)
+    assert response["outcome"] == "broken" and "does not merge" in response["errors"][0]["reason"], done.stdout
+    assert batch_plan.find(both_done, "batch-1").status == "building"
