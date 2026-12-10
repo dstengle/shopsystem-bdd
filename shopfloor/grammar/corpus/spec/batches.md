@@ -3787,3 +3787,64 @@ shall [x9: service the batches service (constant)]
   response
     initiates(e2, subject: x9, status(x1) = `done`)
 ```
+
+## r350
+From: i1397 r350.
+
+```reading
+While a batch has at most two refused submits and the workspace of a task of the batch holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch of the workspace of the task.
+shall [x8: service the batches service (constant), x10: agent the driver (constant)]
+  while [x1: batch, x3: task, x4: workspace, x5: kept change]
+    count at most 2 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x3, x1)
+    of(x4, x3)
+    in(x5, x4)
+    not [x6: task]
+      of(x6, x1)
+      of(x5, x6)
+    not [x7: item]
+      in(x7, x1)
+      cite(subject: x5, object: x7)
+  if [x9: request]
+    request(x9, batches.submit, object: x1)
+    refuse(e1, subject: x8, object: x9)
+    reason(x9, "kept change citing no item")
+  response [x11: branch]
+    of(x11, x4)
+    request(e2, implementers.repair, subject: x10, object: x3)
+    param(e2, kept change, x5)
+    param(e2, branch, x11)
+```
+
+## r351
+From: i1397 r351.
+
+```reading
+While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and the workspace of the task holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
+shall [x11: service the batches service (constant), x13: agent the driver (constant)]
+  while [x1: batch, x3: refused submit, x4: reason, x5: item, x6: task, x7: workspace, x8: kept change]
+    count at least 3 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x3, x1)
+    of(x4, x3)
+    in(x5, x1)
+    of(x6, x5)
+    of(x7, x6)
+    in(x8, x7)
+    not [x9: task]
+      of(x9, x1)
+      of(x8, x9)
+    not [x10: item]
+      in(x10, x1)
+      cite(subject: x8, object: x10)
+  if [x12: request]
+    request(x12, batches.submit, object: x1)
+    refuse(e1, subject: x11, object: x12)
+    reason(x12, "kept change citing no item")
+  response
+    request(e2, batches.park, subject: x13, object: x5)
+    name(e3, subject: x13, object: x4)
+```
