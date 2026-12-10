@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r261, r264, r271, r290, r293, r320-r332, r337): one function a transition line,
+batches r261, r264, r271, r290, r293, r320-r332, r337, r348): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -188,6 +188,21 @@ def _repairs(reason):
 for _line, _reason in REPAIRED:
     decides("batches.finish", "refused", _line, "implementers.repair", reason=_reason, precondition=True)(
         _repairs(_reason))
+
+
+@decides("batches.finish", "refused", "batches#r348", "implementers.repair", reason=batch_tasks.UNCITED,
+         precondition=True)
+def repair_uncited(run):
+    """r348: a task whose finish is refused for its own kept change citing no item, at most twice in a row, is
+    repaired with that kept change, the first its branch's first-parent line holds (batch_queries' `uncited`), and its
+    branch; none while its branch holds no such kept change."""
+    if _refusals(run)["count"] >= batch_refusals.PARK_AT:
+        return None
+    bare = batch_queries.uncited(run.root, run.batch, [run.task])
+    if not bare:
+        return None
+    return [request("implementers.repair", batch=run.batch.name, **_task(run), file=[], branch=run.task.branch,
+                    kept_change=bare[0][1].split()[0])]
 
 
 @decides("batches.finish", "refused", "batches#r290", "batches.park", precondition=True)

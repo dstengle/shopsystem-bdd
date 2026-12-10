@@ -12,7 +12,8 @@ only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each chan
 `work batch review` are here: the lines commit and the tests, and from batch_commits uncited commits and commits that
 change `.shop/`; `done` refuses a kept change that touches a feature (batches r277, b889), naming it, and one that
 adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming both, and one that
-leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, each with its reason."""
+leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, and an own kept change
+citing no item (r347), naming it, each with its reason."""
 import shlex
 from pathlib import Path
 
@@ -49,7 +50,7 @@ from batch_git import (
 from plumbing.shop_files import Refused
 
 TOUCHING, LAID = "kept change touching a feature", "Python file adding a layout path"     # finish's (r277, r278)
-OVER = "Python file exceeding the size limit"     # finish's (r300)
+OVER, UNCITED = "Python file exceeding the size limit", "kept change citing no item"     # finish's (r300, r347)
 
 TESTS = "python3 -m pytest -q -p work_items"
 
@@ -195,8 +196,9 @@ def checked(root, batch, task):
             command, label, task.branch, ", ".join(shop)))
     bare = unmergeable(root, since, task.branch, citable(root, batch, task), batch)     # r346
     if bare:
-        raise Refused("%s: %s: a commit on %s cites no item (an `Item: %s` line): %s" % (
-            command, label, task.branch, task.item, "; ".join(bare)))
+        raise Refused("%s: %s: %s: a commit on %s cites no item (an `Item: %s` line): %s" % (
+            command, label, UNCITED, task.branch, task.item, "; ".join(bare)),
+            reason=UNCITED, names=["kept change:%s" % bare[0].split()[0]])
     touching = touching_feature(root, since, task.branch, batch.name)
     if touching:
         raise Refused("%s: %s: %s: a kept change on %s touches a feature, which only the specification service's "
