@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r259, r261, r262, r264, r265, r271, r274, r276, r289, r290, r293, r294): one function a transition line,
+batches r259, r261, r262, r264, r265, r271, r274, r276, r290, r293, r294, r320-r324): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -7,9 +7,11 @@ naming every thing its operation takes, or None where its line's precondition do
 run's end (`ends`). A precondition reads the batch through batch_queries, the queries `work batch next` shares."""
 from dataclasses import dataclass, field
 
+import backlog_chore
 import batch_driver
 import batch_queries
 import batch_refusals
+import batch_tasks
 
 DECISIONS = []      # every Decision, in the order registered
 
@@ -132,14 +134,28 @@ def _refusals(run):
     return batch_refusals.kept(run.root, "%s-%s" % (run.batch.name, run.task.task))
 
 
-@decides("batches.finish", "refused", "batches#r289", "implementers.repair", precondition=True)
-def repair_refused(run):
-    """r289: a task whose finish is refused at most twice in a row (as `work batch done` keeps the count) is repaired,
-    with the files the refusal names and the task's branch."""
-    if _refusals(run)["count"] >= batch_refusals.PARK_AT:
-        return None
-    files = [n.split(":", 1)[1] for n in run.names if n.startswith("file:")]
-    return [request("implementers.repair", batch=run.batch.name, **_task(run), file=files, branch=run.task.branch)]
+REPAIRED = (("batches#r320", backlog_chore.BREAKING), ("batches#r321", backlog_chore.OUTSIDE),
+            ("batches#r322", batch_tasks.TOUCHING), ("batches#r323", batch_tasks.LAID), ("batches#r324", batch_tasks.OVER))
+NAMED = ("file:", "Python file:")       # a refusal's names of the files the repair takes
+
+
+def _repairs(reason):
+    """r320-r324: a task whose finish is refused for its change, with `reason`, at most twice in a row (as `work batch
+    done` keeps the count) is repaired, with the files the refusal names and the task's branch; a refusal with
+    another reason (bad usage, a broken command) takes none of these transitions."""
+    def repair(run):
+        if _refusals(run)["count"] >= batch_refusals.PARK_AT:
+            return None
+        files = [n.split(":", 1)[1].strip() for n in run.names if n.startswith(NAMED)]
+        return [request("implementers.repair", batch=run.batch.name, **_task(run), file=files,
+                        branch=run.task.branch)]
+    repair.__name__ = "repair_%s" % reason.replace(" ", "_")
+    return repair
+
+
+for _line, _reason in REPAIRED:
+    decides("batches.finish", "refused", _line, "implementers.repair", reason=_reason, precondition=True)(
+        _repairs(_reason))
 
 
 @decides("batches.finish", "refused", "batches#r290", "batches.park", precondition=True)

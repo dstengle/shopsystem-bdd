@@ -19,7 +19,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g259", "g260", "g261", "g262", "g264", "g265", "g274", "g289", "g290", "g293", "g294"}
+GROUPS = {"g259", "g260", "g261", "g262", "g264", "g265", "g274", "g290", "g293", "g294"}
 QUESTION = "Which of the two step forms does the line mean?"
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
@@ -107,7 +107,7 @@ def replies(step):
     asked = []
     if step.term == "refuse" and step.text.endswith(" with the `open question` reason"):
         asked = ["--question", T.task_id(step, step.names[0]), QUESTION]
-    for _ in world(step).get("refused finishes", [])[1:]:   # the task's earlier refusals in a row (r289, r290)
+    for _ in world(step).get("refused finishes", [])[1:]:   # the task's earlier refusals in a row (r290)
         earlier = T.run_batch(step, "advance", n, "--json")
         world(step).setdefault("earlier", []).append(json.loads(earlier.stdout)["content"])
     done = T.run_batch(step, "advance", n, "--json", *asked)
@@ -158,18 +158,6 @@ def submits(step):
         assert found and not finished and taken[0].startswith(submit), (step.text, taken)
         return
     assert found and finished and finished[-1] < found[0], (step.text, taken)
-
-
-@first("ThenDoes", "repair")
-def repairs(step):
-    """`the driver repairs the task t1`: the advance returned `finish task` of the task with the refusal of its
-    finish, which batch.js dispatches to the task's implementer as a repair."""
-    if not mine(step):
-        return False
-    found = _step(step)
-    assert found["instruction"] == "finish task" and found["refused"], (step.text, found)
-    assert found["task"]["task"] == T.task_id(step, step.names[-1]), (step.text, found)
-    assert _dispatches("finish task", "repair"), (step.text, "batch.js does not repair a refused finish")
 
 
 @first("ThenDoes", "park")
