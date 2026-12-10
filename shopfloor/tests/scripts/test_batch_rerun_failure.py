@@ -30,7 +30,8 @@ FAILED a.py::test_gone - broken
 def test_a_failure_is_its_report_section_s_last_lines():
     assert batch_rerun.failure(OUTPUT, "a.py::test_one") == (
         '    def test_one():\n>       assert 1 == 2, "boom"\nE       AssertionError: boom\na.py:2: AssertionError')
-    assert batch_rerun.failure(OUTPUT, "a.py::TestK::test_three").endswith("E       ValueError: bad\na.py:6: ValueError")
+    found = batch_rerun.failure(OUTPUT, "a.py::TestK::test_three")
+    assert found.endswith("E       ValueError: bad\na.py:6: ValueError")
 
 
 def test_a_failure_with_no_section_is_its_summary_line_else_nothing():

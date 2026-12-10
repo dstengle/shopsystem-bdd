@@ -15,7 +15,7 @@ import batch_broken
 import batch_findings
 import batch_queries
 import batch_refusals
-from batch_route_build import decides, ends, request
+from batch_route_build import decides, ends, repair, request
 
 CONFLICTING, UNCITED = "conflicting kept change", "kept change citing no item"     # batch_review's refusals
 BREAKING = "breaking scenario"
@@ -89,8 +89,7 @@ def repair_conflicting(run):
         return None
     later, earlier, files = clash
     kept = run.kept_change(later.branch)
-    return [request("implementers.repair", batch=run.batch.name, task=t.task, item=t.item, file=list(files),
-                    branch=earlier.branch, kept_change=kept)
+    return [repair(run, t, file=list(files), branch=earlier.branch, kept_change=kept)
             for t in batch_queries.tasks(run.root, run.batch) if t.item == later.item]
 
 
@@ -103,8 +102,7 @@ def repair_uncited(run):
         run) else None
     if not bare:
         return None
-    return [request("implementers.repair", batch=run.batch.name, task=t.task, item=t.item, file=[], branch=t.branch,
-                    kept_change=kept.split()[0]) for t, kept in bare]
+    return [repair(run, t, file=[], branch=t.branch, kept_change=kept.split()[0]) for t, kept in bare]
 
 
 def _park(run, items):
@@ -148,8 +146,8 @@ def _repairs(run, through):
     for t, kept in bare or []:
         other = batch_queries.merged_task(run.root, run.batch, t, held)
         if (other is not None) == through:
-            found.append(request("implementers.repair", batch=run.batch.name, task=t.task, item=t.item, file=[],
-                                 branch=other.branch if other else t.branch, kept_change=kept.split()[0]))
+            found.append(repair(run, t, file=[], branch=other.branch if other else t.branch,
+                                kept_change=kept.split()[0]))
     return found or None
 
 
@@ -191,9 +189,10 @@ def repair_breaking(run):
     items = {t.item for t in batch_broken.tasks_of(run.root, run.batch, held)}
     if not items:
         return None
-    files = list(dict.fromkeys(i.partition("::")[0] for i in _broken(run)))
-    return [request("implementers.repair", batch=run.batch.name, task=t.task, item=t.item, file=files, branch=t.branch,
-                    kept_change=run.kept_change(t.branch)) for t in held if t.item in items]
+    broke = _broken(run)
+    files = list(dict.fromkeys(i.partition("::")[0] for i in broke))
+    return [repair(run, t, file=files, scenario=broke, branch=t.branch, kept_change=run.kept_change(t.branch))
+            for t in held if t.item in items]
 
 
 @decides("batches.submit", "refused", "batches#r345", None, reason=BREAKING, precondition=True, exit="refused")
