@@ -145,8 +145,12 @@ def test_status_json_is_one_object(two):
     done = work(two, "batch", "status", "batch-1", "--json")
     found = json.loads(done.stdout)["content"]["batch"]
     assert found["name"] == "batch-1" and found["status"] == "building" and found["pull_request"] is None
-    assert found["items"][0] == {"id": "b1", "title": "Abandon", "status": "in-batch"}
-    assert found["tasks"][1] == {"task": "t2", "item": "b2", "status": "pending", "branch": "batch-1-b2"}
+    item, task = found["items"][0], found["tasks"][1]       # each in the read object form (r301-r309) besides
+    assert {k: item[k] for k in ("id", "title", "status")} == {"id": "b1", "title": "Abandon", "status": "in-batch"}
+    assert item["kind"] == "item" and item["in"] == ["batch-1"] and item["has"] == ["t1"], item
+    assert {k: task[k] for k in ("task", "item", "status", "branch")} == {
+        "task": "t2", "item": "b2", "status": "pending", "branch": "batch-1-b2"}
+    assert task["id"] == "t2" and task["kind"] == "task" and task["of"] == ["batch-1", "b2"], task
     assert found["plan"] == ".shop/batches/1/plan.md" and found["base"] == "main"
 
 

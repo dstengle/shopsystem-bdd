@@ -2532,3 +2532,94 @@ Feature: Batches
     Then the batches service refuses this request
     And the batches service names the Python file p1
     And the batches service names `Python file exceeding the size limit`
+
+  @g301 @r301
+  Scenario: A batch monitored gives itself in the read object form
+    Given a batch b1
+    When the person monitors the batch b1
+    Then the batch b1 conforms to the read object form
+    And the batches service returns the batch b1
+
+  @g302 @r302
+  Scenario: A batch monitored gives each task in the read object form
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    When the person monitors the batch b1
+    Then the task t1 conforms to the read object form
+    And the batches service returns the task t1
+
+  @g303 @r303
+  Scenario: A batch monitored gives each item in the read object form
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    When the person monitors the batch b1
+    Then the item i1 conforms to the read object form
+    And the batches service returns the item i1
+
+  @g304 @r304
+  Scenario: A batch monitored gives each workspace of a task in the read object form
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    When the person monitors the batch b1
+    Then the workspace w1 conforms to the read object form
+    And the batches service returns the workspace w1
+
+  @g305 @r305
+  Scenario: A batch monitored gives each kept change of a workspace in the read object form
+    Given a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    When the person monitors the batch b1
+    Then the kept change k1 conforms to the read object form
+    And the batches service returns the kept change k1
+
+  @g306 @r306
+  Scenario: A batch monitored gives its proposed change in the read object form
+    Given a proposed change p1
+    And a batch b1
+    And the batch b1 has the proposed change p1
+    When the person monitors the batch b1
+    Then the proposed change p1 conforms to the read object form
+    And the batches service returns the proposed change p1
+
+  @g307 @r307
+  Scenario: A batch monitored gives each review finding in the read object form
+    Given a review r1
+    And a batch b1
+    And the batch b1 has the review r1
+    And a review finding r2
+    And the review r1 holds the review finding r2
+    When the person monitors the batch b1
+    Then the review finding r2 conforms to the read object form
+    And the batches service returns the review finding r2
+
+  @g308 @r308
+  Scenario: A batch monitored gives each refused finish and its reason in the read object form
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r1
+    And the task t1 has the refused finish r1
+    When the person monitors the batch b1
+    Then the refused finish r1 conforms to the read object form
+    And the batches service returns the refused finish r1
+
+  @g309 @r309
+  Scenario: A batch monitored gives the reason of each refused finish in the read object form
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r1
+    And the task t1 has the refused finish r1
+    And a reason r2
+    And the refused finish r1 has the reason r2
+    When the person monitors the batch b1
+    Then the reason r2 conforms to the read object form
+    And the batches service returns the reason r2

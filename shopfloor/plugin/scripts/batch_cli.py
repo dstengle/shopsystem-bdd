@@ -88,14 +88,12 @@ def status_text(root, batch):
 
 
 def as_json(root, batch):
+    """The batch and its things in the read object form (batch_read_form, r301-r309), its plan's fields beside."""
+    import batch_read_form
     import batch_reviewed
-    items = [(t.item, _item(root, t.item)) for t in batch.tasks]
-    return {"batch": {"name": batch.name, "status": batch.status, "base": batch.base,
-                      "pull_request": batch.pull_request, "plan": batch_plan.rel_of(root, batch.name),
-                      "items": [{"id": n, "title": i.title if i else None, "status": i.status if i else None}
-                                for n, i in items],
-                      "tasks": [{"task": t.task, "item": t.item, "status": t.status, "branch": t.branch}
-                                for t in batch.tasks], **batch_reviewed.as_json(root, batch)}}
+    legacy = {"name": batch.name, "base": batch.base, "pull_request": batch.pull_request,
+              "plan": batch_plan.rel_of(root, batch.name), **batch_reviewed.as_json(root, batch)}
+    return {"batch": batch_read_form.monitored(root, batch, legacy)}
 
 
 def status(args):
