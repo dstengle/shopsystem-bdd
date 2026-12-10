@@ -570,3 +570,6 @@ graph: batches.run
 graph: batches.run
 - [r345] While a scenario breaks in the workspace of a batch and no scenario of an item in the batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall refuse the request to run the batch and name the scenario.
 
+### [g346] A task finishes while its workspace holds another task's merged kept change that cites no item of the batch
+- [r346] While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change cites no item in the batch, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
