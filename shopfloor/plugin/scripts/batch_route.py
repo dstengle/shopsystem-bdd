@@ -1,11 +1,11 @@
 """`work batch route <batch> --from <operation> --outcome <outcome> --reply <file> [--task t | --item i | --finding f]`
-(decision 0193, batches r318, r319, r332): the batches service routes a node run of batches.run, the graph node it ran
-(its operation, `--from`), the operation outcome it ended with and its reply, and returns every next request the
-transition lines leaving the node take on that outcome (batch_route_build's routing decisions), each holding every
-thing its operation takes, with the requirement id of its line (`lines`); an exit line gives the run's end (`ends`).
-A node run whose outcome (and refusal reason) no transition leaving its node holds is refused, naming the graph node,
-the outcome and the `graph node outcome no graph transition takes` reason, and nothing is changed: routing reads the
-batch, never writes it.
+(decision 0193, batches r318, r319, r332, r333): the batches service routes a node run of batches.run, the graph node it
+ran (its operation, `--from`), the operation outcome it ended with and its reply, and returns every next request the
+transition lines leaving the node take on that outcome (batch_route_build's routing decisions), each holding every thing
+its operation takes, with the requirement id of its line (`lines`); an exit line gives the run's end (`ends`), its exit
+node (r333). A node run whose outcome (and refusal reason) no transition leaving its node holds is refused, naming the
+graph node, the outcome and the `graph node outcome no graph transition takes` reason, and nothing is changed: routing
+reads the batch, never writes it.
 
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
 errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
@@ -122,7 +122,8 @@ def route(root, args):
     its outcome."""
     if args.lines:
         return Response("returned", [{"line": d.line, "node": d.node, "outcome": d.outcome, "reason": d.reason,
-                                      "reaches": d.reaches, "precondition": d.precondition} for d in batch_route_build.DECISIONS])
+                                      "reaches": d.reaches, "precondition": d.precondition, "exit": d.exit}
+                                     for d in batch_route_build.DECISIONS])
     if not args.batch or not args.node:
         raise Refused("work batch route: name the batch and the node run's operation (--from)", reason="bad usage",
                       names=["batch:%s" % args.batch, "graph node:%s" % args.node])
@@ -150,7 +151,8 @@ def route(root, args):
 def text(content):
     if isinstance(content, list):
         return "".join("%s: %s %s%s -> %s\n" % (d["line"], d["node"], d["outcome"] or "-",
-                                                 " (%s)" % d["reason"] if d["reason"] else "", d["reaches"] or "exit")
+                                                 " (%s)" % d["reason"] if d["reason"] else "",
+                                                 d["reaches"] or "exit %s" % d["exit"])
                        for d in content)
     lines = ["request: %s %s (%s)" % (r["operation"], ", ".join("%s %s" % (k, v) for k, v in r.items()
                                                                if k not in ("operation", "lines")), r["lines"][0])

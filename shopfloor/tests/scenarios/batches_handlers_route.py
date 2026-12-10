@@ -1,11 +1,11 @@
-"""Handlers of batches' node runs routed (r318, r319, i1380, decision 0193), first in their keys' chains: the Givens
-kept as kinds and facts, then bound to what `work batch route --lines` lists. A transition the Givens say holds the
-node run's outcome and no precondition is the first routing decision listed that holds no reason and no precondition
+"""Handlers of batches' node runs routed (r318, r319, r333, i1380, decision 0193), first in their keys' chains: the
+Givens kept as kinds and facts, then bound to what `work batch route --lines` lists. A transition the Givens say holds
+the node run's outcome and no precondition is the first routing decision listed that holds no reason and no precondition
 and reaches an operation, its referent the thing of the task that operation takes; a node no transition leaves on the
-outcome is the first node listed with an outcome (done, returned, refused) no decision of it holds. The When runs
-`work batch route <batch> --from <node> --outcome <outcome> [--task <task>] --json` over batches_world's batch, and
-the Thens read its response: the next request of the operation, holding the referent; or the refusal naming the node,
-the outcome and the reason."""
+outcome is the first node listed with an outcome (done, returned, refused) no decision of it holds. The When runs `work
+batch route <batch> --from <node> --outcome <outcome> [--task <task>] --json` over batches_world's batch, and the Thens
+read its response: the next request of the operation, holding the referent; or the refusal naming the node, the outcome
+and the reason."""
 import json
 import sys
 from pathlib import Path
@@ -13,7 +13,7 @@ from pathlib import Path
 import batch_plan
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g318", "g319"}
+GROUPS = {"g318", "g319", "g333"}
 OUTCOMES = ("done", "returned", "refused")
 
 
@@ -72,9 +72,14 @@ def _bind(step, w, lines, task):
         found = next((d["node"], o) for d in lines if d["outcome"] for o in OUTCOMES if (d["node"], o) not in taken)
         w["bound"].update({node: found[0], outcome: found[1]})
         return found + (None,)
+    reached = next(o for s, o in _facts(w, "reach"))
+    if w["kinds"].get(reached) == "exit node":      # a transition to an exit node (r333)
+        decision = next(d for d in lines if d["outcome"] and d["reason"] is None and not d["precondition"]
+                        and not d["reaches"])
+        w["bound"].update({node: decision["node"], outcome: decision["outcome"], reached: decision.get("exit")})
+        return decision["node"], decision["outcome"], None
     decision = next(d for d in lines if d["outcome"] and d["reason"] is None and not d["precondition"]
                     and d["reaches"])
-    reached = next(o for s, o in _facts(w, "reach"))
     operation = next(o for s, o in _facts(w, "for") if s == reached)
     referent = next(o for s, o in _facts(w, "take") if s == operation)
     w["bound"].update({node: decision["node"], outcome: decision["outcome"], operation: decision["reaches"],
@@ -109,10 +114,17 @@ def _response(step):
 @first("ThenPrints", "`work`")
 @first("ThenDoes", "write")
 def returns(step):
-    """`the batches service returns the next request n2`: the route returned next requests, each a candidate of n2."""
+    """`the batches service returns the next request n2`: the route returned next requests, each a candidate of n2;
+    `... the exit node e1`: the route returned the run's end, the outcome of batches.run the transition's line exits
+    with (r333)."""
     if not mine(step):
         return False
-    found = _response(step)
+    found, w = _response(step), world(step)
+    if w["kinds"].get(step.names[-1]) == "exit node":
+        want = w["bound"].get(step.names[-1])
+        ends = found["outcome"] == "returned" and found["content"]["ends"]
+        assert want and ends and ends["outcome"] == want, (step.text, want, found)
+        return None
     assert found["outcome"] == "returned" and found["content"]["requests"], (step.text, found)
     world(step)["bound"][step.names[-1]] = list(found["content"]["requests"])
     return None

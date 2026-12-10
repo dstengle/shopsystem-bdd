@@ -25,6 +25,7 @@ class Decision:
     reaches: str        # the operation of the graph node it reaches (None: an exit)
     precondition: bool  # whether its line holds a precondition (a While) the function reads
     decide: object = field(compare=False, default=None)
+    exit: str = None    # of an exit line: the exit node, the outcome of batches.run it ends the run with
 
 
 @dataclass
@@ -40,10 +41,11 @@ class Run:
     text: str = ""
 
 
-def decides(node, outcome, line, reaches, reason=None, precondition=False):
-    """Register the function as the routing decision of the transition line `line`."""
+def decides(node, outcome, line, reaches, reason=None, precondition=False, exit=None):
+    """Register the function as the routing decision of the transition line `line` (of an exit line, `exit` its exit
+    node: the outcome of batches.run it ends the run with)."""
     def mark(fn):
-        DECISIONS.append(Decision(node, outcome, reason, line, reaches, precondition, fn))
+        DECISIONS.append(Decision(node, outcome, reason, line, reaches, precondition, fn, exit))
         return fn
     return mark
 
@@ -197,7 +199,7 @@ def submit_parked(run):
     return _submit(run)
 
 
-@decides("batches.abandon", "done", "batches#r276", None)
+@decides("batches.abandon", "done", "batches#r276", None, exit="refused")
 def abandoned(run):
     """r276: a batch abandoned ends its run refused."""
     return ends("refused", "batch abandoned")
