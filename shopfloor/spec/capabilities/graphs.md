@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63]
-unbuilt: []
+unbuilt: [r65]
 ---
 
 # Graphs
@@ -109,4 +109,7 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g64] A member requirement whose shared referent the graph's operation does not take is a transition that inherits the referent from the node it leaves
 - [r64] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that inherits the shared referent.
+
+### [g65] A graph compiled from a fan-out with two whose clauses keeps both as the fan-out's restrictions
+- [r65] While a graph declaration of an operation holds a requirement in a specification and the requirement uses `fan-out-request` and `rc-whose-and`, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that holds a fan-out that holds two restrictions.
 

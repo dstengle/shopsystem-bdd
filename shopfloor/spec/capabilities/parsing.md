@@ -8,6 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4, g48, r48]
+unbuilt: [r52, r53]
 ---
 
 # Parsing
@@ -175,3 +176,10 @@ the requirement `r1` holds "While batches holds an item, when the person shapes 
 
 ### [g51] A reply trigger on a reason no outcome of its replied operation has is refused
 - [r51] While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome of the replied operation of the requirement has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.
+
+### [g52] A noun picked out by two whose clauses joined by and is parsed
+- [r52] When the person parses a requirement that uses `rc-whose-and`, the language service shall complete the request.
+
+### [g53] The logical form keeps both whose clauses of a fan-out as its restrictions
+- [r53] When the person parses a requirement that uses `rc-whose-and` with the logical form, the language service shall return a logical form that holds a fan-out that holds two restrictions.
+

@@ -532,3 +532,24 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service refuses this request
     And the language service names the replied reason r2
+
+  @g52 @r52
+  Scenario: A noun picked out by two whose clauses joined by and is parsed
+    Given a requirement r1
+    And the requirement r1 uses `rc-whose-and`
+    When the person parses the requirement r1
+    Then the language service completes this request
+
+  @g53 @r53
+  Scenario: The logical form keeps both whose clauses of a fan-out as its restrictions
+    Given a requirement r1
+    And the requirement r1 uses `rc-whose-and`
+    And a logical form l1
+    And a fan-out f1
+    And a restriction r2
+    And a restriction r3
+    When the person parses the requirement r1 with the logical form
+    Then the fan-out f1 holds the restriction r2
+    And the fan-out f1 holds the restriction r3
+    And the language service returns the logical form l1
+    And the logical form l1 holds the fan-out f1

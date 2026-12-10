@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
 retired: [g5, r5]
-unbuilt: []
+unbuilt: [r60]
 ---
 
 # Consistency
@@ -240,4 +240,7 @@ The requirements examined together: contradictions, what a line adds over the ot
 
 ### [g59] spec logic names each pair where an If line takes precedence and completes the request
 - [r59] While a requirement of a capability overrides another requirement of the capability, when the person examines this specification, the specification service shall return the requirement and every requirement that overrides the requirement and complete the request.
+
+### [g60] model logic translates a fan-out whose things two whose clauses pick out
+- [r60] While a requirement of a capability uses `fan-out-request` and `rc-whose-and`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
 

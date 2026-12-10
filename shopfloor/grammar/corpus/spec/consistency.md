@@ -1135,3 +1135,21 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
         return(e3, subject: x6, object: x7)
     complete(e4, subject: x6, object: x8)
 ```
+
+## r60
+From: i1344 r60.
+
+```reading
+While a requirement of a capability uses `fan-out-request` and `rc-whose-and`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
+shall [x3: thing `fan-out-request` (parameter), x4: thing `rc-whose-and` (parameter), x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+    use(subject: x1, object: x4)
+  when
+    request(e1, specification.examine, subject: x5, object: x6)
+    param(e1, capability, x2)
+  response [x8: translation]
+    of(x8, x1)
+    return(e2, subject: x7, object: x8)
+```
