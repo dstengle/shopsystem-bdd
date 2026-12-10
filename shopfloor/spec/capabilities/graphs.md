@@ -122,3 +122,9 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g70] A graph is started with the things its entry operation takes
 - [r70] When the person starts a graph with a shared referent, the specification service shall run the graph with the shared referent.
 
+### [g71] A graph compiled for a graph declaration's operation names each outcome of an operation its member requirements request that no member requirement handles
+- [r71] While a requirement in a specification requests an operation that has an operation outcome and a graph declaration of another operation holds the requirement and no requirement in the graph declaration handles the operation outcome, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph and name the operation outcome.
+
+### [g72] A graph compiled for a graph declaration's operation names each refusal reason of an operation its member requirements request that no member requirement replies to
+- [r72] While a requirement in a specification requests an operation that has an operation outcome that has a replied reason and a graph declaration of another operation holds the requirement and no requirement in the graph declaration has the replied reason, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph and name the operation outcome and the replied reason.
+

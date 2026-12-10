@@ -23,7 +23,9 @@ declaration is refused, naming it and every declared graph (r24). A transition's
 refuses or fails the request of the operation reaches that outcome (`Line.reaches`), a transition to its exit node
 (`exit`, its `reaches` none, r36), and an outcome no member line reaches is a missing exit (`gaps`' `missing`, r37,
 i1268); a member requirement no routing decision of its service takes and a routing decision taking no member
-requirement are its gaps too (`unrouted`, `unheld`, spec_graph_routes', r66, r67, i1382). A request a response names (`the request to add the note`) is no request the response makes.
+requirement are its gaps too (`unrouted`, `unheld`, spec_graph_routes', r66, r67, i1382), and so is each outcome and
+refusal reason of an operation a member line requests that no member line handles (`unanswered`, `unreplied`,
+spec_graph_answers', r71, r72, i1393). A request a response names (`the request to add the note`) is no request the response makes.
 
 `compiled(root, capability, operation)` gives the graph as a dict (`built`, of lines already read, langgraph_target's);
 spec_graph_render prints it as text, JSON or a Mermaid flowchart. A line that does not parse is left out."""
@@ -182,10 +184,14 @@ def compiled(root, capability=None, operation=None):
     if operation is not None:
         declared(model, operation)
     held = None if operation is None else members(root, operation)
-    graph = built(model, lines(root, capability, held), operation)
+    read = lines(root, capability, held)
+    graph = built(model, read, operation)
     if operation is not None:      # r66, r67: the routing decisions of its service held against its members
+        import spec_graph_answers
         import spec_graph_routes
         graph["gaps"].update(spec_graph_routes.gaps(root, operation, held))
+        nodes = {n["operation"]: n for n in graph["nodes"]}
+        graph["gaps"].update(spec_graph_answers.gaps(nodes, read, operation))      # r71, r72
     return graph
 
 

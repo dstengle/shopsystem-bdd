@@ -691,3 +691,55 @@ shall [x1: agent the person (constant), x4: service the specification service (c
     request(e2, graph runner.run, subject: x4, object: x2)
     param(e2, shared referent, x3)
 ```
+
+## r71
+From: i1393 r71.
+
+```reading
+While a requirement in a specification requests an operation that has an operation outcome and a graph declaration of another operation holds the requirement and no requirement in the graph declaration handles the operation outcome, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph and name the operation outcome.
+shall [x8: agent the person (constant), x9: compile target the graph target (constant), x10: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: operation outcome, x5: graph declaration, x6: operation]
+    in(x1, x2)
+    of(x4, x3)
+    request(subject: x1, object: x3)
+    distinct(x6, x3)
+    of(x5, x6)
+    in(x1, x5)
+    not [x7: requirement]
+      in(x7, x5)
+      handle(subject: x7, object: x4)
+  when
+    request(e1, specification.compile, subject: x8, object: x2)
+    param(e1, compile target, x9)
+    param(e1, operation, x6)
+  response [x11: graph]
+    return(e2, subject: x10, object: x11)
+    name(e3, subject: x10, object: x4)
+```
+
+## r72
+From: i1393 r72.
+
+```reading
+While a requirement in a specification requests an operation that has an operation outcome that has a replied reason and a graph declaration of another operation holds the requirement and no requirement in the graph declaration has the replied reason, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph and name the operation outcome and the replied reason.
+shall [x9: agent the person (constant), x10: compile target the graph target (constant), x11: service the specification service (constant)]
+  while [x1: requirement, x2: specification, x3: operation, x4: operation outcome, x5: replied reason, x6: graph declaration, x7: operation]
+    in(x1, x2)
+    of(x5, x4)
+    of(x4, x3)
+    request(subject: x1, object: x3)
+    distinct(x7, x3)
+    of(x6, x7)
+    in(x1, x6)
+    not [x8: requirement]
+      in(x8, x6)
+      of(x5, x8)
+  when
+    request(e1, specification.compile, subject: x9, object: x2)
+    param(e1, compile target, x10)
+    param(e1, operation, x7)
+  response [x12: graph]
+    return(e2, subject: x11, object: x12)
+    name(e3, subject: x11, object: x4)
+    name(e4, subject: x11, object: x5)
+```
