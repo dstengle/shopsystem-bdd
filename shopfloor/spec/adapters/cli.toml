@@ -1043,6 +1043,7 @@ requirements = [
   "reviews#r26: While an item in a batch is `in-batch` and a kept change cites the item and another item in the batch is `in-batch` and the kept change conflicts with another kept change that cites the item and the kept change touches a file, if the person submits the batch, then the batches service shall refuse the request and name the file, the item, every item in the batch that a kept change that conflicts with the kept change cites and the `conflicting kept change` reason.",
   "reviews#r27: While a batch is `awaiting-merge` and the workspace of the batch holds no base merge, if the person submits the batch, then the batches service shall refuse the request and name the batch and the `batch with no base merge` reason.",
   "reviews#r28: While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the person submits the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.",
+  "reviews#r29: While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario and the `breaking scenario` reason.",
 ]
 [operations."batches.submit".parameters]
 batch = { positional = 1 }

@@ -8,7 +8,7 @@ module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
 retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25]
-unbuilt: []
+unbuilt: [r29]
 ---
 
 # Reviews
@@ -79,4 +79,7 @@ A batch's change submitted for review once its tasks are done, holding only the 
 
 ### [g28] A batch with a kept change that cites no item in the batch is not submitted, naming the kept change citing no item reason
 - [r28] While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the person submits the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
+
+### [g29] A batch with a scenario that breaks and does not succeed alone is not submitted, naming the scenario and the breaking scenario reason
+- [r29] While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario and the `breaking scenario` reason.
 
