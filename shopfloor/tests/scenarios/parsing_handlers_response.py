@@ -132,3 +132,26 @@ def holds_response_request(step):
                for e in events), ("a request with no subject or object", said)
     assert not any(re.search(r"(no)?param\(%s, " % e, said) for e in events), ("a request with parameters", said)
     return None
+
+
+@W.local("ThenDoes")
+def fan_out_holds(step):
+    """The fan-out f1 holds the restriction r2 (rc-whose-and, i1344): the response's `every [x: K]` box over a request
+    of x holds two value atoms of x, `T(x) = v`, or more before its `scope`, one of each "whose" clause; the Then
+    of r3 checks the same two."""
+    if sys.modules["vocab"].origin(step.request.node) != "parsing" or step.event != "holds" \
+            or not step.subject.startswith("the fan-out") or not step.nps[0].startswith("the restriction"):
+        return False
+    lines = response(step.context["result"].stdout).splitlines()
+    held = []
+    for k, text in enumerate(lines):
+        box = EVERY.match(text)
+        if not box:
+            continue
+        below = lines[k + 1:]
+        at = next(n for n, line in enumerate(below) if line.strip().startswith("scope"))
+        body = "\n".join(below[at:])
+        if re.search(r"request\(e\d+, [a-z0-9_-]+\.[a-z0-9_-]+, .*object: %s\b" % box.group(2), body):
+            held += [line.strip() for line in below[:at] if re.search(r"\(%s\)" % box.group(2), line)]
+    assert len(set(held)) >= 2, ("no fan-out holds two restrictions of its thing", "\n".join(lines))
+    return None

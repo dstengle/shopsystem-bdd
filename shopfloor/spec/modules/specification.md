@@ -603,6 +603,7 @@ object reply result kind of text
 object fan-out kind of text
   relations: holds → read object (many)
   relations: holds → trigger referent (one)
+  relations: holds → restriction (many)
 
 object replied reason kind of text
 
@@ -663,6 +664,7 @@ object node run
   relations: takes → question (one, optional)
 
 object read object
+  relations: satisfies → restriction (many)
 
 object forwarded referent kind of referent
 

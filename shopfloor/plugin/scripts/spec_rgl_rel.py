@@ -11,7 +11,9 @@ frame's words after it ("a stage that sessions follow"), or the last kind's with
 follows it ("a channel that a viewer subscribes to"); it gives `S_Gapped_O : Pol -> S_Arg -> S_Gap_O -> O_RS`. A row
 `k1 | of | k2` gives "whose" for each S above k1 with a state, `r<n>_Whose_S : Pol -> S_St -> k2_RS`, "a session whose
 worktree holds a file"; an attribute T of kinds ks, for each of ks under no other, `T_Whose_B : Pol -> T_Val ->
-B_RS`, "a stage whose status is `done`" (`whose_value` the tree of one, for the readers that build one). The relative
+B_RS`, "a stage whose status is `done`" (`whose_value` the tree of one, for the readers that build one), and two of B
+joined by "and", `T_WhoseOf_B : Pol -> T_Val -> B_WRS` and `B_WhoseAnd : B_WRS -> B_WRS -> B_RS`, "a stage whose
+status is `open` and whose priority is `high`" (rc-whose-and, i1344). The relative
 pronoun is "that" (call 1), its clause after the noun's modifiers.
 """
 import spec_rgl
@@ -119,12 +121,19 @@ def clauses(w, vocab, states):
         for s in [a for a in vocab.ancestors(k1) if a in states]:
             clause(k2, "r%d_Whose_%s" % (n, spec_rgl.kid(s)), "%s_St" % spec_rgl.kid(s),
                    "mkRCl (%s) x1" % whose(noun))
+    paired = []
     for n, (t, ks) in enumerate(vocab.attributes, 1):
         T = "t_%s_%d" % (spec_rgl.slug(t.term), n)
         noun = spec_rgl.noun(t.term, spec_rgl_vocab.regular_plural(t.term))
         for base in tops(vocab, ks):
-            clause(base, "%s_Whose_%s" % (T, spec_rgl.kid(base)), "%s_Val" % T,
-                   "mkRCl (%s) (mkVP (ParadigmsEng.mkAdv x1.s))" % whose(noun))
+            lin = "mkRCl (%s) (mkVP (ParadigmsEng.mkAdv x1.s))" % whose(noun)
+            clause(base, "%s_Whose_%s" % (T, spec_rgl.kid(base)), "%s_Val" % T, lin)
+            B = spec_rgl.kid(base)
+            w.cat("%s_WRS" % B, "RS")
+            w.fun("%s_WhoseOf_%s" % (T, B), "Pol -> %s_Val -> %s_WRS" % (T, B), that(lin), "p x1")
+            paired.append(B)
+    for B in dict.fromkeys(paired):     # rc-whose-and (i1344): two "whose" clauses on one noun, joined by "and"
+        w.fun("%s_WhoseAnd" % B, "%s_WRS -> %s_WRS -> %s_RS" % (B, B, B), "mkRS and_Conj x1 x2", "x1 x2")
     for k in vocab.kinds:
         K = spec_rgl.kid(k)
         for o in vocab.ancestors(k):

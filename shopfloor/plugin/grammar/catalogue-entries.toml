@@ -928,6 +928,11 @@ purpose = "A product file that does not read as the product form is named among 
 since = "b695"
 changed = []
 
+[constructs.rc-whose-and]
+purpose = "Picks out things by two attributes' values at once, so a line names, for example, every review finding whose triage is fix now and whose status is open."
+since = "i1344"
+changed = []
+
 [constructs.fan-out-request]
 purpose = "Lets a response request one operation of every thing it names, each request with its own parameters, so a line can say a fan-out the core waits on as one set."
 since = "i1231"

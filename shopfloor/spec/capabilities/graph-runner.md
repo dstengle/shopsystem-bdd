@@ -79,3 +79,33 @@ the graph `g4` holds "a run whose request names note-2, a note whose status is a
 - [r15] While a graph transition inherits a shared referent and the graph transition holds a precondition and the shared referent satisfies no precondition that the graph transition holds and the graph transition reaches a graph node and one graph transition reaches the graph node, when the specification service runs a graph that holds the graph transition, the graph runner shall not keep a node run of the graph node.
 Relied on by: graphs#r60
 
+### [g16] A run requests the node a fan-out reaches for each thing that meets both of its whose clauses
+- [r16] While a graph holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds two restrictions that a read object satisfies, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that takes the read object.
+Relied on by: graphs#r60
+
+```given
+the restriction `r1` holds "whose triage is `fix now`"
+the restriction `r3` holds "whose status is `open`"
+the read object `r2` holds "finding-1, a review finding whose triage is `fix now` and whose status is `open`"
+the fan-out `f1` holds:
+  | review finding | triage | status |
+  | finding-1 | fix now | open |
+  | finding-2 | fix now | corrected |
+  | finding-3 | observation | open |
+```
+
+### [g17] A run does not request the node a fan-out reaches for a thing that meets only one of its whose clauses
+- [r17] While a graph holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a restriction that a read object satisfies and the fan-out holds another restriction that the read object does not satisfy, if the specification service runs the graph, then the graph runner shall not keep a node run of the graph node that takes the read object.
+Relied on by: graphs#r60
+
+```given
+the restriction `r1` holds "whose triage is `fix now`"
+the restriction `r3` holds "whose status is `open`"
+the read object `r2` holds "finding-2, a review finding whose triage is `fix now` and whose status is `corrected`"
+the fan-out `f1` holds:
+  | review finding | triage | status |
+  | finding-1 | fix now | open |
+  | finding-2 | fix now | corrected |
+  | finding-3 | observation | open |
+```
+

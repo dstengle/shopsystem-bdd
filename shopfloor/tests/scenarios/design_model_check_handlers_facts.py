@@ -197,10 +197,11 @@ def then_does_not(step):
 @handler("ThenDoes", "translate")
 def then_own(step):
     """`spec` reads the parse cache p1; `spec` translates the requirement r1: `spec logic` reached the check with
-    the requirement (an exit with no line it could not translate)."""
+    the requirement (an exit with no line it could not translate, and none it left unread: i1344)."""
     done = step.context["result"]
     if step.event == "translate":
         assert done.returncode == 0 and "no translation" not in done.stdout + done.stderr, (done.stdout, done.stderr)
+        assert not re.search(r"^unread ", done.stdout + done.stderr, re.MULTILINE), (done.stdout, done.stderr)
     else:
         assert CACHE.then(step, done) is not False, step.text
 

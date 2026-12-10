@@ -372,3 +372,51 @@ shall [x7: service the specification service (constant), x9: service the graph r
       of(x10, x5)
       keep(e2, subject: x9, object: x10)
 ```
+
+## r16
+From: i1344 r16.
+
+```reading
+While a graph holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds two restrictions that a read object satisfies, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that takes the read object.
+shall [x8: service the specification service (constant), x9: service the graph runner (constant)]
+  while [x1: graph, x2: graph transition, x3: fan-out, x4: graph node, x5: restriction, x6: read object, x7: restriction]
+    in(x3, x2)
+    in(x2, x1)
+    reach#2(subject: x2, object: x4)
+    satisfy#3(subject: x6, object: x5)
+    in(x5, x3)
+    distinct(x7, x5)
+    satisfy#3(subject: x6, object: x7)
+    in(x7, x3)
+  when
+    request(e1, graph runner.run, subject: x8, object: x1)
+  response [x10: node run]
+    of(x10, x4)
+    take#3(subject: x10, object: x6)
+    keep(e2, subject: x9, object: x10)
+```
+
+## r17
+From: i1344 r17.
+
+```reading
+While a graph holds a graph transition that holds a fan-out and the graph transition reaches a graph node and the fan-out holds a restriction that a read object satisfies and the fan-out holds another restriction that the read object does not satisfy, if the specification service runs the graph, then the graph runner shall not keep a node run of the graph node that takes the read object.
+shall [x8: service the specification service (constant), x9: service the graph runner (constant)]
+  while [x1: graph, x2: graph transition, x3: fan-out, x4: graph node, x5: restriction, x6: read object, x7: restriction]
+    in(x3, x2)
+    in(x2, x1)
+    reach#2(subject: x2, object: x4)
+    satisfy#3(subject: x6, object: x5)
+    in(x5, x3)
+    distinct(x7, x5)
+    not
+      satisfy#3(subject: x6, object: x7)
+    in(x7, x3)
+  if
+    request(e1, graph runner.run, subject: x8, object: x1)
+  response
+    not [x10: node run]
+      of(x10, x4)
+      take#3(subject: x10, object: x6)
+      keep(e2, subject: x9, object: x10)
+```

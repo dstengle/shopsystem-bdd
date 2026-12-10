@@ -82,6 +82,8 @@ requirements = [
   "parsing#r49: While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement, the language service shall complete the request.",
   "parsing#r50: While a requirement uses `response-request` and the response of the requirement has no parameter, when the person parses the requirement with the logical form, the language service shall return a logical form that holds a response request.",
   "parsing#r51: While a requirement uses `reply-reason` and the requirement has a replied reason that no operation outcome of the replied operation of the requirement has, if the person parses the requirement, then the language service shall refuse the request and name the replied reason.",
+  "parsing#r52: When the person parses a requirement that uses `rc-whose-and`, the language service shall complete the request.",
+  "parsing#r53: When the person parses a requirement that uses `rc-whose-and` with the logical form, the language service shall return a logical form that holds a fan-out that holds two restrictions.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]
@@ -178,6 +180,7 @@ requirements = [
   "consistency#r57: While a requirement that uses `reply-reason` has a replied reason and the requirement obliges an act and another requirement that has a different replied reason forbids the act, when the person examines this specification, the specification service shall return `no findings`.",
   "consistency#r58: While a requirement of a capability precludes another requirement of the capability, when the person examines this specification, the specification service shall return `L1` and return the requirement and every requirement that precludes the requirement.",
   "consistency#r59: While a requirement of a capability overrides another requirement of the capability, when the person examines this specification, the specification service shall return the requirement and every requirement that overrides the requirement and complete the request.",
+  "consistency#r60: While a requirement of a capability uses `fan-out-request` and `rc-whose-and`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.",
 ]
 [operations."specification.examine".parameters]
 capability = { positional = 1 }
@@ -2476,6 +2479,7 @@ requirements = [
   "graphs#r46: If the person compiles a specification with the gherkin target and an operation, then the specification service shall refuse the request and name the operation and the gherkin target.",
   "graphs#r47: If the person compiles a specification with the gherkin target and the Mermaid format, then the specification service shall refuse the request and name the Mermaid format and the gherkin target.",
   "graphs#r64: While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that inherits the shared referent.",
+  "graphs#r65: While a graph declaration of an operation holds a requirement in a specification and the requirement uses `fan-out-request` and `rc-whose-and`, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that holds a fan-out that holds two restrictions.",
 ]
 [operations."specification.compile".parameters]
 specification = { option = "--specification", example = "specification-1" }

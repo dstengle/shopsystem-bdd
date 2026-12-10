@@ -19,7 +19,8 @@ its operation (`operation`), the graph's lines are its members alone, the requir
 line names the operation (r25, r26), its `entry` the node of that operation, whose outcomes are the graph's exits
 (r22); an operation a member line requests is one node, whatever is behind it (r23). An operation with no graph
 declaration is refused, naming it and every declared graph (r24); a member line's transition inherits each shared
-referent of a kind the operation does not take from the node it leaves (`inherits`, spec_graph_taken's, r64). Its
+referent of a kind the operation does not take from the node it leaves (`inherits`, spec_graph_taken's, r64). A
+transition's `fan-outs` are its line's requests of every thing, each with its restrictions (spec_graph_fans', r65). Its
 `exits` are an exit node of each outcome of that operation (r38); a member line whose response completes, returns,
 refuses or fails the request of the operation reaches that outcome (`Line.reaches`), a transition to its exit node
 (`exit`, its `reaches` none, r36), and an outcome no member line reaches is a missing exit (`gaps`' `missing`, r37,
@@ -29,6 +30,7 @@ i1268). A request a response names (`the request to add the note`) is no request
 spec_graph_render prints it as text, JSON or a Mermaid flowchart. A line that does not parse is left out."""
 import re
 
+import spec_graph_fans
 import spec_graph_taken
 from plumbing import layout
 from plumbing.shop_refused import Refused
@@ -210,10 +212,12 @@ def built(model, read, operation=None):
         held = {"outcome": line.handled(), "reason": line.reason, "precondition": line.while_text()}
         if operation is not None:      # r64: each shared referent the operation does not take, from the node it leaves
             held["inherits"] = spec_graph_taken.inherits(model, operation, line)
-        for op in line.requests:
-            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": op, "exit": None, **held})
+        for op in line.requests:     # r65: a request of every thing a fan-out, with its restrictions
+            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": op, "exit": None, **held,
+                                "fan-outs": spec_graph_fans.fan_outs(line, op)})
         for _, outcome in (r for r in line.reaches if operation is not None and r[0] == operation):
-            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": None, "exit": outcome, **held})
+            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": None, "exit": outcome, **held,
+                                "fan-outs": []})
     graph = {"nodes": list(nodes.values()), "transitions": transitions, "gaps": gaps(nodes, read)}
     if operation is None:
         return graph

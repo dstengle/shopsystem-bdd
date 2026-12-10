@@ -356,3 +356,62 @@ Feature: Graph runner
     And the graph node g2 has the node run n1
     When the specification service runs the graph g3
     Then the graph runner does not keep the node run n1
+
+  @g16 @r16
+  Scenario: A run requests the node a fan-out reaches for each thing that meets both of its whose clauses
+    Given the restriction `r1` holds "whose triage is `fix now`"
+    And the restriction `r3` holds "whose status is `open`"
+    And the read object `r2` holds "finding-1, a review finding whose triage is `fix now` and whose status is `open`"
+    And the fan-out `f1` holds:
+      | review finding | triage | status |
+      | finding-1 | fix now | open |
+      | finding-2 | fix now | corrected |
+      | finding-3 | observation | open |
+    And a fan-out f1
+    And a graph transition g2
+    And the graph transition g2 holds the fan-out f1
+    And a graph g1
+    And the graph g1 holds the graph transition g2
+    And a graph node g3
+    And the graph transition g2 reaches the graph node g3
+    And a read object r2
+    And a restriction r1
+    And the read object r2 satisfies the restriction r1
+    And the fan-out f1 holds the restriction r1
+    And a restriction r3
+    And the read object r2 satisfies the restriction r3
+    And the fan-out f1 holds the restriction r3
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n1
+    And the graph node g3 has the node run n1
+    And the node run n1 takes the read object r2
+
+  @g17 @r17
+  Scenario: A run does not request the node a fan-out reaches for a thing that meets only one of its whose clauses
+    Given the restriction `r1` holds "whose triage is `fix now`"
+    And the restriction `r3` holds "whose status is `open`"
+    And the read object `r2` holds "finding-2, a review finding whose triage is `fix now` and whose status is `corrected`"
+    And the fan-out `f1` holds:
+      | review finding | triage | status |
+      | finding-1 | fix now | open |
+      | finding-2 | fix now | corrected |
+      | finding-3 | observation | open |
+    And a fan-out f1
+    And a graph transition g2
+    And the graph transition g2 holds the fan-out f1
+    And a graph g1
+    And the graph g1 holds the graph transition g2
+    And a graph node g3
+    And the graph transition g2 reaches the graph node g3
+    And a read object r2
+    And a restriction r1
+    And the read object r2 satisfies the restriction r1
+    And the fan-out f1 holds the restriction r1
+    And a restriction r3
+    And the read object r2 does not satisfy the restriction r3
+    And the fan-out f1 holds the restriction r3
+    And a node run n1
+    And the graph node g3 has the node run n1
+    And the node run n1 takes the read object r2
+    When the specification service runs the graph g1
+    Then the graph runner does not keep the node run n1

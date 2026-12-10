@@ -603,3 +603,29 @@ shall [x6: agent the person (constant), x7: compile target the graph target (con
     in(x10, x9)
     return(e2, subject: x8, object: x9)
 ```
+
+## r65
+From: i1344 r65.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement uses `fan-out-request` and `rc-whose-and`, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that holds a fan-out that holds two restrictions.
+shall [x5: thing `fan-out-request` (parameter), x6: thing `rc-whose-and` (parameter), x7: agent the person (constant), x8: compile target the graph target (constant), x9: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    use(subject: x3, object: x5)
+    use(subject: x3, object: x6)
+  when
+    request(e1, specification.compile, subject: x7, object: x4)
+    param(e1, compile target, x8)
+    param(e1, operation, x2)
+  response [x10: graph, x11: graph transition, x12: fan-out, x13: restriction, x14: restriction]
+    for(x11, x3)
+    in(x13, x12)
+    distinct(x14, x13)
+    in(x14, x12)
+    in(x12, x11)
+    in(x11, x10)
+    return(e2, subject: x9, object: x10)
+```

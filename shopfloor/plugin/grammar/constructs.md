@@ -542,6 +542,30 @@ shall [x1: agent the person (constant), x2: command `work start` (parameter), x3
         print(e2, subject: x3, object: x4)
 ```
 
+## rc-whose-and
+
+two relative clauses on the noun's attributes, joined by and (i1344, quote-248)
+
+- Purpose: Picks out things by two attributes' values at once, so a line names, for example, every review finding whose triage is fix now and whose status is open.
+- Since: i1344
+- Form: <noun> whose <attribute> is <value> and whose <attribute> is <value>
+- Functions: `t_[a-z0-9_]+_\d+_WhoseOf_k_\w+|k_\w+_WhoseAnd`
+- Cited by: consistency#r60, graphs#r65, parsing#r52, parsing#r53
+- Example and its reading:
+
+```construct
+When the person runs `work start`, `work` shall print every stage whose status is `open` and whose priority is `high`.
+shall [x1: agent the person (constant), x2: command `work start` (parameter), x3: tool `work` (constant)]
+  when
+    run(e1, subject: x1, object: x2)
+  response
+    every [x4: stage]
+      status(x4) = `open`
+      priority(x4) = `high`
+      scope
+        print(e2, subject: x3, object: x4)
+```
+
 ## not-relative
 
 a relative clause that does not hold
@@ -1141,7 +1165,7 @@ a response's request of an operation of every thing, each with parameters that m
 - Since: i1231
 - Form: <doer> shall <operation verb> every <noun> with the <parameter> of the <noun>
 - Functions: `k_\w+_ActReq_k_\w+`
-- Cited by: parsing#r43, parsing#r44
+- Cited by: consistency#r60, graphs#r65, parsing#r43, parsing#r44
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 

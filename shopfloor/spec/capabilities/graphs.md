@@ -110,3 +110,6 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g64] A member requirement whose shared referent the graph's operation does not take is a transition that inherits the referent from the node it leaves
 - [r64] While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that inherits the shared referent.
 
+### [g65] A graph compiled from a fan-out with two whose clauses keeps both as the fan-out's restrictions
+- [r65] While a graph declaration of an operation holds a requirement in a specification and the requirement uses `fan-out-request` and `rc-whose-and`, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that holds a fan-out that holds two restrictions.
+

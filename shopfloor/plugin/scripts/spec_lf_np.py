@@ -264,7 +264,16 @@ def restricting(st, cn, ref):
     if not rest.startswith("RelCN_"):
         raise unknown(cn)
     refs, conds = restricting(st, a[0], ref)
-    rs = a[1]       # the relative clause, built once of the kind it follows (spec_rgl_rel, b437)
+    more = relative(st, a[1], ref)  # the relative clause, built once of the kind it follows (spec_rgl_rel, b437)
+    return refs + more[0], conds + more[1]
+
+
+def relative(st, rs, ref):
+    """(referents, conditions) of the relative clause `rs` on `ref`; of two "whose" clauses joined by "and"
+    (rc-whose-and, i1344), each one's in turn."""
+    if fun(rs).endswith("_WhoseAnd"):
+        one, two = (relative(st, x, ref) for x in args(rs))
+        return one[0] + two[0], one[1] + two[1]
     name, pol, a = fun(rs), args(rs)[0] == "PNeg", args(rs)[1:]
     whose = re.match(r"^r(\d+)_Whose_", name)
     if name.endswith("_Rel"):
@@ -276,9 +285,9 @@ def restricting(st, cn, ref):
         y, new = st.image((row, ref), row[0])
         r2, c2 = st.clauses.clause(st, core.fixed(y), a[0], pol)
         more = ([y] if new else []) + r2, [Atom("rel", ("of", y, ref))] + c2
-    elif st.names.attr(name)[1].startswith("Whose_"):
+    elif st.names.attr(name)[1].startswith(("Whose_", "WhoseOf_")):
         atom = Atom("attr", (ref, st.names.attr(name)[0].term, st.names.value(fun(a[0]))))
         more = [], [Box("not", (), (atom,)) if pol else atom]
     else:
-        raise unknown(cn)
-    return refs + more[0], conds + more[1]
+        raise unknown(rs)
+    return more

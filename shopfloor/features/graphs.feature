@@ -503,3 +503,27 @@ Feature: Graphs
     And the graph transition g2 inherits the shared referent s2
     And the specification service returns the graph g3
     And the graph g3 holds the graph transition g2
+
+  @g65 @r65
+  Scenario: A graph compiled from a fan-out with two whose clauses keeps both as the fan-out's restrictions
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And the requirement r1 uses `fan-out-request`
+    And the requirement r1 uses `rc-whose-and`
+    And a graph g2
+    And a graph transition g3
+    And a fan-out f1
+    And a restriction r2
+    And a restriction r3
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the graph transition g3 is for the requirement r1
+    And the fan-out f1 holds the restriction r2
+    And the fan-out f1 holds the restriction r3
+    And the graph transition g3 holds the fan-out f1
+    And the specification service returns the graph g2
+    And the graph g2 holds the graph transition g3
