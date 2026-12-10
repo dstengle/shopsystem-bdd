@@ -13,7 +13,7 @@ from pathlib import Path
 import batch_plan
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g318", "g319", "g333"}
+GROUPS = {"g318", "g338", "g333"}
 OUTCOMES = ("done", "returned", "refused")
 
 
