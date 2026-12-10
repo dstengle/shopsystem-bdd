@@ -1,11 +1,12 @@
 """The routing decisions of batches.run's submit, brief, review, conclude and correct lines (decision 0193, i1381,
-batches r267, r269, r284, r285, r287, r312, r339, r341-r343, i1361): one function a transition line, registered with
+batches r267, r269, r284, r285, r287, r312, r339, r341-r343, r350, r351, i1361, i1397): one function a transition line, registered with
 batch_route_build's `decides` beside the entry, build, repair, finish and park lines. A refused submit's repairs are the
 ones `work batch next`'s `fix task` names, through the queries it shares (batch_queries): every task of the later of two
 conflicting tasks' item, with the files and the earlier task's branch (r341), and only the task whose own kept change
-cites no item, with that kept change and its branch (r342), while the batch's submit is refused at most twice in a row
+cites no item, with that kept change and its branch (r342), or, when no task has it of its own, every task whose
+branch holds it, merged from a side branch, with it and its branch (r350), while the batch's submit is refused at most twice in a row
 for one reason (`work batch review` keeps the count, r340); at the third the item they name is parked, naming the
-reason (r343, r339). A submit refused for a breaking scenario repairs every task of each item whose scenario broke
+reason (r343, r339, r351). A submit refused for a breaking scenario repairs every task of each item whose scenario broke
 (batch_broken's `tasks_of`, r344), and ends the run refused, naming each
 scenario, when no item's scenario broke (r345, i1367). A concluded review's open `fix now` findings no commit cites are corrected (r312); one that
 leaves none open ends the run done, its exit node (r287)."""
@@ -128,6 +129,31 @@ def park_uncited(run):
     submit is refused a third time in a row."""
     bare = None if _repairing(run) else batch_queries.uncited(run.root, run.batch,
                                                                 batch_queries.tasks(run.root, run.batch))
+    return _park(run, [t.item for t, _ in bare]) if bare else None
+
+
+def _held(run):
+    """Every task whose branch holds a kept change no task has of its own and citing no item of the batch (r350)."""
+    return batch_queries.held_uncited(run.root, run.batch, batch_queries.tasks(run.root, run.batch))
+
+
+@decides("batches.submit", "refused", "batches#r350", "implementers.repair", reason=UNCITED, precondition=True)
+def repair_held_uncited(run):
+    """r350: while the batch's submit is refused at most twice in a row, every task whose branch holds a kept change
+    that no task has of its own and that cites no item of the batch is repaired, with that kept change and its
+    branch."""
+    bare = _held(run) if _repairing(run) else None
+    if not bare:
+        return None
+    return [request("implementers.repair", batch=run.batch.name, task=t.task, item=t.item, file=[], branch=t.branch,
+                    kept_change=kept.split()[0]) for t, kept in bare]
+
+
+@decides("batches.submit", "refused", "batches#r351", "batches.park", reason=UNCITED, precondition=True)
+def park_held_uncited(run):
+    """r351: the item of every task whose branch holds a kept change that no task has of its own and that cites no
+    item of the batch is parked, naming the reason, when the batch's submit is refused a third time in a row."""
+    bare = None if _repairing(run) else _held(run)
     return _park(run, [t.item for t, _ in bare]) if bare else None
 
 

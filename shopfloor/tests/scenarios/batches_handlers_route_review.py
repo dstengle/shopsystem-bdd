@@ -1,12 +1,12 @@
-"""Handlers of batches' submit lines of a kept change citing no item routed (r339, r342, i1381, i1361, decision
-0193), first in their keys' chains: over batches_handlers_driven_review's Givens (the task's kept change citing no item
+"""Handlers of batches' submit lines of a kept change citing no item routed (r339, r342, r350, r351, i1381, i1361,
+i1397, decision 0193), first in their keys' chains: over batches_handlers_driven_review's Givens (the task's kept change citing no item
 on its branch, the submit the When's reply is on) and batches_handlers_submit_refused's (the batch's refused submits in
 a row), the When leaves the batch as the reply does, `work batch review` refused once for each refused submit (the
 last the When's own, kept by the review), and runs `work batch route <batch> --from batches.submit --outcome refused
 --reply <file> --json`, the reply the refused submit's own envelope; the Thens read the route's next requests: `the
 task t1 has the workspace w1` and `the workspace w1 has the branch b2` bind the branch of the task, `the driver repairs
 the task t1 with the kept change k1 and the branch b2` is a repair of the task alone holding the kept change's short
-sha and that branch, and `the driver parks the item i1` and `names the reason r2` the park of the task's item with the
+sha and that branch, by the scenario's own line (r342, or r350 of a kept change batches_handlers_route_merged merges in), and `the driver parks the item i1` and `names the reason r2` the park of the task's item with the
 reason of the refused submits kept."""
 import json
 import re
@@ -18,12 +18,19 @@ import batch_refusals
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g339", "g342"}
+GROUPS = {"g339", "g342", "g350", "g351"}
+REPAIR, PARK = {"g342": "batches#r342", "g350": "batches#r350"}, {"g339": "batches#r339", "g351": "batches#r351"}
 
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return found is not None and Path(found.feature.filename).stem == "batches" and bool(GROUPS & set(found.tags))
+
+
+def line(step, lines):
+    """The scenario's own line of `lines` (r342 or r350 a repair, r339 or r351 a park)."""
+    found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
+    return next(lines[g] for g in found.tags if g in lines)
 
 
 def world(step):
@@ -47,8 +54,9 @@ def _shape(step):
     for name in list(step.context.get("items", {})):
         B.write_item(step, name, status="in-batch")
         items.setdefault(name, {})
-    for found in step.context["given"].get("commit", {}).values():
-        if found.get("uncited"):
+    merged = step.context.get("route merged", {}).get("nobody's", set())     # on a side branch (r350, r351)
+    for name, found in step.context["given"].get("commit", {}).items():
+        if found.get("uncited") and name not in merged:
             found.setdefault("item", next(iter(items), T.OWN_IN))
     T.prepare(step)
     T.ensure_batch(step)
@@ -116,7 +124,7 @@ def repairs(step):
     assert named and sha.startswith(named[0]), (step.text, w["refusal"])
     task = T.task_id(step, task)
     held = [r for r in found["content"]["requests"] if r["operation"] == "implementers.repair" and r["task"] == task]
-    assert held and all(r["lines"] == ["batches#r342"] and r["branch"] == branch and sha.startswith(r["kept change"])
+    assert held and all(r["lines"] == [line(step, REPAIR)] and r["branch"] == branch and sha.startswith(r["kept change"])
                         and r["kept change"] for r in held), (step.text, found)
     others = [r for r in found["content"]["requests"] if r not in held]
     assert not others, (step.text, found)      # only the task whose own kept change it is (r342)
@@ -128,7 +136,7 @@ def _parks(step):
     assert found["outcome"] == "returned", (step.text, found)
     requests = found["content"]["requests"]
     held = [r for r in requests if r["operation"] == "batches.park"]
-    assert held and held == requests and all(r["lines"] == ["batches#r339"] for r in held), (step.text, found)
+    assert held and held == requests and all(r["lines"] == [line(step, PARK)] for r in held), (step.text, found)
     return held
 
 

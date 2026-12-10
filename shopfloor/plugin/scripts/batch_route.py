@@ -5,8 +5,9 @@ transition lines leaving the node take on that outcome (batch_route_build's rout
 its operation takes, with the requirement id of its line (`lines`); an exit line gives the run's end (`ends`), its exit
 node (r333). A node run whose outcome (and refusal reason) no transition leaving its node holds is refused, naming the
 graph node, the outcome, each reason the node run replied (`replied reason:<reason>`) and the `graph node outcome no
-graph transition takes` reason (r338), so the run's refusal carries the node's own; nothing is changed: routing
-reads the batch, never writes it.
+graph transition takes` reason (r338), so the run's refusal carries the node's own; one that replied a reason and that
+the decisions taken route to no next request and no exit is refused alike, with the `graph node refused with no next
+request` reason (r349). Nothing is changed: routing reads the batch, never writes it.
 
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
 errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
@@ -26,6 +27,7 @@ from plumbing.domain_envelope import Response
 from plumbing.shop_files import Refused
 
 UNTAKEN = "graph node outcome no graph transition takes"
+NOWHERE = "graph node refused with no next request"
 TASKED = ("implementers.build", "implementers.repair", "batches.finish")
 FOUND = ("implementers.correct",)       # a node run about a review finding, whose item it cites
 
@@ -119,6 +121,18 @@ def _cited(root, batch, node, args):
     return found.item
 
 
+def _refusal(node, outcome, reasons):
+    return ["graph node:%s" % node, "operation outcome:%s" % (outcome or "none")] + [
+        "replied reason:%s" % r for r in reasons]
+
+
+def _nowhere(node, outcome, reasons):
+    """r349: a node run that replied a reason and that its decisions route to no next request and no exit is refused,
+    naming the node, its outcome and its own reasons, so the run ends refused with them."""
+    raise Refused("work batch route: %s %s (%s) is routed to no next request" % (node, outcome, "; ".join(reasons)),
+                  reason=NOWHERE, names=_refusal(node, outcome, reasons))
+
+
 def route(root, args):
     """The routed node run's response: returned with its next requests and end, or refused when no transition takes
     its outcome."""
@@ -135,9 +149,7 @@ def route(root, args):
     if not decisions:
         said = [args.node, args.outcome or "none"] + reasons
         raise Refused("work batch route: no transition leaving %s takes %s" % (
-            args.node, " ".join(w for w in said[1:])), reason=UNTAKEN,
-            names=["graph node:%s" % args.node, "operation outcome:%s" % (args.outcome or "none")]
-            + ["replied reason:%s" % r for r in reasons])
+            args.node, " ".join(w for w in said[1:])), reason=UNTAKEN, names=_refusal(args.node, args.outcome, reasons))
     run = _run(root, batch, args.node, args, reasons, names, text)
     requests, end, operations = [], None, _operations(root)
     for decision in decisions:
@@ -146,6 +158,8 @@ def route(root, args):
             end = found["ends"]
         for made in (found if isinstance(found, list) else []):
             requests.append(dict(made, lines=[decision.line]))
+    if reasons and not requests and end is None:
+        _nowhere(args.node, args.outcome, reasons)
     return Response("returned", {"batch": batch.name, "from": args.node, "outcome": args.outcome,
                                  "requests": checked(requests, operations), "ends": end})
 

@@ -13,8 +13,9 @@ from pathlib import Path
 import batch_plan
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g318", "g338", "g333"}
+GROUPS = {"g318", "g338", "g333", "g349"}
 REASONS = ("tests failing", "no branch", "no reply reason")      # a refusal reason the node run replies
+BOUND = ("replied reason", "operation outcome")     # a Then's thing first bound to what the refusal names
 
 
 def mine(step):
@@ -66,6 +67,8 @@ def _lines(step):
 def _bind(step, w, lines, task):
     """(node, outcome, the task to name or None) the Givens describe, each instance bound to its value."""
     (run, node), = _facts(w, "for")[:1]
+    if any(w["kinds"].get(o) == "replied reason" for s, o in _facts(w, "has") if s == run):
+        return _refused(w, lines, node, task)
     outcome = next(o for s, o in _facts(w, "has") if s == run)
     if any(s is None for s, _ in _facts(w, "leave")):      # no transition leaves the node on the outcome (r338)
         taken = {(d["node"], d["outcome"]) for d in lines if d["reason"] is None}
@@ -89,6 +92,18 @@ def _bind(step, w, lines, task):
     return decision["node"], decision["outcome"], task
 
 
+def _refused(w, lines, node, task):
+    """A refused node run its decisions route nowhere (r349): the first node whose refused outcome a transition holding
+    no reason and a precondition takes (its precondition not holding at a first refusal), replying a reason no
+    transition holds."""
+    found = next(d["node"] for d in lines if d["outcome"] == "refused" and d["reason"] is None and d["precondition"])
+    reasons = {d["reason"] for d in lines if d["reason"]}
+    w["replied"] = next(r for r in REASONS if r not in reasons)
+    replied = next(k for k, kind in w["kinds"].items() if kind == "replied reason")
+    w["bound"].update({node: found, replied: w["replied"]})
+    return found, "refused", task
+
+
 @first("WhenRuns", "`work batch route`")
 def routes(step):
     """`the driver routes the node run n1 with the batch b1`: the route of the node run as the Givens bind it."""
@@ -107,6 +122,7 @@ def routes(step):
         path.write_text(json.dumps({"outcome": outcome, "errors": [{"reason": w["replied"], "names": []}],
                                     "content": None}), encoding="utf-8")
         reply = ["--reply", str(path)]
+    w["outcome"] = outcome
     done = T.run_batch(step, "route", name, "--from", node, "--outcome", outcome,
                        *(["--task", named] if named else []), *reply, "--json")
     w["response"] = json.loads(done.stdout)
@@ -186,10 +202,11 @@ def names(step):
         return None
     w = world(step)
     said = [n for e in errors for n in e["names"]]
-    if step.names[-1] not in w["kinds"] and step.nps[-1].startswith("the replied reason "):     # bound to the reason the refusal names, the node run's read next (r338)
-        found = [n.split(":", 1)[1] for n in said if n.startswith("replied reason:")]
+    kind = next((k for k in BOUND if step.nps[-1].startswith("the %s " % k)), None)
+    if step.names[-1] not in w["kinds"] and kind:     # bound to what the refusal names, the node run's read next (r338, r349)
+        found = [n.split(":", 1)[1] for n in said if n.startswith(kind + ":")]
         assert found, (step.text, errors)
-        w["kinds"][step.names[-1]], w["bound"][step.names[-1]] = "replied reason", found[0]
+        w["kinds"][step.names[-1]], w["bound"][step.names[-1]] = kind, found[0]
         return None
     want = "%s:%s" % (w["kinds"][step.names[-1]], w["bound"][step.names[-1]])
     assert want in said, (step.text, errors)
@@ -198,9 +215,13 @@ def names(step):
 
 @first("ThenDoes", "has")
 def has(step):
-    """`the node run n1 has the replied reason r1`: the reason the refusal named is the one the node run replied."""
+    """`the node run n1 has the replied reason r1`: the reason the refusal named is the one the node run replied; `...
+    the operation outcome o1`: the outcome the refusal named is the one the node run was routed with (r349)."""
     if not mine(step):
         return False
     w = world(step)
+    if w["kinds"].get(step.names[-1]) == "operation outcome":
+        assert w["bound"].get(step.names[-1]) == w.get("outcome"), (step.text, w["bound"], w.get("outcome"))
+        return None
     assert w["bound"].get(step.names[-1]) == w.get("replied"), (step.text, w["bound"], w.get("replied"))
     return None
