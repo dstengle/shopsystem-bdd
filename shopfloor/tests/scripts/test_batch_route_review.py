@@ -1,0 +1,74 @@
+"""batch_route_review (decision 0193, i1381): the routing decisions of batches.run's submit, brief, review, conclude and
+correct lines, each request holding every thing its operation takes; a refused submit's repairs are the ones the
+queries `work batch next` shares name (r311, r334); a concluded review corrects its open `fix now` findings (r312) or,
+leaving none open, ends the run done at its exit node (r287)."""
+from types import SimpleNamespace
+
+import batch_queries
+import batch_route
+import batch_route_build
+import batch_route_review
+from batch_plan import Batch, Task
+from plumbing import plugin_home
+
+
+def batch(status, *items, pr=None):
+    tasks = [Task("t%d" % k, item, "done", "batch-1-%s" % item) for k, item in enumerate(items, 1)]
+    return Batch("batch-1", "batch/x/batch-1", status, "main", "abc", "batch-1", pr, tasks)
+
+
+def decide(line, run):
+    return next(d for d in batch_route_build.DECISIONS if d.line == line).decide(run)
+
+
+def test_every_member_line_of_batches_run_has_a_routing_decision():
+    import spec_graph
+    lines = {d.line for d in batch_route_build.DECISIONS}
+    assert set(spec_graph.members(plugin_home.PLACE, "batches.run")) <= lines
+
+
+def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
+    operations = batch_route._operations(plugin_home.PLACE)
+    assert operations["implementers.repair"] == ["task", "file", "branch", "kept change"]
+    assert operations["reviews.conclude"] == ["review", "batch"]
+    b = batch("building", "b1", "b2", pr="https://x/pull/1")
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    monkeypatch.setattr(batch_queries, "unfixed", lambda root, _b: [SimpleNamespace(fid="f1", item="b2")])
+    monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(held[0], 'abc1234 "a subject"')])
+    monkeypatch.setattr(batch_queries, "conflict", lambda root, held: (held[1], held[0], ["src/a.py"]))
+    run = batch_route_build.Run(tmp_path, b, reply="reply.md", names=["kept change:abc1234"])
+    for line in ("batches#r284", "batches#r285", "batches#r267", "batches#r312", "batches#r269", "batches#r311",
+                 "batches#r334"):
+        assert batch_route.checked(decide(line, run), operations), line
+    assert decide("batches#r285", run)[0]["change"] == "https://x/pull/1"
+    assert decide("batches#r267", run) == [{"operation": "reviews.conclude", "batch": "batch-1", "review": "reply.md"}]
+    assert decide("batches#r312", run) == [{"operation": "implementers.correct", "batch": "batch-1",
+                                            "review finding": "f1", "item": "b2", "branch": "batch-1-b2"}]
+
+
+def test_a_refused_submit_repairs_the_tasks_work_batch_next_names(monkeypatch, tmp_path):
+    b = batch("building", "b1", "b2")
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(t, 'abc1234 "a subject"') for t in held])
+    run = batch_route_build.Run(tmp_path, b, reasons=[batch_route_review.UNCITED])
+    assert [(r["task"], r["kept change"], r["branch"]) for r in decide("batches#r334", run)] == [
+        ("t1", "abc1234", "batch-1-b1"), ("t2", "abc1234", "batch-1-b2")]
+    monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: None)
+    assert decide("batches#r334", run) is None
+    monkeypatch.setattr(batch_queries, "conflict", lambda root, held: (held[1], held[0], ["src/a.py"]))
+    run = batch_route_build.Run(tmp_path, b, names=["kept change:def5678"])
+    assert [(r["task"], r["file"], r["branch"], r["kept change"]) for r in decide("batches#r311", run)] == [
+        ("t2", ["src/a.py"], "batch-1-b1", "def5678")]
+    monkeypatch.setattr(batch_queries, "conflict", lambda root, held: None)
+    assert decide("batches#r311", run) is None
+
+
+def test_a_concluded_review_corrects_or_ends_the_run_done(monkeypatch, tmp_path):
+    monkeypatch.setattr(batch_queries, "unfixed", lambda root, _b: [])
+    monkeypatch.setattr(batch_route_review.batch_findings, "open_findings", lambda root, name: [])
+    done = batch_route_build.Run(tmp_path, batch("awaiting-merge", "b1", pr="https://x/pull/1"))
+    assert decide("batches#r312", done) is None
+    assert decide("batches#r287", done) == {"ends": {"outcome": "done", "reason": None}}
+    assert next(d for d in batch_route_build.DECISIONS if d.line == "batches#r287").exit == "done"
+    monkeypatch.setattr(batch_route_review.batch_findings, "open_findings", lambda root, name: ["f1"])
+    assert decide("batches#r287", done) is None

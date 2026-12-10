@@ -19,6 +19,7 @@ from pathlib import Path
 import batch_findings
 import batch_plan
 import batch_route_build
+import batch_route_review  # noqa: F401  registers the submit, brief, review, conclude and correct lines' decisions
 import domain_model
 from plumbing.domain_envelope import Response
 from plumbing.shop_files import Refused
@@ -99,7 +100,7 @@ def _run(root, batch, node, args, reasons, names, text):
         raise Refused("work batch route: a node run of %s names its task (--task)" % node, reason="task not named",
                       names=["graph node:%s" % node])
     return batch_route_build.Run(root, batch, task, _cited(root, batch, node, args), args.finding, reasons, names,
-                                 text)
+                                 text, args.reply)
 
 
 def _cited(root, batch, node, args):
