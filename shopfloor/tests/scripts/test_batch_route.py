@@ -1,4 +1,4 @@
-"""batch_route and batch_route_build (decision 0193, batches r318, r319): each routing decision is registered with a
+"""batch_route and batch_route_build (decision 0193, batches r318, r338): each routing decision is registered with a
 transition line of batches.run; a node run's outcome and reason pick the decisions whose transitions hold them; a
 reply's reasons and names are read from an envelope, an implementer's reply or plain text; a request lacking a thing
 of its operation is the routing's fault; and the decisions' requests over a batch the queries read."""

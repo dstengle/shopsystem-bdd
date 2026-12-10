@@ -1,11 +1,11 @@
-"""Handlers of batches' node runs routed (r318, r319, r333, i1380, decision 0193), first in their keys' chains: the
+"""Handlers of batches' node runs routed (r318, r338, r333, i1380, decision 0193), first in their keys' chains: the
 Givens kept as kinds and facts, then bound to what `work batch route --lines` lists. A transition the Givens say holds
 the node run's outcome and no precondition is the first routing decision listed that holds no reason and no precondition
 and reaches an operation, its referent the thing of the task that operation takes; a node no transition leaves on the
 outcome is the first node listed with an outcome (done, returned, refused) no decision of it holds. The When runs `work
 batch route <batch> --from <node> --outcome <outcome> [--task <task>] --json` over batches_world's batch, and the Thens
-read its response: the next request of the operation, holding the referent; or the refusal naming the node, the outcome
-and the reason."""
+read its response: the next request of the operation, holding the referent; or the refusal naming the node, the outcome,
+the reason the node run replied (its reply refused with a reason no transition holds) and the reason."""
 import json
 import sys
 from pathlib import Path
@@ -14,7 +14,7 @@ import batch_plan
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
 GROUPS = {"g318", "g338", "g333"}
-OUTCOMES = ("done", "returned", "refused")
+REASONS = ("tests failing", "no branch", "no reply reason")      # a refusal reason the node run replies
 
 
 def mine(step):
@@ -67,10 +67,12 @@ def _bind(step, w, lines, task):
     """(node, outcome, the task to name or None) the Givens describe, each instance bound to its value."""
     (run, node), = _facts(w, "for")[:1]
     outcome = next(o for s, o in _facts(w, "has") if s == run)
-    if any(s is None for s, _ in _facts(w, "leave")):      # no transition leaves the node on the outcome (r319)
-        taken = {(d["node"], d["outcome"]) for d in lines}
-        found = next((d["node"], o) for d in lines if d["outcome"] for o in OUTCOMES if (d["node"], o) not in taken)
+    if any(s is None for s, _ in _facts(w, "leave")):      # no transition leaves the node on the outcome (r338)
+        taken = {(d["node"], d["outcome"]) for d in lines if d["reason"] is None}
+        reasons = {d["reason"] for d in lines if d["reason"]}
+        found = next((d["node"], "refused") for d in lines if d["outcome"] and (d["node"], "refused") not in taken)
         w["bound"].update({node: found[0], outcome: found[1]})
+        w["replied"] = next(r for r in REASONS if r not in reasons)     # a reason no transition holds
         return found + (None,)
     reached = next(o for s, o in _facts(w, "reach"))
     if w["kinds"].get(reached) == "exit node":      # a transition to an exit node (r333)
@@ -99,8 +101,14 @@ def routes(step):
     name = T.batch_name(step, step.names[-1])
     task = batch_plan.find(step.repo, name).tasks[0].task
     node, outcome, named = _bind(step, w, _lines(step), task)
+    reply = []
+    if w.get("replied"):      # the node run's reply: refused with its own reason (r338)
+        path = T.outside(step) / "replied.json"
+        path.write_text(json.dumps({"outcome": outcome, "errors": [{"reason": w["replied"], "names": []}],
+                                    "content": None}), encoding="utf-8")
+        reply = ["--reply", str(path)]
     done = T.run_batch(step, "route", name, "--from", node, "--outcome", outcome,
-                       *(["--task", named] if named else []), "--json")
+                       *(["--task", named] if named else []), *reply, "--json")
     w["response"] = json.loads(done.stdout)
     return None
 
@@ -177,6 +185,22 @@ def names(step):
         assert step.nps[0].strip("`") in [e["reason"] for e in errors], (step.text, errors)
         return None
     w = world(step)
+    said = [n for e in errors for n in e["names"]]
+    if step.names[-1] not in w["kinds"] and step.nps[-1].startswith("the replied reason "):     # bound to the reason the refusal names, the node run's read next (r338)
+        found = [n.split(":", 1)[1] for n in said if n.startswith("replied reason:")]
+        assert found, (step.text, errors)
+        w["kinds"][step.names[-1]], w["bound"][step.names[-1]] = "replied reason", found[0]
+        return None
     want = "%s:%s" % (w["kinds"][step.names[-1]], w["bound"][step.names[-1]])
-    assert want in [n for e in errors for n in e["names"]], (step.text, errors)
+    assert want in said, (step.text, errors)
+    return None
+
+
+@first("ThenDoes", "has")
+def has(step):
+    """`the node run n1 has the replied reason r1`: the reason the refusal named is the one the node run replied."""
+    if not mine(step):
+        return False
+    w = world(step)
+    assert w["bound"].get(step.names[-1]) == w.get("replied"), (step.text, w["bound"], w.get("replied"))
     return None
