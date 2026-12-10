@@ -3279,6 +3279,44 @@ shall [x4: service the reviews service (constant), x7: agent the driver (constan
         request(e2, implementers.correct, subject: x7, object: x8)
 ```
 
+## r313
+From: i1376 r313.
+
+```reading
+While a session works in a project folder and a kept change in a workspace of a batch touches a file and the kept change conflicts with another kept change that touches the file, when the session monitors the batch, the batches service shall return the kept change that conforms to the read object form.
+shall [x8: service the batches service (constant), x9: artifact the read object form (constant)]
+  while [x1: session, x2: project folder, x3: kept change, x4: workspace, x5: batch, x6: file, x7: kept change]
+    work(subject: x1, in: x2)
+    of(x4, x5)
+    in(x3, x4)
+    touch(subject: x3, object: x6)
+    distinct(x7, x3)
+    touch(subject: x7, object: x6)
+    conflict(subject: x3, with: x7)
+  when
+    request(e1, batches.monitor, subject: x1, object: x5)
+  response
+    conforms(x7, x9)
+    return(e2, subject: x8, object: x7)
+```
+
+## r314
+From: i1376 r314.
+
+```reading
+While a session works in a project folder and a task of a batch has a workspace, when the session monitors the batch, the batches service shall return the workspace that holds the project folder.
+shall [x6: service the batches service (constant)]
+  while [x1: session, x2: project folder, x3: task, x4: batch, x5: workspace]
+    work(subject: x1, in: x2)
+    of(x3, x4)
+    of(x5, x3)
+  when
+    request(e1, batches.monitor, subject: x1, object: x4)
+  response
+    in(x2, x5)
+    return(e2, subject: x6, object: x5)
+```
+
 ## r316
 From: i1379 r316.
 

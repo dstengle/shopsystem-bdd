@@ -1,4 +1,4 @@
-"""Handlers of batches' scenarios of a session that works in a project folder (r224, r226, r227, b1063), each taking
+"""Handlers of batches' scenarios of a session that works in a project folder (r224, r226, r227, b1063; r313, r314), each taking
 only a step of a scenario of one of its groups (`mine`), first in its key's chain. The scenario's repository is the
 project folder, below the top level of a git repository of its own (project_folder.py, the `repo` fixture): the world
 batches_world.py prepares is written in it and `work batch` runs from it. `a project folder p1` and `the session s1
@@ -15,7 +15,7 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g224", "g226", "g227"}
+GROUPS = {"g224", "g226", "g227", "g313", "g314"}
 
 
 def mine(step):
