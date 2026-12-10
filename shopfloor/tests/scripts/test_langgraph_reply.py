@@ -74,3 +74,12 @@ def test_an_agent_run_after_a_node_that_wrote_no_review_brief_keeps_nothing(monk
     out = rt.runner({"operation": "implementers.build", "invokes": {"plugin agent": "batch-implementer"}})(state)
     assert out["last"]["outcome"] == "done" and "reply" not in out["last"]["content"]
     assert sorted(p.name for p in tmp_path.iterdir()) == ["brief.md"]
+
+
+def test_an_agent_s_reply_reaches_the_routing_as_the_json_it_ends_with(monkeypatch, tmp_path):
+    monkeypatch.setattr(nodes, "CONTEXT", str(tmp_path))
+    said = {"outcome": "refused", "reason": "open question", "question": "Which reading is meant?"}
+    _claude(monkeypatch, "I cannot tell which reading is meant.\n\n%s" % json.dumps(said))
+    out = nodes.run_agent("batch-implementer", "Build t1.")
+    assert json.loads(out["text"]) == said
+    assert (out["outcome"], out["reason"]) == ("refused", "open question")

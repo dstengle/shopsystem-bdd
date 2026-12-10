@@ -11,11 +11,6 @@ from backlog_items import find
 from batch_testing import commit_on
 from batches_run_paths_testing import BATCH, World, compiled, run
 
-UNASKED = pytest.mark.xfail(strict=True, reason=(
-    "defect: an agent's reply, prose ending with the JSON its prompt asks for, is written whole as the route's "
-    "--reply, which batch_route.reply reads as plain text: the open question's reason is lost and the route refuses "
-    "the refused build with `graph node outcome no graph transition takes`"))
-
 
 @pytest.fixture(scope="module")
 def source(tmp_path_factory):
@@ -72,7 +67,6 @@ def test_two_review_rounds_with_fix_now_findings_then_a_clean_one(source, tmp_pa
     assert len(submits(world)) == 3 and world.batch().status == "awaiting-merge"
 
 
-@UNASKED
 def test_an_item_parked_on_its_implementer_s_question(source, tmp_path):
     world = World(tmp_path, ["i1", "i2"], asks={"i2": "Which reading is meant?"})
     outcome(run(source, world), "done")
@@ -80,7 +74,6 @@ def test_an_item_parked_on_its_implementer_s_question(source, tmp_path):
     assert status(world, "i2") == "needs-input" and len(submits(world)) == 1
 
 
-@UNASKED
 def test_every_item_parked_abandons_the_batch(source, tmp_path):
     world = World(tmp_path, ["i1"], asks={"i1": "Which reading is meant?"})
     outcome(run(source, world), "refused", "batch abandoned")

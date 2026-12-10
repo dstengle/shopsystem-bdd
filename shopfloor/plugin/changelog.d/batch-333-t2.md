@@ -1,0 +1,1 @@
+- **A compiled program parks an item on its implementer's question** (i1391): an agent node's reply reaches `work batch route` as the JSON it ends with, its outcome, reason and question kept, so a refused build with an open question parks its item and a batch whose items are all parked is abandoned.
