@@ -3762,3 +3762,28 @@ shall [x6: service the batches service (constant)]
     refuse(e2, subject: x6, object: x8)
     name(e3, subject: x6, object: x1)
 ```
+
+## r346
+From: i1377 r346.
+
+```reading
+While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change cites no item in the batch, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x9: service the batches service (constant)]
+  while [x1: task, x2: item, x3: batch, x4: scenario, x5: workspace, x6: kept change]
+    in(x2, x3)
+    of(x1, x2)
+    status(x1) = `running`
+    of(x4, x2)
+    of(x5, x1)
+    succeed(subject: x4, in: x5)
+    not
+      of(x6, x1)
+    in(x6, x5)
+    not [x7: item]
+      in(x7, x3)
+      cite(subject: x6, object: x7)
+  when [x8: session]
+    request(e1, batches.finish, subject: x8, object: x1)
+  response
+    initiates(e2, subject: x9, status(x1) = `done`)
+```
