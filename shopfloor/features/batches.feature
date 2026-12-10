@@ -2116,14 +2116,6 @@ Feature: Batches
     When the batches service completes the request to park the item i1
     Then the driver abandons the batch b1
 
-  @g276 @r276
-  Scenario: A batch abandoned ends its run refused
-    Given a batch b1
-    And the driver abandons the batch b1
-    And the person runs the batch b1
-    When the batches service completes the request to abandon the batch b1
-    Then the batches service refuses the request to run the batch b1
-
   @g277 @r277
   Scenario: A task whose change touches a feature is not finished, naming the kept change touching a feature reason
     Given a task t1
@@ -2664,21 +2656,6 @@ Feature: Batches
     And the next request n2 is for the operation o2
     And the next request n2 holds the referent r1
 
-  @g319 @r319
-  Scenario: A node run routed on an outcome no transition takes is refused, naming the node and the outcome
-    Given a node run n1
-    And a graph node g1
-    And the node run n1 is for the graph node g1
-    And an operation outcome o1
-    And the node run n1 has the operation outcome o1
-    And no graph transition leaves the graph node g1
-    And a batch b1
-    When the driver routes the node run n1 with the batch b1
-    Then the batches service refuses this request
-    And the batches service names the graph node g1
-    And the batches service names the operation outcome o1
-    And the batches service names `graph node outcome no graph transition takes`
-
   @g320 @r320
   Scenario: A task whose finish is refused for its breaking chore, at most twice in a row, is repaired
     Given a refused finish r2
@@ -2862,3 +2839,29 @@ Feature: Batches
     And the driver repairs the task t2 with the kept change k1 and the branch b2
     And the workspace w3 has the branch b3
     And the driver repairs the task t3 with the kept change k1 and the branch b3
+
+  @g337 @r337
+  Scenario: An abandoned batch refuses its run, naming the batch abandoned reason
+    Given a batch b1
+    And the driver abandons the batch b1
+    And the person runs the batch b1
+    When the batches service completes the request to abandon the batch b1
+    Then the batches service refuses the request to run the batch b1
+    And the batches service names `batch abandoned`
+
+  @g338 @r338
+  Scenario: A node run whose outcome no transition takes is refused, naming its replied reason
+    Given a node run n1
+    And a graph node g1
+    And the node run n1 is for the graph node g1
+    And an operation outcome o1
+    And the node run n1 has the operation outcome o1
+    And no graph transition leaves the graph node g1
+    And a batch b1
+    When the driver routes the node run n1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the graph node g1
+    And the batches service names the operation outcome o1
+    And the batches service names the replied reason r1
+    And the node run n1 has the replied reason r1
+    And the batches service names `graph node outcome no graph transition takes`
