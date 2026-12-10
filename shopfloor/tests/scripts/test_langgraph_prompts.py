@@ -55,6 +55,10 @@ def test_a_repair_after_a_refused_submit_settles_by_its_reason():
     uncited = dict(conflict, reason="kept change citing no item")
     said = filled("implementers.repair", {"kept change": "abc1234", "file": []}, uncited)
     assert "The commit abc1234 on batch-7-i9 cites no item of the batch" in said
+    said = filled("implementers.repair", {"kept change": "abc1234", "file": [], "branch": "batch-7-i3"}, uncited)
+    assert said.startswith("You fix task t2 of batch-7 (item i9, branch batch-7-i9) in its worktree")     # r359
+    assert ("The commit abc1234 on batch-7-i9 cites no item of the batch and came in through its merge of batch-7-i3"
+            in said and "merge batch-7-i3 as it now stands" in said)
     breaking = dict(conflict, reason="breaking scenario",
                     errors=[{"reason": "breaking scenario", "names": ["scenario:pkg/f.py::s"]}])
     said = filled("implementers.repair", {"file": ["pkg/f.py"]}, breaking)
