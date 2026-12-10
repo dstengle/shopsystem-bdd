@@ -1,6 +1,6 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r261, r264, r271, r290, r293, r320-r332, r337, r348, r353, r354, r356-r358): one function a transition line,
-registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
+batches r261, r264, r271, r290, r293, r325-r332, r337, r348, r354, r356-r358, r361-r366): one function a transition
+line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
 naming every thing its operation takes, or None where its line's precondition does not hold; an exit line returns the
@@ -72,6 +72,15 @@ def ends(outcome, reason=None, names=()):
     """The run's end: its outcome, the reason it is refused with and, where it names any, what the refusal names
     (`scenario:<id>`, r345)."""
     return {"ends": dict({"outcome": outcome, "reason": reason}, **({"names": list(names)} if names else {}))}
+
+
+def repair(run, task, **things):
+    """A request of implementers.repair of `task` holding `things`, and of what they leave out the things its operation
+    takes (r361-r366): no scenario and no failure, the task's refused finishes in a row (the count `work batch done`
+    keeps) and the batch brief, where `work batch start` writes it."""
+    held = {"scenario": [], "failure": [], "batch_brief": str(batch_driver.path(run.root, run.batch.name)),
+            "refused_finish": batch_refusals.kept(run.root, "%s-%s" % (run.batch.name, task.task))["count"]}
+    return request("implementers.repair", batch=run.batch.name, task=task.task, item=task.item, **dict(held, **things))
 
 
 def _task(run):
@@ -198,26 +207,27 @@ def _refusals(run):
     return batch_refusals.kept(run.root, "%s-%s" % (run.batch.name, run.task.task))
 
 
-REPAIRED = (("batches#r320", backlog_chore.BREAKING), ("batches#r321", backlog_chore.OUTSIDE),
-            ("batches#r322", batch_tasks.TOUCHING), ("batches#r323", batch_tasks.LAID),
-            ("batches#r324", batch_tasks.OVER), ("batches#r353", batch_tasks.BREAKING))
+REPAIRED = (("batches#r362", backlog_chore.BREAKING), ("batches#r363", backlog_chore.OUTSIDE),
+            ("batches#r364", batch_tasks.TOUCHING), ("batches#r365", batch_tasks.LAID),
+            ("batches#r366", batch_tasks.OVER), ("batches#r361", batch_tasks.BREAKING))
 NAMED = ("file:", "Python file:")       # a refusal's names of the files the repair takes
-SCENARIO = "scenario:"      # a refusal's name of a failed test, `scenario:<test file>::<test>`: its test file taken
+SCENARIO, FAILURE = "scenario:", "failure:"     # a refusal's names of a failed test and of its failure, in order
 
 
 def _repairs(reason):
-    """r320-r324, r353: a task whose finish is refused for its change, with `reason`, at most twice in a row (as `work
-    batch done` keeps the count) is repaired, with the files the refusal names (of a failed test, its test file) and
-    the task's branch; a refusal with another reason (bad usage, a broken command) takes none of these transitions."""
-    def repair(run):
+    """r361-r366: a task whose finish is refused for its change, with `reason`, at most twice in a row (as `work batch
+    done` keeps the count) is repaired, with the count, the batch brief, the files the refusal names, each scenario
+    that broke and its failure (a failed test never given as a file) and the task's branch; a refusal with another
+    reason (bad usage, a broken command) takes none of these transitions."""
+    def repaired(run):
         if _refusals(run)["count"] >= batch_refusals.PARK_AT:
             return None
-        files = [n.split(":", 1)[1].strip() for n in run.names if n.startswith(NAMED)] + list(dict.fromkeys(
-            n[len(SCENARIO):].partition("::")[0] for n in run.names if n.startswith(SCENARIO)))
-        return [request("implementers.repair", batch=run.batch.name, **_task(run), file=files,
-                        branch=run.task.branch, kept_change=run.kept_change(run.task.branch))]
-    repair.__name__ = "repair_%s" % reason.replace(" ", "_")
-    return repair
+        def named(prefixes):
+            return [n.split(":", 1)[1].strip() for n in run.names if n.startswith(prefixes)]
+        return [repair(run, run.task, file=named(NAMED), scenario=named(SCENARIO), failure=named(FAILURE),
+                       branch=run.task.branch, kept_change=run.kept_change(run.task.branch))]
+    repaired.__name__ = "repair_%s" % reason.replace(" ", "_")
+    return repaired
 
 
 for _line, _reason in REPAIRED:
@@ -236,8 +246,7 @@ def repair_uncited(run):
     bare = batch_queries.uncited(run.root, run.batch, [run.task])
     if not bare:
         return None
-    return [request("implementers.repair", batch=run.batch.name, **_task(run), file=[], branch=run.task.branch,
-                    kept_change=bare[0][1].split()[0])]
+    return [repair(run, run.task, file=[], branch=run.task.branch, kept_change=bare[0][1].split()[0])]
 
 
 @decides("batches.finish", "refused", "batches#r290", "batches.park", precondition=True)
