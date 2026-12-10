@@ -2656,3 +2656,81 @@ Feature: Batches
     Then the driver corrects the review finding r4
     And the driver corrects the review finding r5
     And the driver does not correct the review finding r6
+
+  @g313 @r313
+  Scenario: A batch monitored in a project folder gives a kept change that conflicts with another on a file they touch in the read object form
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a kept change k2
+    And the kept change k2 touches the file f1
+    And the kept change k1 conflicts with the kept change k2
+    When the session s1 monitors the batch b1
+    Then the kept change k2 conforms to the read object form
+    And the batches service returns the kept change k2
+
+  @g314 @r314
+  Scenario: A batch monitored in a project folder gives each workspace of a task holding the project folder
+    Given a session s1
+    And a project folder p1
+    And the session s1 works in the project folder p1
+    And a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    When the session s1 monitors the batch b1
+    Then the workspace w1 holds the project folder p1
+    And the batches service returns the workspace w1
+
+  @g315 @r315
+  Scenario: A task finishes while the tests of another task of its batch run
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And a test run t2
+    And the test run t2 has no duration
+    And the task t1 has the test run t2
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t3
+    And the item i1 has the task t3
+    And the status of the task t3 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t3 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t3
+    Then the batches service sets the status of the task t3 to `done`
+
+  @g316 @r316
+  Scenario: A review finding a concluded review confirms is fixed
+    Given a review r1
+    And a batch b1
+    And the batch b1 has the review r1
+    And a review finding r2
+    And the review r1 confirms the review finding r2
+    And the batches service concludes the review r1
+    When the reviews service completes the request to conclude the review r1
+    Then the batches service sets the status of the review finding r2 to `fixed`
+
+  @g317 @r317
+  Scenario: A batch monitored gives a review finding a later review confirms as fixed
+    Given a review r1
+    And a batch b1
+    And the batch b1 has the review r1
+    And a review finding r2
+    And the review r1 confirms the review finding r2
+    When the person monitors the batch b1
+    Then the status of the review finding r2 is `fixed`
+    And the batches service returns the review finding r2
