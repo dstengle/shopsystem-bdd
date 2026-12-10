@@ -73,12 +73,8 @@ def given_worktree(step):
 
 @four("GivenDoes", "cite", *BOTH)
 def cites_given(step):
-    """A commit cites the item (a commit of the item's branch), or cites no item (its message has no `Item:` line)."""
-    commit = parts(step)[0][1]
-    if step.nps[0] == "no item":
-        T.given(step, "commit", commit)["uncited"] = True
-    else:
-        T.given(step, "commit", commit)["item"] = parts(step)[1][1]
+    """A commit cites the item (a commit of the item's branch)."""
+    T.given(step, "commit", parts(step)[0][1])["item"] = parts(step)[1][1]
 
 
 @four("GivenDoes", "pass", *BOTH)

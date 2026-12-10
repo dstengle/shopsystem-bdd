@@ -180,8 +180,8 @@ def checked(root, batch, task):
     """The head of the task's branch once its worktree, its commits and its ids are as `done` wants (D10, D12)."""
     command = "work batch done"
     label = task_label(root, task)
-    if task.status != "running":
-        raise Refused("%s: %s is %s; %s takes a task that is running" % (command, label, task.status, command))
+    if task.status not in ("running", "done"):     # a done task again once repaired after a refused submit (r335, r336)
+        raise Refused("%s: %s is %s; it takes a running or done task" % (command, label, task.status))
     tree = tree_of(root, batch, task)
     if not is_tree(tree, task.branch):
         raise Refused("%s: %s has no worktree at %s; run shop work batch resume %s" % (command, label, tree, batch.name))
@@ -251,11 +251,12 @@ def _done(root, name, tid):
         batch = building(root, name, command)
         task = batch_plan.task(batch, tid, command)
         tree = tree_of(root, batch, task)
-        if task.status != "running" or git(root, "rev-parse", task.branch).stdout.strip() != head or (
+        if task.status not in ("running", "done") or git(root, "rev-parse", task.branch).stdout.strip() != head or (
                 not is_tree(tree, task.branch) or uncommitted(tree)):
             raise Refused("work batch done: %s changed while its tests ran; run it again" % task_label(root, task))
-        task.status = "done"
-        batch_plan.commit(root, batch, [], "work batch done: %s %s" % (batch.name, task_label(root, task)))
+        if task.status == "running":        # a done task checked again stays done, nothing to write (r335)
+            task.status = "done"
+            batch_plan.commit(root, batch, [], "work batch done: %s %s" % (batch.name, task_label(root, task)))
         return task
 
 

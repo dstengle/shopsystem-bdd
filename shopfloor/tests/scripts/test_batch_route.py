@@ -1,4 +1,4 @@
-"""batch_route and batch_route_build (decision 0193, batches r318, r319): each routing decision is registered with a
+"""batch_route and batch_route_build (decision 0193, batches r318, r338): each routing decision is registered with a
 transition line of batches.run; a node run's outcome and reason pick the decisions whose transitions hold them; a
 reply's reasons and names are read from an envelope, an implementer's reply or plain text; a request lacking a thing
 of its operation is the routing's fault; and the decisions' requests over a batch the queries read."""
@@ -89,8 +89,8 @@ def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):
 
 def test_an_abandoned_batch_ends_its_run_refused(tmp_path):
     run = batch_route_build.Run(tmp_path, batch("abandoned", "done"))
-    assert decide("batches#r276", run) == {"ends": {"outcome": "refused", "reason": "batch abandoned"}}
-    assert next(d for d in batch_route_build.DECISIONS if d.line == "batches#r276").exit == "refused"     # r333
+    assert decide("batches#r337", run) == {"ends": {"outcome": "refused", "reason": "batch abandoned"}}
+    assert next(d for d in batch_route_build.DECISIONS if d.line == "batches#r337").exit == "refused"     # r333
 
 
 def test_a_finish_or_park_submits_once_every_task_of_an_item_still_in_it_is_done(monkeypatch, tmp_path):

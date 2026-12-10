@@ -328,21 +328,6 @@ Feature: Reviews
     And the batches service names the task t1
     And the batches service names `task not done`
 
-  @g25 @r25
-  Scenario: A batch with a kept change that cites no item is not submitted, naming the kept change citing no item reason
-    Given a task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites no item
-    And the workspace w1 holds the kept change k1
-    When the person submits the batch b1
-    Then the batches service refuses this request
-    And the batches service names the kept change k1
-    And the batches service names `kept change citing no item`
-
   @g26 @r26
   Scenario: A batch whose task branches conflict is not submitted, naming the file, both items and the conflicting kept change reason
     Given an item i1
@@ -394,3 +379,18 @@ Feature: Reviews
     Then the batches service refuses this request
     And the batches service names the batch b1
     And the batches service names `batch with no base merge`
+
+  @g28 @r28
+  Scenario: A batch with a kept change that cites no item in the batch is not submitted, naming the kept change citing no item reason
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the workspace w1 holds the kept change k1
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the kept change k1
+    And the batches service names `kept change citing no item`

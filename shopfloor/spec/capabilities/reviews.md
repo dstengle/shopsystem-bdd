@@ -7,7 +7,7 @@ group: service
 module: execution
 specifies: object review, object proposed change, service batches: submit
 language: codified-2
-retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10]
+retired: [g13, r13, g1, r1, g3, r3, g4, r4, g8, r8, g10, r10, g25, r25]
 unbuilt: []
 ---
 
@@ -71,12 +71,12 @@ A batch's change submitted for review once its tasks are done, holding only the 
 ### [g24] A batch with a task not done is not submitted, naming the task not done reason
 - [r24] While a task of a batch is not `done`, if the person submits the batch, then the batches service shall refuse the request and name the task and the `task not done` reason.
 
-### [g25] A batch with a kept change that cites no item is not submitted, naming the kept change citing no item reason
-- [r25] While a workspace of a task of a batch holds a kept change that cites no item, if the person submits the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
-
 ### [g26] A batch whose task branches conflict is not submitted, naming the file, both items and the conflicting kept change reason
 - [r26] While an item in a batch is `in-batch` and a kept change cites the item and another item in the batch is `in-batch` and the kept change conflicts with another kept change that cites the item and the kept change touches a file, if the person submits the batch, then the batches service shall refuse the request and name the file, the item, every item in the batch that a kept change that conflicts with the kept change cites and the `conflicting kept change` reason.
 
 ### [g27] A batch awaiting its merge with no base merge is not submitted, naming the batch with no base merge reason
 - [r27] While a batch is `awaiting-merge` and the workspace of the batch holds no base merge, if the person submits the batch, then the batches service shall refuse the request and name the batch and the `batch with no base merge` reason.
+
+### [g28] A batch with a kept change that cites no item in the batch is not submitted, naming the kept change citing no item reason
+- [r28] While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the person submits the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
 

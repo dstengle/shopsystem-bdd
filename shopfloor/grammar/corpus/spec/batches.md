@@ -2566,20 +2566,6 @@ shall [x3: service the batches service (constant), x6: agent the driver (constan
     request(e2, batches.abandon, subject: x6, object: x1)
 ```
 
-## r276
-From: i1266 r276.
-
-```reading
-When the batches service completes the request to abandon a batch, the batches service shall refuse the request to run the batch.
-shall [x1: service the batches service (constant)]
-  when [x2: request, x3: batch]
-    request(x2, batches.abandon, object: x3)
-    complete(e1, subject: x1, object: x2)
-  response [x4: request]
-    request(x4, batches.run, object: x3)
-    refuse(e2, subject: x1, object: x4)
-```
-
 ## r277
 Retires: r205. From: i1270 r277.
 
@@ -3262,28 +3248,6 @@ shall [x9: agent the driver (constant), x11: service the batches service (consta
     return(e2, subject: x11, object: x12)
 ```
 
-## r319
-From: i1380 r319.
-
-```reading
-While a node run for a graph node has an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome and the `graph node outcome no graph transition takes` reason.
-shall [x5: agent the driver (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `graph node outcome no graph transition takes` (parameter)]
-  while [x1: node run, x2: graph node, x3: operation outcome]
-    for(x1, x2)
-    of(x3, x1)
-    not [x4: graph transition]
-      leave(subject: x4, object: x2)
-      in(x3, x4)
-  if [x6: batch]
-    request(e1, batches.route, subject: x5, object: x1)
-    param(e1, batch, x6)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x2)
-    name(e4, subject: x7, object: x3)
-    name(e5, subject: x7, object: x9)
-```
-
 ## r320
 Retires: r289. From: i1366 r320.
 
@@ -3598,4 +3562,88 @@ shall [x6: service the batches service (constant), x8: agent the driver (constan
         request(e2, implementers.repair, subject: x8, object: x9)
         param(e2, kept change, x4)
         param(e2, branch, x11)
+```
+
+## r335
+From: i1371 r335.
+
+```reading
+While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+shall [x7: service the batches service (constant)]
+  while [x1: batch, x2: item, x3: task, x4: scenario, x5: workspace]
+    status(x1) = `building`
+    in(x2, x1)
+    status(x2) = `in-batch`
+    of(x3, x2)
+    status(x3) = `done`
+    of(x4, x2)
+    of(x5, x3)
+    succeed(subject: x4, in: x5)
+  when [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x1)
+  response
+    initiates(e2, subject: x7, status(x3) = `done`)
+```
+
+## r336
+From: i1371 r336.
+
+```reading
+While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: batch, x2: item, x3: task, x4: scenario, x5: workspace]
+    status(x1) = `building`
+    in(x2, x1)
+    status(x2) = `in-batch`
+    of(x3, x2)
+    status(x3) = `done`
+    of(x4, x2)
+    of(x5, x3)
+    break(subject: x4, in: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+```
+
+## r337
+Retires: r276. From: i1369 r337.
+
+```reading
+When the batches service completes the request to abandon a batch, the batches service shall refuse the request to run the batch and name the `batch abandoned` reason.
+shall [x1: service the batches service (constant), x5: reason `batch abandoned` (parameter)]
+  when [x2: request, x3: batch]
+    request(x2, batches.abandon, object: x3)
+    complete(e1, subject: x1, object: x2)
+  response [x4: request]
+    request(x4, batches.run, object: x3)
+    refuse(e2, subject: x1, object: x4)
+    name(e3, subject: x1, object: x5)
+```
+
+## r338
+Retires: r319. From: i1369 r338.
+
+```reading
+While a node run for a graph node has an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome, the replied reason of the node run and the `graph node outcome no graph transition takes` reason.
+shall [x5: agent the driver (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x10: reason `graph node outcome no graph transition takes` (parameter)]
+  while [x1: node run, x2: graph node, x3: operation outcome]
+    for(x1, x2)
+    of(x3, x1)
+    not [x4: graph transition]
+      leave(subject: x4, object: x2)
+      in(x3, x4)
+  if [x6: batch]
+    request(e1, batches.route, subject: x5, object: x1)
+    param(e1, batch, x6)
+  response [x9: replied reason]
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+    name(e4, subject: x7, object: x3)
+    of(x9, x1)
+    name(e5, subject: x7, object: x9)
+    name(e6, subject: x7, object: x10)
 ```

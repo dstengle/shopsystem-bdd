@@ -1,10 +1,11 @@
 """`work batch route <batch> --from <operation> --outcome <outcome> --reply <file> [--task t | --item i | --finding f]`
-(decision 0193, batches r318, r319, r332, r333): the batches service routes a node run of batches.run, the graph node it
+(decision 0193, batches r318, r338, r332, r333): the batches service routes a node run of batches.run, the graph node it
 ran (its operation, `--from`), the operation outcome it ended with and its reply, and returns every next request the
 transition lines leaving the node take on that outcome (batch_route_build's routing decisions), each holding every thing
 its operation takes, with the requirement id of its line (`lines`); an exit line gives the run's end (`ends`), its exit
 node (r333). A node run whose outcome (and refusal reason) no transition leaving its node holds is refused, naming the
-graph node, the outcome and the `graph node outcome no graph transition takes` reason, and nothing is changed: routing
+graph node, the outcome, each reason the node run replied (`replied reason:<reason>`) and the `graph node outcome no
+graph transition takes` reason (r338), so the run's refusal carries the node's own; nothing is changed: routing
 reads the batch, never writes it.
 
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
@@ -136,7 +137,7 @@ def route(root, args):
         raise Refused("work batch route: no transition leaving %s takes %s" % (
             args.node, " ".join(w for w in said[1:])), reason=UNTAKEN,
             names=["graph node:%s" % args.node, "operation outcome:%s" % (args.outcome or "none")]
-            + ["reason:%s" % r for r in reasons])
+            + ["replied reason:%s" % r for r in reasons])
     run = _run(root, batch, args.node, args, reasons, names, text)
     requests, end, operations = [], None, _operations(root)
     for decision in decisions:

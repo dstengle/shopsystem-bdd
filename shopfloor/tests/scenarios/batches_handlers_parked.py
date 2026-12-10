@@ -5,6 +5,7 @@ import sys
 
 import backlog_items
 import backlog_lines
+import batch_broken
 from vocab import handler
 
 W, B, T = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world"))
@@ -108,10 +109,12 @@ def bound_tests(step, feature, title):
 
 
 def failing_tests(step):
-    """`[batch] tests` that exit 1 while `features/work-queue.feature` holds the failing item's scenario."""
+    """`[batch] tests` that exit 1 while `features/work-queue.feature` holds the failing item's scenario, naming its
+    test as pytest's short summary does (r336)."""
     title = step.context["item_fields"][step.context["failing"]]["title"]
-    check = "import pathlib, sys; sys.exit(%r in pathlib.Path('features/work-queue.feature').read_text())" % (
-        "Scenario: %s\n" % title)
+    failed = "FAILED tests/scenarios/test_work_queue.py::%s - broken" % batch_broken.test_name(title)
+    check = ("import pathlib, sys; b = %r in pathlib.Path('features/work-queue.feature').read_text(); "
+             "b and print(%r); sys.exit(b)" % ("Scenario: %s\n" % title, failed))
     return "[batch]\ntests = '''python3 -c \"%s\"'''\n" % check
 
 
@@ -133,8 +136,8 @@ def batch_done(step):
     T.prepare(step)
     T.ensure_batch(step)
     T.batch_git.trees_dir(step.repo)        # its `.gitignore`, as `work batch resume` leaves it
-    for name, found in step.context["given"]["task"].items():
-        if found["status"] == "running":
+    for name, found in step.context["given"]["task"].items():    # and the done task it finishes again (r335)
+        if found["status"] == "running" or (name == task and found["status"] == "done"):
             batch = T.batch_name(step, found["batch"])
             tree = step.repo / ".shop" / "worktrees" / ("%s-%s" % (batch, T.task_id(step, name)))
             T.git(step, "worktree", "add", "-q", str(tree), "%s-%s" % (batch, B.ident(found["item"])))
