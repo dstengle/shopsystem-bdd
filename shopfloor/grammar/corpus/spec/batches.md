@@ -3788,6 +3788,55 @@ shall [x9: service the batches service (constant)]
     initiates(e2, subject: x9, status(x1) = `done`)
 ```
 
+## r347
+From: i1394 r347.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change citing no item` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x3)
+    not [x5: item]
+      in(x5, x2)
+      cite(subject: x4, object: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
+```
+
+## r348
+From: i1394 r348.
+
+```reading
+While a task of an item in a batch has at most two refused finishes and a kept change of the task cites no item in the batch, if the batches service refuses the request to finish the task with the `kept change citing no item` reason, then the driver shall repair the task with the kept change.
+shall [x7: service the batches service (constant), x9: agent the driver (constant)]
+  while [x1: task, x2: item, x3: batch, x5: kept change]
+    in(x2, x3)
+    of(x1, x2)
+    count at most 2 [x4: refused finish]
+      scope
+        of(x4, x1)
+    of(x5, x1)
+    not [x6: item]
+      in(x6, x3)
+      cite(subject: x5, object: x6)
+  if [x8: request]
+    request(x8, batches.finish, object: x1)
+    refuse(e1, subject: x7, object: x8)
+    reason(x8, "kept change citing no item")
+  response
+    request(e2, implementers.repair, subject: x9, object: x1)
+    param(e2, kept change, x5)
+```
+
 ## r350
 From: i1397 r350.
 

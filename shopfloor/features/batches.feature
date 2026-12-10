@@ -3016,6 +3016,42 @@ Feature: Batches
     When the session s2 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
 
+  @g347 @r347
+  Scenario: A task whose own kept change cites no item of its batch is not finished, naming the kept change citing no item reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the kept change k1
+    And the batches service names `kept change citing no item`
+
+  @g348 @r348
+  Scenario: A task whose finish is refused for its own kept change citing no item, at most twice in a row, is repaired with the kept change
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `kept change citing no item` reason
+    Then the driver repairs the task t1 with the kept change k1
+
   @g350 @r350
   Scenario: Every task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch is repaired with the kept change and its branch, while the batch's submit is refused at most twice in a row for one reason
     Given a refused submit r2
