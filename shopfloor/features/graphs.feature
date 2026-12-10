@@ -648,3 +648,42 @@ Feature: Graphs
     And the entry node e1 does not hold the operation outcome o4
     And the specification service returns the graph g3
     And the graph g3 has the entry node e1
+
+  @g77 @r77
+  Scenario: A member requirement that reaches an outcome its graph's operation does not have reaches an exit node for that outcome, which is named
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And an operation outcome o2
+    And the operation o1 does not have the operation outcome o2
+    And the requirement r1 reaches the operation outcome o2
+    And a graph transition g2
+    And a graph g3
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the graph transition g2 is for the requirement r1
+    And the exit node e1 is for the operation outcome o2
+    And the graph transition g2 reaches the exit node e1
+    And the specification service returns the graph g3
+    And the graph g3 holds the graph transition g2
+    And the specification service names the operation outcome o2
+
+  @g78 @r78
+  Scenario: A graph compiled in the Mermaid format whose member requirement reaches an outcome its operation does not have conforms to a Mermaid flowchart
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And the graph declaration g1 holds the requirement r1
+    And an operation outcome o2
+    And the operation o1 does not have the operation outcome o2
+    And the requirement r1 reaches the operation outcome o2
+    When the person compiles the specification s1 with the graph target and the operation o1 and the Mermaid format
+    Then the specification service returns the graph g2
+    And the graph g2 conforms to the Mermaid flowchart
+    And the specification service names the operation outcome o2
