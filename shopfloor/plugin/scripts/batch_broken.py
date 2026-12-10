@@ -113,16 +113,23 @@ def _reached(root, batch, task, ids, path):
         return False
 
 
-def task_of(root, batch, tasks):
-    """The task of `tasks` to fix for the batch's kept failed run, or None when none is kept or none's item broke it."""
+def tasks_of(root, batch, tasks):
+    """Every task of `tasks` one of whose item's scenarios a kept failed id is, else the first one whose change
+    reaches a failed id's file, else none: the tasks to fix for the batch's kept failed run (r344)."""
     kept = [(i.partition("::")[0], i.partition("::")[2].split("[")[0]) for i in failed(root, batch)]
     if not kept or not tasks:
-        return None
+        return []
     ids = {t.task: _ids(root, t) for t in tasks}
-    for task in tasks:
-        if set(kept) & _scenario_tests(root, batch, ids[task.task]):
-            return task
+    broke = [t for t in tasks if set(kept) & _scenario_tests(root, batch, ids[t.task])]
+    if broke:
+        return broke
     for task in tasks:
         if any(_reached(root, batch, task, ids[task.task], path) for path, _ in kept):
-            return task
-    return None
+            return [task]
+    return []
+
+
+def task_of(root, batch, tasks):
+    """The task of `tasks` to fix for the batch's kept failed run, or None when none is kept or none's item broke it."""
+    found = tasks_of(root, batch, tasks)
+    return found[0] if found else None

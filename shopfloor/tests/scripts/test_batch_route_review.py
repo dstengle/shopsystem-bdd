@@ -94,3 +94,19 @@ def test_a_concluded_review_corrects_or_ends_the_run_done(monkeypatch, tmp_path)
     assert next(d for d in batch_route_build.DECISIONS if d.line == "batches#r287").exit == "done"
     monkeypatch.setattr(batch_route_review.batch_findings, "open_findings", lambda root, name: ["f1"])
     assert decide("batches#r287", done) is None
+
+
+def test_a_breaking_scenario_repairs_every_task_of_each_item_whose_scenario_broke(monkeypatch, tmp_path):
+    """r344 (f1): with a scenario of b1 and one of b2 broken, the tasks of both items are repaired."""
+    b = batch("building", "b1", "b2", "b3")
+    broken = ["q/test_q.py::test_b1", "q/test_q.py::test_b2"]
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    monkeypatch.setattr(batch_route_review.batch_broken, "failed", lambda root, _b: broken)
+    monkeypatch.setattr(batch_route_review.batch_broken, "_ids", lambda root, task: [task.item])
+    monkeypatch.setattr(batch_route_review.batch_broken, "_scenario_tests",
+                        lambda root, _b, ids: {("q/test_q.py", "test_" + i) for i in ids})
+    run = batch_route_build.Run(tmp_path, b, reasons=[batch_route_review.BREAKING])
+    found = decide("batches#r344", run)
+    assert [(r["task"], r["item"], r["file"]) for r in found] == [
+        ("t1", "b1", ["q/test_q.py"]), ("t2", "b2", ["q/test_q.py"])], found
+    assert decide("batches#r345", run) is None
