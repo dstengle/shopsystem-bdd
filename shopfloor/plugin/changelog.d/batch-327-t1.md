@@ -1,0 +1,1 @@
+- **`work batch done` takes a done task again** (i1371, batches r335, r336): a task `done` whose branch was repaired after a refused submit is checked and tested again rather than refused for being done; it stays `done` when its tests pass, and is refused naming the broken scenario when they do not, so the batch is submitted rather than parked and abandoned.

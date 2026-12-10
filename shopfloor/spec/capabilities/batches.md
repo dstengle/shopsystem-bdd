@@ -538,6 +538,12 @@ graph: batches.run
 graph: batches.run
 - [r334] While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair every task whose workspace holds the kept change with the kept change and the branch of the workspace.
 
+### [g335] A done task repaired after a refused submit is finished again
+- [r335] While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+
+### [g336] A done task whose scenario breaks after its repair is refused again
+- [r336] While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario.
+
 ### [g337] An abandoned batch refuses its run, naming the batch abandoned reason
 graph: batches.run
 - [r337] When the batches service completes the request to abandon a batch, the batches service shall refuse the request to run the batch and name the `batch abandoned` reason.

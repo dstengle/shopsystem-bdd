@@ -2840,6 +2840,45 @@ Feature: Batches
     And the workspace w3 has the branch b3
     And the driver repairs the task t3 with the kept change k1 and the branch b3
 
+  @g335 @r335
+  Scenario: A done task repaired after a refused submit is finished again
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `done`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g336 @r336
+  Scenario: A done task whose scenario breaks after its repair is refused again
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `done`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 breaks in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the scenario s1
+
   @g337 @r337
   Scenario: An abandoned batch refuses its run, naming the batch abandoned reason
     Given a batch b1
