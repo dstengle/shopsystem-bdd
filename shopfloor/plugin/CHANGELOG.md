@@ -51,6 +51,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop work batch advance` finishes a task whose item holds no requirement and no chore itself** (i1281, batches r368). An item of only model lines or terms, which the batch's opening already wrote, leaves its implementer nothing to commit: the advance now takes `finish task` (`work batch done`) for its task in place of returning `build task`, so such a batch no longer stalls on it.
+
 ## 0.66.0: the graph adapter contract checked in, and compile gaps named in one form
 
 - `work batch route` reads an agent's own reason from its `{outcome, reason}` reply, and an implementer's failed build, repair or correction ends batches.run refused with that reason, naming the task or the review finding (i1404).

@@ -6,7 +6,7 @@ operations.
 A batch step is its instruction and the tasks it is about: `prepare task` (every pending task, reported through `work
 batch resume`, which makes their worktrees), `build task` (every running task whose branch holds no commit citing its
 item since the batch's lines commit, with the batch brief, so that the driver builds them side by side), `finish task`
-(a running task whose branch holds one), `submit batch`, `review change` (the next review's folder and the findings
+(a running task whose branch holds one, or whose item holds no requirement and no chore, nothing to build, r368), `submit batch`, `review change` (the next review's folder and the findings
 file in it, `findings.md`, where the reviewer's reply is saved for `work batch reviewed`), `fix finding` (every open `fix
 now` finding no commit cites yet, r312), `park item` (a failed task), `fix task` (every task done, and the last whole-suite
 run of `work batch review` failed: the task of the item whose change broke it, batch_broken, b696; or two tasks'
