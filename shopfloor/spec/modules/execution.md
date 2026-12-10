@@ -237,4 +237,6 @@ object changelog kind of file
   relations: holds → changelog entry (many)
 
 object changelog entry kind of file
+
+object read object form kind of artifact
 ```

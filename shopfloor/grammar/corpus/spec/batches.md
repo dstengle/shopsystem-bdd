@@ -3128,3 +3128,142 @@ shall [x7: size limit `300` (parameter), x11: service the batches service (const
     name(e3, subject: x11, object: x6)
     name(e4, subject: x11, object: x13)
 ```
+
+## r301
+From: i1333 r301.
+
+```reading
+When the person monitors a batch, the batches service shall return the batch that conforms to the read object form.
+shall [x1: agent the person (constant), x3: service the batches service (constant), x4: artifact the read object form (constant)]
+  when [x2: batch]
+    request(e1, batches.monitor, subject: x1, object: x2)
+  response
+    conforms(x2, x4)
+    return(e2, subject: x3, object: x2)
+```
+
+## r302
+From: i1333 r302.
+
+```reading
+While a batch has a task, when the person monitors the batch, the batches service shall return the task that conforms to the read object form.
+shall [x3: agent the person (constant), x4: service the batches service (constant), x5: artifact the read object form (constant)]
+  while [x1: batch, x2: task]
+    of(x2, x1)
+  when
+    request(e1, batches.monitor, subject: x3, object: x1)
+  response
+    conforms(x2, x5)
+    return(e2, subject: x4, object: x2)
+```
+
+## r303
+From: i1333 r303.
+
+```reading
+While a batch holds an item, when the person monitors the batch, the batches service shall return the item that conforms to the read object form.
+shall [x3: agent the person (constant), x4: service the batches service (constant), x5: artifact the read object form (constant)]
+  while [x1: batch, x2: item]
+    in(x2, x1)
+  when
+    request(e1, batches.monitor, subject: x3, object: x1)
+  response
+    conforms(x2, x5)
+    return(e2, subject: x4, object: x2)
+```
+
+## r304
+From: i1333 r304.
+
+```reading
+While a task of a batch has a workspace, when the person monitors the batch, the batches service shall return the workspace that conforms to the read object form.
+shall [x4: agent the person (constant), x5: service the batches service (constant), x6: artifact the read object form (constant)]
+  while [x1: task, x2: batch, x3: workspace]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, batches.monitor, subject: x4, object: x2)
+  response
+    conforms(x3, x6)
+    return(e2, subject: x5, object: x3)
+```
+
+## r305
+From: i1333 r305.
+
+```reading
+While a workspace of a batch holds a kept change, when the person monitors the batch, the batches service shall return the kept change that conforms to the read object form.
+shall [x4: agent the person (constant), x5: service the batches service (constant), x6: artifact the read object form (constant)]
+  while [x1: workspace, x2: batch, x3: kept change]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, batches.monitor, subject: x4, object: x2)
+  response
+    conforms(x3, x6)
+    return(e2, subject: x5, object: x3)
+```
+
+## r306
+From: i1333 r306.
+
+```reading
+While a batch has a proposed change, when the person monitors the batch, the batches service shall return the proposed change that conforms to the read object form.
+shall [x3: agent the person (constant), x4: service the batches service (constant), x5: artifact the read object form (constant)]
+  while [x1: batch, x2: proposed change]
+    of(x2, x1)
+  when
+    request(e1, batches.monitor, subject: x3, object: x1)
+  response
+    conforms(x2, x5)
+    return(e2, subject: x4, object: x2)
+```
+
+## r307
+From: i1333 r307.
+
+```reading
+While a review of a batch holds a review finding, when the person monitors the batch, the batches service shall return the review finding that conforms to the read object form.
+shall [x4: agent the person (constant), x5: service the batches service (constant), x6: artifact the read object form (constant)]
+  while [x1: review, x2: batch, x3: review finding]
+    of(x1, x2)
+    in(x3, x1)
+  when
+    request(e1, batches.monitor, subject: x4, object: x2)
+  response
+    conforms(x3, x6)
+    return(e2, subject: x5, object: x3)
+```
+
+## r308
+From: i1333 r308.
+
+```reading
+While a task of a batch has a refused finish, when the person monitors the batch, the batches service shall return the refused finish that conforms to the read object form.
+shall [x4: agent the person (constant), x5: service the batches service (constant), x6: artifact the read object form (constant)]
+  while [x1: task, x2: batch, x3: refused finish]
+    of(x1, x2)
+    of(x3, x1)
+  when
+    request(e1, batches.monitor, subject: x4, object: x2)
+  response
+    conforms(x3, x6)
+    return(e2, subject: x5, object: x3)
+```
+
+## r309
+From: i1333 r309.
+
+```reading
+While a task of a batch has a refused finish and the refused finish has a reason, when the person monitors the batch, the batches service shall return the reason that conforms to the read object form.
+shall [x5: agent the person (constant), x6: service the batches service (constant), x7: artifact the read object form (constant)]
+  while [x1: task, x2: batch, x3: refused finish, x4: reason]
+    of(x1, x2)
+    of(x3, x1)
+    of(x4, x3)
+  when
+    request(e1, batches.monitor, subject: x5, object: x2)
+  response
+    conforms(x4, x7)
+    return(e2, subject: x6, object: x4)
+```

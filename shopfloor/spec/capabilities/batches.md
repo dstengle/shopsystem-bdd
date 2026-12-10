@@ -8,7 +8,7 @@ module: execution
 specifies: object batch, object task, service batches
 language: codified-2
 retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263]
-unbuilt: []
+unbuilt: [r301, r302, r303, r304, r305, r306, r307, r308, r309]
 ---
 
 # Batches
@@ -469,4 +469,31 @@ graph: batches.run
 
 ### [g300] A task whose kept change pushes a Python file over the size limit is not finished, naming the Python file exceeding the size limit reason
 - [r300] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file and the `Python file exceeding the size limit` reason.
+
+### [g301] A batch monitored gives itself in the read object form
+- [r301] When the person monitors a batch, the batches service shall return the batch that conforms to the read object form.
+
+### [g302] A batch monitored gives each task in the read object form
+- [r302] While a batch has a task, when the person monitors the batch, the batches service shall return the task that conforms to the read object form.
+
+### [g303] A batch monitored gives each item in the read object form
+- [r303] While a batch holds an item, when the person monitors the batch, the batches service shall return the item that conforms to the read object form.
+
+### [g304] A batch monitored gives each workspace of a task in the read object form
+- [r304] While a task of a batch has a workspace, when the person monitors the batch, the batches service shall return the workspace that conforms to the read object form.
+
+### [g305] A batch monitored gives each kept change of a workspace in the read object form
+- [r305] While a workspace of a batch holds a kept change, when the person monitors the batch, the batches service shall return the kept change that conforms to the read object form.
+
+### [g306] A batch monitored gives its proposed change in the read object form
+- [r306] While a batch has a proposed change, when the person monitors the batch, the batches service shall return the proposed change that conforms to the read object form.
+
+### [g307] A batch monitored gives each review finding in the read object form
+- [r307] While a review of a batch holds a review finding, when the person monitors the batch, the batches service shall return the review finding that conforms to the read object form.
+
+### [g308] A batch monitored gives each refused finish and its reason in the read object form
+- [r308] While a task of a batch has a refused finish, when the person monitors the batch, the batches service shall return the refused finish that conforms to the read object form.
+
+### [g309] A batch monitored gives the reason of each refused finish in the read object form
+- [r309] While a task of a batch has a refused finish and the refused finish has a reason, when the person monitors the batch, the batches service shall return the reason that conforms to the read object form.
 
