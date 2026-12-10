@@ -75,7 +75,7 @@ def conflict(root, held):
 
 def uncited(root, batch, held):
     """[(the task, its first kept change that cites no item it may cite)] of every task whose branch holds one since
-    its lines commit, in plan order, or None: what `work batch review` refuses (i1239, r310)."""
+    its lines commit, in plan order, or None: what `work batch review` refuses (i1239, r334)."""
     found = []
     for task in held:
         try:

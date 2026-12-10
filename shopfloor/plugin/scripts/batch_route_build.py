@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 import backlog_chore
 import batch_driver
+import batch_git
 import batch_queries
 import batch_refusals
 import batch_tasks
@@ -25,6 +26,7 @@ class Decision:
     reaches: str        # the operation of the graph node it reaches (None: an exit)
     precondition: bool  # whether its line holds a precondition (a While) the function reads
     decide: object = field(compare=False, default=None)
+    exit: str = None    # of an exit line: the exit node, the outcome of batches.run it ends the run with
 
 
 @dataclass
@@ -38,12 +40,25 @@ class Run:
     reasons: list = field(default_factory=list)
     names: list = field(default_factory=list)
     text: str = ""
+    reply: str = None   # the file holding the node's reply
+
+    def kept_change(self, branch=None):
+        """The kept change the reply names (`kept change:<sha>`), else the short sha of `branch`'s head, the change
+        kept on it (None where git reads none)."""
+        named = next((n.split(":", 1)[1].strip() for n in self.names if n.startswith("kept change:")), None)
+        if named or not branch:
+            return named
+        try:
+            return batch_git.git(self.root, "rev-parse", "--short", branch).stdout.strip() or None
+        except batch_git.GitFailed:
+            return None
 
 
-def decides(node, outcome, line, reaches, reason=None, precondition=False):
-    """Register the function as the routing decision of the transition line `line`."""
+def decides(node, outcome, line, reaches, reason=None, precondition=False, exit=None):
+    """Register the function as the routing decision of the transition line `line` (of an exit line, `exit` its exit
+    node: the outcome of batches.run it ends the run with)."""
     def mark(fn):
-        DECISIONS.append(Decision(node, outcome, reason, line, reaches, precondition, fn))
+        DECISIONS.append(Decision(node, outcome, reason, line, reaches, precondition, fn, exit))
         return fn
     return mark
 
@@ -163,7 +178,7 @@ def _repairs(reason):
             return None
         files = [n.split(":", 1)[1].strip() for n in run.names if n.startswith(NAMED)]
         return [request("implementers.repair", batch=run.batch.name, **_task(run), file=files,
-                        branch=run.task.branch)]
+                        branch=run.task.branch, kept_change=run.kept_change(run.task.branch))]
     repair.__name__ = "repair_%s" % reason.replace(" ", "_")
     return repair
 
@@ -197,7 +212,7 @@ def submit_parked(run):
     return _submit(run)
 
 
-@decides("batches.abandon", "done", "batches#r276", None)
+@decides("batches.abandon", "done", "batches#r276", None, exit="refused")
 def abandoned(run):
     """r276: a batch abandoned ends its run refused."""
     return ends("refused", "batch abandoned")

@@ -1,12 +1,13 @@
-"""Handlers of batches' transition lines of the review flow (r266-r269, r271, r288, r310 and r312, i1246, i1285, i1316, i1342): a reply of a node
-(the batches service's submit or park, the reviews service's review or conclusion, an implementer's correction) and the driver's next request.
+"""Handlers of batches' transition lines of the review flow (r266-r269, r271, r288, r312, i1246, i1285, i1316, i1342),
+and r334's Givens: a reply of a node (the batches service's submit or park, the reviews service's review or
+conclusion, an implementer's correction) and the driver's next request.
 The driver is the batch workflow, plugin/workflows/batch.js, over `work batch advance --json`: the When leaves
 batches_world's batch as the reply does, through the batch's own commands (`work batch review` the submit, `brief`
 and the reviewer's reply saved at its findings file the review, `reviewed` the conclusion, a commit citing the
 finding the correction, `park` the park), then runs the advance; the Thens read the requests it took (`steps taken`)
 and the step it returned, and how the workflow dispatches that step. A correction refused with an open question:
 batches_handlers_route_park. A submit refused: a kept change on the task's branch that cites no item, `work batch
-review` refused naming it."""
+review` refused naming it, then `work batch route` (r334, batches_handlers_route_review's When and Thens)."""
 import json
 import sys
 from pathlib import Path
@@ -18,7 +19,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g266", "g267", "g269", "g271", "g288", "g310", "g312"}
+GROUPS = {"g266", "g267", "g269", "g271", "g288", "g312", "g334"}
 QUESTION = "Which of the two readings does the finding mean?"
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")

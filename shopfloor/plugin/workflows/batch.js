@@ -148,7 +148,7 @@ async function fix(step) {
   return asked(all.map(([, r]) => r), all.map(([f]) => ({ task: f.item })))
 }
 
-// A fix task (i1239), fanned out over its tasks (batches r310, r311): each task's own implementer, in its worktree, merges
+// A fix task (i1239), fanned out over its tasks (batches r311, r334): each task's own implementer, in its worktree, merges
 // the earlier task's branch that conflicts (`merge branch`, `files`, every task of the later item) or amends its kept
 // change that cites no item (`kept change`, every task whose workspace holds one), or fixes the failed tests; advance
 // then submits once. It never runs work batch review nor the whole suite.

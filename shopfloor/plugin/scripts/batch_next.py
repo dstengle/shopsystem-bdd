@@ -14,7 +14,7 @@ branches conflict in a file, which `work batch review` would refuse to merge: ev
 merges the earlier branch and settles it, the files, batch_merge's `clashes`, b710, and the earlier task's branch,
 `merge branch`, i1239; or a kept change on a task's branch cites no item the task may cite, which `work batch review`
 would refuse: every task whose branch holds one, each with its kept change, `kept change`, for its implementer to
-amend, i1239, r310), `look at failure`
+amend, i1239, r334), `look at failure`
 (the same, but the tests are of no task's item: the failed tests and no task, b703), `abandon batch` (a building
 batch every item of which is parked, `needs-input`: nothing is left to build, so its driver abandons it, b722) or
 `stop`, with the agent role it dispatches and the agent model the settings give it (i1224); a fix of the refused
@@ -48,7 +48,7 @@ def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, p
     `kept` whether a refused submit's failed run is kept with no task to fix it (`look at failure`, b703), `clash`
     (later task, earlier task, files) of two task branches that conflict (b710), `parked` whether every item of the
     batch is `needs-input` (`abandon batch`, b722), `bare` [(task, kept change)] of each task's commit citing no item
-    (i1239, r310).
+    (i1239, r334).
     `build task` and `prepare task` are about every task that takes the step, so that they are built side by side
     (b702); `finish task` (the first built running task), `park item` and `fix task` about one."""
     if batch.status not in ("building", "in-review"):
@@ -73,7 +73,7 @@ def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, p
         return "prepare task", pending, None
     if clash is not None:     # every task of the later item (r311)
         return "fix task", [t for t in tasks if t.item == clash[0].item] or [clash[0]], None
-    if bare is not None:     # every task whose branch holds one (r310)
+    if bare is not None:     # every task whose branch holds one (r334)
         return "fix task", [task for task, _ in bare], None
     if broken is not None:
         return "fix task", [broken], None
