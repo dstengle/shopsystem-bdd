@@ -2506,3 +2506,29 @@ Feature: Batches
     And a question q1
     When the session s1 parks the item i1 with the batch b1 and the question q1
     Then the batches service suspends the item i1 with the question q1
+
+  @g300 @r300
+  Scenario: A task whose kept change pushes a Python file over the size limit is not finished, naming the Python file exceeding the size limit reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And the Python file p1 exceeds `300`
+    And a size rule s2
+    And a settings file s1
+    And the settings file s1 holds the size rule s2
+    And the workspace w1 holds the settings file s1
+    And a session s3
+    When the session s3 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the Python file p1
+    And the batches service names `Python file exceeding the size limit`

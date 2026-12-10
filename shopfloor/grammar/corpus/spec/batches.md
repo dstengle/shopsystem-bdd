@@ -3102,3 +3102,29 @@ shall [x5: service the batches service (constant)]
     request(e2, backlog.suspend, subject: x5, object: x1)
     param(e2, question, x4)
 ```
+
+## r300
+From: i1343 r300.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file and the `Python file exceeding the size limit` reason.
+shall [x7: size limit `300` (parameter), x11: service the batches service (constant), x12: request "the request the trigger makes" (indexical), x13: reason `Python file exceeding the size limit` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: workspace, x6: Python file, x8: settings file, x9: size rule]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x5, x3)
+    in(x4, x5)
+    touch(subject: x4, object: x6)
+    exceed(subject: x6, object: x7)
+    in(x9, x8)
+    in(x8, x5)
+  if [x10: session]
+    request(e1, batches.finish, subject: x10, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x11, object: x12)
+    name(e3, subject: x11, object: x6)
+    name(e4, subject: x11, object: x13)
+```
