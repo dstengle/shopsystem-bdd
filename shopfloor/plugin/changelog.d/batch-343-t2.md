@@ -1,0 +1,1 @@
+- `shop work batch done` refuses a task whose kept change writes a `graph:` line in a capability file by hand, naming the kept change and the `kept change joining a requirement group` reason: a group is joined to an operation on its item with `shop work line --graph`, so the next lay of the item keeps the pair (i1362).
