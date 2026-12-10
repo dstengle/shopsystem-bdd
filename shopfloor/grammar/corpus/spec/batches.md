@@ -4141,3 +4141,24 @@ shall [x7: service the batches service (constant), x8: request "the request the 
     name(e4, subject: x7, object: x9)
     name(e5, subject: x7, object: x10)
 ```
+
+## r368
+From: i1281 r368.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `pending` and the item holds no requirement and the item holds no chore, when the driver advances the batch, the batches service shall set the status of the task to `done`.
+shall [x6: agent the driver (constant), x7: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `pending`
+    not [x4: requirement]
+      in(x4, x3)
+    not [x5: chore]
+      in(x5, x3)
+  when
+    request(e1, batches.advance, subject: x6, object: x1)
+  response
+    initiates(e2, subject: x7, status(x2) = `done`)
+```

@@ -3284,3 +3284,17 @@ Feature: Batches
     And the batches service names the failure f1
     And the scenario s1 has the failure f1
     And the batches service names `breaking scenario`
+
+  @g368 @r368
+  Scenario: A batch advanced with a task whose item holds only model lines or terms finishes the task itself, with no build asked
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `pending`
+    And the item i1 holds no requirement
+    And the item i1 holds no chore
+    When the driver advances the batch b1
+    Then the batches service sets the status of the task t1 to `done`

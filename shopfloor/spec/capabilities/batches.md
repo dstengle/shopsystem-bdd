@@ -621,3 +621,6 @@ graph: batches.run
 graph: batches.run
 - [r361] While a task of an item in a batch has at most two refused finishes and a scenario of the item breaks in the workspace of the task, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task with the scenario and the failure of the scenario and the refused finishes of the task and the batch brief of the batch.
 
+### [g368] A batch advanced with a task whose item holds only model lines or terms finishes the task itself, with no build asked
+- [r368] While a batch is `building` and a task of an item in the batch is `pending` and the item holds no requirement and the item holds no chore, when the driver advances the batch, the batches service shall set the status of the task to `done`.
+
