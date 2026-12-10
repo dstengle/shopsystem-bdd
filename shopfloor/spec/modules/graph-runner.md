@@ -12,5 +12,5 @@ An operation's graph run through a driven port, the graph runner: from the reque
 
 ```model
 service graph runner
-  operation run(graph, shared referent, trigger referent)  outcomes: done | refused: shared referent the request does not name | refused: graph node outcome no graph transition takes | refused: trigger referent the request does not name | refused: fan-out with no read object
+  operation run(graph, shared referent)  outcomes: returned → the operation outcome | refused: shared referent the request does not name | refused: graph node outcome no graph transition takes | refused: run ending with no exit
 ```

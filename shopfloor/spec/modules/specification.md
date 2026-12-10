@@ -332,7 +332,7 @@ service specification
   operation report coupling(shop)  outcomes: returned → every coupling
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
   operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation the compile target does not read, Mermaid format the compile target does not read, requirement no routing decision takes, routing decision taking no member requirement
-  operation start(graph, shared referent, trigger referent) by the person  outcomes: done
+  operation start(graph, shared referent) by the person  outcomes: done
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -616,6 +616,7 @@ object graph
   relations: has → entry node (one)
   relations: holds → requirement (many)
   relations: has → node run (many)
+  relations: for → operation (one)
 
 object graph node
   relations: for → operation (one); holds → operation outcome (many)
@@ -663,6 +664,9 @@ object node run
   relations: for → graph node (one)
   relations: has → replied reason (one, optional)
   relations: takes → question (one, optional)
+  relations: has → next request (many)
+  relations: has → exit node (one, optional)
+  relations: takes → next request (many)
 
 object read object
   relations: satisfies → restriction (many)
