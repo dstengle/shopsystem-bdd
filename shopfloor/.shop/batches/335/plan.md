@@ -16,7 +16,7 @@ pull_request:
 |---|---|---|---|
 | t1 | i1398 | done | batch-335-i1398 |
 | t2 | i1399 | pending | batch-335-i1399 |
-| t3 | i1393 | running | batch-335-i1393 |
+| t3 | i1393 | done | batch-335-i1393 |
 
 ## Plan
 
