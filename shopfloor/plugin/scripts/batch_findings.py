@@ -157,8 +157,8 @@ def _earlier(text, rel):
             continue
         m = EARLIER.match(line)
         if not m:
-            raise Refused("%s: %s: ## Earlier findings: the line %r is not `- f<m>: fixed` or `- f<m>: not fixed: "
-                          "<why>`, either with a status reason after it or not" % (rel, OUTSIDE, line))
+            raise Refused("%s: ## Earlier findings: the line %r is not `- f<m>: fixed` or `- f<m>: not fixed: "
+                          "<why>`, either with a status reason after it or not" % (rel, line))
         if m.group(1) in earlier:
             raise Refused("%s: ## Earlier findings: %s is there twice" % (rel, m.group(1)))
         earlier[m.group(1)] = m.group(2)
@@ -171,18 +171,30 @@ def fixed(said):
     return re.match(r"fixed(?!\w)", said or "") is not None
 
 
+def _form(text, rel):
+    """(verdict, findings, earlier) of a reply in the findings form; any way it is not refused with the `reply
+    outside the findings form` reason, naming the reply (review-guarantees r17)."""
+    try:
+        sections = _sections(text, rel)
+        verdict = sections.get("Verdict", "").strip()
+        if not verdict:
+            raise Refused("%s: ## Verdict is missing or empty" % rel)
+        if "Findings" not in sections:
+            raise Refused("%s: ## Findings is missing (write `None.` under it when there are none)" % rel)
+        findings = _findings(sections["Findings"], rel, numbered=False)
+        return verdict, findings, _earlier(sections.get("Earlier findings", ""), rel)
+    except Refused as refused:
+        said = str(refused)
+        raise Refused("%s: %s: %s" % (rel, OUTSIDE, said[len(rel) + 2:] if said.startswith(rel + ": ") else said),
+                      reason=OUTSIDE, names=["file:%s" % rel]) from None
+
+
 def parse_findings(text, rel, items, in_batch, open_ids, unnamed=None):
     """(verdict, findings, earlier) of the agent's findings file (D9), checked against the batch's items, those still
     `in-batch`, and the open findings it must answer; refused as `<rel>: <what>`, naming the line. Given the list
     `unnamed`, a finding not `fix now` that names an item outside the batch is kept with no item and (finding, item)
     appended to it (review-guarantees r14), not refused."""
-    sections = _sections(text, rel)
-    verdict = sections.get("Verdict", "").strip()
-    if not verdict:
-        raise Refused("%s: ## Verdict is missing or empty" % rel)
-    if "Findings" not in sections:
-        raise Refused("%s: ## Findings is missing (write `None.` under it when there are none)" % rel)
-    findings = _findings(sections["Findings"], rel, numbered=False)
+    verdict, findings, earlier = _form(text, rel)
     for f in findings:
         if f.item is not None and f.item not in items and unnamed is not None and f.triage != "fix now":
             unnamed.append((f, f.item))
@@ -192,7 +204,6 @@ def parse_findings(text, rel, items, in_batch, open_ids, unnamed=None):
         if f.triage == "fix now" and f.item not in in_batch:
             raise Refused("%s: %s: a fix now finding names - item: %s, not an item in-batch, whose branch its fix "
                           "goes on" % (rel, f.title, f.item or "-"))
-    earlier = _earlier(sections.get("Earlier findings", ""), rel)
     stray = sorted(set(earlier) - set(open_ids), key=lambda f: int(f[1:]))
     if stray:
         raise Refused("%s: ## Earlier findings names %s, which is not an open finding of the brief" % (

@@ -76,6 +76,28 @@ def test_malformed_findings_are_refused(case):
     assert said.startswith(REL + ": ") and named in said, said
 
 
+FORM = {"no verdict", "empty verdict", "grade", "triage", "no title", "an unknown section", "fix now with no text"}
+OUTSIDE_FORM = {
+    **{case: MALFORMED[case][::2] for case in FORM},
+    "a line before the first section": ("Here is my review.\n\n" + FIRST, "Here is my review."),
+    "no findings section": (FIRST.split("## Findings")[0], "## Findings"),
+    "no where line": (FIRST.replace("- where: scripts/work:12\n", ""), "- where: <value>"),
+    "an earlier line with another status": (FIRST + "\n## Earlier findings\n- f1: done\n", "- f1: done"),
+}
+
+
+@pytest.mark.parametrize("case", sorted(OUTSIDE_FORM))
+def test_a_reply_outside_the_findings_form_is_refused_with_the_reason(case):
+    """review-guarantees r17 (batch-328 f1): every way a reply breaks the findings form is refused with the
+    `reply outside the findings form` reason, naming the reply and the line."""
+    text, named = OUTSIDE_FORM[case]
+    with pytest.raises(Refused) as refused:
+        parse(text, open_ids=("f1",) if "Earlier" in text else ())
+    said = str(refused.value)
+    assert refused.value.reason == batch_findings.OUTSIDE and refused.value.names == ["file:" + REL], said
+    assert said.startswith("%s: %s: " % (REL, batch_findings.OUTSIDE)) and named in said, said
+
+
 FENCED = """The diff:
 
 ```
