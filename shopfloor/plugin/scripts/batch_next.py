@@ -143,8 +143,8 @@ def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, p
     pending = [t for t in tasks if t.status == "pending"]
     if pending:
         return "prepare task", pending, None
-    if clash is not None:
-        return "fix task", [clash[0]], None
+    if clash is not None:     # every task of the later item (r311)
+        return "fix task", [t for t in tasks if t.item == clash[0].item] or [clash[0]], None
     if bare is not None:
         return "fix task", [bare[0]], None
     if broken is not None:
@@ -204,7 +204,7 @@ def poll(root, name):
     kept = bool(unfixed_run and broken is None and batch_broken.failed(root, batch))
     instruction, picked, finding = pick(batch, tasks, unfixed, _built(root, batch, tasks), broken, kept, clash,
                                    batch.status == "building" and _parked(root, batch), bare)
-    clash = clash if instruction == "fix task" and picked and clash and picked[0] is clash[0] else None
+    clash = clash if instruction == "fix task" and clash and clash[0] in picked else None
     bare = bare if instruction == "fix task" and picked and bare and picked[0] is bare[0] else None
     folder = None
     if instruction == "review change":
