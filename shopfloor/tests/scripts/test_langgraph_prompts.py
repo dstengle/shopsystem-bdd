@@ -85,3 +85,17 @@ def test_a_correction_names_its_finding_and_a_review_its_brief_alone():
     assert '--trailer "Item: i9" --trailer "Finding: f3"' in said
     assert filled("reviews.review", {}, brief="/ctx/review/brief.md") == "/ctx/review/brief.md"
     assert filled("reviews.review", {}) is None and filled("measurement.conduct", {}) is None
+
+
+def test_every_implementer_prompt_names_what_its_node_s_grants_allow():
+    """i1419: one python3 or git command a call, no compound command, no cd, files through Read, Grep, Glob, Edit and
+    Write; a review's prompt is its brief alone."""
+    refused = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking", "errors": []}
+    submit = dict(refused, node="batches.submit", reason="breaking scenario")
+    for operation, because in (("implementers.build", None), ("implementers.repair", refused),
+                               ("implementers.repair", submit), ("implementers.correct", None)):
+        said = filled(operation, {"review finding": "f3"}, because)
+        assert lp.PROMPT_TOOLS in said, operation
+    assert "one python3 or git command a call" in lp.PROMPT_TOOLS and "no cd" in lp.PROMPT_TOOLS
+    assert "Read, Grep and Glob" in lp.PROMPT_TOOLS and "Edit and Write" in lp.PROMPT_TOOLS
+    assert filled("reviews.review", {}, brief="/ctx/review/brief.md") == "/ctx/review/brief.md"

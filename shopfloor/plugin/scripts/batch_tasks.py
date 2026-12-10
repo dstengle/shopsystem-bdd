@@ -92,18 +92,20 @@ def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=
     (outcome_read, b943: `[batch] tests` may name a `shop` command); of a `key`, its last failures run first
     (batch_rerun, b474), and only a whole run's failures are run alone (review-1 f1); `extra` more of the run's
     environment (batch_serial's). A task's run (a `key`, not `alone`) that names failed tests is refused with the
-    `breaking scenario` reason, naming each and its failure (r367)."""
+    `breaking scenario` reason, naming each and its failure (r367); a review's, those that broke alone too (r30)."""
     def run(args):
         return run_tests(root, tree, strict, workspace, unreached, extra=extra, args=args)
     command, done, whole = batch_rerun.ran(root, key, run) if key else run(()) + (True,)
-    passed = batch_rerun.alone(root, key, run, done) if alone and key and whole else []
+    passed, again = batch_rerun.tried_alone(root, key, run, done) if alone and key and whole else ([], None)
     if not passed and not outcome_read.holds(done):
         out = done.stdout + done.stderr
         broke = batch_rerun.kept(root, key) if key and not alone else []
+        names, said = batch_rerun.breaking_alone(done, again) if again else (
+            batch_rerun.named(out, broke), batch_rerun.said(out, broke))
         raise Refused("%s: %sthe tests `%s` failed in %s (%s):\n%s%s" % (
             command_name, "%s: %s: " % (BREAKING, ", ".join(broke)) if broke else "", command, tree,
-            outcome_read.why(done), "\n".join(out.splitlines()[-20:]), batch_rerun.said(out, broke)),
-            reason=BREAKING if broke else None, names=batch_rerun.named(out, broke))
+            outcome_read.why(done), "\n".join(out.splitlines()[-20:]), said),
+            reason=BREAKING if broke else None, names=names)
     return passed
 
 

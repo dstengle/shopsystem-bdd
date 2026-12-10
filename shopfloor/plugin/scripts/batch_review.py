@@ -143,17 +143,20 @@ def _merge_all(root, tree, batch, mine, owned):
 
 def _tested(root, tree, batch):
     """The ids of the tests that failed in the whole run and succeeded alone; a run whose failures do not succeed alone
-    refused with the `breaking scenario` reason, naming each scenario that broke (reviews r29, i1367)."""
+    refused with the `breaking scenario` reason, naming each scenario that broke alone too, its failure and each that
+    succeeded alone (batch_rerun's `breaking_alone`), else each scenario that broke (reviews r30, i1418)."""
     try:
         return tests_pass(root, tree, "%s: %s" % (COMMAND, batch.name), key=batch.name,
                           alone=True)     # its failures kept (b696), or run alone and passed (b1188)
     except Refused as refused:
-        broke = batch_broken.failed(root, batch)
-        if not broke:       # a run that names no failed test (its command did not run): no scenario broke
+        kept = batch_broken.failed(root, batch)
+        if not kept:       # a run that names no failed test (its command did not run): no scenario broke
             raise
+        names = list(refused.names) if any(n.startswith("scenario:") for n in refused.names) else [
+            "scenario:%s" % i for i in kept]
+        broke = [n.split(":", 1)[1] for n in names if n.startswith("scenario:")]
         raise Refused("%s: %s: %s: %s\n%s" % (COMMAND, batch.name, BREAKING, ", ".join(broke), refused),
-                      reason=BREAKING,
-                      names=["scenario:%s" % i for i in broke]) from None
+                      reason=BREAKING, names=names) from None
 
 
 def _put_back(root, tree, before, name, branch, remote_before, pushed):

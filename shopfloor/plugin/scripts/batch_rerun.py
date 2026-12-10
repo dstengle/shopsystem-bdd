@@ -7,7 +7,8 @@ them. A focused run that fails naming no test (an id gone, a usage error) falls 
 
 At `work batch review` (`alone`, b1188, reviews r23) a whole run that failed naming tests runs those ids alone once
 more: when they pass, nothing is kept and the ids are the scenarios that succeed alone, so a test broken only by the
-load of the whole suite neither fails the review nor sends a judging agent.
+load of the whole suite neither fails the review nor sends a judging agent; when some fail again, the refusal names
+each that failed alone too with its failure in the run alone, and each that succeeded alone (`breaking_alone`, r30).
 
 A test's failure (`failure`, batches r367) is the last lines the run printed of it: of its section in pytest's
 failures report (`____ <test> ____`), its assertion and the end of its traceback, else its short summary line."""
@@ -99,8 +100,30 @@ def ran(root, key, run):
 
 def alone(root, key, run, done):
     """The ids the failed whole run `done` named (never a focused run of kept ids, review-1 f1), when they pass run again alone (`run(ids)`), now forgotten; else none."""
+    return tried_alone(root, key, run, done)[0]
+
+
+def tried_alone(root, key, run, done):
+    """(`alone`'s ids, the run of them alone when it did not hold, else None)."""
     ids = failed(done.stdout + done.stderr)
-    if outcome_read.holds(done) or not ids or not outcome_read.holds(run(ids)[1]):
-        return []
+    if outcome_read.holds(done) or not ids:
+        return [], None
+    again = run(ids)[1]
+    if not outcome_read.holds(again):
+        return [], again
     keep(root, key, [])
-    return ids
+    return ids, None
+
+
+def breaking_alone(done, again):
+    """(names, text) of a whole run `done` whose failed tests did not all pass run again alone in `again` (reviews
+    r30): each that failed alone too, `scenario:<id>`, its failure in the run alone, `failure:<text>`, then each that
+    succeeded alone, `alone:<id>`; said: `succeeded alone:` those, then each failure as `said` says it. A run alone
+    that names no failed test: none and nothing said."""
+    out = again.stdout + again.stderr
+    broke = failed(out)
+    if not broke:
+        return [], ""
+    fine = [i for i in failed(done.stdout + done.stderr) if i not in broke]
+    return (named(out, broke) + ["alone:%s" % i for i in fine],
+            "\n\nsucceeded alone: %s%s" % (", ".join(fine) or "none", said(out, broke)))
