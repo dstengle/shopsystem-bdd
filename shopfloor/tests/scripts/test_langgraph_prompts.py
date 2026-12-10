@@ -47,6 +47,19 @@ def test_a_repair_after_a_refused_finish_names_the_refusal_and_its_errors():
     assert 'Failed tests: ["tests/a.py::t"]' in said and "The batch brief is" not in said
 
 
+def test_a_repair_says_its_refused_finishes_and_names_failed_tests_only_as_tests():
+    because = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking",
+               "errors": [{"reason": "chore breaking", "names": ["check:make lint"]}]}
+    said = filled("implementers.repair", {"file": ["chore/a.py"], "refused finish": 2, "batch brief": "/b/brief.md"},
+                  because)
+    assert "refused it (2 times in a row for this reason; a third parks the item):" in said
+    assert "Failed tests: []" in said and "The batch brief is /b/brief.md." in said
+    broke = dict(because, reason="breaking scenario", errors=[{"reason": "breaking scenario", "names": [
+        "scenario:t.py::s", "failure:E  assert 1 == 2"]}])
+    said = filled("implementers.repair", {"file": [], "scenario": ["t.py::s"], "refused finish": 1}, broke)
+    assert 'Failed tests: ["t.py::s"]' in said and "E  assert 1 == 2" in said and "times in a row" not in said
+
+
 def test_a_repair_after_a_refused_submit_settles_by_its_reason():
     conflict = {"node": "batches.submit", "outcome": "refused", "reason": "conflicting kept change", "errors": []}
     said = filled("implementers.repair", {"branch": "batch-7-i3", "file": ["x.py", "y.py"]}, conflict)

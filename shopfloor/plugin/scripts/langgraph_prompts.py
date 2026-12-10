@@ -7,8 +7,9 @@ implementers.build is asked as batch.js's `implementerBrief`; implementers.repai
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
 through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; reviews.review with the review
 brief's path alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
-files, the kept change, the review finding), the refusal, errors included, of the node run it follows, the context
-folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES), and ends with the JSON
+files, the kept change, the review finding, a repair's refused finishes in a row and the batch brief, its failed
+tests only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node
+run it follows, the context folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES), and ends with the JSON
 reply the runtime reads (`PROMPT_REPLY`). An operation with no template is prompted by the runtime's own text."""
 import json
 
@@ -60,6 +61,7 @@ PROMPTS = {
     "review": "{brief}",
 }
 PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request names the batch brief
+PROMPT_TIMES = " ({count} times in a row for this reason; a third parks the item)"     # repair's `refused finish`
 PROMPT_REPLY = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} when you are done, or "
                 "{\"outcome\": \"refused\", \"reason\": \"open question\", \"question\": \"<your one question>\"} "
                 "with your one open question.")
@@ -76,10 +78,18 @@ def prompt_refusal(because):
 
 
 def prompt_failed(because, request):
-    """The failed tests of a refusal: the scenarios or tests its errors name, else the files the request holds."""
+    """The failed tests of a refusal: the scenarios or tests its errors name, else the scenarios the request holds;
+    never its files, so a chore's file is never given as a failed test (i1407)."""
     named = [str(n).split(":", 1)[1] for e in (because or {}).get("errors") or [] for n in e.get("names") or []
              if str(n).startswith(("scenario:", "test:"))]
-    return named or list(request.get("file") or [])
+    return named or list(request.get("scenario") or [])
+
+
+def prompt_times(request):
+    """batch.js's count of a repair's refused finishes in a row, said from the second (the request's `refused
+    finish`)."""
+    count = request.get("refused finish") or 0
+    return PROMPT_TIMES.format(count=count) if isinstance(count, int) and count > 1 else ""
 
 
 def prompt_kind(operation, because):
@@ -106,7 +116,7 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
     things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
-              "times": "",
+              "times": prompt_times(request),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)")}
     if kind == "repair":
