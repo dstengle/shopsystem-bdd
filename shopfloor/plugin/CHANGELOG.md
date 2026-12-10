@@ -51,6 +51,7 @@ been renamed or retired since.
 
 - **The batch's read form in a context folder below the repository's top** (i1376, batches r313, r314): `work batch status --json` gives each kept change's touched files relative to the context folder, so a kept change that conflicts with another reads `conflicts with` it, and each task's workspace as the context folder in its worktree, where the task builds.
 - **A review finding a later review confirms reads fixed** (i1379, batches r316, r317): once a concluded review says an earlier finding is `fixed`, `work batch status --json` and `work batch advance` give its status as `fixed`, no longer `corrected`, so a reviewer is not misled into answering it again.
+- **`work batch route`: a node run of batches.run routed by the batches service** (i1380, batches r318, r319, decision 0193): `work batch route <batch> --from <operation> --outcome <outcome> [--reply <file>] [--task t<k>]` returns the next requests the entry, resume, build, repair, finish, park and abandon transition lines take on the node's outcome, each naming every thing its operation takes and its line, or the run's end at an exit; an outcome no transition takes is refused, naming the node and the outcome. `--lines` lists every routing decision with its requirement id. `work batch next` and `route` read a batch through the same queries.
 
 ## 0.64.0: changelog entries that never conflict, two whose clauses in a line, and graph runs that read the shop's own status
 
