@@ -1,4 +1,6 @@
-"""tools size: the tracked Python files over a line limit, as the working tree has them."""
+"""tools size: the tracked Python files over a line limit, as the working tree has them; `exceeding`, those a change
+touches that are over it (batches r300)."""
+import os
 import subprocess
 import sys
 
@@ -44,3 +46,17 @@ def cmd_size(args):
             print("%s %d" % (path, count))
             over += 1
     return 1 if over else 0
+
+
+def exceeding(tree, since, limit=DEFAULT_LIMIT):
+    """[(Python file, line count)] of each Python file the change of the clean worktree `tree` since the commit
+    `since` touches that is over `limit` lines at its head (batches r300, i1343: `work batch done`), its paths
+    relative to `tree`."""
+    done = subprocess.run(["git", "diff", "--name-only", "--relative", "--diff-filter=d", since, "HEAD"],
+                          capture_output=True, text=True, cwd=tree)
+    found = []
+    for path in done.stdout.splitlines():
+        full = os.path.join(tree, path)
+        if is_python(full) and line_count(full) > limit:
+            found.append((path, line_count(full)))
+    return found
