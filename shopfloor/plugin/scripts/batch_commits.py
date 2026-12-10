@@ -1,11 +1,12 @@
 """The checks of a task's own commits, those on its branch after the commit that keeps its item applied
 (batch_tasks' `lines_commit`), which `work batch done` and `work batch review` share: a commit that cites no item
-(`uncited`, D10), the paths under `.shop/` one changes (`under_shop`, D4), and a kept change that touches a feature
+(`uncited`, D10; `unmergeable`, done's, r346), the paths under `.shop/` one changes (`under_shop`, D4), and a kept change that touches a feature
 (`touching_feature`, batches r205, b889): a task's `features/` are written only by the specification service's apply,
 at opening and at an amend, and the batch's are rebuilt from the base at submit, so a hand edit of one would be
 lost."""
 import re
 
+import backlog_items
 from batch_git import git
 from plumbing import layout
 
@@ -27,6 +28,22 @@ def uncited(root, since, branch, names, own=False):
             found.append('%s "%s"%s' % (sha, subject, " (its Item: line is not in the message's last paragraph, "
                                         "and git reads trailers from the last paragraph only)" if unread else ""))
     return found
+
+
+def unmergeable(root, since, branch, names, batch):
+    """The commits `work batch done` refuses (batches r346): each of the branch's own commits, on its first-parent
+    line, that cites none of `names`, never one merged in from another task's branch, and any commit, its own or
+    merged in, that cites a parked item of `batch` (plan 4 rulings, Q2)."""
+    own = uncited(root, since, branch, names, own=True)
+    parked = {t.item for t in batch.tasks if backlog_items.find(root, t.item).status != "in-batch"} - set(names)
+    out = git(root, "log", "--format=%h%x00%s%x00%(trailers:key=Item,valueonly,separator=%x2c)%x1e",
+              "%s..%s" % (since, branch)).stdout
+    for entry in filter(str.strip, out.split("\x1e")):
+        sha, subject, cited = entry.strip("\n").split("\x00")
+        found = '%s "%s"' % (sha, subject)
+        if parked & {c.strip() for c in cited.split(",")} and not any(o.startswith(sha) for o in own):
+            own.append(found)
+    return own
 
 
 def under_shop(root, since, branch):
