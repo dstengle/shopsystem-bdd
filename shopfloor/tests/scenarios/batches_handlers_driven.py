@@ -1,9 +1,8 @@
-"""Handlers of batches' transition lines of the build flow (r261, r264, r290, r293, i1243) and of a building batch
-run's entry (r325, i1368): a reply of a node (the batches service's resume or finish, an implementer's build or
+"""Handlers of batches' transition lines of the build flow (r261, r264, r290, i1243) and of a building batch
+run's entry (r325, i1368): a reply of a node (the batches service's finish, an implementer's build or
 repair) and the driver's next request. The driver is the batch workflow, plugin/workflows/batch.js, over `work batch
 advance --json`: the When runs the advance over batches_world's batch in the state the reply leaves, and the Thens
 read the requests it took (`steps taken`) and the step it returned, and how the workflow dispatches that step. A
-resume completed: the scenario's running tasks pending before it, each of an item of its own no kept change cites. A
 build or repair completed: the task running, its workspace holding a kept change that cites its item. A finish
 refused: the batch's tests fail. A build or repair refused with an open question: batches_handlers_route_park."""
 import json
@@ -11,15 +10,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-import batch_driver
 import batch_git
 from plumbing import plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-four, parts = F.four, F.parts
+four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g261", "g264", "g290", "g293", "g325"}
+GROUPS = {"g261", "g264", "g290", "g325"}
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
@@ -46,10 +44,8 @@ def first(template, term):
 @first("GivenDoes", "build")
 @first("GivenDoes", "repair")
 @first("GivenDoes", "finish")
-@first("GivenDoes", "resume")
 def given_request(step):
-    """`the driver builds (repairs, finishes) the task t1`, `the batches service resumes the batch b1`: the request
-    the When's reply is on."""
+    """`the driver builds (repairs, finishes) the task t1`: the request the When's reply is on."""
     if not mine(step):
         return False
     world(step)["request"] = step.term
@@ -68,13 +64,6 @@ def _shape(step, reply):
     for name in list(step.context.get("items", {})):
         B.write_item(step, name, status="in-batch")
         items.setdefault(name, {})
-    if request == "resume":         # each running task pending before the resume, of an item of its own, unbuilt;
-        for k, (name, found) in enumerate(tasks.items()):   # a done task stays done, its item built
-            item, done = "i8%d" % (k + 1), found.get("status") == "done"
-            B.write_item(step, item, title="an item of the task %s" % name, status="in-batch")
-            items[item] = {} if done else {"unbuilt": True}
-            found.update(item=item, status="done" if done else "pending")
-        return
     for found in tasks.values():
         found["status"] = "running"
     if reply == "refuse" and request == "finish":
@@ -84,7 +73,7 @@ def _shape(step, reply):
 @first("WhenHappens", "complete")
 @first("WhenHappens", "refuse")
 def replies(step):
-    """`the batches service completes the request to resume the batch b1`, `the batches service refuses the
+    """`the implementers service completes the request to build the task t1`, `the batches service refuses the
     request to finish the task t1`: `work batch advance --json` over the batch the reply leaves."""
     if not mine(step):
         return False
@@ -121,12 +110,6 @@ def _batch(step):
     return T.batch_name(step, next(iter(step.context["given"]["batch"])))
 
 
-def _dispatches(instruction, call):
-    """Whether batch.js's loop dispatches the step `instruction` to its function `call`."""
-    return ("step.instruction === '%s'" % instruction) in next(
-        line for line in WORKFLOW.read_text(encoding="utf-8").splitlines() if "await %s(step)" % call in line)
-
-
 @first("ThenDoes", "finish")
 def finishes(step):
     """`the driver finishes the task t1`: the advance took `work batch done` of the task."""
@@ -134,30 +117,6 @@ def finishes(step):
         return False
     done = "finish task: shop work batch done %s %s" % (_batch(step), T.task_id(step, step.names[-1]))
     assert done in _taken(step), (step.text, _step(step))
-
-
-@first("ThenDoes", "has")
-def has_brief(step):
-    """`the batch b1 has the batch brief b2`: the step returns the batch's brief, where `work batch start` writes it."""
-    if not mine(step):
-        return False
-    (k1, _), (k2, _) = parts(step)
-    if (k1, k2) != ("batch", "batch brief"):
-        return False
-    assert _step(step)["batch brief"] == str(batch_driver.path(step.repo, _batch(step))), (step.text, _step(step))
-
-
-@first("ThenDoes", "build")
-def builds(step):
-    """`the driver builds the task t1 with the batch brief b2`: once the advance resumed the batch, it returned `build
-    task` with the task among its tasks and the batch brief, which batch.js dispatches to an implementer per task."""
-    if not mine(step):
-        return False
-    found = _step(step)
-    assert found["steps taken"][:1] == ["prepare task: shop work batch resume %s" % _batch(step)], (step.text, found)
-    assert found["instruction"] == "build task" and found["batch brief"], (step.text, found)
-    assert T.task_id(step, step.names[0]) in [t["task"] for t in found["tasks"]], (step.text, found)
-    assert _dispatches("build task", "build"), (step.text, "batch.js does not build a task")
 
 
 @first("WhenRuns", "`work batch run`")

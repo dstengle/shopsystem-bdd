@@ -63,14 +63,27 @@ def decide(line, run):
 
 def test_resume_builds_the_running_or_submits_the_done(monkeypatch, tmp_path):
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    monkeypatch.setattr(batch_queries, "nothing_to_build", lambda root, task: False)
     running = batch_route_build.Run(tmp_path, batch("building", "done", "running"))
-    built = decide("batches#r293", running)
+    built = decide("batches#r369", running)
     assert [(r["operation"], r["task"]) for r in built] == [("implementers.build", "t2")]
     assert "batch brief" in built[0]
+    assert decide("batches#r370", running) is None
     assert decide("batches#r329", running) is None
     done = batch_route_build.Run(tmp_path, batch("building", "done", "done"))
-    assert decide("batches#r293", done) is None
+    assert decide("batches#r369", done) is None
     assert decide("batches#r329", done) == [{"operation": "batches.submit", "batch": "batch-1"}]
+
+
+def test_resume_finishes_a_running_task_with_nothing_to_build(monkeypatch, tmp_path):
+    """r370 (i1420): a running task whose item holds no requirement and no chore is finished, no build asked."""
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    monkeypatch.setattr(batch_queries, "nothing_to_build", lambda root, task: task.item == "b1")
+    run = batch_route_build.Run(tmp_path, batch("building", "running", "running"))
+    assert decide("batches#r370", run) == [{"operation": "batches.finish", "batch": "batch-1", "task": "t1",
+                                            "item": "b1"}]
+    assert [r["task"] for r in decide("batches#r369", run)] == ["t2"]
+    assert decide("batches#r370", batch_route_build.Run(tmp_path, batch("in-review", "running"))) is None
 
 
 def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):

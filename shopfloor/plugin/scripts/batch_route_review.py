@@ -1,24 +1,29 @@
-"""The routing decisions of batches.run's submit, brief, review, conclude and correct lines (decision 0193, i1381,
-batches r267, r269, r284, r285, r287, r312, r339, r341-r343, r351, r359, r360, i1361, i1397, i1403): one function a transition line, registered with
-batch_route_build's `decides` beside the entry, build, repair, finish and park lines. A refused submit's repairs are the
-ones `work batch next`'s `fix task` names, through the queries it shares (batch_queries): every task of the later of two
-conflicting tasks' item, with the files and the earlier task's branch (r341), and only the task whose own kept change
-cites no item, with that kept change and its branch (r342), or, when no task has it of its own, every task whose
-branch holds it: one whose own line merges another task's branch with that branch, to merge it again as it now stands
-(r359), one whose line merges none with its own (r360), while the batch's submit is refused at most twice in a row
-for one reason (`work batch review` keeps the count, r340); at the third the item they name is parked, naming the
-reason (r343, r339, r351). A submit refused for a breaking scenario repairs every task of each item whose scenario broke
-(batch_broken's `tasks_of`, r344), and ends the run refused, naming each
-scenario, when no item's scenario broke (r345, i1367). A concluded review's open `fix now` findings no commit cites are corrected (r312); one that
-leaves none open ends the run done, its exit node (r287)."""
+"""The routing decisions of batches.run's submit, brief, review, conclude, correct and look at lines (decision 0193,
+i1381, batches r267, r269, r284, r285, r287, r312, r339, r341-r344, r351, r359, r360, r371-r374, i1361, i1397, i1403,
+i1417): one function a transition line, registered with batch_route_build's `decides` beside the entry, build,
+repair, finish and park lines. A refused submit's repairs are the ones `work batch next`'s `fix task` names, through
+the queries it shares (batch_queries): every task of the later of two conflicting tasks' item, with the files and the
+earlier task's branch (r341), and only the task whose own kept change cites no item, with that kept change and its
+branch (r342), or, when no task has it of its own, every task whose branch holds it: one whose own line merges
+another task's branch with that branch, to merge it again as it now stands (r359), one whose line merges none with
+its own (r360), while the batch's submit is refused at most twice in a row for one reason (`work batch review` keeps
+the count, r340); at the third the item they name is parked, naming the reason (r343, r339, r351). A submit refused
+for a breaking scenario repairs every task of each item whose scenario broke (batch_broken's `tasks_of`, r344); when
+no item's scenario broke, an implementer looks at the failure in the batch's workspace while the submit is refused at
+most once in a row (r374), the batch submitted again once it has (r371), and the run ends refused, naming each
+scenario, at the second refusal in a row (r373) or when the look fails (r372). A concluded review's open `fix now`
+findings no commit cites are corrected (r312); one that leaves none open ends the run done, its exit node (r287)."""
 import batch_broken
+import batch_driver
 import batch_findings
+import batch_git
 import batch_queries
 import batch_refusals
 from batch_route_build import decides, ends, repair, request
 
 CONFLICTING, UNCITED = "conflicting kept change", "kept change citing no item"     # batch_review's refusals
 BREAKING = "breaking scenario"
+LOOKED_AT = 2      # a breaking scenario of no item's refused submits in a row at which the run is refused (r373)
 
 
 @decides("batches.submit", "done", "batches#r284", "batches.brief")
@@ -195,9 +200,50 @@ def repair_breaking(run):
             for t in held if t.item in items]
 
 
-@decides("batches.submit", "refused", "batches#r345", None, reason=BREAKING, precondition=True, exit="refused")
-def refuse_breaking(run):
-    """r345: while no scenario of an item in the batch breaks, the run ends refused, naming each scenario that broke."""
+def _no_item_broke(run):
+    """Whether a scenario broke and no scenario of an item in the batch did (r373, r374): the scenarios that broke."""
     if batch_broken.task_of(run.root, run.batch, batch_queries.tasks(run.root, run.batch)) is not None:
+        return []
+    return _broken(run)
+
+
+def _breaking_again(run):
+    """Whether the batch's submit is refused at least twice in a row (r373): a look at its failure did not fix it."""
+    return _refusals(run)["count"] >= LOOKED_AT
+
+
+@decides("batches.submit", "refused", "batches#r374", "implementers.look at", reason=BREAKING, precondition=True)
+def look_at_breaking(run):
+    """r374: while the batch's submit is refused at most once in a row and no scenario of an item in the batch breaks,
+    an implementer looks at the failure of each scenario that broke in the batch's workspace, with the scenarios, their
+    failures as the refusal names them and the batch brief."""
+    broke = _no_item_broke(run)
+    if not broke or _breaking_again(run):
         return None
-    return ends("refused", BREAKING, ["scenario:%s" % i for i in _broken(run)])
+    failures = [n.split(":", 1)[1].strip() for n in run.names if n.startswith("failure:")]
+    return [request("implementers.look at", batch=run.batch.name, failure=failures, scenario=broke,
+                    workspace=str(batch_git.tree_path(run.root, run.batch.name).resolve()),
+                    batch_brief=str(batch_driver.path(run.root, run.batch.name)))]
+
+
+@decides("batches.submit", "refused", "batches#r373", None, reason=BREAKING, precondition=True, exit="refused")
+def refuse_breaking(run):
+    """r373: while the batch's submit is refused at least twice in a row and no scenario of an item in the batch
+    breaks, the run ends refused, naming each scenario that broke."""
+    broke = _no_item_broke(run)
+    if not broke or not _breaking_again(run):
+        return None
+    return ends("refused", BREAKING, ["scenario:%s" % i for i in broke])
+
+
+@decides("implementers.look at", "done", "batches#r371", "batches.submit")
+def submit_looked_at(run):
+    """r371: a batch whose scenario's failure an implementer looked at is submitted again."""
+    return [request("batches.submit", batch=run.batch.name)]
+
+
+@decides("implementers.look at", "failed", "batches#r372", None, exit="refused")
+def failed_look(run):
+    """r372: a look at a scenario's failure that fails ends the run refused, with the agent's own reason, naming each
+    scenario that broke, as the batch's last refused submit kept them."""
+    return ends("refused", "; ".join(run.reasons) or None, ["scenario:%s" % i for i in _broken(run)])

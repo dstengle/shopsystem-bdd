@@ -15,4 +15,5 @@ service implementers
   operation build(task, batch brief) by the driver  outcomes: done → the kept change | failed | refused: open question
   operation repair(task, file, branch, kept change, scenario, failure, refused finish, batch brief) by the driver  outcomes: done → the fix | failed | refused: open question
   operation correct(review finding) by the driver  outcomes: done → the fix | failed | refused: open question
+  operation look at(failure, workspace, scenario, batch brief) by the driver  outcomes: done → the fix | failed
 ```
