@@ -3317,6 +3317,31 @@ shall [x6: service the batches service (constant)]
     return(e2, subject: x6, object: x5)
 ```
 
+## r315
+From: i1378 r315.
+
+```reading
+While a batch is `building` and a task of the batch has a test run that has no duration and another task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x10: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: test run, x5: task, x6: item, x7: scenario, x8: workspace]
+    status(x1) = `building`
+    of(x2, x1)
+    not [x4: duration]
+      of(x4, x3)
+    of(x3, x2)
+    distinct(x5, x2)
+    in(x6, x1)
+    of(x5, x6)
+    status(x5) = `running`
+    of(x7, x6)
+    of(x8, x5)
+    succeed(subject: x7, in: x8)
+  when [x9: session]
+    request(e1, batches.finish, subject: x9, object: x5)
+  response
+    initiates(e2, subject: x10, status(x5) = `done`)
+```
+
 ## r316
 From: i1379 r316.
 

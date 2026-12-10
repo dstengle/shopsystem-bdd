@@ -502,6 +502,9 @@ graph: batches.run
 ### [g314] A batch monitored in a project folder gives each workspace of a task holding the project folder
 - [r314] While a session works in a project folder and a task of a batch has a workspace, when the session monitors the batch, the batches service shall return the workspace that holds the project folder.
 
+### [g315] A task finishes while the tests of another task of its batch run
+- [r315] While a batch is `building` and a task of the batch has a test run that has no duration and another task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
 ### [g316] A review finding a concluded review confirms is fixed
 - [r316] While a review of a batch confirms a review finding, when the reviews service completes the request to conclude the review, the batches service shall set the status of the review finding to `fixed`.
 
