@@ -95,6 +95,11 @@ been renamed or retired since.
 - **work batch done refuses a task that leaves a Python file over the size limit** (i1343, batches r300): where the
   context's settings hold the code rule `size`, a task whose change touches a Python file over 300 lines is refused,
   naming the file and its line count, with the reason `Python file exceeding the size limit`.
+- **`work batch status --json` gives a batch's things in the read object form** (i1333, batches r301-r309): the
+  batch, its tasks, items, workspaces, kept changes, proposed change, review findings, refused finishes and their
+  reasons, each an object of its id, its attributes and each relation word a line reads it by (`of`, `in`, `holds`,
+  `on`, `touches`, `cites`, `conflicts with`) with the ids it relates, so graph.toml's read bindings name the shop's
+  own command.
 
 ## 0.63.0: batches that stop instead of looping, the graph runner port and the first adapter specs
 
