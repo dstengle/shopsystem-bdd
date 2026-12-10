@@ -2,10 +2,11 @@
 later item repaired with the file and the earlier task's branch when the submit is refused. Over batches_world's batch and
 batches_handlers_branches' kept changes of `src/shared.txt`: the kept change the workspace holds (batches_handlers_settle's
 `held`) is the earlier item's (`i92`), its task first in plan order, and the kept change that cites the scenario's item
-the later task's. The When leaves the batch as the reply does, `work batch review` refused naming the conflicting file,
-then runs `work batch advance --json`; the Thens bind the branch the step returned (`the workspace w1 has the branch
-b2`) and read the repair of each task of the item, which batch.js dispatches to each task's implementer with the file
-and the branch to merge."""
+the later task's. The When leaves the batch as the reply does, `work batch review --json` refused naming the
+conflicting file, then routes the refused submit (decision 0193), `work batch route <batch> --from batches.submit
+--outcome refused --reply <file> --json`, the reply the refusal's envelope; the Thens bind the earlier item's task
+branch (`the workspace w1 has the branch b2`) and read the route's repair of each task of the item, of r311, with the
+file and that branch, and that batch.js dispatches a repair to each task's implementer."""
 import json
 import sys
 
@@ -69,7 +70,8 @@ def _earlier(step):
 @first("WhenHappens", "refuse")
 def refuses(step):
     """`the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason`: the
-    batch made with both kept changes on their items' branches, `work batch review` refused, then the advance."""
+    batch made with both kept changes on their items' branches, `work batch review --json` refused, then the refused
+    submit routed with its envelope."""
     if not mine(step):
         return False
     T.prepare(step)
@@ -79,31 +81,37 @@ def refuses(step):
     T.ensure_batch(step)
     batch_git.trees_dir(step.repo)
     n = T.batch_name(step, next(iter(step.context["given"]["batch"])))
-    refused = T.run_batch(step, "review", n)
+    refused = T.run_batch(step, "review", n, "--json")
     assert refused.returncode != 0, (step.text, refused.stdout)
     world(step)["refusal"] = refused.stdout + refused.stderr
-    done = T.run_batch(step, "advance", n, "--json")
+    reply = T.outside(step) / "submit-conflicting.json"
+    reply.write_text(refused.stdout, encoding="utf-8")
+    done = T.run_batch(step, "route", n, "--from", "batches.submit", "--outcome", "refused", "--reply", str(reply),
+                       "--json")
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
-    world(step)["step"] = json.loads(done.stdout)["content"]
+    world(step)["routed"] = json.loads(done.stdout)["content"]
 
 
-def _step(step):
-    found = world(step).get("step")
+def _repairs(step):
+    """The route's requests to repair, each of r311 alone."""
+    found = world(step).get("routed")
     assert found is not None, step.text
-    return found
+    held = [r for r in found["requests"] if r["operation"] == "implementers.repair"]
+    assert held and all(r["lines"] == ["batches#r311"] for r in held), (step.text, found)
+    return held
 
 
 @first("ThenDoes", "has")
 def has(step):
-    """`the workspace w1 has the branch b2`: the branch to merge is the branch of the earlier item, whose workspace
-    holds the kept change."""
+    """`the workspace w1 has the branch b2`: b2 bound to the branch of the earlier item, whose workspace holds the kept
+    change, the earlier task's in the batch's plan."""
     if not mine(step):
         return False
     one, other = parts(step)[0][1], parts(step)[1][1]
-    found, n = _step(step), T.batch_name(step, "b1")
+    n = T.batch_name(step, "b1")
     assert one in step.context.get("settle", {}).get("held", {}), (step.text, one)
     want = "%s-%s" % (n, B.ident(EARLIER))
-    assert found["merge branch"] == want, (step.text, want, found)
+    assert T.task_row(step, "_%s" % EARLIER)[1] == want, (step.text, want)
     world(step).setdefault("bound", {})[other] = want
 
 
@@ -123,17 +131,15 @@ def fans_out(call):
 @first("ThenDoes", "repair")
 def repairs(step):
     """`the driver repairs the task t1 with the file f1 and the branch b2`: the submit refused naming the file the two
-    branches conflict in, the advance returned `fix task` fanned out over every task of the later item (`tasks`), each
-    with the file (`files`) and the earlier task's branch (`merge branch`), which batch.js dispatches to each task's
-    implementer to merge."""
+    branches conflict in, the route requested a repair of every task of the later item (r311), each with the file and
+    the earlier task's branch, which batch.js dispatches to each task's implementer to merge."""
     if not mine(step):
         return False
-    found, bound = _step(step), world(step).get("bound", {})
+    held, bound = _repairs(step), world(step).get("bound", {})
     assert "%s conflicts" % PATH in world(step)["refusal"], (step.text, world(step)["refusal"])
-    assert found["instruction"] == "fix task", (step.text, found)
     task, branch = step.names[0], step.names[-1]
-    assert T.task_id(step, task) in [t["task"] for t in found["tasks"]], (step.text, found)
-    assert found["files"] == [PATH], (step.text, found)
-    assert found["merge branch"] and found["merge branch"] == bound.get(branch), (step.text, found, bound)
+    found = [r for r in held if r["task"] == T.task_id(step, task)]
+    assert found and all(r["file"] == [PATH] and r["branch"] == bound.get(branch) and bound.get(branch)
+                         for r in found), (step.text, held, bound)
     assert _dispatches("fix task", "settle"), (step.text, "batch.js does not repair a task with a branch to merge")
     assert fans_out("settle"), (step.text, "batch.js does not repair every task of the step")

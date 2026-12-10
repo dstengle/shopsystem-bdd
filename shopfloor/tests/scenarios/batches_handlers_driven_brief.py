@@ -2,10 +2,11 @@
 (`work batch brief <batch> --json`, the brief written for the batch branch's head in its next review folder), the
 driver briefs a batch once its submit completes, and reviews its proposed change once its brief is written; a batch
 in review that the person runs (`work batch run`) is briefed, as `work batch route` routes the run's entry. The
-batch in review is batches_world's batch built `building` with its tasks done and submitted by `work batch review`,
-so that its pull request is the proposed change and its branch is pushed; the driver is the batch workflow,
-plugin/workflows/batch.js, over `work batch advance --json`, whose requests the Thens read off its `steps taken` and
-the step it returned."""
+batch in review is batches_world's batch built `building` with its tasks done and submitted by `work batch review
+--json`, so that its pull request is the proposed change and its branch is pushed. A submit or a brief completed is
+routed (decision 0193): `work batch route <batch> --from batches.submit|batches.brief --outcome done --reply <file>
+--json`, the reply the submit's or the brief's own envelope, and the Thens read the route's request of the scenario's
+own line (r284, r285)."""
 import json
 import sys
 from pathlib import Path
@@ -75,8 +76,8 @@ def _run(step, command, *args):
 
 
 def _submitted(step):
-    """The batch made `building`, its tasks done, and submitted by `work batch review`, which opens its pull request;
-    its name."""
+    """The batch made `building`, its tasks done, and submitted by `work batch review --json`, which opens its pull
+    request, its envelope kept (`submitted`); its name."""
     step.context.setdefault("given", {})
     for found in step.context["given"].get("batch", {}).values():
         if found.get("status") == "in-review":
@@ -88,7 +89,7 @@ def _submitted(step):
     T.ensure_batch(step)
     T.batch_git.trees_dir(step.repo)
     n = _batch(step)
-    _run(step, "review", n)
+    world(step)["submitted"] = _run(step, "review", n, "--json").stdout
     return n
 
 
@@ -107,14 +108,30 @@ def briefs(step):
 @first("WhenHappens", "complete")
 def replies(step):
     """`the batches service completes the request to submit the batch b1 and returns a proposed change p1`, `... to
-    brief the batch b1 and returns a review brief r2`: the batch submitted (and briefed), then `work batch advance
-    --json`."""
+    brief the batch b1 and returns a review brief r2`: the batch submitted (and briefed), then the node run routed
+    with the node's envelope its reply."""
     if not mine(step, "g284", "g285"):
         return False
-    n = _submitted(step)
-    if world(step).get("request") == "brief":
-        world(step)["brief"] = step.repo / _run(step, "brief", n).stdout.strip().splitlines()[-1]
-    world(step)["step"] = json.loads(_run(step, "advance", n, "--json").stdout)["content"]
+    n, w = _submitted(step), world(step)
+    envelope = w["submitted"]
+    if w.get("request") == "brief":
+        envelope = _run(step, "brief", n, "--json").stdout
+        w["brief"] = step.repo / str(json.loads(envelope)["content"]).strip().splitlines()[-1]
+    reply = T.outside(step) / ("%s.json" % w.get("request"))
+    reply.write_text(envelope, encoding="utf-8")
+    node = "batches.%s" % w.get("request")
+    w["routed"] = json.loads(_run(step, "route", n, "--from", node, "--outcome", "done", "--reply", str(reply),
+                                  "--json").stdout)["content"]
+
+
+def _routed(step, operation, line):
+    """The route's one request, of `operation` and the line `line` alone, for the batch."""
+    found = world(step).get("routed")
+    assert found is not None, step.text
+    held = found["requests"]
+    assert [(r["operation"], r["batch"], r["lines"]) for r in held] == [(operation, _batch(step), [line])], (
+        step.text, found)
+    return held[0]
 
 
 @first("WhenRuns", "`work batch run`")
@@ -167,26 +184,24 @@ def _dispatches(instruction, call):
 
 @first("ThenDoes", "brief")
 def then_briefs(step):
-    """`the driver briefs the batch b1`: once the submit opened the pull request, the advance took `work batch brief`,
-    its brief for the batch branch's head, before it returned `review change`."""
+    """`the driver briefs the batch b1`: once the submit opened the pull request, the route requested the batch's
+    brief (r284)."""
     if not mine(step, "g284"):
         return False
-    found, n = _step(step), _batch(step)
-    assert "review change: shop work batch brief %s" % n in found["steps taken"], (step.text, found)
-    brief = Path(found["review folder"] or "") / "brief.md"
-    assert brief.is_file() and "\nHead: %s\n" % _head(step) in brief.read_text(encoding="utf-8"), (step.text, found)
+    assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "pull_request"), step.text
+    _routed(step, "batches.brief", "batches#r284")
 
 
 @first("ThenDoes", "review")
 def then_reviews(step):
-    """`the driver reviews the proposed change p1`: the brief written, the advance returned `review change` with the
-    folder of that brief, written no other, which batch.js dispatches to pr-reviewer."""
+    """`the driver reviews the proposed change p1`: the brief written, the route requested the review of the batch's
+    pull request (r285), which batch.js dispatches to pr-reviewer."""
     if not mine(step, "g285"):
         return False
-    found = _step(step)
-    assert found["instruction"] == "review change", (step.text, found)
-    assert not [t for t in found["steps taken"] if " shop work batch brief " in t], (step.text, found)
-    assert Path(found["review folder"]) / "brief.md" == _brief(step), (step.text, found)
+    found = _routed(step, "reviews.review", "batches#r285")
+    want = T.plan_field(step, next(iter(step.context["given"]["batch"])), "pull_request")
+    assert want and found["change"] == want, (step.text, found, want)
+    assert _brief(step).is_file(), step.text
     assert _dispatches("review change", "review"), (step.text, "batch.js does not review a proposed change")
 
 

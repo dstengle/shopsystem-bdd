@@ -1,9 +1,10 @@
-"""Handlers of the batch run's exit lines (batches r276 and r287, i1266, i1285, i1316): the reply that ends `work batch run`.
-The run is `work batch run <batch> --json` over batches_world's batch as the reply leaves it: a review concluded with no finding
-to fix now (the batch submitted, its review's brief written and the reviewer's reply saved at its findings file, no
-finding in it, which the run concludes), or the batch abandoned (`work batch abandon`, before the run, which then changes
-nothing, U17). The Thens read the run's response: done with the batch `awaiting-merge`, or refused, `batch abandoned`,
-the batch `abandoned`."""
+"""Handlers of the batch run's exit lines (batches r276 and r287, i1266, i1285, i1316, i1381): the reply that ends the
+run. A review concluded with no finding to fix now (the batch submitted, its review's brief written and the reviewer's
+reply saved at its findings file, no finding in it, concluded by `work batch reviewed --json`) is routed (decision
+0193): `work batch route <batch> --from reviews.conclude --outcome done --reply <file> --json`, the reply the
+conclusion's envelope, and the Then reads the route's end, done, of r287's exit, with no next request. A batch
+abandoned (`work batch abandon`) is run, `work batch run <batch> --json`, which then changes nothing (U17), and the
+Then reads its response: refused, `batch abandoned`, the batch `abandoned`."""
 import json
 import sys
 
@@ -74,6 +75,10 @@ def _concluding(step, n):
     path = next(line[len("Findings file: "):] for line in brief.read_text(encoding="utf-8").splitlines()
                 if line.startswith("Findings file: "))
     (step.repo / path).write_text(NONE, encoding="utf-8")
+    reply = T.outside(step) / "concluded.json"
+    reply.write_text(_run(step, "reviewed", n, "--json").stdout, encoding="utf-8")
+    routed = _run(step, "route", n, "--from", "reviews.conclude", "--outcome", "done", "--reply", str(reply), "--json")
+    world(step)["routed"] = json.loads(routed.stdout)
 
 
 def _abandoning(step, n):
@@ -84,16 +89,20 @@ def _abandoning(step, n):
 @first("WhenHappens", "complete")
 def replies(step):
     """`the reviews service completes the request to conclude the review r1`, `the batches service completes the
-    request to abandon the batch b1`: `work batch run --json` over the batch the reply ends."""
+    request to abandon the batch b1`: the conclusion routed, or `work batch run --json` over the batch abandoned."""
     if not mine(step):
         return False
     step.context.setdefault("given", {})
     T.prepare(step)
     T.ensure_batch(step)
     n = _batch(step)
-    (_concluding if "conclude" in world(step).get("requests", ()) else _abandoning)(step, n)
+    if "conclude" in world(step).get("requests", ()):
+        _concluding(step, n)
+        return None
+    _abandoning(step, n)
     done = T.run_batch(step, "run", n, "--json")      # its response read off its envelope, a refusal's exit aside
     world(step)["run"] = json.loads(done.stdout)
+    return None
 
 
 def _response(step):
@@ -104,14 +113,17 @@ def _response(step):
 
 @first("ThenExitsOk", "the batches service")     # the request pack's complete, re-keyed by requested.py
 def completes(step):
-    """`the batches service completes the request to run the batch b1`: the run concluded the review and answered
-    done, the batch `awaiting-merge`."""
+    """`the batches service completes the request to run the batch b1`: the route of the concluded review ended the run
+    done, with no next request, the only exit of the conclusion's done being r287's; the batch `awaiting-merge`."""
     if not mine(step):
         return False
-    found, n = _response(step), _batch(step)
-    assert found["outcome"] == "done", (step.text, found)
-    taken = found["content"]["steps taken"]
-    assert any(t.startswith("review change: shop work batch reviewed %s" % n) for t in taken), (step.text, taken)
+    found = world(step).get("routed")
+    assert found is not None, step.text
+    assert found["outcome"] == "returned", (step.text, found)
+    assert found["content"]["requests"] == [] and found["content"]["ends"]["outcome"] == "done", (step.text, found)
+    lines = json.loads(_run(step, "route", "--lines", "--json").stdout)["content"]
+    exits = [d["line"] for d in lines if d["node"] == "reviews.conclude" and d["outcome"] == "done" and d["exit"]]
+    assert exits == ["batches#r287"], (step.text, exits)
     assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "status") == "awaiting-merge", step.text
 
 
