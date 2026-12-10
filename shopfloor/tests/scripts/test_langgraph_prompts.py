@@ -1,0 +1,70 @@
+"""The prompt of each agent operation of batches.run (decision 0193, i1388): a template per operation whose fixed words
+are the batch workflow's (workflows/batch.js), so that a change to one shows, each filled with the things of its next
+request and the refusal, errors included, of the node run it follows, and ending with the JSON reply the runtime
+reads."""
+import re
+import string
+
+import langgraph_prompts as lp
+from plumbing import plugin_home
+
+WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
+RUN = {"batch": "batch-7", "task": "t2", "item": "i9", "branch": "batch-7-i9"}
+
+
+def workflow_text():
+    """batch.js's source as its template literals read: escaped backticks and newlines unescaped."""
+    return WORKFLOW.read_text(encoding="utf-8").replace("\\`", "`").replace("\\n", "\n")
+
+
+def test_every_template_s_fixed_words_are_the_batch_workflow_s():
+    text = workflow_text()
+    for name, template in {**lp.PROMPTS, "rules": lp.PROMPT_RULES, "brief": lp.PROMPT_BRIEF}.items():
+        for fixed, *_ in string.Formatter().parse(template):
+            for part in re.split(r"\n\n", fixed):
+                assert part in text, "%s: %r is not batch.js's text" % (name, part)
+
+
+def filled(operation, request, because=None, **given):
+    return lp.prompt_of(operation, dict(RUN, operation=operation, **request), because, "/ctx", "python3 /s/shop",
+                        "- directive-1: go on", **given)
+
+
+def test_a_build_is_asked_as_the_workflow_s_implementer_brief():
+    said = filled("implementers.build", {"batch brief": "/b/brief.md"})
+    assert said.startswith("You build task t2 of batch-7: item i9, branch batch-7-i9. Your brief is the batch brief "
+                           "at /b/brief.md: read it")
+    assert "Work from the base checkout /ctx unless told a worktree." in said and "- directive-1: go on" in said
+    assert "Every commit ends with `Item: i9`." in said and said.endswith(lp.PROMPT_REPLY)
+
+
+def test_a_repair_after_a_refused_finish_names_the_refusal_and_its_errors():
+    because = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking",
+               "errors": [{"reason": "chore breaking", "names": ["check:make lint", "test:tests/a.py::t"]}]}
+    said = filled("implementers.repair", {"file": ["a.py"], "kept change": "abc1234"}, because)
+    assert said.startswith("Task t2 of batch-7 (item i9, branch batch-7-i9) was built, but `work batch done` refused "
+                           "it:\n\nchore breaking\n- chore breaking: check:make lint, test:tests/a.py::t")
+    assert 'Failed tests: ["tests/a.py::t"]' in said and "The batch brief is" not in said
+
+
+def test_a_repair_after_a_refused_submit_settles_by_its_reason():
+    conflict = {"node": "batches.submit", "outcome": "refused", "reason": "conflicting kept change", "errors": []}
+    said = filled("implementers.repair", {"branch": "batch-7-i3", "file": ["x.py", "y.py"]}, conflict)
+    assert said.startswith("You fix task t2 of batch-7 (item i9, branch batch-7-i9) in its worktree")
+    assert "Its branch conflicts with batch-7-i3 in x.py, y.py: merge batch-7-i3 into batch-7-i9" in said
+    uncited = dict(conflict, reason="kept change citing no item")
+    said = filled("implementers.repair", {"kept change": "abc1234", "file": []}, uncited)
+    assert "The commit abc1234 on batch-7-i9 cites no item of the batch" in said
+    breaking = dict(conflict, reason="breaking scenario",
+                    errors=[{"reason": "breaking scenario", "names": ["scenario:tests/f.py::s"]}])
+    said = filled("implementers.repair", {"file": ["tests/f.py"]}, breaking)
+    assert 'fix the failed tests ["tests/f.py::s"]' in said
+
+
+def test_a_correction_names_its_finding_and_a_review_its_brief_alone():
+    said = filled("implementers.correct", {"review finding": "f3"})
+    assert said.startswith("A review of batch-7's pull request left finding f3 open on item i9. Its full text is in "
+                           "the newest review record under /ctx/.shop/batches/7/ (review-<k>.md).")
+    assert '--trailer "Item: i9" --trailer "Finding: f3"' in said
+    assert filled("reviews.review", {}, brief="/ctx/review/brief.md") == "/ctx/review/brief.md"
+    assert filled("reviews.review", {}) is None and filled("measurement.conduct", {}) is None

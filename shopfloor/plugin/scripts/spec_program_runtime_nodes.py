@@ -7,14 +7,17 @@ errors and its content kept, and a plugin agent headless as `claude -p` (`run_ag
 A node run takes the next request it was sent: its arguments are the things the request holds, each spelled as its
 node's parameter of that name spells it, positionals in their places, then options (`arguments`), and an agent is
 prompted with them and with the reply, errors included, of the node run whose routing returned the request (`prompt`,
-graph-runner r18). An agent run after the node that wrote a review brief keeps its reply byte for byte at the findings
-file the brief names (`findings`, `kept`, review-guarantees r15, i1288), so that `work batch reviewed` reads it there:
-a headless `claude -p` leaves no dispatch's transcript to read it from."""
+graph-runner r18), from its operation's template copied from the batch workflow's where langgraph_prompts holds one
+(i1388), with the live directives. An agent run after the node that wrote a review brief keeps its reply byte for
+byte at the findings file the brief names (`findings`, `kept`, review-guarantees r15, i1288), so that `work batch
+reviewed` reads it there: a headless `claude -p` leaves no dispatch's transcript to read it from."""
 import json
 import os
 import re
 import subprocess
 import sys
+
+from langgraph_prompts import prompt_of
 
 AGENT_TIMEOUT = 3600
 PROGRAMS, CONTEXT, PLUGIN = {}, ".", "."     # the program sets them after this source
@@ -78,13 +81,20 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
     return reply(said.get("outcome"), said.get("reason"), said, cost, text=text)
 
 
-def findings(because):
-    """The findings file the review brief the node run before returned names (its `Findings file:` line), the brief the
-    last line of its reply's content (`because`, the reply the node run follows); None when it names no such file."""
+def briefed(because):
+    """The review brief the node run before returned, the last line of its reply's content (`because`, the reply the
+    node run follows), as a path; None when it names no such file."""
     content = (because or {}).get("content")
     lines = [x.strip() for x in content.splitlines() if x.strip()] if isinstance(content, str) else []
     brief = os.path.join(CONTEXT, lines[-1]) if lines else None
-    if not brief or not os.path.isfile(brief):
+    return brief if brief and os.path.isfile(brief) else None
+
+
+def findings(because):
+    """The findings file the review brief the node run before returned names (its `Findings file:` line), the brief
+    `briefed`'s; None when it names no such file."""
+    brief = briefed(because)
+    if not brief:
         return None
     with open(brief, encoding="utf-8", errors="replace") as f:
         named = [x[len("Findings file: "):].strip() for x in f.read().splitlines() if x.startswith("Findings file: ")]
@@ -107,10 +117,30 @@ def kept(text, path, cost):
                  text=text)
 
 
+DIRECTIVES = {}     # the person's live directives, read once a run
+
+
+def directives():
+    """The person's live directives, a line each, as `work directives --hook` prints them; empty when it fails."""
+    if "text" not in DIRECTIVES:
+        said = run_script("work directives", ["--hook"])
+        content = said.get("content") if isinstance(said.get("content"), str) else ""
+        DIRECTIVES["text"] = "\n".join(x for x in content.splitlines() if x.startswith("- directive-"))
+    return DIRECTIVES["text"]
+
+
 def prompt(node, request, because):
-    """An agent node's prompt, of its own operation (graph-runner r18): each thing the next request it takes holds,
-    and the reply, errors included, of the node run whose routing returned it (`because`), never the run's inputs as
-    a whole."""
+    """An agent node's prompt, of its own operation (graph-runner r18): its operation's template copied from the batch
+    workflow's (`prompt_of`, i1388), filled with the things the next request it takes holds, the reply, errors
+    included, of the node run whose routing returned it (`because`), the context folder, the shop command and the
+    live directives; else each thing of the request and that reply, never the run's inputs as a whole."""
+    work = PROGRAMS.get("work")
+    shop = "python3 %s" % os.path.join(os.path.dirname(work), "shop") if work else "shop"
+    if node["operation"] in ("implementers.build", "implementers.repair", "implementers.correct", "reviews.review"):
+        said = prompt_of(node["operation"], request, because, os.path.abspath(CONTEXT), shop,
+                         "" if node["operation"] == "reviews.review" else directives(), briefed(because))
+        if said:
+            return said
     said = ["the %s %s" % (k, json.dumps(v)) for k, v in (request or {}).items() if k not in UNSPELLED]
     on = " with %s" % ", ".join(said) if said else ""
     gave = ""
