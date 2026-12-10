@@ -1,1 +1,0 @@
-- **`work batch route` names the node run's own refusal reason** (i1369, batches r337, r338): an outcome no transition takes is refused naming the graph node, the outcome and each reason the node's reply gave (`replied reason:<reason>`), and an abandoned batch's run ends refused naming `batch abandoned`, its exit decision citing r337.
