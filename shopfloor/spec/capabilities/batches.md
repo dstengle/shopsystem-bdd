@@ -486,11 +486,14 @@ graph: batches.run
 - [r309] While a task of a batch has a refused finish and the refused finish has a reason, when the person monitors the batch, the batches service shall return the reason that conforms to the read object form.
 
 ### [g310] Every task whose kept change cites no item of its batch is repaired when the submit is refused
+graph: batches.run
 - [r310] While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair every task whose workspace holds the kept change.
 
 ### [g311] Every task of an item whose kept change conflicts is repaired with the file and the branch when the submit is refused
+graph: batches.run
 - [r311] While a kept change that cites an item in a batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair every task of the item with the file and the branch of the workspace.
 
 ### [g312] A concluded review has every finding to fix now on its batch's proposed change corrected
+graph: batches.run
 - [r312] While a review finding on the proposed change of a batch is `open` and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude a review of the batch, the driver shall correct every review finding on the proposed change of the batch whose triage is `fix now` and whose status is `open`.
 
