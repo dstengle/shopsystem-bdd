@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/running-an-operatio
 kind: design-decision
 summary: "The graphs lines say what a run of an operation's graph does in the model's words, through a driven port, the graph runner; the langgraph target, what runs a node, an agent's prompt, how a condition's things are read and graph.toml are the LangGraph adapter spec's."
 date: 2026-12-09
-status: accepted
+status: superseded
 tier: judgement
 source: [quote-237, quote-238, quote-239]
 ---
