@@ -64,10 +64,10 @@ def test_resume_builds_the_running_or_submits_the_done(monkeypatch, tmp_path):
     built = decide("batches#r293", running)
     assert [(r["operation"], r["task"]) for r in built] == [("implementers.build", "t2")]
     assert "batch brief" in built[0]
-    assert decide("batches#r294", running) is None
+    assert decide("batches#r329", running) is None
     done = batch_route_build.Run(tmp_path, batch("building", "done", "done"))
     assert decide("batches#r293", done) is None
-    assert decide("batches#r294", done) == [{"operation": "batches.submit", "batch": "batch-1"}]
+    assert decide("batches#r329", done) == [{"operation": "batches.submit", "batch": "batch-1"}]
 
 
 def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):
@@ -85,3 +85,16 @@ def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):
 def test_an_abandoned_batch_ends_its_run_refused(tmp_path):
     run = batch_route_build.Run(tmp_path, batch("abandoned", "done"))
     assert decide("batches#r276", run) == {"ends": {"outcome": "refused", "reason": "batch abandoned"}}
+
+
+def test_a_finish_or_park_submits_once_every_task_of_an_item_still_in_it_is_done(monkeypatch, tmp_path):
+    b = batch("building", "done", "running")
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: task.item != "b2")     # b2 parked
+    submit = [{"operation": "batches.submit", "batch": "batch-1"}]
+    assert decide("batches#r327", batch_route_build.Run(tmp_path, b, b.tasks[0])) == submit
+    assert decide("batches#r328", batch_route_build.Run(tmp_path, b, item="b2")) == submit
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    assert decide("batches#r327", batch_route_build.Run(tmp_path, b, b.tasks[0])) is None
+    assert decide("batches#r328", batch_route_build.Run(tmp_path, b, item="b2")) is None
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: False)     # every item parked
+    assert decide("batches#r328", batch_route_build.Run(tmp_path, b, item="b2")) is None

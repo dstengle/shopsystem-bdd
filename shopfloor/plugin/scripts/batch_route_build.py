@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r259, r261, r262, r264, r265, r271, r274, r276, r289, r290, r293, r294): one function a transition line,
+batches r259, r261, r262, r264, r271, r274, r276, r289, r290, r293, r327, r328, r329): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -86,9 +86,9 @@ def build_running(run):
                     batch_brief=brief) for t in running]
 
 
-@decides("batches.resume", "done", "batches#r294", "batches.submit", precondition=True)
+@decides("batches.resume", "done", "batches#r329", "batches.submit", precondition=True)
 def submit_resumed(run):
-    """r294: a resumed building batch whose every task is done is submitted."""
+    """r329: a resumed building batch whose every task of an item still in it is done is submitted."""
     return _submit(run)
 
 
@@ -117,14 +117,16 @@ def park_unrepaired(run):
 
 
 def _submit(run):
+    """The join of r327, r328, r329: the batch submitted once it is `building`, holds an item still `in-batch` and
+    every task of such an item is done; a parked item's tasks are not waited for."""
     if not batch_queries.all_done(run.batch, batch_queries.tasks(run.root, run.batch)):
         return None
     return [request("batches.submit", batch=run.batch.name)]
 
 
-@decides("batches.finish", "done", "batches#r265", "batches.submit", precondition=True)
+@decides("batches.finish", "done", "batches#r327", "batches.submit", precondition=True)
 def submit_finished(run):
-    """r265: a building batch whose last task is finished is submitted."""
+    """r327: a building batch whose every task of an item still in it is done when a task is finished is submitted."""
     return _submit(run)
 
 
@@ -158,6 +160,12 @@ def abandon_parked(run):
     if run.batch.status != "building" or not batch_queries.parked(run.root, run.batch):
         return None
     return [request("batches.abandon", batch=run.batch.name)]
+
+
+@decides("batches.park", "done", "batches#r328", "batches.submit", precondition=True)
+def submit_parked(run):
+    """r328: a building batch whose every task of an item still in it is done when an item is parked is submitted."""
+    return _submit(run)
 
 
 @decides("batches.abandon", "done", "batches#r276", None)
