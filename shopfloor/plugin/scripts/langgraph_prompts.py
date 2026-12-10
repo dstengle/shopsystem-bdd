@@ -1,0 +1,117 @@
+"""The prompt of each agent operation of batches.run in a program `spec compile --target langgraph` writes (decision 0193,
+i1388): a template per operation copied from the texts of the batch workflow, workflows/batch.js, so that a run's agents
+are asked as the workflow's are, and a run of the program compares drivers, not prompts. Embedded in the program's
+source before spec_program_runtime_nodes' by spec_program_source, so that it imports no module of the plugin.
+
+implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused
+finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, or
+failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; reviews.review with the review
+brief's path alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
+files, the kept change, the review finding), the refusal, errors included, of the node run it follows, the context
+folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES), and ends with the JSON
+reply the runtime reads (`PROMPT_REPLY`). An operation with no template is prompted by the runtime's own text."""
+import json
+
+PROMPT_RULES = (
+    "Work from the base checkout {root} unless told a worktree. Run `unset GH_TOKEN` before any git push or gh call. "
+    "Never use git stash or Claude Code's memory. Run only your own scenarios and the tests your change reaches, never "
+    "the whole suite: work batch done runs the tests a change reaches and work batch review the whole suite, and several "
+    "agents run at once on one machine. The person's live directives apply to you:\n{directives}")
+
+PROMPTS = {
+    "build": (
+        "You build task {task} of {batch}: item {item}, branch {branch}. Your brief is the batch brief at {brief}: read "
+        "it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore "
+        "files and check, and its acceptance command are there; `{shop} work batch resume {batch}`, run from {root}, "
+        "prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every "
+        "commit ends with `Item: {item}`.\n\n{rules}\n\nReply with what you built and your commits, or with one "
+        "question."),
+    "repair": (
+        "Task {task} of {batch} (item {item}, branch {branch}) was built, but `work batch done` refused it{times}:\n\n"
+        "{refused}\n\nFailed tests: {failed}\n\nFix what the refusal names on the task's branch, in its worktree "
+        "(`{shop} work batch resume {batch}` from {root} prints it), commits ending with `Item: {item}`.{brief}\n\n"
+        "{rules}\n\nReply with what you fixed and your commits, or with one question."),
+    "settle": (
+        "You fix task {task} of {batch} (item {item}, branch {branch}) in its worktree (`{shop} work batch resume "
+        "{batch}` from {root} prints it). {what} Run only the tests your change reaches; never work batch review, never "
+        "the whole suite: advance submits the batch once you are done.\n\n{rules}\n\nReply with what you did and your "
+        "commits, or with one question."),
+    "merge": (
+        "Its branch conflicts with {merge} in {files}: merge {merge} into {branch} and settle each file so both items' "
+        "changes hold, the merge commit ending with `Item: {item}`."),
+    "kept": (
+        "The commit {kept} on {branch} cites no item of the batch: amend it (or reword it in a rebase of the task's own "
+        "commits) so its message ends with the trailer `Item: {item}` as its last paragraph."),
+    "failed": (
+        "The whole-suite run of work batch review failed on {branch}: fix the failed tests {failed}, commits ending "
+        "with `Item: {item}`."),
+    "correct": (
+        "A review of {batch}'s pull request left finding {finding} open on item {item}{about}. Its full text is in the "
+        "newest review record under {root}/.shop/batches/{n}/ (review-<k>.md). Fix only what the finding says, red "
+        "first where a test can show it, on item {item}'s task branch in its worktree (`{shop} work batch resume "
+        "{batch}` from {root} prints it). End each commit with the two trailers as its last paragraph: git commit -m "
+        "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\".\n\n{rules}\n\nReply with what you "
+        "fixed and your commits, or with one question."),
+    "review": "{brief}",
+}
+PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request names the batch brief
+PROMPT_REPLY = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} when you are done, or "
+                "{\"outcome\": \"refused\", \"reason\": \"open question\", \"question\": \"<your one question>\"} "
+                "with your one open question.")
+PROMPT_SETTLED = {"conflicting kept change": "merge", "kept change citing no item": "kept",
+                  "breaking scenario": "failed"}     # a refused submit's reason: what settles it (batch_route_review's)
+
+
+def prompt_refusal(because):
+    """The refusal of the node run `because`: its reason, then each error's reason and the names it names."""
+    lines = [str((because or {}).get("reason") or "refused")]
+    for e in (because or {}).get("errors") or []:
+        lines.append("- %s: %s" % (e.get("reason"), ", ".join(str(n) for n in e.get("names") or [])))
+    return "\n".join(lines)
+
+
+def prompt_failed(because, request):
+    """The failed tests of a refusal: the scenarios or tests its errors name, else the files the request holds."""
+    named = [str(n).split(":", 1)[1] for e in (because or {}).get("errors") or [] for n in e.get("names") or []
+             if str(n).startswith(("scenario:", "test:"))]
+    return named or list(request.get("file") or [])
+
+
+def prompt_kind(operation, because):
+    """The template of `operation` following the node run `because`; None for an operation with none."""
+    if operation == "implementers.build":
+        return "build"
+    if operation == "implementers.repair":
+        return "settle" if (because or {}).get("node") == "batches.submit" else "repair"
+    if operation == "implementers.correct":
+        return "correct"
+    if operation == "reviews.review":
+        return "review"
+    return None
+
+
+def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None):
+    """The prompt of an agent node run of `operation` taking `request` after the node run `because` (its reply, errors
+    included), from its operation's template; None when the operation has none, or, for a review, no brief is named."""
+    kind = prompt_kind(operation, because)
+    if kind is None or (kind == "review" and not brief):
+        return None
+    request = request or {}
+    batch, item = request.get("batch", ""), request.get("item", "")
+    things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
+              "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
+              "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
+              "times": "",
+              "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
+              "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)")}
+    if kind == "repair":
+        things["brief"] = PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
+    if kind == "settle":
+        settled = PROMPT_SETTLED.get((because or {}).get("reason"), "failed")
+        own = "%s-%s" % (batch, item) if settled == "merge" else things["branch"]
+        things["what"] = PROMPTS[settled].format(**dict(things, merge=things["branch"], branch=own,
+                                                        files=", ".join(request.get("file") or []),
+                                                        kept=request.get("kept change", "")))
+        things["branch"] = own
+    said = PROMPTS[kind].format(**things)
+    return said if kind == "review" else said + PROMPT_REPLY
