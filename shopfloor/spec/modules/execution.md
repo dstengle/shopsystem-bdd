@@ -96,7 +96,7 @@ service batches
   operation route(node run, batch)  outcomes: returned → every next request and the exit node | refused: graph node outcome no graph transition takes, graph node refused with no next request
 
 service reviews
-  operation review(change)  outcomes: done → the review
+  operation review(change)  outcomes: done → the review | failed
   operation conclude(review, batch)  outcomes: done | refused: reply outside the findings form
 
 object capability form kind of artifact
