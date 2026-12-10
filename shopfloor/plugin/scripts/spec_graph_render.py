@@ -10,7 +10,8 @@ transition that reaches it ends on, a missing exit of the dashed `missing` class
 `--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
 named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
 a `done`; `langgraph`, with `--operation`, the program of the graph declared for the operation, a LangGraph state graph
-(`langgraph`, i1244); a target the compiler does not have refused, naming it and the compiler's targets (r18); an option the target
+(`langgraph`, i1244), refused naming each member requirement no routing decision takes or each routing decision
+taking no member requirement (spec_graph_routes', r68, r69, i1382), which the graph target names as notices; a target the compiler does not have refused, naming it and the compiler's targets (r18); an option the target
 does not read refused, naming it and the target (`unread`, r46, r47).
 `--operation` compiles the graph declared for an operation (i1256, spec_graph), its `entry` first."""
 import subprocess
@@ -18,6 +19,7 @@ import sys
 from pathlib import Path
 
 import spec_graph
+import spec_graph_routes
 from plumbing import domain_envelope, plugin_home, shop_refused
 from plumbing.domain_envelope import Response
 
@@ -84,6 +86,11 @@ def text(graph):
         out += ["  %s: %s" % (x["operation"], x["outcome"]) for x in graph["exits"]]
         out.append("%s:" % MISSING)
         out += ["  %s: %s" % (x["operation"], x["outcome"]) for x in graph["gaps"]["missing"]]
+    if "unrouted" in graph["gaps"]:
+        out.append("%s:" % spec_graph_routes.UNROUTED)
+        out += ["  %s" % r for r in graph["gaps"]["unrouted"]]
+        out.append("%s:" % spec_graph_routes.UNHELD)
+        out += ["  %s: %s" % (d["decision"], d["line"]) for d in graph["gaps"]["unheld"]]
     out.append("%s:" % UNHANDLED)
     out += ["  %s: %s" % (g["operation"], g["outcome"]) for g in graph["gaps"]["unhandled"]]
     out.append("%s:" % UNREACHED)
@@ -98,6 +105,11 @@ def notices(graph):
                                                    for g in graph["gaps"]["unhandled"]]})
     if graph["gaps"]["unreached"]:
         out.append({"reason": UNREACHED, "names": list(graph["gaps"]["unreached"])})
+    if graph["gaps"].get("unrouted"):      # r66
+        out.append({"reason": spec_graph_routes.UNROUTED, "names": list(graph["gaps"]["unrouted"])})
+    if graph["gaps"].get("unheld"):       # r67
+        out.append({"reason": spec_graph_routes.UNHELD, "names": [n for d in graph["gaps"]["unheld"]
+                                                                   for n in (d["decision"], d["line"])]})
     if graph["gaps"].get("missing"):
         out.append({"reason": MISSING, "names": ["%s: %s" % (x["operation"], x["outcome"])
                                                  for x in graph["gaps"]["missing"]]})
@@ -130,8 +142,12 @@ def gherkin(root, args):
 def langgraph(root, args):
     """The langgraph target (i1244): the program of the graph declared for `--operation` (spec_program), returned
     with its source, the LangGraph program's Python text, which is what it prints without `--json`."""
+    import domain_model
     import spec_program
     import spec_program_source
+    spec_program.contract(root)
+    spec_graph.declared(domain_model.load(root), args.operation or "")
+    spec_graph_routes.refuse(root, args.operation, spec_graph.members(root, args.operation))    # r68, r69
     program = spec_program.program(root, args.operation)
     program["source"] = spec_program_source.source(root, program)
     if not args.json:

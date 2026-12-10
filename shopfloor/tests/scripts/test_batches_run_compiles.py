@@ -13,9 +13,21 @@ OPERATION = "batches.run"
 
 
 def context(tmp_path):
-    """A copy of this context's spec, its layout file with it."""
+    """A copy of this context's spec, its layout file with it, and a stand-in of the program the CLI adapter contract
+    binds the batches service's route operation to, listing a routing decision of every member line of batches.run
+    (graphs r66-r69, i1382), so the compile reports no routing gap and the langgraph target writes the graph."""
+    import json
+
+    import adapter_cli
     layout.located(plugin_home.PLACE).copy_spec(tmp_path)
-    return layout.located(tmp_path)
+    lay = layout.located(tmp_path)
+    contract = adapter_cli.read(lay.folder)
+    program = lay.folder / contract.programs[contract.operations["batches.route"].command.split()[0]]
+    listed = [{"decision": "route_%s" % m.split("#")[-1], "line": m} for m in sorted(spec_graph.members(lay.folder,
+                                                                                                         OPERATION))]
+    program.parent.mkdir(parents=True, exist_ok=True)
+    program.write_text("print(%r)\n" % json.dumps({"outcome": "returned", "content": listed}))
+    return lay
 
 
 def kinds(box):
