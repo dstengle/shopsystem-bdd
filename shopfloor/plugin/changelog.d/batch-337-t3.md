@@ -1,1 +1,0 @@
-- **`spec compile --target langgraph` names the gaps a graph compile names** (i1405): the langgraph target still returns its wiring, and gives as notices each outcome and each refusal reason of an operation its member lines request that no member line handles, as the graph target does.

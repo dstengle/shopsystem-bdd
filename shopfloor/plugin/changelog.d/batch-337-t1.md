@@ -1,1 +1,0 @@
-- `work batch route` reads an agent's own reason from its `{outcome, reason}` reply, and an implementer's failed build, repair or correction ends batches.run refused with that reason, naming the task or the review finding (i1404).
