@@ -5,7 +5,8 @@ source before langgraph_nodes' by langgraph_source, so that it imports no module
 
 implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
-through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; reviews.review with the review
+through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; implementers.look at as its `judge` of
+work batch advance's `look at failure` step (r374, i1417), its reply done or failed; reviews.review with the review
 brief's path alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
 files, the kept change, the review finding, a repair's refused finishes in a row and the batch brief, its failed
 tests only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node
@@ -65,6 +66,13 @@ PROMPTS = {
         "{batch}` from {root} prints it). End each commit with the two trailers as its last paragraph: git commit -m "
         "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\".\n\n{rules}\n\nReply with what you "
         "fixed and your commits, or with one question."),
+    "look at": (
+        "You settle one step of {batch} that needs a judgement, as the building-a-batch skill (steps 5-7, under the "
+        "plugin's skills/building-a-batch/SKILL.md beside {scripts}/..) says for it. The step, as work batch advance "
+        "returned it:\n\n{step}\n\nDo only what this step needs, with the batch's own commands run from {root} (`{shop} "
+        "work batch park {batch} <item> --question \"<q>\"`, a merge in a task's worktree for a conflict, `{shop} work "
+        "batch abandon {batch}` only when the skill says so). A question for the person goes onto its item with park, "
+        "never to the person.\n\n{rules}\n\nReply in a few lines with what you did."),
     "review": "{brief}",
 }
 PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request names the batch brief
@@ -72,6 +80,8 @@ PROMPT_TIMES = " ({count} times in a row for this reason; a third parks the item
 PROMPT_REPLY = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} when you are done, or "
                 "{\"outcome\": \"refused\", \"reason\": \"open question\", \"question\": \"<your one question>\"} "
                 "with your one open question.")
+PROMPT_LOOKED = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} once the failed tests are "
+                 "fixed, or {\"outcome\": \"failed\", \"reason\": \"<why they cannot be>\"}.")    # a look at's: no batch.js text
 PROMPT_SETTLED = {"conflicting kept change": "merge", "kept change citing no item": "kept",
                   "breaking scenario": "failed"}     # a refused submit's reason: what settles it (batch_route_review's)
 
@@ -107,9 +117,19 @@ def prompt_kind(operation, because):
         return "settle" if (because or {}).get("node") == "batches.submit" else "repair"
     if operation == "implementers.correct":
         return "correct"
+    if operation == "implementers.look at":
+        return "look at"
     if operation == "reviews.review":
         return "review"
     return None
+
+
+def prompt_step(request):
+    """A look at's step (r374), as work batch advance's `look at failure` returns it to batch.js's judge: the failed
+    tests, each one's failure, the batch's workspace they broke in and the batch brief."""
+    return json.dumps({"instruction": "look at failure", "failed tests": list(request.get("scenario") or []),
+                       "failures": list(request.get("failure") or []), "workspace": request.get("workspace", ""),
+                       "batch brief": request.get("batch brief", "")}, indent=2)
 
 
 def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None):
@@ -123,7 +143,8 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
     things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
-              "times": prompt_times(request),
+              "times": prompt_times(request), "step": prompt_step(request),
+              "scripts": shop.split()[-1].rpartition("/")[0] or ".",
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS}
     if kind == "repair":
@@ -139,4 +160,4 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
                                                         kept=request.get("kept change", "")))
         things["branch"] = own
     said = PROMPTS[kind].format(**things)
-    return said if kind == "review" else said + PROMPT_REPLY
+    return said if kind == "review" else said + (PROMPT_LOOKED if kind == "look at" else PROMPT_REPLY)
