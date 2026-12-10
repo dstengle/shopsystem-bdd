@@ -7,13 +7,14 @@ A batch step is its instruction and the tasks it is about: `prepare task` (every
 batch resume`, which makes their worktrees), `build task` (every running task whose branch holds no commit citing its
 item since the batch's lines commit, with the batch brief, so that the driver builds them side by side), `finish task`
 (a running task whose branch holds one), `submit batch`, `review change` (the next review's folder and the findings
-file in it, `findings.md`, where the reviewer's reply is saved for `work batch reviewed`), `fix finding` (an open `fix
-now` finding no commit cites yet), `park item` (a failed task), `fix task` (every task done, and the last whole-suite
+file in it, `findings.md`, where the reviewer's reply is saved for `work batch reviewed`), `fix finding` (every open `fix
+now` finding no commit cites yet, r312), `park item` (a failed task), `fix task` (every task done, and the last whole-suite
 run of `work batch review` failed: the task of the item whose change broke it, batch_broken, b696; or two tasks'
-branches conflict in a file, which `work batch review` would refuse to merge: the later task, whose item's subagent
+branches conflict in a file, which `work batch review` would refuse to merge: every task of the later item (r311), whose subagent
 merges the earlier branch and settles it, the files, batch_merge's `clashes`, b710, and the earlier task's branch,
 `merge branch`, i1239; or a kept change on a task's branch cites no item the task may cite, which `work batch review`
-would refuse: that task and the kept change, `kept change`, for its implementer to amend, i1239), `look at failure`
+would refuse: every task whose branch holds one, each with its kept change, `kept change`, for its implementer to
+amend, i1239, r310), `look at failure`
 (the same, but the tests are of no task's item: the failed tests and no task, b703), `abandon batch` (a building
 batch every item of which is parked, `needs-input`: nothing is left to build, so its driver abandons it, b722) or
 `stop`, with the agent role it dispatches and the agent model the settings give it (i1224); a fix of the refused
@@ -190,11 +191,16 @@ def _task(task):
     return {"task": task.task, "item": task.item, "status": task.status, "branch": task.branch}
 
 
+def _finding(finding):
+    return {"finding": finding.fid, "title": finding.title, "item": finding.item, "where": finding.where}
+
+
 def poll(root, name):
     """The batch step of the batch `name`, as a dict: its batch, status, instruction, the tasks it is about (`tasks`,
     the first of them `task`), batch brief, review
     folder, findings file (where `work batch reviewed` reads the reviewer's reply) and review finding it is about (None where it is about none), every review finding with its status (`review findings`,
-    i1316) and the command to report through."""
+    i1316), every open `fix now` finding no commit cites yet that `fix finding` fans out over (`findings to fix`, the
+    first of them `review finding`, r312) and the command to report through."""
     batch = batch_plan.find(root, name)
     tasks = [t for t in batch.tasks if _in_batch(root, t)]
     unfixed = _unfixed(root, batch) if batch.status == "building" else []
@@ -208,7 +214,7 @@ def poll(root, name):
                                    batch.status == "building" and _parked(root, batch), bare)
     clash = clash if instruction == "fix task" and clash and clash[0] in picked else None
     bare = bare if instruction == "fix task" and clash is None and bare and bare[0][0] in picked else None
-    held = dict((task.task, sha) for task, sha in bare or ())
+    held = {task.task: sha for task, sha in bare or ()}
     folder = None
     if instruction == "review change":
         folder = str(batch_findings.scratch(root, batch, len(batch_findings.reviews(root, batch)) + 1).resolve())
@@ -218,8 +224,8 @@ def poll(root, name):
             "batch brief": str(batch_driver.path(root, batch.name)) if instruction == "build task" else None,
             "review folder": folder,
             "findings file": str(Path(folder) / "findings.md") if folder else None,
-            "review finding": {"finding": finding.fid, "title": finding.title, "item": finding.item,
-                               "where": finding.where} if finding else None,
+            "review finding": _finding(finding) if finding else None,
+            "findings to fix": [_finding(f) for f in unfixed] if instruction == "fix finding" else [],
             "review findings": batch_finding_status.statuses(root, batch),
             "failed tests": batch_broken.failed(root, batch) if instruction in ("fix task", "look at failure") else None,
             "files": clash[2] if clash else None,

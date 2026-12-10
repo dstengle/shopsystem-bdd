@@ -48,6 +48,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`work batch advance` fans its repairs and corrections out** (i1342, batches r310-r312): a refused submit's `fix
+  task` lists every task whose branch holds a kept change citing no item, each with its `kept change`, or every task of
+  the later item of a conflict, with the file and the branch to merge; `fix finding` lists every open `fix now` finding
+  no commit cites yet as `findings to fix`. The batch workflow runs one implementer for each, a finding's item's in turn.
 - **The batch brief's acceptance tests hold no variable** (i1341, batches r297): each task's test command is
   `shop features test`, run by the base checkout's interpreter, which runs pytest with `-p work_items` and the plugin's
   scripts on its path, so an agent granted only its interpreter runs the command as the brief gives it.

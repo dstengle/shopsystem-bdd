@@ -129,14 +129,23 @@ async function review(step, k) {
   log(`${B} review ${k}: ${concluded.note || 'concluded'}`)
 }
 
-// implementers.correct of a review finding to fix now, once its review is concluded (batches r268): advance submits
-// the batch again once the correction is committed (r269); an open question refuses it, returned as the finding's
-// item's, so the driver parks the item (r270).
+// implementers.correct of every review finding to fix now, once its review is concluded (batches r312): one implementer
+// for each finding of `findings to fix`, the findings of one item corrected in turn (they share its worktree), the
+// items' side by side; advance submits the batch again once the corrections are committed (r269); an open question
+// refuses one, returned as the finding's item's, so the driver parks the item (r270).
 async function fix(step) {
-  const f = step['review finding']
-  const reply = await agent(`A review of ${B}'s pull request left finding ${f.finding} open on item ${f.item}: "${f.title}" (${f.where}). Its full text is in the newest review record under ${ROOT}/.shop/batches/${N}/ (review-<k>.md). Fix only what the finding says, red first where a test can show it, on item ${f.item}'s task branch in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it). End each commit with the two trailers as its last paragraph: git commit -m "<subject>" --trailer "Item: ${f.item}" --trailer "Finding: ${f.finding}".\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
-    { label: `${B} fix ${f.finding}`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', schema: REPLY, model: step['agent model'] })
-  return asked([reply], [{ task: f.item }])
+  const findings = (step['findings to fix'] && step['findings to fix'].length) ? step['findings to fix'] : [step['review finding']]
+  const items = [...new Set(findings.map(f => f.item))]
+  const replies = await parallel(items.map(item => async () => {
+    const said = []
+    for (const f of findings.filter(g => g.item === item)) {
+      said.push([f, await agent(`A review of ${B}'s pull request left finding ${f.finding} open on item ${f.item}: "${f.title}" (${f.where}). Its full text is in the newest review record under ${ROOT}/.shop/batches/${N}/ (review-<k>.md). Fix only what the finding says, red first where a test can show it, on item ${f.item}'s task branch in its worktree (\`${SHOP} work batch resume ${B}\` from ${ROOT} prints it). End each commit with the two trailers as its last paragraph: git commit -m "<subject>" --trailer "Item: ${f.item}" --trailer "Finding: ${f.finding}".\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
+        { label: `${B} fix ${f.finding}`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', schema: REPLY, model: step['agent model'] })])
+    }
+    return said
+  }))
+  const all = (replies || []).flat()
+  return asked(all.map(([, r]) => r), all.map(([f]) => ({ task: f.item })))
 }
 
 // A fix task (i1239), fanned out over its tasks (batches r310, r311): each task's own implementer, in its worktree, merges

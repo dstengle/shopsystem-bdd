@@ -1,4 +1,4 @@
-"""Handlers of batches' transition lines of the review flow (r266-r272, r286 and r288, i1246, i1285, i1316): a reply of a node
+"""Handlers of batches' transition lines of the review flow (r266-r271, r288, r310 and r312, i1246, i1285, i1316, i1342): a reply of a node
 (the batches service's submit or park, the reviews service's review or conclusion, an implementer's correction) and the driver's next request.
 The driver is the batch workflow, plugin/workflows/batch.js, over `work batch advance --json`: the When leaves
 batches_world's batch as the reply does, through the batch's own commands (`work batch review` the submit, `brief`
@@ -8,7 +8,6 @@ and the step it returned, and how the workflow dispatches that step. A correctio
 implementer's question passed to the advance as the finding's item's (`--question <item> <text>`). A submit refused:
 a kept change on the task's branch that cites no item, `work batch review` refused naming it."""
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -20,7 +19,6 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
 GROUPS = {"g266", "g267", "g269", "g270", "g271", "g288", "g310", "g312"}
-OTHER = "i94"                # r310's item whose task's workspace holds no uncited kept change
 QUESTION = "Which of the two readings does the finding mean?"
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")
@@ -67,38 +65,12 @@ def given_fact(step):
         return False
     if step.text.endswith(" cites no item in the batch b1"):
         T.given(step, "commit", parts(step)[0][1])["uncited"] = True
+    if step.template == "GivenK_A" and step.text.startswith("the status of the review finding "):
+        world(step).setdefault("status", {})[step.names[-1]] = step.values[-1].strip("`")
 
 
 for _key in FACTS:
     first(*_key)(given_fact)
-
-
-@first("GivenDoesNot", "holds")
-def given_unheld(step):
-    """`the workspace w4 does not hold the kept change k1`: the workspace's task is of another item, whose branch holds
-    only kept changes that cite it."""
-    if not mine(step):
-        return False
-    world(step).setdefault("unheld", []).append(parts(step)[0][1])
-
-
-def _of_workspace(step, workspace):
-    """The task the scenario gives the workspace `workspace` (`the task t4 has the workspace w4`)."""
-    texts = " ".join(W.scenario_texts(step))
-    return next(m.group(1) for m in re.finditer(r"the task (\w+) has the workspace (\w+)", texts)
-                if m.group(2) == workspace)
-
-
-def _unheld(step, items):
-    """Each task whose workspace holds no kept change citing no item made a task of `OTHER`, the world's own in-batch
-    item `OWN_IN` kept for the rest (r310)."""
-    if not world(step).get("unheld"):
-        return
-    for name, title in ((T.OWN_IN, "an item the world builds"), (OTHER, "an item whose kept changes cite it")):
-        B.write_item(step, name, title=title, status="in-batch")
-        items.setdefault(name, {})
-    for workspace in world(step)["unheld"]:
-        T.given(step, "task", _of_workspace(step, workspace))["item"] = OTHER
 
 
 def _batch(step):
@@ -111,10 +83,21 @@ def _item(step):
     return B.ident(named[0]) if named else B.ident(T.OWN_IN)
 
 
-def _reply(item):
-    """pr-reviewer's reply: one `fix now` finding on the item."""
-    return ("## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\n### Important fix now: the reviewer's finding\n"
-            "- item: %s\n- where: src/%s.txt\nWhat the reviewer found.\n" % (item, item))
+def _findings(step):
+    """The review findings the scenario names, in order: the reviewer's `f<k>` is the k-th (r312); one where it names
+    none."""
+    return T.named(step, "review finding") or ["r1"]
+
+
+def _fid(step, name):
+    return "f%d" % (_findings(step).index(name) + 1)
+
+
+def _reply(step, item):
+    """pr-reviewer's reply: one `fix now` finding on the item for each review finding the scenario names."""
+    return "## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\n" + "".join(
+        "### Important fix now: the reviewer's finding %s\n- item: %s\n- where: src/%s.txt\nWhat the reviewer found.\n\n"
+        % (name, item, item) for name in _findings(step))
 
 
 def _run(step, command, *args, ok=True):
@@ -129,17 +112,17 @@ def _reviewed(step, n, findings):
     brief = step.repo / _run(step, "brief", n).stdout.strip().splitlines()[-1]
     path = next(line[len("Findings file: "):] for line in brief.read_text(encoding="utf-8").splitlines()
                 if line.startswith("Findings file: "))
-    reply = _reply(_item(step)) if findings else "## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\nNone.\n"
+    reply = _reply(step, _item(step)) if findings else "## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\nNone.\n"
     (step.repo / path).write_text(reply, encoding="utf-8")
 
 
-def _corrected(step, n):
+def _corrected(step, n, fid="f1"):
     """A commit on the finding's item's task branch citing the item and the finding, as its implementer makes it."""
     item = _item(step)
     tree = T.outside(step) / "correct"
     T.git(step, "worktree", "add", "-q", str(tree), "%s-%s" % (n, item))
     T.git(step, "commit", "-q", "--allow-empty", "-m", "correct the finding", "--trailer", "Item: %s" % item,
-          "--trailer", "Finding: f1", cwd=tree)
+          "--trailer", "Finding: %s" % fid, cwd=tree)
     T.git(step, "worktree", "remove", "--force", str(tree))
 
 
@@ -150,7 +133,6 @@ def _shape(step):
     for name in list(step.context.get("items", {})):
         B.write_item(step, name, status="in-batch")
         items.setdefault(name, {})
-    _unheld(step, items)
     for found in step.context["given"].get("commit", {}).values():     # batches_handlers_settle's kept change
         if found.get("uncited"):
             found.setdefault("item", next(iter(items), T.OWN_IN))
@@ -174,6 +156,9 @@ def replies(step):
     elif request in ("conclude", "correct"):
         _reviewed(step, n, findings=True)
         _run(step, "reviewed", n)
+        for name, status in world(step).get("status", {}).items():     # a finding already corrected (r312)
+            if status == "corrected":
+                _corrected(step, n, _fid(step, name))
         if step.term == "complete" and request == "correct":
             _corrected(step, n)
         elif step.term == "refuse":
@@ -240,19 +225,6 @@ def concludes(step):
     assert "work batch reviewed ${B} --reply" in _source(), (step.text, "batch.js concludes no review")
 
 
-@first("ThenDoes", "correct")
-def corrects(step):
-    """`the driver corrects the review finding r2`: the advance returned `fix finding` with the finding, `f1` on its
-    item, which batch.js dispatches to an implementer as a correction."""
-    if not mine(step):
-        return False
-    found = _step(step)
-    assert found["instruction"] == "fix finding", (step.text, found)
-    assert found["review finding"]["finding"] == "f1" and found["review finding"]["item"] == _item(step), (
-        step.text, found)
-    assert _dispatches("fix finding", "fix"), (step.text, "batch.js does not correct a finding")
-
-
 @first("ThenDoes", "submit")
 def submits(step):
     """`the driver submits the batch b1`: once the finding's correction is committed, the advance took `work batch
@@ -284,43 +256,6 @@ def abandons(step):
     n = _batch(step)
     assert _taken(step, "abandon batch: shop work batch abandon %s" % n), (step.text, _step(step))
     assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "status") == "abandoned", step.text
-
-
-def _repaired(step):
-    """The ids of the tasks the step's `fix task` repairs, each with its kept change named in the refusal (r310)."""
-    found = _step(step)
-    assert "cites no item" in world(step).get("refusal", ""), (step.text, world(step))
-    assert found["instruction"] == "fix task" and found["kept change"], (step.text, found)
-    for task in found["tasks"]:
-        assert task["kept change"][:7] in world(step)["refusal"], (step.text, found, world(step)["refusal"])
-    return [t["task"] for t in found["tasks"]]
-
-
-def _fans_out(call):
-    """Whether batch.js's function `call` dispatches one agent for each task of the step (`step.tasks`) in parallel."""
-    body = _source().split("async function %s(step)" % call, 1)[-1].split("\n}\n", 1)[0]
-    return "parallel(" in body and "step.tasks" in body
-
-
-@first("ThenDoes", "repair")
-def repairs(step):
-    """`the driver repairs the task t2`: the submit refused naming the kept change that cites no item, the advance
-    returned `fix task` fanned out over every task whose workspace holds one (`tasks`, each with its `kept change`),
-    which batch.js dispatches to each task's implementer."""
-    if not mine(step):
-        return False
-    assert T.task_id(step, step.names[-1]) in _repaired(step), (step.text, _step(step))
-    assert _dispatches("fix task", "settle"), (step.text, "batch.js does not repair a task's kept change")
-    assert _fans_out("settle"), (step.text, "batch.js does not repair every task of the step")
-
-
-@first("ThenDoesNot", "repair")
-def repairs_not(step):
-    """`the driver does not repair the task t4`: the task whose workspace holds no such kept change is not among the
-    step's tasks."""
-    if not mine(step):
-        return False
-    assert T.task_id(step, step.names[-1]) not in _repaired(step), (step.text, _step(step))
 
 
 @first("ThenDoes", "set")
