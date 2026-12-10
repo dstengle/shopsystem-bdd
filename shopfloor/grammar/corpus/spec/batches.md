@@ -2806,23 +2806,6 @@ shall [x1: service the implementers service (constant), x4: service the batches 
     initiates(e2, subject: x4, status(x3) = `corrected`)
 ```
 
-## r289
-Retires: r260. From: i1330 r289.
-
-```reading
-While a task has at most two refused finishes, if the batches service refuses the request to finish the task, then the driver shall repair the task.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: task]
-    count at most 2 [x2: refused finish]
-      scope
-        of(x2, x1)
-  if [x4: request]
-    request(x4, batches.finish, object: x1)
-    refuse(e1, subject: x3, object: x4)
-  response
-    request(e2, implementers.repair, subject: x5, object: x1)
-```
-
 ## r290
 From: i1330 r290.
 
@@ -3381,6 +3364,96 @@ shall [x5: agent the driver (constant), x7: service the batches service (constan
     name(e3, subject: x7, object: x2)
     name(e4, subject: x7, object: x3)
     name(e5, subject: x7, object: x9)
+```
+
+## r320
+Retires: r289. From: i1366 r320.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `chore breaking` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "chore breaking")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r321
+From: i1366 r321.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `file outside the chore` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "file outside the chore")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r322
+From: i1366 r322.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `kept change touching a feature` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "kept change touching a feature")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r323
+From: i1366 r323.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a layout path` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "Python file adding a layout path")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r324
+From: i1366 r324.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file exceeding the size limit` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "Python file exceeding the size limit")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
 ```
 
 ## r327

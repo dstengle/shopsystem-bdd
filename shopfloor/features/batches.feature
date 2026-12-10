@@ -2286,17 +2286,6 @@ Feature: Batches
     When the implementers service completes the request to correct the review finding r2
     Then the batches service sets the status of the review finding r2 to `corrected`
 
-  @g289 @r289
-  Scenario: A task whose finish is refused, at most twice in a row for one reason, is repaired
-    Given a refused finish r2
-    And a task t1
-    And the task t1 has the refused finish r2
-    And a refused finish r3
-    And the task t1 has the refused finish r3
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1
-    Then the driver repairs the task t1
-
   @g290 @r290
   Scenario: An item whose task's finish is refused a third time in a row for one reason is parked, naming the reason
     Given a task t1
@@ -2750,6 +2739,61 @@ Feature: Batches
     And the batches service names the graph node g1
     And the batches service names the operation outcome o1
     And the batches service names `graph node outcome no graph transition takes`
+
+  @g320 @r320
+  Scenario: A task whose finish is refused for its breaking chore, at most twice in a row, is repaired
+    Given a refused finish r2
+    And a task t1
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `chore breaking` reason
+    Then the driver repairs the task t1
+
+  @g321 @r321
+  Scenario: A task whose finish is refused for a file outside its chore, at most twice in a row, is repaired
+    Given a refused finish r2
+    And a task t1
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `file outside the chore` reason
+    Then the driver repairs the task t1
+
+  @g322 @r322
+  Scenario: A task whose finish is refused for a kept change touching a feature, at most twice in a row, is repaired
+    Given a refused finish r2
+    And a task t1
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `kept change touching a feature` reason
+    Then the driver repairs the task t1
+
+  @g323 @r323
+  Scenario: A task whose finish is refused for a Python file adding a layout path, at most twice in a row, is repaired
+    Given a refused finish r2
+    And a task t1
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `Python file adding a layout path` reason
+    Then the driver repairs the task t1
+
+  @g324 @r324
+  Scenario: A task whose finish is refused for a Python file exceeding the size limit, at most twice in a row, is repaired
+    Given a refused finish r2
+    And a task t1
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `Python file exceeding the size limit` reason
+    Then the driver repairs the task t1
 
   @g327 @r327
   Scenario: A batch whose every task of an item still in it is done when a task is finished is submitted

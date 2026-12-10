@@ -1,8 +1,8 @@
-"""Handlers of batches' lines of a task's refused finishes in a row (r289, r290, i1330): a task whose finish is refused
-at most twice in a row for one reason repaired, and the item of one refused a third time parked, naming the reason.
+"""Handlers of batches' lines of a task's refused finishes in a row (r290, i1330): the item of a task whose finish is
+refused a third time in a row parked, naming the reason (the repair at most twice: batches_handlers_route_repair).
 Each `the task t1 has the refused finish r2` is one refusal in a row of the task's finish, the last of them the When's:
 batches_handlers_driven's When runs `work batch advance --json` once for each before it over its batch whose tests
-fail (one reason), then once more. The repair is that module's Then; here the park and the reason it names, which
+fail (one reason), then once more. Here the park and the reason it names, which
 the advance takes itself (`park item`) and batch.js passes on in its result."""
 import sys
 
@@ -13,7 +13,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g289", "g290"}
+GROUPS = {"g290"}
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 
