@@ -3650,29 +3650,6 @@ shall [x5: service the batches service (constant), x7: agent the driver (constan
         request(e2, implementers.repair, subject: x7, object: x8)
 ```
 
-## r345
-From: i1367 r345.
-
-```reading
-While a scenario breaks in the workspace of a batch and no scenario of an item in the batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall refuse the request to run the batch and name the scenario.
-shall [x6: service the batches service (constant)]
-  while [x1: scenario, x2: batch, x3: workspace]
-    of(x3, x2)
-    break(subject: x1, in: x3)
-    not [x4: scenario, x5: item]
-      in(x5, x2)
-      of(x4, x5)
-      break(subject: x4, in: x3)
-  if [x7: request]
-    request(x7, batches.submit, object: x2)
-    refuse(e1, subject: x6, object: x7)
-    reason(x7, "breaking scenario")
-  response [x8: request]
-    request(x8, batches.run, object: x2)
-    refuse(e2, subject: x6, object: x8)
-    name(e3, subject: x6, object: x1)
-```
-
 ## r346
 From: i1377 r346.
 
@@ -4161,4 +4138,90 @@ shall [x6: agent the driver (constant), x7: service the batches service (constan
     request(e1, batches.advance, subject: x6, object: x1)
   response
     initiates(e2, subject: x7, status(x2) = `done`)
+```
+
+## r371
+From: i1417 r371.
+
+```reading
+When the implementers service completes the request to look at the failure of a scenario in the workspace of a batch, the driver shall submit the batch.
+shall [x1: service the implementers service (constant), x7: agent the driver (constant)]
+  when [x2: request, x3: scenario, x4: failure, x5: batch, x6: workspace]
+    of(x4, x3)
+    of(x6, x5)
+    request(x2, implementers.look at, object: x4, in: x6)
+    complete(e1, subject: x1, object: x2)
+  response
+    request(e2, batches.submit, subject: x7, object: x5)
+```
+
+## r372
+From: i1417 r372.
+
+```reading
+If the implementers service fails the request to look at the failure of a scenario in the workspace of a batch, then the batches service shall refuse the request to run the batch and name the scenario.
+shall [x1: service the implementers service (constant), x7: service the batches service (constant)]
+  if [x2: request, x3: scenario, x4: failure, x5: batch, x6: workspace]
+    of(x4, x3)
+    of(x6, x5)
+    request(x2, implementers.look at, object: x4, in: x6)
+    fail(e1, subject: x1, object: x2)
+  response [x8: request]
+    request(x8, batches.run, object: x5)
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x3)
+```
+
+## r373
+Retires: r345. From: i1417 r373.
+
+```reading
+While a batch has at least two refused submits and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall refuse the request to run the batch and name the scenario.
+shall [x7: service the batches service (constant)]
+  while [x1: batch, x3: scenario, x4: workspace]
+    count at least 2 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x4, x1)
+    break(subject: x3, in: x4)
+    not [x5: scenario, x6: item]
+      in(x6, x1)
+      of(x5, x6)
+      break(subject: x5, in: x4)
+  if [x8: request]
+    request(x8, batches.submit, object: x1)
+    refuse(e1, subject: x7, object: x8)
+    reason(x8, "breaking scenario")
+  response [x9: request]
+    request(x9, batches.run, object: x1)
+    refuse(e2, subject: x7, object: x9)
+    name(e3, subject: x7, object: x3)
+```
+
+## r374
+From: i1417 r374.
+
+```reading
+While a batch has at most one refused submit and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall look at the failure of the scenario in the workspace of the batch with the scenario and the batch brief of the batch.
+shall [x7: service the batches service (constant), x9: agent the driver (constant)]
+  while [x1: batch, x3: scenario, x4: workspace]
+    count at most 1 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x4, x1)
+    break(subject: x3, in: x4)
+    not [x5: scenario, x6: item]
+      in(x6, x1)
+      of(x5, x6)
+      break(subject: x5, in: x4)
+  if [x8: request]
+    request(x8, batches.submit, object: x1)
+    refuse(e1, subject: x7, object: x8)
+    reason(x8, "breaking scenario")
+  response [x10: failure, x11: batch brief]
+    of(x10, x3)
+    of(x11, x1)
+    request(e2, implementers.look at, subject: x9, object: x10, in: x4)
+    param(e2, scenario, x3)
+    param(e2, batch brief, x11)
 ```
