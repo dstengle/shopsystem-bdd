@@ -2501,31 +2501,6 @@ Feature: Batches
     Then the reason r2 conforms to the read object form
     And the batches service returns the reason r2
 
-  @g311 @r311
-  Scenario: Every task of an item whose kept change conflicts is repaired with the file and the branch when the submit is refused
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And a kept change k1
-    And the kept change k1 cites the item i1
-    And a file f1
-    And the kept change k1 touches the file f1
-    And a workspace w1
-    And the batch b1 has the workspace w1
-    And a kept change k2
-    And the workspace w1 holds the kept change k2
-    And the kept change k1 conflicts with the kept change k2
-    And the batches service submits the batch b1
-    And a task t1
-    And the item i1 has the task t1
-    And a task t2
-    And the item i1 has the task t2
-    When the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason
-    Then the workspace w1 has the branch b2
-    And the driver repairs the task t1 with the file f1 and the branch b2
-    And the workspace w1 has the branch b3
-    And the driver repairs the task t2 with the file f1 and the branch b3
-
   @g312 @r312
   Scenario: A concluded review has every finding to fix now on its batch's proposed change corrected
     Given a proposed change p1
@@ -2815,31 +2790,6 @@ Feature: Batches
     When the driver routes the node run n1 with the batch b1
     Then the batches service returns the exit node e1
 
-  @g334 @r334
-  Scenario: Every task whose kept change cites no item of its batch is repaired with the kept change and the branch when the submit is refused
-    Given a task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites no item in the batch b1
-    And the workspace w1 holds the kept change k1
-    And the batches service submits the batch b1
-    And a task t2
-    And a workspace w2
-    And the task t2 has the workspace w2
-    And the workspace w2 holds the kept change k1
-    And a task t3
-    And a workspace w3
-    And the task t3 has the workspace w3
-    And the workspace w3 holds the kept change k1
-    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
-    Then the workspace w2 has the branch b2
-    And the driver repairs the task t2 with the kept change k1 and the branch b2
-    And the workspace w3 has the branch b3
-    And the driver repairs the task t3 with the kept change k1 and the branch b3
-
   @g335 @r335
   Scenario: A done task repaired after a refused submit is finished again
     Given a batch b1
@@ -2904,3 +2854,107 @@ Feature: Batches
     And the batches service names the replied reason r1
     And the node run n1 has the replied reason r1
     And the batches service names `graph node outcome no graph transition takes`
+
+  @g339 @r339
+  Scenario: The item of the task whose own kept change cites no item of its batch is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
+    Given a refused submit r4
+    And a batch b1
+    And the batch b1 has the refused submit r4
+    And a refused submit r5
+    And the batch b1 has the refused submit r5
+    And a refused submit r1
+    And the batch b1 has the refused submit r1
+    And a reason r2
+    And the refused submit r1 has the reason r2
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
+    Then the driver parks the item i1
+    And the driver names the reason r2
+
+  @g340 @r340
+  Scenario: A refused submit of a batch is kept by the batches service, so any driver reads the count
+    Given a batch b1
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1
+    Then the batches service keeps the refused submit r2
+    And the batch b1 has the refused submit r2
+    And the refused submit r2 has the reason r3
+
+  @g341 @r341
+  Scenario: Every task of the item whose kept change conflicts is repaired with the file and the branch, while the batch's submit is refused at most twice in a row for one reason
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a refused submit r3
+    And the batch b1 has the refused submit r3
+    And an item i1
+    And the batch b1 holds the item i1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a kept change k2
+    And the workspace w1 holds the kept change k2
+    And the kept change k1 conflicts with the kept change k2
+    And the batches service submits the batch b1
+    And a task t1
+    And the item i1 has the task t1
+    And a task t2
+    And the item i1 has the task t2
+    When the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason
+    Then the workspace w1 has the branch b2
+    And the driver repairs the task t1 with the file f1 and the branch b2
+    And the workspace w1 has the branch b3
+    And the driver repairs the task t2 with the file f1 and the branch b3
+
+  @g342 @r342
+  Scenario: Only the task whose own kept change cites no item of its batch is repaired, with the kept change and its branch, while the batch's submit is refused at most twice in a row for one reason
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a refused submit r3
+    And the batch b1 has the refused submit r3
+    And a task t1
+    And the batch b1 has the task t1
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
+    Then the task t1 has the workspace w1
+    And the workspace w1 has the branch b2
+    And the driver repairs the task t1 with the kept change k1 and the branch b2
+
+  @g343 @r343
+  Scenario: The item whose kept change conflicts is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
+    Given a refused submit r4
+    And a batch b1
+    And the batch b1 has the refused submit r4
+    And a refused submit r5
+    And the batch b1 has the refused submit r5
+    And a refused submit r1
+    And the batch b1 has the refused submit r1
+    And a reason r2
+    And the refused submit r1 has the reason r2
+    And an item i1
+    And the batch b1 holds the item i1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a kept change k2
+    And the workspace w1 holds the kept change k2
+    And the kept change k1 conflicts with the kept change k2
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason
+    Then the driver parks the item i1
+    And the driver names the reason r2
