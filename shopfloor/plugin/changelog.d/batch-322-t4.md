@@ -1,0 +1,1 @@
+- **A review finding a later review confirms reads fixed** (i1379, batches r316, r317): once a concluded review says an earlier finding is `fixed`, `work batch status --json` and `work batch advance` give its status as `fixed`, no longer `corrected`, so a reviewer is not misled into answering it again.
