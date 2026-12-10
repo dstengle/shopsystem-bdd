@@ -31,6 +31,7 @@ def mine(step):
 
 @W.local("GivenK")
 @W.local("GivenCode")
+@W.local("GivenCodeText")
 @W.local("GivenDoes")
 @W.local("GivenDoesNot")
 def given(step):
@@ -81,6 +82,11 @@ def run_then(step):
         assert w["ran"].get("outcome") != "refused" and w["ran"].get("runs"), w["ran"]
         if positive:
             w.setdefault("runs", {})[step.names[-1]] = w["ran"]["runs"]
+        elif X.facts(w, "holds", "restriction", of="fan-out"):     # r17: no run of its node takes its read object
+            took = [w["bound"][o] for s, o in X.facts(w, "take", "read object") if s == step.names[-1]]
+            held = X.kept(w, step.names[-1]) if took else []
+            assert took and not [r for r in held if ((r.get("takes") or {}).get("object") or {}).get("id")
+                                 in took], (took, w["ran"]["runs"])
         else:
             X.kept(w, step.names[-1], False)
     elif step.term in ("has", "have") and w["kinds"].get(subject) == "graph node":
@@ -125,5 +131,6 @@ def untaken(step):
 
 
 handler("ThenDoes", "take")(untaken)        # `the node run n2 takes the read object r1`'s key, as above
-for _kind in ("graph", "precondition", "read object"):     # the given data of r14 (`the graph `g4` holds "..."`)
+for _kind in ("graph", "precondition", "read object", "restriction"):     # the given data of r14, r16, r17
     handler("GivenCode", _kind)(untaken)
+handler("GivenCodeText", "fan-out")(untaken)     # `the fan-out `f1` holds:` and its table (r16, r17)

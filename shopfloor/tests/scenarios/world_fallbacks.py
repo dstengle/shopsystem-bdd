@@ -76,7 +76,7 @@ INTRODUCED = frozenset({
     "adapter contract", "adapter spec", "ambiguous text", "module", "batch plan", "batch summary form", "batch summary",
     "channel", "chore", "construct", "contract", "defect", "digression", "element", "enforcer", "fan-out", "foundation", "fragment",
     "heading", "idea", "opening phase", "operation", "pip command", "plural object", "question", "quote", "ratio", "reading rule",
-    "replied reason", "replied request", "reply result", "requester", "review", "review wait", "role", "session time", "session", "test run", "thread", "token",
+    "replied reason", "replied request", "reply result", "requester", "restriction", "review", "review wait", "role", "session time", "session", "test run", "thread", "token",
     "shared image", "translation", "turn", "value in use", "wall time"})
 # The verbs of a negative fact ("no commit is for ...", "... does not contain ...") the world holds by lacking it.
 NEGATIVE = {"GivenDoes": frozenset({"touch", "retire", "for", "yield"}),

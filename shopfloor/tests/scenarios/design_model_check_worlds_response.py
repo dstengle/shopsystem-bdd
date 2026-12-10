@@ -66,6 +66,10 @@ PLURAL = ("When the registry completes the request to publish every design-decis
 # fan-out-request (i1231): a response's request of every K, its parameter the K's own value; of a count, refused
 FANNING = ("When the person enters a design-decision, the decisions service shall enter every design-decision that the "
            "design-decision supersedes with the tier of the design-decision.")
+# rc-whose-and (i1344): the fan-out's things picked out by two "whose" clauses, of design-decision's tier and of a
+# second attribute, standing, the world adds to the request context
+WHOSING = ("When the person enters a design-decision, the decisions service shall enter every design-decision whose tier "
+           "is `check` and whose standing is `open` with the tier of the design-decision.")
 COUNTING = ("When the person enters a design-decision, the decisions service shall publish at least two "
             "design-decisions with the summary `s1`.")
 LODGING = ("While a shelf has a keeper, when the person enters a design-decision, the decisions service shall lodge the "
@@ -142,6 +146,21 @@ def fanning(step):
     requesting(step, FANNING)
 
 
+def whosing(step):
+    """The request context whose design-decision has a standing too, `open` or `closed`, with r1 a response's request
+    of every design-decision whose tier is `check` and whose standing is `open` (rc-whose-and, i1344)."""
+    import spec_modules
+    requesting(step, WHOSING)
+    model = next(p for p in spec_modules.files(step.repo) if p.stem == "decisions")
+    words = layout.located(step.repo).vocabulary / model.name
+    for path, old, new in ((model, "judgement\n", "judgement; standing: open | closed\n"),
+                           (words, "\n- **title**",
+                            "\n- **standing** (attribute) → attribute design-decision.standing.\n- **title**")):
+        text = path.read_text()
+        assert old in text, (path, old)
+        path.write_text(text.replace(old, new, 1))
+
+
 def counting(step):
     """The request context with r1 a response's request of at least two design-decisions, a count (i1231)."""
     requesting(step, COUNTING)
@@ -189,6 +208,8 @@ ROWS = [
     (("requirement has trigger", "requirement has consequence", "requirement use `response-request`",
       "requirement use `oblique-role`"), lodging, {}),
     (("requirement use `reply-failure`",), failing, {}),
+    (("requirement use `rc-whose-and`",), whosing, {},
+     ("requirement use `fan-out-request`", "capability has requirement", "requirement has translation")),
     (("requirement use `fan-out-request`",), fanning, {}),
     (("requirement use `response-request`", "requirement use `count`", "requirement has plural object"), counting, {}),
     (("requirement use `reply-trigger`", "requirement has plural object"), plural, {}),

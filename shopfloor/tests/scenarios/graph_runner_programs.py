@@ -10,7 +10,8 @@ r6). Any other graph is a transition leaving its entry node on the outcome or th
 back, beside a transition leaving it on another (`decoy`), the node it reaches asking the question its entry's run
 replied when a node run of the entry has a replied reason (r11), binding a note and holding the precondition that the note
 is a draft when the Givens say so, the run's request naming the draft note when the note satisfies it, else the
-active one (`taken`: r1-r4, r7)."""
+active one (`taken`: r1-r4, r7). A graph whose fan-out holds restrictions fans out over the things of its given
+table, the condition of each restriction its body (`restricted`: r16, r17)."""
 import re
 import sys
 
@@ -168,8 +169,38 @@ def inherited(step, w):
     return graph(ENTRY, nodes, transitions, READ), {"note": asked["id"]}, [took, asked]
 
 
+WHOSE = re.compile(r"whose (\w+) is `([^`]+)`")
+
+
+def restricted(step, w):
+    """(program, inputs, things) of a graph whose entry's transition fans out to a node over the things the fan-out's
+    given table holds (r16, r17), its body the condition of each restriction the fan-out holds, read off its given
+    data (`whose triage is `fix now``): the node runs only for a thing that meets every one; the read object bound
+    to the thing its given data names."""
+    bound, data = w["bound"], w.get("data", {})
+    fan = next(o for s, o in X.facts(w, "holds", "fan-out"))
+    body = [{"pred": "attr", "args": [NOTE, attribute, "`%s`" % value]}
+            for s, r in X.facts(w, "holds", "restriction", of="fan-out") if s == fan
+            for attribute, value in WHOSE.findall(data.get(r, ""))]
+    rows = data.get(fan) or []
+    things = [{**{k: v for k, v in row.items() if k != next(iter(row))}, "id": next(iter(row.values())), "of": []}
+              for row in rows]
+    transitions = [{"requirement": "notebook#r1", "leaves": None, "reaches": FANNED, "exit": None, "outcome": None,
+                    "reason": None, "fan-outs": [ranges(body)], "forwards": []}, X.exit_of(FANNED)]
+    nodes = [{"operation": ENTRY, "invokes": None}, X.script(FANNED, parameters=TAKES)]
+    bound.update({n: FANNED for s, n in X.facts(w, "reach", "graph node")})
+    for node, run in X.facts(w, "has", "node run", of="graph node"):
+        bound[run] = bound.get(node)
+    for n in (n for n, k in w["kinds"].items() if k == "read object"):
+        bound[n] = data.get(n, "").split(",")[0]
+    reads = {"note": {**READ["note"], "supplies": ["note.%s" % a["args"][1] for a in body]}}
+    return graph(ENTRY, nodes, transitions, reads), {}, things
+
+
 def program(step, w):
     """(program, inputs, notes) of the scenario's graph."""
+    if X.facts(w, "holds", "restriction", of="fan-out"):
+        return restricted(step, w)
     if X.facts(w, "inherit"):
         return inherited(step, w)
     if X.facts(w, "has", "node run", of="graph"):

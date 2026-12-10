@@ -70,6 +70,11 @@ def given(step):
     if step.template == "GivenCode":     # given data: `the read object `r1` holds "note-1, ..."`
         w.setdefault("data", {})[step.names[0].strip("`")] = step.quoted[0].strip('"')
         return
+    if step.template == "GivenCodeText":     # a table of given data: `the fan-out `f1` holds:` (r16, r17)
+        rows = [list(getattr(r, "cells", r)) for r in step.datatable or []]
+        rows = [[getattr(c, "value", c) for c in r] for r in rows]
+        w.setdefault("data", {})[step.names[0].strip("`")] = [dict(zip(rows[0], r)) for r in rows[1:]]
+        return
     subject = None if (step.subject or "").startswith("no ") else step.names[0]
     w["facts"].append((subject, step.term, step.names[-1] if len(step.names) > 1 else None,
                        step.template == "GivenDoes"))
