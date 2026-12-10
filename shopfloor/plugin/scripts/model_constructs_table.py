@@ -92,10 +92,15 @@ CONSTRUCTS = [
     c("rc-whose-relation", "a relative clause on the noun's relation", "<noun> whose <noun2> <verb> ...",
       r"r\d+_Whose_k_\w+",
       "When the person runs `work start`, `work` shall print every session whose worktree holds a file."),
+    c("rc-whose-and", "two relative clauses on the noun's attributes, joined by and (i1344, quote-248)",
+      "<noun> whose <attribute> is <value> and whose <attribute> is <value>",
+      r"%s_WhoseOf_k_\w+|%s_WhoseAnd" % (T, K),
+      "When the person runs `work start`, `work` shall print every stage whose status is `open` and whose priority "
+      "is `high`."),
     c("not-relative", "a relative clause that does not hold", "<noun> that does not ...; <noun> whose ... is not",
       NEG,
       "When the person runs `work start` on a session, `work` shall print every stage that the session does "
-      "not follow.", r"_(?:Rel|Gapped_k_\w+|Whose_k_\w+) PNeg"),
+      "not follow.", r"_(?:Rel|Gapped_k_\w+|Whose_k_\w+|WhoseOf_k_\w+) PNeg"),
     # noun phrases
     c("a-noun", "any one in a condition or a trigger, a new one in a response", "a <noun>", "DetA",
       "When a session ends a stage, `work` shall write a file."),
