@@ -14,9 +14,9 @@ entry operation takes (`program`, graph-runner r18-r22, i1383). What runs a node
 A node binding's script command runs that command, its plugin agent that agent with the permission mode and the
 allowed tools the binding grants (`grants`); a node of an operation with no node binding is refused, naming every
 operation a member line that requests it requests (`unbound`). A contract with a line out of its form is refused before
-anything else, naming that line as `<the contract's path>:<line>` (`form`, `at`). Its `[reads.<object>]` bindings, and
-what reads a While clause's condition (`condition`, `refers`, `orders`, `unread`, `unreturned`), the program no longer
-holds: they stay only until the LangGraph adapter's read bindings are retired (i1384)."""
+anything else, naming that line as `<the contract's path>:<line>` (`form`, `at`). The program reads nothing and
+evaluates no condition (i1383): a contract's `[reads.<object>]` bindings are only checked for their form, until the
+LangGraph adapter's read bindings are retired (i1384)."""
 import dataclasses
 import re
 import tomllib
@@ -30,17 +30,7 @@ from spec_lf_core import Atom, Box, Ref
 
 CONTRACT = "graph.toml"
 UNBOUND = "operation with no node binding"
-UNREAD = "model attribute with no read binding"
-UNRETURNED = "referent of a kind no read binding returns"
 MALFORMED = "contract line not in the graph adapter contract form"
-
-
-def _items(box):
-    """Each atom of the box, its nested boxes and its scope walked."""
-    for x in box.body:
-        yield from _items(x) if isinstance(x, Box) else [x]
-    if box.scope is not None:
-        yield from _items(box.scope)
 
 
 def contract(root):
@@ -88,20 +78,6 @@ def form(held, lines):
                 and (b.get("reply_path") is None or text(b["reply_path"])))
             if not ok:
                 yield "%s.%s" % (part, key), at(lines, part, key)
-
-
-def reading(reads):
-    """The program's read bindings: each one's operation, command, supplies and reply path (the LangGraph adapter's
-    r9), where in its command's reply its read objects are, None for the whole reply."""
-    return {kind: {"operation": r.get("operation"), "command": r.get("command"), "supplies": r.get("supplies", []),
-                   "reply path": r.get("reply_path")} for kind, r in reads.items()}
-
-
-def taking(reads, model, cli):
-    """Each read binding with the parameters of its operation, as the CLI adapter contract `cli` spells them (the
-    LangGraph adapter's r11, r12, i1334): its command is given the things of the kinds they name, and no other."""
-    return {kind: {**r, "parameters": spec_program_flow.parameters(model, cli, r.get("operation"))}
-            for kind, r in reads.items()}
 
 
 def granting(binding, text):
@@ -172,88 +148,6 @@ def data(x):
     if dataclasses.is_dataclass(x):
         return {k: data(v) for k, v in dataclasses.asdict(x).items()}
     return x
-
-
-def relations(vocab):
-    """{verb: relation phrase} of each state verb the domain model declares as a relation (`notes.note.carries`)."""
-    return {v.term.term: v.term.element.rsplit(".", 1)[1] for v in vocab.verbs
-            if v.aspect == "state" and v.term.element.count(".") >= 2}
-
-
-def refers(box, phrases):
-    """The model attributes the box refers to, in order: `<object>.<attribute>` of an attribute's value or of a
-    comparison of it (spec_lf_order's four-argument `cmp`; a time clause's three-argument one names no attribute) and
-    of both things of a comparison of two things' values (spec_lf_compare's `cmp2`, i1275),
-    `<object>.<phrase>` of a relation a state verb says, `<object>.<word>` of a relation row."""
-    out = []
-    for a in _items(box):
-        said = None
-        if a.pred == "cmp2":
-            out += [s for s in dict.fromkeys(compared(a)) if s not in out]
-        elif (a.pred == "attr" or a.pred == "cmp" and len(a.args) == 4) and isinstance(a.args[0], Ref):
-            said = "%s.%s" % (a.args[0].kind, a.args[1])
-        elif a.pred == "state" and a.args[0] in phrases:
-            subject = next((r[1] for r in a.args[2] if r[0] == "subject" and isinstance(r[1], Ref)), None)
-            said = subject and "%s.%s" % (subject.kind, phrases[a.args[0]])
-        elif a.pred == "rel" and isinstance(a.args[1], Ref):
-            said = "%s.%s" % (a.args[1].kind, a.args[0])
-        if said and said not in out:
-            out.append(said)
-    return out
-
-
-def compared(atom):
-    """`<object>.<attribute>` of each thing of a comparison of two things' values `cmp2(x, T, op, y)`, in order."""
-    return ["%s.%s" % (x.kind, atom.args[1]) for x in (atom.args[0], atom.args[3]) if isinstance(x, Ref)]
-
-
-def orders(conditions, vocab):
-    """{`<object>.<attribute>`: {order, values}} of each attribute a condition compares (a two-value comparison's of
-    both things): its entry's value order
-    (spec_lf_order's `order`) and its values bare, as the runtime orders the objects' values and the clause's."""
-    import spec_lf_order
-    out = {}
-    for c in conditions:
-        for a in _items(c):
-            things = ([a.args[0]] if a.pred == "cmp" and len(a.args) == 4 else
-                      [a.args[0], a.args[3]] if a.pred == "cmp2" else [])
-            for x in (x for x in things if isinstance(x, Ref)):
-                term = a.args[1]
-                t = next((t for k in vocab.ancestors(x.kind) for t, ks in vocab.attributes
-                          if t.term == term and k in ks), None)
-                if t is not None:
-                    out["%s.%s" % (x.kind, term)] = {"order": spec_lf_order.order(t),
-                                                      "values": [v.strip("`") for v in t.values]}
-    return out
-
-
-def condition(box, phrases):
-    """A transition's condition: its While box's `form` as `spec parse --form` prints it, its `logic` and `reads`."""
-    import spec_lf
-    return {"form": "\n".join(spec_lf.box(box, 0)), "logic": data(box), "reads": refers(box, phrases)}
-
-
-def unread(conditions, reads):
-    """Refused naming each model attribute a condition refers to that no read binding supplies."""
-    supplied = {a for r in reads.values() for a in r.get("supplies", [])}
-    lacking = []
-    for c in conditions.values():
-        lacking += [a for a in c["reads"] if a not in supplied and a not in lacking]
-    if lacking:
-        raise Refused("%s: %s" % (UNREAD, ", ".join(lacking)), reason=UNREAD, names=lacking)
-
-
-def unreturned(conditions, reads):
-    """Refused naming each kind of a condition's referent (of its box or a box within it) that no read binding
-    returns, no `[reads.<kind>]`: the runtime ranges the referent over the objects of its kind read, so it holds of
-    none (adapter decision 0007)."""
-    def kinds(box):
-        yield from (r["kind"] for r in box["refs"])
-        for x in [*box["body"], *([box["scope"]] if box["scope"] else [])]:
-            yield from kinds(x) if "op" in x else ()
-    lacking = list(dict.fromkeys(k for c in conditions.values() for k in kinds(c["logic"]) if k not in reads))
-    if lacking:
-        raise Refused("%s: %s" % (UNRETURNED, ", ".join(lacking)), reason=UNRETURNED, names=lacking)
 
 
 def routing(model, cli, operation):
