@@ -679,4 +679,9 @@ object routing decision
   relations: takes → requirement (one)
 
 object langgraph target kind of compile target
+
+object gap
+  relations: holds → operation outcome | replied reason (many)
+
+object gap form kind of artifact
 ```
