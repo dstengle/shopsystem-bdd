@@ -135,3 +135,51 @@ Feature: The LangGraph adapter
     Then the graph runner fails the request to read the read binding r2
     And the graph runner names the read binding r2
     And the graph runner names the error e1
+
+  @g14 @r14
+  Scenario: Each node run is routed by the route command
+    Given a node run n1
+    When the graph runner keeps the node run n1
+    Then the graph runner routes the node run n1
+
+  @g15 @r15
+  Scenario: A next request that carries a thing beyond the run's own is sent, with the reply it follows
+    Given a node run n1
+    And the graph runner routes the node run n1
+    And a next request n2
+    And a shared referent s1
+    And the next request n2 carries the shared referent s1
+    When the shop completes the request to route the node run n1 and returns the next request n2
+    Then the graph runner sends the next request n2
+
+  @g16 @r16
+  Scenario: An exit node the route returns sets the run's outcome
+    Given a node run n1
+    And the graph runner routes the node run n1
+    And an operation outcome o1
+    And the exit node e1 has the operation outcome o1
+    When the shop completes the request to route the node run n1 and returns an exit node e1
+    Then the graph runner returns the operation outcome o1
+
+  @g17 @r17
+  Scenario: A command's bad usage fails the run as broken, never routed
+    Given a command c1
+    And the graph runner calls the command c1
+    And an envelope e1
+    And the envelope e1 has the `bad usage` error
+    When the shop completes the request to call the command c1 and returns the envelope e1
+    Then the graph runner fails the request to call the command c1
+
+  @g18 @r18
+  Scenario: A node run the route refuses refuses the run
+    Given a node run n1
+    And the graph runner routes the node run n1
+    When the shop refuses the request to route the node run n1 with an error e1
+    Then the graph runner refuses the request to route the node run n1
+
+  @g19 @r19
+  Scenario: A next request sent is a node run kept
+    Given a next request n1
+    And the graph runner sends the next request n1
+    When LangGraph completes the request to send the next request n1
+    Then the graph runner keeps the node run n2

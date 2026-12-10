@@ -17,4 +17,5 @@ object state graph
 service langgraph
   operation compile(state graph)  outcomes: returned → the compiled state graph
   operation invoke(state graph)  outcomes: returned → the final state of the state graph
+  operation send(next request)  outcomes: done
 ```

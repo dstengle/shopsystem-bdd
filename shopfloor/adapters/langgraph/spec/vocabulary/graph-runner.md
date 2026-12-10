@@ -23,4 +23,7 @@ module: graph-runner
 - **supply** (verb, state) → relation read binding.supplies. A read binding gives the graph runner a model attribute of the things it reads. Forms: supplies, supplied. Frame: <read binding> supplies <model attribute>.
 - **take** (verb, state) → relation read binding.takes. The operation a read binding reads with has a parameter that names a thing of the shared referent's kind, so its command is given the shared referent's id. Forms: takes, took. Frame: <read binding> takes <shared referent>.
 - **trigger referent** (noun) → object trigger referent. The thing a fan-out's trigger names, whose things the fan-out ranges over. Plural: trigger referents.
+- **next request** (noun) → object next request. A request of an operation the route command returns for a node run, holding every thing the operation takes. Plural: next requests.
+- **exit node** (noun) → object exit node. The end of a graph at an outcome of its operation, which the route command returns for a node run. Plural: exit nodes.
+- **carry** (verb, state) → relation next request.carries. A next request holds a thing of the shared referent's kind beyond the things the run's request names. Forms: carries, carried. Frame: <next request> carries <shared referent>.
 - **run** (verb, action) → operation graph runner.run. A graph taken from its entry node with a request of its entry node's operation until no graph transition of it is taken. Forms: runs, ran. Frame: <actor> runs <graph>.
