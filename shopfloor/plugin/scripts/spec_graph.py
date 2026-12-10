@@ -24,7 +24,8 @@ transition's `fan-outs` are its line's requests of every thing, each with its re
 `exits` are an exit node of each outcome of that operation (r38); a member line whose response completes, returns,
 refuses or fails the request of the operation reaches that outcome (`Line.reaches`), a transition to its exit node
 (`exit`, its `reaches` none, r36), and an outcome no member line reaches is a missing exit (`gaps`' `missing`, r37,
-i1268). A request a response names (`the request to add the note`) is no request the response makes.
+i1268); a member requirement no routing decision of its service takes and a routing decision taking no member
+requirement are its gaps too (`unrouted`, `unheld`, spec_graph_routes', r66, r67, i1382). A request a response names (`the request to add the note`) is no request the response makes.
 
 `compiled(root, capability, operation)` gives the graph as a dict (`built`, of lines already read, spec_program's);
 spec_graph_render prints it as text, JSON or a Mermaid flowchart. A line that does not parse is left out."""
@@ -183,8 +184,12 @@ def compiled(root, capability=None, operation=None):
     model = domain_model.load(root)
     if operation is not None:
         declared(model, operation)
-    read = lines(root, capability, None if operation is None else members(root, operation))
-    return built(model, read, operation)
+    held = None if operation is None else members(root, operation)
+    graph = built(model, lines(root, capability, held), operation)
+    if operation is not None:      # r66, r67: the routing decisions of its service held against its members
+        import spec_graph_routes
+        graph["gaps"].update(spec_graph_routes.gaps(root, operation, held))
+    return graph
 
 
 def built(model, read, operation=None):
