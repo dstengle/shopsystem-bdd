@@ -2958,3 +2958,39 @@ Feature: Batches
     When the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason
     Then the driver parks the item i1
     And the driver names the reason r2
+
+  @g344 @r344
+  Scenario: Every task of an item whose scenario breaks is repaired when the submit is refused with the breaking scenario reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And the scenario s1 breaks in the workspace w1
+    And the batches service submits the batch b1
+    And a task t1
+    And the item i1 has the task t1
+    And a task t2
+    And the item i1 has the task t2
+    And a task t3
+    And the item i1 does not have the task t3
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the driver repairs the task t1
+    And the driver repairs the task t2
+    And the driver does not repair the task t3
+
+  @g345 @r345
+  Scenario: A run whose submit is refused for a scenario of no item in the batch is refused, naming the scenario
+    Given a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And a scenario s1
+    And the scenario s1 breaks in the workspace w1
+    And no scenario of an item in the batch b1 breaks in the workspace w1
+    And the batches service submits the batch b1
+    And the person runs the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the batches service refuses the request to run the batch b1
+    And the batches service names the scenario s1

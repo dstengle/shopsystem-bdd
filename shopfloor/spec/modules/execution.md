@@ -81,7 +81,7 @@ service batches
   operation resume(batch)  outcomes: done
   operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path, Python file exceeding the size limit
   operation park(item, batch, question)  outcomes: done
-  operation submit(batch)  outcomes: done → the proposed change | refused: task not done, kept change citing no item, batch with no base merge, conflicting kept change
+  operation submit(batch)  outcomes: done → the proposed change | refused: task not done, kept change citing no item, batch with no base merge, conflicting kept change, breaking scenario
   operation merge(proposed change)  outcomes: done
   operation abandon(batch)  outcomes: done
   operation monitor(batch)  outcomes: returned → the batch

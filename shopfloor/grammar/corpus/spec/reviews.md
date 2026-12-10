@@ -478,3 +478,27 @@ shall [x6: agent the person (constant), x7: service the batches service (constan
     name(e3, subject: x7, object: x4)
     name(e4, subject: x7, object: x9)
 ```
+
+## r29
+From: i1367 r29.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario and the `breaking scenario` reason.
+shall [x5: agent the person (constant), x6: service the batches service (constant), x7: request "the request the trigger makes" (indexical), x8: reason `breaking scenario` (parameter)]
+  while [x1: batch, x3: scenario, x4: workspace]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x4, x1)
+    break(subject: x3, in: x4)
+    not
+      succeed alone(subject: x3, in: x4)
+  if
+    request(e1, batches.submit, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+    name(e4, subject: x6, object: x8)
+```
