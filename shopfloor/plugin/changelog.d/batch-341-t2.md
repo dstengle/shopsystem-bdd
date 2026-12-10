@@ -1,0 +1,1 @@
+- `shop work batch review` refused for a scenario that breaks alone too now names that scenario's failure (the last lines of its test run alone) and each scenario that succeeded alone, so the refusal says why (i1418).
