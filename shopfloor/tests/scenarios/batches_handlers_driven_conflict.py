@@ -1,11 +1,11 @@
-"""Handlers of batches' transition line of a conflict between two task branches (r273, i1248): the later task repaired
-with the file and the earlier task's branch when the submit is refused. Over batches_world's batch and
+"""Handlers of batches' transition line of a conflict between two task branches (r311, i1248, i1342): every task of the
+later item repaired with the file and the earlier task's branch when the submit is refused. Over batches_world's batch and
 batches_handlers_branches' kept changes of `src/shared.txt`: the kept change the workspace holds (batches_handlers_settle's
 `held`) is the earlier item's (`i92`), its task first in plan order, and the kept change that cites the scenario's item
 the later task's. The When leaves the batch as the reply does, `work batch review` refused naming the conflicting file,
-then runs `work batch advance --json`; the Thens bind the task and the branch the step returned (`the item i1 has the
-task t1`, `the workspace w1 has the branch b2`) and read the repair, which batch.js dispatches to the task's
-implementer with the file and the branch to merge."""
+then runs `work batch advance --json`; the Thens bind the branch the step returned (`the workspace w1 has the branch
+b2`) and read the repair of each task of the item, which batch.js dispatches to each task's implementer with the file
+and the branch to merge."""
 import json
 import sys
 
@@ -16,7 +16,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g273"}
+GROUPS = {"g311"}
 EARLIER = "i92"              # the earlier item, as batches_handlers_settle's and _conflict's
 PATH = "src/shared.txt"      # batches_handlers_branches' shared file
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
@@ -95,21 +95,16 @@ def _step(step):
 
 @first("ThenDoes", "has")
 def has(step):
-    """`the item i1 has the task t1`: the step's task is the item's, the later one; `the workspace w1 has the branch
-    b2`: the branch to merge is the branch of the earlier item, whose workspace holds the kept change."""
+    """`the workspace w1 has the branch b2`: the branch to merge is the branch of the earlier item, whose workspace
+    holds the kept change."""
     if not mine(step):
         return False
-    (k1, one), (k2, other) = parts(step)
+    one, other = parts(step)[0][1], parts(step)[1][1]
     found, n = _step(step), T.batch_name(step, "b1")
-    if (k1, k2) == ("item", "task"):
-        assert found["task"] and found["task"]["item"] == B.ident(one), (step.text, found)
-        assert found["task"]["task"] == T.task_id(step, other), (step.text, found)
-        world(step).setdefault("bound", {})[other] = found["task"]["task"]
-    else:
-        assert one in step.context.get("settle", {}).get("held", {}), (step.text, one)
-        want = "%s-%s" % (n, B.ident(EARLIER))
-        assert found["merge branch"] == want, (step.text, want, found)
-        world(step).setdefault("bound", {})[other] = want
+    assert one in step.context.get("settle", {}).get("held", {}), (step.text, one)
+    want = "%s-%s" % (n, B.ident(EARLIER))
+    assert found["merge branch"] == want, (step.text, want, found)
+    world(step).setdefault("bound", {})[other] = want
 
 
 def _dispatches(instruction, call):
@@ -118,18 +113,27 @@ def _dispatches(instruction, call):
                if "await %s(step" % call in line)
 
 
+def fans_out(call):
+    """Whether batch.js's function `call` dispatches one agent for each task of the step (`step.tasks`) in parallel."""
+    source = WORKFLOW.read_text(encoding="utf-8")
+    body = source.split("async function %s(step)" % call, 1)[-1].split("\n}\n", 1)[0]
+    return "parallel(" in body and "step.tasks" in body
+
+
 @first("ThenDoes", "repair")
 def repairs(step):
     """`the driver repairs the task t1 with the file f1 and the branch b2`: the submit refused naming the file the two
-    branches conflict in, the advance returned `fix task` of the later task with the file (`files`) and the earlier
-    task's branch (`merge branch`), which batch.js dispatches to the task's implementer to merge."""
+    branches conflict in, the advance returned `fix task` fanned out over every task of the later item (`tasks`), each
+    with the file (`files`) and the earlier task's branch (`merge branch`), which batch.js dispatches to each task's
+    implementer to merge."""
     if not mine(step):
         return False
     found, bound = _step(step), world(step).get("bound", {})
     assert "%s conflicts" % PATH in world(step)["refusal"], (step.text, world(step)["refusal"])
     assert found["instruction"] == "fix task", (step.text, found)
     task, branch = step.names[0], step.names[-1]
-    assert found["task"]["task"] == bound.get(task, T.task_id(step, task)), (step.text, found)
+    assert T.task_id(step, task) in [t["task"] for t in found["tasks"]], (step.text, found)
     assert found["files"] == [PATH], (step.text, found)
     assert found["merge branch"] and found["merge branch"] == bound.get(branch), (step.text, found, bound)
     assert _dispatches("fix task", "settle"), (step.text, "batch.js does not repair a task with a branch to merge")
+    assert fans_out("settle"), (step.text, "batch.js does not repair every task of the step")
