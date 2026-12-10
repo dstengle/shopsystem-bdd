@@ -3837,6 +3837,31 @@ shall [x7: service the batches service (constant), x9: agent the driver (constan
     param(e2, kept change, x5)
 ```
 
+## r349
+From: i1396 r349.
+
+```reading
+While a node run for a graph node has a replied reason and the node run has no next request and the node run has no exit node, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome of the node run, the replied reason and the `graph node refused with no next request` reason.
+shall [x6: agent the driver (constant), x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x11: reason `graph node refused with no next request` (parameter)]
+  while [x1: node run, x2: graph node, x3: replied reason]
+    for(x1, x2)
+    of(x3, x1)
+    not [x4: next request]
+      of(x4, x1)
+    not [x5: exit node]
+      of(x5, x1)
+  if [x7: batch]
+    request(e1, batches.route, subject: x6, object: x1)
+    param(e1, batch, x7)
+  response [x10: operation outcome]
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x2)
+    of(x10, x1)
+    name(e4, subject: x8, object: x10)
+    name(e5, subject: x8, object: x3)
+    name(e6, subject: x8, object: x11)
+```
+
 ## r350
 From: i1397 r350.
 

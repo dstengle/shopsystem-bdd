@@ -3052,6 +3052,24 @@ Feature: Batches
     When the batches service refuses the request to finish the task t1 with the `kept change citing no item` reason
     Then the driver repairs the task t1 with the kept change k1
 
+  @g349 @r349
+  Scenario: A refused node run that no transition routes onward is refused, naming its own replied reason
+    Given a node run n1
+    And a graph node g1
+    And the node run n1 is for the graph node g1
+    And a replied reason r1
+    And the node run n1 has the replied reason r1
+    And the node run n1 has no next request
+    And the node run n1 has no exit node
+    And a batch b1
+    When the driver routes the node run n1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the graph node g1
+    And the batches service names the operation outcome o1
+    And the node run n1 has the operation outcome o1
+    And the batches service names the replied reason r1
+    And the batches service names `graph node refused with no next request`
+
   @g350 @r350
   Scenario: Every task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch is repaired with the kept change and its branch, while the batch's submit is refused at most twice in a row for one reason
     Given a refused submit r2

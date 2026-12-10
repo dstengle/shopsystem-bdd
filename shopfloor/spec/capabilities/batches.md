@@ -580,6 +580,9 @@ graph: batches.run
 graph: batches.run
 - [r348] While a task of an item in a batch has at most two refused finishes and a kept change of the task cites no item in the batch, if the batches service refuses the request to finish the task with the `kept change citing no item` reason, then the driver shall repair the task with the kept change.
 
+### [g349] A refused node run that no transition routes onward is refused, naming its own replied reason
+- [r349] While a node run for a graph node has a replied reason and the node run has no next request and the node run has no exit node, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome of the node run, the replied reason and the `graph node refused with no next request` reason.
+
 ### [g350] Every task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch is repaired with the kept change and its branch, while the batch's submit is refused at most twice in a row for one reason
 graph: batches.run
 - [r350] While a batch has at most two refused submits and the workspace of a task of the batch holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch of the workspace of the task.
