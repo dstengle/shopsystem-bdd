@@ -2631,18 +2631,6 @@ shall [x3: service the batches service (constant), x6: agent the driver (constan
     request(e2, batches.abandon, subject: x6, object: x1)
 ```
 
-## r274
-From: i1264 r274.
-
-```reading
-When the person runs a batch, the driver shall resume the batch.
-shall [x1: agent the person (constant), x3: agent the driver (constant)]
-  when [x2: batch]
-    request(e1, batches.run, subject: x1, object: x2)
-  response
-    request(e2, batches.resume, subject: x3, object: x2)
-```
-
 ## r276
 From: i1266 r276.
 
@@ -3420,4 +3408,32 @@ shall [x5: agent the driver (constant), x7: service the batches service (constan
     name(e3, subject: x7, object: x2)
     name(e4, subject: x7, object: x3)
     name(e5, subject: x7, object: x9)
+```
+
+## r325
+Retires: r274. From: i1368 r325.
+
+```reading
+While a batch is `building`, when the person runs the batch, the driver shall resume the batch.
+shall [x2: agent the person (constant), x3: agent the driver (constant)]
+  while [x1: batch]
+    status(x1) = `building`
+  when
+    request(e1, batches.run, subject: x2, object: x1)
+  response
+    request(e2, batches.resume, subject: x3, object: x1)
+```
+
+## r326
+From: i1368 r326.
+
+```reading
+While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.
+shall [x2: agent the person (constant), x3: agent the driver (constant)]
+  while [x1: batch]
+    status(x1) = `in-review`
+  when
+    request(e1, batches.run, subject: x2, object: x1)
+  response
+    request(e2, batches.brief, subject: x3, object: x1)
 ```

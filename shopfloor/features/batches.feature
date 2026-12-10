@@ -2154,12 +2154,6 @@ Feature: Batches
     When the batches service completes the request to park the item i1
     Then the driver abandons the batch b1
 
-  @g274 @r274
-  Scenario: A batch run is resumed
-    Given a batch b1
-    When the person runs the batch b1
-    Then the driver resumes the batch b1
-
   @g276 @r276
   Scenario: A batch abandoned ends its run refused
     Given a batch b1
@@ -2772,3 +2766,17 @@ Feature: Batches
     And the batches service names the graph node g1
     And the batches service names the operation outcome o1
     And the batches service names `graph node outcome no graph transition takes`
+
+  @g325 @r325
+  Scenario: A building batch run is resumed
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    When the person runs the batch b1
+    Then the driver resumes the batch b1
+
+  @g326 @r326
+  Scenario: A batch run in review has its review brief written
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    When the person runs the batch b1
+    Then the driver briefs the batch b1
