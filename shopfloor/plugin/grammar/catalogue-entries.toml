@@ -987,3 +987,18 @@ changed = []
 purpose = "A graph declaration's entry is an operation the domain model declares, so the graph's exits are that operation's outcomes."
 since = "i1260"
 changed = []
+
+[rules.v_graph_unbound]
+purpose = "Every operation a graph's member requirement requests, other than one with a graph of its own, has a node binding in the graph adapter contract, so spec compile --target langgraph runs from the repository as it is."
+since = "i1413"
+changed = []
+
+[rules.v_graph_binding_no_operation]
+purpose = "A node binding of the graph adapter contract is for an operation the domain model declares, so the contract binds nothing the model does not hold."
+since = "i1413"
+changed = []
+
+[rules.v_graph_binding_unrequested]
+purpose = "A node binding of the graph adapter contract is for an operation some graph's member requirement requests, so the contract binds no node no graph has."
+since = "i1413"
+changed = []

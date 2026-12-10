@@ -1906,6 +1906,81 @@ a graph declaration of an operation no service of the domain model declares
   operation("queue.start").
   ```
 
+## v_graph_unbound
+
+an operation a graph declaration's requirement requests has no graph declaration and no node binding
+
+- Purpose: Every operation a graph's member requirement requests, other than one with a graph of its own, has a node binding in the graph adapter contract, so spec compile --target langgraph runs from the repository as it is.
+- Since: i1413
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  joins("c#g1","queue.start").
+  member_of("c#r1","c#g1").
+  asks("c#r1","queue.claim","the queue service").
+  ```
+
+- Passes on:
+
+  ```prolog
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  joins("c#g1","queue.start").
+  member_of("c#r1","c#g1").
+  asks("c#r1","queue.claim","the queue service").
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  ```
+
+## v_graph_binding_no_operation
+
+a node binding of the graph adapter contract is for an operation no service of the domain model declares
+
+- Purpose: A node binding of the graph adapter contract is for an operation the domain model declares, so the contract binds nothing the model does not hold.
+- Since: i1413
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  ```
+
+- Passes on:
+
+  ```prolog
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  operation("queue.claim").
+  ```
+
+## v_graph_binding_unrequested
+
+a node binding of the graph adapter contract is for an operation no graph declaration's requirement requests
+
+- Purpose: A node binding of the graph adapter contract is for an operation some graph's member requirement requests, so the contract binds no node no graph has.
+- Since: i1413
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  ```
+
+- Passes on:
+
+  ```prolog
+  node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
+  graph_decl("m.md:3: graph queue.start","queue.start").
+  joins("c#g1","queue.start").
+  member_of("c#r1","c#g1").
+  asks("c#r1","queue.claim","the queue service").
+  ```
+
 ## v_pb1
 
 a driven port holds an operation that no core line requests in its response
