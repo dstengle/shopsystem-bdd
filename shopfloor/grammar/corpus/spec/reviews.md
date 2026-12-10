@@ -479,12 +479,12 @@ shall [x6: agent the person (constant), x7: service the batches service (constan
     name(e4, subject: x7, object: x9)
 ```
 
-## r29
-From: i1367 r29.
+## r30
+Retires: r29. From: i1418 r30.
 
 ```reading
-While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario and the `breaking scenario` reason.
-shall [x5: agent the person (constant), x6: service the batches service (constant), x7: request "the request the trigger makes" (indexical), x8: reason `breaking scenario` (parameter)]
+While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario, every scenario that succeeds alone in the workspace of the batch and the `breaking scenario` reason.
+shall [x5: agent the person (constant), x6: service the batches service (constant), x7: request "the request the trigger makes" (indexical), x10: reason `breaking scenario` (parameter)]
   while [x1: batch, x3: scenario, x4: workspace]
     status(x1) = `building`
     every [x2: task]
@@ -497,8 +497,14 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
       succeed alone(subject: x3, in: x4)
   if
     request(e1, batches.submit, subject: x5, object: x1)
-  response
+  response [x8: failure]
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x3)
+    of(x8, x3)
     name(e4, subject: x6, object: x8)
+    every [x9: scenario]
+      succeed alone(subject: x9, in: x4)
+      scope
+        name(e5, subject: x6, object: x9)
+    name(e6, subject: x6, object: x10)
 ```
