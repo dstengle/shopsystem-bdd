@@ -77,6 +77,16 @@ def write(step, declared, members):
         path.write_text(path.read_text().replace(heading, heading + "".join("graph: %s\n" % op for op in members)))
 
 
+def reasons(w):
+    """Graphs r72: an operation outcome that has a replied reason bound to its operation's refusal, the reason to the
+    reason of that refusal (`refused: <reason>`)."""
+    bound = w["bound"]
+    for o, r in facts(w, "has", "replied reason"):
+        refusal = next((x for x in G.OUTCOMES.get(w.get("of", {}).get(o), []) if x.startswith("refused: ")), None)
+        if w["kinds"].get(o) == "operation outcome" and refusal:
+            bound[o], bound[r] = refusal.split(": ", 1)
+
+
 def routes(step, w):
     """Graphs r66-r69: each requirement bound to its id, one the Givens say a declaration does not hold to an id of
     no line; each routing decision named listed by the notes service's route operation, a stand-in program the CLI
@@ -110,6 +120,7 @@ def compiles(step):
     G.build(step)
     declared, members = bind(w)
     G.outcomes(w)
+    reasons(w)
     write(step, declared, members)
     routes(step, w)
     w["operation"] = w["bound"][step.names[-1]]     # the operation o1, the When's last name
