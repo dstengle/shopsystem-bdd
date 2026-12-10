@@ -617,9 +617,11 @@ graph: batches.run
 - [r368] While a batch is `building` and a task of an item in the batch is `pending` and the item holds no requirement and the item holds no chore, when the driver advances the batch, the batches service shall set the status of the task to `done`.
 
 ### [g369] A resumed batch has each running task whose item holds a requirement or a chore built with the batch brief
+graph: batches.run
 - [r369] While a batch is `building` and a task of an item in the batch is `running` and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall build the task with the batch brief of the batch.
 
 ### [g370] A resumed batch has each running task whose item holds only model lines or terms finished, with no build asked
+graph: batches.run
 - [r370] While a batch is `building` and a task of an item in the batch is `running` and the item holds no requirement and the item holds no chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
 
 ### [g373] A run whose submit is refused a second time in a row for a scenario of no item in the batch is refused, naming the scenario
