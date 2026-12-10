@@ -394,3 +394,20 @@ Feature: Reviews
     Then the batches service refuses this request
     And the batches service names the kept change k1
     And the batches service names `kept change citing no item`
+
+  @g29 @r29
+  Scenario: A batch with a scenario that breaks and does not succeed alone is not submitted, naming the scenario and the breaking scenario reason
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a scenario s1
+    And the scenario s1 breaks in the workspace w1
+    And the scenario s1 does not succeed alone in the workspace w1
+    When the person submits the batch b1
+    Then the batches service refuses this request
+    And the batches service names the scenario s1
+    And the batches service names `breaking scenario`

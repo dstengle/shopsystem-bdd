@@ -68,8 +68,10 @@ def request(operation, **things):
     return {"operation": operation, **{k.replace("_", " "): v for k, v in things.items()}}
 
 
-def ends(outcome, reason=None):
-    return {"ends": {"outcome": outcome, "reason": reason}}
+def ends(outcome, reason=None, names=()):
+    """The run's end: its outcome, the reason it is refused with and, where it names any, what the refusal names
+    (`scenario:<id>`, r345)."""
+    return {"ends": dict({"outcome": outcome, "reason": reason}, **({"names": list(names)} if names else {}))}
 
 
 def _task(run):

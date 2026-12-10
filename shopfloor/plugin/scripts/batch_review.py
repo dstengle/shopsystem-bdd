@@ -56,6 +56,7 @@ from plumbing.shop_files import Refused
 COMMAND = "work batch review"
 # the refusals submit declares (the domain model's execution module, reviews r24-r27): each named in what it prints
 NOT_DONE, UNCITED, CONFLICTING = "task not done", "kept change citing no item", "conflicting kept change"
+BREAKING = "breaking scenario"
 
 
 def title(batch, items):
@@ -140,6 +141,21 @@ def _merge_all(root, tree, batch, mine, owned):
                     batch.name, backlog_items.label(held[1]), held[1].name))
 
 
+def _tested(root, tree, batch):
+    """The ids of the tests that failed in the whole run and succeeded alone; a run whose failures do not succeed alone
+    refused with the `breaking scenario` reason, naming each scenario that broke (reviews r29, i1367)."""
+    try:
+        return tests_pass(root, tree, "%s: %s" % (COMMAND, batch.name), key=batch.name,
+                          alone=True)     # its failures kept (b696), or run alone and passed (b1188)
+    except Refused as refused:
+        broke = batch_broken.failed(root, batch)
+        if not broke:       # a run that names no failed test (its command did not run): no scenario broke
+            raise
+        raise Refused("%s: %s: %s: %s\n%s" % (COMMAND, batch.name, BREAKING, ", ".join(broke), refused),
+                      reason=BREAKING,
+                      names=["scenario:%s" % i for i in broke]) from None
+
+
 def _put_back(root, tree, before, name, branch, remote_before, pushed):
     git(tree, "reset", "-q", "--hard", before)
     if pushed:
@@ -180,8 +196,7 @@ def _review(root, name):
             batch_changelog.gather(tree, batch.name, [t for t, _ in mine], [i.name for _, i in mine])  # b1185
             batch_broken.submitted(root, batch, [t for t, _ in mine])      # a later commit a fix (b713)
             with batch_timings.timed(root, batch.name, "review"):       # the test run's duration (b73)
-                passed = tests_pass(root, tree, "%s: %s" % (COMMAND, batch.name), key=batch.name,
-                                    alone=True)     # its failures kept (b696), or run alone and passed (b1188)
+                passed = _tested(root, tree, batch)
             push(root, where, batch.branch, COMMAND)
             pushed = True
             url = batch.pull_request or batch_gh.create(

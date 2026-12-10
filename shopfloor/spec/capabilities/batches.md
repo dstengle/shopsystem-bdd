@@ -562,3 +562,11 @@ graph: batches.run
 graph: batches.run
 - [r339] While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and a kept change of the task cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
 
+### [g344] Every task of an item whose scenario breaks is repaired when the submit is refused with the breaking scenario reason
+graph: batches.run
+- [r344] While a scenario of an item in a batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the driver shall repair every task of the item.
+
+### [g345] A run whose submit is refused for a scenario of no item in the batch is refused, naming the scenario
+graph: batches.run
+- [r345] While a scenario breaks in the workspace of a batch and no scenario of an item in the batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall refuse the request to run the batch and name the scenario.
+
