@@ -100,17 +100,19 @@ def checked(root, batch):
 
 
 def _merge(root, tree, batch, task, item, mine, owned):
-    """The item's branch merged after the ones before it; a conflict left names the other items whose branches
-    conflict with it (reviews r8)."""
-    others = [(backlog_items.label(i), t.branch) for t, i in mine if t.branch != task.branch]
+    """The item's branch merged after the ones before it; a conflict left names, as text and as `item:` and `file:`
+    names, the item, each file and the other items whose branches conflict with it there (reviews r26, i1279). git's
+    merge failing with no path in conflict is no conflict: batch_merge's `Unmerged` goes on as it is."""
+    others = [(backlog_items.label(i), t.branch, i.name) for t, i in mine if t.branch != task.branch]
     try:
         batch_merge.merge(tree, task.branch, "%s: %s\n\nItem: %s" % (batch.name, backlog_items.label(item), item.name),
                           backlog_items.label(item), others, owned,
-                          lines_commit(root, batch, task, last=True))     # its own changes kept (review f1)
+                          lines_commit(root, batch, task, last=True), name=item.name)   # its own changes (review f1)
         batch_merge.built(tree, task.branch, item_ids(root, item))     # a line its task built after an amend (b600)
     except Refused as refused:
+        mine_name = "item:%s" % item.name
         raise Refused("%s: %s: %s: %s into %s" % (COMMAND, task_label(root, task), CONFLICTING, refused, batch.branch),
-                      reason=CONFLICTING, names=["item:%s" % item.name]) from None
+                      reason=CONFLICTING, names=[mine_name] + [n for n in refused.names if n != mine_name]) from None
 
 
 def _holds(tree, branch, other):
