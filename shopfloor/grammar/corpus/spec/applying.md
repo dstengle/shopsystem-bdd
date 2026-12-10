@@ -803,12 +803,12 @@ From: i1260 r73.
 While an item holds a requirement group that joins an operation, when the batches service applies the item to a specification, the specification service shall keep a capability that has a requirement group that joins the operation.
 shall [x4: service the batches service (constant), x6: service the specification service (constant)]
   while [x1: item, x2: requirement group, x3: operation]
-    join(subject: x2, object: x3)
+    join#2(subject: x2, object: x3)
     in(x2, x1)
   when [x5: specification]
     request(e1, specification.apply, subject: x4, object: x1, to: x5)
   response [x7: capability, x8: requirement group]
-    join(subject: x8, object: x3)
+    join#2(subject: x8, object: x3)
     of(x8, x7)
     keep(e2, subject: x6, object: x7)
 ```
