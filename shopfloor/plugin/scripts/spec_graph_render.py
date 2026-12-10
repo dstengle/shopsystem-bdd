@@ -11,7 +11,8 @@ transition that reaches it ends on, a missing exit of the dashed `missing` class
 named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
 a `done`; `langgraph`, with `--operation`, the program of the graph declared for the operation, a LangGraph state graph
 (`langgraph`, i1244), refused naming each member requirement no routing decision takes or each routing decision
-taking no member requirement (spec_graph_routes', r68, r69, i1382), which the graph target names as notices; a target the compiler does not have refused, naming it and the compiler's targets (r18); an option the target
+taking no member requirement (spec_graph_routes', r68, r69, i1382), which the graph target names as notices, as it does each outcome and refusal reason of an operation a member
+requirement requests that no member requirement handles (spec_graph_answers', r71, r72, i1393); a target the compiler does not have refused, naming it and the compiler's targets (r18); an option the target
 does not read refused, naming it and the target (`unread`, r46, r47).
 `--operation` compiles the graph declared for an operation (i1256, spec_graph), its `entry` first."""
 import subprocess
@@ -19,6 +20,7 @@ import sys
 from pathlib import Path
 
 import spec_graph
+import spec_graph_answers
 import spec_graph_routes
 from plumbing import domain_envelope, plugin_home, shop_refused
 from plumbing.domain_envelope import Response
@@ -91,6 +93,8 @@ def text(graph):
         out += ["  %s" % r for r in graph["gaps"]["unrouted"]]
         out.append("%s:" % spec_graph_routes.UNHELD)
         out += ["  %s: %s" % (d["decision"], d["line"]) for d in graph["gaps"]["unheld"]]
+    if "unanswered" in graph["gaps"]:
+        out += spec_graph_answers.text(graph["gaps"])
     out.append("%s:" % UNHANDLED)
     out += ["  %s: %s" % (g["operation"], g["outcome"]) for g in graph["gaps"]["unhandled"]]
     out.append("%s:" % UNREACHED)
@@ -110,6 +114,7 @@ def notices(graph):
     if graph["gaps"].get("unheld"):       # r67
         out.append({"reason": spec_graph_routes.UNHELD, "names": [n for d in graph["gaps"]["unheld"]
                                                                    for n in (d["decision"], d["line"])]})
+    out += spec_graph_answers.notices(graph["gaps"])      # r71, r72
     if graph["gaps"].get("missing"):
         out.append({"reason": MISSING, "names": ["%s: %s" % (x["operation"], x["outcome"])
                                                  for x in graph["gaps"]["missing"]]})
