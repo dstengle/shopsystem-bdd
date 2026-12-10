@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r201, r202, r203]
 ---
 
 # Checking
@@ -546,6 +546,15 @@ the domain model `spec/modules/specification.md` holds:
 
 ### [g200] A graph declaration of an operation no service declares fails the check
 - [r200] While this specification holds a graph declaration for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the graph declaration and the operation.
+
+### [g201] An operation a graph declaration's requirement requests with no node binding fails the check
+- [r201] While a graph declaration holds a requirement that requests an operation that has no graph declaration and no adapter contract holds a node binding for the operation, if the person validates this specification, then the specification service shall fail the check and name the operation.
+
+### [g202] A node binding of an operation no domain model holds fails the check
+- [r202] While an adapter contract holds a node binding for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the node binding and the operation.
+
+### [g203] A node binding of an operation no graph declaration's requirement requests fails the check
+- [r203] While an adapter contract holds a node binding for an operation and no graph declaration holds a requirement that requests the operation, if the person validates this specification, then the specification service shall fail the check and name the node binding.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
