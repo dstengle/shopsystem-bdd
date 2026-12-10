@@ -1,12 +1,12 @@
-"""Handlers of batches' submit lines of a kept change citing no item routed (r339, r342, r350, r351, i1381, i1361,
-i1397, decision 0193), first in their keys' chains: over batches_handlers_driven_review's Givens (the task's kept change citing no item
+"""Handlers of batches' submit lines of a kept change citing no item routed (r339, r342, r351, r359, r360, i1381, i1361,
+i1397, i1403, decision 0193), first in their keys' chains: over batches_handlers_driven_review's Givens (the task's kept change citing no item
 on its branch, the submit the When's reply is on) and batches_handlers_submit_refused's (the batch's refused submits in
 a row), the When leaves the batch as the reply does, `work batch review` refused once for each refused submit (the
 last the When's own, kept by the review), and runs `work batch route <batch> --from batches.submit --outcome refused
 --reply <file> --json`, the reply the refused submit's own envelope; the Thens read the route's next requests: `the
 task t1 has the workspace w1` and `the workspace w1 has the branch b2` bind the branch of the task, `the driver repairs
 the task t1 with the kept change k1 and the branch b2` is a repair of the task alone holding the kept change's short
-sha and that branch, by the scenario's own line (r342, or r350 of a kept change batches_handlers_route_merged merges in), and `the driver parks the item i1` and `names the reason r2` the park of the task's item with the
+sha and that branch, by the scenario's own line (r342, or r359, r360 of a kept change batches_handlers_route_merged merges in), and `the driver parks the item i1` and `names the reason r2` the park of the task's item with the
 reason of the refused submits kept."""
 import json
 import re
@@ -18,8 +18,8 @@ import batch_refusals
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g339", "g342", "g350", "g351"}
-REPAIR, PARK = {"g342": "batches#r342", "g350": "batches#r350"}, {"g339": "batches#r339", "g351": "batches#r351"}
+GROUPS = {"g339", "g342", "g351", "g359", "g360"}
+REPAIR, PARK = {"g342": "batches#r342", "g359": "batches#r359", "g360": "batches#r360"}, {"g339": "batches#r339", "g351": "batches#r351"}
 
 
 def mine(step):
@@ -28,7 +28,7 @@ def mine(step):
 
 
 def line(step, lines):
-    """The scenario's own line of `lines` (r342 or r350 a repair, r339 or r351 a park)."""
+    """The scenario's own line of `lines` (r342, r359 or r360 a repair, r339 or r351 a park)."""
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
     return next(lines[g] for g in found.tags if g in lines)
 
@@ -54,7 +54,7 @@ def _shape(step):
     for name in list(step.context.get("items", {})):
         B.write_item(step, name, status="in-batch")
         items.setdefault(name, {})
-    merged = step.context.get("route merged", {}).get("nobody's", set())     # on a side branch (r350, r351)
+    merged = step.context.get("route merged", {}).get("nobody's", set())     # held through a merge (r351, r359, r360)
     for name, found in step.context["given"].get("commit", {}).items():
         if found.get("uncited") and name not in merged:
             found.setdefault("item", next(iter(items), T.OWN_IN))

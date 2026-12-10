@@ -4,8 +4,8 @@ are asked as the workflow's are, and a run of the program compares drivers, not 
 source before langgraph_nodes' by langgraph_source, so that it imports no module of the plugin.
 
 implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused
-finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, or
-failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; reviews.review with the review
+finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
+through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; reviews.review with the review
 brief's path alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
 files, the kept change, the review finding), the refusal, errors included, of the node run it follows, the context
 folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES), and ends with the JSON
@@ -42,6 +42,11 @@ PROMPTS = {
     "kept": (
         "The commit {kept} on {branch} cites no item of the batch: amend it (or reword it in a rebase of the task's own "
         "commits) so its message ends with the trailer `Item: {item}` as its last paragraph."),
+    "remerge": (
+        "The commit {kept} on {branch} cites no item of the batch and came in through its merge of {merge}, whose task "
+        "has repaired it since: take that merge out of {branch} (a rebase of the task's own commits without it, or a "
+        "reset to before it with the task's own commits applied again) and merge {merge} as it now stands, so {kept} is "
+        "no longer on {branch}, the merge commit ending with `Item: {item}`."),
     "failed": (
         "The whole-suite run of work batch review failed on {branch}: fix the failed tests {failed}, commits ending "
         "with `Item: {item}`."),
@@ -108,7 +113,10 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
         things["brief"] = PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
     if kind == "settle":
         settled = PROMPT_SETTLED.get((because or {}).get("reason"), "failed")
-        own = "%s-%s" % (batch, item) if settled == "merge" else things["branch"]
+        own = "%s-%s" % (batch, item)
+        if settled == "kept" and things["branch"] and things["branch"] != own:     # another task's branch (r359)
+            settled = "remerge"
+        own = own if settled in ("merge", "remerge") else things["branch"]
         things["what"] = PROMPTS[settled].format(**dict(things, merge=things["branch"], branch=own,
                                                         files=", ".join(request.get("file") or []),
                                                         kept=request.get("kept change", "")))

@@ -150,13 +150,16 @@ async function fix(step) {
 
 // A fix task (i1239), fanned out over its tasks (batches r341, r342): each task's own implementer, in its worktree, merges
 // the earlier task's branch that conflicts (`merge branch`, `files`, every task of the later item) or amends its kept
-// change that cites no item (`kept change`, only the task whose own commit it is), or fixes the failed tests; advance
+// change that cites no item (`kept change`, only the task whose own commit it is; with a `merge branch`, a kept change it
+// holds through its merge of that branch, merged again as it now stands, r359), or fixes the failed tests; advance
 // then submits once. It never runs work batch review nor the whole suite.
 async function settle(step) {
   const tasks = (step.tasks && step.tasks.length) ? step.tasks : [step.task]
   return parallel(tasks.map(t => () => {
     const kept = t['kept change'] || step['kept change']
-    const what = step['merge branch']
+    const what = step['merge branch'] && kept
+      ? `The commit ${kept} on ${t.branch} cites no item of the batch and came in through its merge of ${step['merge branch']}, whose task has repaired it since: take that merge out of ${t.branch} (a rebase of the task's own commits without it, or a reset to before it with the task's own commits applied again) and merge ${step['merge branch']} as it now stands, so ${kept} is no longer on ${t.branch}, the merge commit ending with \`Item: ${t.item}\`.`
+      : step['merge branch']
       ? `Its branch conflicts with ${step['merge branch']} in ${(step.files || []).join(', ')}: merge ${step['merge branch']} into ${t.branch} and settle each file so both items' changes hold, the merge commit ending with \`Item: ${t.item}\`.`
       : kept
       ? `The commit ${kept} on ${t.branch} cites no item of the batch: amend it (or reword it in a rebase of the task's own commits) so its message ends with the trailer \`Item: ${t.item}\` as its last paragraph.`
