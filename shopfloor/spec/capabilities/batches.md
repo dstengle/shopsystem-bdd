@@ -470,3 +470,30 @@ graph: batches.run
 ### [g300] A task whose kept change pushes a Python file over the size limit is not finished, naming the Python file exceeding the size limit reason
 - [r300] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file and the `Python file exceeding the size limit` reason.
 
+### [g301] A batch monitored gives itself in the read object form
+- [r301] When the person monitors a batch, the batches service shall return the batch that conforms to the read object form.
+
+### [g302] A batch monitored gives each task in the read object form
+- [r302] While a batch has a task, when the person monitors the batch, the batches service shall return the task that conforms to the read object form.
+
+### [g303] A batch monitored gives each item in the read object form
+- [r303] While a batch holds an item, when the person monitors the batch, the batches service shall return the item that conforms to the read object form.
+
+### [g304] A batch monitored gives each workspace of a task in the read object form
+- [r304] While a task of a batch has a workspace, when the person monitors the batch, the batches service shall return the workspace that conforms to the read object form.
+
+### [g305] A batch monitored gives each kept change of a workspace in the read object form
+- [r305] While a workspace of a batch holds a kept change, when the person monitors the batch, the batches service shall return the kept change that conforms to the read object form.
+
+### [g306] A batch monitored gives its proposed change in the read object form
+- [r306] While a batch has a proposed change, when the person monitors the batch, the batches service shall return the proposed change that conforms to the read object form.
+
+### [g307] A batch monitored gives each review finding in the read object form
+- [r307] While a review of a batch holds a review finding, when the person monitors the batch, the batches service shall return the review finding that conforms to the read object form.
+
+### [g308] A batch monitored gives each refused finish and its reason in the read object form
+- [r308] While a task of a batch has a refused finish, when the person monitors the batch, the batches service shall return the refused finish that conforms to the read object form.
+
+### [g309] A batch monitored gives the reason of each refused finish in the read object form
+- [r309] While a task of a batch has a refused finish and the refused finish has a reason, when the person monitors the batch, the batches service shall return the reason that conforms to the read object form.
+
