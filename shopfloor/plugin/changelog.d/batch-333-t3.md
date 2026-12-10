@@ -1,1 +1,0 @@
-- **`work batch done` no longer refuses another task's merged commit** (i1377): after a conflict repair merges one task's branch into another, `done` refuses only the task's own commits (its branch's first-parent line) that cite no item, while a commit citing a parked item is still refused, merged or not.
