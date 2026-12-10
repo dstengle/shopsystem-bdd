@@ -61,8 +61,18 @@ def test_a_node_run_takes_its_next_request_and_is_routed_with_its_reply(monkeypa
     assert run["errors"] == replied["errors"] and out["runs"] == [run]
 
 
+def test_a_request_s_thing_is_spelled_as_the_option_the_route_data_gives_its_name(monkeypatch):
+    """i1390: a correction's `review finding` routed as `--finding`, the option the contract spells it with, never
+    `--review finding`; a thing the route data names no option for spelled `--<name>`."""
+    monkeypatch.setattr(rt, "PROGRAM", {"route": {**ROUTE, "spells": {"review finding": "--finding"}}})
+    request = {"operation": "implementers.correct", "batch": "batch-1", "review finding": "f1", "task": "t1"}
+    words = rt.spelled("implementers.correct", {"outcome": "done"}, request, {"batch": "batch-1"}, None)
+    assert words == ["batch-1", "--from", "implementers.correct", "--outcome", "done", "--finding", "f1",
+                     "--task", "t1"]
+
+
 def test_a_script_s_bad_usage_fails_the_run_as_broken_never_routed(monkeypatch, tmp_path):
-    calls = program(monkeypatch, tmp_path, lambda c, w: rt.reply("refused", "bad usage",
+    calls = program(monkeypatch, tmp_path, lambda c, _w: rt.reply("refused", "bad usage",
                                                                  errors=[{"reason": "bad usage", "names": ["x"]}]))
     out = rt.runner(NODE)({"inputs": {"batch": "batch-1"}})
     assert len(calls) == 1 and out["last"]["refused"]["outcome"] == "broken"
@@ -74,7 +84,7 @@ def test_a_script_s_bad_usage_fails_the_run_as_broken_never_routed(monkeypatch, 
 def test_a_route_refusal_refuses_the_run_with_the_node_runs_before_it(monkeypatch, tmp_path):
     """graph-runner r8: the route's reasons and names, and every node run already run with its outcome and cost."""
     untaken = [{"reason": "graph node outcome no graph transition takes", "names": ["graph node:x"]}]
-    program(monkeypatch, tmp_path, lambda c, w: rt.reply("refused", errors=untaken) if c == ROUTE["command"]
+    program(monkeypatch, tmp_path, lambda c, _w: rt.reply("refused", errors=untaken) if c == ROUTE["command"]
             else rt.reply("failed", cost=0.5, text="{}"))
     out = rt.runner(NODE)({"inputs": {"batch": "batch-1"}})
     earlier = {"node": "batches.resume", "outcome": "done", "cost": 0.25}

@@ -11,11 +11,6 @@ from backlog_items import find
 from batch_testing import commit_on
 from batches_run_paths_testing import BATCH, World, compiled, run
 
-UNFOUND = pytest.mark.xfail(strict=True, reason=(
-    "defect: the program routes an implementers.correct node run with no --finding: langgraph_runtime.spelled spells "
-    "its request's `review finding` as `--review finding`, an option work batch route does not take, so the route "
-    "refuses it with `finding not named`"))
-
 
 @pytest.fixture(scope="module")
 def source(tmp_path_factory):
@@ -65,7 +60,6 @@ def test_a_submit_refused_for_two_conflicting_tasks_repairs_the_later(source, tm
     assert len(submits(world)) == 2 and world.batch().status == "awaiting-merge"
 
 
-@UNFOUND
 def test_two_review_rounds_with_fix_now_findings_then_a_clean_one(source, tmp_path):
     world = World(tmp_path, ["i1"], rounds=[["i1"], ["i1"]])
     outcome(run(source, world), "done")

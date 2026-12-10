@@ -162,13 +162,21 @@ def parameters(model, contract, operation):
 
 def routing(model, cli, operation):
     """The route command of the service of `operation` (decision 0193): the command the CLI adapter contract binds to
-    `<service>.route`, its parameters as the contract spells them and the options only the CLI has; None without one."""
+    `<service>.route`, its parameters as the contract spells them, the options only the CLI has and, for each of
+    those the contract spells a thing with, the thing's name and its option (`spells`, i1390: `review finding`
+    `--finding`); None without one."""
     name = "%s.route" % operation.rpartition(".")[0]
     bound = cli.operations.get(name) if cli is not None else None
     if bound is None or not bound.command:
         return None
-    return {"command": bound.command, "parameters": parameters(model, cli, name),
-            "options": list(bound.cli_only or [])}
+    options = list(bound.cli_only or [])
+    spells = {}
+    for op in cli.operations.values():
+        for key, p in op.parameters.items():
+            if p.option in options:
+                spells.setdefault(key, p.option)
+    return {"command": bound.command, "parameters": parameters(model, cli, name), "options": options,
+            "spells": spells}
 
 
 def entered(model, operation):
