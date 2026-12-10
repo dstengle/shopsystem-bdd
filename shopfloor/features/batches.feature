@@ -3138,6 +3138,59 @@ Feature: Batches
     Then the batches service completes the request to run the batch b1
     And the batches service names the proposed change p1
 
+  @g355 @r355
+  Scenario: A node run with a replied reason whose outcome no transition takes, as an agent's failed reply with its own reason, is refused naming that reason
+    Given a node run n1
+    And a graph node g1
+    And the node run n1 is for the graph node g1
+    And an operation outcome o1
+    And the node run n1 has the operation outcome o1
+    And a replied reason r1
+    And the node run n1 has the replied reason r1
+    And no graph transition leaves the graph node g1
+    And a batch b1
+    When the driver routes the node run n1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the graph node g1
+    And the batches service names the operation outcome o1
+    And the batches service names the replied reason r1
+    And the batches service names `graph node outcome no graph transition takes`
+
+  @g356 @r356
+  Scenario: A run whose task's build fails is refused, naming the task
+    Given a task t1
+    And the driver builds the task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the person runs the batch b1
+    When the implementers service fails the request to build the task t1
+    Then the batches service refuses the request to run the batch b1
+    And the batches service names the task t1
+
+  @g357 @r357
+  Scenario: A run whose task's repair fails is refused, naming the task
+    Given a task t1
+    And the driver repairs the task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And the person runs the batch b1
+    When the implementers service fails the request to repair the task t1
+    Then the batches service refuses the request to run the batch b1
+    And the batches service names the task t1
+
+  @g358 @r358
+  Scenario: A run whose finding's correction fails is refused, naming the review finding
+    Given a review finding r2
+    And the driver corrects the review finding r2
+    And a proposed change p1
+    And a batch b1
+    And the batch b1 has the proposed change p1
+    And the review finding r2 is on the proposed change p1
+    And the person runs the batch b1
+    When the implementers service fails the request to correct the review finding r2
+    Then the batches service refuses the request to run the batch b1
+    And the batches service names the review finding r2
+
   @g359 @r359
   Scenario: A task whose workspace holds a kept change citing no item of the batch through a merge of another task's branch is repaired with that branch, to merge it again, while the batch's submit is refused at most twice in a row for one reason
     Given a refused submit r2

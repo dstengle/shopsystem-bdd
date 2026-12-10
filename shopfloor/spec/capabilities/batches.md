@@ -598,6 +598,21 @@ graph: batches.run
 graph: batches.run
 - [r354] While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.
 
+### [g355] A node run with a replied reason whose outcome no transition takes, as an agent's failed reply with its own reason, is refused naming that reason
+- [r355] While a node run for a graph node has an operation outcome and the node run has a replied reason and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome, the replied reason and the `graph node outcome no graph transition takes` reason.
+
+### [g356] A run whose task's build fails is refused, naming the task
+graph: batches.run
+- [r356] If the implementers service fails the request to build a task of a batch, then the batches service shall refuse the request to run the batch and name the task.
+
+### [g357] A run whose task's repair fails is refused, naming the task
+graph: batches.run
+- [r357] If the implementers service fails the request to repair a task of a batch, then the batches service shall refuse the request to run the batch and name the task.
+
+### [g358] A run whose finding's correction fails is refused, naming the review finding
+graph: batches.run
+- [r358] If the implementers service fails the request to correct a review finding on the proposed change of a batch, then the batches service shall refuse the request to run the batch and name the review finding.
+
 ### [g359] A task whose workspace holds a kept change citing no item of the batch through a merge of another task's branch is repaired with that branch, to merge it again, while the batch's submit is refused at most twice in a row for one reason
 graph: batches.run
 - [r359] While a batch has at most two refused submits and the workspace of a task of the batch has a branch and the workspace of another task of the batch holds a kept change that merges the branch and the workspace of the task holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch.

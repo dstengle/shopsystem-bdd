@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r261, r264, r271, r290, r293, r320-r332, r337, r348, r353, r354): one function a transition line,
+batches r261, r264, r271, r290, r293, r320-r332, r337, r348, r353, r354, r356-r358): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -155,6 +155,29 @@ def park_uncorrected(run):
     """r332: the item a review finding cites, whose correction is refused with an open question, is parked with the
     question."""
     return [request("batches.park", batch=run.batch.name, item=run.item, question=question(run))]
+
+
+def _failed(run, names):
+    """The run's end refused, with the agent's own reason, naming what its failed request was about (r356-r358)."""
+    return ends("refused", "; ".join(run.reasons) or None, names)
+
+
+@decides("implementers.build", "failed", "batches#r356", None, exit="refused")
+def failed_build(run):
+    """r356: a task whose build fails ends the run refused, naming the task."""
+    return _failed(run, ["task:%s" % run.task.task])
+
+
+@decides("implementers.repair", "failed", "batches#r357", None, exit="refused")
+def failed_repair(run):
+    """r357: a task whose repair fails ends the run refused, naming the task."""
+    return _failed(run, ["task:%s" % run.task.task])
+
+
+@decides("implementers.correct", "failed", "batches#r358", None, exit="refused")
+def failed_correction(run):
+    """r358: a review finding whose correction fails ends the run refused, naming the review finding."""
+    return _failed(run, ["review finding:%s" % run.finding])
 
 
 def _submit(run):

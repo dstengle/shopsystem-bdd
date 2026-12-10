@@ -3951,6 +3951,79 @@ shall [x3: agent the person (constant), x4: service the batches service (constan
     name(e3, subject: x4, object: x2)
 ```
 
+## r355
+From: i1404 r355.
+
+```reading
+While a node run for a graph node has an operation outcome and the node run has a replied reason and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome, the replied reason and the `graph node outcome no graph transition takes` reason.
+shall [x6: agent the driver (constant), x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x10: reason `graph node outcome no graph transition takes` (parameter)]
+  while [x1: node run, x2: graph node, x3: operation outcome, x4: replied reason]
+    for(x1, x2)
+    of(x3, x1)
+    of(x4, x1)
+    not [x5: graph transition]
+      leave(subject: x5, object: x2)
+      in(x3, x5)
+  if [x7: batch]
+    request(e1, batches.route, subject: x6, object: x1)
+    param(e1, batch, x7)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x2)
+    name(e4, subject: x8, object: x3)
+    name(e5, subject: x8, object: x4)
+    name(e6, subject: x8, object: x10)
+```
+
+## r356
+From: i1404 r356.
+
+```reading
+If the implementers service fails the request to build a task of a batch, then the batches service shall refuse the request to run the batch and name the task.
+shall [x1: service the implementers service (constant), x5: service the batches service (constant)]
+  if [x2: request, x3: task, x4: batch]
+    of(x3, x4)
+    request(x2, implementers.build, object: x3)
+    fail(e1, subject: x1, object: x2)
+  response [x6: request]
+    request(x6, batches.run, object: x4)
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r357
+From: i1404 r357.
+
+```reading
+If the implementers service fails the request to repair a task of a batch, then the batches service shall refuse the request to run the batch and name the task.
+shall [x1: service the implementers service (constant), x5: service the batches service (constant)]
+  if [x2: request, x3: task, x4: batch]
+    of(x3, x4)
+    request(x2, implementers.repair, object: x3)
+    fail(e1, subject: x1, object: x2)
+  response [x6: request]
+    request(x6, batches.run, object: x4)
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r358
+From: i1404 r358.
+
+```reading
+If the implementers service fails the request to correct a review finding on the proposed change of a batch, then the batches service shall refuse the request to run the batch and name the review finding.
+shall [x1: service the implementers service (constant), x6: service the batches service (constant)]
+  if [x2: request, x3: review finding, x4: batch, x5: proposed change]
+    of(x5, x4)
+    on(x3, x5)
+    request(x2, implementers.correct, object: x3)
+    fail(e1, subject: x1, object: x2)
+  response [x7: request]
+    request(x7, batches.run, object: x4)
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+```
+
 ## r359
 From: i1403 r359.
 
