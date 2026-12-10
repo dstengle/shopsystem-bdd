@@ -8,7 +8,7 @@ module: agents
 
 ## Terms
 
-- **the implementers service** (proper noun) → service implementers. The agents that write a batch's code, each building a task or repairing a task whose finish was refused, whichever adapter dispatches them.
 - **build** (verb, action) → operation implementers.build. An implementer writes a task's code in its workspace with the batch brief and commits it citing the task's item. Forms: builds, built. Frame: <actor> builds <task>.
 - **correct** (verb, action) → operation implementers.correct. An implementer changes a batch's code so that a review finding to fix now no longer holds, and commits the fix citing the finding's item. Forms: corrects, corrected. Frame: <actor> corrects <review finding>.
 - **repair** (verb, action) → operation implementers.repair. An implementer changes the code of a task whose finish or submit was refused until the task can be finished or submitted. Forms: repairs, repaired. Frame: <actor> repairs <task>.
+- **the implementers service** (proper noun) → service implementers. The agents that write a batch's code, each building a task, repairing a task whose finish or submit was refused or correcting a review finding, any of which can fail, whichever adapter dispatches them.
