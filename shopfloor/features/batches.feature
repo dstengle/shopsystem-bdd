@@ -3115,3 +3115,14 @@ Feature: Batches
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the driver parks the item i1
     And the driver names the reason r2
+
+  @g354 @r354
+  Scenario: A run of a batch awaiting merge ends at once
+    Given a batch b1
+    And the status of the batch b1 is `awaiting-merge`
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And the person runs the batch b1
+    When the person runs the batch b1
+    Then the batches service completes the request to run the batch b1
+    And the batches service names the proposed change p1

@@ -2502,6 +2502,7 @@ command = "work batch run"
 requirements = [
   "batches#r325: While a batch is `building`, when the person runs the batch, the driver shall resume the batch.",
   "batches#r326: While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.",
+  "batches#r354: While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.",
 ]
 [operations."batches.run".parameters]
 batch = { positional = 1, example = "batch-1" }

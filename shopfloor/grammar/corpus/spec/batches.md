@@ -3922,3 +3922,20 @@ shall [x11: service the batches service (constant), x13: agent the driver (const
     request(e2, batches.park, subject: x13, object: x5)
     name(e3, subject: x13, object: x4)
 ```
+
+## r354
+From: i1399 r354.
+
+```reading
+While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.
+shall [x3: agent the person (constant), x4: service the batches service (constant)]
+  while [x1: batch, x2: proposed change]
+    status(x1) = `awaiting-merge`
+    of(x2, x1)
+  when
+    request(e1, batches.run, subject: x3, object: x1)
+  response [x5: request]
+    request(x5, batches.run, object: x1)
+    complete(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
