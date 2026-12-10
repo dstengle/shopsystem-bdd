@@ -2105,17 +2105,6 @@ Feature: Batches
     When the implementers service completes the request to build the task t1
     Then the driver finishes the task t1
 
-  @g265 @r265
-  Scenario: A batch whose last task is finished is submitted
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the status of the task t1 is `done`
-    And the driver finishes the task t1
-    And the batch b1 has the task t1
-    When the batches service completes the request to finish the task t1
-    Then the driver submits the batch b1
-
   @g267 @r267
   Scenario: A proposed change reviewed has its review concluded
     Given a proposed change p1
@@ -2365,17 +2354,6 @@ Feature: Batches
     And the driver builds the task t2 with the batch brief b2
     And the batch b1 has the batch brief b3
     And the driver builds the task t3 with the batch brief b3
-
-  @g294 @r294
-  Scenario: A resumed batch whose every task is done is submitted
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the batch b1 has the task t1
-    And the status of the task t1 is `done`
-    And the batches service resumes the batch b1
-    When the batches service completes the request to resume the batch b1
-    Then the driver submits the batch b1
 
   @g295 @r295
   Scenario: A batch submitted writes each changelog entry of its tasks into the changelog and keeps none of them
@@ -2772,3 +2750,49 @@ Feature: Batches
     And the batches service names the graph node g1
     And the batches service names the operation outcome o1
     And the batches service names `graph node outcome no graph transition takes`
+
+  @g327 @r327
+  Scenario: A batch whose every task of an item still in it is done when a task is finished is submitted
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is not `needs-input`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And a task t1
+    And the driver finishes the task t1
+    And the batch b1 has the task t1
+    When the batches service completes the request to finish the task t1
+    Then the driver submits the batch b1
+
+  @g328 @r328
+  Scenario: A batch whose every task of an item still in it is done when an item is parked is submitted
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is not `needs-input`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And an item i2
+    And the driver parks the item i2
+    And the batch b1 holds the item i2
+    When the batches service completes the request to park the item i2
+    Then the driver submits the batch b1
+
+  @g329 @r329
+  Scenario: A resumed batch whose every task of an item still in it is done is submitted
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is not `needs-input`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the driver submits the batch b1
