@@ -658,7 +658,15 @@ batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
 
 #### `shop work batch status`
 
-Prints where a batch stands: its items, its tasks, its reviews. With no batch, the open one. Writes nothing.\
+Prints where a batch stands: its items, its tasks, its reviews. With no batch, the open one. With `--json` the
+envelope's `content.batch` is the batch in the read object form, the form a graph's read bindings read: an object of
+its `id`, its `kind`, each attribute of its kind (`status`) and each relation word with the ids it relates (`holds`
+its items, `has` its tasks, workspaces, kept changes, proposed change and reviews), its plan's fields beside; and,
+each in the same form, under `items`, `tasks`, `workspaces` (each task's worktree, `batch-<n>-t<k>`), `kept changes`
+(the commits of a task after its lines commit, by full hash: `cites`, `for`, `touches`, `conflicts with`), `files`,
+`proposed changes` (the pull request, by URL), `reviews` (`review-<k>`), `review findings` (`grade`, `triage`,
+`status`, `on`, `cites`), `refused finishes` (`t<k>-refused-<j>`) and `reasons`. A thing had is `of` what has it,
+a thing held `in` what holds it. Writes nothing.\
 Synopsis: `shop work batch status [--json] [batch]`
 
 ```console
