@@ -33,6 +33,7 @@ object workspace
 object kept change
   relations: for → review finding (many); touches → file (many); cites → item (many)
   relations: conflicts with → kept change (many)
+  relations: merges → branch (many)
 
 object batch kind of file
   attributes: status: building | in-review | awaiting-merge | merged | abandoned

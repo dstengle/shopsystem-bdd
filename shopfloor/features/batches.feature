@@ -3070,26 +3070,6 @@ Feature: Batches
     And the batches service names the replied reason r1
     And the batches service names `graph node refused with no next request`
 
-  @g350 @r350
-  Scenario: Every task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch is repaired with the kept change and its branch, while the batch's submit is refused at most twice in a row for one reason
-    Given a refused submit r2
-    And a batch b1
-    And the batch b1 has the refused submit r2
-    And a refused submit r3
-    And the batch b1 has the refused submit r3
-    And a task t1
-    And the batch b1 has the task t1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the workspace w1 holds the kept change k1
-    And no task of the batch b1 has the kept change k1
-    And the kept change k1 cites no item in the batch b1
-    And the batches service submits the batch b1
-    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
-    Then the workspace w1 has the branch b2
-    And the driver repairs the task t1 with the kept change k1 and the branch b2
-
   @g351 @r351
   Scenario: The item of a task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch is parked, naming the reason, when the batch's submit is refused a third time in a row for one reason
     Given a refused submit r4
@@ -3157,3 +3137,52 @@ Feature: Batches
     When the person runs the batch b1
     Then the batches service completes the request to run the batch b1
     And the batches service names the proposed change p1
+
+  @g359 @r359
+  Scenario: A task whose workspace holds a kept change citing no item of the batch through a merge of another task's branch is repaired with that branch, to merge it again, while the batch's submit is refused at most twice in a row for one reason
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a refused submit r3
+    And the batch b1 has the refused submit r3
+    And a task t1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a branch b2
+    And the workspace w1 has the branch b2
+    And a task t2
+    And the batch b1 has the task t2
+    And a workspace w2
+    And the task t2 has the workspace w2
+    And a kept change k1
+    And the kept change k1 merges the branch b2
+    And the workspace w2 holds the kept change k1
+    And a kept change k2
+    And the workspace w2 holds the kept change k2
+    And no task of the batch b1 has the kept change k2
+    And the kept change k2 cites no item in the batch b1
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
+    Then the driver repairs the task t2 with the kept change k2 and the branch b2
+
+  @g360 @r360
+  Scenario: Every task whose workspace holds a kept change that no task of the batch has and that cites no item of the batch, through no merge of another task's branch, is repaired with the kept change and its own branch, while the batch's submit is refused at most twice in a row for one reason
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a refused submit r3
+    And the batch b1 has the refused submit r3
+    And a task t1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And no task of the batch b1 has the kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And no kept change in the workspace w1 merges a branch of a workspace of a task of the batch b1
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
+    Then the workspace w1 has the branch b2
+    And the driver repairs the task t1 with the kept change k1 and the branch b2
