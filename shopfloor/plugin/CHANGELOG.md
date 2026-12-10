@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.64 | [0.64.0](#0640-changelog-entries-that-never-conflict-two-whose-clauses-in-a-line-and-graph-runs-that-read-the-shops-own-status) |
 | 0.63 | [0.63.0](#0630-batches-that-stop-instead-of-looping-the-graph-runner-port-and-the-first-adapter-specs) |
 | 0.62 | [0.62.0](#0620-an-overlap-of-two-lines-on-one-trigger-found-and-execution-graphs-compiled-into-runnable-programs) |
 | 0.61 | [0.61.0](#0610-agents-leave-the-whole-suite-to-review-a-branch-conflict-settled-by-the-tasks-implementer-and-a-response-that-names-an-operation-read-as-its-request) |
@@ -48,6 +49,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+## 0.64.0: changelog entries that never conflict, two whose clauses in a line, and graph runs that read the shop's own status
+
 - **`work batch advance` fans its repairs and corrections out** (i1342, batches r310-r312): a refused submit's `fix
   task` lists every task whose branch holds a kept change citing no item, each with its `kept change`, or every task of
   the later item of a conflict, with the file and the branch to merge; `fix finding` lists every open `fix now` finding
@@ -71,18 +74,18 @@ been renamed or retired since.
 - **`work batch done` keeps the count of a task's refused finishes** (i1340, batches r291, r292): each refusal of
   the finish is kept with its reason and a finish done forgets them, so any driver, not only `work batch advance`, reads
   how often a task's finish was refused in a row and parks its item at the third.
-- **A langgraph program refuses a node's outcome whose transition's condition does not hold** (i1338, graph-runner
+- **A langgraph run refuses a node's outcome whose transition's condition does not hold** (i1338, graph-runner
   r13): where a transition takes the node's outcome but its While condition does not hold of the thing the run's
   request names, the run is refused naming the node and the outcome, with each node run's outcome and cost, rather
   than ending with no outcome.
 - **`work chore` replaces the chore of a ready item too** (i1328, drafting r139): a ready item that holds a chore
   takes another in its place, so widening a ready chore waits neither for its batch to open nor for `work reopen`;
   a ready item that holds requirement lines is still refused.
-- **A langgraph program checks and evaluates a comparison of two things' values** (i1275): a While condition
+- **A langgraph run checks and evaluates a comparison of two things' values** (i1275): a While condition
   saying the T of one thing is after, before or the same as the T of another is refused when no read binding
   supplies either thing's attribute, and evaluated over the read objects' values in the attribute's order, where
-  the program raised `cannot evaluate cmp2` before.
-- **A langgraph program's read binding is given only the things its operation takes, and a refused read fails the
+  the run raised `cannot evaluate cmp2` before.
+- **A langgraph graph's read binding is given only the things its operation takes, and a refused read fails the
   run** (i1334, the LangGraph adapter's r11-r13): a read binding's command is given the id of each thing the run's
   request names of a kind its operation's parameters name, as `cli.toml` spells them, where it was given every one
   (`work batch status --json batch-313 t1`, bad usage); a read whose command is refused, fails or breaks ends the
@@ -119,7 +122,7 @@ been renamed or retired since.
 - **The batch workflow reads a question an implementer asks in its own words** (i1305): `workflows/batch.js` takes
   a reply whose report has a `QUESTION:` line, or ends in a question naming no commit, as the task's open question and
   passes it to `work batch advance --question`, so the item is parked instead of its build being dispatched again.
-- **A langgraph program's read bindings read the run's thing at their reply path** (i1320): `graph.toml`'s
+- **A langgraph graph's read bindings read the run's thing at their reply path** (i1320): `graph.toml`'s
   `[reads.<object>]` gains an optional `reply_path` (`batch.tasks`); each read binding's command is given the id of
   the thing the run's request names, its read objects are those at its reply path in the reply, and a read object
   without a model attribute the binding supplies ends the run `broken`, naming the read binding, the object and the
