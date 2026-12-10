@@ -786,3 +786,34 @@ shall [x2: thing `reply-reason` (parameter), x6: agent the person (constant), x7
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x3)
 ```
+
+## r52
+From: i1344 r52.
+
+```reading
+When the person parses a requirement that uses `rc-whose-and`, the language service shall complete the request.
+shall [x1: agent the person (constant), x3: thing `rc-whose-and` (parameter), x4: service the language service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x2: requirement]
+    use(subject: x2, object: x3)
+    request(e1, language.parse, subject: x1, object: x2)
+  response
+    complete(e2, subject: x4, object: x5)
+```
+
+## r53
+From: i1344 r53.
+
+```reading
+When the person parses a requirement that uses `rc-whose-and` with the logical form, the language service shall return a logical form that holds a fan-out that holds two restrictions.
+shall [x1: agent the person (constant), x3: thing `rc-whose-and` (parameter), x4: service the language service (constant)]
+  when [x2: requirement]
+    use(subject: x2, object: x3)
+    request(e1, language.parse, subject: x1, object: x2)
+    param(e1, logical form, on)
+  response [x5: logical form, x6: fan-out, x7: restriction, x8: restriction]
+    in(x7, x6)
+    distinct(x8, x7)
+    in(x8, x6)
+    in(x6, x5)
+    return(e2, subject: x4, object: x5)
+```

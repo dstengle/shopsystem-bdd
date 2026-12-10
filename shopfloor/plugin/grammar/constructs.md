@@ -1141,7 +1141,7 @@ a response's request of an operation of every thing, each with parameters that m
 - Since: i1231
 - Form: <doer> shall <operation verb> every <noun> with the <parameter> of the <noun>
 - Functions: `k_\w+_ActReq_k_\w+`
-- Cited by: parsing#r43, parsing#r44
+- Cited by: consistency#r60, graphs#r65, parsing#r43, parsing#r44
 - Context: `grammar/corpus/constructs/request/`
 - Example and its reading:
 

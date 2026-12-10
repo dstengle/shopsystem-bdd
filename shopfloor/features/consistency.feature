@@ -873,3 +873,15 @@ Feature: Consistency
     And the specification service returns the requirement r4
     And the specification service does not return the requirement r5
     And the specification service completes this request
+
+  @g60 @r60
+  Scenario: model logic translates a fan-out whose things two whose clauses pick out
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses `fan-out-request`
+    And the requirement r1 uses `rc-whose-and`
+    And a translation t1
+    And the requirement r1 has the translation t1
+    When the person examines this specification with the capability c1
+    Then the specification service returns the translation t1
