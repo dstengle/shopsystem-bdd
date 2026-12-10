@@ -7,12 +7,15 @@ A line reads "the batch has the task" as the task `of` the batch and "the batch 
 batch, so a relation `has` is given as `has` on the thing that has and `of` on the thing had, `holds` as `holds` and
 `in`; `on`, `touches`, `cites`, `for` and `conflicts with` (both ways) on the thing the line's subject is. Only the
 relations between the things the command returns are given, each word of them always, empty when it relates none:
-the batch; its tasks and items; each task's workspace (its worktree, `batch-<n>-t<k>`, while its branch is there), the
-kept changes it holds (the commits on its branch after the commit that keeps its item applied), the files they touch
-and the kept changes of an earlier task they conflict with (git merge-tree, batch_merge's `clashes`); the proposed
+the batch; its tasks and items; each task's workspace (the context folder in its worktree, `batch-<n>-t<k>`, while its
+branch is there), the kept changes it holds (the commits on its branch after the commit that keeps its item applied),
+the files they touch, relative to the context folder as git merge-tree gives them (i1376), and the kept changes of an
+earlier task they conflict with (git merge-tree, batch_merge's `clashes`); the proposed
 change (the pull request); its reviews and their review findings with their status; and each task's refused finishes
 in a row with their reason (batch_refusals). The ids: `batch-<n>`, `t<k>`, the item's, the worktree's name, the full
 commit hash, the file's path, the pull request's URL, `review-<k>`, `f<m>`, `t<k>-refused-<j>`, the reason's text."""
+import posixpath
+
 import backlog_items
 import batch_finding_status
 import batch_findings
@@ -84,8 +87,14 @@ def _kept(root, batch, task):
     for entry in filter(str.strip, out.split("\x1e")):
         head, _, names = entry.partition("\n")
         sha, items, fids = head.split("\x00")
-        found.append((sha, _split(items), _split(fids), [n for n in names.splitlines() if n.strip()]))
+        found.append((sha, _split(items), _split(fids), [_here(root, n) for n in names.splitlines() if n.strip()]))
     return found
+
+
+def _here(root, path):
+    """The path `path`, which git gives relative to its repository's top level, relative to the context folder `root`
+    (batch_git's `offset`): the same path where the context is the top level (i1376)."""
+    return posixpath.relpath(path, batch_git.offset(root).as_posix())
 
 
 def _split(said):
@@ -110,9 +119,10 @@ def _tasks(root, batch, things):
 
 
 def _workspace(root, batch, task, things):
-    """The task's workspace and the kept changes it holds: [(hash, files)]."""
+    """The task's workspace and the kept changes it holds: [(hash, files)]. Its worktree is the context folder in the
+    task's worktree, at its place below the top level (i1376)."""
     name = "%s-%s" % (batch.name, task.task)
-    tree = batch_git.trees_path(root) / name
+    tree = batch_git.trees_path(root).resolve() / name / batch_git.offset(root)
     things.add("workspace", name, branch=task.branch, worktree=str(tree) if tree.is_dir() else None)
     things.relate("task", task.task, "has", "workspace", name)
     things.relate("batch", batch.name, "has", "workspace", name)
