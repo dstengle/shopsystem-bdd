@@ -1790,3 +1790,41 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the graph declaration g1
     And the specification service names the operation o1
+
+  @g201 @r201
+  Scenario: An operation a graph declaration's requirement requests with no node binding fails the check
+    Given an operation o1
+    And the operation o1 has no graph declaration
+    And a requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And no node binding is for the operation o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the operation o1
+
+  @g202 @r202
+  Scenario: A node binding of an operation no domain model holds fails the check
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And no domain model holds the operation o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the node binding n1
+    And the specification service names the operation o1
+
+  @g203 @r203
+  Scenario: A node binding of an operation no graph declaration's requirement requests fails the check
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And no graph declaration holds a requirement that requests the operation o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the node binding n1

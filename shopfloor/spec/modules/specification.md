@@ -355,6 +355,7 @@ service scenarios
 object adapter contract kind of file
   relations: holds → operation (many)
   relations: holds → operation table (many)
+  relations: holds → node binding (many)
 
 object operation
   relations: holds → requirement (many)
@@ -687,4 +688,7 @@ object gap
 object gap form kind of artifact
 
 object failure kind of text
+
+object node binding
+  relations: for → operation (one)
 ```

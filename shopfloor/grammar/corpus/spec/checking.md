@@ -2802,3 +2802,62 @@ shall [x1: specification "the specification of this bounded context" (indexical)
     name(e3, subject: x6, object: x2)
     name(e4, subject: x6, object: x3)
 ```
+
+## r201
+From: i1413 r201.
+
+```reading
+While a graph declaration holds a requirement that requests an operation that has no graph declaration and no adapter contract holds a node binding for the operation, if the person validates this specification, then the specification service shall fail the check and name the operation.
+shall [x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: check "the check the trigger makes" (indexical)]
+  while [x1: graph declaration, x2: requirement, x3: operation]
+    not [x4: graph declaration]
+      of(x4, x3)
+    request(subject: x2, object: x3)
+    in(x2, x1)
+    not [x5: adapter contract, x6: node binding]
+      for(x6, x3)
+      in(x6, x5)
+  if
+    request(e1, specification.check, subject: x7, object: x8)
+  response
+    fail(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x3)
+```
+
+## r202
+From: i1413 r202.
+
+```reading
+While an adapter contract holds a node binding for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the node binding and the operation.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: check "the check the trigger makes" (indexical)]
+  while [x1: adapter contract, x2: node binding, x3: operation]
+    for(x2, x3)
+    in(x2, x1)
+    not [x4: domain model]
+      in(x3, x4)
+  if
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+    name(e4, subject: x7, object: x3)
+```
+
+## r203
+From: i1413 r203.
+
+```reading
+While an adapter contract holds a node binding for an operation and no graph declaration holds a requirement that requests the operation, if the person validates this specification, then the specification service shall fail the check and name the node binding.
+shall [x6: agent the person (constant), x7: specification "the specification of this bounded context" (indexical), x8: service the specification service (constant), x9: check "the check the trigger makes" (indexical)]
+  while [x1: adapter contract, x2: node binding, x3: operation]
+    for(x2, x3)
+    in(x2, x1)
+    not [x4: graph declaration, x5: requirement]
+      request(subject: x5, object: x3)
+      in(x5, x4)
+  if
+    request(e1, specification.check, subject: x6, object: x7)
+  response
+    fail(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x2)
+```
