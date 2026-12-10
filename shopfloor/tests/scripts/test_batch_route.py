@@ -31,7 +31,7 @@ def test_decisions_taken_by_node_outcome_and_reason():
     assert batch_route.taken("implementers.build", "refused", ["something else"]) == []
     assert [d.line for d in batch_route.taken("batches.finish", "refused", [])] == ["batches#r290"]
     assert [d.line for d in batch_route.taken("batches.finish", "refused", ["chore breaking"])] == [
-        "batches#r320", "batches#r290"]
+        "batches#r362", "batches#r290"]
     assert [d.line for d in batch_route.taken("batches.finish", "refused", ["bad usage"])] == ["batches#r290"]
     assert batch_route.taken("batches.resume", "refused", []) == []
 
@@ -78,12 +78,19 @@ def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):
     run = batch_route_build.Run(tmp_path, b, b.tasks[0], names=["file:src/a.py"], reasons=["chore breaking"])
     monkeypatch.setattr(batch_route_build.batch_refusals, "kept", lambda root, _key: {"reason": "r", "count": 2})
     monkeypatch.setattr(run, "kept_change", lambda branch=None: "abc1234" if branch == "batch-1-b1" else None)
-    assert decide("batches#r320", run) == [{"operation": "implementers.repair", "batch": "batch-1", "task": "t1",
+    brief = str(batch_route_build.batch_driver.path(tmp_path, "batch-1"))
+    assert decide("batches#r362", run) == [{"operation": "implementers.repair", "batch": "batch-1", "task": "t1",
                                             "item": "b1", "file": ["src/a.py"], "branch": "batch-1-b1",
-                                            "kept change": "abc1234"}]
+                                            "kept change": "abc1234", "scenario": [], "failure": [],
+                                            "refused finish": 2, "batch brief": brief}]
+    broke = batch_route_build.Run(tmp_path, b, b.tasks[0], reasons=["breaking scenario"],
+                                  names=["scenario:t.py::s", "failure:E  assert 1 == 2"])
+    monkeypatch.setattr(broke, "kept_change", lambda branch=None: "abc1234")
+    found = decide("batches#r361", broke)[0]
+    assert (found["file"], found["scenario"], found["failure"]) == ([], ["t.py::s"], ["E  assert 1 == 2"])
     assert decide("batches#r290", run) is None
     monkeypatch.setattr(batch_route_build.batch_refusals, "kept", lambda root, _key: {"reason": "r", "count": 3})
-    assert decide("batches#r320", run) is None
+    assert decide("batches#r362", run) is None
     assert [(r["operation"], r["item"]) for r in decide("batches#r290", run)] == [("batches.park", "b1")]
 
 

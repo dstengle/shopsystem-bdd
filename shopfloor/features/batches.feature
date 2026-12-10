@@ -2631,61 +2631,6 @@ Feature: Batches
     And the next request n2 is for the operation o2
     And the next request n2 holds the referent r1
 
-  @g320 @r320
-  Scenario: A task whose finish is refused for its breaking chore, at most twice in a row, is repaired
-    Given a refused finish r2
-    And a task t1
-    And the task t1 has the refused finish r2
-    And a refused finish r3
-    And the task t1 has the refused finish r3
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1 with the `chore breaking` reason
-    Then the driver repairs the task t1
-
-  @g321 @r321
-  Scenario: A task whose finish is refused for a file outside its chore, at most twice in a row, is repaired
-    Given a refused finish r2
-    And a task t1
-    And the task t1 has the refused finish r2
-    And a refused finish r3
-    And the task t1 has the refused finish r3
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1 with the `file outside the chore` reason
-    Then the driver repairs the task t1
-
-  @g322 @r322
-  Scenario: A task whose finish is refused for a kept change touching a feature, at most twice in a row, is repaired
-    Given a refused finish r2
-    And a task t1
-    And the task t1 has the refused finish r2
-    And a refused finish r3
-    And the task t1 has the refused finish r3
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1 with the `kept change touching a feature` reason
-    Then the driver repairs the task t1
-
-  @g323 @r323
-  Scenario: A task whose finish is refused for a Python file adding a layout path, at most twice in a row, is repaired
-    Given a refused finish r2
-    And a task t1
-    And the task t1 has the refused finish r2
-    And a refused finish r3
-    And the task t1 has the refused finish r3
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1 with the `Python file adding a layout path` reason
-    Then the driver repairs the task t1
-
-  @g324 @r324
-  Scenario: A task whose finish is refused for a Python file exceeding the size limit, at most twice in a row, is repaired
-    Given a refused finish r2
-    And a task t1
-    And the task t1 has the refused finish r2
-    And a refused finish r3
-    And the task t1 has the refused finish r3
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1 with the `Python file exceeding the size limit` reason
-    Then the driver repairs the task t1
-
   @g325 @r325
   Scenario: A building batch run is resumed
     Given a batch b1
@@ -3096,37 +3041,6 @@ Feature: Batches
     Then the driver parks the item i1
     And the driver names the reason r2
 
-  @g352 @r352
-  Scenario: A running task whose scenario breaks is not finished, naming the scenario and the breaking scenario reason
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is `in-batch`
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And the scenario s1 breaks in the workspace w1
-    And a session s2
-    When the session s2 finishes the task t1 with the batch b1
-    Then the batches service refuses this request
-    And the batches service names the scenario s1
-    And the batches service names `breaking scenario`
-
-  @g353 @r353
-  Scenario: A task whose finish is refused for a breaking scenario, at most twice in a row, is repaired
-    Given a refused finish r2
-    And a task t1
-    And the task t1 has the refused finish r2
-    And a refused finish r3
-    And the task t1 has the refused finish r3
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1 with the `breaking scenario` reason
-    Then the driver repairs the task t1
-
   @g354 @r354
   Scenario: A run of a batch awaiting merge ends at once
     Given a batch b1
@@ -3239,3 +3153,134 @@ Feature: Batches
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the workspace w1 has the branch b2
     And the driver repairs the task t1 with the kept change k1 and the branch b2
+
+  @g361 @r361
+  Scenario: A task whose finish is refused for a breaking scenario, at most twice in a row, is repaired with the scenario, its failure, the task's refused finishes and the batch brief
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 breaks in the workspace w1
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `breaking scenario` reason
+    Then the scenario s1 has the failure f1
+    And the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the scenario s1 and the failure f1 and the refused finish r4 and the batch brief b2
+
+  @g362 @r362
+  Scenario: A task whose finish is refused for its breaking chore, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `chore breaking` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @g363 @r363
+  Scenario: A task whose finish is refused for a file outside its chore, at most twice in a row, is repaired with the file, its refused finishes and the batch brief
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the chore c1 does not hold the file f1
+    And the kept change k1 touches the file f1
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `file outside the chore` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the file f1 and the refused finish r4 and the batch brief b2
+
+  @g364 @r364
+  Scenario: A task whose finish is refused for a kept change touching a feature, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `kept change touching a feature` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @g365 @r365
+  Scenario: A task whose finish is refused for a Python file adding a layout path, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `Python file adding a layout path` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @g366 @r366
+  Scenario: A task whose finish is refused for a Python file exceeding the size limit, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `Python file exceeding the size limit` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @g367 @r367
+  Scenario: A running task whose scenario breaks is not finished, naming the scenario, its failure and the breaking scenario reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 breaks in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the scenario s1
+    And the batches service names the failure f1
+    And the scenario s1 has the failure f1
+    And the batches service names `breaking scenario`

@@ -13,7 +13,7 @@ only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each chan
 change `.shop/`; `done` refuses a kept change that touches a feature (batches r277, b889), naming it, and one that
 adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming both, and one that
 leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, an own kept change citing no
-item (r347), naming it, and failing tests (r352), naming each scenario that broke, each with its reason."""
+item (r347), naming it, and failing tests (r367), naming each scenario that broke and its failure, each with its reason."""
 import shlex
 from pathlib import Path
 
@@ -43,7 +43,7 @@ from plumbing.shop_files import Refused
 
 TOUCHING, LAID = "kept change touching a feature", "Python file adding a layout path"     # finish's (r277, r278)
 OVER, UNCITED = "Python file exceeding the size limit", "kept change citing no item"     # finish's (r300, r347)
-BREAKING = "breaking scenario"      # finish's (r352)
+BREAKING = "breaking scenario"      # finish's (r367)
 
 TESTS = "python3 -m pytest -q -p work_items"
 
@@ -92,17 +92,18 @@ def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=
     (outcome_read, b943: `[batch] tests` may name a `shop` command); of a `key`, its last failures run first
     (batch_rerun, b474), and only a whole run's failures are run alone (review-1 f1); `extra` more of the run's
     environment (batch_serial's). A task's run (a `key`, not `alone`) that names failed tests is refused with the
-    `breaking scenario` reason, naming each (r352)."""
+    `breaking scenario` reason, naming each and its failure (r367)."""
     def run(args):
         return run_tests(root, tree, strict, workspace, unreached, extra=extra, args=args)
     command, done, whole = batch_rerun.ran(root, key, run) if key else run(()) + (True,)
     passed = batch_rerun.alone(root, key, run, done) if alone and key and whole else []
     if not passed and not outcome_read.holds(done):
-        tail = "\n".join((done.stdout + done.stderr).splitlines()[-20:])
+        out = done.stdout + done.stderr
         broke = batch_rerun.kept(root, key) if key and not alone else []
-        raise Refused("%s: %sthe tests `%s` failed in %s (%s):\n%s" % (
+        raise Refused("%s: %sthe tests `%s` failed in %s (%s):\n%s%s" % (
             command_name, "%s: %s: " % (BREAKING, ", ".join(broke)) if broke else "", command, tree,
-            outcome_read.why(done), tail), reason=BREAKING if broke else None, names=["scenario:%s" % i for i in broke])
+            outcome_read.why(done), "\n".join(out.splitlines()[-20:]), batch_rerun.said(out, broke)),
+            reason=BREAKING if broke else None, names=batch_rerun.named(out, broke))
     return passed
 
 

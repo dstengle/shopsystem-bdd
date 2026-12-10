@@ -7,13 +7,18 @@ them. A focused run that fails naming no test (an id gone, a usage error) falls 
 
 At `work batch review` (`alone`, b1188, reviews r23) a whole run that failed naming tests runs those ids alone once
 more: when they pass, nothing is kept and the ids are the scenarios that succeed alone, so a test broken only by the
-load of the whole suite neither fails the review nor sends a judging agent."""
+load of the whole suite neither fails the review nor sends a judging agent.
+
+A test's failure (`failure`, batches r367) is the last lines the run printed of it: of its section in pytest's
+failures report (`____ <test> ____`), its assertion and the end of its traceback, else its short summary line."""
 import re
 
 import outcome_read
 from batch_git import common_dir
 
 SUMMARY = re.compile(r"^(?:FAILED|ERROR) (\S.*?)(?: - .*)?$")
+HEADER = re.compile(r"^_{3,} (.+?) _{3,}$")       # a section of pytest's failures or errors report
+LAST = 15           # the lines of a failure kept
 
 
 def failed(output):
@@ -24,6 +29,33 @@ def failed(output):
         if match and match.group(1) not in found:
             found.append(match.group(1))
     return found
+
+
+def failure(output, test):
+    """The last lines `output` printed of the failed test `test`: its report section's, else its summary line."""
+    lines, name, found, inside = output.splitlines(), test.rpartition("::")[2], [], False
+    for line in lines:
+        header = HEADER.match(line.rstrip())
+        if header or line.startswith("==="):
+            inside = bool(header) and header.group(1).split(" ")[-1].split(".")[-1] == name
+            continue
+        if inside and line.strip():
+            found.append(line.rstrip())
+    if found:
+        return "\n".join(found[-LAST:])
+    return next((line.rstrip() for line in lines if SUMMARY.match(line.rstrip())
+                 and SUMMARY.match(line.rstrip()).group(1) == test), "")
+
+
+def named(output, ids):
+    """A breaking run's names (batches r367): each failed test, `scenario:<id>`, then each one's failure,
+    `failure:<text>` in the same order."""
+    return ["scenario:%s" % i for i in ids] + ["failure:%s" % failure(output, i) for i in ids]
+
+
+def said(output, ids):
+    """The failures of a breaking run said after its refusal: `failure of <id>:` and its text, each."""
+    return "".join("\n\nfailure of %s:\n%s" % (i, failure(output, i)) for i in ids)
 
 
 def where(root, key):

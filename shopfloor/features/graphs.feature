@@ -287,25 +287,6 @@ Feature: Graphs
     Then the specification service returns the graph g1
     And the graph g1 conforms to the Mermaid flowchart
 
-  @g22 @r22
-  Scenario: A graph compiled for a graph declaration's operation enters at that operation's node, whose outcomes are the graph's exits
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And a specification s1
-    And an operation outcome o2
-    And the operation o1 has the operation outcome o2
-    And an operation outcome o3
-    And the operation o1 has the operation outcome o3
-    And an operation outcome o4
-    And the operation o1 does not have the operation outcome o4
-    When the person compiles the specification s1 with the graph target and the operation o1
-    Then the entry node e1 holds the operation outcome o2
-    And the entry node e1 holds the operation outcome o3
-    And the entry node e1 does not hold the operation outcome o4
-    And the specification service returns the graph g2
-    And the graph g2 has the entry node e1
-
   @g23 @r23
   Scenario: An operation a member requirement requests is one node of the graph, also when a graph declaration is behind it
     Given a requirement r1
@@ -413,21 +394,6 @@ Feature: Graphs
     Then the missing exit m1 is for the operation outcome o2
     And the specification service returns the graph g2
     And the graph g2 holds the missing exit m1
-
-  @g38 @r38
-  Scenario: A graph compiled for a graph declaration's operation holds an exit node for each outcome of that operation
-    Given a graph declaration g1
-    And an operation o1
-    And the operation o1 has the graph declaration g1
-    And an operation outcome o2
-    And the operation o1 has the operation outcome o2
-    And a specification s1
-    And an exit node e1
-    And a graph g2
-    When the person compiles the specification s1 with the graph target and the operation o1
-    Then the exit node e1 is for the operation outcome o2
-    And the specification service returns the graph g2
-    And the graph g2 holds the exit node e1
 
   @g46 @r46
   Scenario: A specification compiled with the gherkin target and an operation is refused, naming the operation and the gherkin target
@@ -644,3 +610,41 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the specification service names the operation outcome o2
     And the specification service names the replied reason r2
+
+  @g75 @r75
+  Scenario: A graph compiled for a graph declaration's operation holds an exit node for each outcome of the operation and never names that outcome as a gap
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And an operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And a specification s1
+    And an exit node e1
+    And a graph g2
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the exit node e1 is for the operation outcome o2
+    And the specification service returns the graph g2
+    And the graph g2 holds the exit node e1
+    And the specification service does not name the operation outcome o2
+
+  @g76 @r76
+  Scenario: A graph compiled for a graph declaration's operation has an entry node with each outcome of the operation and names each gap as one name of the gap form
+    Given a graph declaration g1
+    And an operation o1
+    And the operation o1 has the graph declaration g1
+    And a specification s1
+    And a gap g2
+    And the gap g2 does not conform to the gap form
+    And an operation outcome o2
+    And the operation o1 has the operation outcome o2
+    And an operation outcome o3
+    And the operation o1 has the operation outcome o3
+    And an operation outcome o4
+    And the operation o1 does not have the operation outcome o4
+    When the person compiles the specification s1 with the graph target and the operation o1
+    Then the specification service does not name the gap g2
+    And the entry node e1 holds the operation outcome o2
+    And the entry node e1 holds the operation outcome o3
+    And the entry node e1 does not hold the operation outcome o4
+    And the specification service returns the graph g3
+    And the graph g3 has the entry node e1

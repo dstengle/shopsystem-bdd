@@ -31,7 +31,8 @@ def test_every_member_line_of_batches_run_has_a_routing_decision():
 
 def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     operations = batch_route._operations(plugin_home.PLACE)
-    assert operations["implementers.repair"] == ["task", "file", "branch", "kept change"]
+    assert operations["implementers.repair"] == ["task", "file", "branch", "kept change", "scenario", "failure",
+                                                 "refused finish", "batch brief"]
     assert operations["reviews.conclude"] == ["review", "batch"]
     b = batch("building", "b1", "b2", pr="https://x/pull/1")
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
@@ -102,6 +103,7 @@ def test_a_breaking_scenario_repairs_every_task_of_each_item_whose_scenario_brok
     broken = ["q/test_q.py::test_b1", "q/test_q.py::test_b2"]
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
     monkeypatch.setattr(batch_route_review.batch_broken, "failed", lambda root, _b: broken)
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": None, "count": 0})
     monkeypatch.setattr(batch_route_review.batch_broken, "_ids", lambda root, task: [task.item])
     monkeypatch.setattr(batch_route_review.batch_broken, "_scenario_tests",
                         lambda root, _b, ids: {("q/test_q.py", "test_" + i) for i in ids})
