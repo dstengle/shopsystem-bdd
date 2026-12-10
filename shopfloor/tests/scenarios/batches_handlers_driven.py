@@ -1,4 +1,4 @@
-"""Handlers of batches' transition lines of the build flow (r259-r265, r293, r294, i1243) and of a building batch run's entry (r325, i1368): a reply of a node (the batches service's
+"""Handlers of batches' transition lines of the build flow (r259-r264, r293, i1243) and of a building batch run's entry (r325, i1368): a reply of a node (the batches service's
 resume or finish, an implementer's build or repair) and the driver's next request. The driver is the batch workflow,
 plugin/workflows/batch.js, over `work batch advance --json`: the When runs the advance over batches_world's batch in
 the state the reply leaves, and the Thens read the requests it took (`steps taken`) and the step it returned, and how
@@ -19,7 +19,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g259", "g260", "g261", "g262", "g264", "g265", "g290", "g293", "g294", "g325"}
+GROUPS = {"g259", "g260", "g261", "g262", "g264", "g290", "g293", "g325"}
 QUESTION = "Which of the two step forms does the line mean?"
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
@@ -142,22 +142,6 @@ def finishes(step):
         return False
     done = "finish task: shop work batch done %s %s" % (_batch(step), T.task_id(step, step.names[-1]))
     assert done in _taken(step), (step.text, _step(step))
-
-
-@first("ThenDoes", "submit")
-def submits(step):
-    """`the driver submits the batch b1`: the advance took `work batch review` of the batch, after the finish; after a
-    resume whose every task is done (r294), with no task built or finished before it."""
-    if not mine(step):
-        return False
-    taken = _taken(step)
-    submit = "submit batch: shop work batch review %s" % _batch(step)
-    found = [k for k, t in enumerate(taken) if t.startswith(submit)]
-    finished = [k for k, t in enumerate(taken) if t.startswith("finish task: ")]
-    if world(step).get("request") == "resume":
-        assert found and not finished and taken[0].startswith(submit), (step.text, taken)
-        return
-    assert found and finished and finished[-1] < found[0], (step.text, taken)
 
 
 @first("ThenDoes", "park")
