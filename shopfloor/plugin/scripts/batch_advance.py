@@ -14,8 +14,8 @@ runs that is refused is not run again: the step polled after it is returned with
 task` with the tests its refused run failed, kept by batch_rerun (`failed tests`), the scenario that breaks in the
 task's workspace. Each step taken is returned under `steps taken`, as `<instruction>: <command>`.
 
-An implementer that refuses to build or repair a task with an open question (batches r259, r262, i1243), or to correct a
-review finding (r270, i1246), has the driver park the item: the question given (`--question <task or item> <text>`)
+An implementer that refuses to build or repair a task with an open question (batches r330, r331, i1243), or to correct a
+review finding (r332, i1246), has the driver park the item: the question given (`--question <task or item> <text>`)
 parks the task's item, or the finding's item, (`work batch park`) before any other step, taken as `park item`. A
 task whose finish is refused for one reason a third time in a row (batches r289, r290, i1330), as `work batch done`
 keeps the count (r291), has its item parked
