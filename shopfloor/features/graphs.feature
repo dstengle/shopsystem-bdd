@@ -566,3 +566,42 @@ Feature: Graphs
     And a shared referent s1
     When the person starts the graph g1 with the shared referent s1
     Then the specification service runs the graph g1 with the shared referent s1
+
+  @g71 @r71
+  Scenario: A graph compiled for a graph declaration's operation names each outcome of an operation its member requirements request that no member requirement handles
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And an operation outcome o2
+    And an operation o1
+    And the operation o1 has the operation outcome o2
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o3
+    And the operation o3 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And no requirement in the graph declaration g1 handles the operation outcome o2
+    When the person compiles the specification s1 with the graph target and the operation o3
+    Then the specification service returns the graph g2
+    And the specification service names the operation outcome o2
+
+  @g72 @r72
+  Scenario: A graph compiled for a graph declaration's operation names each refusal reason of an operation its member requirements request that no member requirement replies to
+    Given a requirement r1
+    And a specification s1
+    And the specification s1 holds the requirement r1
+    And a replied reason r2
+    And an operation outcome o2
+    And the operation outcome o2 has the replied reason r2
+    And an operation o1
+    And the operation o1 has the operation outcome o2
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o3
+    And the operation o3 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And no requirement in the graph declaration g1 has the replied reason r2
+    When the person compiles the specification s1 with the graph target and the operation o3
+    Then the specification service returns the graph g2
+    And the specification service names the operation outcome o2
+    And the specification service names the replied reason r2
