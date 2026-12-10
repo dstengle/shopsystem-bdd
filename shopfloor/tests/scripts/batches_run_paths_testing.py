@@ -141,7 +141,9 @@ class World:
     def process(self, argv, **kwargs):
         words = [w for w in argv[2:] if w != "--json"]
         if words[:2] == ["batch", "route"]:
-            return subprocess.run(argv, **kwargs)
+            python, program, *args = argv
+            passed = {k: v for k, v in kwargs.items() if k not in ("text", "capture_output")}
+            return shop_run.run(program, *args, python=python, **passed)
         with self.lock:
             self.calls.append(" ".join(words))
             said = self.command(words)
