@@ -1,39 +1,5 @@
 # graph-runner: every live line with its intended reading
 
-## r8
-From: i1295 r8.
-
-```reading
-While a graph holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the specification service runs the graph, then the graph runner shall refuse the request and name the graph node, the operation outcome, every node run of the graph, the operation outcome of every node run of the graph and the cost of every node run of the graph.
-shall [x5: service the specification service (constant), x6: service the graph runner (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: graph, x2: graph node, x3: operation outcome]
-    end with(subject: x2, object: x3)
-    in(x2, x1)
-    not [x4: graph transition]
-      leave(subject: x4, object: x2)
-      in(x3, x4)
-  if
-    request(e1, graph runner.run, subject: x5, object: x1)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x2)
-    name(e4, subject: x6, object: x3)
-    every [x8: node run]
-      of(x8, x1)
-      scope
-        name(e5, subject: x6, object: x8)
-    every [x9: node run]
-      of(x9, x1)
-      scope [x10: operation outcome]
-        of(x10, x9)
-        name(e6, subject: x6, object: x10)
-    every [x11: node run]
-      of(x11, x1)
-      scope [x12: cost]
-        of(x12, x11)
-        name(e7, subject: x6, object: x12)
-```
-
 ## r18
 From: i1383 r18.
 
@@ -126,4 +92,38 @@ shall [x7: service the specification service (constant), x8: service the graph r
       scope
         name(e3, subject: x8, object: x10)
     name(e4, subject: x8, object: x12)
+```
+
+## r23
+Retires: r8. From: i1402 r23.
+
+```reading
+While a graph holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the specification service runs the graph, then the graph runner shall refuse the request and name the graph node, the operation outcome, every node run of the graph, the operation outcome of every node run of the graph and the cost of every node run of the graph.
+shall [x5: service the specification service (constant), x6: service the graph runner (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: graph, x2: graph node, x3: operation outcome]
+    end with(subject: x2, object: x3)
+    in(x2, x1)
+    not [x4: graph transition]
+      leave(subject: x4, object: x2)
+      in(x3, x4)
+  if
+    request(e1, graph runner.run, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+    name(e4, subject: x6, object: x3)
+    every [x8: node run]
+      of(x8, x1)
+      scope
+        name(e5, subject: x6, object: x8)
+    every [x9: node run]
+      of(x9, x1)
+      scope [x10: operation outcome]
+        of(x10, x9)
+        name(e6, subject: x6, object: x10)
+    every [x11: node run]
+      of(x11, x1)
+      scope [x12: cost]
+        of(x12, x11)
+        name(e7, subject: x6, object: x12)
 ```

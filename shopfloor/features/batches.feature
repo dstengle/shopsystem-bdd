@@ -3115,3 +3115,45 @@ Feature: Batches
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the driver parks the item i1
     And the driver names the reason r2
+
+  @g352 @r352
+  Scenario: A running task whose scenario breaks is not finished, naming the scenario and the breaking scenario reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 breaks in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the scenario s1
+    And the batches service names `breaking scenario`
+
+  @g353 @r353
+  Scenario: A task whose finish is refused for a breaking scenario, at most twice in a row, is repaired
+    Given a refused finish r2
+    And a task t1
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `breaking scenario` reason
+    Then the driver repairs the task t1
+
+  @g354 @r354
+  Scenario: A run of a batch awaiting merge ends at once
+    Given a batch b1
+    And the status of the batch b1 is `awaiting-merge`
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And the person runs the batch b1
+    When the person runs the batch b1
+    Then the batches service completes the request to run the batch b1
+    And the batches service names the proposed change p1

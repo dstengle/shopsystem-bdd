@@ -3922,3 +3922,61 @@ shall [x11: service the batches service (constant), x13: agent the driver (const
     request(e2, batches.park, subject: x13, object: x5)
     name(e3, subject: x13, object: x4)
 ```
+
+## r352
+From: i1395 r352.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario and the `breaking scenario` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `breaking scenario` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: scenario, x5: workspace]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x1)
+    of(x5, x3)
+    break(subject: x4, in: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
+```
+
+## r353
+From: i1395 r353.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "breaking scenario")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r354
+From: i1399 r354.
+
+```reading
+While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.
+shall [x3: agent the person (constant), x4: service the batches service (constant)]
+  while [x1: batch, x2: proposed change]
+    status(x1) = `awaiting-merge`
+    of(x2, x1)
+  when
+    request(e1, batches.run, subject: x3, object: x1)
+  response [x5: request]
+    request(x5, batches.run, object: x1)
+    complete(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
