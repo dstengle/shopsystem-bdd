@@ -24,96 +24,21 @@ the first that applies in this order: stop, review change, abandon batch, fix fi
 task, fix task (a conflict first, then an uncited commit), look at failure, submit batch (`pick`). Only the tasks of an item still `in-batch` count; a building
 batch with none of them stops. Each step names the command its result is reported through (`report`). The step is
 printed as lines, one `task:` line a task, and is the content of a `returned` response (the envelope under `--json`:
-`tasks`, and the first of them as `task`)."""
+`tasks`, and the first of them as `task`). The batch is read through batch_queries, the collection queries `work
+batch route` shares (decision 0193)."""
 from pathlib import Path
 
 import agent_models
-import backlog_items
 import batch_broken
-import batch_commits
 import batch_driver
 import batch_finding_status
 import batch_findings
-import batch_fix
-import batch_git
-import batch_merge
 import batch_plan
-import batch_tasks
+import batch_queries
 from plumbing.domain_envelope import Response
-from plumbing.shop_files import Refused
 
 INSTRUCTIONS = ("prepare task", "build task", "finish task", "submit batch", "review change", "fix finding", "fix task",
                 "look at failure", "park item", "abandon batch", "stop")
-
-
-def _in_batch(root, task):
-    try:
-        return backlog_items.find(root, task.item).status == "in-batch"
-    except Refused:
-        return False
-
-
-def _unfixed(root, batch):
-    """The open `fix now` findings with no commit on their item's branch citing them since the last review."""
-    cited = batch_fix.for_finding(root, batch)
-    return [f for f in batch_findings.open_findings(root, batch.name) if not cited.get(f.fid)]
-
-
-def _cites(root, since, branch, item):
-    """Whether a commit on `branch` after `since` has an `Item: <item>` trailer and no `Applied:` (or, before b874,
-    `Laid:`) one: an amendment `work batch amend` applies cites the item but builds nothing (b698)."""
-    out = batch_git.git(root, "log", "--format=%(trailers:key=Applied,valueonly,separator=%x2c)"
-                        "%(trailers:key=Laid,valueonly,separator=%x2c)%x09"
-                        "%(trailers:key=Item,valueonly,separator=%x2c)", "%s..%s" % (since, branch)).stdout
-    rows = (line.split("\t", 1) for line in out.splitlines() if "\t" in line)
-    return any(not laid.strip() and item in {c.strip() for c in cited.split(",")} for laid, cited in rows)
-
-
-def _built(root, batch, tasks):
-    """The ids of the running tasks whose branch holds a commit citing the task's item since the batch's lines commit:
-    the kept change its subagent reported."""
-    found = set()
-    for task in [t for t in tasks if t.status == "running"]:
-        try:
-            if _cites(root, batch_tasks.lines_commit(root, batch, task), task.branch, task.item):
-                found.add(task.task)
-        except Refused:          # no such branch yet: nothing built on it
-            pass
-    return found
-
-
-def _conflict(root, tasks):
-    """(the later task, the earlier one, the files) of the first two tasks whose branches conflict, in plan order, or
-    None."""
-    for j, later in enumerate(tasks):
-        for earlier in tasks[:j]:
-            files = batch_merge.clashes(root, earlier.branch, later.branch)
-            if files:
-                return later, earlier, files
-    return None
-
-
-def _uncited(root, batch, tasks):
-    """[(the task, its first kept change that cites no item it may cite)] of every task whose branch holds one since
-    its lines commit, in plan order, or None: what `work batch review` refuses (i1239, r310)."""
-    found = []
-    for task in tasks:
-        try:
-            bare = batch_commits.uncited(root, batch_tasks.lines_commit(root, batch, task), task.branch,
-                                         batch_tasks.citable(root, batch, task))
-        except Refused:
-            continue
-        if bare:
-            found.append((task, bare[0]))
-    return found or None
-
-
-def _parked(root, batch):
-    """Whether the batch holds items and every one of them is `needs-input` (b722)."""
-    try:
-        return bool(batch.tasks) and all(backlog_items.find(root, t.item).status == "needs-input" for t in batch.tasks)
-    except Refused:
-        return False
 
 
 def pick(batch, tasks, unfixed, built=(), broken=None, kept=False, clash=None, parked=False, bare=None):
@@ -202,16 +127,16 @@ def poll(root, name):
     i1316), every open `fix now` finding no commit cites yet that `fix finding` fans out over (`findings to fix`, the
     first of them `review finding`, r312) and the command to report through."""
     batch = batch_plan.find(root, name)
-    tasks = [t for t in batch.tasks if _in_batch(root, t)]
-    unfixed = _unfixed(root, batch) if batch.status == "building" else []
-    done = batch.status == "building" and tasks and all(t.status == "done" for t in tasks) and not unfixed
+    tasks = batch_queries.tasks(root, batch)
+    unfixed = batch_queries.unfixed(root, batch) if batch.status == "building" else []
+    done = batch_queries.all_done(batch, tasks) and not unfixed
     unfixed_run = done and not batch_broken.fixed(root, batch, tasks)     # a fix is submitted (b713)
     broken = batch_broken.task_of(root, batch, tasks) if unfixed_run else None
-    clash = _conflict(root, tasks) if done else None
-    bare = _uncited(root, batch, tasks) if done and clash is None else None
+    clash = batch_queries.conflict(root, tasks) if done else None
+    bare = batch_queries.uncited(root, batch, tasks) if done and clash is None else None
     kept = bool(unfixed_run and broken is None and batch_broken.failed(root, batch))
-    instruction, picked, finding = pick(batch, tasks, unfixed, _built(root, batch, tasks), broken, kept, clash,
-                                   batch.status == "building" and _parked(root, batch), bare)
+    instruction, picked, finding = pick(batch, tasks, unfixed, batch_queries.built(root, batch, tasks), broken, kept,
+                                        clash, batch.status == "building" and batch_queries.parked(root, batch), bare)
     clash = clash if instruction == "fix task" and clash and clash[0] in picked else None
     bare = bare if instruction == "fix task" and clash is None and bare and bare[0][0] in picked else None
     held = {task.task: sha for task, sha in bare or ()}

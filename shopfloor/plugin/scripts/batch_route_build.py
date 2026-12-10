@@ -1,0 +1,166 @@
+"""The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
+batches r259, r261, r262, r264, r265, r271, r274, r276, r289, r290, r293, r294): one function a transition line,
+registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
+refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
+task or item it names and the node's reply. A function returns every next request its line makes, each `request`
+naming every thing its operation takes, or None where its line's precondition does not hold; an exit line returns the
+run's end (`ends`). A precondition reads the batch through batch_queries, the queries `work batch next` shares."""
+from dataclasses import dataclass, field
+
+import batch_driver
+import batch_queries
+import batch_refusals
+
+DECISIONS = []      # every Decision, in the order registered
+
+
+@dataclass(frozen=True)
+class Decision:
+    node: str           # the graph node the transition leaves: its operation, `<service>.<operation>`
+    outcome: str        # the operation outcome it holds (None: the run's entry, requested by the person)
+    reason: str         # the refusal reason it holds, or None for any
+    line: str           # the requirement id of its transition line
+    reaches: str        # the operation of the graph node it reaches (None: an exit)
+    precondition: bool  # whether its line holds a precondition (a While) the function reads
+    decide: object = field(compare=False, default=None)
+
+
+@dataclass
+class Run:
+    """A node run routed: its batch (batch_plan's), the task, item and finding it names, and its reply (`reply`)."""
+    root: object
+    batch: object
+    task: object = None
+    item: str = None
+    finding: str = None
+    reasons: list = field(default_factory=list)
+    names: list = field(default_factory=list)
+    text: str = ""
+
+
+def decides(node, outcome, line, reaches, reason=None, precondition=False):
+    """Register the function as the routing decision of the transition line `line`."""
+    def mark(fn):
+        DECISIONS.append(Decision(node, outcome, reason, line, reaches, precondition, fn))
+        return fn
+    return mark
+
+
+def request(operation, **things):
+    """A next request of `operation` holding `things` (keyword `batch_brief` the thing `batch brief`)."""
+    return {"operation": operation, **{k.replace("_", " "): v for k, v in things.items()}}
+
+
+def ends(outcome, reason=None):
+    return {"ends": {"outcome": outcome, "reason": reason}}
+
+
+def _task(run):
+    return {"task": run.task.task, "item": run.task.item}
+
+
+def question(run):
+    """The question an open question asks: the reply's question, else its text."""
+    return next((n.split(":", 1)[-1] for n in run.names if n.startswith("question:")), None) or run.text.strip()
+
+
+def _park(run, asked):
+    return [request("batches.park", batch=run.batch.name, item=run.task.item, question=asked)]
+
+
+@decides("batches.run", None, "batches#r274", "batches.resume")
+def entry(run):
+    """r274: a batch run resumes the batch."""
+    return [request("batches.resume", batch=run.batch.name)]
+
+
+@decides("batches.resume", "done", "batches#r293", "implementers.build", precondition=True)
+def build_running(run):
+    """r293: a resumed building batch builds every running task with the batch brief."""
+    held = batch_queries.tasks(run.root, run.batch)
+    running = [t for t in held if t.status == "running"]
+    if run.batch.status != "building" or not running:
+        return None
+    brief = str(batch_driver.path(run.root, run.batch.name))
+    return [request("implementers.build", batch=run.batch.name, task=t.task, item=t.item, branch=t.branch,
+                    batch_brief=brief) for t in running]
+
+
+@decides("batches.resume", "done", "batches#r294", "batches.submit", precondition=True)
+def submit_resumed(run):
+    """r294: a resumed building batch whose every task is done is submitted."""
+    return _submit(run)
+
+
+@decides("implementers.build", "done", "batches#r264", "batches.finish")
+def finish_built(run):
+    """r264: a task built is finished."""
+    return [request("batches.finish", batch=run.batch.name, **_task(run))]
+
+
+@decides("implementers.build", "refused", "batches#r259", "batches.park", reason="open question")
+def park_unbuilt(run):
+    """r259: the item of a task whose build is refused with an open question is parked with the question."""
+    return _park(run, question(run))
+
+
+@decides("implementers.repair", "done", "batches#r261", "batches.finish")
+def finish_repaired(run):
+    """r261: a task repaired is finished again."""
+    return [request("batches.finish", batch=run.batch.name, **_task(run))]
+
+
+@decides("implementers.repair", "refused", "batches#r262", "batches.park", reason="open question")
+def park_unrepaired(run):
+    """r262: the item of a task whose repair is refused with an open question is parked with the question."""
+    return _park(run, question(run))
+
+
+def _submit(run):
+    if not batch_queries.all_done(run.batch, batch_queries.tasks(run.root, run.batch)):
+        return None
+    return [request("batches.submit", batch=run.batch.name)]
+
+
+@decides("batches.finish", "done", "batches#r265", "batches.submit", precondition=True)
+def submit_finished(run):
+    """r265: a building batch whose last task is finished is submitted."""
+    return _submit(run)
+
+
+def _refusals(run):
+    return batch_refusals.kept(run.root, "%s-%s" % (run.batch.name, run.task.task))
+
+
+@decides("batches.finish", "refused", "batches#r289", "implementers.repair", precondition=True)
+def repair_refused(run):
+    """r289: a task whose finish is refused at most twice in a row (as `work batch done` keeps the count) is repaired,
+    with the files the refusal names and the task's branch."""
+    if _refusals(run)["count"] >= batch_refusals.PARK_AT:
+        return None
+    files = [n.split(":", 1)[1] for n in run.names if n.startswith("file:")]
+    return [request("implementers.repair", batch=run.batch.name, **_task(run), file=files, branch=run.task.branch)]
+
+
+@decides("batches.finish", "refused", "batches#r290", "batches.park", precondition=True)
+def park_refused(run):
+    """r290: the item of a task whose finish is refused a third time in a row is parked, its question the reason."""
+    found = _refusals(run)
+    if found["count"] < batch_refusals.PARK_AT:
+        return None
+    why = found["reason"] or "; ".join(run.reasons)
+    return _park(run, batch_refusals.question(run.task.task, found["count"], why))
+
+
+@decides("batches.park", "done", "batches#r271", "batches.abandon", precondition=True)
+def abandon_parked(run):
+    """r271: a building batch whose every item is parked is abandoned."""
+    if run.batch.status != "building" or not batch_queries.parked(run.root, run.batch):
+        return None
+    return [request("batches.abandon", batch=run.batch.name)]
+
+
+@decides("batches.abandon", "done", "batches#r276", None)
+def abandoned(run):
+    """r276: a batch abandoned ends its run refused."""
+    return ends("refused", "batch abandoned")

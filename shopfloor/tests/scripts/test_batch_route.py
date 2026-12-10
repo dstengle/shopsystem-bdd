@@ -1,0 +1,87 @@
+"""batch_route and batch_route_build (decision 0193, batches r318, r319): each routing decision is registered with a
+transition line of batches.run; a node run's outcome and reason pick the decisions whose transitions hold them; a
+reply's reasons and names are read from an envelope, an implementer's reply or plain text; a request lacking a thing
+of its operation is the routing's fault; and the decisions' requests over a batch the queries read."""
+import json
+import re
+
+import batch_queries
+import batch_route
+import batch_route_build
+import pytest
+from batch_plan import Batch, Task
+from plumbing import layout, plugin_home
+
+
+def batch(status, *statuses):
+    tasks = [Task("t%d" % k, "b%d" % k, s, "batch-1-b%d" % k) for k, s in enumerate(statuses, 1)]
+    return Batch("batch-1", "batch/x/batch-1", status, "main", "abc", "batch-1", None, tasks)
+
+
+def test_every_decision_is_a_line_of_batches_run():
+    text = layout.of(plugin_home.HOME).capability("batches").read_text(encoding="utf-8")
+    graphed = set(re.findall(r"^graph: batches\.run\n- \[(r\d+)\]", text, re.MULTILINE))
+    lines = [d.line for d in batch_route_build.DECISIONS]
+    assert len(lines) == len(set(lines))
+    assert {line.split("#")[1] for line in lines} <= graphed
+
+
+def test_decisions_taken_by_node_outcome_and_reason():
+    assert [d.line for d in batch_route.taken("implementers.build", "refused", ["open question"])] == ["batches#r259"]
+    assert batch_route.taken("implementers.build", "refused", ["something else"]) == []
+    assert [d.line for d in batch_route.taken("batches.finish", "refused", [])] == ["batches#r289", "batches#r290"]
+    assert batch_route.taken("batches.resume", "refused", []) == []
+
+
+def test_a_reply_read(tmp_path):
+    envelope = tmp_path / "envelope.json"
+    envelope.write_text(json.dumps({"outcome": "refused", "errors": [{"reason": "chore breaking",
+                                                                       "names": ["file:src/a.py"]}]}))
+    assert batch_route.reply(str(envelope))[:2] == (["chore breaking"], ["file:src/a.py"])
+    asked = tmp_path / "reply.json"
+    asked.write_text(json.dumps({"report": "", "question": "Which one?"}))
+    assert batch_route.reply(str(asked))[:2] == (["open question"], ["question:Which one?"])
+    plain = tmp_path / "reply.txt"
+    plain.write_text("Which one?\n")
+    assert batch_route.reply(str(plain)) == ([], [], "Which one?\n")
+    assert batch_route.reply(None) == ([], [], "")
+
+
+def test_a_request_lacking_a_thing_is_broken():
+    operations = {"batches.finish": ["task", "batch"]}
+    assert batch_route.checked([{"operation": "batches.finish", "task": "t1", "batch": "batch-1"}], operations)
+    with pytest.raises(RuntimeError, match="holds no task"):
+        batch_route.checked([{"operation": "batches.finish", "batch": "batch-1"}], operations)
+
+
+def decide(line, run):
+    return next(d for d in batch_route_build.DECISIONS if d.line == line).decide(run)
+
+
+def test_resume_builds_the_running_or_submits_the_done(monkeypatch, tmp_path):
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    running = batch_route_build.Run(tmp_path, batch("building", "done", "running"))
+    built = decide("batches#r293", running)
+    assert [(r["operation"], r["task"]) for r in built] == [("implementers.build", "t2")]
+    assert "batch brief" in built[0]
+    assert decide("batches#r294", running) is None
+    done = batch_route_build.Run(tmp_path, batch("building", "done", "done"))
+    assert decide("batches#r293", done) is None
+    assert decide("batches#r294", done) == [{"operation": "batches.submit", "batch": "batch-1"}]
+
+
+def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):
+    b = batch("building", "running")
+    run = batch_route_build.Run(tmp_path, b, b.tasks[0], names=["file:src/a.py"], reasons=["chore breaking"])
+    monkeypatch.setattr(batch_route_build.batch_refusals, "kept", lambda root, key: {"reason": "r", "count": 2})
+    assert decide("batches#r289", run) == [{"operation": "implementers.repair", "batch": "batch-1", "task": "t1",
+                                            "item": "b1", "file": ["src/a.py"], "branch": "batch-1-b1"}]
+    assert decide("batches#r290", run) is None
+    monkeypatch.setattr(batch_route_build.batch_refusals, "kept", lambda root, key: {"reason": "r", "count": 3})
+    assert decide("batches#r289", run) is None
+    assert [(r["operation"], r["item"]) for r in decide("batches#r290", run)] == [("batches.park", "b1")]
+
+
+def test_an_abandoned_batch_ends_its_run_refused(tmp_path):
+    run = batch_route_build.Run(tmp_path, batch("abandoned", "done"))
+    assert decide("batches#r276", run) == {"ends": {"outcome": "refused", "reason": "batch abandoned"}}

@@ -1,0 +1,96 @@
+"""The collection queries a batch's drivers share (decision 0193): `work batch next`'s poll (batch_next) and `work
+batch route`'s routing decisions (batch_route_build) read a batch through these alone, so the workflow and the graph
+read one batch alike. Each reads the batch's tasks, branches and items as they stand and changes nothing: the tasks of
+an item still `in-batch` (`in_batch`, `tasks`), the open `fix now` findings no commit cites (`unfixed`), the running
+tasks whose branch holds a kept change citing their item (`built`), the first two tasks whose branches conflict
+(`conflict`), every task whose branch holds a kept change citing no item it may cite (`uncited`), whether every item
+of the batch is parked (`parked`) and whether every task is done (`all_done`)."""
+import backlog_items
+import batch_commits
+import batch_findings
+import batch_fix
+import batch_git
+import batch_merge
+import batch_tasks
+from plumbing.shop_files import Refused
+
+
+def in_batch(root, task):
+    """Whether the task's item is still `in-batch`."""
+    try:
+        return backlog_items.find(root, task.item).status == "in-batch"
+    except Refused:
+        return False
+
+
+def tasks(root, batch):
+    """The batch's tasks of items still `in-batch`, in plan order."""
+    return [t for t in batch.tasks if in_batch(root, t)]
+
+
+def all_done(batch, held):
+    """Whether the batch is `building`, holds tasks of in-batch items `held`, and every one of them is `done`."""
+    return batch.status == "building" and bool(held) and all(t.status == "done" for t in held)
+
+
+def unfixed(root, batch):
+    """The open `fix now` findings with no commit on their item's branch citing them since the last review."""
+    cited = batch_fix.for_finding(root, batch)
+    return [f for f in batch_findings.open_findings(root, batch.name) if not cited.get(f.fid)]
+
+
+def cites(root, since, branch, item):
+    """Whether a commit on `branch` after `since` has an `Item: <item>` trailer and no `Applied:` (or, before b874,
+    `Laid:`) one: an amendment `work batch amend` applies cites the item but builds nothing (b698)."""
+    out = batch_git.git(root, "log", "--format=%(trailers:key=Applied,valueonly,separator=%x2c)"
+                        "%(trailers:key=Laid,valueonly,separator=%x2c)%x09"
+                        "%(trailers:key=Item,valueonly,separator=%x2c)", "%s..%s" % (since, branch)).stdout
+    rows = (line.split("\t", 1) for line in out.splitlines() if "\t" in line)
+    return any(not laid.strip() and item in {c.strip() for c in cited.split(",")} for laid, cited in rows)
+
+
+def built(root, batch, held):
+    """The ids of the running tasks of `held` whose branch holds a commit citing the task's item since the batch's
+    lines commit: the kept change its subagent reported."""
+    found = set()
+    for task in [t for t in held if t.status == "running"]:
+        try:
+            if cites(root, batch_tasks.lines_commit(root, batch, task), task.branch, task.item):
+                found.add(task.task)
+        except Refused:          # no such branch yet: nothing built on it
+            pass
+    return found
+
+
+def conflict(root, held):
+    """(the later task, the earlier one, the files) of the first two tasks whose branches conflict, in plan order, or
+    None."""
+    for j, later in enumerate(held):
+        for earlier in held[:j]:
+            files = batch_merge.clashes(root, earlier.branch, later.branch)
+            if files:
+                return later, earlier, files
+    return None
+
+
+def uncited(root, batch, held):
+    """[(the task, its first kept change that cites no item it may cite)] of every task whose branch holds one since
+    its lines commit, in plan order, or None: what `work batch review` refuses (i1239, r310)."""
+    found = []
+    for task in held:
+        try:
+            bare = batch_commits.uncited(root, batch_tasks.lines_commit(root, batch, task), task.branch,
+                                         batch_tasks.citable(root, batch, task))
+        except Refused:
+            continue
+        if bare:
+            found.append((task, bare[0]))
+    return found or None
+
+
+def parked(root, batch):
+    """Whether the batch holds items and every one of them is `needs-input` (b722)."""
+    try:
+        return bool(batch.tasks) and all(backlog_items.find(root, t.item).status == "needs-input" for t in batch.tasks)
+    except Refused:
+        return False

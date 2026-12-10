@@ -60,6 +60,8 @@ def add_parsers(sub):
                                        "file, kept as a review")
     s.add_argument("batch")
     s.add_argument("--finding", required=True, help="the findings file of the person's comment on the pull request")
+    import batch_route
+    batch_route.add_parser(cmds)
 
 
 def _item(root, name):
@@ -212,10 +214,15 @@ def run(args):
     return batch_advance.cmd_run(args)
 
 
+def route(args):
+    import batch_route
+    return batch_route.cmd_route(args)
+
+
 def cmd_batch(args):
     return {"start": start, "status": status, "resume": resume, "done": done, "park": park, "amend": amend,
             "review": review, "brief": brief, "reviewed": reviewed, "reopen": reopen, "next": next_step,
-            "advance": advance, "run": run, "merged": merged, "abandon": abandon}[args.batch_cmd](args)
+            "advance": advance, "run": run, "route": route, "merged": merged, "abandon": abandon}[args.batch_cmd](args)
 
 
 COMMANDS = {"batch": cmd_batch}

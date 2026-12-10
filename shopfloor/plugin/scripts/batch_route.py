@@ -1,0 +1,149 @@
+"""`work batch route <batch> --from <operation> --outcome <outcome> --reply <file> [--task t | --item i | --finding f]`
+(decision 0193, batches r318, r319): the batches service routes a node run of batches.run, the graph node it ran
+(its operation, `--from`), the operation outcome it ended with and its reply, and returns every next request the
+transition lines leaving the node take on that outcome (batch_route_build's routing decisions), each holding every
+thing its operation takes, with the requirement id of its line (`lines`); an exit line gives the run's end (`ends`).
+A node run whose outcome (and refusal reason) no transition leaving its node holds is refused, naming the graph node,
+the outcome and the `graph node outcome no graph transition takes` reason, and nothing is changed: routing reads the
+batch, never writes it.
+
+The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
+errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
+(`{report, question}`), whose question refuses its request with the `open question` reason; or plain text, the
+question an open question asks. `--lines` lists every routing decision with its line, node, outcome, reason and the
+operation it reaches, so a compile names a line with no decision or a decision with no line."""
+import json
+from pathlib import Path
+
+import batch_plan
+import batch_route_build
+import domain_model
+from plumbing.domain_envelope import Response
+from plumbing.shop_files import Refused
+
+UNTAKEN = "graph node outcome no graph transition takes"
+TASKED = ("implementers.build", "implementers.repair", "batches.finish")
+
+
+def add_parser(cmds):
+    s = cmds.add_parser("route", help="route a node run of batches.run: the next requests the transitions leaving its "
+                                      "node take on its outcome, each with every thing its operation takes")
+    s.add_argument("batch", nargs="?", help="the batch, as batch-<n>")
+    s.add_argument("--from", dest="node", help="the graph node the run ran, as its operation <service>.<operation>")
+    s.add_argument("--outcome", help="the operation outcome the node run ended with: done, returned or refused")
+    s.add_argument("--reply", help="the file holding the node's reply")
+    s.add_argument("--task", help="the task the node run was about, as t<k>")
+    s.add_argument("--item", help="the item the node run was about")
+    s.add_argument("--finding", help="the review finding the node run was about, as f<m>")
+    s.add_argument("--lines", action="store_true", help="list every routing decision with its requirement id")
+
+
+def reply(path):
+    """(reasons, names, text) of the node's reply in the file `path` (none: no reply)."""
+    if not path:
+        return [], [], ""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError as why:
+        raise Refused("work batch route: no reply %s (%s)" % (path, why.strerror), reason="no reply",
+                      names=["file:%s" % path]) from None
+    try:
+        found = json.loads(text)
+    except ValueError:
+        return [], [], text
+    if not isinstance(found, dict):
+        return [], [], text
+    if str(found.get("question") or "").strip():
+        return ["open question"], ["question:%s" % found["question"].strip()], text
+    errors = [e for e in found.get("errors") or [] if isinstance(e, dict)]
+    return [str(e.get("reason")) for e in errors], [str(n) for e in errors for n in e.get("names") or []], text
+
+
+def taken(node, outcome, reasons):
+    """The routing decisions whose transition leaves `node` and holds `outcome` and one of `reasons` (or any)."""
+    return [d for d in batch_route_build.DECISIONS if d.node == node and d.outcome == outcome
+            and (d.reason is None or d.reason in reasons)]
+
+
+def _operations(root):
+    try:
+        model = domain_model.load(root)
+    except Refused:       # a context with no domain model: nothing to check a request against
+        return {}
+    return {"%s.%s" % (s, o.name): [p.name for p in o.parameters] for s, found in model.services.items()
+            for o in found.operations}
+
+
+def checked(requests, operations):
+    """Each request holds a thing of every parameter its operation takes: one that does not is the routing's fault."""
+    for found in requests:
+        missing = [p for p in operations.get(found["operation"], ()) if p not in found]
+        if missing:
+            raise RuntimeError("work batch route: a request of %s holds no %s" % (found["operation"], ", ".join(missing)))
+    return requests
+
+
+def _run(root, batch, node, args, reasons, names, text):
+    task = None
+    if args.task or (args.item and node in TASKED):
+        task = next((t for t in batch.tasks if t.task == args.task or (args.task is None and t.item == args.item)),
+                    None)
+        if task is None:
+            named = args.task or args.item
+            raise Refused("work batch route: %s has no task %s" % (batch.name, named), reason="task not in batch",
+                          names=["task:%s" % named])
+    if node in TASKED and task is None:
+        raise Refused("work batch route: a node run of %s names its task (--task)" % node, reason="task not named",
+                      names=["graph node:%s" % node])
+    return batch_route_build.Run(root, batch, task, args.item, args.finding, reasons, names, text)
+
+
+def route(root, args):
+    """The routed node run's response: returned with its next requests and end, or refused when no transition takes
+    its outcome."""
+    if args.lines:
+        return Response("returned", [{"line": d.line, "node": d.node, "outcome": d.outcome, "reason": d.reason,
+                                      "reaches": d.reaches, "precondition": d.precondition} for d in batch_route_build.DECISIONS])
+    if not args.batch or not args.node:
+        raise Refused("work batch route: name the batch and the node run's operation (--from)", reason="bad usage",
+                      names=["batch:%s" % args.batch, "graph node:%s" % args.node])
+    batch = batch_plan.find(root, args.batch)
+    reasons, names, text = reply(args.reply)
+    decisions = taken(args.node, args.outcome, reasons)
+    if not decisions:
+        said = [args.node, args.outcome or "none"] + reasons
+        raise Refused("work batch route: no transition leaving %s takes %s" % (
+            args.node, " ".join(w for w in said[1:])), reason=UNTAKEN,
+            names=["graph node:%s" % args.node, "operation outcome:%s" % (args.outcome or "none")]
+            + ["reason:%s" % r for r in reasons])
+    run = _run(root, batch, args.node, args, reasons, names, text)
+    requests, end, operations = [], None, _operations(root)
+    for decision in decisions:
+        found = decision.decide(run)
+        if isinstance(found, dict):
+            end = found["ends"]
+        for made in (found if isinstance(found, list) else []):
+            requests.append(dict(made, lines=[decision.line]))
+    return Response("returned", {"batch": batch.name, "from": args.node, "outcome": args.outcome,
+                                 "requests": checked(requests, operations), "ends": end})
+
+
+def text(content):
+    if isinstance(content, list):
+        return "".join("%s: %s %s%s -> %s\n" % (d["line"], d["node"], d["outcome"] or "-",
+                                                 " (%s)" % d["reason"] if d["reason"] else "", d["reaches"] or "exit")
+                       for d in content)
+    lines = ["request: %s %s (%s)" % (r["operation"], ", ".join("%s %s" % (k, v) for k, v in r.items()
+                                                               if k not in ("operation", "lines")), r["lines"][0])
+             for r in content["requests"]]
+    if content["ends"]:
+        lines.append("ends: %s%s" % (content["ends"]["outcome"], " (%s)" % content["ends"]["reason"]
+                                     if content["ends"]["reason"] else ""))
+    return "".join(line + "\n" for line in lines) or "no request\n"
+
+
+def cmd_route(args):
+    found = route(args.root, args)
+    if not args.json:
+        print(text(found.content), end="")
+    return found
