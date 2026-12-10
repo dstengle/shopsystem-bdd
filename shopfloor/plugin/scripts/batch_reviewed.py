@@ -44,7 +44,7 @@ def _label(root, finding):
 
 
 def _open_after(review, before):
-    still = [f for f in before if review.earlier.get(f.fid) != "fixed"]
+    still = [f for f in before if not batch_findings.fixed(review.earlier.get(f.fid, ""))]
     return still + [f for f in review.findings if f.triage == "fix now"]
 
 

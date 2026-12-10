@@ -18,7 +18,7 @@ def statuses(root, batch):
     found, fixed = {}, set()
     for review in done:
         for fid, said in review.earlier.items():
-            (fixed.add if said == "fixed" else fixed.discard)(fid)
+            (fixed.add if batch_findings.fixed(said) else fixed.discard)(fid)
         found.update({f.fid: f for f in review.findings})
     cited = batch_fix.for_finding(root, batch)
     return [{"finding": f.fid, "title": f.title, "item": f.item, "triage": f.triage,
