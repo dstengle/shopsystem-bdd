@@ -121,7 +121,10 @@ DIRECTIVES = {}     # the person's live directives, read once a run
 
 
 def directives():
-    """The person's live directives, a line each, as `work directives --hook` prints them; empty when it fails."""
+    """The person's live directives, a line each, as `work directives --hook` prints them; empty when it fails or the
+    program names no work script to ask (a runtime run outside a compiled program)."""
+    if "work" not in PROGRAMS:
+        return ""
     if "text" not in DIRECTIVES:
         said = run_script("work directives", ["--hook"])
         content = said.get("content") if isinstance(said.get("content"), str) else ""
