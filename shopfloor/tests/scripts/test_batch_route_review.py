@@ -38,7 +38,7 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     monkeypatch.setattr(batch_queries, "unfixed", lambda root, _b: [SimpleNamespace(fid="f1", item="b2")])
     monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(held[0], 'abc1234 "a subject"')])
     monkeypatch.setattr(batch_queries, "conflict", lambda root, held: (held[1], held[0], ["src/a.py"]))
-    monkeypatch.setattr(batch_refusals, "kept", lambda root, key: {"reason": None, "count": 1})
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": None, "count": 1})
     run = batch_route_build.Run(tmp_path, b, reply="reply.md", names=["kept change:abc1234"])
     for line in ("batches#r284", "batches#r285", "batches#r267", "batches#r312", "batches#r269", "batches#r341",
                  "batches#r342"):
@@ -51,7 +51,7 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
 
 def test_a_refused_submit_repairs_the_tasks_work_batch_next_names(monkeypatch, tmp_path):
     b = batch("building", "b1", "b2")
-    monkeypatch.setattr(batch_refusals, "kept", lambda root, key: {"reason": "why", "count": 2})
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": "why", "count": 2})
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
     monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(t, 'abc1234 "a subject"') for t in held])
     run = batch_route_build.Run(tmp_path, b, reasons=[batch_route_review.UNCITED])
@@ -72,11 +72,11 @@ def test_a_third_refused_submit_in_a_row_parks_the_item_naming_the_reason(monkey
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
     monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(held[1], 'abc1234 "a subject"')])
     monkeypatch.setattr(batch_queries, "conflict", lambda root, held: (held[1], held[0], ["src/a.py"]))
-    monkeypatch.setattr(batch_refusals, "kept", lambda root, key: {"reason": "why", "count": 2})
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": "why", "count": 2})
     run = batch_route_build.Run(tmp_path, b)
     for repair, park in (("batches#r341", "batches#r343"), ("batches#r342", "batches#r339")):
         assert decide(repair, run) and decide(park, run) is None
-    monkeypatch.setattr(batch_refusals, "kept", lambda root, key: {"reason": "why", "count": 3})
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": "why", "count": 3})
     for repair, park in (("batches#r341", "batches#r343"), ("batches#r342", "batches#r339")):
         assert decide(repair, run) is None
         found = decide(park, run)
