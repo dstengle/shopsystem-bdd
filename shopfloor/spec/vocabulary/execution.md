@@ -10,7 +10,6 @@ module: execution
 
 - **review** (noun) → object review. A reviewer's reading of commits against the spec and the repository's rules, written as graded findings: a pull request review or an architecture review.
 - **batch plan** (noun) → object batch plan. The file `.shop/batches/<n>/plan.md`, with a batch's tasks and their statuses.
-- **batch brief** (noun) → object batch brief. The brief `work batch start` writes for the one fresh agent that runs the batch: the batch, its tasks and worktrees, the skill it follows, the rules and the lessons, and where it stops.
 - **review folder** (noun) → object review folder. The scratch directory `batch-<n>-review-<k>` under the batch's worktrees directory, which `work batch brief` writes a review's brief and change into and where the review's findings are saved, and which is never committed.
 - **grade** (attribute) → attribute review finding.grade. 
 - **Critical** (adjective) → value review finding.grade Critical.
@@ -157,3 +156,4 @@ module: execution
 - **status reason** (noun) → object status reason. What a review's reply says after the status it gives an earlier review finding, why the finding is fixed or not fixed. Plural: status reasons.
 - **the findings form** (proper noun) → object findings form. The form of a reply of `pr-reviewer`: its verdict, its findings, and a line for each earlier review finding that says the finding is fixed or not fixed, a status reason after the status or not.
 - **merge** (verb, state) → relation kept change.merges. A merge commit brings into the branch it is made on the kept changes that the merged branch held when the merge was made. Forms: merges, merged. Frame: <kept change> merges <branch>.
+- **batch brief** (noun) → object batch brief. The brief `work batch start` writes for the one fresh agent that runs the batch: the batch, its tasks and worktrees, the skill it follows, the rules and the lessons, and where it stops.

@@ -63,12 +63,6 @@ object task
 object proposed change
   relations: holds → kept change (many); has → review (many)
 
-object batch brief kind of file
-  relations: holds → chore (many)
-  relations: holds → batch rule (many)
-  relations: holds → batch summary form (many)
-  relations: holds → test command (many)
-
 object review folder kind of file
   relations: holds → findings file (one)
   relations: holds → review brief (one)
@@ -259,4 +253,10 @@ object findings form kind of artifact
 
 object status reason kind of text
   relations: for → review finding (one)
+
+object batch brief kind of text
+  relations: holds → chore (many)
+  relations: holds → batch rule (many)
+  relations: holds → batch summary form (many)
+  relations: holds → test command (many)
 ```
