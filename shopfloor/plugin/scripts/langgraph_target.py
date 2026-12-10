@@ -1,7 +1,8 @@
-"""`spec compile --target langgraph` (i1244, decision 0193): the program of a graph declaration, written as a LangGraph
-state graph by spec_program_source, wiring only: a node per operation of the graph spec_graph compiles for it, each but
-the entry with what runs it, the route command of its service, which decides every next request, and the things its
-entry operation takes (`program`, graph-runner r18-r22, i1383). What runs a node is the graph adapter contract's,
+"""`spec compile --target langgraph` (i1244, decision 0193): the graph declared for an operation as the LangGraph
+adapter runs it, written as a LangGraph state graph by langgraph_source, wiring only: a node per operation of the
+graph spec_graph compiles for it, each but the entry with what runs it, the route command of its service, which
+decides every next request, and the things its entry operation takes (`program`, graph-runner r18-r22, i1383). What
+runs a node is the graph adapter contract's,
 `graph.toml` beside the CLI adapter's `cli.toml` (`contract`):
 
     [nodes."batches.resume"]
@@ -14,16 +15,14 @@ entry operation takes (`program`, graph-runner r18-r22, i1383). What runs a node
 A node binding's script command runs that command, its plugin agent that agent with the permission mode and the
 allowed tools the binding grants (`grants`); a node of an operation with no node binding is refused, naming every
 operation a member line that requests it requests (`unbound`). A contract with a line out of its form is refused before
-anything else, naming that line as `<the contract's path>:<line>` (`form`, `at`). The program reads nothing and
-evaluates no condition (i1383): a contract's `[reads.<object>]` bindings are only checked for their form, until the
-LangGraph adapter's read bindings are retired (i1384)."""
+anything else, naming that line as `<the contract's path>:<line>` (`form`, `at`). A run reads nothing and evaluates no
+condition (i1383, i1384): the contract holds the node bindings alone."""
 import dataclasses
 import re
 import tomllib
 
 import adapter_cli
 import spec_graph
-import spec_program_flow
 from plumbing import layout
 from plumbing.shop_refused import Refused
 from spec_lf_core import Atom, Box, Ref
@@ -34,12 +33,12 @@ MALFORMED = "contract line not in the graph adapter contract form"
 
 
 def contract(root):
-    """The graph adapter contract of the context `root`: {nodes, reads}, each empty when it has no contract; refused
+    """The graph adapter contract of the context `root`: {nodes}, empty when it has no contract; refused
     naming its line, `<path>:<n>`, when a line of it is out of the graph adapter contract form (`form`)."""
     lay = layout.located(root)
     path = lay.adapter_contracts / CONTRACT
     if not path.is_file():
-        return {"nodes": {}, "reads": {}}
+        return {"nodes": {}}
     raw = path.read_bytes()
     try:
         text = raw.decode("utf-8")
@@ -52,7 +51,7 @@ def contract(root):
         malformed(lay, path, int(said.group(1)) if said else max(text.count("\n"), 1), str(e))
     for where, line in form(held, text.splitlines()):
         malformed(lay, path, line, where)
-    return {"nodes": held.get("nodes", {}), "reads": held.get("reads", {})}
+    return {"nodes": held.get("nodes", {})}
 
 
 def malformed(lay, path, line, why):
@@ -62,22 +61,16 @@ def malformed(lay, path, line, why):
 
 def form(held, lines):
     """(what is out of form, its line) of each binding out of the graph adapter contract form: `nodes` a table of an
-    operation's `command` or `agent`, `reads` one of an object's `operation`, `command` and `supplies`, a list of one model attribute or more (r45)."""
+    operation's `command` or `agent`, with the grants of an agent (`granting`)."""
     def text(v):
         return isinstance(v, str) and v.strip() != ""
-    for part in ("nodes", "reads"):
-        table = held.get(part, {})
-        if not isinstance(table, dict):
-            yield part, at(lines, part)
-            continue
-        for key, b in table.items():
-            ok = isinstance(b, dict) and (
-                (text(b.get("command")) or text(b.get("agent"))) and granting(b, text) if part == "nodes" else
-                text(b.get("operation")) and text(b.get("command")) and isinstance(b.get("supplies"), list)
-                and b["supplies"] != [] and all(text(x) for x in b["supplies"])
-                and (b.get("reply_path") is None or text(b["reply_path"])))
-            if not ok:
-                yield "%s.%s" % (part, key), at(lines, part, key)
+    table = held.get("nodes", {})
+    if not isinstance(table, dict):
+        yield "nodes", at(lines, "nodes")
+        return
+    for key, b in table.items():
+        if not (isinstance(b, dict) and (text(b.get("command")) or text(b.get("agent"))) and granting(b, text)):
+            yield "nodes.%s" % key, at(lines, "nodes", key)
 
 
 def granting(binding, text):
@@ -150,6 +143,23 @@ def data(x):
     return x
 
 
+def parameters(model, contract, operation):
+    """[{name, positional, option, flag, kind}] of each parameter of `operation` the CLI adapter contract spells, its
+    kind the object it names in the domain model, else none."""
+    found = contract.operations.get(operation) if contract is not None else None
+    if found is None:
+        return []
+    service, _, name = operation.rpartition(".")
+    op = model.services[service].operation(name) if service in model.services else None
+    typed = {p.name: p for p in (op.parameters if op is not None else ())}
+    out = []
+    for key, p in found.parameters.items():
+        held = typed.get(key)
+        kind = held.targets[0] if held is not None and held.type == "object" and held.targets else None
+        out.append({"name": key, "positional": p.positional, "option": p.option, "flag": p.flag, "kind": kind})
+    return out
+
+
 def routing(model, cli, operation):
     """The route command of the service of `operation` (decision 0193): the command the CLI adapter contract binds to
     `<service>.route`, its parameters as the contract spells them and the options only the CLI has; None without one."""
@@ -157,7 +167,7 @@ def routing(model, cli, operation):
     bound = cli.operations.get(name) if cli is not None else None
     if bound is None or not bound.command:
         return None
-    return {"command": bound.command, "parameters": spec_program_flow.parameters(model, cli, name),
+    return {"command": bound.command, "parameters": parameters(model, cli, name),
             "options": list(bound.cli_only or [])}
 
 
@@ -170,7 +180,7 @@ def entered(model, operation):
 
 
 def program(root, operation):
-    """The program of the graph declared for `operation`, wiring only (decision 0193): {entry, nodes, route, takes},
+    """The graph declared for `operation` as a run is wired (decision 0193): {entry, nodes, route, takes},
     each node but the entry with what runs it, the grants of its agent and its parameters, the route command of its
     service and the things the entry operation takes; no transition and no condition, which the route decides."""
     import domain_model
@@ -184,7 +194,7 @@ def program(root, operation):
     nodes = [{"operation": n["operation"],
               "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
               "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),
-              "parameters": spec_program_flow.parameters(model, cli, n["operation"])}
+              "parameters": parameters(model, cli, n["operation"])}
              for n in graph["nodes"]]
     return {"entry": operation, "nodes": nodes, "route": routing(model, cli, operation),
             "takes": entered(model, operation)}

@@ -4,9 +4,9 @@ that `work batch reviewed` reads it there, and returned as the node run's conten
 node keeps nothing."""
 import json
 
+import langgraph_nodes as nodes
+import langgraph_runtime as rt
 import pytest
-import spec_program_runtime as rt
-import spec_program_runtime_nodes as nodes
 
 REPLY = "## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\nNone.\n"
 

@@ -1,6 +1,6 @@
 # 0004. An agent's prompt holds the things its operation takes and the reply of the node before it
 
-Status: accepted. Scope: this adapter only.
+Status: superseded by adapter decision 0009 (i1384). Scope: this adapter only.
 
 ## Context
 

@@ -2,9 +2,9 @@
 on a graph adapter contract fixture that binds every node of its graph, so a batches line that breaks the run's graph
 fails the batch that writes it. The langgraph target's program is wiring only (decision 0193, i1383): a node per
 operation, the route command of the batches service, the batch the run takes, and no transition nor condition."""
+import langgraph_source
+import langgraph_target
 import spec_graph
-import spec_program
-import spec_program_source
 from plumbing import layout, plugin_home
 
 OPERATION = "batches.run"
@@ -45,13 +45,13 @@ def test_batches_run_compiles_with_the_langgraph_target(tmp_path):
     lay = context(tmp_path)
     graph = spec_graph.compiled(lay.folder, operation=OPERATION)
     lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
-    (lay.adapter_contracts / spec_program.CONTRACT).write_text(contract(graph))
-    program = spec_program.program(lay.folder, OPERATION)
+    (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(contract(graph))
+    program = langgraph_target.program(lay.folder, OPERATION)
     assert program["entry"] == OPERATION and sorted(program) == ["entry", "nodes", "route", "takes"], program
     assert {n["operation"] for n in program["nodes"]} == {n["operation"] for n in graph["nodes"]}
     assert program["route"]["command"] == "work batch route" and "--task" in program["route"]["options"]
     assert [p["name"] for p in program["takes"]] == ["batch"], program["takes"]
-    compile(spec_program_source.source(lay.folder, program), OPERATION, "exec")
+    compile(langgraph_source.source(lay.folder, program), OPERATION, "exec")
 
 
 def test_batches_run_holds_its_repair_and_correct_transitions_with_their_fan_outs(tmp_path):

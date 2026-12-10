@@ -1,8 +1,8 @@
 # 0007. The langgraph target refuses a condition's referent whose kind no read binding returns
 
-Status: accepted, no longer carried out. Scope: this adapter only. Adds to adapter decision 0006's refusals, which stands
-as it is. Since i1383 (decision 0193) the program evaluates no condition and reads nothing, so the langgraph target no
-longer refuses a referent of a kind no read binding returns; i1384 retires this decision.
+Status: retired (i1384): since i1383 (decision 0193) a run evaluates no condition and reads nothing, so
+the langgraph target refuses no referent of a kind no read binding returns, and graph.toml holds no read
+bindings. Scope: this adapter only.
 
 ## Context
 

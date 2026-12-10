@@ -659,10 +659,10 @@ batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
 #### `shop work batch status`
 
 Prints where a batch stands: its items, its tasks, its reviews. With no batch, the open one. With `--json` the
-envelope's `content.batch` is the batch in the read object form, the form a graph's read bindings read: an object of
-its `id`, its `kind`, each attribute of its kind (`status`) and each relation word with the ids it relates (`holds`
-its items, `has` its tasks, workspaces, kept changes, proposed change and reviews), its plan's fields beside; and,
-each in the same form, under `items`, `tasks`, `workspaces` (each task's worktree, `batch-<n>-t<k>`), `kept changes`
+envelope's `content.batch` is the batch in the read object form: an object of its `id`, its `kind`, each attribute
+of its kind (`status`) and each relation word with the ids it relates (`holds` its items, `has` its tasks,
+workspaces, kept changes, proposed change and reviews), its plan's fields beside; and, each in the same form,
+under `items`, `tasks`, `workspaces` (each task's worktree, `batch-<n>-t<k>`), `kept changes`
 (the commits of a task after its lines commit, by full hash: `cites`, `for`, `touches`, `conflicts with`), `files`,
 `proposed changes` (the pull request, by URL), `reviews` (`review-<k>`), `review findings` (`grade`, `triage`,
 `status`, `on`, `cites`), `refused finishes` (`t<k>-refused-<j>`) and `reasons`. A thing had is `of` what has it,
@@ -1851,22 +1851,20 @@ one written when no target is named, and `gherkin`, the feature of each capabili
 `shop features generate` writes it, printing `wrote <feature>` for each, the content under `--json` the features
 written. A target the compiler does not have is refused, naming it and every target the compiler has.
 
-`--target langgraph --operation <service>.<operation>` writes the program of that operation's graph declaration, a
-LangGraph state graph, an experiment beside the batch workflow and `shop work batch advance`, which stay the live
-path. It prints the program's Python source (`python3 <file> [--inputs <json>] [--arguments <json>]` runs it, with
-`langgraph` installed); under `--json` the content is `{"entry", "nodes", "transitions", "reads", "relations",
-"source"}`. Each node but the entry runs what the graph adapter contract `spec/adapters/graph.toml` binds its operation
-to: `[nodes."<service>.<operation>"]` with `command = "<script command>"`, run as the CLI adapter runs it, or `agent =
-"<plugin agent>"`, run as `claude -p` with `--plugin-dir` and `--agent`, its outcome the JSON reply its final result
-ends with. Each edge is taken on its line's outcome and refusal reason while its line's While clause holds, evaluated
-from the clause's logical form (`condition.form`, as `shop spec parse --form` prints it) over the objects the
-contract's `[reads.<object>]` return (`operation`, `command`, and the model attributes it `supplies`, as
-`note.status`). A node of an operation with no node binding is refused, naming every operation the line that requests
-it requests; a While clause reading a model attribute no read binding supplies is refused, naming the attribute. A
-referent a member line's While clause and trigger both name is bound to the object of its kind the run's
-`--inputs '{"<kind>": "<id>"}'` names: an operation that takes no parameter of that kind is refused, naming the
-requirement and the kind, and a run whose inputs name no object of that kind is refused before any node runs, printing
-`{"outcome": "refused", "errors": [{"reason": "shared referent the request does not name", "names": [...]}]}`.
+`--target langgraph --operation <service>.<operation>` writes that operation's graph as the LangGraph adapter runs it,
+a LangGraph state graph of wiring only, an experiment beside the batch workflow and `shop work batch advance`, which
+stay the live path. It prints the Python source (`python3 <file> --inputs <json> [--run-folder <folder>]` runs it,
+with `langgraph` installed); under `--json` the content is `{"entry", "nodes", "route", "takes", "source"}`. Each node
+but the entry runs what the graph adapter contract `spec/adapters/graph.toml` binds its operation to:
+`[nodes."<service>.<operation>"]` with `command = "<script command>"`, run as the CLI adapter runs it, or `agent =
+"<plugin agent>"`, run as `claude -p` with `--plugin-dir` and `--agent` and the `permission_mode` and `allowed_tools`
+the binding grants, its outcome the JSON reply its final result ends with. A run reads nothing and evaluates no
+condition: each node run is routed by the route command of the operation's service (`work batch route` of the batches
+service), which returns its next requests and its exit node, and a next request is run with the things it holds and
+the reply it follows. A line of the contract out of its form is refused, naming it as `<path>:<line>`, and a node of
+an operation with no node binding is refused, naming every operation the line that requests it requests. A run whose
+`--inputs '{"<parameter>": "<value>"}'` lack a thing the entry operation takes is refused before any node runs,
+printing `{"outcome": "refused", "errors": [{"reason": "shared referent the request does not name", "names": [...]}]}`.
 
 `--operation <service>.<operation>` compiles the graph that operation's graph declaration (`graph <service>.<operation>`
 in a module's model block) puts behind its port: its lines are the requirements of the groups whose `graph:` line

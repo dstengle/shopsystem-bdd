@@ -1,7 +1,7 @@
 """The Claude CLI's contract, as the LangGraph adapter prompts a plugin agent (i1319, decision 0187's third rule): the
 hand-written scenarios kept beside its contract, the adapter spec's provider/<the Claude CLI's id>/<version>/
 contract.feature (contract_registry_folder's `held`), run against the installed claude, each prompting a
-plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as spec_program_runtime_nodes'
+plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as langgraph_nodes'
 `run_agent` prompts one. Marked provider, so the default run, which leaves that marker out, spends no model call; run
 with `-m provider`. Skipped where no claude is on the PATH or `claude auth status` says it is not logged in."""
 import json

@@ -73,69 +73,6 @@ Feature: The LangGraph adapter
     And the graph runner keeps the cost c1
     And the final result f1 has the cost c1
 
-  @g9 @r9
-  Scenario: The read objects are those at the read binding's reply path, not the whole reply
-    Given the read binding `r1` holds:
-      """
-      {"command": "work batch status --json", "reply path": "batch.tasks", "reply": {"batch": {"id": "batch-303", "status": "open", "tasks": [{"id": "batch-303-t1", "item": "i1290"}, {"id": "batch-303-t2", "item": "i1291"}]}}}
-      """
-    And a reply path r2
-    And a read binding r1
-    And the read binding r1 has the reply path r2
-    And a read object r3
-    And the reply path r2 holds the read object r3
-    And the graph runner reads the read binding r1
-    When the shop completes the request to read the read binding r1 and returns an envelope e1
-    Then the graph runner keeps the read object r3
-
-  @g10 @r10
-  Scenario: A read object without a model attribute its read binding supplies fails the run as broken, naming them
-    Given a read binding r1
-    And a model attribute m1
-    And the read binding r1 supplies the model attribute m1
-    And a reply path r2
-    And the read binding r1 has the reply path r2
-    And a read object r3
-    And the read object r3 does not have the model attribute m1
-    And the reply path r2 holds the read object r3
-    And a graph g1
-    And the graph g1 holds the read binding r1
-    And a shared referent s1
-    When the specification service runs the graph g1 with the shared referent s1
-    Then the graph runner fails this request
-    And the graph runner names the read binding r1
-    And the graph runner names the read object r3
-    And the graph runner names the model attribute m1
-
-  @g11 @r11
-  Scenario: A read binding is read with a thing the run's request names that its operation takes
-    Given a read binding r1
-    And a shared referent s1
-    And the read binding r1 takes the shared referent s1
-    And a graph g1
-    And the graph g1 holds the read binding r1
-    When the specification service runs the graph g1 with the shared referent s1
-    Then the graph runner reads the read binding r1 with the shared referent s1
-
-  @g12 @r12
-  Scenario: A read binding is not read with a thing the run's request names that its operation does not take
-    Given a read binding r1
-    And a graph g1
-    And the graph g1 holds the read binding r1
-    And a shared referent s1
-    And the read binding r1 does not take the shared referent s1
-    When the specification service runs the graph g1 with the shared referent s1
-    Then the graph runner does not read the read binding r1 with the shared referent s1
-
-  @g13 @r13
-  Scenario: A read the shop refuses fails the run as broken, naming the read binding and the error
-    Given a read binding r2
-    And the graph runner reads the read binding r2
-    When the shop refuses the request to read the read binding r2 with an error e1
-    Then the graph runner fails the request to read the read binding r2
-    And the graph runner names the read binding r2
-    And the graph runner names the error e1
-
   @g14 @r14
   Scenario: Each node run is routed by the route command
     Given a node run n1

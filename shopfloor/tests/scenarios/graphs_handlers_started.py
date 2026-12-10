@@ -1,5 +1,5 @@
 """features/graphs.feature's run of a graph the person starts (graphs r61, r62, r70, i1295, i1383): the specification
-service's side of the graph runner, the `main` of a program spec_program_source writes, which runs the graph with the
+service's side of the graph runner, the `main` of a program langgraph_source writes, which runs the graph with the
 things the person's request names (`--inputs`) and keeps the node runs of the run it gets back, finished or refused.
 
 A graph started with a shared referent (r70) is one for an operation that takes a note: its entry's routing, given the
