@@ -1,5 +1,5 @@
 """`work batch route <batch> --from <operation> --outcome <outcome> --reply <file> [--task t | --item i | --finding f]`
-(decision 0193, batches r318, r319): the batches service routes a node run of batches.run, the graph node it ran
+(decision 0193, batches r318, r319, r332): the batches service routes a node run of batches.run, the graph node it ran
 (its operation, `--from`), the operation outcome it ended with and its reply, and returns every next request the
 transition lines leaving the node take on that outcome (batch_route_build's routing decisions), each holding every
 thing its operation takes, with the requirement id of its line (`lines`); an exit line gives the run's end (`ends`).
@@ -10,11 +10,13 @@ batch, never writes it.
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
 errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
 (`{report, question}`), whose question refuses its request with the `open question` reason; or plain text, the
-question an open question asks. `--lines` lists every routing decision with its line, node, outcome, reason and the
-operation it reaches, so a compile names a line with no decision or a decision with no line."""
+question an open question asks. A node run of a correction (`--finding`) is about the item the review finding cites.
+`--lines` lists every routing decision with its line, node, outcome, reason and the operation it reaches, so a
+compile names a line with no decision or a decision with no line."""
 import json
 from pathlib import Path
 
+import batch_findings
 import batch_plan
 import batch_route_build
 import domain_model
@@ -23,6 +25,7 @@ from plumbing.shop_files import Refused
 
 UNTAKEN = "graph node outcome no graph transition takes"
 TASKED = ("implementers.build", "implementers.repair", "batches.finish")
+FOUND = ("implementers.correct",)       # a node run about a review finding, whose item it cites
 
 
 def add_parser(cmds):
@@ -95,7 +98,23 @@ def _run(root, batch, node, args, reasons, names, text):
     if node in TASKED and task is None:
         raise Refused("work batch route: a node run of %s names its task (--task)" % node, reason="task not named",
                       names=["graph node:%s" % node])
-    return batch_route_build.Run(root, batch, task, args.item, args.finding, reasons, names, text)
+    return batch_route_build.Run(root, batch, task, _cited(root, batch, node, args), args.finding, reasons, names,
+                                 text)
+
+
+def _cited(root, batch, node, args):
+    """The item the node run is about: for a run about a review finding, the item the finding cites."""
+    if node not in FOUND:
+        return args.item
+    if not args.finding:
+        raise Refused("work batch route: a node run of %s names its review finding (--finding)" % node,
+                      reason="finding not named", names=["graph node:%s" % node])
+    found = next((f for r in batch_findings.reviews(root, batch.name) for f in r.findings
+                  if f.fid == args.finding and f.item), None)
+    if found is None:
+        raise Refused("work batch route: %s has no review finding %s citing an item" % (batch.name, args.finding),
+                      reason="finding not in batch", names=["review finding:%s" % args.finding])
+    return found.item
 
 
 def route(root, args):

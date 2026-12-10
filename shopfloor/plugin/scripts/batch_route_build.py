@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r259, r261, r262, r264, r271, r276, r290, r293, r320-r329): one function a transition line,
+batches r261, r264, r271, r276, r290, r293, r320-r332): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -106,9 +106,9 @@ def finish_built(run):
     return [request("batches.finish", batch=run.batch.name, **_task(run))]
 
 
-@decides("implementers.build", "refused", "batches#r259", "batches.park", reason="open question")
+@decides("implementers.build", "refused", "batches#r330", "batches.park", reason="open question")
 def park_unbuilt(run):
-    """r259: the item of a task whose build is refused with an open question is parked with the question."""
+    """r330: the item of a task whose build is refused with an open question is parked with the question."""
     return _park(run, question(run))
 
 
@@ -118,10 +118,17 @@ def finish_repaired(run):
     return [request("batches.finish", batch=run.batch.name, **_task(run))]
 
 
-@decides("implementers.repair", "refused", "batches#r262", "batches.park", reason="open question")
+@decides("implementers.repair", "refused", "batches#r331", "batches.park", reason="open question")
 def park_unrepaired(run):
-    """r262: the item of a task whose repair is refused with an open question is parked with the question."""
+    """r331: the item of a task whose repair is refused with an open question is parked with the question."""
     return _park(run, question(run))
+
+
+@decides("implementers.correct", "refused", "batches#r332", "batches.park", reason="open question")
+def park_uncorrected(run):
+    """r332: the item a review finding cites, whose correction is refused with an open question, is parked with the
+    question."""
+    return [request("batches.park", batch=run.batch.name, item=run.item, question=question(run))]
 
 
 def _submit(run):
