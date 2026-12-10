@@ -3015,3 +3015,21 @@ Feature: Batches
     And a session s2
     When the session s2 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
+
+  @g349 @r349
+  Scenario: A refused node run that no transition routes onward is refused, naming its own replied reason
+    Given a node run n1
+    And a graph node g1
+    And the node run n1 is for the graph node g1
+    And a replied reason r1
+    And the node run n1 has the replied reason r1
+    And the node run n1 has no next request
+    And the node run n1 has no exit node
+    And a batch b1
+    When the driver routes the node run n1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the graph node g1
+    And the batches service names the operation outcome o1
+    And the node run n1 has the operation outcome o1
+    And the batches service names the replied reason r1
+    And the batches service names `graph node refused with no next request`
