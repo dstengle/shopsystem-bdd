@@ -1,7 +1,9 @@
-"""Handlers of batches' fanned-out transition line r312 (i1342): every open `fix now` finding corrected once its review
-is concluded. batches_handlers_driven_review's When leaves the batch as the reply does and runs `work batch advance
---json`, its step kept in that module's world; here the Thens reading the step's fan-out (`findings to fix` of `fix
-finding`) and how batch.js dispatches one agent for each. A refused submit's repairs: batches_handlers_route_review."""
+"""Handlers of batches' fanned-out transition line r312 (i1342, decision 0193): every open `fix now` finding no commit
+cites corrected once its review is concluded. batches_handlers_driven_review's When leaves the batch as the reply does
+and routes the conclusion (`work batch route --from reviews.conclude --outcome done`), its response kept in that
+module's world; here the Thens reading the route's requests to correct (`implementers.correct`, each of r312, its
+review finding on the batch's item, with the item's task branch) and how batch.js dispatches one agent for each. A
+refused submit's repairs: batches_handlers_route_review."""
 import sys
 
 from plumbing import plugin_home
@@ -29,12 +31,6 @@ def first(template, term):
     return mark
 
 
-def _step(step):
-    found = step.context.get("driven_review", {}).get("step")
-    assert found is not None, step.text
-    return found
-
-
 def _fans_out(call, over):
     """Whether batch.js's function `call` is the loop's dispatch of its step and runs one agent for each of `over`
     side by side."""
@@ -45,13 +41,16 @@ def _fans_out(call, over):
 
 
 def _correcting(step):
-    """The ids of the findings the step's `fix finding` corrects (`findings to fix`), each on the batch's item."""
-    found = _step(step)
-    assert found["instruction"] == "fix finding", (step.text, found)
+    """The review findings the route's requests correct, each of r312, on the batch's item and its task's branch."""
+    found = step.context.get("driven_review", {}).get("routed")
+    assert found is not None, step.text
+    held = [r for r in found["requests"] if r["operation"] == "implementers.correct"]
+    assert held and all(r["lines"] == ["batches#r312"] for r in held), (step.text, found)
     named = [n for n in step.context["given"].get("item", {}) if n in step.context.get("items", {})]
     item = B.ident(named[0] if named else T.OWN_IN)
-    assert all(f["item"] == item for f in found["findings to fix"]), (step.text, found)
-    return [f["finding"] for f in found["findings to fix"]]
+    branch = "%s-%s" % (T.batch_name(step, next(iter(step.context["given"]["batch"]))), item)
+    assert all(r["item"] == item and r["branch"] == branch for r in held), (step.text, held)
+    return [r["review finding"] for r in held]
 
 
 def _fid(step, name):
@@ -61,18 +60,17 @@ def _fid(step, name):
 
 @first("ThenDoes", "correct")
 def corrects(step):
-    """`the driver corrects the review finding r4`: the advance returned `fix finding` fanned out over every open
-    `fix now` finding no commit cites yet (`findings to fix`), the finding among them, which batch.js dispatches to an
-    implementer for each as a correction."""
+    """`the driver corrects the review finding r4`: the route requested a correction of every open `fix now` finding
+    no commit cites yet, the finding among them; batch.js dispatches an implementer for each of a step's findings."""
     if not mine(step):
         return False
-    assert _fid(step, step.names[-1]) in _correcting(step), (step.text, _step(step))
+    assert _fid(step, step.names[-1]) in _correcting(step), step.text
     assert _fans_out("fix", "step['findings to fix']"), (step.text, "batch.js does not correct every finding")
 
 
 @first("ThenDoesNot", "correct")
 def corrects_not(step):
-    """`the driver does not correct the review finding r6`: a finding already corrected is not among the step's."""
+    """`the driver does not correct the review finding r6`: a finding already corrected is not among the route's."""
     if not mine(step):
         return False
-    assert _fid(step, step.names[-1]) not in _correcting(step), (step.text, _step(step))
+    assert _fid(step, step.names[-1]) not in _correcting(step), step.text
