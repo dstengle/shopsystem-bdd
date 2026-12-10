@@ -86,7 +86,7 @@ def _bind(step, w, lines, task):
         decision = next(d for d in lines if d["outcome"] and d["reason"] is None and not d["precondition"]
                         and not d["reaches"])
         w["bound"].update({node: decision["node"], outcome: decision["outcome"], reached: decision.get("exit")})
-        return decision["node"], decision["outcome"], None
+        return decision["node"], decision["outcome"], task      # the task its node's run is about, where it takes one
     decision = next(d for d in lines if d["outcome"] and d["reason"] is None and not d["precondition"]
                     and d["reaches"])
     operation = next(o for s, o in _facts(w, "for") if s == reached)
