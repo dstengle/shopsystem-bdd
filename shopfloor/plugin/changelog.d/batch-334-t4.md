@@ -1,0 +1,1 @@
+- **work batch review keeps the paths the apply writes without running git once per path** (i1400): which paths a task owns is read once per call, so a submit spends seconds outside its tests, not a minute.

@@ -63,12 +63,19 @@ def _ids(text):
     return [one.strip() for one in found.group(1).split(",") if one.strip()] if found else None
 
 
+def owner(tree, owned=()):
+    """Whether a path is one the specification service's apply writes in `tree` (`owned_paths`, or one of `owned`),
+    the owned paths read once for every path it is asked of (i1400: not one git call per path)."""
+    paths, owned = owned_paths(tree), set(owned)
+    folders = tuple(o for o in paths if o.endswith("/"))
+    exact = owned | set(paths) | {o.rstrip("/") for o in folders}
+    return lambda path: path in exact or path.startswith(folders)
+
+
 def is_owned(tree, path, owned=()):
     """Whether the path is one the specification service's apply writes in `tree` (`owned_paths`, or one of
     `owned`)."""
-    paths = owned_paths(tree)
-    return path in owned or any(path == o.rstrip("/") or path.startswith(o) for o in paths if o.endswith("/")) or \
-        path in paths
+    return owner(tree, owned)(path)
 
 
 def clashes(tree, branch, other):
@@ -77,10 +84,10 @@ def clashes(tree, branch, other):
                           capture_output=True, text=True)
     if done.returncode != 1:
         return []
-    names = []
+    names, mine = [], owner(tree)
     for line in done.stdout.splitlines()[1:]:
         info, _, name = line.partition("\t")
-        if name and len(info.split()) == 3 and not is_owned(tree, name) and name not in names:
+        if name and len(info.split()) == 3 and not mine(name) and name not in names:
             names.append(name)
     return names
 
@@ -102,10 +109,11 @@ def _ours(tree, owned):
     held = set(git(there, "ls-tree", "-r", "--name-only", "HEAD").stdout.splitlines())
     staged = set(git(there, "ls-files").stdout.splitlines()) | set(
         git(there, "diff", "--name-only", "--diff-filter=U").stdout.splitlines())
-    mine = sorted(p for p in held if is_owned(tree, p, owned))
+    owns = owner(tree, owned)
+    mine = sorted(p for p in held if owns(p))
     for k in range(0, len(mine), 200):
         git(there, "checkout", "HEAD", "--", *mine[k:k + 200])
-    added = sorted(p for p in staged - held if is_owned(tree, p, owned))
+    added = sorted(p for p in staged - held if owns(p))
     if added:
         git(there, "rm", "-q", "-f", "--", *added)
 
@@ -152,7 +160,8 @@ def _kept(tree, branch, since, owned):
     there = top(tree)
     paths = own_paths(tree, since, branch)
     left = []
-    for path in [p for p in paths if is_owned(tree, p, owned)]:
+    owns = owner(tree, owned)
+    for path in [p for p in paths if owns(p)]:
         file = there / path
         ours = file.read_text() if file.is_file() else None
         made = _three_way(ours, _unbuilt_as(_show(tree, since, path), ours),
