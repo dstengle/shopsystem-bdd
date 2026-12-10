@@ -26,7 +26,8 @@ building batch every item of which is parked (`abandon batch`, r271) needs no ju
 
 `work batch run <batch>` (batches.run, r337, r325, r326) is the advance whose response is the run's: returned with the batch
 step while the batch builds or is in review, done once it stops `awaiting-merge` (its review concluded with no finding
-to fix now), refused, `batch abandoned`, once it stops abandoned."""
+to fix now), naming its proposed change (`proposed change:<pull request>`, r354), refused, `batch abandoned`, once it
+stops abandoned."""
 
 import batch_brief
 import batch_findings
@@ -194,9 +195,12 @@ def cmd_advance(args):
     return Response("returned", found)
 
 
-def ended(step):
-    """The run's response of the step the advance returned (batches r282, r337)."""
+def ended(step, pull_request=None):
+    """The run's response of the step the advance returned (batches r282, r337): done once it stops awaiting merge,
+    naming its proposed change, `proposed change:<pull request>` (r354), where the batch has one."""
     if step["instruction"] == "stop" and step["status"] == "awaiting-merge":
+        if pull_request:
+            step["names"] = ["proposed change:%s" % pull_request]
         return Response("done", step)
     if step["instruction"] == "stop" and step["status"] == "abandoned":
         return Response("refused", step, [error("batch abandoned", ["batch:%s" % step["batch"]])])
@@ -205,6 +209,8 @@ def ended(step):
 
 def cmd_run(args):
     found = advance(args.root, args.batch)
+    response = ended(found, batch_plan.find(args.root, found["batch"]).pull_request)
     if not args.json:
         print(text(found), end="")
-    return ended(found)
+        print("".join("named: %s\n" % n for n in found.get("names", [])), end="")
+    return response
