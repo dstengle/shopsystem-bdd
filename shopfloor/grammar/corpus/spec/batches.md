@@ -3278,3 +3278,35 @@ shall [x4: service the reviews service (constant), x7: agent the driver (constan
       scope
         request(e2, implementers.correct, subject: x7, object: x8)
 ```
+
+## r316
+From: i1379 r316.
+
+```reading
+While a review of a batch confirms a review finding, when the reviews service completes the request to conclude the review, the batches service shall set the status of the review finding to `fixed`.
+shall [x4: service the reviews service (constant), x6: service the batches service (constant)]
+  while [x1: review, x2: batch, x3: review finding]
+    of(x1, x2)
+    confirm(subject: x1, object: x3)
+  when [x5: request]
+    request(x5, reviews.conclude, object: x1)
+    complete(e1, subject: x4, object: x5)
+  response
+    initiates(e2, subject: x6, status(x3) = `fixed`)
+```
+
+## r317
+From: i1379 r317.
+
+```reading
+While a review of a batch confirms a review finding, when the person monitors the batch, the batches service shall return the review finding whose status is `fixed`.
+shall [x4: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: review, x2: batch, x3: review finding]
+    of(x1, x2)
+    confirm(subject: x1, object: x3)
+  when
+    request(e1, batches.monitor, subject: x4, object: x2)
+  response
+    status(x3) = `fixed`
+    return(e2, subject: x5, object: x3)
+```

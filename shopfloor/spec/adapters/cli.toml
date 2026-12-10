@@ -1080,6 +1080,7 @@ requirements = [
   "batches#r307: While a review of a batch holds a review finding, when the person monitors the batch, the batches service shall return the review finding that conforms to the read object form.",
   "batches#r308: While a task of a batch has a refused finish, when the person monitors the batch, the batches service shall return the refused finish that conforms to the read object form.",
   "batches#r309: While a task of a batch has a refused finish and the refused finish has a reason, when the person monitors the batch, the batches service shall return the reason that conforms to the read object form.",
+  "batches#r317: While a review of a batch confirms a review finding, when the person monitors the batch, the batches service shall return the review finding whose status is `fixed`.",
 ]
 [operations."batches.monitor".parameters]
 batch = { positional = 1 }

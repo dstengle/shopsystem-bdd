@@ -2656,3 +2656,25 @@ Feature: Batches
     Then the driver corrects the review finding r4
     And the driver corrects the review finding r5
     And the driver does not correct the review finding r6
+
+  @g316 @r316
+  Scenario: A review finding a concluded review confirms is fixed
+    Given a review r1
+    And a batch b1
+    And the batch b1 has the review r1
+    And a review finding r2
+    And the review r1 confirms the review finding r2
+    And the batches service concludes the review r1
+    When the reviews service completes the request to conclude the review r1
+    Then the batches service sets the status of the review finding r2 to `fixed`
+
+  @g317 @r317
+  Scenario: A batch monitored gives a review finding a later review confirms as fixed
+    Given a review r1
+    And a batch b1
+    And the batch b1 has the review r1
+    And a review finding r2
+    And the review r1 confirms the review finding r2
+    When the person monitors the batch b1
+    Then the status of the review finding r2 is `fixed`
+    And the batches service returns the review finding r2
