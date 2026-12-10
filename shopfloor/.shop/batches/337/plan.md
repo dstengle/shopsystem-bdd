@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1404 | running | batch-337-i1404 |
+| t1 | i1404 | done | batch-337-i1404 |
 | t2 | i1403 | running | batch-337-i1403 |
 | t3 | i1405 | running | batch-337-i1405 |
 
