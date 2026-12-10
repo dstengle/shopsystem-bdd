@@ -1,1 +1,0 @@
-- **A run of a batch awaiting merge ends done at once** (i1399): `work batch route <batch> --from batches.run` of a batch `awaiting-merge` with its pull request ends the run done, naming the pull request as `proposed change:<url>` (batches r354), so a re-entered run no longer ends `run ending with no exit`.
