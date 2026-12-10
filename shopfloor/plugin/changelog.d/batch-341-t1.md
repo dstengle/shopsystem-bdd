@@ -1,1 +1,0 @@
-- A LangGraph run's implementer is told what its grants allow (one python3 or git command a call, no cd, files through Read, Grep, Glob, Edit and Write) and runs with the context's virtual environment first on its PATH, so no turn goes to a denied command (i1419).

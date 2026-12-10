@@ -52,6 +52,9 @@ been renamed or retired since.
 ## Unreleased
 
 - **`shop work batch advance` finishes a task whose item holds no requirement and no chore itself** (i1281, batches r368). An item of only model lines or terms, which the batch's opening already wrote, leaves its implementer nothing to commit: the advance now takes `finish task` (`work batch done`) for its task in place of returning `build task`, so such a batch no longer stalls on it.
+- A LangGraph run's implementer is told what its grants allow (one python3 or git command a call, no cd, files through Read, Grep, Glob, Edit and Write) and runs with the context's virtual environment first on its PATH, so no turn goes to a denied command (i1419).
+- `shop work batch review` refused for a scenario that breaks alone too now names that scenario's failure (the last lines of its test run alone) and each scenario that succeeded alone, so the refusal says why (i1418).
+- **A task's next node run in batches.run's compiled program starts as soon as its own returns** (i1416, langgraph adapter r23). A node run sent a task's next request now runs that task's chain (build, finish, repair) in the same LangGraph node run, so one task's finish no longer waits at LangGraph's step for another task's build; the chains join at the run's own requests, the submit, which runs once (adapter decision 0011).
 
 ## 0.66.0: the graph adapter contract checked in, and compile gaps named in one form
 
