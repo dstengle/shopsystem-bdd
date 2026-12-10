@@ -11,6 +11,7 @@ its precondition "a note carries a tag" (also when the requirement has a shared 
 precondition and its trigger name); a line that reaches an outcome completes the request it governs ("the notes
 service shall complete the request to add the note"). An operation's outcomes are bound in the order the Givens name them to the
 ones the model declares; one it does not have is `returned`. With no requirement named the fixture's lines are kept.
+A requirement whose Givens name a fan-out files every note, with a "whose" clause of each restriction named (r65).
 The Thens bind a graph node or transition to the one the graph holds for its operation or requirement."""
 import json
 import re
@@ -25,6 +26,7 @@ CAPABILITY = "notebook"
 GOVERNED, REQUESTED = "notes.add", "notes.file"
 OUTCOMES = {"notes.add": ["done", "refused: no text"], "notes.file": ["done", "refused: not a draft note"]}
 LACKED = "returned"
+WHOSE = [("priority", "`high`"), ("status", "`draft`")]     # a fan-out's restrictions, of a note's two attributes
 REASON, PRECONDITION = "no text", "a note carries a tag"
 NODE = re.compile(r'^(\w+)(\["[^"]*"\]|\(\("[^"]*"\)\))$')
 EDGE = re.compile(r'^(\w+) (-->|-\.->)\|"[^"]*"\| (\w+)$')
@@ -92,6 +94,11 @@ def line(w):
     response = ("the notes service shall file the note" if requests else "the notes service shall keep the note"
                 if replied or reasoned or handles else "the notes service shall complete the request to add the note"
                 if said(w, "reach") else "the notes service shall complete the request")
+    fans = [n for n, k in w["kinds"].items() if k == "restriction"]
+    if "fan-out" in w["kinds"].values():     # r65: a request of every note, one "whose" clause of each restriction
+        bound.update(zip(fans, WHOSE))
+        response = "the notes service shall file every note %s" % " and ".join(
+            "whose %s is %s" % pair for pair in WHOSE[:max(1, len(fans))])
     for p in said(w, "has", "precondition"):
         bound[p] = PRECONDITION
     text = "%s %s." % (trigger, response)
@@ -189,6 +196,8 @@ def graph_then(step):
         thing(step, subject)
     elif step.term == "holds" and w["kinds"].get(subject) == "graph":
         thing(step, obj)
+    elif step.term == "holds" and "fan-out" in (w["kinds"].get(subject), w["kinds"].get(obj)):
+        fanned(step, subject, obj)
     elif step.term == "holds":
         held(step, subject, obj, True)
     elif step.term in ("leave", "reach"):
@@ -224,6 +233,22 @@ def held(step, subject, obj, positive):
     else:
         found = node(step, subject)
         assert (value in found["outcomes"]) == positive, (found, value)
+
+
+def fanned(step, subject, obj):
+    """The graph transition g3 holds the fan-out f1: its fan-out over every note, f1 bound to it; the fan-out f1 holds
+    the restriction r2: the condition `<attribute>(x) = <value>` of the "whose" clause r2 was written as (r65)."""
+    w = world(step)
+    if w["kinds"].get(subject) == "graph transition":
+        found = [f for f in transition(step, subject).get("fan-outs") or [] if f["kind"] == "note"]
+        assert found, (w.get("line"), transition(step, subject))
+        w["bound"][obj] = found[0]
+        return
+    fan = w["bound"].get(subject) or next((f for t in graph(step)["transitions"] for f in t.get("fan-outs") or []),
+                                          None)
+    attribute, value = w["bound"][obj]
+    want = re.compile(r"^%s\(%s\) = %s$" % (attribute, re.escape(fan["ref"]), re.escape(value)) if fan else "")
+    assert fan and any(want.match(r) for r in fan.get("restrictions") or []), (w.get("line"), fan)
 
 
 def named(step, name):

@@ -149,14 +149,16 @@ def fanning(step):
 def whosing(step):
     """The request context whose design-decision has a standing too, `open` or `closed`, with r1 a response's request
     of every design-decision whose tier is `check` and whose standing is `open` (rc-whose-and, i1344)."""
+    import spec_modules
     requesting(step, WHOSING)
-    spec = layout.located(step.repo).spec
-    for path, old, new in (("modules/decisions.md", "judgement\n", "judgement; standing: open | closed\n"),
-                           ("vocabulary/decisions.md", "\n- **title**",
+    model = next(p for p in spec_modules.files(step.repo) if p.stem == "decisions")
+    words = layout.located(step.repo).vocabulary / model.name
+    for path, old, new in ((model, "judgement\n", "judgement; standing: open | closed\n"),
+                           (words, "\n- **title**",
                             "\n- **standing** (attribute) → attribute design-decision.standing.\n- **title**")):
-        text = (spec / path).read_text()
+        text = path.read_text()
         assert old in text, (path, old)
-        (spec / path).write_text(text.replace(old, new, 1))
+        path.write_text(text.replace(old, new, 1))
 
 
 def counting(step):

@@ -49,10 +49,9 @@ def _object(atom):
     return next((r[1] for r in atom.args[4] if len(r) == 2 and r[0] == "object"), None)
 
 
-def fan_outs(line, operation):
-    """{ref, kind, logic} of each `every` box of the line's response whose scope requests `operation` of its
-    referent."""
-    import spec_program
+def fanning(line, operation):
+    """(referent, box) of each `every` box of the line's response whose scope requests `operation` of its referent,
+    one a referent: the fan-outs of the transition of the line that reaches the node of `operation`."""
     if line.response is None:
         return []
     out = []
@@ -60,9 +59,15 @@ def fan_outs(line, operation):
         inside = [box.scope] if box.scope is not None else []
         for a in (a for a in _requests(inside, operation) if a.pred == "request"):
             x = _object(a)
-            if x in box.refs and not any(f["ref"] == x.name for f in out):
-                out.append({"ref": x.name, "kind": x.kind, "logic": spec_program.data(box)})
+            if x in box.refs and not any(r.name == x.name for r, _ in out):
+                out.append((x, box))
     return out
+
+
+def fan_outs(line, operation):
+    """{ref, kind, logic} of each fan-out of the line's transition to `operation` (`fanning`)."""
+    import spec_program
+    return [{"ref": x.name, "kind": x.kind, "logic": spec_program.data(box)} for x, box in fanning(line, operation)]
 
 
 def named(line):
