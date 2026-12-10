@@ -35,7 +35,7 @@ import outcome_read
 import spec_unbuilt
 import tools_layout
 import tools_size
-from batch_commits import touching_feature, uncited, under_shop
+from batch_commits import touching_feature, under_shop, unmergeable
 from batch_git import (
     delivery,
     git,
@@ -193,7 +193,7 @@ def checked(root, batch, task):
     if shop:
         raise Refused("%s: %s: a commit on %s changes %s, which only the base branch's batch commands change" % (
             command, label, task.branch, ", ".join(shop)))
-    bare = uncited(root, since, task.branch, citable(root, batch, task))
+    bare = unmergeable(root, since, task.branch, citable(root, batch, task), batch)     # r346
     if bare:
         raise Refused("%s: %s: a commit on %s cites no item (an `Item: %s` line): %s" % (
             command, label, task.branch, task.item, "; ".join(bare)))
