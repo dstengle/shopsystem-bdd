@@ -1,1 +1,0 @@
-- **batches.run carries on a batch in review** (i1368, batches r325, r326 retiring r274): `work batch route --from batches.run` routes a building batch's run to its resume and a run of a batch in review to its brief, so a run stopped after its submit is carried on.

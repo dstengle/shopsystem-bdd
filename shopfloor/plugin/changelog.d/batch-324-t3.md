@@ -1,1 +1,0 @@
-- **batches.run submits its batch once every task of an item still in it is done** (i1370, batches r327, r328, r329 retiring r265, r294): `work batch route` returns the submit after a finish, a resume and now a park, reading only the tasks of items still `in-batch`, so a park with every other task done submits the batch.
