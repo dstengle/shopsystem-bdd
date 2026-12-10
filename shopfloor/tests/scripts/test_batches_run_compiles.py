@@ -1,10 +1,8 @@
 """batches.run compiles from this context's own spec (i1332): with the graph target, and with the langgraph target
-on a graph adapter contract fixture that binds every node of its graph and every read its conditions need, so a
-batches line that breaks the run's graph (as r289 and r290 did, sharing a task that batches.run does not take)
-fails the batch that writes it. A shared referent of a kind batches.run takes is bound to what the run's request
-names; one of a kind it does not take, the task, its transition inherits from the node it leaves (graphs r64)."""
+on a graph adapter contract fixture that binds every node of its graph, so a batches line that breaks the run's graph
+fails the batch that writes it. The langgraph target's program is wiring only (decision 0193, i1383): a node per
+operation, the route command of the batches service, the batch the run takes, and no transition nor condition."""
 import spec_graph
-import spec_graph_taken
 import spec_program
 import spec_program_source
 from plumbing import layout, plugin_home
@@ -30,55 +28,29 @@ def context(tmp_path):
     return lay
 
 
-def kinds(box):
-    yield from (r["kind"] for r in box["refs"])
-    for x in [*box["body"], *([box["scope"]] if box["scope"] else [])]:
-        yield from kinds(x) if "op" in x else ()
-
-
-def contract(root, graph):
-    """A graph adapter contract binding each node of `graph` but its entry to a script command, and a read of each
-    kind its member lines' While clauses name, supplying each model attribute they refer to."""
-    import spec_grammar4
-    phrases = spec_program.relations(spec_grammar4.load(root)[0])
-    supplies = {}
-    for line in spec_graph.lines(root, None, spec_graph.members(root, OPERATION)):
-        if line.condition is None:
-            continue
-        held = spec_program.condition(line.condition, phrases)
-        for kind in kinds(held["logic"]):
-            supplies.setdefault(kind, [])
-        for attribute in held["reads"]:
-            supplies.setdefault(attribute.split(".")[0], []).append(attribute)
-    text = "".join('[nodes."%s"]\ncommand = "work %s"\n' % (n["operation"], n["operation"].replace(".", " "))
+def contract(graph):
+    """A graph adapter contract binding each node of `graph` but its entry to a script command."""
+    return "".join('[nodes."%s"]\ncommand = "work %s"\n' % (n["operation"], n["operation"].replace(".", " "))
                    for n in graph["nodes"] if n["operation"] != OPERATION)
-    for kind, said in supplies.items():
-        listed = ", ".join('"%s"' % a for a in dict.fromkeys(said or ["%s.id" % kind]))
-        text += '[reads."%s"]\noperation = "batches.monitor"\ncommand = "work batch monitor"\nsupplies = [%s]\n' % (
-            kind, listed)
-    return text
 
 
 def test_batches_run_compiles_with_the_graph_target(tmp_path):
     lay = context(tmp_path)
     graph = spec_graph.compiled(lay.folder, operation=OPERATION)
     assert graph["entry"] == OPERATION and graph["transitions"], graph
-    inherited = [t for t in graph["transitions"] if t["inherits"]]
-    assert inherited and all(r["kind"] == "task" for t in inherited for r in t["inherits"]), inherited
+    assert not any("inherits" in t for t in graph["transitions"]), graph["transitions"]     # graphs r64 retired
 
 
 def test_batches_run_compiles_with_the_langgraph_target(tmp_path):
-    import domain_model
     lay = context(tmp_path)
     graph = spec_graph.compiled(lay.folder, operation=OPERATION)
     lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
-    (lay.adapter_contracts / spec_program.CONTRACT).write_text(contract(lay.folder, graph))
+    (lay.adapter_contracts / spec_program.CONTRACT).write_text(contract(graph))
     program = spec_program.program(lay.folder, OPERATION)
-    model = domain_model.load(lay.folder)
-    assert program["entry"] == OPERATION and program["transitions"], program
-    for t in program["transitions"]:      # what the run's request names, else inherited from the node it leaves
-        assert all(spec_graph_taken.takes(model, OPERATION, b["kind"]) for b in t["binds"]), t
-        assert not any(spec_graph_taken.takes(model, OPERATION, b["kind"]) for b in t.get("inherits") or []), t
+    assert program["entry"] == OPERATION and sorted(program) == ["entry", "nodes", "route", "takes"], program
+    assert {n["operation"] for n in program["nodes"]} == {n["operation"] for n in graph["nodes"]}
+    assert program["route"]["command"] == "work batch route" and "--task" in program["route"]["options"]
+    assert [p["name"] for p in program["takes"]] == ["batch"], program["takes"]
     compile(spec_program_source.source(lay.folder, program), OPERATION, "exec")
 
 

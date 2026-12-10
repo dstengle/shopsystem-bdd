@@ -21,7 +21,10 @@ of an agent's operation prompting its plugin agent, each node run's outcome and 
 the things a graph transition's precondition is of read through the shop's read: each read binding's command given
 the id of each thing the run's request names that its binding's operation takes, and no other, the read objects those
 at its reply path in the command's reply, and a read the shop refuses, or a read object without a model attribute its
-read binding supplies, failing the run as broken, naming them (decision 0115).
+read binding supplies, failing the run as broken, naming them (decision 0115). Since decision 0193 each node run is
+routed by the shop's route command, `work batch route` of the batches service: a next request carrying a thing beyond
+the run's own is sent with the reply it follows, an exit node it returns sets the run's outcome, its refusal refuses the
+run, and a command's `bad usage` fails the run as broken, never routed; the read bindings stay until i1384 retires them.
 
 ## Behaviour
 
@@ -65,3 +68,21 @@ the read binding `r1` holds:
 
 ### [g13] A read the shop refuses fails the run as broken, naming the read binding and the error
 - [r13] If the shop refuses the request to read a read binding with an error, then the graph runner shall fail the request and name the read binding and the error.
+
+### [g14] Each node run is routed by the route command
+- [r14] When the graph runner keeps a node run, the graph runner shall route the node run.
+
+### [g15] A next request that carries a thing beyond the run's own is sent, with the reply it follows
+- [r15] When the shop completes the request to route a node run and returns a next request that carries a shared referent, the graph runner shall send the next request.
+
+### [g16] An exit node the route returns sets the run's outcome
+- [r16] When the shop completes the request to route a node run and returns an exit node, the graph runner shall return the operation outcome of the exit node.
+
+### [g17] A command's bad usage fails the run as broken, never routed
+- [r17] When the shop completes the request to call a command and returns an envelope that has the `bad usage` error, the graph runner shall fail the request.
+
+### [g18] A node run the route refuses refuses the run
+- [r18] If the shop refuses the request to route a node run with an error, then the graph runner shall refuse the request.
+
+### [g19] A next request sent is a node run kept
+- [r19] When LangGraph completes the request to send a next request, the graph runner shall keep a node run.

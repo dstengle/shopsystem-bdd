@@ -4,7 +4,7 @@ kind: adapter
 title: the LangGraph adapter
 language: codified-2
 imports: [request]
-realises: [graph-runner#r1, graph-runner#r2, graph-runner#r3, graph-runner#r4, graph-runner#r5, graph-runner#r6, graph-runner#r7, graph-runner#r8, graph-runner#r9, graph-runner#r10]
+realises: [graph-runner#r8, graph-runner#r18, graph-runner#r19, graph-runner#r20, graph-runner#r21, graph-runner#r22]
 providers: [bounded-context/missingmass.io/shopsystem/langgraph@1.3.0, bounded-context/missingmass.io/shopsystem/claude-cli@2.1.340, bounded-context/missingmass.io/shopsystem/shopsystem-bdd@0.62.0]
 uses:
   - graph runner.run → langgraph.compile
@@ -12,6 +12,8 @@ uses:
   - graph runner.run → claude-cli.print
   - graph runner.run → shop.request
   - graph runner.run → shop.read
+  - graph runner.run → shop.route
+  - graph runner.run → langgraph.send
 ---
 
 # the LangGraph adapter

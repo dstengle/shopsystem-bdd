@@ -22,8 +22,9 @@ def _claude(monkeypatch, said):
 
 
 def _briefed(tmp_path, monkeypatch):
-    """A review brief in the context folder `tmp_path` naming its findings file, and the state the brief's node run
-    leaves: its reply's content the brief's path, as `work batch brief --json` prints it."""
+    """A review brief in the context folder `tmp_path` naming its findings file, and the state the review's node run
+    is sent with: the reply it follows, the brief's node run's, its content the brief's path, as `work batch brief
+    --json` prints it."""
     monkeypatch.setattr(nodes, "CONTEXT", str(tmp_path))
     folder = tmp_path / "scratch" / "batch-1-review-1"
     folder.mkdir(parents=True)
@@ -31,7 +32,7 @@ def _briefed(tmp_path, monkeypatch):
     (folder / "brief.md").write_text("# Review brief\n\nBatch: batch-1\nHead: abc\nFindings file: %s\n" % findings)
     last = {"operation": "batches.brief", "outcome": "done", "reason": None,
             "content": "removed an old brief.md\n%s\n" % (folder / "brief.md"), "takes": None}
-    return findings, {"inputs": {"batch": "batch-1"}, "last": last}
+    return findings, {"inputs": {"batch": "batch-1"}, "because": last}
 
 
 def _node():
@@ -69,7 +70,7 @@ def test_an_agent_run_after_a_node_that_wrote_no_review_brief_keeps_nothing(monk
     monkeypatch.setattr(nodes, "CONTEXT", str(tmp_path))
     (tmp_path / "brief.md").write_text("# Batch brief\n\nThe findings file it names.\n")
     _claude(monkeypatch, 'Built.\n{"outcome": "done"}')
-    state = {"last": {"operation": "batches.resume", "outcome": "done", "content": str(tmp_path / "brief.md")}}
+    state = {"because": {"node": "batches.resume", "outcome": "done", "content": str(tmp_path / "brief.md")}}
     out = rt.runner({"operation": "implementers.build", "invokes": {"plugin agent": "batch-implementer"}})(state)
     assert out["last"]["outcome"] == "done" and "reply" not in out["last"]["content"]
     assert sorted(p.name for p in tmp_path.iterdir()) == ["brief.md"]

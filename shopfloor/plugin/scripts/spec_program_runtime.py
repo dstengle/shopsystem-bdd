@@ -1,171 +1,52 @@
-"""The runtime of a program `spec compile --target langgraph` writes (graphs r27-r35, i1244), embedded in the program's
+"""The runtime of a program `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the program's
 source by spec_program_source so that the program runs alone, with LangGraph and the standard library: it imports no
 module of the plugin and names no path of its own, taking the program as data from the constant the program sets
-after it (`PROGRAM`); what runs a node is spec_program_runtime_nodes', what a fan-out ranges over
-spec_program_runtime_fans', how a condition compares values (`cmp`, `cmp2`) spec_program_runtime_compare's, embedded
-before it.
+after it (`PROGRAM`); what runs a node is spec_program_runtime_nodes', embedded before it.
 
-A node runs what its binding invokes: a script command as the CLI adapter runs it (`<program> <words> --json`, the
-outcome read off the envelope, never off the exit), or a plugin agent headless (`claude -p` isolated with `--setting-
-sources ""`, the agent applied with `--plugin-dir` and `--agent`, with the `--permission-mode` and the `--allowedTools`
-its node grants, its outcome read from the JSON reply its final result ends with, as exit 0 and success do not show the
-work done; stopped by SIGTERM on its timeout, its cost read from the result). A node's edges are taken on its outcome
-and refusal reason, each only while its condition, the logical form of its line's While clause, holds of the objects the
-read bindings return (`holds`), a referent its trigger names too bound to the object the run's request names (`seeded`),
-one it inherits to the read object the node run it leaves took (spec_program_runtime_inherits', graph-runner r14), never
-to any object of its kind; a run whose request names no object of a shared referent's kind is refused before any node
-runs (`requested`, r44), and a node's reply no transition leaving it takes refuses the run, naming the node and the
-outcome, and keeps the node runs that already ran (as does one whose transitions taken by its outcome all have
-conditions that do not hold, graph-runner r13), the outcome and cost of each, in its refusal (`router`, `Refusal`, r57),
-as does a fan-out whose trigger referent the request does not name (r58) or that holds no read object (r59), with its
-node runs too (graph-runner r9, r10, i1295). What the read bindings return is spec_program_runtime_reads': read with the
-things the run's request names that each one's operation takes, the read objects at each one's reply path, a read the
-shop refuses or a read object without a model attribute its binding supplies failing the run as broken (`Broken`, the
-LangGraph adapter's r9-r13, i1320, i1334)."""
+The program is wiring only: it decides nothing a requirement line says. A node per operation runs what its binding
+invokes with the things of the next request it takes (`runner`): a script command as the CLI adapter runs it, a plugin
+agent headless, the entry node nothing. Each node run is then routed (graph-runner r19): its reply written to the run
+folder (`FOLDER`, `<run>.json`) and the route command of the graph's service (`PROGRAM["route"]`, `work batch route`
+of the batches service) called with the run's things, the node it ran, its outcome, its reply and the things its
+request holds that the route takes (`routed`). One conditional edge per node reads what the routing returned
+(`router`): a next request naming a thing beyond the run's own a Send of its operation's node with the request and the
+reply it follows, which that node run takes (r18); one naming only the run's things a plain edge to its node, so that
+LangGraph runs it once however many node runs return it; the exit node the routing returns a Send of the exit, which
+sets the run's outcome (r21). The route's refusal refuses the run with its reasons and names and the node runs that
+already ran, the outcome and cost of each (r8); a script command's `bad usage` fails the run as broken, never routed
+(decision 0115); a run whose request lacks a thing its entry operation takes is refused before any node runs, naming
+the operation and the thing (`requested`, r20); a run whose node runs all end with no exit is refused, naming each node
+run with no next request (`ended`, r22)."""
+import os
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
+import uuid
 
-from spec_program_runtime_compare import compared, compared2, value
-from spec_program_runtime_fans import EMPTY, UNASKED, called, send, triggered, unasked
-from spec_program_runtime_inherits import inherited
 from spec_program_runtime_nodes import (
+    UNSPELLED,
     arguments,
-    asked,
     findings,
-    ident,
     prompt,
     reply,
     run_agent,
     run_script,
 )
-from spec_program_runtime_reads import (
-    LACKING,
-    REFUSED,
-    at,
-    lacking,
-    read,
-    referents,
-    unread,
-)
 
-START, END = "__start__", "__end__"     # LangGraph's own names of a graph's start and end
+START, END, EXIT = "__start__", "__end__", "exit"     # LangGraph's own names of a graph's start and end; the exit's
 PROGRAM = {}     # the program sets it, and spec_program_runtime_nodes' constants, after this source
-
-
-def runner(node):
-    """The node's function: one node run, its binding run with the arguments of the read object it takes (a fan-out's
-    or a forwarding transition's, `takes`), else the run's for its operation; kept as the state's last, its run and
-    its node's reply, which an agent prompt holding it gives the agent (r55)."""
-    def run(state):
-        bound, takes = node.get("invokes") or {}, state.get("takes")
-        words = (arguments(node, takes["kind"], takes["object"]) if takes
-                 else state.get("arguments", {}).get(node["operation"], []))
-        question, words = asked(node, state, words)     # the reason of the node run it is reached from (r11)
-        if "script command" in bound:
-            said = run_script(bound["script command"], words)
-        elif "plugin agent" in bound:
-            said = run_agent(bound["plugin agent"], prompt(node, state), grants=node.get("grants"),
-                             keep=findings(state))
-        else:
-            said = reply(None)
-        kept = {"node": node["operation"], "takes": takes, "question": question, "arguments": list(words),
-                "outcome": said["outcome"], "reason": said["reason"], "cost": said["cost"]}
-        return {"last": {"operation": node["operation"], **said, "takes": takes}, "cost": said["cost"],
-                "trace": [[node["operation"], said["outcome"], said["reason"]]], "runs": [kept],
-                "replies": {node["operation"]: {k: said[k] for k in ("outcome", "reason", "content")}}}
-    return run
-
-
-def objects(inputs=None, spent=None):
-    """{kind: [object]} of every read binding, read with the things the run's request names that its operation takes
-    (r11, r12): the read objects at its reply path in its command's reply (r9); the run broken naming the read binding
-    (`reads.<kind>`) and the error when the shop refuses its command (r13), and the read object and the model
-    attribute when a read object lacks one the binding supplies (r10)."""
-    out = {}
-    for kind, binding in PROGRAM["reads"].items():
-        said = read(binding, referents(binding, inputs or {}))
-        error = unread(said)
-        if error is not None:
-            raise Broken(REFUSED, ["reads.%s" % kind, error], spent)
-        out[kind] = at(said["content"], binding.get("reply path"))
-        missing = lacking(binding, out[kind])
-        if missing:
-            raise Broken(LACKING, ["reads.%s" % kind, *missing], spent)
-    return out
-
-
-def matches(held, other):
-    held = held if isinstance(held, list) else [held]
-    return any(ident(h) == ident(other) for h in held)
-
-
-def related(args, env):
-    """Whether a state verb's relation holds: its subject's relation phrase holds the thing of the other role its
-    frame names, its object or its preposition's (`<kept change> conflicts with <kept change>`, i1336)."""
-    roles = {r[0]: r[1] for r in args[2] if len(r) == 2}
-    other = roles.get("object", next((v for k, v in roles.items() if k != "subject"), None))
-    subject = env.get((roles.get("subject") or {}).get("ref")) or {}
-    phrase = PROGRAM["relations"].get(args[0], args[0])
-    return other is not None and matches(subject.get(phrase, []), value(other, env))
-
-
-def atom(a, env):
-    pred, args = a["pred"], a["args"]
-    if pred == "attr":
-        return value(args[2], env) == str((env.get(args[0]["ref"]) or {}).get(args[1], ""))
-    if pred == "state":
-        return related(args, env)
-    if pred == "rel":
-        return matches((env.get(args[1]["ref"]) or {}).get(args[0], []), value(args[2], env))
-    if pred == "cmp" and len(args) == 4:
-        return compared(args, env, PROGRAM.get("orders", {}))
-    if pred == "cmp2":
-        return compared2(args, env, PROGRAM.get("orders", {}))
-    raise ValueError("the program cannot evaluate %s" % pred)
-
-
-def assignments(refs, env, found):
-    if not refs:
-        yield env
-        return
-    first, rest = refs[0], refs[1:]
-    if first["ref"] in env:
-        yield from assignments(rest, env, found)
-        return
-    for o in found.get(first["kind"], []):
-        yield from assignments(rest, {**env, first["ref"]: o}, found)
-
-
-def holds(box, found, env=None):
-    """Whether the box holds of the objects `found`: its referents some objects of their kinds (every one for
-    `every`, none for `not`, the count's bound for `count`), its body and scope true of them."""
-    env = env or {}
-
-    def body(e):
-        return all(holds(x, found, e) if "op" in x else atom(x, e) for x in box["body"])
-
-    def scope(e):
-        return box["scope"] is None or holds(box["scope"], found, e)
-    if box["op"] == "or":
-        return any(holds(x, found, env) for x in box["body"])
-    every = [e for e in assignments(box["refs"], env, found) if body(e)]
-    if box["op"] == "not":
-        return not every
-    if box["op"] == "every":
-        return all(scope(e) for e in every)
-    if box["op"] == "count":
-        bound, number = box["count"]
-        n = sum(1 for e in every if scope(e))
-        return {"at least": n >= number, "at most": n <= number, "exactly": n == number}.get(bound, False)
-    return any(scope(e) for e in every)
+FOLDER = {"run": "."}     # the run folder the replies are written to, set by the program's main
+UNNAMED = "shared referent the request does not name"
+NO_EXIT = "run ending with no exit"
+BAD_USAGE = "bad usage"
+UNROUTED = "node run the route command does not route"
 
 
 class Refusal(Exception):
     """A run's request refused: its reason and the names it names, and, refused at a node, the node runs that already
-    ran, each with its outcome and cost, their trace and their cost (`spent`, r57)."""
+    ran, each with its outcome and cost, their trace and their cost (`spent`, r8)."""
     outcome = "refused"
 
     def __init__(self, reason, names, spent=None):
-        super().__init__("%s: %s" % (reason, ", ".join(names)))
+        super().__init__("%s: %s" % (reason, ", ".join(str(n) for n in names)))
         self.reason, self.names = reason, names
         self.spent = {} if spent is None else {k: spent.get(k, d) for k, d in (("runs", []), ("trace", []),
                                                                               ("cost", 0.0))}
@@ -176,103 +57,128 @@ class Broken(Refusal):
     outcome = "broken"
 
 
-UNNAMED = "shared referent the request does not name"
-UNTAKEN = "graph node outcome no graph transition takes"
-UNHELD = "graph node outcome whose graph transition's condition does not hold"
+def requested(inputs):
+    """Refused naming the entry operation and each thing it takes that the run's request (`inputs`) does not name
+    (graph-runner r20), before any node runs."""
+    missing = [p["name"] for p in PROGRAM.get("takes") or [] if inputs.get(p["name"]) in (None, "", [])]
+    if missing:
+        raise Refusal(UNNAMED, [PROGRAM["entry"]] + missing)
 
 
-def requested(inputs, transitions=None):
-    """Refused naming each requirement and the kind of each shared referent of its transition that the run's request
-    (`inputs[<kind>]`) does not name, so no condition is evaluated of nothing (r44)."""
-    names = []
-    for t in PROGRAM["transitions"] if transitions is None else transitions:
-        for b in t.get("binds") or []:
-            if inputs.get(b["kind"]) is None:
-                names += [n for n in (t.get("requirement"), b["kind"]) if n and n not in names]
-    if names:
-        raise Refusal(UNNAMED, names)
+def own(request, inputs):
+    """Whether a next request names only the things of the run's own request."""
+    return all(k in inputs and inputs[k] == v for k, v in request.items() if k not in UNSPELLED)
 
 
-def seeded(binds, inputs, found):
-    """{ref: object} of each shared referent of a transition: the object of its kind the read bindings return whose
-    id the run's request names (`inputs[<kind>]`), never any of its kind; refused when the request names none."""
-    requested(inputs, [{"binds": binds}])
-    out = {}
-    for b in binds or []:
-        named = inputs[b["kind"]]
-        out[b["ref"]] = next((o for o in found.get(b["kind"], []) if ident(o) == ident(named)), None)
-    return out
+def spelled(operation, said, request, inputs, path):
+    """The route command's words for a node run of `operation`: the run's things as the route's parameters spell them,
+    the node it ran, its outcome, its reply's file, and each thing its request holds that the route takes an option of
+    (`--task`, `--item`, `--finding`)."""
+    route = PROGRAM["route"]
+    words, by = [], "--from"
+    for p in sorted((p for p in route.get("parameters") or [] if p.get("positional") is not None),
+                    key=lambda p: p["positional"]):
+        if inputs.get(p["name"]) is not None:
+            words.append(str(inputs[p["name"]]))
+    for p in route.get("parameters") or []:
+        if p.get("option") and p["name"] not in inputs:
+            by = p["option"]
+    words += [by, operation]
+    words += ["--outcome", said["outcome"]] if said.get("outcome") else []
+    words += ["--reply", path] if path else []
+    for k, v in (request or {}).items():
+        if k not in UNSPELLED and k not in inputs and "--%s" % k in (route.get("options") or []):
+            words += ["--%s" % k, str(v)]
+    return words
 
 
-def taken(t, last):
-    outcome = t.get("outcome")
-    if outcome is None:
-        return True
-    kind, _, reason = outcome.partition(": ")
-    return kind == last.get("outcome") and (not (t.get("reason") or reason)
-                                            or (t.get("reason") or reason) == last.get("reason"))
+def routed(operation, said, request, inputs, run):
+    """{requests, ends} the route command returns for the node run `run` of `operation` (graph-runner r19), its reply
+    written to `<run folder>/<run>.json`; {refused: {outcome, reason, names}} when the route refuses it, with its
+    reasons and names, or does not answer."""
+    if not PROGRAM.get("route"):
+        return {"refused": {"outcome": "broken", "reason": UNROUTED, "names": [operation]}}
+    path = None
+    if said.get("text") is not None:
+        path = os.path.join(FOLDER["run"], "%s.json" % run)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(said["text"])
+    got = run_script(PROGRAM["route"]["command"], spelled(operation, said, request, inputs, path))
+    content = got.get("content") if isinstance(got.get("content"), dict) else {}
+    if got["outcome"] == "returned":
+        return {"requests": content.get("requests") or [], "ends": content.get("ends")}
+    errors = got.get("errors") or []
+    return {"refused": {"outcome": "refused" if got["outcome"] == "refused" else "broken",
+                        "reason": "; ".join(str(e.get("reason")) for e in errors) or got.get("reason") or UNROUTED,
+                        "names": [n for e in errors for n in e.get("names") or []] or [operation]}}
 
 
-def ended(last):
-    """The operation outcome a node's last reply ends with, a refusal with its reason."""
-    outcome, reason = last.get("outcome"), last.get("reason")
-    return "%s: %s" % (outcome, reason) if outcome == "refused" and reason else str(outcome)
-
-
-def fanned(fan, found, env):
-    """The read objects of a fan-out (r54): each object of its kind the read bindings return that its `every` box's
-    body holds of, its other referents bound as `env` binds them."""
-    box = {**fan["logic"], "op": "some", "scope": None}
-    return [o for o in found.get(fan["kind"], []) if holds(box, found, {**env, fan["ref"]: o})]
+def runner(node):
+    """The node's function: one node run, taking the next request it was sent (else the run's own), its binding run
+    with the request's things and the reply it follows, then routed; kept as the state's last and among its runs."""
+    def run(state):
+        inputs = state.get("inputs") or {}
+        request = state.get("request") or {"operation": node["operation"], **inputs}
+        because, bound = state.get("because"), node.get("invokes") or {}
+        words = arguments(node, request)
+        if "script command" in bound:
+            said = run_script(bound["script command"], words)
+        elif "plugin agent" in bound:
+            said = run_agent(bound["plugin agent"], prompt(node, request, because), grants=node.get("grants"),
+                             keep=findings(because))
+        else:
+            said = reply(None)
+        ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])
+        if said["outcome"] == "refused" and said["reason"] == BAD_USAGE:     # never routed (decision 0115)
+            way = {"refused": {"outcome": "broken", "reason": BAD_USAGE, "names": [node["operation"]]
+                               + [n for e in said["errors"] for n in e.get("names") or []]}}
+        else:
+            way = routed(node["operation"], said, request, inputs, ident)
+        kept = {"id": ident, "node": node["operation"], "request": request,
+                "follows": (because or {}).get("run"), "arguments": list(words),
+                **{k: said[k] for k in ("outcome", "reason", "errors", "content", "cost")},
+                "requests": way.get("requests") or [], "ends": way.get("ends"), "refused": way.get("refused")}
+        return {"last": kept, "runs": [kept], "cost": said["cost"],
+                "trace": [[node["operation"], said["outcome"], said["reason"]]]}
+    return run
 
 
 def router(operation):
-    """The edges out of the operation's node: each transition leaving it taken on the last reply, while its
-    condition holds, its shared referents the objects the run's request names (`seeded`); the end when none is.
-    A transition with a fan-out runs the node it reaches once for each of its read objects (`fanned`, r54), its
-    trigger's referents the objects the run's request names (`triggered`), refused naming the node and the trigger
-    referent the request does not name (r58) or the fan-out that holds no read object (r59), with the node runs that
-    already ran, the outcome and cost of each (graph-runner r9, r10); one that forwards a referent with the read
-    object the node run it leaves took (r51).
-    A reply no transition leaving the node takes is refused, naming the node and the outcome, with the node runs
-    that already ran, the outcome and cost of each (r57); so is one that a transition takes by its outcome when no
-    transition it takes goes on, as the condition of each does not hold (graph-runner r13, i1338), where a
-    transition taken on any outcome whose condition does not hold ends the run (graph-runner r4)."""
+    """The edges out of the operation's node, of what its node run's routing returned: a Send of the node of each
+    next request naming a thing beyond the run's own, with the request and the reply it follows (r18); the node of
+    each one naming only the run's things, once; a Send of the exit for the exit node returned (r21); the end when
+    none. The route's refusal refuses the run, the node runs that already ran with it (r8)."""
     def route(state):
-        last, found = state.get("last") or {}, None
-        leaving = [t for t in PROGRAM["transitions"] if (t["leaves"] or PROGRAM["entry"]) == operation]
-        if not any(taken(t, last) for t in leaving):
-            raise Refusal(UNTAKEN, [operation, ended(last)], state)
-        out, unheld = [], False
-        for t in leaving:
-            if not taken(t, last):
-                continue
-            env = {}
-            if t.get("condition") or t.get("fan-outs"):
-                found = objects(state.get("inputs"), state) if found is None else found
-                env = {**seeded(t.get("binds"), state.get("inputs") or {}, found),
-                       **inherited(t.get("inherits"), last, found)}     # graph-runner r14, r15
-                if t.get("condition") and not holds(t["condition"]["logic"], found, env):
-                    unheld = unheld or t.get("outcome") is not None
-                    continue
-            if t.get("fan-outs"):
-                env = triggered(t.get("names"), state.get("inputs") or {}, found, env)
-                for f in t["fan-outs"]:
-                    missing = unasked(f, t.get("names"), state.get("inputs") or {})
-                    if missing:
-                        raise Refusal(UNASKED, [t["reaches"]] + missing, state)
-                    ranged = fanned(f, found, env)
-                    if not ranged:
-                        raise Refusal(EMPTY, [t["reaches"], called(f)], state)
-                    out += [send(t["reaches"], state, {"kind": f["kind"], "object": o}) for o in ranged]
-            elif t.get("forwards") and last.get("takes") and not t.get("exit"):
-                out.append(send(t["reaches"], state, last["takes"]))
-            elif (END if t.get("exit") else t["reaches"]) not in out:
-                out.append(END if t.get("exit") else t["reaches"])
-        if not out and unheld:
-            raise Refusal(UNHELD, [operation, ended(last)], state)
+        from langgraph.types import Send
+        last, inputs = state.get("last") or {}, state.get("inputs") or {}
+        refused = last.get("refused")
+        if refused:
+            raise (Broken if refused["outcome"] == "broken" else Refusal)(refused["reason"], refused["names"], state)
+        because = {"run": last["id"], "node": operation,
+                   **{k: last.get(k) for k in ("outcome", "reason", "errors", "content")}}
+        out = [Send(EXIT, {"ends": last["ends"], "follows": last["id"]})] if last.get("ends") else []
+        for r in last.get("requests") or []:
+            if own(r, inputs):
+                out += [] if r["operation"] in out else [r["operation"]]
+            else:
+                out.append(Send(r["operation"], {"inputs": inputs, "request": r, "because": because}))
         return out or [END]
     return route
+
+
+def exited(state):
+    """The exit node: the run's outcome, and its reason, of the exit node the routing returned (r21)."""
+    ends = state.get("ends") or {}
+    return {"outcome": ends.get("outcome"), "reason": ends.get("reason"), "exits": [state.get("follows")]}
+
+
+def ended(final):
+    """The run's final state, refused naming each node run with no next request and the `run ending with no exit`
+    reason when no node run's routing returned an exit node (r22)."""
+    if final.get("outcome") is None:
+        last = [r["node"] for r in final.get("runs") or [] if not r.get("requests") and not r.get("ends")]
+        raise Refusal(NO_EXIT, last, final)
+    return final
 
 
 def build():
@@ -282,19 +188,25 @@ def build():
 
     from langgraph.graph import StateGraph
 
-    class State(TypedDict, total=False):     # node runs of one step each add their own, a fan-out's side by side
+    class State(TypedDict, total=False):     # request and because are a Send's own, never the run's
         inputs: dict
-        arguments: dict
-        takes: dict
+        request: dict
+        because: dict
+        ends: dict
+        follows: str
         last: Annotated[dict, lambda held, said: said]
         cost: Annotated[float, operator.add]
         trace: Annotated[list, operator.add]
         runs: Annotated[list, operator.add]
-        replies: Annotated[dict, lambda held, said: {**(held or {}), **(said or {})}]   # each node's last reply
+        exits: Annotated[list, operator.add]
+        outcome: str
+        reason: str
     graph = StateGraph(State)
     for node in PROGRAM["nodes"]:
         graph.add_node(node["operation"], runner(node))
+    graph.add_node(EXIT, exited)
     graph.add_edge(START, PROGRAM["entry"])
+    graph.add_edge(EXIT, END)
     for node in PROGRAM["nodes"]:
         graph.add_conditional_edges(node["operation"], router(node["operation"]))
     return graph.compile()
