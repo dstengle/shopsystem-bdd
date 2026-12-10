@@ -4,7 +4,7 @@ langgraph` over a copy of this context's spec (`compiled`), its program loaded a
 
 Only the program's process boundary is stood in for: its `subprocess`. A script command the program runs is the
 fixture's stub of that command (`World.command`), which advances the fixture batch as the command would (a task
-done, a refusal counted, an item parked, a review kept); `work batch route` alone runs for real, in the fixture's
+done, a refusal counted, an item parked, a review kept: batches_run_paths_stubs); `work batch route` alone runs for real, in the fixture's
 folder. A plugin agent's `claude -p` is a scripted agent (`World.agent`), which reads the task, the item and the
 finding off the prompt the program wrote, commits on the task's branch as an implementer would and replies with the
 JSON the prompt asks for; the reviewer's reply is the path's review round."""
@@ -24,17 +24,14 @@ from pathlib import Path
 
 import batch_findings
 import batch_plan
-import batch_queries
-import batch_refusals
 import langgraph_target
 import shop_run
 from backlog_testing import git, item_text
-from batch_route_review import CONFLICTING, UNCITED
 from batch_testing import commit_on
+from batches_run_paths_stubs import BATCH, Stubs
 from plumbing import layout, plugin_home
 
-OPERATION, BATCH = "batches.run", "batch-1"
-URL = "https://github.com/ex/ctx/pull/1"
+OPERATION = "batches.run"
 COMMANDS = {"batches.resume": "work batch resume", "batches.finish": "work batch done",
             "batches.submit": "work batch review", "batches.brief": "work batch brief",
             "reviews.conclude": "work batch reviewed", "batches.park": "work batch park",
@@ -89,7 +86,7 @@ def run(source, world):
     return json.loads(out.getvalue())
 
 
-class World:
+class World(Stubs):
     """A building fixture batch of one running task an item (`items`), each on its branch `batch-1-<item>` after its
     lines commit, and the path's script: the refusals each task's finish gives first (`refusals`, {task: [(reason,
     names)]}), the question each item's build asks (`asks`, {item: question}) and the fix-now findings each review
@@ -149,88 +146,6 @@ class World:
             said = self.command(words)
         return subprocess.CompletedProcess(argv, 0, json.dumps(said), "")
 
-    def command(self, words):
-        name, args = " ".join(words[:2]), words[2:]
-        if words[0] == "directives":
-            return {"outcome": "done", "content": "", "errors": []}
-        stub = {"batch resume": self.resume, "batch done": self.finish, "batch review": self.submit,
-                "batch brief": self.brief, "batch reviewed": self.conclude, "batch park": self.park,
-                "batch abandon": self.abandon}[name]
-        return stub(*args)
-
-    def resume(self, batch):
-        return done("%s: building" % batch)
-
-    def finish(self, batch, tid):
-        key = "%s-%s" % (batch, tid)
-        queued = self.refusals.get(tid) or []
-        if queued:
-            reason, names = queued.pop(0)
-            batch_refusals.count(self.root, key, reason)
-            return refused(reason, names)
-        batch_refusals.forget(self.root, key)
-        held = self.batch()
-        held.tasks = [batch_plan.Task(t.task, t.item, "done", t.branch) if t.task == tid else t for t in held.tasks]
-        self.save(held)
-        return done("%s done" % tid)
-
-    def submit(self, batch):
-        """`work batch review`'s checks as the queries read them: two conflicting tasks, else a kept change citing
-        no item, refuse it, counted; else the batch is in review with its pull request."""
-        held = self.batch()
-        tasks = batch_queries.tasks(self.root, held)
-        clash, bare = batch_queries.conflict(self.root, tasks), batch_queries.uncited(self.root, held, tasks)
-        key = batch_refusals.submit_key(batch)
-        if clash or bare:
-            reason = CONFLICTING if clash else UNCITED
-            batch_refusals.count(self.root, key, reason)
-            return refused(reason, ["file:%s" % f for f in clash[2]] if clash else ["kept change:%s" % bare[0][1]])
-        batch_refusals.forget(self.root, key)
-        held.status, held.pull_request = "in-review", URL
-        self.save(held)
-        return done(URL)
-
-    def brief(self, batch):
-        scratch = batch_findings.scratch(self.root, batch, self.reviews + 1)
-        scratch.mkdir(parents=True, exist_ok=True)
-        findings = os.path.relpath(scratch / "findings.md", self.root)
-        (scratch / "brief.md").write_text("Review the pull request %s.\n\nFindings file: %s\n" % (URL, findings))
-        return done("brief written\n%s\n" % os.path.relpath(scratch / "brief.md", self.root))
-
-    def round(self, k):
-        """(the fix-now findings of review round k, numbered after the earlier rounds', the earlier ones)."""
-        before = sum(len(r) for r in self.rounds[:k - 1])
-        found = [batch_findings.Finding("f%d" % (before + j), "Important", "fix now", "fix %s" % item, item,
-                                        "src/%s.txt:1" % item, "The line is not met.")
-                 for j, item in enumerate(self.rounds[k - 1] if k <= len(self.rounds) else [], 1)]
-        return found, ["f%d" % j for j in range(1, before + 1)]
-
-    def conclude(self, batch):
-        """`work batch reviewed`: the review round kept, the batch building while a fix-now finding is open, else
-        awaiting merge."""
-        self.reviews += 1
-        held = self.batch()
-        found, earlier = self.round(self.reviews)
-        head = git(self.root, "rev-parse", held.tasks[0].branch).strip()
-        ident = "review/ex.com/prod/ctx/%s/review-%d" % (batch, self.reviews)
-        review = batch_findings.Review(self.reviews, batch, ident, URL, head, "%s..%s" % (held.forked_from, head),
-                                       "fix-now" if found else "clean", "Reviewed.", found,
-                                       {f: "fixed" for f in earlier})
-        (self.root / batch_findings.rel_of(self.root, batch, self.reviews)).write_text(batch_findings.render(review))
-        held.status = "building" if found else "awaiting-merge"
-        self.save(held)
-        return done("review %d: %s" % (self.reviews, review.result))
-
-    def park(self, batch, item, *_question):
-        self.set_item(item, "needs-input")
-        return done("%s parked" % item)
-
-    def abandon(self, batch):
-        held = self.batch()
-        held.status = "abandoned"
-        self.save(held)
-        return done("%s abandoned" % batch)
-
     def claude(self, args, **_kwargs):
         """A scripted agent's `claude -p`: its reply as claude's final result, with no cost."""
         prompt, agent = args[args.index("-p") + 1], args[args.index("--agent") + 1]
@@ -258,15 +173,18 @@ class World:
                 {"outcome": "refused", "reason": "open question", "question": self.asks[item]})
         if "merge %s-" % BATCH in prompt:
             self.merge(branch, re.search(r"conflicts with (\S+) in", prompt).group(1), item)
-        elif "cites no item of the batch" in prompt:
-            self.amend(branch, re.search(r"The commit (\S+) on", prompt).group(1), item)
+        elif "cites no item of the batch" in prompt or "- kept change citing no item: kept change:" in prompt:
+            self.amend(branch, re.search(r"The commit (\S+) on|kept change citing no item: kept change:(\S+)",
+                                         prompt).group(1, 2), item)
         else:
             trailers = ["Item: %s" % item] + (["Finding: %s" % finding.group(1)] if finding else [])
             self.commit(branch, item, "%s %d\n" % (self.calls[-1], len(self.calls)), *trailers)
         return "Built and committed.\n\n%s" % json.dumps({"outcome": "done"})
 
     def amend(self, branch, kept, item):
-        """The commit `kept` on `branch` amended to cite `item`, the commits after it picked again."""
+        """The commit `kept` on `branch` (or the first of `kept` named) amended to cite `item`, the commits after it
+        picked again."""
+        kept = next(k for k in kept if k) if isinstance(kept, tuple) else kept
         tree = Path(tempfile.mkdtemp(prefix="amend-")) / "tree"
         git(self.root, "worktree", "add", "-q", str(tree), branch)
         after = git(tree, "rev-list", "--reverse", "%s..HEAD" % kept).split()
@@ -288,10 +206,3 @@ class World:
         git(tree, "commit", "-q", "--no-edit", "-m", "merge %s\n\nItem: %s" % (other, item))
         git(self.root, "worktree", "remove", "--force", str(tree))
 
-
-def done(content):
-    return {"outcome": "done", "content": content, "errors": []}
-
-
-def refused(reason, names):
-    return {"outcome": "refused", "content": None, "errors": [{"reason": reason, "names": names}]}
