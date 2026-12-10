@@ -164,9 +164,9 @@ def ensure_batch(step, resume=False):
 
 def give_batch_lines(step, items):
     """Each item of a batch that has no lines given one, in work-queue, with a group and an id of its own; an item
-    taken in from a request records that line as its request's line 1 (`request_lines`, b6)."""
+    taken in from a request records that line as its request's line 1 (`request_lines`, b6); none of one said lineless (r368)."""
     for item in items:
-        if has_lines(step, item):
+        if has_lines(step, item) or given(step, "item", item).get("lineless"):
             continue
         k = step.context["laid_count"] = step.context.get("laid_count", 0) + 1
         fields = step.context["item_fields"][item]

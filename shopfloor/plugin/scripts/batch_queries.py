@@ -2,11 +2,13 @@
 batch route`'s routing decisions (batch_route_build) read a batch through these alone, so the workflow and the graph
 read one batch alike. Each reads the batch's tasks, branches and items as they stand and changes nothing: the tasks of
 an item still `in-batch` (`in_batch`, `tasks`), the open `fix now` findings no commit cites (`unfixed`), the running
-tasks whose branch holds a kept change citing their item (`built`), the first two tasks whose branches conflict
+tasks whose branch holds a kept change citing their item, or whose item holds no requirement and no chore
+(`built`, `nothing_to_build`), the first two tasks whose branches conflict
 (`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), every task
 whose branch holds a kept change no task has of its own that cites no item of the batch (`held_uncited`), the task whose
 branch a merge on a task's own line merges (`merged_task`), whether every item of the batch is parked (`parked`) and
 whether every task is done (`all_done`)."""
+import backlog_chore
 import backlog_items
 import batch_commits
 import batch_findings
@@ -51,11 +53,24 @@ def cites(root, since, branch, item):
     return any(not laid.strip() and item in {c.strip() for c in cited.split(",")} for laid, cited in rows)
 
 
+def nothing_to_build(root, task):
+    """Whether the task's item holds no requirement and no chore: only model lines or terms, which the batch's
+    opening already wrote, so its task is finished with no build asked (batches r368, i1281)."""
+    try:
+        item = backlog_items.find(root, task.item)
+        return not batch_tasks.item_ids(root, item) and backlog_chore.read(item) is None
+    except Refused:
+        return False
+
+
 def built(root, batch, held):
     """The ids of the running tasks of `held` whose branch holds a commit citing the task's item since the batch's
-    lines commit: the kept change its subagent reported."""
+    lines commit: the kept change its subagent reported; or whose item holds nothing to build (r368)."""
     found = set()
     for task in [t for t in held if t.status == "running"]:
+        if nothing_to_build(root, task):
+            found.add(task.task)
+            continue
         try:
             if cites(root, batch_tasks.lines_commit(root, batch, task), task.branch, task.item):
                 found.add(task.task)
