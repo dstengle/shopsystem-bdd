@@ -47,6 +47,7 @@ object batch kind of file
   relations: has → head (one)
   relations: has → dispatch (many)
   relations: has → test run (many)
+  relations: has → refused submit (many)
 
 object batch plan kind of file
 
@@ -56,6 +57,7 @@ object task
   relations: has → test run (many)
   relations: has → refused finish (many)
   relations: has → changelog entry (one)
+  relations: has → kept change (many)
 
 object proposed change
   relations: holds → kept change (many); has → review (many)
@@ -253,4 +255,7 @@ object findings form kind of artifact
 
 object status reason kind of text
   relations: for → review finding (one)
+
+object refused submit
+  relations: has → reason (one)
 ```

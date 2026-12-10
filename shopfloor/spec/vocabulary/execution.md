@@ -155,3 +155,4 @@ module: execution
 - **open question** (noun) → object open question. The question an implementer's reply asks in refusing its request with the `open question` reason, which the item the request was about is parked with. Plural: open questions.
 - **status reason** (noun) → object status reason. What a review's reply says after the status it gives an earlier review finding, why the finding is fixed or not fixed. Plural: status reasons.
 - **the findings form** (proper noun) → object findings form. The form of a reply of `pr-reviewer`: its verdict, its findings, and a line for each earlier review finding that says the finding is fixed or not fixed, a status reason after the status or not.
+- **refused submit** (noun) → object refused submit. A refusal of the request to submit a batch, counted among the batch's refusals in a row with the reason of its latest refusal, that latest one among them: a refusal with another reason or a submit done starts the count again.

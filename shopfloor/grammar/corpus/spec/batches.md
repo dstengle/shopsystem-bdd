@@ -3076,33 +3076,6 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
     return(e2, subject: x6, object: x4)
 ```
 
-## r311
-Retires: r273. From: i1342 r311.
-
-```reading
-While a kept change that cites an item in a batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair every task of the item with the file and the branch of the workspace.
-shall [x7: service the batches service (constant), x9: agent the driver (constant)]
-  while [x1: kept change, x2: item, x3: batch, x4: file, x5: kept change, x6: workspace]
-    in(x2, x3)
-    cite(subject: x1, object: x2)
-    touch(subject: x1, object: x4)
-    of(x6, x3)
-    in(x5, x6)
-    conflict(subject: x1, with: x5)
-  if [x8: request]
-    request(x8, batches.submit, object: x3)
-    refuse(e1, subject: x7, object: x8)
-    reason(x8, "conflicting kept change")
-  response
-    every [x10: task]
-      of(x10, x2)
-      scope [x11: branch]
-        of(x11, x6)
-        request(e2, implementers.repair, subject: x9, object: x10)
-        param(e2, file, x4)
-        param(e2, branch, x11)
-```
-
 ## r312
 Retires: r286. From: i1342 r312.
 
@@ -3536,34 +3509,6 @@ shall [x7: agent the driver (constant), x9: service the batches service (constan
     return(e2, subject: x9, object: x6)
 ```
 
-## r334
-Retires: r310. From: i1381 r334.
-
-```reading
-While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair every task whose workspace holds the kept change with the kept change and the branch of the workspace.
-shall [x6: service the batches service (constant), x8: agent the driver (constant)]
-  while [x1: workspace, x2: task, x3: batch, x4: kept change]
-    of(x2, x3)
-    of(x1, x2)
-    not [x5: item]
-      in(x5, x3)
-      cite(subject: x4, object: x5)
-    in(x4, x1)
-  if [x7: request]
-    request(x7, batches.submit, object: x3)
-    refuse(e1, subject: x6, object: x7)
-    reason(x7, "kept change citing no item")
-  response
-    every [x9: task, x10: workspace]
-      of(x10, x9)
-      in(x4, x10)
-      scope [x11: branch]
-        of(x11, x10)
-        request(e2, implementers.repair, subject: x8, object: x9)
-        param(e2, kept change, x4)
-        param(e2, branch, x11)
-```
-
 ## r335
 From: i1371 r335.
 
@@ -3646,4 +3591,129 @@ shall [x5: agent the driver (constant), x7: service the batches service (constan
     of(x9, x1)
     name(e5, subject: x7, object: x9)
     name(e6, subject: x7, object: x10)
+```
+
+## r339
+From: i1361 r339.
+
+```reading
+While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and a kept change of the task cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
+shall [x9: service the batches service (constant), x11: agent the driver (constant)]
+  while [x1: batch, x3: refused submit, x4: reason, x5: item, x6: task, x7: kept change]
+    count at least 3 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x3, x1)
+    of(x4, x3)
+    in(x5, x1)
+    of(x6, x5)
+    of(x7, x6)
+    not [x8: item]
+      in(x8, x1)
+      cite(subject: x7, object: x8)
+  if [x10: request]
+    request(x10, batches.submit, object: x1)
+    refuse(e1, subject: x9, object: x10)
+    reason(x10, "kept change citing no item")
+  response
+    request(e2, batches.park, subject: x11, object: x5)
+    name(e3, subject: x11, object: x4)
+```
+
+## r340
+From: i1361 r340.
+
+```reading
+If the batches service refuses the request to submit a batch, then the batches service shall keep a refused submit of the batch that has a reason.
+shall [x1: service the batches service (constant)]
+  if [x2: request, x3: batch]
+    request(x2, batches.submit, object: x3)
+    refuse(e1, subject: x1, object: x2)
+  response [x4: refused submit, x5: reason]
+    of(x4, x3)
+    of(x5, x4)
+    keep(e2, subject: x1, object: x4)
+```
+
+## r341
+Retires: r311. From: i1361 r341.
+
+```reading
+While a batch has at most two refused submits and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair every task of the item with the file and the branch of the workspace.
+shall [x8: service the batches service (constant), x10: agent the driver (constant)]
+  while [x1: batch, x3: kept change, x4: item, x5: file, x6: kept change, x7: workspace]
+    count at most 2 [x2: refused submit]
+      scope
+        of(x2, x1)
+    in(x4, x1)
+    cite(subject: x3, object: x4)
+    touch(subject: x3, object: x5)
+    of(x7, x1)
+    in(x6, x7)
+    conflict(subject: x3, with: x6)
+  if [x9: request]
+    request(x9, batches.submit, object: x1)
+    refuse(e1, subject: x8, object: x9)
+    reason(x9, "conflicting kept change")
+  response
+    every [x11: task]
+      of(x11, x4)
+      scope [x12: branch]
+        of(x12, x7)
+        request(e2, implementers.repair, subject: x10, object: x11)
+        param(e2, file, x5)
+        param(e2, branch, x12)
+```
+
+## r342
+Retires: r334. From: i1361 r342.
+
+```reading
+While a batch has at most two refused submits and a kept change of a task of the batch cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch of the workspace of the task.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: batch, x3: kept change, x4: task]
+    count at most 2 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x4, x1)
+    of(x3, x4)
+    not [x5: item]
+      in(x5, x1)
+      cite(subject: x3, object: x5)
+  if [x7: request]
+    request(x7, batches.submit, object: x1)
+    refuse(e1, subject: x6, object: x7)
+    reason(x7, "kept change citing no item")
+  response [x9: workspace, x10: branch]
+    of(x9, x4)
+    of(x10, x9)
+    request(e2, implementers.repair, subject: x8, object: x4)
+    param(e2, kept change, x3)
+    param(e2, branch, x10)
+```
+
+## r343
+From: i1361 r343.
+
+```reading
+While a batch has at least three refused submits and a refused submit of the batch has a reason and a kept change that cites an item in the batch conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall park the item and name the reason.
+shall [x9: service the batches service (constant), x11: agent the driver (constant)]
+  while [x1: batch, x3: refused submit, x4: reason, x5: kept change, x6: item, x7: kept change, x8: workspace]
+    count at least 3 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x3, x1)
+    of(x4, x3)
+    in(x6, x1)
+    cite(subject: x5, object: x6)
+    of(x8, x1)
+    in(x7, x8)
+    conflict(subject: x5, with: x7)
+  if [x10: request]
+    request(x10, batches.submit, object: x1)
+    refuse(e1, subject: x9, object: x10)
+    reason(x10, "conflicting kept change")
+  response
+    request(e2, batches.park, subject: x11, object: x6)
+    name(e3, subject: x11, object: x4)
 ```

@@ -1,10 +1,12 @@
 """batch_route_review (decision 0193, i1381): the routing decisions of batches.run's submit, brief, review, conclude and
 correct lines, each request holding every thing its operation takes; a refused submit's repairs are the ones the
-queries `work batch next` shares name (r311, r334); a concluded review corrects its open `fix now` findings (r312) or,
+queries `work batch next` shares name (r341, r342) while the batch's submit is refused at most twice in a row, its
+item parked at the third (r343, r339); a concluded review corrects its open `fix now` findings (r312) or,
 leaving none open, ends the run done at its exit node (r287)."""
 from types import SimpleNamespace
 
 import batch_queries
+import batch_refusals
 import batch_route
 import batch_route_build
 import batch_route_review
@@ -36,9 +38,10 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     monkeypatch.setattr(batch_queries, "unfixed", lambda root, _b: [SimpleNamespace(fid="f1", item="b2")])
     monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(held[0], 'abc1234 "a subject"')])
     monkeypatch.setattr(batch_queries, "conflict", lambda root, held: (held[1], held[0], ["src/a.py"]))
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, key: {"reason": None, "count": 1})
     run = batch_route_build.Run(tmp_path, b, reply="reply.md", names=["kept change:abc1234"])
-    for line in ("batches#r284", "batches#r285", "batches#r267", "batches#r312", "batches#r269", "batches#r311",
-                 "batches#r334"):
+    for line in ("batches#r284", "batches#r285", "batches#r267", "batches#r312", "batches#r269", "batches#r341",
+                 "batches#r342"):
         assert batch_route.checked(decide(line, run), operations), line
     assert decide("batches#r285", run)[0]["change"] == "https://x/pull/1"
     assert decide("batches#r267", run) == [{"operation": "reviews.conclude", "batch": "batch-1", "review": "reply.md"}]
@@ -48,19 +51,38 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
 
 def test_a_refused_submit_repairs_the_tasks_work_batch_next_names(monkeypatch, tmp_path):
     b = batch("building", "b1", "b2")
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, key: {"reason": "why", "count": 2})
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
     monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(t, 'abc1234 "a subject"') for t in held])
     run = batch_route_build.Run(tmp_path, b, reasons=[batch_route_review.UNCITED])
-    assert [(r["task"], r["kept change"], r["branch"]) for r in decide("batches#r334", run)] == [
+    assert [(r["task"], r["kept change"], r["branch"]) for r in decide("batches#r342", run)] == [
         ("t1", "abc1234", "batch-1-b1"), ("t2", "abc1234", "batch-1-b2")]
     monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: None)
-    assert decide("batches#r334", run) is None
+    assert decide("batches#r342", run) is None
     monkeypatch.setattr(batch_queries, "conflict", lambda root, held: (held[1], held[0], ["src/a.py"]))
     run = batch_route_build.Run(tmp_path, b, names=["kept change:def5678"])
-    assert [(r["task"], r["file"], r["branch"], r["kept change"]) for r in decide("batches#r311", run)] == [
+    assert [(r["task"], r["file"], r["branch"], r["kept change"]) for r in decide("batches#r341", run)] == [
         ("t2", ["src/a.py"], "batch-1-b1", "def5678")]
     monkeypatch.setattr(batch_queries, "conflict", lambda root, held: None)
-    assert decide("batches#r311", run) is None
+    assert decide("batches#r341", run) is None
+
+
+def test_a_third_refused_submit_in_a_row_parks_the_item_naming_the_reason(monkeypatch, tmp_path):
+    b = batch("building", "b1", "b2")
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    monkeypatch.setattr(batch_queries, "uncited", lambda root, _b, held: [(held[1], 'abc1234 "a subject"')])
+    monkeypatch.setattr(batch_queries, "conflict", lambda root, held: (held[1], held[0], ["src/a.py"]))
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, key: {"reason": "why", "count": 2})
+    run = batch_route_build.Run(tmp_path, b)
+    for repair, park in (("batches#r341", "batches#r343"), ("batches#r342", "batches#r339")):
+        assert decide(repair, run) and decide(park, run) is None
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, key: {"reason": "why", "count": 3})
+    for repair, park in (("batches#r341", "batches#r343"), ("batches#r342", "batches#r339")):
+        assert decide(repair, run) is None
+        found = decide(park, run)
+        assert [(r["operation"], r["item"]) for r in found] == [("batches.park", "b2")], found
+        assert "work batch review refused batch-1 3 times in a row" in found[0]["question"]
+        assert found[0]["question"].endswith(": why"), found
 
 
 def test_a_concluded_review_corrects_or_ends_the_run_done(monkeypatch, tmp_path):
