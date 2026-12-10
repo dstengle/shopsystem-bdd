@@ -12,8 +12,8 @@ only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each chan
 `work batch review` are here: the lines commit and the tests, and from batch_commits uncited commits and commits that
 change `.shop/`; `done` refuses a kept change that touches a feature (batches r277, b889), naming it, and one that
 adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming both, and one that
-leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, and an own kept change
-citing no item (r347), naming it, each with its reason."""
+leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, an own kept change citing no
+item (r347), naming it, and failing tests (r352), naming each scenario that broke, each with its reason."""
 import shlex
 from pathlib import Path
 
@@ -25,6 +25,7 @@ import backlog_moves
 import batch_changelog
 import batch_command
 import batch_fix
+import batch_git
 import batch_plan
 import batch_reach
 import batch_refusals
@@ -37,20 +38,12 @@ import spec_unbuilt
 import tools_layout
 import tools_size
 from batch_commits import touching_feature, under_shop, unmergeable
-from batch_git import (
-    delivery,
-    git,
-    is_tree,
-    locked,
-    remove_tree,
-    tree_for,
-    tree_path,
-    uncommitted,
-)
+from batch_git import delivery, git, is_tree, locked, tree_path, uncommitted
 from plumbing.shop_files import Refused
 
 TOUCHING, LAID = "kept change touching a feature", "Python file adding a layout path"     # finish's (r277, r278)
 OVER, UNCITED = "Python file exceeding the size limit", "kept change citing no item"     # finish's (r300, r347)
+BREAKING = "breaking scenario"      # finish's (r352)
 
 TESTS = "python3 -m pytest -q -p work_items"
 
@@ -75,9 +68,10 @@ def lines_commit(root, batch, task, last=False):
 def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None, args=()):
     """`[batch] tests` of `.shop/delivery.toml` (default `python3 -m pytest -q -p work_items`) run in `tree`, the
     plugin's scripts on PYTHONPATH (D12), its leading words read by batch_command's rule over `tree`, the `workspace`
-    the tests stand for and `root` (batches r77, r207-r209, reviews r6, b449, b940); with `strict` false, an unbuilt scenario that passes in `tree` is no failure (`spec_unbuilt.NONSTRICT`,
-    batches r19); the test files `unreached` left out of collection by the pytest plugin (batch_reach, b456); `extra`
-    more of the run's environment (batch_laid's, b488); `args` given after its words (batch_rerun's ids, b474)."""
+    the tests stand for and `root` (batches r77, r207-r209, reviews r6, b449, b940); with `strict` false, an unbuilt
+    scenario that passes in `tree` is no failure (`spec_unbuilt.NONSTRICT`, batches r19); the test files `unreached`
+    left out of collection by the pytest plugin (batch_reach, b456); `extra` more of the run's environment
+    (batch_laid's, b488); `args` given after its words (batch_rerun's ids, b474)."""
     words = shlex.split(delivery(root).get("batch", {}).get("tests", TESTS))
     ran, env = batch_command.read(words, tree, workspace, root)
     ran += list(args) if ran else []
@@ -97,15 +91,18 @@ def tests_pass(root, tree, command_name, strict=True, workspace=None, unreached=
     """The ids of the failed tests that succeeded alone (`alone`, b1188), else refused when the tests do not hold
     (outcome_read, b943: `[batch] tests` may name a `shop` command); of a `key`, its last failures run first
     (batch_rerun, b474), and only a whole run's failures are run alone (review-1 f1); `extra` more of the run's
-    environment (batch_serial's)."""
+    environment (batch_serial's). A task's run (a `key`, not `alone`) that names failed tests is refused with the
+    `breaking scenario` reason, naming each (r352)."""
     def run(args):
         return run_tests(root, tree, strict, workspace, unreached, extra=extra, args=args)
     command, done, whole = batch_rerun.ran(root, key, run) if key else run(()) + (True,)
     passed = batch_rerun.alone(root, key, run, done) if alone and key and whole else []
     if not passed and not outcome_read.holds(done):
         tail = "\n".join((done.stdout + done.stderr).splitlines()[-20:])
-        raise Refused("%s: the tests `%s` failed in %s (%s):\n%s" % (command_name, command, tree,
-                                                                  outcome_read.why(done), tail))
+        broke = batch_rerun.kept(root, key) if key and not alone else []
+        raise Refused("%s: %sthe tests `%s` failed in %s (%s):\n%s" % (
+            command_name, "%s: %s: " % (BREAKING, ", ".join(broke)) if broke else "", command, tree,
+            outcome_read.why(done), tail), reason=BREAKING if broke else None, names=["scenario:%s" % i for i in broke])
     return passed
 
 
@@ -149,7 +146,7 @@ def resume(root, name):
                 out.append((task, None))
                 continue
             if not is_tree(tree, task.branch):          # made at opening (b874); given back when lost
-                tree_for(root, tree, task.branch, "work batch resume", batch.branch)
+                batch_git.tree_for(root, tree, task.branch, "work batch resume", batch.branch)
             if task.status == "pending":
                 task.status = "running"
                 moved.append(task.task)
@@ -294,7 +291,7 @@ def park(root, name, item_name, question, discard=False):
         backlog_lifecycle.suspend(item, question, "parked from %s; its work is on branch %s" % (batch.name,
                                                                                                task.branch))
         task.status = "pending"
-        remove_tree(root, tree_of(root, batch, task))      # its lines were only ever on its own branch (b874)
+        batch_git.remove_tree(root, tree_of(root, batch, task))      # its lines were only ever on its own branch (b874)
         batch_plan.commit(root, batch, [item], "work batch park: %s %s -> needs-input" % (
             batch.name, backlog_items.label(item)))
         return item
