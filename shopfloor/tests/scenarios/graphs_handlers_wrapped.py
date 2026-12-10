@@ -161,6 +161,19 @@ def named(w):
     return [n for e in w["envelope"].get("errors", []) + w["envelope"].get("notices", []) for n in e["names"]]
 
 
+def names(w, name):
+    """Whether the compile names `name`: an operation outcome or a replied reason by a name of the gap form
+    (`<operation>: <outcome>`, then `: <reason>`, graphs r76), the outcome's operation the one that has it; any other
+    thing by its value."""
+    kind, value = w["kinds"].get(name), w["bound"][name]
+    if kind == "operation outcome":
+        gap = "%s: %s" % (w.get("of", {}).get(name), value)
+        return any(n == gap or n.startswith(gap + ": ") for n in named(w))
+    if kind == "replied reason":
+        return any(len(n.split(": ", 2)) == 3 and n.split(": ", 2)[2] == value for n in named(w))
+    return value in named(w)
+
+
 @W.local("ThenDoes")
 def wrapped_then(step):
     if not mine(step):
@@ -184,7 +197,7 @@ def wrapped_then(step):
         assert w["envelope"]["outcome"] == "refused", w["envelope"]
         return None
     if step.term == "name":
-        assert w["bound"][step.names[-1]] in named(w), (w["bound"], w["envelope"])
+        assert names(w, step.names[-1]), (w["bound"], w["envelope"])
         return None
     return False
 
@@ -195,7 +208,7 @@ def wrapped_then_not(step):
         return False
     w = G.world(step)
     if step.term == "name":
-        assert w["bound"][step.names[-1]] not in named(w), (w["bound"], w["envelope"])
+        assert not names(w, step.names[-1]), (w["bound"], w["envelope"])
         return None
     if step.term == "holds" and w["kinds"].get(step.names[-1]) == "requirement":    # the graph g2 does not hold r1
         ident = "%s#r1" % G.CAPABILITY

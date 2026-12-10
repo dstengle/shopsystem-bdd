@@ -5,8 +5,8 @@ exits (r37), held against the member requirements whose trigger is on its outcom
 `gaps` gives each operation outcome of such an operation that no member requirement handles (`unanswered`, r71), an
 outcome with no refusal reason, and each refusal reason of it that no member requirement has (`unreplied`, r72), a
 refusal on no reason having every reason of the operation's refusal. The graph target names both in its notices
-(spec_graph_render's), each by the model's refusal reason of the compile: the operation, its outcome and its
-reason."""
+(spec_graph_render's), each gap by one name of the gap form, `<operation>: <outcome>` then `: <reason>` when it has
+one (`named`, r76, i1406), never the parts of several gaps flattened into one list."""
 REFUSED = "refused"
 UNANSWERED = "operation outcome no member requirement handles"
 UNREPLIED = "replied reason no member requirement has"
@@ -30,22 +30,21 @@ def gaps(nodes, read, operation):
     return {"unanswered": unanswered, "unreplied": unreplied}
 
 
+def named(gap):
+    """A gap's one name, of the gap form: `<operation>: <outcome>`, then `: <reason>` when it has one (graphs r76)."""
+    return ": ".join(x for x in (gap["operation"], gap["outcome"], gap.get("reason")) if x)
+
+
 def notices(found):
-    """The graph target's notice of each gap kind found, naming each operation with its outcome (and its reason)."""
-    out = []
-    if found.get("unanswered"):
-        out.append({"reason": UNANSWERED, "names": [n for g in found["unanswered"]
-                                                    for n in (g["operation"], g["outcome"])]})
-    if found.get("unreplied"):
-        out.append({"reason": UNREPLIED, "names": [n for g in found["unreplied"]
-                                                   for n in (g["operation"], g["outcome"], g["reason"])]})
-    return out
+    """The graph target's notice of each gap kind found, naming each gap by its one name of the gap form."""
+    return [{"reason": reason, "names": [named(g) for g in found[kind]]}
+            for kind, reason in (("unanswered", UNANSWERED), ("unreplied", UNREPLIED)) if found.get(kind)]
 
 
 def text(found):
     """The two gap kinds as the text a person reads, each under its reason."""
     out = ["%s:" % UNANSWERED]
-    out += ["  %s: %s" % (g["operation"], g["outcome"]) for g in found.get("unanswered", [])]
+    out += ["  %s" % named(g) for g in found.get("unanswered", [])]
     out.append("%s:" % UNREPLIED)
-    out += ["  %s: %s: %s" % (g["operation"], g["outcome"], g["reason"]) for g in found.get("unreplied", [])]
+    out += ["  %s" % named(g) for g in found.get("unreplied", [])]
     return out
