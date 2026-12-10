@@ -144,3 +144,19 @@ Feature: The LangGraph adapter
     When the shop completes the request to route the node run n1 and returns the next request n2
     Then the graph runner keeps the node run n3
     And the node run n3 takes the next request n2
+
+  @g23 @r23
+  Scenario: A task's next node run starts as soon as its own node run returns, while another node run still runs
+    Given a node run n1
+    And the node run n1 has no operation outcome
+    And a graph g1
+    And the graph g1 has the node run n1
+    And a node run n2
+    And the graph runner routes the node run n2
+    And the graph g1 has the node run n2
+    And a next request n3
+    And a shared referent s1
+    And the next request n3 carries the shared referent s1
+    When the shop completes the request to route the node run n2 and returns the next request n3
+    Then the graph runner keeps the node run n4
+    And the node run n4 takes the next request n3
