@@ -1,7 +1,7 @@
 """The runtime of a program `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the program's
-source by spec_program_source so that the program runs alone, with LangGraph and the standard library: it imports no
+source by langgraph_source so that the program runs alone, with LangGraph and the standard library: it imports no
 module of the plugin and names no path of its own, taking the program as data from the constant the program sets
-after it (`PROGRAM`); what runs a node is spec_program_runtime_nodes', embedded before it.
+after it (`PROGRAM`); what runs a node is langgraph_nodes', embedded before it.
 
 The program is wiring only: it decides nothing a requirement line says. A node per operation runs what its binding
 invokes with the things of the next request it takes (`runner`): a script command as the CLI adapter runs it, a plugin
@@ -21,7 +21,7 @@ import os
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 import uuid
 
-from spec_program_runtime_nodes import (
+from langgraph_nodes import (
     UNSPELLED,
     arguments,
     findings,
@@ -32,7 +32,7 @@ from spec_program_runtime_nodes import (
 )
 
 START, END, EXIT = "__start__", "__end__", "exit"     # LangGraph's own names of a graph's start and end; the exit's
-PROGRAM = {}     # the program sets it, and spec_program_runtime_nodes' constants, after this source
+PROGRAM = {}     # the program sets it, and langgraph_nodes' constants, after this source
 FOLDER = {"run": "."}     # the run folder the replies are written to, set by the program's main
 UNNAMED = "shared referent the request does not name"
 NO_EXIT = "run ending with no exit"

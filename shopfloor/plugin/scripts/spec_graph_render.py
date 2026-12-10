@@ -140,16 +140,16 @@ def gherkin(root, args):
 
 
 def langgraph(root, args):
-    """The langgraph target (i1244): the program of the graph declared for `--operation` (spec_program), returned
+    """The langgraph target (i1244): the program of the graph declared for `--operation` (langgraph_target), returned
     with its source, the LangGraph program's Python text, which is what it prints without `--json`."""
     import domain_model
-    import spec_program
-    import spec_program_source
-    spec_program.contract(root)
+    import langgraph_source
+    import langgraph_target
+    langgraph_target.contract(root)
     spec_graph.declared(domain_model.load(root), args.operation or "")
     spec_graph_routes.refuse(root, args.operation, spec_graph.members(root, args.operation))    # r68, r69
-    program = spec_program.program(root, args.operation)
-    program["source"] = spec_program_source.source(root, program)
+    program = langgraph_target.program(root, args.operation)
+    program["source"] = langgraph_source.source(root, program)
     if not args.json:
         print(program["source"], end="")
     return Response("returned", program)

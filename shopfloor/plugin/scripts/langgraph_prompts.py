@@ -1,7 +1,7 @@
 """The prompt of each agent operation of batches.run in a program `spec compile --target langgraph` writes (decision 0193,
 i1388): a template per operation copied from the texts of the batch workflow, workflows/batch.js, so that a run's agents
 are asked as the workflow's are, and a run of the program compares drivers, not prompts. Embedded in the program's
-source before spec_program_runtime_nodes' by spec_program_source, so that it imports no module of the plugin.
+source before langgraph_nodes' by langgraph_source, so that it imports no module of the plugin.
 
 implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, or

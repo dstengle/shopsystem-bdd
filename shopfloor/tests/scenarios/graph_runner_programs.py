@@ -1,4 +1,4 @@
-"""The graph of each graph-runner scenario (i1383) as the program spec_program_source runs and the routing table its
+"""The graph of each graph-runner scenario (i1383) as the program langgraph_source runs and the routing table its
 stand-in route command answers from, built from the Givens graph_runner_world keeps; not a handler module itself,
 loaded by path as `shop_graph_runner_programs`. Each returns (program, table, inputs).
 

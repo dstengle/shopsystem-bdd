@@ -1,8 +1,8 @@
 """An agent node's prompt (graph-runner r18, i1383): the runtime writes it of the node's own operation, with each thing
 the next request it takes holds and the reply, errors included, of the node run whose routing returned the request,
 never the run's inputs as a whole nor what the request holds that is no thing of its operation."""
-import spec_program_runtime as rt
-import spec_program_runtime_nodes as nodes
+import langgraph_nodes as nodes
+import langgraph_runtime as rt
 
 
 def test_the_prompt_names_the_request_s_things_and_the_reply_it_follows_not_the_inputs():
