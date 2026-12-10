@@ -5,13 +5,14 @@ transition lines leaving the node take on that outcome (batch_route_build's rout
 its operation takes, with the requirement id of its line (`lines`); an exit line gives the run's end (`ends`), its exit
 node (r333). A node run whose outcome (and refusal reason) no transition leaving its node holds is refused, naming the
 graph node, the outcome, each reason the node run replied (`replied reason:<reason>`) and the `graph node outcome no
-graph transition takes` reason (r338), so the run's refusal carries the node's own; one that replied a reason and that
-the decisions taken route to no next request and no exit is refused alike, with the `graph node refused with no next
-request` reason (r349). Nothing is changed: routing reads the batch, never writes it.
+graph transition takes` reason (r338, r355), so the run's refusal carries the node's own; one that replied a reason
+and that the decisions taken route to no next request and no exit is refused alike, with the `graph node refused with
+no next request` reason (r349). Nothing is changed: routing reads the batch, never writes it.
 
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
 errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
-(`{report, question}`), whose question refuses its request with the `open question` reason; or plain text, the
+(`{report, question}`), whose question refuses its request with the `open question` reason; an agent's reply
+(`{outcome, reason}`), whose reason is the node run's own, as of its failed outcome (r355); or plain text, the
 question an open question asks. A node run of a correction (`--finding`) is about the item the review finding cites.
 `--lines` lists every routing decision with its line, node, outcome, reason and the operation it reaches, so a
 compile names a line with no decision or a decision with no line."""
@@ -63,6 +64,8 @@ def reply(path):
     if str(found.get("question") or "").strip():
         return ["open question"], ["question:%s" % found["question"].strip()], text
     errors = [e for e in found.get("errors") or [] if isinstance(e, dict)]
+    if not errors and str(found.get("reason") or "").strip():     # an agent's reply, its own reason (r355)
+        return [str(found["reason"]).strip()], [], text
     return [str(e.get("reason")) for e in errors], [str(n) for e in errors for n in e.get("names") or []], text
 
 

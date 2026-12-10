@@ -13,7 +13,8 @@ from pathlib import Path
 import batch_plan
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g318", "g338", "g333", "g349"}
+GROUPS = {"g318", "g338", "g333", "g349", "g355"}
+AGENTS = ("implementers.build", "implementers.repair", "implementers.correct", "reviews.review")
 REASONS = ("tests failing", "no branch", "no reply reason")      # a refusal reason the node run replies
 BOUND = ("replied reason", "operation outcome")     # a Then's thing first bound to what the refusal names
 
@@ -67,7 +68,10 @@ def _lines(step):
 def _bind(step, w, lines, task):
     """(node, outcome, the task to name or None) the Givens describe, each instance bound to its value."""
     (run, node), = _facts(w, "for")[:1]
-    if any(w["kinds"].get(o) == "replied reason" for s, o in _facts(w, "has") if s == run):
+    replied = any(w["kinds"].get(o) == "replied reason" for s, o in _facts(w, "has") if s == run)
+    if replied and any(s is None for s, _ in _facts(w, "leave")):
+        return _failed(w, lines, node, run)
+    if replied:
         return _refused(w, lines, node, task)
     outcome = next(o for s, o in _facts(w, "has") if s == run)
     if any(s is None for s, _ in _facts(w, "leave")):      # no transition leaves the node on the outcome (r338)
@@ -104,6 +108,18 @@ def _refused(w, lines, node, task):
     return found, "refused", task
 
 
+def _failed(w, lines, node, run):
+    """An agent's failed node run no transition takes (r355): the first agent node no decision holds `failed` of,
+    replying the agent's own reason (`{"outcome": "failed", "reason": ...}`), its outcome and reason bound."""
+    found = next(a for a in AGENTS if a in {d["node"] for d in lines}
+                 and not any(d["node"] == a and d["outcome"] == "failed" for d in lines))
+    outcome = next(o for s, o in _facts(w, "has") if s == run and w["kinds"].get(o) == "operation outcome")
+    replied = next(o for s, o in _facts(w, "has") if s == run and w["kinds"].get(o) == "replied reason")
+    w["replied"], w["agent"] = "the agent's own reason, %s" % replied, True
+    w["bound"].update({node: found, outcome: "failed", replied: w["replied"]})
+    return found, "failed", None
+
+
 @first("WhenRuns", "`work batch route`")
 def routes(step):
     """`the driver routes the node run n1 with the batch b1`: the route of the node run as the Givens bind it."""
@@ -117,10 +133,11 @@ def routes(step):
     task = batch_plan.find(step.repo, name).tasks[0].task
     node, outcome, named = _bind(step, w, _lines(step), task)
     reply = []
-    if w.get("replied"):      # the node run's reply: refused with its own reason (r338)
+    if w.get("replied"):      # the node run's reply: refused with its own reason (r338), an agent's (r355)
         path = T.outside(step) / "replied.json"
-        path.write_text(json.dumps({"outcome": outcome, "errors": [{"reason": w["replied"], "names": []}],
-                                    "content": None}), encoding="utf-8")
+        said = {"outcome": outcome, "reason": w["replied"]} if w.get("agent") else {
+            "outcome": outcome, "errors": [{"reason": w["replied"], "names": []}], "content": None}
+        path.write_text(json.dumps(said), encoding="utf-8")
         reply = ["--reply", str(path)]
     w["outcome"] = outcome
     done = T.run_batch(step, "route", name, "--from", node, "--outcome", outcome,
