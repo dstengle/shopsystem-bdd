@@ -14,10 +14,10 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1395 | pending | batch-336-i1395 |
-| t2 | i1402 | pending | batch-336-i1402 |
-| t3 | i1399 | pending | batch-336-i1399 |
-| t4 | i1392 | pending | batch-336-i1392 |
+| t1 | i1395 | running | batch-336-i1395 |
+| t2 | i1402 | running | batch-336-i1402 |
+| t3 | i1399 | running | batch-336-i1399 |
+| t4 | i1392 | running | batch-336-i1392 |
 
 ## Plan
 
