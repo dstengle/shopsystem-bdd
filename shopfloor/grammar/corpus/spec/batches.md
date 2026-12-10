@@ -3221,96 +3221,6 @@ shall [x9: agent the driver (constant), x11: service the batches service (consta
     return(e2, subject: x11, object: x12)
 ```
 
-## r320
-Retires: r289. From: i1366 r320.
-
-```reading
-While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `chore breaking` reason, then the driver shall repair the task.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: task]
-    count at most 2 [x2: refused finish]
-      scope
-        of(x2, x1)
-  if [x4: request]
-    request(x4, batches.finish, object: x1)
-    refuse(e1, subject: x3, object: x4)
-    reason(x4, "chore breaking")
-  response
-    request(e2, implementers.repair, subject: x5, object: x1)
-```
-
-## r321
-From: i1366 r321.
-
-```reading
-While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `file outside the chore` reason, then the driver shall repair the task.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: task]
-    count at most 2 [x2: refused finish]
-      scope
-        of(x2, x1)
-  if [x4: request]
-    request(x4, batches.finish, object: x1)
-    refuse(e1, subject: x3, object: x4)
-    reason(x4, "file outside the chore")
-  response
-    request(e2, implementers.repair, subject: x5, object: x1)
-```
-
-## r322
-From: i1366 r322.
-
-```reading
-While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `kept change touching a feature` reason, then the driver shall repair the task.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: task]
-    count at most 2 [x2: refused finish]
-      scope
-        of(x2, x1)
-  if [x4: request]
-    request(x4, batches.finish, object: x1)
-    refuse(e1, subject: x3, object: x4)
-    reason(x4, "kept change touching a feature")
-  response
-    request(e2, implementers.repair, subject: x5, object: x1)
-```
-
-## r323
-From: i1366 r323.
-
-```reading
-While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a layout path` reason, then the driver shall repair the task.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: task]
-    count at most 2 [x2: refused finish]
-      scope
-        of(x2, x1)
-  if [x4: request]
-    request(x4, batches.finish, object: x1)
-    refuse(e1, subject: x3, object: x4)
-    reason(x4, "Python file adding a layout path")
-  response
-    request(e2, implementers.repair, subject: x5, object: x1)
-```
-
-## r324
-From: i1366 r324.
-
-```reading
-While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file exceeding the size limit` reason, then the driver shall repair the task.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: task]
-    count at most 2 [x2: refused finish]
-      scope
-        of(x2, x1)
-  if [x4: request]
-    request(x4, batches.finish, object: x1)
-    refuse(e1, subject: x3, object: x4)
-    reason(x4, "Python file exceeding the size limit")
-  response
-    request(e2, implementers.repair, subject: x5, object: x1)
-```
-
 ## r325
 Retires: r274. From: i1368 r325.
 
@@ -3893,47 +3803,6 @@ shall [x11: service the batches service (constant), x13: agent the driver (const
     name(e3, subject: x13, object: x4)
 ```
 
-## r352
-From: i1395 r352.
-
-```reading
-While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario and the `breaking scenario` reason.
-shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `breaking scenario` (parameter)]
-  while [x1: item, x2: batch, x3: task, x4: scenario, x5: workspace]
-    in(x1, x2)
-    status(x1) = `in-batch`
-    of(x3, x1)
-    status(x3) = `running`
-    of(x4, x1)
-    of(x5, x3)
-    break(subject: x4, in: x5)
-  if [x6: session]
-    request(e1, batches.finish, subject: x6, object: x3)
-    param(e1, batch, x2)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-    name(e4, subject: x7, object: x9)
-```
-
-## r353
-From: i1395 r353.
-
-```reading
-While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: task]
-    count at most 2 [x2: refused finish]
-      scope
-        of(x2, x1)
-  if [x4: request]
-    request(x4, batches.finish, object: x1)
-    refuse(e1, subject: x3, object: x4)
-    reason(x4, "breaking scenario")
-  response
-    request(e2, implementers.repair, subject: x5, object: x1)
-```
-
 ## r354
 From: i1399 r354.
 
@@ -4093,4 +3962,182 @@ shall [x12: service the batches service (constant), x14: agent the driver (const
     request(e2, implementers.repair, subject: x14, object: x3)
     param(e2, kept change, x5)
     param(e2, branch, x15)
+```
+
+## r361
+Retires: r353. From: i1407 r361.
+
+```reading
+While a task of an item in a batch has at most two refused finishes and a scenario of the item breaks in the workspace of the task, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task with the scenario and the failure of the scenario and the refused finishes of the task and the batch brief of the batch.
+shall [x7: service the batches service (constant), x9: agent the driver (constant)]
+  while [x1: task, x2: item, x3: batch, x5: scenario, x6: workspace]
+    in(x2, x3)
+    of(x1, x2)
+    count at most 2 [x4: refused finish]
+      scope
+        of(x4, x1)
+    of(x5, x2)
+    of(x6, x1)
+    break(subject: x5, in: x6)
+  if [x8: request]
+    request(x8, batches.finish, object: x1)
+    refuse(e1, subject: x7, object: x8)
+    reason(x8, "breaking scenario")
+  response [x10: failure, x11: refused finish, x12: batch brief]
+    of(x10, x5)
+    of(x11, x1)
+    of(x12, x3)
+    request(e2, implementers.repair, subject: x9, object: x1)
+    param(e2, scenario, x5)
+    param(e2, failure, x10)
+    param(e2, refused finish, x11)
+    param(e2, batch brief, x12)
+```
+
+## r362
+Retires: r320. From: i1407 r362.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `chore breaking` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "chore breaking")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
+```
+
+## r363
+Retires: r321. From: i1407 r363.
+
+```reading
+While a task of an item in a batch has at most two refused finishes and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if the batches service refuses the request to finish the task with the `file outside the chore` reason, then the driver shall repair the task with the file and the refused finishes of the task and the batch brief of the batch.
+shall [x9: service the batches service (constant), x11: agent the driver (constant)]
+  while [x1: task, x2: item, x3: batch, x5: chore, x6: kept change, x7: workspace, x8: file]
+    in(x2, x3)
+    of(x1, x2)
+    count at most 2 [x4: refused finish]
+      scope
+        of(x4, x1)
+    in(x5, x2)
+    of(x7, x1)
+    in(x6, x7)
+    not
+      in(x8, x5)
+    touch(subject: x6, object: x8)
+  if [x10: request]
+    request(x10, batches.finish, object: x1)
+    refuse(e1, subject: x9, object: x10)
+    reason(x10, "file outside the chore")
+  response [x12: refused finish, x13: batch brief]
+    of(x12, x1)
+    of(x13, x3)
+    request(e2, implementers.repair, subject: x11, object: x1)
+    param(e2, file, x8)
+    param(e2, refused finish, x12)
+    param(e2, batch brief, x13)
+```
+
+## r364
+Retires: r322. From: i1407 r364.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `kept change touching a feature` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "kept change touching a feature")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
+```
+
+## r365
+Retires: r323. From: i1407 r365.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a layout path` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "Python file adding a layout path")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
+```
+
+## r366
+Retires: r324. From: i1407 r366.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file exceeding the size limit` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "Python file exceeding the size limit")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
+```
+
+## r367
+Retires: r352. From: i1407 r367.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x10: reason `breaking scenario` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: scenario, x5: workspace]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x1)
+    of(x5, x3)
+    break(subject: x4, in: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response [x9: failure]
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    of(x9, x4)
+    name(e4, subject: x7, object: x9)
+    name(e5, subject: x7, object: x10)
 ```
