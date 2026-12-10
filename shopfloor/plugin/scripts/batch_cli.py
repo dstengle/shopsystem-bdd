@@ -208,7 +208,7 @@ def advance(args):
 
 
 def run(args):
-    """`work batch run <batch>`: the batch run's entry, whose first request resumes the batch (batches r274), done once
+    """`work batch run <batch>`: the batch run's entry, whose first request resumes a building batch (batches r325) and briefs one in review (r326), done once
     the batch awaits its merge and refused once it is abandoned (r282, r276)."""
     import batch_advance
     return batch_advance.cmd_run(args)

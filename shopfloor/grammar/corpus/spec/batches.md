@@ -2547,26 +2547,6 @@ shall [x1: service the implementers service (constant), x4: agent the driver (co
     request(e2, batches.finish, subject: x4, object: x3)
 ```
 
-## r265
-From: i1243 r265.
-
-```reading
-While a batch is `building` and every task of the batch is `done`, when the batches service completes the request to finish a task of the batch, the driver shall submit the batch.
-shall [x3: service the batches service (constant), x6: agent the driver (constant)]
-  while [x1: batch]
-    status(x1) = `building`
-    every [x2: task]
-      of(x2, x1)
-      scope
-        status(x2) = `done`
-  when [x4: request, x5: task]
-    of(x5, x1)
-    request(x4, batches.finish, object: x5)
-    complete(e1, subject: x3, object: x4)
-  response
-    request(e2, batches.submit, subject: x6, object: x1)
-```
-
 ## r267
 From: i1246 r267.
 
@@ -2629,18 +2609,6 @@ shall [x3: service the batches service (constant), x6: agent the driver (constan
     complete(e1, subject: x3, object: x4)
   response
     request(e2, batches.abandon, subject: x6, object: x1)
-```
-
-## r274
-From: i1264 r274.
-
-```reading
-When the person runs a batch, the driver shall resume the batch.
-shall [x1: agent the person (constant), x3: agent the driver (constant)]
-  when [x2: batch]
-    request(e1, batches.run, subject: x1, object: x2)
-  response
-    request(e2, batches.resume, subject: x3, object: x2)
 ```
 
 ## r276
@@ -2826,23 +2794,6 @@ shall [x1: service the implementers service (constant), x4: service the batches 
     initiates(e2, subject: x4, status(x3) = `corrected`)
 ```
 
-## r289
-Retires: r260. From: i1330 r289.
-
-```reading
-While a task has at most two refused finishes, if the batches service refuses the request to finish the task, then the driver shall repair the task.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: task]
-    count at most 2 [x2: refused finish]
-      scope
-        of(x2, x1)
-  if [x4: request]
-    request(x4, batches.finish, object: x1)
-    refuse(e1, subject: x3, object: x4)
-  response
-    request(e2, implementers.repair, subject: x5, object: x1)
-```
-
 ## r290
 From: i1330 r290.
 
@@ -2917,25 +2868,6 @@ shall [x3: service the batches service (constant), x5: agent the driver (constan
         of(x7, x1)
         request(e2, implementers.build, subject: x5, object: x6)
         param(e2, batch brief, x7)
-```
-
-## r294
-From: i1339 r294.
-
-```reading
-While a batch is `building` and every task of the batch is `done`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
-shall [x3: service the batches service (constant), x5: agent the driver (constant)]
-  while [x1: batch]
-    status(x1) = `building`
-    every [x2: task]
-      of(x2, x1)
-      scope
-        status(x2) = `done`
-  when [x4: request]
-    request(x4, batches.resume, object: x1)
-    complete(e1, subject: x3, object: x4)
-  response
-    request(e2, batches.submit, subject: x5, object: x1)
 ```
 
 ## r295
@@ -3420,4 +3352,223 @@ shall [x5: agent the driver (constant), x7: service the batches service (constan
     name(e3, subject: x7, object: x2)
     name(e4, subject: x7, object: x3)
     name(e5, subject: x7, object: x9)
+```
+
+## r320
+Retires: r289. From: i1366 r320.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `chore breaking` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "chore breaking")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r321
+From: i1366 r321.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `file outside the chore` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "file outside the chore")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r322
+From: i1366 r322.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `kept change touching a feature` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "kept change touching a feature")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r323
+From: i1366 r323.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a layout path` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "Python file adding a layout path")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r324
+From: i1366 r324.
+
+```reading
+While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file exceeding the size limit` reason, then the driver shall repair the task.
+shall [x3: service the batches service (constant), x5: agent the driver (constant)]
+  while [x1: task]
+    count at most 2 [x2: refused finish]
+      scope
+        of(x2, x1)
+  if [x4: request]
+    request(x4, batches.finish, object: x1)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "Python file exceeding the size limit")
+  response
+    request(e2, implementers.repair, subject: x5, object: x1)
+```
+
+## r325
+Retires: r274. From: i1368 r325.
+
+```reading
+While a batch is `building`, when the person runs the batch, the driver shall resume the batch.
+shall [x2: agent the person (constant), x3: agent the driver (constant)]
+  while [x1: batch]
+    status(x1) = `building`
+  when
+    request(e1, batches.run, subject: x2, object: x1)
+  response
+    request(e2, batches.resume, subject: x3, object: x1)
+```
+
+## r326
+From: i1368 r326.
+
+```reading
+While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.
+shall [x2: agent the person (constant), x3: agent the driver (constant)]
+  while [x1: batch]
+    status(x1) = `in-review`
+  when
+    request(e1, batches.run, subject: x2, object: x1)
+  response
+    request(e2, batches.brief, subject: x3, object: x1)
+```
+
+## r327
+Retires: r265. From: i1370 r327.
+
+```reading
+While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed`, when the batches service completes the request to finish a task of the batch, the driver shall submit the batch.
+shall [x9: service the batches service (constant), x12: agent the driver (constant)]
+  while [x1: batch, x2: item]
+    status(x1) = `building`
+    in(x2, x1)
+    not
+      status(x2) = `needs-input`
+    not [x3: task, x4: item]
+      in(x4, x1)
+      status(x4) = `in-batch`
+      of(x3, x4)
+      status(x3) = `pending`
+    not [x5: task, x6: item]
+      in(x6, x1)
+      status(x6) = `in-batch`
+      of(x5, x6)
+      status(x5) = `running`
+    not [x7: task, x8: item]
+      in(x8, x1)
+      status(x8) = `in-batch`
+      of(x7, x8)
+      status(x7) = `failed`
+  when [x10: request, x11: task]
+    of(x11, x1)
+    request(x10, batches.finish, object: x11)
+    complete(e1, subject: x9, object: x10)
+  response
+    request(e2, batches.submit, subject: x12, object: x1)
+```
+
+## r328
+From: i1370 r328.
+
+```reading
+While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed`, when the batches service completes the request to park an item in the batch, the driver shall submit the batch.
+shall [x9: service the batches service (constant), x12: agent the driver (constant)]
+  while [x1: batch, x2: item]
+    status(x1) = `building`
+    in(x2, x1)
+    not
+      status(x2) = `needs-input`
+    not [x3: task, x4: item]
+      in(x4, x1)
+      status(x4) = `in-batch`
+      of(x3, x4)
+      status(x3) = `pending`
+    not [x5: task, x6: item]
+      in(x6, x1)
+      status(x6) = `in-batch`
+      of(x5, x6)
+      status(x5) = `running`
+    not [x7: task, x8: item]
+      in(x8, x1)
+      status(x8) = `in-batch`
+      of(x7, x8)
+      status(x7) = `failed`
+  when [x10: request, x11: item]
+    in(x11, x1)
+    request(x10, batches.park, object: x11)
+    complete(e1, subject: x9, object: x10)
+  response
+    request(e2, batches.submit, subject: x12, object: x1)
+```
+
+## r329
+Retires: r294. From: i1370 r329.
+
+```reading
+While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
+shall [x9: service the batches service (constant), x11: agent the driver (constant)]
+  while [x1: batch, x2: item]
+    status(x1) = `building`
+    in(x2, x1)
+    not
+      status(x2) = `needs-input`
+    not [x3: task, x4: item]
+      in(x4, x1)
+      status(x4) = `in-batch`
+      of(x3, x4)
+      status(x3) = `pending`
+    not [x5: task, x6: item]
+      in(x6, x1)
+      status(x6) = `in-batch`
+      of(x5, x6)
+      status(x5) = `running`
+    not [x7: task, x8: item]
+      in(x8, x1)
+      status(x8) = `in-batch`
+      of(x7, x8)
+      status(x7) = `failed`
+  when [x10: request]
+    request(x10, batches.resume, object: x1)
+    complete(e1, subject: x9, object: x10)
+  response
+    request(e2, batches.submit, subject: x11, object: x1)
 ```

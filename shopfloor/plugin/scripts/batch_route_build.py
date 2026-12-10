@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r259, r261, r262, r264, r265, r271, r274, r276, r289, r290, r293, r294): one function a transition line,
+batches r259, r261, r262, r264, r271, r276, r290, r293, r320-r329): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -7,9 +7,11 @@ naming every thing its operation takes, or None where its line's precondition do
 run's end (`ends`). A precondition reads the batch through batch_queries, the queries `work batch next` shares."""
 from dataclasses import dataclass, field
 
+import backlog_chore
 import batch_driver
 import batch_queries
 import batch_refusals
+import batch_tasks
 
 DECISIONS = []      # every Decision, in the order registered
 
@@ -68,10 +70,16 @@ def _park(run, asked):
     return [request("batches.park", batch=run.batch.name, item=run.task.item, question=asked)]
 
 
-@decides("batches.run", None, "batches#r274", "batches.resume")
-def entry(run):
-    """r274: a batch run resumes the batch."""
-    return [request("batches.resume", batch=run.batch.name)]
+@decides("batches.run", None, "batches#r325", "batches.resume", precondition=True)
+def entry_building(run):
+    """r325: a building batch run resumes the batch."""
+    return [request("batches.resume", batch=run.batch.name)] if run.batch.status == "building" else None
+
+
+@decides("batches.run", None, "batches#r326", "batches.brief", precondition=True)
+def entry_in_review(run):
+    """r326: a batch run in review briefs the batch, the brief of its review."""
+    return [request("batches.brief", batch=run.batch.name)] if run.batch.status == "in-review" else None
 
 
 @decides("batches.resume", "done", "batches#r293", "implementers.build", precondition=True)
@@ -86,9 +94,9 @@ def build_running(run):
                     batch_brief=brief) for t in running]
 
 
-@decides("batches.resume", "done", "batches#r294", "batches.submit", precondition=True)
+@decides("batches.resume", "done", "batches#r329", "batches.submit", precondition=True)
 def submit_resumed(run):
-    """r294: a resumed building batch whose every task is done is submitted."""
+    """r329: a resumed building batch whose every task of an item still in it is done is submitted."""
     return _submit(run)
 
 
@@ -117,14 +125,16 @@ def park_unrepaired(run):
 
 
 def _submit(run):
+    """The join of r327, r328, r329: the batch submitted once it is `building`, holds an item still `in-batch` and
+    every task of such an item is done; a parked item's tasks are not waited for."""
     if not batch_queries.all_done(run.batch, batch_queries.tasks(run.root, run.batch)):
         return None
     return [request("batches.submit", batch=run.batch.name)]
 
 
-@decides("batches.finish", "done", "batches#r265", "batches.submit", precondition=True)
+@decides("batches.finish", "done", "batches#r327", "batches.submit", precondition=True)
 def submit_finished(run):
-    """r265: a building batch whose last task is finished is submitted."""
+    """r327: a building batch whose every task of an item still in it is done when a task is finished is submitted."""
     return _submit(run)
 
 
@@ -132,14 +142,28 @@ def _refusals(run):
     return batch_refusals.kept(run.root, "%s-%s" % (run.batch.name, run.task.task))
 
 
-@decides("batches.finish", "refused", "batches#r289", "implementers.repair", precondition=True)
-def repair_refused(run):
-    """r289: a task whose finish is refused at most twice in a row (as `work batch done` keeps the count) is repaired,
-    with the files the refusal names and the task's branch."""
-    if _refusals(run)["count"] >= batch_refusals.PARK_AT:
-        return None
-    files = [n.split(":", 1)[1] for n in run.names if n.startswith("file:")]
-    return [request("implementers.repair", batch=run.batch.name, **_task(run), file=files, branch=run.task.branch)]
+REPAIRED = (("batches#r320", backlog_chore.BREAKING), ("batches#r321", backlog_chore.OUTSIDE),
+            ("batches#r322", batch_tasks.TOUCHING), ("batches#r323", batch_tasks.LAID), ("batches#r324", batch_tasks.OVER))
+NAMED = ("file:", "Python file:")       # a refusal's names of the files the repair takes
+
+
+def _repairs(reason):
+    """r320-r324: a task whose finish is refused for its change, with `reason`, at most twice in a row (as `work batch
+    done` keeps the count) is repaired, with the files the refusal names and the task's branch; a refusal with
+    another reason (bad usage, a broken command) takes none of these transitions."""
+    def repair(run):
+        if _refusals(run)["count"] >= batch_refusals.PARK_AT:
+            return None
+        files = [n.split(":", 1)[1].strip() for n in run.names if n.startswith(NAMED)]
+        return [request("implementers.repair", batch=run.batch.name, **_task(run), file=files,
+                        branch=run.task.branch)]
+    repair.__name__ = "repair_%s" % reason.replace(" ", "_")
+    return repair
+
+
+for _line, _reason in REPAIRED:
+    decides("batches.finish", "refused", _line, "implementers.repair", reason=_reason, precondition=True)(
+        _repairs(_reason))
 
 
 @decides("batches.finish", "refused", "batches#r290", "batches.park", precondition=True)
@@ -158,6 +182,12 @@ def abandon_parked(run):
     if run.batch.status != "building" or not batch_queries.parked(run.root, run.batch):
         return None
     return [request("batches.abandon", batch=run.batch.name)]
+
+
+@decides("batches.park", "done", "batches#r328", "batches.submit", precondition=True)
+def submit_parked(run):
+    """r328: a building batch whose every task of an item still in it is done when an item is parked is submitted."""
+    return _submit(run)
 
 
 @decides("batches.abandon", "done", "batches#r276", None)
