@@ -2283,26 +2283,6 @@ Feature: Batches
     When the batches service completes the request to finish the task t1
     Then the batches service does not keep the refused finish r3
 
-  @g293 @r293
-  Scenario: A resumed batch with a running task has every running task built with the batch brief
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the batch b1 has the task t1
-    And the status of the task t1 is `running`
-    And the batches service resumes the batch b1
-    And a task t2
-    And the batch b1 has the task t2
-    And the status of the task t2 is `running`
-    And a task t3
-    And the batch b1 has the task t3
-    And the status of the task t3 is `running`
-    When the batches service completes the request to resume the batch b1
-    Then the batch b1 has the batch brief b2
-    And the driver builds the task t2 with the batch brief b2
-    And the batch b1 has the batch brief b3
-    And the driver builds the task t3 with the batch brief b3
-
   @g295 @r295
   Scenario: A batch submitted writes each changelog entry of its tasks into the changelog and keeps none of them
     Given a task t1
@@ -2926,20 +2906,6 @@ Feature: Batches
     And the driver repairs the task t2
     And the driver does not repair the task t3
 
-  @g345 @r345
-  Scenario: A run whose submit is refused for a scenario of no item in the batch is refused, naming the scenario
-    Given a workspace w1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    And a scenario s1
-    And the scenario s1 breaks in the workspace w1
-    And no scenario of an item in the batch b1 breaks in the workspace w1
-    And the batches service submits the batch b1
-    And the person runs the batch b1
-    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
-    Then the batches service refuses the request to run the batch b1
-    And the batches service names the scenario s1
-
   @g346 @r346
   Scenario: A task finishes while its workspace holds another task's merged kept change that cites no item of the batch
     Given an item i1
@@ -3298,3 +3264,110 @@ Feature: Batches
     And the item i1 holds no chore
     When the driver advances the batch b1
     Then the batches service sets the status of the task t1 to `done`
+
+  @g369 @r369
+  Scenario: A resumed batch has each running task whose item holds a requirement or a chore built with the batch brief (case 1)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a requirement r2
+    And the item i1 holds the requirement r2
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the batch b1 has the batch brief b2
+    And the driver builds the task t1 with the batch brief b2
+
+  @g369 @r369
+  Scenario: A resumed batch has each running task whose item holds a requirement or a chore built with the batch brief (case 2)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the batch b1 has the batch brief b2
+    And the driver builds the task t1 with the batch brief b2
+
+  @g370 @r370
+  Scenario: A resumed batch has each running task whose item holds only model lines or terms finished, with no build asked
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And the item i1 holds no requirement
+    And the item i1 holds no chore
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the driver finishes the task t1 with the batch b1
+
+  @g371 @r371
+  Scenario: A batch is submitted again once an implementer has looked at a scenario's failure in its workspace
+    Given a failure f1
+    And a workspace w1
+    And the driver looks at the failure f1 in the workspace w1
+    And a scenario s1
+    And the scenario s1 has the failure f1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    When the implementers service completes the request to look at the failure f1 in the workspace w1
+    Then the driver submits the batch b1
+
+  @g372 @r372
+  Scenario: A run whose look at a scenario's failure fails is refused, naming the scenario
+    Given a failure f1
+    And a workspace w1
+    And the driver looks at the failure f1 in the workspace w1
+    And a scenario s1
+    And the scenario s1 has the failure f1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the person runs the batch b1
+    When the implementers service fails the request to look at the failure f1 in the workspace w1
+    Then the batches service refuses the request to run the batch b1
+    And the batches service names the scenario s1
+
+  @g373 @r373
+  Scenario: A run whose submit is refused a second time in a row for a scenario of no item in the batch is refused, naming the scenario
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a refused submit r3
+    And the batch b1 has the refused submit r3
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a scenario s1
+    And the scenario s1 breaks in the workspace w1
+    And no scenario of an item in the batch b1 breaks in the workspace w1
+    And the batches service submits the batch b1
+    And the person runs the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the batches service refuses the request to run the batch b1
+    And the batches service names the scenario s1
+
+  @g374 @r374
+  Scenario: An implementer looks at the failure of a scenario of no item in the batch, with the batch brief, when the batch's submit is refused for it the first time in a row
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a scenario s1
+    And the scenario s1 breaks in the workspace w1
+    And no scenario of an item in the batch b1 breaks in the workspace w1
+    And the batches service submits the batch b1
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the scenario s1 has the failure f1
+    And the batch b1 has the batch brief b2
+    And the driver looks at the failure f1 in the workspace w1 with the scenario s1 and the batch brief b2
