@@ -7,7 +7,7 @@ group: service
 module: graph-runner
 specifies: service graph runner
 language: codified-2
-retired: [r8, r9, r10, r11, r12, r13]
+retired: [r4, r5, r8, r9, r10, r11, r12, r13]
 ---
 
 # The LangGraph adapter
@@ -15,12 +15,16 @@ retired: [r8, r9, r10, r11, r12, r13]
 ## Purpose
 
 How the LangGraph adapter answers the graph runner port's run with LangGraph, the Claude CLI and the shop's own
-commands: a graph run as a LangGraph state graph, each node of a service's operation calling its command and each node
-of an agent's operation prompting its plugin agent, and each node run's outcome and cost read from what they reply.
-Since decision 0193 each node run is routed by the shop's route command, `work batch route` of the batches service: a
-next request carrying a thing beyond the run's own is sent with the reply it follows, an exit node it returns sets the
-run's outcome, its refusal refuses the run, and a command's `bad usage` fails the run as broken, never routed. A run
-reads nothing and evaluates no condition (i1383, i1384).
+commands: a graph run as a LangGraph state graph of wiring only (adapter decision 0008), a node for each operation.
+A node run that takes a next request calls the command its graph node is bound to in the graph adapter contract,
+`graph.toml`, or prompts its plugin agent with the template of its operation, filled with the next request's things,
+and the reply the request follows (adapter decision 0009); the contract holds the node bindings and nothing read
+(adapter decision 0010). Each node run's outcome and cost are read from what the command or the agent replies, and
+each node run is routed by the shop's route command, `work batch route` of the batches service (decision 0193): a
+next request carrying a thing beyond the run's own is sent with the reply it follows, the next requests naming only
+the run's own things are one node run, an exit node it returns sets the run's outcome, its refusal refuses the run,
+and a command's `bad usage` fails the run as broken, never routed. A run reads nothing and evaluates no condition
+(i1383, i1384).
 
 ## Behaviour
 
@@ -32,12 +36,6 @@ reads nothing and evaluates no condition (i1383, i1384).
 
 ### [g3] A state graph invoked keeps the node runs of the graph
 - [r3] When LangGraph completes the request to invoke a state graph of a graph, the graph runner shall keep every node run of the graph.
-
-### [g4] A node of a service's operation calls the command its operation is bound to
-- [r4] While a graph holds a graph node and the graph node has a command, when the specification service runs the graph, the graph runner shall call the command.
-
-### [g5] A node of an agent's operation prompts its plugin agent through the Claude CLI
-- [r5] While a graph holds a graph node and the graph node has a plugin agent, when the specification service runs the graph, the graph runner shall prompt the plugin agent.
 
 ### [g6] The outcome a command's envelope names is the node run's outcome
 - [r6] When the shop completes the request to call a command and returns an envelope, the graph runner shall keep a node run that has the operation outcome of the envelope.
@@ -62,3 +60,12 @@ reads nothing and evaluates no condition (i1383, i1384).
 
 ### [g19] A next request sent is a node run kept
 - [r19] When LangGraph completes the request to send a next request, the graph runner shall keep a node run.
+
+### [g20] A node run of a service's operation calls the command its graph node is bound to
+- [r20] While a node run of a graph node takes a next request and the graph node has a command, when the specification service runs a graph that has the node run, the graph runner shall call the command.
+
+### [g21] A node run of an agent's operation prompts its plugin agent with the template of its operation, the next request and the reply it follows
+- [r21] While a node run of a graph node takes a next request that follows a reply and the graph node has a plugin agent and the graph node has an operation that has a template, when the specification service runs a graph that has the node run, the graph runner shall prompt the plugin agent with the template and the next request and the reply.
+
+### [g22] The next requests that carry nothing beyond the run's own are one node run
+- [r22] When the shop completes the request to route a node run and returns a next request that carries no shared referent, the graph runner shall keep a node run that takes the next request.
