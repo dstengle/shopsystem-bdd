@@ -15,6 +15,7 @@ object review kind of text
   relations: holds → review finding (many)
   relations: holds → reply (one)
   relations: confirms → review finding (many)
+  relations: holds → status reason (many)
 
 object review finding kind of text
   attributes: grade: Critical | Important | Minor; triage: fix now | observation | drop
@@ -94,7 +95,7 @@ service batches
 
 service reviews
   operation review(change)  outcomes: done → the review
-  operation conclude(review, batch)  outcomes: done
+  operation conclude(review, batch)  outcomes: done | refused: reply outside the findings form
 
 object capability form kind of artifact
 
@@ -247,4 +248,9 @@ object next request
   relations: holds → referent (many)
 
 object open question kind of question
+
+object findings form kind of artifact
+
+object status reason kind of text
+  relations: for → review finding (one)
 ```
