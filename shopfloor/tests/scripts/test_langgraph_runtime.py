@@ -11,6 +11,7 @@ import json
 import sys
 import types
 
+import langgraph_nodes
 import langgraph_runtime as rt
 import pytest
 
@@ -199,3 +200,27 @@ def test_a_final_result_that_is_an_error_is_the_node_run_broken_naming_its_resul
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
     assert rt.run_agent("a", "go") == rt.reply("broken", 'stopped {"outcome": "done"}', cost=0.5)
     assert rt.run_agent("a", "go", keep="f.md")["outcome"] == "broken"
+
+
+def test_a_plugin_agent_runs_with_the_context_s_virtual_environment_first_on_path(monkeypatch, tmp_path):
+    """i1419: `.venv/bin`, else `venv/bin`, of the context folder first on its PATH, so `python3` is the venv's; the
+    PATH as it is where the context holds none."""
+    seen = []
+
+    class Process:
+        def __init__(self, args, env=None, **_):
+            seen.append(env)
+
+        def communicate(self, **_):
+            return '{"result": "{\\"outcome\\": \\"done\\"}"}', ""
+    monkeypatch.setattr(rt.subprocess, "Popen", Process)
+    monkeypatch.setattr(langgraph_nodes, "CONTEXT", str(tmp_path))
+    monkeypatch.setenv("PATH", "/usr/bin")
+    rt.run_agent("a", "go")
+    assert seen[-1]["PATH"] == "/usr/bin"
+    (tmp_path / "venv" / "bin").mkdir(parents=True)
+    rt.run_agent("a", "go")
+    assert seen[-1]["PATH"] == "%s:/usr/bin" % (tmp_path / "venv" / "bin")
+    (tmp_path / ".venv" / "bin").mkdir(parents=True)
+    rt.run_agent("a", "go")
+    assert seen[-1]["PATH"] == "%s:/usr/bin" % (tmp_path / ".venv" / "bin")
