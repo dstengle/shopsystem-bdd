@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.67 | [0.67.0](#0670-a-tasks-next-node-run-without-the-steps-wait-model-only-tasks-finished-without-a-build-and-a-failing-scenario-of-no-item-looked-at) |
 | 0.66 | [0.66.0](#0660-the-graph-adapter-contract-checked-in-and-compile-gaps-named-in-one-form) |
 | 0.65 | [0.65.0](#0650-batchesrun-compiled-as-wiring-only-routed-by-work-batch-route-with-refusals-repaired-by-their-own-reasons) |
 | 0.64 | [0.64.0](#0640-changelog-entries-that-never-conflict-two-whose-clauses-in-a-line-and-graph-runs-that-read-the-shops-own-status) |
@@ -50,6 +51,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.67.0: a task's next node run without the step's wait, model-only tasks finished without a build, and a failing scenario of no item looked at
 
 - **`shop work batch advance` finishes a task whose item holds no requirement and no chore itself** (i1281, batches r368). An item of only model lines or terms, which the batch's opening already wrote, leaves its implementer nothing to commit: the advance now takes `finish task` (`work batch done`) for its task in place of returning `build task`, so such a batch no longer stalls on it.
 - A LangGraph run's implementer is told what its grants allow (one python3 or git command a call, no cd, files through Read, Grep, Glob, Edit and Write) and runs with the context's virtual environment first on its PATH, so no turn goes to a denied command (i1419).
