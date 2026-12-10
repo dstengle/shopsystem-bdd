@@ -3787,3 +3787,138 @@ shall [x9: service the batches service (constant)]
   response
     initiates(e2, subject: x9, status(x1) = `done`)
 ```
+
+## r347
+From: i1394 r347.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change citing no item` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x3)
+    not [x5: item]
+      in(x5, x2)
+      cite(subject: x4, object: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
+```
+
+## r348
+From: i1394 r348.
+
+```reading
+While a task of an item in a batch has at most two refused finishes and a kept change of the task cites no item in the batch, if the batches service refuses the request to finish the task with the `kept change citing no item` reason, then the driver shall repair the task with the kept change.
+shall [x7: service the batches service (constant), x9: agent the driver (constant)]
+  while [x1: task, x2: item, x3: batch, x5: kept change]
+    in(x2, x3)
+    of(x1, x2)
+    count at most 2 [x4: refused finish]
+      scope
+        of(x4, x1)
+    of(x5, x1)
+    not [x6: item]
+      in(x6, x3)
+      cite(subject: x5, object: x6)
+  if [x8: request]
+    request(x8, batches.finish, object: x1)
+    refuse(e1, subject: x7, object: x8)
+    reason(x8, "kept change citing no item")
+  response
+    request(e2, implementers.repair, subject: x9, object: x1)
+    param(e2, kept change, x5)
+```
+
+## r349
+From: i1396 r349.
+
+```reading
+While a node run for a graph node has a replied reason and the node run has no next request and the node run has no exit node, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome of the node run, the replied reason and the `graph node refused with no next request` reason.
+shall [x6: agent the driver (constant), x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x11: reason `graph node refused with no next request` (parameter)]
+  while [x1: node run, x2: graph node, x3: replied reason]
+    for(x1, x2)
+    of(x3, x1)
+    not [x4: next request]
+      of(x4, x1)
+    not [x5: exit node]
+      of(x5, x1)
+  if [x7: batch]
+    request(e1, batches.route, subject: x6, object: x1)
+    param(e1, batch, x7)
+  response [x10: operation outcome]
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x2)
+    of(x10, x1)
+    name(e4, subject: x8, object: x10)
+    name(e5, subject: x8, object: x3)
+    name(e6, subject: x8, object: x11)
+```
+
+## r350
+From: i1397 r350.
+
+```reading
+While a batch has at most two refused submits and the workspace of a task of the batch holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task with the kept change and the branch of the workspace of the task.
+shall [x8: service the batches service (constant), x10: agent the driver (constant)]
+  while [x1: batch, x3: task, x4: workspace, x5: kept change]
+    count at most 2 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x3, x1)
+    of(x4, x3)
+    in(x5, x4)
+    not [x6: task]
+      of(x6, x1)
+      of(x5, x6)
+    not [x7: item]
+      in(x7, x1)
+      cite(subject: x5, object: x7)
+  if [x9: request]
+    request(x9, batches.submit, object: x1)
+    refuse(e1, subject: x8, object: x9)
+    reason(x9, "kept change citing no item")
+  response [x11: branch]
+    of(x11, x4)
+    request(e2, implementers.repair, subject: x10, object: x3)
+    param(e2, kept change, x5)
+    param(e2, branch, x11)
+```
+
+## r351
+From: i1397 r351.
+
+```reading
+While a batch has at least three refused submits and a refused submit of the batch has a reason and an item in the batch has a task and the workspace of the task holds a kept change and no task of the batch has the kept change and the kept change cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall park the item and name the reason.
+shall [x11: service the batches service (constant), x13: agent the driver (constant)]
+  while [x1: batch, x3: refused submit, x4: reason, x5: item, x6: task, x7: workspace, x8: kept change]
+    count at least 3 [x2: refused submit]
+      scope
+        of(x2, x1)
+    of(x3, x1)
+    of(x4, x3)
+    in(x5, x1)
+    of(x6, x5)
+    of(x7, x6)
+    in(x8, x7)
+    not [x9: task]
+      of(x9, x1)
+      of(x8, x9)
+    not [x10: item]
+      in(x10, x1)
+      cite(subject: x8, object: x10)
+  if [x12: request]
+    request(x12, batches.submit, object: x1)
+    refuse(e1, subject: x11, object: x12)
+    reason(x12, "kept change citing no item")
+  response
+    request(e2, batches.park, subject: x13, object: x5)
+    name(e3, subject: x13, object: x4)
+```

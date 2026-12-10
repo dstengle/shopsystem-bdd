@@ -79,7 +79,7 @@ object shared workspace kind of workspace
 service batches
   operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access, shared store unreachable
   operation resume(batch)  outcomes: done
-  operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path, Python file exceeding the size limit
+  operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path, Python file exceeding the size limit, kept change citing no item
   operation park(item, batch, question)  outcomes: done
   operation submit(batch)  outcomes: done → the proposed change | refused: task not done, kept change citing no item, batch with no base merge, conflicting kept change, breaking scenario
   operation merge(proposed change)  outcomes: done
@@ -93,7 +93,7 @@ service batches
   operation advance(batch)  outcomes: returned → the batch step
   operation run(batch) by the person  outcomes: returned → the batch step | done → the batch | refused
   operation brief(batch)  outcomes: done → the review brief
-  operation route(node run, batch)  outcomes: returned → every next request and the exit node | refused: graph node outcome no graph transition takes
+  operation route(node run, batch)  outcomes: returned → every next request and the exit node | refused: graph node outcome no graph transition takes, graph node refused with no next request
 
 service reviews
   operation review(change)  outcomes: done → the review
