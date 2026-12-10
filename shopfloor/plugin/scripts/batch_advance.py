@@ -24,7 +24,7 @@ by the advance, the reason its question (batch_refusals), taken as `park item`; 
 building batch every item of which is parked (`abandon batch`, r271) needs no judgement: the advance abandons it
 (`work batch abandon`).
 
-`work batch run <batch>` (batches.run, r274-r276) is the advance whose response is the run's: returned with the batch
+`work batch run <batch>` (batches.run, r276, r325, r326) is the advance whose response is the run's: returned with the batch
 step while the batch builds or is in review, done once it stops `awaiting-merge` (its review concluded with no finding
 to fix now), refused, `batch abandoned`, once it stops abandoned."""
 

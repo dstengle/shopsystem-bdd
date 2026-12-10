@@ -2143,12 +2143,6 @@ Feature: Batches
     When the batches service completes the request to park the item i1
     Then the driver abandons the batch b1
 
-  @g274 @r274
-  Scenario: A batch run is resumed
-    Given a batch b1
-    When the person runs the batch b1
-    Then the driver resumes the batch b1
-
   @g276 @r276
   Scenario: A batch abandoned ends its run refused
     Given a batch b1
@@ -2794,6 +2788,20 @@ Feature: Batches
     And the driver finishes the task t1
     When the batches service refuses the request to finish the task t1 with the `Python file exceeding the size limit` reason
     Then the driver repairs the task t1
+
+  @g325 @r325
+  Scenario: A building batch run is resumed
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    When the person runs the batch b1
+    Then the driver resumes the batch b1
+
+  @g326 @r326
+  Scenario: A batch run in review has its review brief written
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    When the person runs the batch b1
+    Then the driver briefs the batch b1
 
   @g327 @r327
   Scenario: A batch whose every task of an item still in it is done when a task is finished is submitted
