@@ -48,6 +48,13 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.65 to 0.66
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**The graph adapter contract is checked in and checked (0.66.0).** `spec/adapters/graph.toml` binds each node of an operation's graph to its command or plugin agent with the agent's grants; `shop spec check` fails an operation a graph's lines request with no node binding, and a node binding of an operation no model holds or no graph requests. A context with graph declarations needs the file before its check passes.
+
 ## From 0.64 to 0.65
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository

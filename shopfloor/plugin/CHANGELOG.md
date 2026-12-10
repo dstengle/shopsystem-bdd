@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.66 | [0.66.0](#0660-the-graph-adapter-contract-checked-in-and-compile-gaps-named-in-one-form) |
 | 0.65 | [0.65.0](#0650-batchesrun-compiled-as-wiring-only-routed-by-work-batch-route-with-refusals-repaired-by-their-own-reasons) |
 | 0.64 | [0.64.0](#0640-changelog-entries-that-never-conflict-two-whose-clauses-in-a-line-and-graph-runs-that-read-the-shops-own-status) |
 | 0.63 | [0.63.0](#0630-batches-that-stop-instead-of-looping-the-graph-runner-port-and-the-first-adapter-specs) |
@@ -49,6 +50,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.66.0: the graph adapter contract checked in, and compile gaps named in one form
 
 - `work batch route` reads an agent's own reason from its `{outcome, reason}` reply, and an implementer's failed build, repair or correction ends batches.run refused with that reason, naming the task or the review finding (i1404).
 - `work batch route` repairs a task that holds a kept change citing no item only through its merge of another task's branch with that branch, and its prompt asks the task to merge that branch again as it now stands rather than cite its own item, so its item is no longer parked for files outside its chore (i1403).
