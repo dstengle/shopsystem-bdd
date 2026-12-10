@@ -2994,3 +2994,24 @@ Feature: Batches
     When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
     Then the batches service refuses the request to run the batch b1
     And the batches service names the scenario s1
+
+  @g346 @r346
+  Scenario: A task finishes while its workspace holds another task's merged kept change that cites no item of the batch
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a kept change k1
+    And the task t1 does not have the kept change k1
+    And the workspace w1 holds the kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`

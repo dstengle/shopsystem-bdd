@@ -2536,6 +2536,7 @@ requirements = [
   "batches#r315: While a batch is `building` and a task of the batch has a test run that has no duration and another task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r335: While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.",
   "batches#r336: While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario.",
+  "batches#r346: While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change cites no item in the batch, when a session finishes the task, the batches service shall set the status of the task to `done`.",
 ]
 [operations."batches.finish".parameters]
 batch = { positional = 1, example = "batch-1" }

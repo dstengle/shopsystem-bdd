@@ -73,7 +73,8 @@ def own(request, inputs):
 def spelled(operation, said, request, inputs, path):
     """The route command's words for a node run of `operation`: the run's things as the route's parameters spell them,
     the node it ran, its outcome, its reply's file, and each thing its request holds that the route takes an option of
-    (`--task`, `--item`, `--finding`)."""
+    (`--task`, `--item`, `--finding`), spelled with the option the route data gives the thing's name (`spells`, a
+    `review finding` its `--finding`, i1390), else `--<name>`."""
     route = PROGRAM["route"]
     words, by = [], "--from"
     for p in sorted((p for p in route.get("parameters") or [] if p.get("positional") is not None),
@@ -87,8 +88,9 @@ def spelled(operation, said, request, inputs, path):
     words += ["--outcome", said["outcome"]] if said.get("outcome") else []
     words += ["--reply", path] if path else []
     for k, v in (request or {}).items():
-        if k not in UNSPELLED and k not in inputs and "--%s" % k in (route.get("options") or []):
-            words += ["--%s" % k, str(v)]
+        option = (route.get("spells") or {}).get(k) or "--%s" % k
+        if k not in UNSPELLED and k not in inputs and option in (route.get("options") or []):
+            words += [option, str(v)]
     return words
 
 

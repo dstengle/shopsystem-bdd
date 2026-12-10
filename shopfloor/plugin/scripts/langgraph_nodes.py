@@ -3,7 +3,8 @@ program's source before langgraph_runtime's by langgraph_source, so that it impo
 and reads the constants the program sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`).
 
 A script command is run as the CLI adapter runs it (`run_script`), its reply the envelope as printed, its outcome, its
-errors and its content kept, and a plugin agent headless as `claude -p` (`run_agent`), its reply its final result's text.
+errors and its content kept, and a plugin agent headless as `claude -p` (`run_agent`), its reply the JSON its final
+result's text ends with.
 A node run takes the next request it was sent: its arguments are the things the request holds, each spelled as its
 node's parameter of that name spells it, positionals in their places, then options (`arguments`), and an agent is
 prompted with them and with the reply, errors included, of the node run whose routing returned the request (`prompt`,
@@ -46,8 +47,9 @@ def run_script(command, arguments=()):
 
 
 def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
-    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with, the run broken
-    naming its result when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
+    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with, that JSON its
+    text, which the route reads, its outcome, reason and question kept (i1391); the run broken naming its result
+    when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
     the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
     without otherwise. With `keep`, a findings file, its reply is kept there (`kept`)."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
@@ -78,7 +80,7 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
     if not found:
         return reply("broken", "no JSON reply", cost=cost, text=text)
     said = json.loads(found[-1])
-    return reply(said.get("outcome"), said.get("reason"), said, cost, text=text)
+    return reply(said.get("outcome"), said.get("reason"), said, cost, text=found[-1])
 
 
 def briefed(because):

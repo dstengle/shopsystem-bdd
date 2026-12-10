@@ -29,6 +29,7 @@ import batch_plan
 import batch_rebuild
 import batch_refusals
 import batch_timings
+from batch_commits import uncited
 from batch_git import (
     git,
     locked,
@@ -47,7 +48,6 @@ from batch_tasks import (
     lines_commit,
     task_label,
     tests_pass,
-    uncited,
     under_shop,
 )
 from plumbing import batch_gh
