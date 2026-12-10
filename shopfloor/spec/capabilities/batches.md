@@ -573,6 +573,13 @@ graph: batches.run
 ### [g346] A task finishes while its workspace holds another task's merged kept change that cites no item of the batch
 - [r346] While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change cites no item in the batch, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
+### [g347] A task whose own kept change cites no item of its batch is not finished, naming the kept change citing no item reason
+- [r347] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task cites no item in the batch, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
+
+### [g348] A task whose finish is refused for its own kept change citing no item, at most twice in a row, is repaired with the kept change
+graph: batches.run
+- [r348] While a task of an item in a batch has at most two refused finishes and a kept change of the task cites no item in the batch, if the batches service refuses the request to finish the task with the `kept change citing no item` reason, then the driver shall repair the task with the kept change.
+
 ### [g349] A refused node run that no transition routes onward is refused, naming its own replied reason
 - [r349] While a node run for a graph node has a replied reason and the node run has no next request and the node run has no exit node, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome of the node run, the replied reason and the `graph node refused with no next request` reason.
 
