@@ -7,7 +7,7 @@ group: service
 module: execution
 specifies: object batch, object task, service batches
 language: codified-2
-retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g274, r274]
+retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g274, r274, g289, r289]
 ---
 
 # Batches
@@ -413,10 +413,6 @@ graph: batches.run
 ### [g288] A completed correction of a review finding sets its status to corrected
 - [r288] When the implementers service completes the request to correct a review finding, the batches service shall set the status of the review finding to `corrected`.
 
-### [g289] A task whose finish is refused, at most twice in a row for one reason, is repaired
-graph: batches.run
-- [r289] While a task has at most two refused finishes, if the batches service refuses the request to finish the task, then the driver shall repair the task.
-
 ### [g290] An item whose task's finish is refused a third time in a row for one reason is parked, naming the reason
 graph: batches.run
 - [r290] While a task of an item has at least three refused finishes and a refused finish of the task has a reason, if the batches service refuses the request to finish the task, then the driver shall park the item and name the reason.
@@ -512,6 +508,26 @@ graph: batches.run
 
 ### [g319] A node run routed on an outcome no transition takes is refused, naming the node and the outcome
 - [r319] While a node run for a graph node has an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome and the `graph node outcome no graph transition takes` reason.
+
+### [g320] A task whose finish is refused for its breaking chore, at most twice in a row, is repaired
+graph: batches.run
+- [r320] While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `chore breaking` reason, then the driver shall repair the task.
+
+### [g321] A task whose finish is refused for a file outside its chore, at most twice in a row, is repaired
+graph: batches.run
+- [r321] While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `file outside the chore` reason, then the driver shall repair the task.
+
+### [g322] A task whose finish is refused for a kept change touching a feature, at most twice in a row, is repaired
+graph: batches.run
+- [r322] While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `kept change touching a feature` reason, then the driver shall repair the task.
+
+### [g323] A task whose finish is refused for a Python file adding a layout path, at most twice in a row, is repaired
+graph: batches.run
+- [r323] While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a layout path` reason, then the driver shall repair the task.
+
+### [g324] A task whose finish is refused for a Python file exceeding the size limit, at most twice in a row, is repaired
+graph: batches.run
+- [r324] While a task has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file exceeding the size limit` reason, then the driver shall repair the task.
 
 ### [g325] A building batch run is resumed
 graph: batches.run
