@@ -2631,52 +2631,6 @@ shall [x3: service the batches service (constant), x6: agent the driver (constan
     request(e2, batches.abandon, subject: x6, object: x1)
 ```
 
-## r272
-From: i1246 r272.
-
-```reading
-While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair the task.
-shall [x6: service the batches service (constant), x8: agent the driver (constant)]
-  while [x1: workspace, x2: task, x3: batch, x4: kept change]
-    of(x2, x3)
-    of(x1, x2)
-    not [x5: item]
-      in(x5, x3)
-      cite(subject: x4, object: x5)
-    in(x4, x1)
-  if [x7: request]
-    request(x7, batches.submit, object: x3)
-    refuse(e1, subject: x6, object: x7)
-    reason(x7, "kept change citing no item")
-  response
-    request(e2, implementers.repair, subject: x8, object: x2)
-```
-
-## r273
-From: i1248 r273.
-
-```reading
-While a kept change that cites an item in a batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair the task of the item with the file and the branch of the workspace.
-shall [x7: service the batches service (constant), x9: agent the driver (constant)]
-  while [x1: kept change, x2: item, x3: batch, x4: file, x5: kept change, x6: workspace]
-    in(x2, x3)
-    cite(subject: x1, object: x2)
-    touch(subject: x1, object: x4)
-    of(x6, x3)
-    in(x5, x6)
-    conflict(subject: x1, with: x5)
-  if [x8: request]
-    request(x8, batches.submit, object: x3)
-    refuse(e1, subject: x7, object: x8)
-    reason(x8, "conflicting kept change")
-  response [x10: task, x11: branch]
-    of(x10, x2)
-    of(x11, x6)
-    request(e2, implementers.repair, subject: x9, object: x10)
-    param(e2, file, x4)
-    param(e2, branch, x11)
-```
-
 ## r274
 From: i1264 r274.
 
@@ -2836,25 +2790,6 @@ shall [x1: service the batches service (constant), x5: agent the driver (constan
   response [x6: proposed change]
     of(x6, x3)
     request(e2, reviews.review, subject: x5, object: x6)
-```
-
-## r286
-Retires: r281. From: i1316 r286.
-
-```reading
-While a review finding on the proposed change of a batch is `open` and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude a review of the batch, the driver shall correct the review finding.
-shall [x4: service the reviews service (constant), x7: agent the driver (constant)]
-  while [x1: review finding, x2: batch, x3: proposed change]
-    of(x3, x2)
-    on(x1, x3)
-    status(x1) = `open`
-    triage(x1) = `fix now`
-  when [x5: request, x6: review]
-    of(x6, x2)
-    request(x5, reviews.conclude, object: x6)
-    complete(e1, subject: x4, object: x5)
-  response
-    request(e2, implementers.correct, subject: x7, object: x1)
 ```
 
 ## r287
@@ -3266,4 +3201,80 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
   response
     conforms(x4, x7)
     return(e2, subject: x6, object: x4)
+```
+
+## r310
+Retires: r272. From: i1342 r310.
+
+```reading
+While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the batches service refuses the request to submit the batch with the `kept change citing no item` reason, then the driver shall repair every task whose workspace holds the kept change.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: workspace, x2: task, x3: batch, x4: kept change]
+    of(x2, x3)
+    of(x1, x2)
+    not [x5: item]
+      in(x5, x3)
+      cite(subject: x4, object: x5)
+    in(x4, x1)
+  if [x7: request]
+    request(x7, batches.submit, object: x3)
+    refuse(e1, subject: x6, object: x7)
+    reason(x7, "kept change citing no item")
+  response
+    every [x9: task, x10: workspace]
+      of(x10, x9)
+      in(x4, x10)
+      scope
+        request(e2, implementers.repair, subject: x8, object: x9)
+```
+
+## r311
+Retires: r273. From: i1342 r311.
+
+```reading
+While a kept change that cites an item in a batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, if the batches service refuses the request to submit the batch with the `conflicting kept change` reason, then the driver shall repair every task of the item with the file and the branch of the workspace.
+shall [x7: service the batches service (constant), x9: agent the driver (constant)]
+  while [x1: kept change, x2: item, x3: batch, x4: file, x5: kept change, x6: workspace]
+    in(x2, x3)
+    cite(subject: x1, object: x2)
+    touch(subject: x1, object: x4)
+    of(x6, x3)
+    in(x5, x6)
+    conflict(subject: x1, with: x5)
+  if [x8: request]
+    request(x8, batches.submit, object: x3)
+    refuse(e1, subject: x7, object: x8)
+    reason(x8, "conflicting kept change")
+  response
+    every [x10: task]
+      of(x10, x2)
+      scope [x11: branch]
+        of(x11, x6)
+        request(e2, implementers.repair, subject: x9, object: x10)
+        param(e2, file, x4)
+        param(e2, branch, x11)
+```
+
+## r312
+Retires: r286. From: i1342 r312.
+
+```reading
+While a review finding on the proposed change of a batch is `open` and the triage of the review finding is `fix now`, when the reviews service completes the request to conclude a review of the batch, the driver shall correct every review finding on the proposed change of the batch whose triage is `fix now` and whose status is `open`.
+shall [x4: service the reviews service (constant), x7: agent the driver (constant)]
+  while [x1: review finding, x2: batch, x3: proposed change]
+    of(x3, x2)
+    on(x1, x3)
+    status(x1) = `open`
+    triage(x1) = `fix now`
+  when [x5: request, x6: review]
+    of(x6, x2)
+    request(x5, reviews.conclude, object: x6)
+    complete(e1, subject: x4, object: x5)
+  response
+    every [x8: review finding]
+      on(x8, x3)
+      triage(x8) = `fix now`
+      status(x8) = `open`
+      scope
+        request(e2, implementers.correct, subject: x7, object: x8)
 ```

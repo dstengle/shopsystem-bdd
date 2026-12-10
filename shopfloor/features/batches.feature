@@ -2154,40 +2154,6 @@ Feature: Batches
     When the batches service completes the request to park the item i1
     Then the driver abandons the batch b1
 
-  @g272 @r272
-  Scenario: A task whose kept change cites no item of its batch is repaired when the submit is refused
-    Given a task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites no item in the batch b1
-    And the workspace w1 holds the kept change k1
-    And the batches service submits the batch b1
-    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
-    Then the driver repairs the task t1
-
-  @g273 @r273
-  Scenario: A later task whose kept change conflicts with an earlier task's is repaired with the file and the earlier task's branch when the submit is refused
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And a kept change k1
-    And the kept change k1 cites the item i1
-    And a file f1
-    And the kept change k1 touches the file f1
-    And a workspace w1
-    And the batch b1 has the workspace w1
-    And a kept change k2
-    And the workspace w1 holds the kept change k2
-    And the kept change k1 conflicts with the kept change k2
-    And the batches service submits the batch b1
-    When the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason
-    Then the item i1 has the task t1
-    And the workspace w1 has the branch b2
-    And the driver repairs the task t1 with the file f1 and the branch b2
-
   @g274 @r274
   Scenario: A batch run is resumed
     Given a batch b1
@@ -2310,21 +2276,6 @@ Feature: Batches
     When the batches service completes the request to brief the batch b1 and returns a review brief r2
     Then the driver reviews the proposed change p1
     And the batch b1 has the proposed change p1
-
-  @g286 @r286
-  Scenario: A review of a batch concluded has each open finding to fix now on its proposed change corrected
-    Given a proposed change p1
-    And a batch b1
-    And the batch b1 has the proposed change p1
-    And a review finding r1
-    And the review finding r1 is on the proposed change p1
-    And the status of the review finding r1 is `open`
-    And the triage of the review finding r1 is `fix now`
-    And a review r3
-    And the batches service concludes the review r3
-    And the batch b1 has the review r3
-    When the reviews service completes the request to conclude the review r3
-    Then the driver corrects the review finding r1
 
   @g287 @r287
   Scenario: A batch whose review is concluded with no open finding to fix now on its proposed change ends its run done
@@ -2623,3 +2574,85 @@ Feature: Batches
     When the person monitors the batch b1
     Then the reason r2 conforms to the read object form
     And the batches service returns the reason r2
+
+  @g310 @r310
+  Scenario: Every task whose kept change cites no item of its batch is repaired when the submit is refused
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites no item in the batch b1
+    And the workspace w1 holds the kept change k1
+    And the batches service submits the batch b1
+    And a task t2
+    And a workspace w2
+    And the task t2 has the workspace w2
+    And the workspace w2 holds the kept change k1
+    And a task t3
+    And a workspace w3
+    And the task t3 has the workspace w3
+    And the workspace w3 holds the kept change k1
+    And a task t4
+    And a workspace w4
+    And the task t4 has the workspace w4
+    And the workspace w4 does not hold the kept change k1
+    When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
+    Then the driver repairs the task t2
+    And the driver repairs the task t3
+    And the driver does not repair the task t4
+
+  @g311 @r311
+  Scenario: Every task of an item whose kept change conflicts is repaired with the file and the branch when the submit is refused
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a kept change k2
+    And the workspace w1 holds the kept change k2
+    And the kept change k1 conflicts with the kept change k2
+    And the batches service submits the batch b1
+    And a task t1
+    And the item i1 has the task t1
+    And a task t2
+    And the item i1 has the task t2
+    When the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason
+    Then the workspace w1 has the branch b2
+    And the driver repairs the task t1 with the file f1 and the branch b2
+    And the workspace w1 has the branch b3
+    And the driver repairs the task t2 with the file f1 and the branch b3
+
+  @g312 @r312
+  Scenario: A concluded review has every finding to fix now on its batch's proposed change corrected
+    Given a proposed change p1
+    And a batch b1
+    And the batch b1 has the proposed change p1
+    And a review finding r1
+    And the review finding r1 is on the proposed change p1
+    And the status of the review finding r1 is `open`
+    And the triage of the review finding r1 is `fix now`
+    And a review r3
+    And the batches service concludes the review r3
+    And the batch b1 has the review r3
+    And a review finding r4
+    And the review finding r4 is on the proposed change p1
+    And the triage of the review finding r4 is `fix now`
+    And the status of the review finding r4 is `open`
+    And a review finding r5
+    And the review finding r5 is on the proposed change p1
+    And the triage of the review finding r5 is `fix now`
+    And the status of the review finding r5 is `open`
+    And a review finding r6
+    And the review finding r6 is on the proposed change p1
+    And the triage of the review finding r6 is `fix now`
+    And the status of the review finding r6 is `corrected`
+    When the reviews service completes the request to conclude the review r3
+    Then the driver corrects the review finding r4
+    And the driver corrects the review finding r5
+    And the driver does not correct the review finding r6
