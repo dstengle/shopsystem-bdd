@@ -407,26 +407,6 @@ shall [x3: agent the person (constant), x4: service the batches service (constan
     name(e4, subject: x4, object: x6)
 ```
 
-## r25
-Retires: r4. From: i1270 r25.
-
-```reading
-While a workspace of a task of a batch holds a kept change that cites no item, if the person submits the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
-shall [x6: agent the person (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change citing no item` (parameter)]
-  while [x1: workspace, x2: task, x3: batch, x4: kept change]
-    of(x2, x3)
-    of(x1, x2)
-    not [x5: item]
-      cite(subject: x4, object: x5)
-    in(x4, x1)
-  if
-    request(e1, batches.submit, subject: x6, object: x3)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-    name(e4, subject: x7, object: x9)
-```
-
 ## r26
 Retires: r8. From: i1270 r26.
 
@@ -476,4 +456,25 @@ shall [x4: agent the person (constant), x5: service the batches service (constan
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x1)
     name(e4, subject: x5, object: x7)
+```
+
+## r28
+Retires: r25. From: i1372 r28.
+
+```reading
+While a workspace of a task of a batch holds a kept change that cites no item in the batch, if the person submits the batch, then the batches service shall refuse the request and name the kept change and the `kept change citing no item` reason.
+shall [x6: agent the person (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change citing no item` (parameter)]
+  while [x1: workspace, x2: task, x3: batch, x4: kept change]
+    of(x2, x3)
+    of(x1, x2)
+    not [x5: item]
+      in(x5, x3)
+      cite(subject: x4, object: x5)
+    in(x4, x1)
+  if
+    request(e1, batches.submit, subject: x6, object: x3)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
 ```
