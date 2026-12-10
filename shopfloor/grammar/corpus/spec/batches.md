@@ -3278,3 +3278,98 @@ shall [x4: service the reviews service (constant), x7: agent the driver (constan
       scope
         request(e2, implementers.correct, subject: x7, object: x8)
 ```
+
+## r313
+From: i1376 r313.
+
+```reading
+While a session works in a project folder and a kept change in a workspace of a batch touches a file and the kept change conflicts with another kept change that touches the file, when the session monitors the batch, the batches service shall return the kept change that conforms to the read object form.
+shall [x8: service the batches service (constant), x9: artifact the read object form (constant)]
+  while [x1: session, x2: project folder, x3: kept change, x4: workspace, x5: batch, x6: file, x7: kept change]
+    work(subject: x1, in: x2)
+    of(x4, x5)
+    in(x3, x4)
+    touch(subject: x3, object: x6)
+    distinct(x7, x3)
+    touch(subject: x7, object: x6)
+    conflict(subject: x3, with: x7)
+  when
+    request(e1, batches.monitor, subject: x1, object: x5)
+  response
+    conforms(x7, x9)
+    return(e2, subject: x8, object: x7)
+```
+
+## r314
+From: i1376 r314.
+
+```reading
+While a session works in a project folder and a task of a batch has a workspace, when the session monitors the batch, the batches service shall return the workspace that holds the project folder.
+shall [x6: service the batches service (constant)]
+  while [x1: session, x2: project folder, x3: task, x4: batch, x5: workspace]
+    work(subject: x1, in: x2)
+    of(x3, x4)
+    of(x5, x3)
+  when
+    request(e1, batches.monitor, subject: x1, object: x4)
+  response
+    in(x2, x5)
+    return(e2, subject: x6, object: x5)
+```
+
+## r315
+From: i1378 r315.
+
+```reading
+While a batch is `building` and a task of the batch has a test run that has no duration and another task of an item in the batch is `running` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x10: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: test run, x5: task, x6: item, x7: scenario, x8: workspace]
+    status(x1) = `building`
+    of(x2, x1)
+    not [x4: duration]
+      of(x4, x3)
+    of(x3, x2)
+    distinct(x5, x2)
+    in(x6, x1)
+    of(x5, x6)
+    status(x5) = `running`
+    of(x7, x6)
+    of(x8, x5)
+    succeed(subject: x7, in: x8)
+  when [x9: session]
+    request(e1, batches.finish, subject: x9, object: x5)
+  response
+    initiates(e2, subject: x10, status(x5) = `done`)
+```
+
+## r316
+From: i1379 r316.
+
+```reading
+While a review of a batch confirms a review finding, when the reviews service completes the request to conclude the review, the batches service shall set the status of the review finding to `fixed`.
+shall [x4: service the reviews service (constant), x6: service the batches service (constant)]
+  while [x1: review, x2: batch, x3: review finding]
+    of(x1, x2)
+    confirm(subject: x1, object: x3)
+  when [x5: request]
+    request(x5, reviews.conclude, object: x1)
+    complete(e1, subject: x4, object: x5)
+  response
+    initiates(e2, subject: x6, status(x3) = `fixed`)
+```
+
+## r317
+From: i1379 r317.
+
+```reading
+While a review of a batch confirms a review finding, when the person monitors the batch, the batches service shall return the review finding whose status is `fixed`.
+shall [x4: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: review, x2: batch, x3: review finding]
+    of(x1, x2)
+    confirm(subject: x1, object: x3)
+  when
+    request(e1, batches.monitor, subject: x4, object: x2)
+  response
+    status(x3) = `fixed`
+    return(e2, subject: x5, object: x3)
+```

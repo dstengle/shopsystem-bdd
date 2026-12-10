@@ -21,14 +21,14 @@ import domain_model
 T, F, B = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four", "shop_backlog_world"))
 four, parts = F.four, F.parts
 requested = sys.modules["vocab"].vocab4.requested
-GROUPS = {"g%d" % n for n in range(301, 310)}
+GROUPS = {"g%d" % n for n in range(301, 310)} | {"g313", "g314"}
 # the scenario's words (batches' older ones, requested_words' RENAMES) -> the kind of the domain model and the reply's key
 KINDS = {"batch": ("batch", None), "task": ("task", "tasks"), "item": ("item", "items"),
          "worktree": ("workspace", "workspaces"), "commit": ("kept change", "kept changes"),
          "pull request": ("proposed change", "proposed changes"), "review": ("review", "reviews"),
          "review finding": ("review finding", "review findings"),
          "refused finish": ("refused finish", "refused finishes"), "reason": ("reason", "reasons")}
-INVERSE = {"has": "of", "holds": "in"}
+INVERSE = {"has": "of", "holds": "in", "conflicts with": "conflicts with"}
 REASON = "the tests failed in the worktree; failed: test_one"
 GIVENS = [("GivenK", k) for k in KINDS] + [("GivenDoes", v) for v in ("has", "have", "hold", "holds")] + [
     ("GivenR", "in"), ("GivenR", "of")]
@@ -116,6 +116,10 @@ def _ids(step, n):
             found[name] = B.ident(name)
         elif kind == "worktree":
             found[name] = "%s-%s" % (n, _task(step, _owner(step, name))[0])
+        elif kind == "commit" and name in step.context.get("read form kept", {}):
+            found[name] = step.context["read form kept"][name]     # batches_handlers_read_project's (r313)
+        elif kind == "file":
+            found[name] = step.context["read form files"][name]
         elif kind == "commit":
             found[name] = step.context["commits"]["_%s" % step.context["given"]["task"][_task(step)[1]]["item"]]
         elif kind == "pull request":

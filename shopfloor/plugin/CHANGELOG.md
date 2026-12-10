@@ -49,6 +49,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The batch's read form in a context folder below the repository's top** (i1376, batches r313, r314): `work batch status --json` gives each kept change's touched files relative to the context folder, so a kept change that conflicts with another reads `conflicts with` it, and each task's workspace as the context folder in its worktree, where the task builds.
+- **A review finding a later review confirms reads fixed** (i1379, batches r316, r317): once a concluded review says an earlier finding is `fixed`, `work batch status --json` and `work batch advance` give its status as `fixed`, no longer `corrected`, so a reviewer is not misled into answering it again.
+
 ## 0.64.0: changelog entries that never conflict, two whose clauses in a line, and graph runs that read the shop's own status
 
 - **`work batch advance` fans its repairs and corrections out** (i1342, batches r310-r312): a refused submit's `fix

@@ -14,13 +14,14 @@ Work being done: batches of ready items, their tasks and workspaces, the change 
 object review kind of text
   relations: holds → review finding (many)
   relations: holds → reply (one)
+  relations: confirms → review finding (many)
 
 object review finding kind of text
   attributes: grade: Critical | Important | Minor; triage: fix now | observation | drop
   relations: on → proposed change (many)
   relations: cites → item (one)
-  attributes: status: open | corrected
-  lifecycle status: open → corrected
+  attributes: status: open | corrected | fixed
+  lifecycle status: open → corrected; corrected → fixed; open → fixed
 
 object workspace
   relations: holds → file | repository | kept change | requirement (many); has → workspace name | shared workspace (many)
