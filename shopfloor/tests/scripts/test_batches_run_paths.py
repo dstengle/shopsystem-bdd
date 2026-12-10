@@ -4,10 +4,12 @@ and `work batch route` real (batches_run_paths_testing). Each path ends at its e
 submitted once a round: built to awaiting-merge; a finish refused three times, then its item parked; a submit refused
 for two conflicting tasks, the later repaired; two review rounds with fix-now findings, then a clean one; an item
 parked on its implementer's question; every item parked, the batch abandoned; and two tasks holding one kept change
-citing no item, merged into the later, only its own task repaired."""
+citing no item, merged into the later, only its own task repaired (its finish refused for it, as the shop's is, so
+the batch is submitted once). The finish stub alone refuses a commit citing no item as `work batch done` does."""
 import pytest
 from backlog_chore import BREAKING
 from backlog_items import find
+from batch_tasks import UNCITED
 from batch_testing import commit_on
 from batches_run_paths_testing import BATCH, World, compiled, run
 
@@ -85,5 +87,16 @@ def test_two_tasks_holding_one_merged_uncited_commit_repair_only_its_own(source,
     world.commit("%s-i1" % BATCH, "i1-bare", "bare\n")
     world.merge("%s-i2" % BATCH, "%s-i1" % BATCH, "i2")
     outcome(run(source, world), "done")
-    assert ran(world, "repair") == ["repair t1"]
-    assert len(submits(world)) == 2 and world.batch().status == "awaiting-merge"
+    assert ran(world, "repair") == ["repair t1"] and world.calls.count("batch done %s t1" % BATCH) == 2
+    assert len(submits(world)) == 1 and world.batch().status == "awaiting-merge"
+
+
+def test_the_finish_stub_refuses_a_commit_citing_no_item(tmp_path):
+    world = World(tmp_path, ["i1"])
+    bare = world.commit("%s-i1" % BATCH, "i1-bare", "bare\n")
+    said = world.finish(BATCH, "t1")
+    assert said["outcome"] == "refused", said
+    [error] = said["errors"]
+    kind, _, sha = error["names"][0].partition(":")
+    assert error["reason"] == UNCITED and kind == "kept change" and bare.startswith(sha) and len(error["names"]) == 1
+    assert world.task("t1").status == "running"
