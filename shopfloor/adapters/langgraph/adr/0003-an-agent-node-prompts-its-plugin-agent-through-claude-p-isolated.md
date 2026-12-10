@@ -24,6 +24,6 @@ out.
 
 ## Alternatives
 
-- The Agent SDK in the program's process: one dependency more, and the agents are defined for the CLI's plugin form.
+- The Agent SDK in the run's process: one dependency more, and the agents are defined for the CLI's plugin form.
 - Running agents with the project's settings: the run would depend on whatever the person's settings grant, and a
   node's grants in graph.toml would not be what the agent can do.

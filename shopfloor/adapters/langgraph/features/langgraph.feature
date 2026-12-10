@@ -33,26 +33,6 @@ Feature: The LangGraph adapter
     And the graph runner keeps the node run n2
     And the graph runner does not keep the node run n3
 
-  @g4 @r4
-  Scenario: A node of a service's operation calls the command its operation is bound to
-    Given a graph node g2
-    And a graph g1
-    And the graph g1 holds the graph node g2
-    And a command c1
-    And the graph node g2 has the command c1
-    When the specification service runs the graph g1
-    Then the graph runner calls the command c1
-
-  @g5 @r5
-  Scenario: A node of an agent's operation prompts its plugin agent through the Claude CLI
-    Given a graph node g2
-    And a graph g1
-    And the graph g1 holds the graph node g2
-    And a plugin agent p1
-    And the graph node g2 has the plugin agent p1
-    When the specification service runs the graph g1
-    Then the graph runner prompts the plugin agent p1
-
   @g6 @r6
   Scenario: The outcome a command's envelope names is the node run's outcome
     Given a command c1
@@ -120,3 +100,47 @@ Feature: The LangGraph adapter
     And the graph runner sends the next request n1
     When LangGraph completes the request to send the next request n1
     Then the graph runner keeps the node run n2
+
+  @g20 @r20
+  Scenario: A node run of a service's operation calls the command its graph node is bound to
+    Given a node run n1
+    And a graph node g1
+    And the graph node g1 has the node run n1
+    And a next request n2
+    And the node run n1 takes the next request n2
+    And a command c1
+    And the graph node g1 has the command c1
+    And a graph g2
+    And the graph g2 has the node run n1
+    When the specification service runs the graph g2
+    Then the graph runner calls the command c1
+
+  @g21 @r21
+  Scenario: A node run of an agent's operation prompts its plugin agent with the template of its operation, the next request and the reply it follows
+    Given a node run n1
+    And a graph node g1
+    And the graph node g1 has the node run n1
+    And a next request n2
+    And a reply r1
+    And the next request n2 follows the reply r1
+    And the node run n1 takes the next request n2
+    And a plugin agent p1
+    And the graph node g1 has the plugin agent p1
+    And a template t1
+    And an operation o1
+    And the operation o1 has the template t1
+    And the graph node g1 has the operation o1
+    And a graph g2
+    And the graph g2 has the node run n1
+    When the specification service runs the graph g2
+    Then the graph runner prompts the plugin agent p1 with the template t1 and the next request n2 and the reply r1
+
+  @g22 @r22
+  Scenario: The next requests that carry nothing beyond the run's own are one node run
+    Given a node run n1
+    And the graph runner routes the node run n1
+    And a next request n2
+    And the next request n2 carries no shared referent
+    When the shop completes the request to route the node run n1 and returns the next request n2
+    Then the graph runner keeps the node run n3
+    And the node run n3 takes the next request n2

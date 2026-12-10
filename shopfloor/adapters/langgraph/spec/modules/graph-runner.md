@@ -19,9 +19,11 @@ object graph
 object graph node
   relations: has → node run (many)
   relations: has → command | plugin agent (one)
+  relations: has → operation (one)
 
 object node run
   relations: for → graph node (one)
+  relations: takes → next request (many)
   relations: has → operation outcome (one)
   relations: has → cost (one)
   relations: has → next request (many)
@@ -29,6 +31,14 @@ object node run
 
 object next request
   relations: carries → shared referent (many)
+  relations: follows → reply (one)
+
+object operation
+  relations: has → template (one)
+
+object template
+
+object reply
 
 object exit node
   relations: has → operation outcome (one)
@@ -39,10 +49,8 @@ object cost
 
 object shared referent
 
-object trigger referent
-
 service specification
 
 service graph runner
-  operation run(graph, shared referent, trigger referent)  outcomes: done
+  operation run(graph, shared referent)  outcomes: done
 ```
