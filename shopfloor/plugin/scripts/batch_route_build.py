@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r261, r264, r271, r290, r293, r320-r332, r337, r348): one function a transition line,
+batches r261, r264, r271, r290, r293, r320-r332, r337, r348, r353): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -167,18 +167,21 @@ def _refusals(run):
 
 
 REPAIRED = (("batches#r320", backlog_chore.BREAKING), ("batches#r321", backlog_chore.OUTSIDE),
-            ("batches#r322", batch_tasks.TOUCHING), ("batches#r323", batch_tasks.LAID), ("batches#r324", batch_tasks.OVER))
+            ("batches#r322", batch_tasks.TOUCHING), ("batches#r323", batch_tasks.LAID),
+            ("batches#r324", batch_tasks.OVER), ("batches#r353", batch_tasks.BREAKING))
 NAMED = ("file:", "Python file:")       # a refusal's names of the files the repair takes
+SCENARIO = "scenario:"      # a refusal's name of a failed test, `scenario:<test file>::<test>`: its test file taken
 
 
 def _repairs(reason):
-    """r320-r324: a task whose finish is refused for its change, with `reason`, at most twice in a row (as `work batch
-    done` keeps the count) is repaired, with the files the refusal names and the task's branch; a refusal with
-    another reason (bad usage, a broken command) takes none of these transitions."""
+    """r320-r324, r353: a task whose finish is refused for its change, with `reason`, at most twice in a row (as `work
+    batch done` keeps the count) is repaired, with the files the refusal names (of a failed test, its test file) and
+    the task's branch; a refusal with another reason (bad usage, a broken command) takes none of these transitions."""
     def repair(run):
         if _refusals(run)["count"] >= batch_refusals.PARK_AT:
             return None
-        files = [n.split(":", 1)[1].strip() for n in run.names if n.startswith(NAMED)]
+        files = [n.split(":", 1)[1].strip() for n in run.names if n.startswith(NAMED)] + list(dict.fromkeys(
+            n[len(SCENARIO):].partition("::")[0] for n in run.names if n.startswith(SCENARIO)))
         return [request("implementers.repair", batch=run.batch.name, **_task(run), file=files,
                         branch=run.task.branch, kept_change=run.kept_change(run.task.branch))]
     repair.__name__ = "repair_%s" % reason.replace(" ", "_")
