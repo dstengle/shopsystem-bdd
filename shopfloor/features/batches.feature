@@ -2734,3 +2734,41 @@ Feature: Batches
     When the person monitors the batch b1
     Then the status of the review finding r2 is `fixed`
     And the batches service returns the review finding r2
+
+  @g318 @r318
+  Scenario: A node run routed returns a next request for each transition it takes, holding every thing the next operation takes
+    Given a node run n1
+    And a graph node g1
+    And the node run n1 is for the graph node g1
+    And an operation outcome o1
+    And the node run n1 has the operation outcome o1
+    And a graph transition g2
+    And the graph transition g2 leaves the graph node g1
+    And the graph transition g2 holds the operation outcome o1
+    And the graph transition g2 holds no precondition
+    And a graph node g3
+    And an operation o2
+    And the graph node g3 is for the operation o2
+    And the graph transition g2 reaches the graph node g3
+    And a referent r1
+    And the operation o2 takes the referent r1
+    And a batch b1
+    When the driver routes the node run n1 with the batch b1
+    Then the batches service returns the next request n2
+    And the next request n2 is for the operation o2
+    And the next request n2 holds the referent r1
+
+  @g319 @r319
+  Scenario: A node run routed on an outcome no transition takes is refused, naming the node and the outcome
+    Given a node run n1
+    And a graph node g1
+    And the node run n1 is for the graph node g1
+    And an operation outcome o1
+    And the node run n1 has the operation outcome o1
+    And no graph transition leaves the graph node g1
+    And a batch b1
+    When the driver routes the node run n1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the graph node g1
+    And the batches service names the operation outcome o1
+    And the batches service names `graph node outcome no graph transition takes`

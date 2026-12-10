@@ -90,6 +90,7 @@ service batches
   operation advance(batch)  outcomes: returned → the batch step
   operation run(batch) by the person  outcomes: returned → the batch step | done → the batch | refused
   operation brief(batch)  outcomes: done → the review brief
+  operation route(node run, batch)  outcomes: returned → every next request | refused: graph node outcome no graph transition takes
 
 service reviews
   operation review(change)  outcomes: done → the review
@@ -240,4 +241,8 @@ object changelog kind of file
 object changelog entry kind of file
 
 object read object form kind of artifact
+
+object next request
+  relations: for → operation (one)
+  relations: holds → referent (many)
 ```
