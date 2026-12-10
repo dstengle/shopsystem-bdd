@@ -326,27 +326,6 @@ shall [x1: agent the person (constant), x3: compile target the graph target (con
     return(e2, subject: x4, object: x5)
 ```
 
-## r22
-From: i1256 r22.
-
-```reading
-While an operation has a graph declaration, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph whose entry node holds every operation outcome of the operation.
-shall [x3: agent the person (constant), x5: compile target the graph target (constant), x6: service the specification service (constant)]
-  while [x1: operation, x2: graph declaration]
-    of(x2, x1)
-  when [x4: specification]
-    request(e1, specification.compile, subject: x3, object: x4)
-    param(e1, compile target, x5)
-    param(e1, operation, x1)
-  response [x7: graph, x8: entry node]
-    of(x8, x7)
-    every [x9: operation outcome]
-      of(x9, x1)
-      scope
-        in(x9, x8)
-    return(e2, subject: x6, object: x7)
-```
-
 ## r23
 From: i1256 r23.
 
@@ -479,25 +458,6 @@ shall [x5: agent the person (constant), x7: compile target the graph target (con
     for(x10, x3)
     in(x10, x9)
     return(e2, subject: x8, object: x9)
-```
-
-## r38
-From: i1268 r38.
-
-```reading
-While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.
-shall [x4: agent the person (constant), x6: compile target the graph target (constant), x7: service the specification service (constant)]
-  while [x1: operation, x2: graph declaration, x3: operation outcome]
-    of(x2, x1)
-    of(x3, x1)
-  when [x5: specification]
-    request(e1, specification.compile, subject: x4, object: x5)
-    param(e1, compile target, x6)
-    param(e1, operation, x1)
-  response [x8: graph, x9: exit node]
-    for(x9, x3)
-    in(x9, x8)
-    return(e2, subject: x7, object: x8)
 ```
 
 ## r46
@@ -794,4 +754,50 @@ shall [x9: agent the person (constant), x10: compile target the langgraph target
     return(e2, subject: x11, object: x12)
     name(e3, subject: x11, object: x4)
     name(e4, subject: x11, object: x5)
+```
+
+## r75
+Retires: r38. From: i1406 r75.
+
+```reading
+While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome and not name the operation outcome.
+shall [x4: agent the person (constant), x6: compile target the graph target (constant), x7: service the specification service (constant)]
+  while [x1: operation, x2: graph declaration, x3: operation outcome]
+    of(x2, x1)
+    of(x3, x1)
+  when [x5: specification]
+    request(e1, specification.compile, subject: x4, object: x5)
+    param(e1, compile target, x6)
+    param(e1, operation, x1)
+  response [x8: graph, x9: exit node]
+    for(x9, x3)
+    in(x9, x8)
+    return(e2, subject: x7, object: x8)
+    not
+      name(e3, subject: x7, object: x3)
+```
+
+## r76
+Retires: r22. From: i1406 r76.
+
+```reading
+While an operation has a graph declaration, when the person compiles a specification with the graph target and the operation, the specification service shall not name a gap that does not conform to the gap form and return a graph whose entry node holds every operation outcome of the operation.
+shall [x3: agent the person (constant), x5: compile target the graph target (constant), x6: service the specification service (constant), x8: artifact the gap form (constant)]
+  while [x1: operation, x2: graph declaration]
+    of(x2, x1)
+  when [x4: specification]
+    request(e1, specification.compile, subject: x3, object: x4)
+    param(e1, compile target, x5)
+    param(e1, operation, x1)
+  response [x9: graph, x10: entry node]
+    not [x7: gap]
+      not
+        conforms(x7, x8)
+      name(e2, subject: x6, object: x7)
+    of(x10, x9)
+    every [x11: operation outcome]
+      of(x11, x1)
+      scope
+        in(x11, x10)
+    return(e3, subject: x6, object: x9)
 ```

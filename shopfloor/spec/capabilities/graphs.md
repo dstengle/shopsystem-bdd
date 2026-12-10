@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service language
 language: codified-2
-retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63, g60, r60, g64, r64]
+retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63, g60, r60, g64, r64, g38, r38, g22, r22]
 unbuilt: []
 ---
 
@@ -68,9 +68,6 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g19] A specification compiled with the graph target in the Mermaid format returns a graph that conforms to a Mermaid flowchart
 - [r19] When the person compiles a specification with the graph target and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart.
 
-### [g22] A graph compiled for a graph declaration's operation enters at that operation's node, whose outcomes are the graph's exits
-- [r22] While an operation has a graph declaration, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph whose entry node holds every operation outcome of the operation.
-
 ### [g23] An operation a member requirement requests is one node of the graph, also when a graph declaration is behind it
 - [r23] While a requirement in a specification requests an operation that has a graph declaration, when the person compiles the specification with the graph target and an operation whose graph declaration holds the requirement, the specification service shall return a graph that holds a graph transition for the requirement that reaches a graph node for an operation that the requirement requests.
 
@@ -88,9 +85,6 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g37] An outcome of the graph's operation that no member requirement reaches is drawn as a missing exit
 - [r37] While an operation has a graph declaration and the operation has an operation outcome that no requirement in the graph declaration reaches, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds a missing exit for the operation outcome.
-
-### [g38] A graph compiled for a graph declaration's operation holds an exit node for each outcome of that operation
-- [r38] While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome.
 
 ### [g46] A specification compiled with the gherkin target and an operation is refused, naming the operation and the gherkin target
 - [r46] If the person compiles a specification with the gherkin target and an operation, then the specification service shall refuse the request and name the operation and the gherkin target.
@@ -133,4 +127,10 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g74] The langgraph target returns the wiring and names each refusal reason of an operation its member requirements request that no member requirement replies to
 - [r74] While a requirement in a specification requests an operation that has an operation outcome that has a replied reason and a graph declaration of another operation holds the requirement and no requirement in the graph declaration has the replied reason, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph and name the operation outcome and the replied reason.
+
+### [g75] A graph compiled for a graph declaration's operation holds an exit node for each outcome of the operation and never names that outcome as a gap
+- [r75] While an operation has a graph declaration and the operation has an operation outcome, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph that holds an exit node for the operation outcome and not name the operation outcome.
+
+### [g76] A graph compiled for a graph declaration's operation has an entry node with each outcome of the operation and names each gap as one name of the gap form
+- [r76] While an operation has a graph declaration, when the person compiles a specification with the graph target and the operation, the specification service shall not name a gap that does not conform to the gap form and return a graph whose entry node holds every operation outcome of the operation.
 

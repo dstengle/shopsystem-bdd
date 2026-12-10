@@ -17,9 +17,9 @@ of the operations they name and the transitions between them, read from each lin
 A graph declaration (the model element `graph <service>.<operation>`, i1256) is a graph behind a port: compiled for
 its operation (`operation`), the graph's lines are its members alone, the requirements of each group whose `graph:`
 line names the operation (r25, r26), its `entry` the node of that operation, whose outcomes are the graph's exits
-(r22); an operation a member line requests is one node, whatever is behind it (r23). An operation with no graph
+(r76); an operation a member line requests is one node, whatever is behind it (r23). An operation with no graph
 declaration is refused, naming it and every declared graph (r24). A transition's `fan-outs` are its line's requests of every thing, each with its restrictions (spec_graph_fans', r65). Its
-`exits` are an exit node of each outcome of that operation (r38); a member line whose response completes, returns,
+`exits` are an exit node of each outcome of that operation (r75), never an unhandled outcome; a member line whose response completes, returns,
 refuses or fails the request of the operation reaches that outcome (`Line.reaches`), a transition to its exit node
 (`exit`, its `reaches` none, r36), and an outcome no member line reaches is a missing exit (`gaps`' `missing`, r37,
 i1268); a member requirement no routing decision of its service takes and a routing decision taking no member
@@ -228,6 +228,7 @@ def built(model, read, operation=None):
     if operation is None:
         return graph
     graph["exits"] = [{"operation": operation, "outcome": o} for o in nodes[operation]["outcomes"]]
+    graph["gaps"]["unhandled"] = [g for g in graph["gaps"]["unhandled"] if g["operation"] != operation]     # r75
     graph["gaps"]["missing"] = missing(graph["exits"], transitions)
     return {"entry": operation, **graph}
 

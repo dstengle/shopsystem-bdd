@@ -5,7 +5,8 @@ one capability's (`--capability`), returned as the intermediate form (nodes, tra
 requirement, its outcome, its reason and its guard, a transition of a trigger that is no request nor reply leaving the
 `start` node, each unhandled outcome a dotted edge to the `unhandled` node and each unreached node of the `gap`
 class, the entry node of a declared graph of the `entry` class, each of its exits an `exit: <outcome>` node a
-transition that reaches it ends on, a missing exit of the dashed `missing` class (i1268). Each gap is named in a notice too. `--specification` is the context folder compiled (the root by default).
+transition that reaches it ends on, a missing exit of the dashed `missing` class (i1268). Each gap is named in a notice too, an outcome of the entry
+operation never: its outcomes are the graph's exits, a missing one shown in the graph alone (r75, i1406). `--specification` is the context folder compiled (the root by default).
 
 `--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
 named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
@@ -114,10 +115,7 @@ def notices(graph):
     if graph["gaps"].get("unheld"):       # r67
         out.append({"reason": spec_graph_routes.UNHELD, "names": [n for d in graph["gaps"]["unheld"]
                                                                    for n in (d["decision"], d["line"])]})
-    out += spec_graph_answers.notices(graph["gaps"])      # r71, r72
-    if graph["gaps"].get("missing"):
-        out.append({"reason": MISSING, "names": ["%s: %s" % (x["operation"], x["outcome"])
-                                                 for x in graph["gaps"]["missing"]]})
+    out += spec_graph_answers.notices(graph["gaps"])      # r71, r72; a missing exit is the graph's, never named (r75)
     return out
 
 

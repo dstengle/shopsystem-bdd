@@ -682,4 +682,9 @@ object routing decision
 object langgraph target kind of compile target
 
 object failure kind of text
+
+object gap
+  relations: holds → operation outcome | replied reason (many)
+
+object gap form kind of artifact
 ```
