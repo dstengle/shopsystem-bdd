@@ -3373,3 +3373,51 @@ shall [x4: agent the person (constant), x5: service the batches service (constan
     status(x3) = `fixed`
     return(e2, subject: x5, object: x3)
 ```
+
+## r318
+From: i1380 r318.
+
+```reading
+While a node run for a graph node has an operation outcome and a graph transition that leaves the graph node holds the operation outcome and the graph transition holds no precondition and the graph transition reaches another graph node for an operation and the operation takes a referent, when the driver routes the node run with a batch, the batches service shall return a next request for the operation that holds the referent.
+shall [x9: agent the driver (constant), x11: service the batches service (constant)]
+  while [x1: node run, x2: graph node, x3: operation outcome, x4: graph transition, x6: graph node, x7: operation, x8: referent]
+    for(x1, x2)
+    of(x3, x1)
+    leave(subject: x4, object: x2)
+    in(x3, x4)
+    not [x5: precondition]
+      in(x5, x4)
+    distinct(x6, x2)
+    for(x6, x7)
+    reach#2(subject: x4, object: x6)
+    take#2(subject: x7, object: x8)
+  when [x10: batch]
+    request(e1, batches.route, subject: x9, object: x1)
+    param(e1, batch, x10)
+  response [x12: next request]
+    for(x12, x7)
+    in(x8, x12)
+    return(e2, subject: x11, object: x12)
+```
+
+## r319
+From: i1380 r319.
+
+```reading
+While a node run for a graph node has an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the driver routes the node run with a batch, then the batches service shall refuse the request and name the graph node, the operation outcome and the `graph node outcome no graph transition takes` reason.
+shall [x5: agent the driver (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `graph node outcome no graph transition takes` (parameter)]
+  while [x1: node run, x2: graph node, x3: operation outcome]
+    for(x1, x2)
+    of(x3, x1)
+    not [x4: graph transition]
+      leave(subject: x4, object: x2)
+      in(x3, x4)
+  if [x6: batch]
+    request(e1, batches.route, subject: x5, object: x1)
+    param(e1, batch, x6)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+    name(e4, subject: x7, object: x3)
+    name(e5, subject: x7, object: x9)
+```
