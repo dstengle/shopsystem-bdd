@@ -7,8 +7,8 @@ group: service
 module: graph-runner
 specifies: service graph runner
 language: codified-2
-retired: [g1, r1, g7, r7, g2, r2, g3, r3, g4, r4, g5, r5, g6, r6, g9, r9, g10, r10, g11, r11, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17]
-unbuilt: []
+retired: [g1, r1, g7, r7, g2, r2, g3, r3, g4, r4, g5, r5, g6, r6, g9, r9, g10, r10, g11, r11, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g8, r8]
+unbuilt: [r23]
 ---
 
 # Graph runner
@@ -17,10 +17,6 @@ unbuilt: []
 An operation's graph run through a driven port, the graph runner: from the request of its entry node's operation, a graph transition taken on the outcome, the refusal reason or the condition of the thing the run's request names, the things a fan-out ranges over and a forwarded thing taken on, and a run refused naming each node run already done with its outcome and cost.
 
 ## Behaviour
-### [g8] A node outcome no transition takes refuses the run, naming each node run with its outcome and cost
-- [r8] While a graph holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the specification service runs the graph, then the graph runner shall refuse the request and name the graph node, the operation outcome, every node run of the graph, the operation outcome of every node run of the graph and the cost of every node run of the graph.
-Relied on by: graphs#r60
-
 ### [g18] A run keeps a node run for each next request its routing returns, taking the things it holds and the reply it follows
 - [r18] While a node run of a graph has a next request for an operation, when the specification service runs the graph, the graph runner shall keep a node run that takes the next request.
 Relied on by: graphs#r70
@@ -39,5 +35,9 @@ Relied on by: graphs#r70
 
 ### [g22] A run that ends with no exit node is refused, naming its last node runs
 - [r22] While a graph has no node run that has an exit node and the graph has no node run that has a next request that no node run takes, if the specification service runs the graph, then the graph runner shall refuse the request and name every node run of the graph that has no next request and the `run ending with no exit` reason.
+Relied on by: graphs#r70
+
+### [g23] graph-runner's node-outcome refusal (r8) is relied on by graphs#r70, the line a run is started by, not the retired graphs#r60, so spec check's v_pb3 and v_pb4 pass
+- [r23] While a graph holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the specification service runs the graph, then the graph runner shall refuse the request and name the graph node, the operation outcome, every node run of the graph, the operation outcome of every node run of the graph and the cost of every node run of the graph.
 Relied on by: graphs#r70
 
