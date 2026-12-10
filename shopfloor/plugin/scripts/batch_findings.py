@@ -20,7 +20,8 @@ TRIAGES = ("fix now", "observation", "drop")
 RESULTS = ("fix-now", "clean")
 SECTIONS = ("Verdict", "Findings", "Earlier findings")
 HEADING = re.compile(r"^### (?:(f[1-9]\d*) )?(\S+) (.+?):(?: (.*))?$")
-EARLIER = re.compile(r"^- (f[1-9]\d*): (fixed|not fixed: \S.*)$")
+EARLIER = re.compile(r"^- (f[1-9]\d*): (fixed(?:[.,;:]?(?:\s+\S.*)?)|not fixed: \S.*)$")
+OUTSIDE = "reply outside the findings form"     # reviews.conclude's refusal reason (review-guarantees r17)
 
 
 @dataclass
@@ -156,12 +157,18 @@ def _earlier(text, rel):
             continue
         m = EARLIER.match(line)
         if not m:
-            raise Refused("%s: ## Earlier findings: the line %r is not `- f<m>: fixed` or `- f<m>: not fixed: <why>`"
-                          % (rel, line))
+            raise Refused("%s: %s: ## Earlier findings: the line %r is not `- f<m>: fixed` or `- f<m>: not fixed: "
+                          "<why>`, either with a status reason after it or not" % (rel, OUTSIDE, line))
         if m.group(1) in earlier:
             raise Refused("%s: ## Earlier findings: %s is there twice" % (rel, m.group(1)))
         earlier[m.group(1)] = m.group(2)
     return earlier
+
+
+def fixed(said):
+    """Whether an earlier finding's status, as a review said it, is `fixed`, a status reason after it or not
+    (review-guarantees r16): `fixed. Commit ... adds ...` is fixed, `not fixed: <why>` is not."""
+    return re.match(r"fixed(?!\w)", said or "") is not None
 
 
 def parse_findings(text, rel, items, in_batch, open_ids, unnamed=None):
@@ -269,7 +276,7 @@ def open_findings(root, batch):
     found = {}
     for review in reviews(root, batch):
         for fid, said in review.earlier.items():
-            if said == "fixed":
+            if fixed(said):
                 found.pop(fid, None)
         found.update({f.fid: f for f in review.findings if f.triage == "fix now"})
     return [f for f in found.values() if f.item and _still_in(root, f.item)]
