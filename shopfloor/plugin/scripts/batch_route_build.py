@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r261, r264, r271, r290, r293, r325-r332, r337, r348, r354, r356-r358, r361-r366): one function a transition
+batches r261, r264, r271, r290, r325-r332, r337, r348, r354, r356-r358, r361-r366, r369, r370): one function a transition
 line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -117,16 +117,32 @@ def entry_awaiting_merge(run):
     return ends("done", names=["proposed change:%s" % run.batch.pull_request])
 
 
-@decides("batches.resume", "done", "batches#r293", "implementers.build", precondition=True)
+def _running(run):
+    """The running tasks of the batch, while it is `building` (none otherwise)."""
+    if run.batch.status != "building":
+        return []
+    return [t for t in batch_queries.tasks(run.root, run.batch) if t.status == "running"]
+
+
+@decides("batches.resume", "done", "batches#r369", "implementers.build", precondition=True)
 def build_running(run):
-    """r293: a resumed building batch builds every running task with the batch brief."""
-    held = batch_queries.tasks(run.root, run.batch)
-    running = [t for t in held if t.status == "running"]
-    if run.batch.status != "building" or not running:
+    """r369: a resumed building batch builds every running task whose item holds a requirement or a chore with the
+    batch brief."""
+    running = [t for t in _running(run) if not batch_queries.nothing_to_build(run.root, t)]
+    if not running:
         return None
     brief = str(batch_driver.path(run.root, run.batch.name))
     return [request("implementers.build", batch=run.batch.name, task=t.task, item=t.item, branch=t.branch,
                     batch_brief=brief) for t in running]
+
+
+@decides("batches.resume", "done", "batches#r370", "batches.finish", precondition=True)
+def finish_unbuildable(run):
+    """r370: a resumed building batch finishes every running task whose item holds no requirement and no chore (only
+    model lines or terms, which the batch's opening already wrote), with no build asked, as `work batch advance` does
+    (r368)."""
+    nothing = [t for t in _running(run) if batch_queries.nothing_to_build(run.root, t)]
+    return [request("batches.finish", batch=run.batch.name, task=t.task, item=t.item) for t in nothing] or None
 
 
 @decides("batches.resume", "done", "batches#r329", "batches.submit", precondition=True)
