@@ -156,7 +156,11 @@ def test_status_shows_the_reviews(briefed):
     said = ok(work(briefed, "batch", "status", "batch-1")).stdout
     assert 'reviews: 1, last fix-now; open f1 b1 "Abandon"' in said
     data = json.loads(ok(work(briefed, "batch", "status", "batch-1", "--json")).stdout)["content"]["batch"]
-    assert data["reviews"] == [{"review": 1, "result": "fix-now", "findings": ["f1", "f2"]}]
+    review = data["reviews"][0]                                # in the read object form (r301-r309) besides
+    assert len(data["reviews"]) == 1, data["reviews"]
+    assert {k: review[k] for k in ("review", "result", "findings")} == {
+        "review": 1, "result": "fix-now", "findings": ["f1", "f2"]}
+    assert review["id"] == "review-1" and review["kind"] == "review" and review["holds"] == ["f1", "f2"], review
     assert data["open"] == ["f1"]
 
 
