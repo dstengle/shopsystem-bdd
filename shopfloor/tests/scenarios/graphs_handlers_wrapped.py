@@ -87,15 +87,20 @@ def reasons(w):
             bound[o], bound[r] = refusal.split(": ", 1)
 
 
-def routes(step, w):
+def routes(step, w, langgraph=False):
     """Graphs r66-r69: each requirement bound to its id, one the Givens say a declaration does not hold to an id of
     no line; each routing decision named listed by the notes service's route operation, a stand-in program the CLI
-    adapter contract binds to `notes.route`, with the requirement it takes."""
+    adapter contract binds to `notes.route`, with the requirement it takes. The langgraph target of a scenario that
+    says nothing of routing (r73, r74) has a decision taking each member requirement, so that it refuses none."""
     bound, kinds = w["bound"], w["kinds"]
     unheld = {o for s, o in facts(w, "holds", "requirement", positive=False)}
     for k, name in enumerate(sorted(n for n, kind in kinds.items() if kind == "requirement"), 2):
         bound.setdefault(name, "%s#r%d" % (G.CAPABILITY, k if name in unheld else 1))
     decisions = [n for n, kind in kinds.items() if kind == "routing decision"]
+    if langgraph and not decisions and not any(t == "take" for _, t, _, _ in w["facts"]):
+        decisions = ["_routed"]
+        w["facts"] += [("_routed", "take", r, True) for d, r in facts(w, "holds", "requirement")
+                       if kinds.get(d) == "graph declaration"]
     if not decisions:
         return
     listed = []
@@ -110,6 +115,13 @@ def routes(step, w):
     contract.write_text(text + '\n[operations."notes.route"]\ncommand = "notes-routes"\n')
 
 
+def nodes(step, entry):
+    """The langgraph target's graph adapter contract: each notes operation but the entry bound to a script command."""
+    contract = layout.located(step.repo).adapter_contracts / "graph.toml"
+    contract.write_text("".join('[nodes."%s"]\ncommand = "notes %s"\n' % (op, op.split(".")[1])
+                                for op in POOL if op != entry))
+
+
 @W.local("WhenRuns")
 def compiles(step):
     """`spec compile --json --target graph --operation <op>`, the langgraph target when the When names it."""
@@ -122,10 +134,12 @@ def compiles(step):
     G.outcomes(w)
     reasons(w)
     write(step, declared, members)
-    routes(step, w)
-    w["operation"] = w["bound"][step.names[-1]]     # the operation o1, the When's last name
     langgraph = any(s.name.startswith("the person compiles ") and " with the langgraph target" in s.name
                     for s in steps(step))
+    routes(step, w, langgraph)
+    w["operation"] = w["bound"][step.names[-1]]     # the operation o1, the When's last name
+    if langgraph:
+        nodes(step, w["operation"])
     target = "langgraph" if langgraph else "graph"
     args = ["compile", "--json", "--target", target, "--operation", w["operation"]]
     step.context["result"] = done = step.run("spec", *args)

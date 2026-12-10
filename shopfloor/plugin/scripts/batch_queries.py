@@ -4,8 +4,9 @@ read one batch alike. Each reads the batch's tasks, branches and items as they s
 an item still `in-batch` (`in_batch`, `tasks`), the open `fix now` findings no commit cites (`unfixed`), the running
 tasks whose branch holds a kept change citing their item (`built`), the first two tasks whose branches conflict
 (`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), every task
-whose branch holds a kept change no task has of its own that cites no item of the batch (`held_uncited`), whether every
-item of the batch is parked (`parked`) and whether every task is done (`all_done`)."""
+whose branch holds a kept change no task has of its own that cites no item of the batch (`held_uncited`), the task whose
+branch a merge on a task's own line merges (`merged_task`), whether every item of the batch is parked (`parked`) and
+whether every task is done (`all_done`)."""
 import backlog_items
 import batch_commits
 import batch_findings
@@ -96,7 +97,7 @@ def uncited(root, batch, held):
 def held_uncited(root, batch, held):
     """[(the task, the first kept change its branch holds that no task of `held` has on its own first-parent line and
     that cites no item of the batch)] of every such task, in plan order, or None: a kept change merged into the tasks'
-    branches from a side branch, which `uncited` gives no task (r350, r351)."""
+    branches from a side branch, which `uncited` gives no task (r351, r359, r360)."""
     names = [t.item for t in batch.tasks]
     since, own = {}, set()
     for task in held:
@@ -112,6 +113,34 @@ def held_uncited(root, batch, held):
         if bare:
             found.append((task, bare[0]))
     return found or None
+
+
+def _was_tip(root, sha, branch):
+    """Whether the commit `sha` is held by `branch` or was once its tip, as its reflog keeps it: a branch rewritten
+    since (an amended commit) no longer holds what it held when it was merged."""
+    try:
+        if batch_git.git(root, "rev-list", "--max-count=1", "^%s" % branch, sha).stdout.strip() == "":
+            return True
+        return sha in batch_git.git(root, "reflog", "show", "--format=%H", "refs/heads/%s" % branch).stdout.split()
+    except Refused:
+        return False
+
+
+def merged_task(root, batch, task, held):
+    """The first other task of `held` whose branch a merge commit on the task's own first-parent line, since its lines
+    commit, merges (r359): the merge's merged side was that branch's tip, held by it or kept in its reflog, or the
+    merge's subject names the branch; None when no such merge is on the line (r360)."""
+    try:
+        out = batch_git.git(root, "log", "--first-parent", "--merges", "--format=%P%x00%s",
+                            "%s..%s" % (batch_tasks.lines_commit(root, batch, task), task.branch)).stdout
+    except Refused:
+        return None
+    for entry in out.splitlines():
+        parents, _, subject = entry.partition("\x00")
+        for other in [t for t in held if t.task != task.task and t.branch != task.branch]:
+            if "'%s'" % other.branch in subject or any(_was_tip(root, p, other.branch) for p in parents.split()[1:]):
+                return other
+    return None
 
 
 def parked(root, batch):

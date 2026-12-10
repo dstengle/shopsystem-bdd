@@ -50,6 +50,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `work batch route` reads an agent's own reason from its `{outcome, reason}` reply, and an implementer's failed build, repair or correction ends batches.run refused with that reason, naming the task or the review finding (i1404).
+- `work batch route` repairs a task that holds a kept change citing no item only through its merge of another task's branch with that branch, and its prompt asks the task to merge that branch again as it now stands rather than cite its own item, so its item is no longer parked for files outside its chore (i1403).
+- **`spec compile --target langgraph` names the gaps a graph compile names** (i1405): the langgraph target still returns its wiring, and gives as notices each outcome and each refusal reason of an operation its member lines request that no member line handles, as the graph target does.
+
 ## 0.65.0: batches.run compiled as wiring only, routed by work batch route, with refusals repaired by their own reasons
 
 - **The batch's read form in a context folder below the repository's top** (i1376, batches r313, r314): `work batch status --json` gives each kept change's touched files relative to the context folder, so a kept change that conflicts with another reads `conflicts with` it, and each task's workspace as the context folder in its worktree, where the task builds.
