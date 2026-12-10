@@ -27,6 +27,7 @@ import batch_plan
 import batch_queries
 import batch_refusals
 import langgraph_target
+import shop_run
 from backlog_testing import git, item_text
 from batch_route_review import CONFLICTING, UNCITED
 from batch_testing import commit_on
@@ -60,8 +61,8 @@ def compiled(folder):
     (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(
         "".join('[nodes."%s"]\ncommand = "%s"\n' % b for b in COMMANDS.items())
         + "".join('[nodes."%s"]\nagent = "%s"\n' % b for b in AGENTS.items()))
-    done = subprocess.run([sys.executable, str(plugin_home.script("shop")), "spec", "compile", "--target", "langgraph",
-                           "--operation", OPERATION, "--json"], cwd=lay.folder, capture_output=True, text=True)
+    done = shop_run.run("shop", "spec", "compile", "--target", "langgraph", "--operation", OPERATION, "--json",
+                        cwd=lay.folder)
     said = json.loads(done.stdout)
     assert said["outcome"] == "returned", done.stdout + done.stderr
     return said["content"]["source"]
