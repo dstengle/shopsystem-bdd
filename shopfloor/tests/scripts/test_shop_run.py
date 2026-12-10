@@ -158,7 +158,6 @@ MEANT = {
     "scripts/test_tutorial_steps.py::hook": HOOK,
     "scenarios/migration_tools_handlers.py::hook": HOOK,
     "scenarios/graph_runner_world.py::run": "a program langgraph_source wrote, not a shop program",
-    "scripts/batches_run_paths_testing.py::process": "the compiled program's own run of work batch route, passed on",
     "scripts/test_claude_cli_contract.py::claude": "the installed claude, its auth status",
     "scripts/test_claude_cli_contract.py::prompt": "the installed claude, given a prompt",
 }
