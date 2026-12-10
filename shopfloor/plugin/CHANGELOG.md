@@ -87,6 +87,14 @@ been renamed or retired since.
   r299, graph-runner r11): cli.toml binds `work batch done` with its batch and task and `work batch park` with its
   batch, item and `--question`, and a node reached from a refused node run takes the refusal's reason as its
   question, so a park after a third refused finish names the reason instead of failing as bad usage.
+- **`spec compile --operation batches.run` no longer refuses batches r289 and r290** (i1332, graphs r64 retiring r63,
+  graph-runner r14, r15): a member line's shared referent of a kind the graph's operation does not take is inherited
+  by its transition from the node it leaves, and a run binds it to the read object that node's run took, so the
+  transition is taken only while that thing satisfies its precondition; a test compiles batches.run with the graph
+  and langgraph targets.
+- **work batch done refuses a task that leaves a Python file over the size limit** (i1343, batches r300): where the
+  context's settings hold the code rule `size`, a task whose change touches a Python file over 300 lines is refused,
+  naming the file and its line count, with the reason `Python file exceeding the size limit`.
 
 ## 0.63.0: batches that stop instead of looping, the graph runner port and the first adapter specs
 
