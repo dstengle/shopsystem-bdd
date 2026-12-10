@@ -9,7 +9,9 @@ through a merge of another task's branch to merge again, or failed tests, by the
 brief's path alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
 files, the kept change, the review finding, a repair's refused finishes in a row and the batch brief, its failed
 tests only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node
-run it follows, the context folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES), and ends with the JSON
+run it follows, the context folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES)
+and what the node's grants allow (`PROMPT_TOOLS`, i1419: one python3 or git command a call, no cd, files through Read,
+Grep and Glob, Edit and Write), and ends with the JSON
 reply the runtime reads (`PROMPT_REPLY`). An operation with no template is prompted by the runtime's own text."""
 import json
 
@@ -18,6 +20,11 @@ PROMPT_RULES = (
     "Never use git stash or Claude Code's memory. Run only your own scenarios and the tests your change reaches, never "
     "the whole suite: work batch done runs the tests a change reaches and work batch review the whole suite, and several "
     "agents run at once on one machine. The person's live directives apply to you:\n{directives}")
+PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph settings allow (i1419): no batch.js text
+    "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3 or git command a "
+    "call, no compound command (no &&, ;, | or a subshell) and no cd (give absolute paths, and git -C <folder>); "
+    "files read with the Read, Grep and Glob tools and written with Edit and Write, never ls, cat, cp or another "
+    "shell command. python3 is the context's virtual environment's interpreter, first on your PATH.")
 
 PROMPTS = {
     "build": (
@@ -118,7 +125,7 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
               "times": prompt_times(request),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
-              "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)")}
+              "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS}
     if kind == "repair":
         things["brief"] = PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
     if kind == "settle":

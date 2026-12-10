@@ -21,6 +21,7 @@ import sys
 from langgraph_prompts import prompt_of
 
 AGENT_TIMEOUT = 3600
+VENVS = (".venv", "venv")     # batch_command's: the context's virtual environment, the first of them it holds
 PROGRAMS, CONTEXT, PLUGIN = {}, ".", "."     # the program sets them after this source
 
 
@@ -46,12 +47,26 @@ def run_script(command, arguments=()):
                  text=found.stdout)
 
 
+def agent_env():
+    """The environment a plugin agent runs in: this one, the `bin` of the context's virtual environment (`.venv`, else
+    `venv`) first on its PATH where the context holds one, so that its `python3` is the venv's and no venv path needs
+    a grant (i1419)."""
+    env = dict(os.environ)
+    for venv in VENVS:
+        bin_ = os.path.join(os.path.abspath(CONTEXT), venv, "bin")
+        if os.path.isdir(bin_):
+            env["PATH"] = os.pathsep.join(x for x in (bin_, env.get("PATH")) if x)
+            return env
+    return env
+
+
 def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
     """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with, that JSON its
     text, which the route reads, its outcome, reason and question kept (i1391); the run broken naming its result
     when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
     the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
-    without otherwise. With `keep`, a findings file, its reply is kept there (`kept`)."""
+    without otherwise, and with the context's virtual environment first on its PATH (`agent_env`, i1419). With `keep`,
+    a findings file, its reply is kept there (`kept`)."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
             "--agent", agent]
     grants = grants or {}
@@ -59,7 +74,8 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
         args += ["--permission-mode", grants["permission mode"]]
     if grants.get("allowed tools"):
         args += ["--allowedTools", *grants["allowed tools"]]
-    process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=CONTEXT)
+    process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=CONTEXT,
+                               env=agent_env())
     try:
         out, err = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
