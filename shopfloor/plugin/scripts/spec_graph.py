@@ -18,17 +18,18 @@ A graph declaration (the model element `graph <service>.<operation>`, i1256) is 
 its operation (`operation`), the graph's lines are its members alone, the requirements of each group whose `graph:`
 line names the operation (r25, r26), its `entry` the node of that operation, whose outcomes are the graph's exits
 (r22); an operation a member line requests is one node, whatever is behind it (r23). An operation with no graph
-declaration is refused, naming it and every declared graph (r24), and one that does not take a member line's shared
-referent naming the requirement and the referent's kind (spec_graph_taken's `untaken`, r63). Its `exits` are an
-exit node of each outcome of that operation (r38); a member line whose response completes, returns, refuses or
-fails the request of the operation reaches that outcome (`Line.reaches`), a transition to its exit node (`exit`, its
-`reaches` none, r36), and an outcome no member line reaches is a missing exit (`gaps`' `missing`, r37, i1268). A
-request a response names (`the request to add the note`) is no request the response makes.
+declaration is refused, naming it and every declared graph (r24); a member line's transition inherits each shared
+referent of a kind the operation does not take from the node it leaves (`inherits`, spec_graph_taken's, r64). Its
+`exits` are an exit node of each outcome of that operation (r38); a member line whose response completes, returns,
+refuses or fails the request of the operation reaches that outcome (`Line.reaches`), a transition to its exit node
+(`exit`, its `reaches` none, r36), and an outcome no member line reaches is a missing exit (`gaps`' `missing`, r37,
+i1268). A request a response names (`the request to add the note`) is no request the response makes.
 
 `compiled(root, capability, operation)` gives the graph as a dict (`built`, of lines already read, spec_program's);
 spec_graph_render prints it as text, JSON or a Mermaid flowchart. A line that does not parse is left out."""
 import re
 
+import spec_graph_taken
 from plumbing import layout
 from plumbing.shop_refused import Refused
 from spec_lf_core import Atom, Box, Ref
@@ -181,9 +182,6 @@ def compiled(root, capability=None, operation=None):
     if operation is not None:
         declared(model, operation)
     read = lines(root, capability, None if operation is None else members(root, operation))
-    if operation is not None:
-        import spec_graph_taken
-        spec_graph_taken.untaken(model, operation, {x.ident: spec_graph_taken.binds(x) for x in read})
     return built(model, read, operation)
 
 
@@ -209,12 +207,13 @@ def built(model, read, operation=None):
         if not line.trigger:
             continue
         leaves = line.governs[0][0] if line.governs else line.replied
+        held = {"outcome": line.handled(), "reason": line.reason, "precondition": line.while_text()}
+        if operation is not None:      # r64: each shared referent the operation does not take, from the node it leaves
+            held["inherits"] = spec_graph_taken.inherits(model, operation, line)
         for op in line.requests:
-            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": op, "exit": None,
-                                "outcome": line.handled(), "reason": line.reason, "precondition": line.while_text()})
+            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": op, "exit": None, **held})
         for _, outcome in (r for r in line.reaches if operation is not None and r[0] == operation):
-            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": None, "exit": outcome,
-                                "outcome": line.handled(), "reason": line.reason, "precondition": line.while_text()})
+            transitions.append({"requirement": line.ident, "leaves": leaves, "reaches": None, "exit": outcome, **held})
     graph = {"nodes": list(nodes.values()), "transitions": transitions, "gaps": gaps(nodes, read)}
     if operation is None:
         return graph

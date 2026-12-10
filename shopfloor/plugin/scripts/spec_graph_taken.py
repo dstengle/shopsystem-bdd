@@ -1,13 +1,10 @@
-"""A graph's shared referents and the operation that takes them (graphs r63, i1318): a member line's shared referent,
-a referent of its While box that its trigger names too, is bound to the thing the request of the graph's operation
-names, so a graph compiled for an operation that takes no parameter of its kind is refused, naming the requirement
-and the shared referent's kind (`untaken`). spec_graph's compile with an operation asks it, and so does
-spec_program's, which binds each transition's shared referents (`binds`)."""
+"""A graph's shared referents and the operation that takes them (graphs r64, i1332): a member line's shared referent,
+a referent of its While box that its trigger names too (`binds`), is bound to the thing the request of the graph's
+operation names when the operation takes a parameter of its kind (`takes`); one of a kind the operation does not
+take, its transition inherits from the node it leaves (`inherits`), as batches r289's task in a run of batches.run,
+which takes the batch. spec_graph's compile with an operation asks it, and so does spec_program's."""
 import spec_program_flow
-from plumbing.shop_refused import Refused
 from spec_lf_core import Box
-
-UNTAKEN = "shared referent the operation does not take"
 
 
 def items(box):
@@ -39,13 +36,8 @@ def takes(model, operation, kind):
     return bool(op) and any(p.type == "object" and set(p.targets) & kinds for p in op.parameters)
 
 
-def untaken(model, operation, shared):
-    """Refused naming each requirement and its shared referent's kind that the operation does not take: the request
-    of the operation names the thing each shared referent is bound to. `shared` is {requirement id: binds(line)}."""
-    names = []
-    for ident, refs in shared.items():
-        for kind in dict.fromkeys(r["kind"] for r in refs):
-            if not takes(model, operation, kind):
-                names += [n for n in (ident, kind) if n not in names]
-    if names:
-        raise Refused("%s: %s" % (UNTAKEN, ", ".join(names)), reason=UNTAKEN, names=names)
+def inherits(model, operation, line):
+    """The shared referents of the line of a kind the operation does not take (graphs r64): a request of the
+    operation names no thing of that kind, so the line's transition inherits each from the node it leaves, the
+    graph runner binding it to the read object the node run of that node took (graph-runner r14, r15)."""
+    return [r for r in binds(line) if not takes(model, operation, r["kind"])]

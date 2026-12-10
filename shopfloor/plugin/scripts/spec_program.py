@@ -31,8 +31,8 @@ binding with no command nor agent, or granting a permission mode or allowed tool
 their form, a read binding without its operation, its command or its supplies' list, or whose
 list supplies no model attribute (r45), or whose reply path is no text) is refused before anything else, naming that line as `<the contract's
 path>:<line>` (r40, i1274). A member line's shared referent (r39) the program binds to the thing the run's request
-names, so an operation that does not take its kind is refused, naming the requirement and the shared referent's kind
-(`untaken`, r63). A transition's fan-out and forwarded referents (r52, r53), and each node's parameters, are
+names when the operation takes its kind (`binds`), else its transition inherits it from the node it leaves (spec_graph's
+`inherits`, r64). A transition's fan-out and forwarded referents (r52, r53), and each node's parameters, are
 spec_program_flow's; a transition's node reply and an agent node's prompt (r55, r56) spec_program_prompt's."""
 import dataclasses
 import re
@@ -44,7 +44,7 @@ import spec_program_flow
 import spec_program_prompt
 from plumbing import layout
 from plumbing.shop_refused import Refused
-from spec_graph_taken import UNTAKEN, binds, takes, untaken  # noqa: F401 (graphs r63)
+from spec_graph_taken import binds, takes  # graphs r64
 from spec_graph_taken import items as _items
 from spec_lf_core import Atom, Box, Ref
 
@@ -281,8 +281,7 @@ def program(root, operation):
     vocab = spec_grammar4.load(root)[0] if any(x.condition for x in read) else None
     phrases = relations(vocab) if vocab else {}
     conditions = {x.ident: condition(x.condition, phrases) for x in read if x.condition is not None}
-    shared = {x.ident: binds(x) for x in read}
-    untaken(model, operation, shared)
+    shared = {x.ident: [r for r in binds(x) if takes(model, operation, r["kind"])] for x in read}
     unread(conditions, held["reads"])
     unreturned(conditions, held["reads"])
     cli = adapter_cli.read(root)

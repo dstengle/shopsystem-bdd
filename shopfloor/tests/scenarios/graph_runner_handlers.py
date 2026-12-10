@@ -30,6 +30,7 @@ def mine(step):
 
 
 @W.local("GivenK")
+@W.local("GivenCode")
 @W.local("GivenDoes")
 @W.local("GivenDoesNot")
 def given(step):
@@ -124,3 +125,5 @@ def untaken(step):
 
 
 handler("ThenDoes", "take")(untaken)        # `the node run n2 takes the read object r1`'s key, as above
+for _kind in ("graph", "precondition", "read object"):     # the given data of r14 (`the graph `g4` holds "..."`)
+    handler("GivenCode", _kind)(untaken)
