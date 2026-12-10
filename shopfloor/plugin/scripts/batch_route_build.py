@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r259, r261, r262, r264, r265, r271, r274, r276, r289, r290, r293, r294): one function a transition line,
+batches r259, r261, r262, r264, r265, r271, r276, r289, r290, r293, r294, r325, r326): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -68,10 +68,16 @@ def _park(run, asked):
     return [request("batches.park", batch=run.batch.name, item=run.task.item, question=asked)]
 
 
-@decides("batches.run", None, "batches#r274", "batches.resume")
-def entry(run):
-    """r274: a batch run resumes the batch."""
-    return [request("batches.resume", batch=run.batch.name)]
+@decides("batches.run", None, "batches#r325", "batches.resume", precondition=True)
+def entry_building(run):
+    """r325: a building batch run resumes the batch."""
+    return [request("batches.resume", batch=run.batch.name)] if run.batch.status == "building" else None
+
+
+@decides("batches.run", None, "batches#r326", "batches.brief", precondition=True)
+def entry_in_review(run):
+    """r326: a batch run in review briefs the batch, the brief of its review."""
+    return [request("batches.brief", batch=run.batch.name)] if run.batch.status == "in-review" else None
 
 
 @decides("batches.resume", "done", "batches#r293", "implementers.build", precondition=True)
