@@ -532,22 +532,6 @@ shall [x1: agent the person (constant), x3: compile target the gherkin target (c
     name(e4, subject: x4, object: x3)
 ```
 
-## r60
-From: i1295 r60.
-
-```reading
-When the person starts a graph with a shared referent and a trigger referent, the specification service shall run the graph with the shared referent and the trigger referent.
-shall [x1: agent the person (constant), x5: service the specification service (constant)]
-  when [x2: graph, x3: shared referent, x4: trigger referent]
-    request(e1, specification.start, subject: x1, object: x2)
-    param(e1, shared referent, x3)
-    param(e1, trigger referent, x4)
-  response
-    request(e2, graph runner.run, subject: x5, object: x2)
-    param(e2, shared referent, x3)
-    param(e2, trigger referent, x4)
-```
-
 ## r61
 From: i1295 r61.
 
@@ -578,30 +562,6 @@ shall [x1: service the graph runner (constant), x4: service the specification se
       of(x5, x3)
       scope
         keep(e2, subject: x4, object: x5)
-```
-
-## r64
-Retires: r63. From: i1332 r64.
-
-```reading
-While a graph declaration of an operation holds a requirement in a specification and the requirement has a shared referent that the operation does not take, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that inherits the shared referent.
-shall [x6: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant)]
-  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: shared referent]
-    of(x1, x2)
-    in(x3, x4)
-    in(x3, x1)
-    not
-      take#2(subject: x2, object: x5)
-    of(x5, x3)
-  when
-    request(e1, specification.compile, subject: x6, object: x4)
-    param(e1, compile target, x7)
-    param(e1, operation, x2)
-  response [x9: graph, x10: graph transition]
-    for(x10, x3)
-    inherit(subject: x10, object: x5)
-    in(x10, x9)
-    return(e2, subject: x8, object: x9)
 ```
 
 ## r65
@@ -716,4 +676,18 @@ shall [x5: agent the person (constant), x7: compile target the langgraph target 
     refuse(e2, subject: x8, object: x9)
     name(e3, subject: x8, object: x3)
     name(e4, subject: x8, object: x4)
+```
+
+## r70
+Retires: r60. From: i1383 r70.
+
+```reading
+When the person starts a graph with a shared referent, the specification service shall run the graph with the shared referent.
+shall [x1: agent the person (constant), x4: service the specification service (constant)]
+  when [x2: graph, x3: shared referent]
+    request(e1, specification.start, subject: x1, object: x2)
+    param(e1, shared referent, x3)
+  response
+    request(e2, graph runner.run, subject: x4, object: x2)
+    param(e2, shared referent, x3)
 ```

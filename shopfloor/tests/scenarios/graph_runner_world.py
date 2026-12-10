@@ -1,15 +1,17 @@
-"""What the graph runner's scenarios (graph-runner r1-r10, i1295) and the specification service's run of a graph
-(graphs r60-r62) share, not a handler module itself, so the glob does not load it: the handler modules load it by path
-as `shop_graph_runner_world`.
+"""What the graph runner's scenarios (graph-runner r8, r18-r22, i1383) and the specification service's run of a graph
+(graphs r61, r62, r70) share, not a handler module itself, so the glob does not load it: the handler modules load it by
+path as `shop_graph_runner_world`.
 
 The graph runner is today's runtime of a program (spec_program_runtime*, embedded by spec_program_source): a graph is
-a program as data, its graph nodes operations of the notes service, run as `python3 <program> --inputs <json>` in the
-scenario's repository, its final state or its refusal read back (`run`). A graph node's script command is a stand-in
-(`NODE`) whose words are the outcome and the reason it gives back; a plugin agent's is a stand-in `claude` on the
-run's PATH giving back each agent's outcome and cost (`CLAUDE`); the read binding of a note and of a notebook a
-stand-in (`READS`) returning the notes a scenario gives it and the notebooks they are of. A node run the graph has is
-the run of an agent node of a chain before the graph's last node (`chain`), each node run, outcome and cost a Then
-names bound to its own. The Givens are kept as kinds and facts (`world`)."""
+a program as data, wiring only, its graph nodes operations of the notes service, run as `python3 <program> --inputs
+<json>` in the scenario's repository, its final state or its refusal read back (`run`). A graph node's script command
+is a stand-in (`NODE`) whose words are the outcome and the reason it gives back; a plugin agent's is a stand-in
+`claude` on the run's PATH giving back each agent's outcome and cost (`CLAUDE`); the route command a stand-in
+(`ROUTE`) returning, for the node and the outcome it is given, the next requests and the exit node the scenario's
+routing table holds (`routes.json`), refusing an outcome the table does not hold, naming the node and the outcome, and
+logging each call with the reply it was given (`routed`). A node run the graph has is the run of an agent node of a
+chain the entry's routing starts (`chain`), each node run, outcome and cost a Then names bound to its own. The Givens
+are kept as kinds and facts (`world`)."""
 import json
 import os
 import re
@@ -18,18 +20,36 @@ import sys
 
 import spec_program_source
 
-PROGRAM, NODE, READS, BIN = "program.py", "node.py", "reads.py", "bin"
+PROGRAM, NODE, ROUTE, BIN = "program.py", "node.py", "route.py", "bin"
+TABLE, LOG, RUNS = "routes.json", "routed.jsonl", "runs"
+ENTRY = "notes.run"     # the graph's own operation: its entry node runs nothing
 EARLIER = ["notes.add", "notes.file", "notes.label", "notes.list", "notes.tag", "notes.link", "notes.sort"]
 OUTCOMES = ["done", "added", "filed", "labelled", "listed", "tagged", "linked"]
 COSTS = [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64]
-UNRUN = "notes.unrun"
+UNRUN, UNTAKEN = "notes.unrun", "graph node outcome no graph transition takes"
+TAKES = [{"name": "note", "positional": 1, "option": None, "flag": False, "kind": "note"}]
 HAS = re.compile(r"^the node run (\w+) has the (operation outcome|cost) (\w+)$")
 STAND_IN = """import json, sys
 words = sys.argv[1:]
 said, given = words[:words.index("--json")], words[words.index("--json") + 1:]
-print(json.dumps({"outcome": said[0] if said else "done", "errors": [{"reason": r} for r in said[1:2]],
-                  "content": given}))
+print(json.dumps({"outcome": said[0] if said else "done", "errors": [{"reason": r, "names": ["note-9"]}
+                  for r in said[1:2]], "content": given}))
 """
+ROUTER = """import json, sys
+words = sys.argv[1:]
+def option(o):
+    return words[words.index(o) + 1] if o in words else None
+node, outcome, reply = option("--from"), option("--outcome"), option("--reply")
+with open(%r, "a") as f:
+    f.write(json.dumps({"words": words, "reply": open(reply).read() if reply else None}) + "\\n")
+said = json.load(open(%r)).get("%%s %%s" %% (node, outcome or "-"))
+if said is None:
+    print(json.dumps({"outcome": "refused", "errors": [{"reason": %r, "names": [node, outcome or "none"]}],
+                      "content": None}))
+else:
+    print(json.dumps({"outcome": "returned", "errors": [], "content": {"requests": said.get("requests", []),
+                                                                     "ends": said.get("ends")}}))
+""" % (LOG, TABLE, UNTAKEN)
 CLAUDE = """#!%s
 import json, sys
 said = json.loads(%r)[sys.argv[sys.argv.index("--agent") + 1]]
@@ -61,19 +81,11 @@ def facts(w, term, kind=None, of=None, positive=True):
 
 
 def given(step):
-    """A Given kept: `a graph node g1` as a kind, `the graph g1 has the node run n1` as a fact, the given data of an
-    instance (`the precondition `p1` holds "..."`) as its text under `data`."""
+    """A Given kept: `a graph node g1` as a kind, `the graph g1 has the node run n1` as a fact, one whose subject is
+    `no ...` (`no node run of the graph g1 has an exit node`) a fact of no subject."""
     w = world(step)
     if step.template == "GivenK":
         w["kinds"][step.names[0]] = step.kind
-        return
-    if step.template == "GivenCode":     # given data: `the read object `r1` holds "note-1, ..."`
-        w.setdefault("data", {})[step.names[0].strip("`")] = step.quoted[0].strip('"')
-        return
-    if step.template == "GivenCodeText":     # a table of given data: `the fan-out `f1` holds:` (r16, r17)
-        rows = [list(getattr(r, "cells", r)) for r in step.datatable or []]
-        rows = [[getattr(c, "value", c) for c in r] for r in rows]
-        w.setdefault("data", {})[step.names[0].strip("`")] = [dict(zip(rows[0], r)) for r in rows[1:]]
         return
     subject = None if (step.subject or "").startswith("no ") else step.names[0]
     w["facts"].append((subject, step.term, step.names[-1] if len(step.names) > 1 else None,
@@ -84,6 +96,17 @@ def script(operation, *said, parameters=None):
     """A graph node whose script command is the stand-in giving back the outcome and reason `said`."""
     node = {"operation": operation, "invokes": {"script command": " ".join((NODE,) + said)}}
     return {**node, "parameters": parameters} if parameters else node
+
+
+def graph(nodes, takes=None):
+    """A program of the nodes, entered at the graph's own operation, which runs nothing, routed by the stand-in."""
+    route = {"command": ROUTE, "parameters": [{"name": "note", "positional": 1, "option": None, "flag": False,
+                                               "kind": "note"},
+                                              {"name": "node run", "positional": None, "option": "--from",
+                                               "flag": False, "kind": "node run"}],
+             "options": ["--outcome", "--reply", "--note"]}
+    return {"entry": ENTRY, "nodes": [{"operation": ENTRY, "invokes": None}] + nodes, "route": route,
+            "takes": takes or []}
 
 
 def chain(step, w):
@@ -104,27 +127,22 @@ def chain(step, w):
 
 
 def linked(ran, last):
-    """The chain's agent nodes and the transitions between them, each taken on its node's outcome, to `last`."""
+    """The chain's agent nodes and the routing table taking each on its node's outcome to the next, the entry's
+    routing to the first, the last to `last`."""
     ops = [op for op, _, _ in ran] + [last]
-    transitions = [{"requirement": "notebook#r%d" % (i + 1), "leaves": op, "reaches": ops[i + 1], "exit": None,
-                    "outcome": outcome, "reason": None, "fan-outs": [], "forwards": []}
-                   for i, (op, outcome, _) in enumerate(ran)]
-    return [{"operation": op, "invokes": {"plugin agent": op}} for op, _, _ in ran], transitions
+    table = {"%s -" % ENTRY: {"requests": [{"operation": ops[0]}]}}
+    table.update({"%s %s" % (op, outcome): {"requests": [{"operation": ops[i + 1]}]}
+                  for i, (op, outcome, _) in enumerate(ran)})
+    return [{"operation": op, "invokes": {"plugin agent": op}} for op, _, _ in ran], table
 
 
-def exit_of(operation):
-    return {"requirement": "notebook#r9", "leaves": operation, "reaches": None, "exit": "done", "outcome": "done",
-            "reason": None}
-
-
-def run(step, program, inputs=None, notes=()):
-    """The program written by spec_program_source and run as `python3 <program> --inputs <json>`, with its stand-ins;
-    its final state or its refusal kept as the world's `ran`."""
+def run(step, program, table, inputs=None):
+    """The program written by spec_program_source and run as `python3 <program> --inputs <json>`, with its stand-ins
+    and its routing table; its final state or its refusal kept as the world's `ran`, each route call as `routed`."""
     w, repo = world(step), step.repo
     (repo / NODE).write_text(STAND_IN)
-    held = {"note": list(notes), "notebook": [{"id": b} for b in sorted({b for n in notes for b in n.get("of", [])})]}
-    (repo / READS).write_text("import json, sys\nprint(json.dumps({'outcome': 'returned', 'errors': [], "
-                              "'content': %r[sys.argv[1]]}))\n" % held)
+    (repo / ROUTE).write_text(ROUTER)
+    (repo / TABLE).write_text(json.dumps(table))
     stand_in = repo / BIN / "claude"
     stand_in.parent.mkdir(exist_ok=True)
     stand_in.write_text(CLAUDE % (sys.executable, json.dumps(w.get("agents", {}))))
@@ -132,12 +150,14 @@ def run(step, program, inputs=None, notes=()):
     path = repo / PROGRAM
     path.write_text(spec_program_source.source(repo, program))
     env = {**os.environ, "PATH": os.pathsep.join([str(repo / BIN), os.environ.get("PATH", "")])}
-    ran = subprocess.run([sys.executable, str(path), "--inputs", json.dumps(inputs or {})], capture_output=True,
-                         text=True, cwd=repo, timeout=120, env=env)
+    ran = subprocess.run([sys.executable, str(path), "--inputs", json.dumps(inputs or {}), "--run-folder",
+                          str(repo / RUNS)], capture_output=True, text=True, cwd=repo, timeout=120, env=env)
     try:
         w["ran"] = json.loads(ran.stdout)
     except ValueError:
         w["ran"] = {"outcome": None, "stdout": ran.stdout, "stderr": ran.stderr}
+    log = repo / LOG
+    w["routed"] = [json.loads(x) for x in log.read_text().splitlines()] if log.is_file() else []
     return w["ran"]
 
 
@@ -148,12 +168,16 @@ def kind(w, step, name):
 
 
 def named(w, step, name):
-    """Whether the refusal names `name`'s value: a node run among its node runs, an operation outcome among its names
-    or its node runs' outcomes, a cost among its node runs' costs, anything else among its names."""
-    ran, of, value = w["ran"], kind(w, step, name), w["bound"][name]
+    """Whether the refusal names `name`'s value: a code among its reasons, a node run among its names or its node runs,
+    an operation outcome among its names or its node runs' outcomes, a cost among its node runs' costs, anything else
+    among its names."""
+    ran = w["ran"]
     said, held = [n for e in ran.get("errors", []) for n in e.get("names", [])], ran.get("runs") or []
+    if name.startswith("`"):
+        return name.strip("`") in [e.get("reason") for e in ran.get("errors", [])]
+    of, value = kind(w, step, name), w["bound"][name]
     if of == "node run":
-        return any(r.get("node") == value for r in held)
+        return value in said or any(r.get("node") == value for r in held)
     if of == "cost":
         return any(r.get("cost") == float(value) for r in held)
     return value in said or (of == "operation outcome" and any(r.get("outcome") == value for r in held))

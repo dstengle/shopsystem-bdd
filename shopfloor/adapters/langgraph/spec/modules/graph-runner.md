@@ -25,6 +25,14 @@ object node run
   relations: for → graph node (one)
   relations: has → operation outcome (one)
   relations: has → cost (one)
+  relations: has → next request (many)
+  relations: has → exit node (one, optional)
+
+object next request
+  relations: carries → shared referent (many)
+
+object exit node
+  relations: has → operation outcome (one)
 
 object operation outcome
 
