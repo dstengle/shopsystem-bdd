@@ -202,6 +202,38 @@ def test_a_final_result_that_is_an_error_is_the_node_run_broken_naming_its_resul
     assert rt.run_agent("a", "go", keep="f.md")["outcome"] == "broken"
 
 
+def test_a_next_node_run_starts_while_another_runs(monkeypatch, tmp_path):
+    """r23 (i1416): t1's finish starts as soon as t1's build returns, while t2's build still runs, never at the end of
+    LangGraph's superstep; the run on LangGraph itself, t2's chain ending at the exit."""
+    import threading
+    started = threading.Event()
+    seen = {}
+    finish = {**NODE, "operation": "batches.finish", "invokes": {"script command": "work finish"}}
+
+    def said(command, words):
+        task = words[words.index("--task") + 1] if "--task" in words else None
+        if command == ROUTE["command"]:
+            done = words[words.index("--from") + 1]
+            if done == "batches.run":
+                return rt.reply("returned", content={"requests": [
+                    {"operation": NODE["operation"], "batch": "batch-1", "task": t} for t in ("t1", "t2")]})
+            if done == NODE["operation"]:
+                return rt.reply("returned", content={"requests": [
+                    {"operation": "batches.finish", "batch": "batch-1", "task": task}]})
+            ends = {"outcome": "done", "reason": None} if task == "t2" else None
+            return rt.reply("returned", content={"requests": [], "ends": ends})
+        if command == "work finish" and task == "t1":
+            started.set()
+        if command == "work build" and task == "t2":
+            seen["t2"] = started.wait(3)
+        return rt.reply("done")
+    program(monkeypatch, tmp_path, said)
+    monkeypatch.setitem(rt.PROGRAM, "nodes", [{"operation": "batches.run", "invokes": None}, NODE, finish])
+    final = rt.build().invoke({"inputs": {"batch": "batch-1"}, "cost": 0.0, "trace": [], "runs": []})
+    assert seen == {"t2": True}
+    assert final["outcome"] == "done" and len(final["runs"]) == 5
+
+
 def test_a_plugin_agent_runs_with_the_context_s_virtual_environment_first_on_path(monkeypatch, tmp_path):
     """i1419: `.venv/bin`, else `venv/bin`, of the context folder first on its PATH, so `python3` is the venv's; the
     PATH as it is where the context holds none."""

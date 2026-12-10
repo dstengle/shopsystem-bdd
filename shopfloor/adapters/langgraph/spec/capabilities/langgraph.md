@@ -69,3 +69,6 @@ and a command's `bad usage` fails the run as broken, never routed. A run reads n
 
 ### [g22] The next requests that carry nothing beyond the run's own are one node run
 - [r22] When the shop completes the request to route a node run and returns a next request that carries no shared referent, the graph runner shall keep a node run that takes the next request.
+
+### [g23] A task's next node run starts as soon as its own node run returns, while another node run still runs
+- [r23] While a graph has a node run that has no operation outcome, when the shop completes the request to route another node run of the graph and returns a next request that carries a shared referent, the graph runner shall keep a node run that takes the next request.

@@ -5,21 +5,24 @@ after it (`PROGRAM`); what runs a node is langgraph_nodes', embedded before it.
 
 The program is wiring only: it decides nothing a requirement line says. A node per operation runs what its binding
 invokes with the things of the next request it takes (`runner`): a script command as the CLI adapter runs it, a plugin
-agent headless, the entry node nothing. Each node run is then routed (graph-runner r19): its reply written to the run
-folder (`FOLDER`, `<run>.json`) and the route command of the graph's service (`PROGRAM["route"]`, `work batch route`
-of the batches service) called with the run's things, the node it ran, its outcome, its reply and the things its
-request holds that the route takes (`routed`). One conditional edge per node reads what the routing returned
-(`router`): a next request naming a thing beyond the run's own a Send of its operation's node with the request and the
-reply it follows, which that node run takes (r18); one naming only the run's things a plain edge to its node, so that
-LangGraph runs it once however many node runs return it; the exit node the routing returns a Send of the exit, which
-sets the run's outcome (r21). The route's refusal refuses the run with its reasons and names and the node runs that
-already ran, the outcome and cost of each (r8); a script command's `bad usage` fails the run as broken, never routed
-(decision 0115); a run whose request lacks a thing its entry operation takes is refused before any node runs, naming
-the operation and the thing (`requested`, r20); a run whose node runs all end with no exit is refused, naming each node
-run with no next request (`ended`, r22)."""
+agent headless, the entry node nothing. A node run sent a next request runs its task's chain in the same LangGraph node
+run, each next node run its routing returns naming a thing beyond the run's own starting as soon as its own returns,
+never at the end of LangGraph's step (`chained`, `joined`, r23, i1416). Each node run is then routed (graph-runner r19):
+its reply written to the run folder (`FOLDER`, `<run>.json`) and the route command of the graph's service
+(`PROGRAM["route"]`, `work batch route` of the batches service) called with the run's things, the node it ran, its
+outcome, its reply and the things its request holds that the route takes (`routed`). One conditional edge per node reads
+what the routing returned (`router`): a next request naming a thing beyond the run's own a Send of its operation's node
+with the request and the reply it follows, which that node run takes (r18); one naming only the run's things a plain
+edge to its node, so that LangGraph runs it once however many node runs return it; the exit node the routing returns a
+Send of the exit, which sets the run's outcome (r21). The route's refusal refuses the run with its reasons and names and
+the node runs that already ran, the outcome and cost of each (r8); a script command's `bad usage` fails the run as
+broken, never routed (decision 0115); a run whose request lacks a thing its entry operation takes is refused before any
+node runs, naming the operation and the thing (`requested`, r20); a run whose node runs all end with no exit is refused,
+naming each node run with no next request (`ended`, r22)."""
 import os
 import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 
 from langgraph_nodes import (
     UNSPELLED,
@@ -115,33 +118,78 @@ def routed(operation, said, request, inputs, run):
                         "names": [n for e in errors for n in e.get("names") or []] or [operation]}}
 
 
+def once(node, request, because, inputs):
+    """One node run of `node`, taking the next request `request` (else the run's own), its binding run with the
+    request's things and the reply it follows (`because`), then routed: the node run kept."""
+    request = request or {"operation": node["operation"], **inputs}
+    bound = node.get("invokes") or {}
+    words = arguments(node, request)
+    if "script command" in bound:
+        said = run_script(bound["script command"], words)
+    elif "plugin agent" in bound:
+        said = run_agent(bound["plugin agent"], prompt(node, request, because), grants=node.get("grants"),
+                         keep=findings(because))
+    else:
+        said = reply(None)
+    ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])
+    if said["outcome"] == "refused" and said["reason"] == BAD_USAGE:     # never routed (decision 0115)
+        way = {"refused": {"outcome": "broken", "reason": BAD_USAGE, "names": [node["operation"]]
+                           + [n for e in said["errors"] for n in e.get("names") or []]}}
+    else:
+        way = routed(node["operation"], said, request, inputs, ident)
+    return {"id": ident, "node": node["operation"], "request": request,
+            "follows": (because or {}).get("run"), "arguments": list(words),
+            **{k: said[k] for k in ("outcome", "reason", "errors", "content", "cost")},
+            "requests": way.get("requests") or [], "ends": way.get("ends"), "refused": way.get("refused")}
+
+
+def followed(last):
+    """The reply a next request of the node run `last` follows: the run, its node, outcome, reason, errors and
+    content."""
+    return {"run": last["id"], "node": last["node"], **{k: last.get(k) for k in ("outcome", "reason", "errors",
+                                                                                   "content")}}
+
+
+def chained(node, request, because, inputs):
+    """The node runs of a task's chain (r23): the node run of `node` taking the next request it was sent, then at once,
+    in this same LangGraph node run, each next request its routing returns naming a thing beyond the run's own, with
+    the reply it follows, side by side when there are several; so a task's next node run starts as soon as its own
+    node run returns, never at the end of LangGraph's step while another task's node run still runs. A refused node
+    run ends its chain."""
+    kept = once(node, request, because, inputs)
+    after = [r for r in kept["requests"] if not own(r, inputs)]
+    if kept.get("refused") or not after:
+        return [kept]
+    nodes = {n["operation"]: n for n in PROGRAM["nodes"]}
+    with ThreadPoolExecutor(len(after)) as pool:
+        tails = list(pool.map(lambda r: chained(nodes[r["operation"]], r, followed(kept), inputs), after))
+    return [kept] + [k for tail in tails for k in tail]
+
+
+def joined(runs, inputs):
+    """What a chain's edges read, as its last node run: the first refused one, else the one that returned an exit node
+    (else its last), with the next requests naming only the run's things that its node runs returned."""
+    refused = [r for r in runs if r.get("refused")]
+    if refused:
+        return refused[0]
+    tail = ([r for r in runs if r.get("ends")] or runs[-1:])[0]
+    return {**tail, "requests": [r for k in runs for r in k["requests"] if own(r, inputs)]}
+
+
 def runner(node):
-    """The node's function: one node run, taking the next request it was sent (else the run's own), its binding run
-    with the request's things and the reply it follows, then routed; kept as the state's last and among its runs."""
+    """The node's function: a node run sent a next request (a Send's) runs its task's chain (`chained`, r23), one
+    entered by a plain edge, the run's own request, its one node run (`once`); each kept among the state's runs, and
+    what the edges read as its last."""
     def run(state):
         inputs = state.get("inputs") or {}
-        request = state.get("request") or {"operation": node["operation"], **inputs}
-        because, bound = state.get("because"), node.get("invokes") or {}
-        words = arguments(node, request)
-        if "script command" in bound:
-            said = run_script(bound["script command"], words)
-        elif "plugin agent" in bound:
-            said = run_agent(bound["plugin agent"], prompt(node, request, because), grants=node.get("grants"),
-                             keep=findings(because))
+        if state.get("request"):
+            runs = chained(node, state["request"], state.get("because"), inputs)
+            last = joined(runs, inputs)
         else:
-            said = reply(None)
-        ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])
-        if said["outcome"] == "refused" and said["reason"] == BAD_USAGE:     # never routed (decision 0115)
-            way = {"refused": {"outcome": "broken", "reason": BAD_USAGE, "names": [node["operation"]]
-                               + [n for e in said["errors"] for n in e.get("names") or []]}}
-        else:
-            way = routed(node["operation"], said, request, inputs, ident)
-        kept = {"id": ident, "node": node["operation"], "request": request,
-                "follows": (because or {}).get("run"), "arguments": list(words),
-                **{k: said[k] for k in ("outcome", "reason", "errors", "content", "cost")},
-                "requests": way.get("requests") or [], "ends": way.get("ends"), "refused": way.get("refused")}
-        return {"last": kept, "runs": [kept], "cost": said["cost"],
-                "trace": [[node["operation"], said["outcome"], said["reason"]]]}
+            runs = [once(node, None, state.get("because"), inputs)]
+            last = runs[0]
+        return {"last": last, "runs": runs, "cost": sum(r["cost"] or 0.0 for r in runs),
+                "trace": [[r["node"], r["outcome"], r["reason"]] for r in runs]}
     return run
 
 
@@ -196,7 +244,7 @@ def build():
         because: dict
         ends: dict
         follows: str
-        last: Annotated[dict, lambda held, said: said]
+        last: Annotated[dict, lambda _held, said: said]
         cost: Annotated[float, operator.add]
         trace: Annotated[list, operator.add]
         runs: Annotated[list, operator.add]
