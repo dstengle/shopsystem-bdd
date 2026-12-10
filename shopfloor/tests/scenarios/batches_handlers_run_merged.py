@@ -2,7 +2,7 @@
 pull request, the proposed change, as the batch a review concluded clean leaves, then run as the graph's entry is
 routed (decision 0193), `work batch route <batch> --from batches.run --json`, and by `work batch run <batch> --json`.
 The Thens read the route's end, done with no next request and naming the proposed change, r354 the entry's one exit
-on a batch awaiting merge, and the run's response, done."""
+on a batch awaiting merge, and the run's response, done and naming the proposed change."""
 import json
 import sys
 
@@ -94,8 +94,12 @@ def completes(step):
 
 @first("ThenDoes", "name")
 def names(step):
-    """`the batches service names the proposed change p1`: the route's end names the batch's pull request."""
+    """`the batches service names the proposed change p1`: the route's end names the batch's pull request, and so does
+    the response of `work batch run`, the run the person makes."""
     if not mine(step):
         return False
+    named = "proposed change:%s" % world(step)["url"]
     ends = world(step)["routed"]["content"]["ends"]
-    assert "proposed change:%s" % world(step)["url"] in ends.get("names", []), (step.text, ends)
+    assert named in ends.get("names", []), (step.text, ends)
+    run = world(step)["run"]
+    assert named in run["content"].get("names", []), (step.text, run["content"].get("names"))
