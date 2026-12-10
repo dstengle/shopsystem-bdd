@@ -1,1 +1,0 @@
-- **An implementer's open question parks its item with that question** (i1373, batches r330, r331, r332): `work batch route` of a build, repair or correction an implementer refused with an open question returns the park of the item with the implementer's own question, and a correction's run (`--from implementers.correct --finding f<m>`) parks the item the review finding cites.
