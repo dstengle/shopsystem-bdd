@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r261, r264, r271, r290, r293, r320-r332, r337, r348): one function a transition line,
+batches r261, r264, r271, r290, r293, r320-r332, r337, r348, r354): one function a transition line,
 registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and the
 refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch, the
 task or item it names and the node's reply. A function returns every next request its line makes, each `request`
@@ -97,6 +97,15 @@ def entry_building(run):
 def entry_in_review(run):
     """r326: a batch run in review briefs the batch, the brief of its review."""
     return [request("batches.brief", batch=run.batch.name)] if run.batch.status == "in-review" else None
+
+
+@decides("batches.run", None, "batches#r354", None, precondition=True, exit="done")
+def entry_awaiting_merge(run):
+    """r354: a batch run awaiting its merge, with its proposed change, ends the run done at once, naming the proposed
+    change (`proposed change:<pull request>`)."""
+    if run.batch.status != "awaiting-merge" or not run.batch.pull_request:
+        return None
+    return ends("done", names=["proposed change:%s" % run.batch.pull_request])
 
 
 @decides("batches.resume", "done", "batches#r293", "implementers.build", precondition=True)
