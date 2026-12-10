@@ -1,4 +1,4 @@
-"""Handlers of batches' transition lines of the build flow (r259-r265, r293, r294, i1243) and of a batch run's entry (r274, i1264): a reply of a node (the batches service's
+"""Handlers of batches' transition lines of the build flow (r259-r265, r293, r294, i1243) and of a building batch run's entry (r325, i1368): a reply of a node (the batches service's
 resume or finish, an implementer's build or repair) and the driver's next request. The driver is the batch workflow,
 plugin/workflows/batch.js, over `work batch advance --json`: the When runs the advance over batches_world's batch in
 the state the reply leaves, and the Thens read the requests it took (`steps taken`) and the step it returned, and how
@@ -19,7 +19,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g259", "g260", "g261", "g262", "g264", "g265", "g274", "g290", "g293", "g294"}
+GROUPS = {"g259", "g260", "g261", "g262", "g264", "g265", "g290", "g293", "g294", "g325"}
 QUESTION = "Which of the two step forms does the line mean?"
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
@@ -204,7 +204,7 @@ def builds(step):
 @first("WhenRuns", "`work batch run`")
 def runs(step):
     """`the person runs the batch b1`: `work batch run <batch> --json` over the batch as `work batch start` leaves
-    it, each of its tasks pending."""
+    it, each of its tasks pending; the run's entry routed (`work batch route --from batches.run`) just before."""
     if not mine(step):
         return False
     step.context.setdefault("given", {})
@@ -212,6 +212,7 @@ def runs(step):
     T.ensure_batch(step, resume=True)
     for before in T.BEFORE_RUN:
         before(step)
+    world(step)["routed"] = T.run_batch(step, "route", _batch(step), "--from", "batches.run", "--json")
     done = B.run_work(step, "batch", "run", _batch(step), "--json", env=T.env(step), stdin=subprocess.DEVNULL,
                       timeout=120)
     world(step)["run"] = done
@@ -220,7 +221,8 @@ def runs(step):
 @first("ThenDoes", "resume")
 def resumes(step):
     """`the driver resumes the batch b1`: the run's first request was `work batch resume` of the batch, its commit on
-    the base branch, and batch.js begins its run with `work batch run`, before its loop."""
+    the base branch, `work batch route` routes the run's entry of the building batch to its resume (r325), and
+    batch.js begins its run with `work batch run`, before its loop."""
     if not mine(step):
         return False
     done = world(step).get("run")
@@ -230,6 +232,10 @@ def resumes(step):
     assert taken[:1] == ["prepare task: shop work batch resume %s" % batch], (step.text, taken)
     subjects = T.git(step, "log", "--format=%s", "main").splitlines()
     assert any(s.startswith("work batch resume: %s " % batch) for s in subjects), (step.text, subjects)
+    routed = world(step)["routed"]
+    requests = json.loads(routed.stdout)["content"]["requests"]
+    assert [(r["operation"], r["batch"], r["lines"]) for r in requests] == [
+        ("batches.resume", batch, ["batches#r325"])], (step.text, routed.stdout, routed.stderr)
     source = WORKFLOW.read_text(encoding="utf-8")
     assert "work batch run ${B} --json" in source, (step.text, "batch.js does not begin its run with work batch run")
     assert source.index("work batch run ${B}") < source.index("while (step.instruction !== 'stop')"), (

@@ -1,6 +1,7 @@
-"""Handlers of a batch's review brief in the review flow (batches r283-r285, i1288): the driver briefs a batch in review
+"""Handlers of a batch's review brief in the review flow (batches r283-r285, i1288; r326, i1368): the driver briefs a batch in review
 (`work batch brief <batch> --json`, the brief written for the batch branch's head in its next review folder), the
-driver briefs a batch once its submit completes, and reviews its proposed change once its brief is written. The
+driver briefs a batch once its submit completes, and reviews its proposed change once its brief is written; a batch
+in review that the person runs (`work batch run`) is briefed, as `work batch route` routes the run's entry. The
 batch in review is batches_world's batch built `building` with its tasks done and submitted by `work batch review`,
 so that its pull request is the proposed change and its branch is pushed; the driver is the batch workflow,
 plugin/workflows/batch.js, over `work batch advance --json`, whose requests the Thens read off its `steps taken` and
@@ -15,7 +16,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g283", "g284", "g285"}
+GROUPS = {"g283", "g284", "g285", "g326"}
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 
@@ -114,6 +115,32 @@ def replies(step):
     if world(step).get("request") == "brief":
         world(step)["brief"] = step.repo / _run(step, "brief", n).stdout.strip().splitlines()[-1]
     world(step)["step"] = json.loads(_run(step, "advance", n, "--json").stdout)["content"]
+
+
+@first("WhenRuns", "`work batch run`")
+def runs(step):
+    """`the person runs the batch b1`, the batch in review: `work batch run <batch> --json`, its step kept; the run's
+    entry routed (`work batch route --from batches.run`) just before."""
+    if not mine(step, "g326"):
+        return False
+    n = _submitted(step)
+    world(step)["routed"] = json.loads(_run(step, "route", n, "--from", "batches.run", "--json").stdout)["content"]
+    world(step)["step"] = json.loads(_run(step, "run", n, "--json").stdout)["content"]
+
+
+@first("ThenDoes", "brief")
+def run_briefs(step):
+    """`the driver briefs the batch b1`, of a run of the batch in review: the run's first request was `work batch
+    brief`, its brief for the batch branch's head, and `work batch route` routes the run's entry to the brief (r326)."""
+    if not mine(step, "g326"):
+        return False
+    found, n = _step(step), _batch(step)
+    assert found["steps taken"][:1] == ["review change: shop work batch brief %s" % n], (step.text, found)
+    brief = Path(found["review folder"] or "") / "brief.md"
+    assert brief.is_file() and "\nHead: %s\n" % _head(step) in brief.read_text(encoding="utf-8"), (step.text, found)
+    routed = world(step)["routed"]["requests"]
+    assert [(r["operation"], r["batch"], r["lines"]) for r in routed] == [
+        ("batches.brief", n, ["batches#r326"])], (step.text, routed)
 
 
 def _step(step):
