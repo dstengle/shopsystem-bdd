@@ -1,0 +1,1 @@
+- **The batch's read form in a context folder below the repository's top** (i1376, batches r313, r314): `work batch status --json` gives each kept change's touched files relative to the context folder, so a kept change that conflicts with another reads `conflicts with` it, and each task's workspace as the context folder in its worktree, where the task builds.
