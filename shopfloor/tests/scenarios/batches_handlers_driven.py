@@ -1,11 +1,11 @@
-"""Handlers of batches' transition lines of the build flow (r259-r264, r293, i1243) and of a building batch run's entry (r325, i1368): a reply of a node (the batches service's
-resume or finish, an implementer's build or repair) and the driver's next request. The driver is the batch workflow,
-plugin/workflows/batch.js, over `work batch advance --json`: the When runs the advance over batches_world's batch in
-the state the reply leaves, and the Thens read the requests it took (`steps taken`) and the step it returned, and how
-the workflow dispatches that step. A resume completed: the scenario's running tasks pending before it, each of an
-item of its own no kept change cites. A build or repair completed: the task running, its workspace holding a kept
-change that cites its item. A finish refused: the batch's tests fail. A build or repair refused with an open question:
-the implementer's question passed to the advance (`--question <task> <text>`)."""
+"""Handlers of batches' transition lines of the build flow (r261, r264, r290, r293, i1243) and of a building batch
+run's entry (r325, i1368): a reply of a node (the batches service's resume or finish, an implementer's build or
+repair) and the driver's next request. The driver is the batch workflow, plugin/workflows/batch.js, over `work batch
+advance --json`: the When runs the advance over batches_world's batch in the state the reply leaves, and the Thens
+read the requests it took (`steps taken`) and the step it returned, and how the workflow dispatches that step. A
+resume completed: the scenario's running tasks pending before it, each of an item of its own no kept change cites. A
+build or repair completed: the task running, its workspace holding a kept change that cites its item. A finish
+refused: the batch's tests fail. A build or repair refused with an open question: batches_handlers_route_park."""
 import json
 import subprocess
 import sys
@@ -19,8 +19,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g259", "g260", "g261", "g262", "g264", "g290", "g293", "g325"}
-QUESTION = "Which of the two step forms does the line mean?"
+GROUPS = {"g261", "g264", "g290", "g293", "g325"}
 FAILING = '[batch]\ntests = "python3 -c \\"raise SystemExit(1)\\""\n'
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
@@ -78,9 +77,6 @@ def _shape(step, reply):
         return
     for found in tasks.values():
         found["status"] = "running"
-    if reply == "refuse" and request == "build":       # asked, not built
-        for name in items:
-            items[name]["unbuilt"] = True
     if reply == "refuse" and request == "finish":
         step.context["delivery"] = FAILING
 
@@ -88,9 +84,8 @@ def _shape(step, reply):
 @first("WhenHappens", "complete")
 @first("WhenHappens", "refuse")
 def replies(step):
-    """`the batches service completes the request to resume the batch b1`, `the implementers service refuses the
-    request to build the task t1 with the `open question` reason`: `work batch advance --json` over the batch the
-    reply leaves, an open question passed to it as the task's."""
+    """`the batches service completes the request to resume the batch b1`, `the batches service refuses the
+    request to finish the task t1`: `work batch advance --json` over the batch the reply leaves."""
     if not mine(step):
         return False
     step.context.setdefault("given", {})
@@ -104,13 +99,10 @@ def replies(step):
         if found["status"] == "running":
             tree = trees / ("%s-%s" % (n, T.task_id(step, name)))
             T.git(step, "worktree", "add", "-q", str(tree), "%s-%s" % (n, B.ident(found["item"])))
-    asked = []
-    if step.term == "refuse" and step.text.endswith(" with the `open question` reason"):
-        asked = ["--question", T.task_id(step, step.names[0]), QUESTION]
     for _ in world(step).get("refused finishes", [])[1:]:   # the task's earlier refusals in a row (r290)
         earlier = T.run_batch(step, "advance", n, "--json")
         world(step).setdefault("earlier", []).append(json.loads(earlier.stdout)["content"])
-    done = T.run_batch(step, "advance", n, "--json", *asked)
+    done = T.run_batch(step, "advance", n, "--json")
     assert done.returncode == 0, (step.text, done.stdout, done.stderr)
     world(step)["step"] = json.loads(done.stdout)["content"]
 
@@ -142,23 +134,6 @@ def finishes(step):
         return False
     done = "finish task: shop work batch done %s %s" % (_batch(step), T.task_id(step, step.names[-1]))
     assert done in _taken(step), (step.text, _step(step))
-
-
-@first("ThenDoes", "park")
-def parks(step):
-    """`the driver parks the item i1`: the advance took `work batch park` of the item with the implementer's
-    question, the item `needs-input`; batch.js passes an implementer's question to the advance."""
-    if not mine(step):
-        return False
-    b = B.ident(step.names[-1])
-    park = "park item: shop work batch park %s %s" % (_batch(step), b)
-    assert any(t.startswith(park) for t in _taken(step)), (step.text, _step(step))
-    assert B.status_of(step, b) == "needs-input", (step.text, _step(step))
-    item = (step.repo / B.item_rel(step.context, step.names[-1])).read_text()
-    assert QUESTION in item, (step.text, item)
-    source = WORKFLOW.read_text(encoding="utf-8")
-    assert "work batch advance ${B} --json${asking}" in source and " --question ${task} " in source, (
-        step.text, "batch.js passes no implementer's question to the advance")
 
 
 @first("ThenDoes", "has")

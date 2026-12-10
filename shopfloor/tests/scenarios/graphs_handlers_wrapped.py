@@ -93,9 +93,32 @@ def write(step, declared, members):
         path.write_text(path.read_text().replace(heading, heading + "".join("graph: %s\n" % op for op in members)))
 
 
+def routes(step, w):
+    """Graphs r66-r69: each requirement bound to its id, one the Givens say a declaration does not hold to an id of
+    no line; each routing decision named listed by the notes service's route operation, a stand-in program the CLI
+    adapter contract binds to `notes.route`, with the requirement it takes."""
+    bound, kinds = w["bound"], w["kinds"]
+    unheld = {o for s, o in facts(w, "holds", "requirement", positive=False)}
+    for k, name in enumerate(sorted(n for n, kind in kinds.items() if kind == "requirement"), 2):
+        bound.setdefault(name, "%s#r%d" % (G.CAPABILITY, k if name in unheld else 1))
+    decisions = [n for n, kind in kinds.items() if kind == "routing decision"]
+    if not decisions:
+        return
+    listed = []
+    for name in decisions:
+        bound[name] = "route_%s" % name
+        listed += [{"decision": bound[name], "line": bound[r], "node": "notes.add", "outcome": "done",
+                    "reaches": None} for s, r in facts(w, "take", "requirement") if s == name]
+    lay = layout.located(step.repo)
+    (lay.folder / "notes_routes.py").write_text("print(%r)\n" % json.dumps({"outcome": "returned", "content": listed}))
+    contract = lay.adapter_contracts / "cli.toml"
+    text = contract.read_text().replace("[programs]\n", '[programs]\nnotes-routes = "notes_routes.py"\n', 1)
+    contract.write_text(text + '\n[operations."notes.route"]\ncommand = "notes-routes"\n')
+
+
 @W.local("WhenRuns")
 def compiles(step):
-    """`spec compile --json --target graph --operation <op>`."""
+    """`spec compile --json --target graph --operation <op>`, the langgraph target when the When names it."""
     if not mine(step):
         return False
     w = G.world(step)
@@ -105,8 +128,12 @@ def compiles(step):
     declared, members = bind(w)
     G.outcomes(w)
     write(step, declared, members)
+    routes(step, w)
     w["operation"] = w["bound"][step.names[-1]]     # the operation o1, the When's last name
-    args = ["compile", "--json", "--target", "graph", "--operation", w["operation"]]
+    langgraph = any(s.name.startswith("the person compiles ") and " with the langgraph target" in s.name
+                    for s in steps(step))
+    target = "langgraph" if langgraph else "graph"
+    args = ["compile", "--json", "--target", target, "--operation", w["operation"]]
     step.context["result"] = done = step.run("spec", *args)
     try:
         w["envelope"] = json.loads(done.stdout)

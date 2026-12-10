@@ -2073,30 +2073,12 @@ Feature: Batches
     And the variant of the agent model a1 is `opus`
     And the batches service does not submit the batch b1
 
-  @g259 @r259
-  Scenario: An item whose task's build is refused with an open question is parked
-    Given a task t1
-    And the driver builds the task t1
-    And an item i1
-    And the item i1 has the task t1
-    When the implementers service refuses the request to build the task t1 with the `open question` reason
-    Then the driver parks the item i1
-
   @g261 @r261
   Scenario: A task repaired is finished again
     Given a task t1
     And the driver repairs the task t1
     When the implementers service completes the request to repair the task t1
     Then the driver finishes the task t1
-
-  @g262 @r262
-  Scenario: An item whose task's repair is refused with an open question is parked
-    Given a task t1
-    And the driver repairs the task t1
-    And an item i1
-    And the item i1 has the task t1
-    When the implementers service refuses the request to repair the task t1 with the `open question` reason
-    Then the driver parks the item i1
 
   @g264 @r264
   Scenario: A task built is finished
@@ -2122,15 +2104,6 @@ Feature: Batches
     And the review finding r2 is on the proposed change p1
     When the implementers service completes the request to correct the review finding r2
     Then the driver submits the batch b1
-
-  @g270 @r270
-  Scenario: An item whose finding's correction is refused with an open question is parked
-    Given a review finding r2
-    And the driver corrects the review finding r2
-    And an item i1
-    And the review finding r2 cites the item i1
-    When the implementers service refuses the request to correct the review finding r2 with the `open question` reason
-    Then the driver parks the item i1
 
   @g271 @r271
   Scenario: A building batch whose last item is parked is abandoned
@@ -2848,3 +2821,30 @@ Feature: Batches
     And the batches service resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the driver submits the batch b1
+
+  @g330 @r330
+  Scenario: An item whose task's build is refused with an open question is parked with that question
+    Given a task t1
+    And the driver builds the task t1
+    And an item i1
+    And the item i1 has the task t1
+    When the implementers service refuses the request to build the task t1 with an open question o1
+    Then the driver parks the item i1 with the open question o1
+
+  @g331 @r331
+  Scenario: An item whose task's repair is refused with an open question is parked with that question
+    Given a task t1
+    And the driver repairs the task t1
+    And an item i1
+    And the item i1 has the task t1
+    When the implementers service refuses the request to repair the task t1 with an open question o1
+    Then the driver parks the item i1 with the open question o1
+
+  @g332 @r332
+  Scenario: An item whose finding's correction is refused with an open question is parked with that question
+    Given a review finding r2
+    And the driver corrects the review finding r2
+    And an item i1
+    And the review finding r2 cites the item i1
+    When the implementers service refuses the request to correct the review finding r2 with an open question o1
+    Then the driver parks the item i1 with the open question o1

@@ -152,3 +152,4 @@ module: execution
 - **fixed** (adjective) → value review finding.status fixed. A review finding a later review of its batch confirms.
 - **route** (verb, action) → operation batches.route. The driver hands the batches service the node run a graph node of a batch's run has just ended, and the batches service returns every next request the graph transitions leaving the node take on its outcome, each holding every thing its operation takes. Forms: routes, routed. Frame: <actor> routes <node run>.
 - **next request** (noun) → object next request. A request of an operation that the batches service returns when the driver routes a node run, holding every thing the operation takes, which the driver runs as the next node run. Plural: next requests.
+- **open question** (noun) → object open question. The question an implementer's reply asks in refusing its request with the `open question` reason, which the item the request was about is parked with. Plural: open questions.

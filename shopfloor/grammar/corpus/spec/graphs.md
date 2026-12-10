@@ -629,3 +629,91 @@ shall [x5: thing `fan-out-request` (parameter), x6: thing `rc-whose-and` (parame
     in(x11, x10)
     return(e2, subject: x9, object: x10)
 ```
+
+## r66
+From: i1382 r66.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and no routing decision of the graph declaration takes the requirement, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph and name the requirement.
+shall [x6: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    not [x5: routing decision]
+      of(x5, x1)
+      take#5(subject: x5, object: x3)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: graph]
+    return(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+```
+
+## r67
+From: i1382 r67.
+
+```reading
+While a graph declaration of an operation has a routing decision that takes a requirement that the graph declaration does not hold, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph and name the routing decision and the requirement.
+shall [x5: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: routing decision, x4: requirement]
+    of(x1, x2)
+    not
+      in(x4, x1)
+    take#5(subject: x3, object: x4)
+    of(x3, x1)
+  when [x6: specification]
+    request(e1, specification.compile, subject: x5, object: x6)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: graph]
+    return(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+    name(e4, subject: x8, object: x4)
+```
+
+## r68
+From: i1382 r68.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and no routing decision of the graph declaration takes the requirement, if the person compiles the specification with the langgraph target and the operation, then the specification service shall refuse the request and name the requirement.
+shall [x6: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    not [x5: routing decision]
+      of(x5, x1)
+      take#5(subject: x5, object: x3)
+  if
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+```
+
+## r69
+From: i1382 r69.
+
+```reading
+While a graph declaration of an operation has a routing decision that takes a requirement that the graph declaration does not hold, if the person compiles a specification with the langgraph target and the operation, then the specification service shall refuse the request and name the routing decision and the requirement.
+shall [x5: agent the person (constant), x7: compile target the langgraph target (constant), x8: service the specification service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: graph declaration, x2: operation, x3: routing decision, x4: requirement]
+    of(x1, x2)
+    not
+      in(x4, x1)
+    take#5(subject: x3, object: x4)
+    of(x3, x1)
+  if [x6: specification]
+    request(e1, specification.compile, subject: x5, object: x6)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x3)
+    name(e4, subject: x8, object: x4)
+```

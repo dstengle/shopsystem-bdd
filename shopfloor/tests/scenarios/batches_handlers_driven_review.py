@@ -1,12 +1,12 @@
-"""Handlers of batches' transition lines of the review flow (r266-r271, r288, r310 and r312, i1246, i1285, i1316, i1342): a reply of a node
+"""Handlers of batches' transition lines of the review flow (r266-r269, r271, r288, r310 and r312, i1246, i1285, i1316, i1342): a reply of a node
 (the batches service's submit or park, the reviews service's review or conclusion, an implementer's correction) and the driver's next request.
 The driver is the batch workflow, plugin/workflows/batch.js, over `work batch advance --json`: the When leaves
 batches_world's batch as the reply does, through the batch's own commands (`work batch review` the submit, `brief`
 and the reviewer's reply saved at its findings file the review, `reviewed` the conclusion, a commit citing the
 finding the correction, `park` the park), then runs the advance; the Thens read the requests it took (`steps taken`)
-and the step it returned, and how the workflow dispatches that step. A correction refused with an open question: the
-implementer's question passed to the advance as the finding's item's (`--question <item> <text>`). A submit refused:
-a kept change on the task's branch that cites no item, `work batch review` refused naming it."""
+and the step it returned, and how the workflow dispatches that step. A correction refused with an open question:
+batches_handlers_route_park. A submit refused: a kept change on the task's branch that cites no item, `work batch
+review` refused naming it."""
 import json
 import sys
 from pathlib import Path
@@ -18,7 +18,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g266", "g267", "g269", "g270", "g271", "g288", "g310", "g312"}
+GROUPS = {"g266", "g267", "g269", "g271", "g288", "g310", "g312"}
 QUESTION = "Which of the two readings does the finding mean?"
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 REQUESTS = ("submit", "review", "conclude", "correct", "park")
@@ -145,12 +145,11 @@ def _shape(step):
 @first("WhenHappens", "refuse")
 def replies(step):
     """`the batches service completes the request to submit the batch b1 and returns a proposed change p1`, `the
-    implementers service refuses the request to correct the review finding r2 with the `open question` reason`: the
-    batch left as the reply leaves it, then `work batch advance --json`."""
+    batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason`: the batch left as the reply leaves it, then `work batch advance --json`."""
     if not mine(step):
         return False
     _shape(step)
-    n, request, asked = _batch(step), world(step).get("request"), []
+    n, request = _batch(step), world(step).get("request")
     if request == "review":
         _reviewed(step, n, findings=False)
     elif request in ("conclude", "correct"):
@@ -161,15 +160,13 @@ def replies(step):
                 _corrected(step, n, _fid(step, name))
         if step.term == "complete" and request == "correct":
             _corrected(step, n)
-        elif step.term == "refuse":
-            asked = ["--question", _item(step), QUESTION]
     elif request == "park":
         _run(step, "park", n, _item(step), "--question", QUESTION)
     elif request == "submit":
         refused = _run(step, "review", n, ok=step.term == "complete")
         if step.term == "refuse":
             world(step)["refusal"] = refused.stdout + refused.stderr
-    done = _run(step, "advance", n, "--json", *asked)
+    done = _run(step, "advance", n, "--json")
     world(step)["step"] = json.loads(done.stdout)["content"]
 
 
@@ -232,19 +229,6 @@ def submits(step):
     if not mine(step):
         return False
     assert _taken(step, "submit batch: shop work batch review %s" % _batch(step)), (step.text, _step(step))
-
-
-@first("ThenDoes", "park")
-def parks(step):
-    """`the driver parks the item i1`: the advance took `work batch park` of the finding's item with the implementer's
-    question, the item `needs-input`; batch.js passes a corrector's question to the advance."""
-    if not mine(step):
-        return False
-    b = _item(step)
-    assert _taken(step, "park item: shop work batch park %s %s" % (_batch(step), b)), (step.text, _step(step))
-    assert B.status_of(step, b) == "needs-input", (step.text, _step(step))
-    assert QUESTION in (_lay(step).backlog / ("%s.md" % b)).read_text(encoding="utf-8"), step.text
-    assert "questions = await fix(step)" in _source(), (step.text, "batch.js passes no corrector's question")
 
 
 @first("ThenDoes", "abandon")

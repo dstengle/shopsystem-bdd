@@ -245,4 +245,6 @@ object read object form kind of artifact
 object next request
   relations: for → operation (one)
   relations: holds → referent (many)
+
+object open question kind of question
 ```
