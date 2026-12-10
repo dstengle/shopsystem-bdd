@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63]
-unbuilt: []
+unbuilt: [r66, r67, r68, r69]
 ---
 
 # Graphs
@@ -112,4 +112,16 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g65] A graph compiled from a fan-out with two whose clauses keeps both as the fan-out's restrictions
 - [r65] While a graph declaration of an operation holds a requirement in a specification and the requirement uses `fan-out-request` and `rc-whose-and`, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that holds a fan-out that holds two restrictions.
+
+### [g66] A graph compiled for a graph declaration's operation names each member requirement that no routing decision of the declaration takes
+- [r66] While a graph declaration of an operation holds a requirement in a specification and no routing decision of the graph declaration takes the requirement, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph and name the requirement.
+
+### [g67] A graph compiled for a graph declaration's operation names each routing decision of the declaration that takes no member requirement
+- [r67] While a graph declaration of an operation has a routing decision that takes a requirement that the graph declaration does not hold, when the person compiles a specification with the graph target and the operation, the specification service shall return a graph and name the routing decision and the requirement.
+
+### [g68] The langgraph target refuses a graph declaration's operation with a member requirement that no routing decision takes, naming the requirement
+- [r68] While a graph declaration of an operation holds a requirement in a specification and no routing decision of the graph declaration takes the requirement, if the person compiles the specification with the langgraph target and the operation, then the specification service shall refuse the request and name the requirement.
+
+### [g69] The langgraph target refuses a graph declaration's operation with a routing decision that takes no member requirement, naming the routing decision
+- [r69] While a graph declaration of an operation has a routing decision that takes a requirement that the graph declaration does not hold, if the person compiles a specification with the langgraph target and the operation, then the specification service shall refuse the request and name the routing decision and the requirement.
 
