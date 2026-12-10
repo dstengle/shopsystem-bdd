@@ -48,6 +48,15 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.64 to 0.65
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**A compiled LangGraph program is wiring only (0.65.0).** `spec compile --target langgraph` writes a node per operation, each routed by the service's route command (`work batch route` for batches.run); the program embeds no condition evaluator, and `graph.toml`'s `[reads]` table is no longer read. Compile the program again; a `[reads]` table can be removed.
+
+**spec compile reports unrouted lines (0.65.0).** Compiled with `--operation`, the graph target names each member line no routing decision takes and each outcome no member line handles, and the langgraph target refuses a graph whose lines have no routing decision.
+
 ## From 0.63 to 0.64
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository

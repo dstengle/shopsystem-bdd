@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.65 | [0.65.0](#0650-batchesrun-compiled-as-wiring-only-routed-by-work-batch-route-with-refusals-repaired-by-their-own-reasons) |
 | 0.64 | [0.64.0](#0640-changelog-entries-that-never-conflict-two-whose-clauses-in-a-line-and-graph-runs-that-read-the-shops-own-status) |
 | 0.63 | [0.63.0](#0630-batches-that-stop-instead-of-looping-the-graph-runner-port-and-the-first-adapter-specs) |
 | 0.62 | [0.62.0](#0620-an-overlap-of-two-lines-on-one-trigger-found-and-execution-graphs-compiled-into-runnable-programs) |
@@ -48,6 +49,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.65.0: batches.run compiled as wiring only, routed by work batch route, with refusals repaired by their own reasons
 
 - **The batch's read form in a context folder below the repository's top** (i1376, batches r313, r314): `work batch status --json` gives each kept change's touched files relative to the context folder, so a kept change that conflicts with another reads `conflicts with` it, and each task's workspace as the context folder in its worktree, where the task builds.
 - **A review finding a later review confirms reads fixed** (i1379, batches r316, r317): once a concluded review says an earlier finding is `fixed`, `work batch status --json` and `work batch advance` give its status as `fixed`, no longer `corrected`, so a reviewer is not misled into answering it again.
