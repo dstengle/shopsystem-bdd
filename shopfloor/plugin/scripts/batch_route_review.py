@@ -5,14 +5,18 @@ ones `work batch next`'s `fix task` names, through the queries it shares (batch_
 conflicting tasks' item, with the files and the earlier task's branch (r341), and only the task whose own kept change
 cites no item, with that kept change and its branch (r342), while the batch's submit is refused at most twice in a row
 for one reason (`work batch review` keeps the count, r340); at the third the item they name is parked, naming the
-reason (r343, r339). A concluded review's open `fix now` findings no commit cites are corrected (r312); one that
+reason (r343, r339). A submit refused for a breaking scenario repairs every task of the item whose scenario broke, as
+`work batch next`'s `fix task` names it (batch_broken's `task_of`, r344), and ends the run refused, naming each
+scenario, when no item's scenario broke (r345, i1367). A concluded review's open `fix now` findings no commit cites are corrected (r312); one that
 leaves none open ends the run done, its exit node (r287)."""
+import batch_broken
 import batch_findings
 import batch_queries
 import batch_refusals
 from batch_route_build import decides, ends, request
 
 CONFLICTING, UNCITED = "conflicting kept change", "kept change citing no item"     # batch_review's refusals
+BREAKING = "breaking scenario"
 
 
 @decides("batches.submit", "done", "batches#r284", "batches.brief")
@@ -125,3 +129,30 @@ def park_uncited(run):
     bare = None if _repairing(run) else batch_queries.uncited(run.root, run.batch,
                                                                 batch_queries.tasks(run.root, run.batch))
     return _park(run, [t.item for t, _ in bare]) if bare else None
+
+
+def _broken(run):
+    """The scenarios the refused submit names (`scenario:<id>`), else the failed ids `work batch review` kept."""
+    named = [n.split(":", 1)[1] for n in run.names if n.startswith("scenario:")]
+    return named or batch_broken.failed(run.root, run.batch)
+
+
+@decides("batches.submit", "refused", "batches#r344", "implementers.repair", reason=BREAKING, precondition=True)
+def repair_breaking(run):
+    """r344: while a scenario of an item in the batch breaks, every task of the item is repaired, with the test files
+    of the scenarios that broke and its own branch."""
+    held = batch_queries.tasks(run.root, run.batch)
+    found = batch_broken.task_of(run.root, run.batch, held)
+    if found is None:
+        return None
+    files = list(dict.fromkeys(i.partition("::")[0] for i in _broken(run)))
+    return [request("implementers.repair", batch=run.batch.name, task=t.task, item=t.item, file=files, branch=t.branch,
+                    kept_change=run.kept_change(t.branch)) for t in held if t.item == found.item]
+
+
+@decides("batches.submit", "refused", "batches#r345", None, reason=BREAKING, precondition=True, exit="refused")
+def refuse_breaking(run):
+    """r345: while no scenario of an item in the batch breaks, the run ends refused, naming each scenario that broke."""
+    if batch_broken.task_of(run.root, run.batch, batch_queries.tasks(run.root, run.batch)) is not None:
+        return None
+    return ends("refused", BREAKING, ["scenario:%s" % i for i in _broken(run)])
