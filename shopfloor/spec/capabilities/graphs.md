@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63, g60, r60, g64, r64]
-unbuilt: []
+unbuilt: [r73, r74]
 ---
 
 # Graphs
@@ -127,4 +127,10 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g72] A graph compiled for a graph declaration's operation names each refusal reason of an operation its member requirements request that no member requirement replies to
 - [r72] While a requirement in a specification requests an operation that has an operation outcome that has a replied reason and a graph declaration of another operation holds the requirement and no requirement in the graph declaration has the replied reason, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph and name the operation outcome and the replied reason.
+
+### [g73] The langgraph target returns the wiring and names each outcome of an operation its member requirements request that no member requirement handles
+- [r73] While a requirement in a specification requests an operation that has an operation outcome and a graph declaration of another operation holds the requirement and no requirement in the graph declaration handles the operation outcome, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph and name the operation outcome.
+
+### [g74] The langgraph target returns the wiring and names each refusal reason of an operation its member requirements request that no member requirement replies to
+- [r74] While a requirement in a specification requests an operation that has an operation outcome that has a replied reason and a graph declaration of another operation holds the requirement and no requirement in the graph declaration has the replied reason, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph and name the operation outcome and the replied reason.
 
