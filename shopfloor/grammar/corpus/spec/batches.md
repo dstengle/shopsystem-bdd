@@ -3599,3 +3599,48 @@ shall [x6: service the batches service (constant), x8: agent the driver (constan
         param(e2, kept change, x4)
         param(e2, branch, x11)
 ```
+
+## r335
+From: i1371 r335.
+
+```reading
+While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+shall [x7: service the batches service (constant)]
+  while [x1: batch, x2: item, x3: task, x4: scenario, x5: workspace]
+    status(x1) = `building`
+    in(x2, x1)
+    status(x2) = `in-batch`
+    of(x3, x2)
+    status(x3) = `done`
+    of(x4, x2)
+    of(x5, x3)
+    succeed(subject: x4, in: x5)
+  when [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x1)
+  response
+    initiates(e2, subject: x7, status(x3) = `done`)
+```
+
+## r336
+From: i1371 r336.
+
+```reading
+While a batch is `building` and an item in the batch is `in-batch` and a task of the item is `done` and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the scenario.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: batch, x2: item, x3: task, x4: scenario, x5: workspace]
+    status(x1) = `building`
+    in(x2, x1)
+    status(x2) = `in-batch`
+    of(x3, x2)
+    status(x3) = `done`
+    of(x4, x2)
+    of(x5, x3)
+    break(subject: x4, in: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+```
