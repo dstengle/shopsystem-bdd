@@ -582,3 +582,23 @@ Feature: Parsing
     And the indefinite article i1 agrees with the word w1
     And the language service names the noun phrase n2
     And the noun phrase n2 has the indefinite article i1
+
+  @g56 @r56
+  Scenario: A comparison of a value with a code that is no value of the term is refused naming the code in a noun phrase whose article agrees with its word
+    Given the requirement `r1` holds "While the priority of an item is after `urgent`, when the person shows the roadmap, the epics service shall return every epic."
+    And a requirement r1
+    And the requirement r1 uses `ordered`
+    And a value order v1
+    And a term t1
+    And the term t1 has the value order v1
+    And a code c1
+    And the value order v1 does not hold the code c1
+    And the requirement r1 uses the code c1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the code c1
+    And the term t1 has the noun phrase n1
+    And the noun phrase n1 has the word w1
+    And the indefinite article i1 agrees with the word w1
+    And the language service names the noun phrase n2
+    And the noun phrase n2 has the indefinite article i1

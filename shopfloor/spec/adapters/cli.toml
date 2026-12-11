@@ -86,6 +86,7 @@ requirements = [
   "parsing#r53: When the person parses a requirement that uses `rc-whose-and` with the logical form, the language service shall return a logical form that holds a fan-out that holds two restrictions.",
   "parsing#r54: While a requirement uses `codes-list` and the trigger of the requirement repeats an option, if the person parses the requirement, then the language service shall refuse the request and name the option.",
   "parsing#r55: If the person parses a requirement that uses `value-compare` and a term that has no value order, then the language service shall refuse the request and name the term and a noun phrase whose indefinite article agrees with the word of the noun phrase.",
+  "parsing#r56: If the person parses a requirement that uses `ordered` and a code that the value order of a term does not hold, then the language service shall refuse the request and name the code and a noun phrase whose indefinite article agrees with the word of the noun phrase.",
   "toolchain#r27: While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.",
 ]
 [operations."language.parse".parameters]

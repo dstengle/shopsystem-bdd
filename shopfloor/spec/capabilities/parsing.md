@@ -8,7 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4, g48, r48]
-unbuilt: []
+unbuilt: [r56]
 ---
 
 # Parsing
@@ -191,5 +191,12 @@ the requirement `r1` holds "While batches holds an item, when the person shapes 
 
 ```given
 the requirement `r1` holds "While the status of an item is after the status of another item, when the person shows the roadmap, the epics service shall return every epic."
+```
+
+### [g56] A comparison of a value with a code that is no value of the term is refused naming the code in a noun phrase whose article agrees with its word
+- [r56] If the person parses a requirement that uses `ordered` and a code that the value order of a term does not hold, then the language service shall refuse the request and name the code and a noun phrase whose indefinite article agrees with the word of the noun phrase.
+
+```given
+the requirement `r1` holds "While the priority of an item is after `urgent`, when the person shows the roadmap, the epics service shall return every epic."
 ```
 
