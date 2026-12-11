@@ -1,4 +1,4 @@
-"""`work batch done`'s refusals of a task's kept changes by what they write in the specification (batches r277, r375):
+"""`work batch done`'s refusals of a task's kept changes by what they write in the specification (batches r379, r375):
 a kept change that touches a feature (batch_commits' `touching_feature`, b889) and one that joins a requirement group
 to an operation (`joining`, i1362), each naming the kept change and its reason. A capability's `graph:` lines, like
 its features, are written only by the specification service's apply of an item, from the graph pair the item's
@@ -9,7 +9,7 @@ from batch_git import git
 from plumbing import layout
 from plumbing.shop_files import Refused
 
-TOUCHING, JOINING = "kept change touching a feature", "kept change joining a requirement group"     # r277, r375
+TOUCHING, JOINING = "kept change touching a feature", "kept change joining a requirement group"     # r379, r375
 
 
 def joining(root, since, branch, batch):

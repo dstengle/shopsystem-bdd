@@ -1,16 +1,19 @@
 """Handlers of batches' task finished while its workspace holds another task's merged kept change that cites no item of
-the batch (r346, i1377), each taking only a step of a scenario of its group (`mine`), first in its key's chain: once
-batches_world's batch is made, a branch off the batch's branch is given a kept change whose message has no `Item:`
-line (another task's change, which the task does not have), and the running task's branch merges it, the merge
-citing the task's item, as a conflict repair leaves it. The When is batches_handlers_parked's `work batch done` and
+the batch (r346, i1377) or touches a feature (r378, i1427), each taking only a step of a scenario of its groups
+(`mine`), first in its key's chain: once batches_world's batch is made, a branch off the batch's branch is given a
+kept change whose message has no `Item:` line (another task's change, which the task does not have), g378's adding
+the review capability's feature, which the task's own apply does not write, and the running task's branch merges it, the merge citing the task's item, as a
+conflict repair leaves it. The When is batches_handlers_parked's `work batch done` and
 the Then reads the task's status in the plan."""
 import sys
 from pathlib import Path
 
+from plumbing import layout
+
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g346"}
+GROUPS = {"g346", "g378"}
 
 
 def mine(step):
@@ -61,6 +64,23 @@ def cites_none(step):
         return False
 
 
+@first("GivenK", "feature")
+def given_feature(step):
+    """A feature: the review capability's feature, which the kept change adds (`_merged`)."""
+    if not mine(step):
+        return False
+
+
+@first("GivenDoes", "touch")
+def touches(step):
+    """`the kept change k1 touches the feature f1`: the other branch's kept change edits the feature (`_merged`)."""
+    if not mine(step):
+        return False
+    if [k for k, _ in parts(step)] != ["commit", "feature"]:
+        return False
+    world(step)["touching"] = True
+
+
 def _merged(step, name):
     """Once the batch is made: a kept change citing no item on a branch of its own off the batch's branch, merged into
     the running task's branch by a merge commit that cites the task's item."""
@@ -71,8 +91,11 @@ def _merged(step, name):
     T.git(step, "branch", side, n)
     tree = T.outside(step) / ("merged-%s" % side)
     T.git(step, "worktree", "add", "-q", str(tree), side)
-    (tree / "other.txt").write_text("another task's change\n")
-    T.git(step, "add", "other.txt", cwd=tree)
+    lay = layout.located(tree)
+    path = lay.feature("review") if step.context["merged uncited"].get("touching") else tree / "other.txt"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("# another task's change\n")
+    T.git(step, "add", lay.relative(path), cwd=tree)
     T.git(step, "commit", "-q", "-m", "another task's change", cwd=tree)
     T.git(step, "worktree", "remove", "--force", str(tree))
     for found in step.context["given"]["task"].values():

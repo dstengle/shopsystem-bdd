@@ -1,7 +1,7 @@
 """The checks of a task's own commits, those on its branch after the commit that keeps its item applied
 (batch_tasks' `lines_commit`), which `work batch done` and `work batch review` share: a commit that cites no item
 (`uncited`, D10; `unmergeable`, done's, r346), the paths under `.shop/` one changes (`under_shop`, D4), and a kept change that touches a feature
-(`touching_feature`, batches r205, b889): a task's `features/` are written only by the specification service's apply,
+(`touching_feature`, batches r379, r378, b889): a task's `features/` are written only by the specification service's apply,
 at opening and at an amend, and the batch's are rebuilt from the base at submit, so a hand edit of one would be
 lost."""
 import re
@@ -9,8 +9,6 @@ import re
 import backlog_items
 from batch_git import git
 from plumbing import layout
-
-FEATURES = "features"
 
 
 def uncited(root, since, branch, names, own=False):
@@ -55,9 +53,21 @@ def under_shop(root, since, branch):
 
 
 def touching_feature(root, since, branch, batch):
-    """`<short sha> "<subject>"` of each commit on `branch` after `since` that touches a path under `features/`,
-    other than an amend's (`<batch>: the requirement lines of ... amended`, batch_amend), whose apply writes them."""
-    out = git(root, "log", "--format=%h%x00%s", "%s..%s" % (since, branch), "--", FEATURES).stdout
+    """`<short sha> "<subject>"` of each of the branch's own commits after `since`, on its first-parent line, that
+    touches a path under `features/`, other than an amend's (`<batch>: the requirement lines of ... amended`,
+    batch_amend), whose apply writes them (batches r379). A merge is judged by its resolution, the paths it changes from
+    every parent (its combined diff), never by the feature changes it brings in from another task's branch (r378)."""
+    lay = layout.located(root)
+    features = lay.relative(lay.features).rstrip("/") + "/"
+    out = git(root, "log", "--first-parent", "--cc", "--name-only", "--relative", "--format=%x1e%h%x00%s",
+              "%s..%s" % (since, branch)).stdout
     amended = "%s: the requirement lines of " % batch
-    return ['%s "%s"' % (sha, subject) for sha, _, subject in (line.partition("\0") for line in out.splitlines())
-            if not (subject.startswith(amended) and subject.endswith(" amended"))]
+    found = []
+    for entry in filter(str.strip, out.split("\x1e")):
+        head, _, names = entry.partition("\n")
+        sha, _, subject = head.partition("\0")
+        if subject.startswith(amended) and subject.endswith(" amended"):
+            continue
+        if any(name.startswith(features) for name in names.splitlines()):
+            found.append('%s "%s"' % (sha, subject))
+    return found
