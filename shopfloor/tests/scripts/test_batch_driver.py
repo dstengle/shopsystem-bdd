@@ -12,7 +12,7 @@ def _brief(root, monkeypatch, ids=("notes#r1", "notes#r2")):
     monkeypatch.setattr(batch_driver, "push_prefix", lambda root: None)
     monkeypatch.setattr(batch_driver.backlog_lines, "read", lambda item, _rel: None)
     monkeypatch.setattr(batch_driver.backlog_lines, "ids", lambda _blocks: list(ids))
-    monkeypatch.setattr(batch_driver.backlog_chore, "said", lambda item: [])
+    monkeypatch.setattr(batch_driver.backlog_chore, "said", lambda item, tree=None: [])
     batch = Batch(name="batch-1", ident="batch/x/batch-1", status="building", base="main", forked_from="0",
                   branch="batch-1", pull_request=None, tasks=[Task("t1", "b7", "pending", "batch-1-b7")])
     return batch_driver.text(root, batch, [SimpleNamespace(name="b7", title="Add a note")])
@@ -29,8 +29,9 @@ def _built(root):
 def test_the_acceptance_tests_load_the_plugins_pytest_plugin(tmp_path, monkeypatch):
     _built(tmp_path)
     text = _brief(tmp_path, monkeypatch)
-    assert ("`python3 %s features test -q tests/scenarios/test_notes.py -m \"r1 or r2\"`"
-            % (SCRIPTS / "shop")) in text
+    tree = batch_driver.tree_path(tmp_path, "batch-1-t1")      # the task's worktree, its folder (r392)
+    assert ("`python3 %s features test --root %s -q tests/scenarios/test_notes.py -m \"r1 or r2\"`"
+            % (SCRIPTS / "shop", tree)) in text
 
 
 def test_the_acceptance_tests_run_by_the_checkouts_virtual_environment(tmp_path, monkeypatch):
@@ -38,7 +39,7 @@ def test_the_acceptance_tests_run_by_the_checkouts_virtual_environment(tmp_path,
     python = tmp_path / "venv" / "bin" / "python"
     python.parent.mkdir(parents=True)
     python.write_text("", encoding="utf-8")
-    assert "`%s %s features test -q " % (python, SCRIPTS / "shop") in _brief(tmp_path, monkeypatch)
+    assert "`%s %s features test --root " % (python, SCRIPTS / "shop") in _brief(tmp_path, monkeypatch)
 
 
 def test_a_context_with_its_bindings_and_contract_gets_no_first_batch_section(tmp_path, monkeypatch):
