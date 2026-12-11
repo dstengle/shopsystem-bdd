@@ -124,8 +124,6 @@ def held(step, name, text=None):
 def writes_not(step):
     """A comment held before the run is held once still; one that was not is held not at all. A foreign entry is in
     no request."""
-    if "generated" in step.context:     # feature-file-tools' overstated file (r21)
-        return shared("shop_feature_file_tools_handlers", "feature_file_tools_handlers.py").unoverstated(step)
     name = step.names[0]
     if name in step.context.get("foreign", {}):
         for path in (step.repo / ".shop" / "requests").glob("q*.md"):
