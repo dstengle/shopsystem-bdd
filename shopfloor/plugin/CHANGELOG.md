@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.68 | [0.68.0](#0680-failed-tests-run-alone-by-their-collected-id-the-batchs-workspace-kept-for-a-look-at-a-failure-and-undeclared-outcomes-drawn-as-exits) |
 | 0.67 | [0.67.0](#0670-a-tasks-next-node-run-without-the-steps-wait-model-only-tasks-finished-without-a-build-and-a-failing-scenario-of-no-item-looked-at) |
 | 0.66 | [0.66.0](#0660-the-graph-adapter-contract-checked-in-and-compile-gaps-named-in-one-form) |
 | 0.65 | [0.65.0](#0650-batchesrun-compiled-as-wiring-only-routed-by-work-batch-route-with-refusals-repaired-by-their-own-reasons) |
@@ -51,6 +52,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.68.0: failed tests run alone by their collected id, the batch's workspace kept for a look at a failure, and undeclared outcomes drawn as exits
 
 - **`spec compile --target graph --operation` draws an outcome its operation does not have as an exit node and names it, instead of crashing** (i1276, graphs r77, r78). A member line that reaches an outcome the entry operation does not declare (a `return` of an operation that declares only `done`) now gets an `exit: <outcome>` node of its own in the graph, its JSON and its Mermaid flowchart, is listed under the new gap `undeclared`, and is named in a notice as `<operation>: <outcome>`; the Mermaid render no longer fails on it.
 - `shop work batch done` refuses a task whose kept change writes a `graph:` line in a capability file by hand, naming the kept change and the `kept change joining a requirement group` reason: a group is joined to an operation on its item with `shop work line --graph`, so the next lay of the item keeps the pair (i1362).
