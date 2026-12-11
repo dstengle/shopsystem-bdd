@@ -34,20 +34,18 @@ PROMPTS = {
         "files and check, and its acceptance command are there; `{shop} work batch resume {batch}`, run from {root}, "
         "prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every "
         "commit ends with `Item: {item}`. A mismatch your own change made (a contract test such as "
-        "test_adapter_cli_check failing) you fix on your task's branch before you reply done. Before you reply, run "
-        "your task's lint command as the brief gives it (`shop tools check --root <your worktree> --base <the batch's "
-        "base>`), so it checks your own change, never the base checkout.\n\n{rules}\n\nReply with what you built and "
-        "your commits, or with one question."),
+        "test_adapter_cli_check failing) you fix on your task's branch before you reply done. {lint}\n\n{rules}\n\n"
+        "Reply with what you built and your commits, or with one question."),
     "repair": (
         "Task {task} of {batch} (item {item}, branch {branch}) was built, but `work batch done` refused it{times}:\n\n"
         "{refused}\n\nFailed tests: {failed}\n\nFix what the refusal names on the task's branch, in its worktree "
-        "(`{shop} work batch resume {batch}` from {root} prints it), commits ending with `Item: {item}`.{brief}\n\n"
-        "{rules}\n\nReply with what you fixed and your commits, or with one question."),
+        "(`{shop} work batch resume {batch}` from {root} prints it), commits ending with `Item: {item}`.{brief} "
+        "{lint}\n\n{rules}\n\nReply with what you fixed and your commits, or with one question."),
     "settle": (
         "You fix task {task} of {batch} (item {item}, branch {branch}) in its worktree (`{shop} work batch resume "
         "{batch}` from {root} prints it). {what} Run only the tests your change reaches; never work batch review, never "
-        "the whole suite: advance submits the batch once you are done.\n\n{rules}\n\nReply with what you did and your "
-        "commits, or with one question."),
+        "the whole suite: advance submits the batch once you are done. {lint}\n\n{rules}\n\n"
+        "Reply with what you did and your commits, or with one question."),
     "merge": (
         "Its branch conflicts with {merge} in {files}: merge {merge} into {branch} and settle each file so both items' "
         "changes hold, the merge commit ending with `Item: {item}`."),
@@ -67,13 +65,16 @@ PROMPTS = {
         "newest review record under {root}/.shop/batches/{n}/ (review-<k>.md). Fix only what the finding says, red "
         "first where a test can show it, on item {item}'s task branch in its worktree (`{shop} work batch resume "
         "{batch}` from {root} prints it). End each commit with the two trailers as its last paragraph: git commit -m "
-        "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\".\n\n{rules}\n\nReply with what you "
-        "fixed and your commits, or with one question."),
+        "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\". {lint}\n\n{rules}\n\n"
+        "Reply with what you fixed and your commits, or with one question."),
     "look at": (
         "You settle one step of {batch} that needs a judgement{look} The step, as work batch advance returned it:\n\n"
         "{step}\n\n{rules}"),
     "review": "{brief}",
 }
+PROMPT_LINT = ("Before you reply, run your task's lint command as the brief gives it (`shop tools check --root <your "
+               "worktree> --base <the batch's base>`), so it checks your own change against the batch's base, not "
+               "the task's lay commit, and never the base checkout.")    # build, repair, correct (i1432, i1438)
 PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request names the batch brief
 PROMPT_TIMES = " ({count} times in a row for this reason; a third parks the item)"     # repair's `refused finish`
 PROMPT_REPLY = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} when you are done, or "
@@ -149,7 +150,7 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
     things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
-              "times": prompt_times(request), "step": prompt_step(request),
+              "times": prompt_times(request), "step": prompt_step(request), "lint": PROMPT_LINT,
               "look": PROMPT_LOOK.format(shop=shop, batch=batch, root=root),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS}
