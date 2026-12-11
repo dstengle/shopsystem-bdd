@@ -7,13 +7,14 @@ agent follows (building-a-batch) by its loop on `work batch advance` and what ea
 task's acceptance tests run as `shop features test`, with the plugin's pytest plugin (`-p work_items`), by the base
 checkout's virtual environment's whole path where it holds one (b940), a command that holds no variable (i1341),
 where the settings file holds the layout code rule each task's lint command, `shop tools check` rooted at its worktree
-against the batch's base revision (i1432, r383, r384), and, for a context's first batch (a laid capability with no test
-module, or a domain model with no `spec/adapters/cli.toml`), how its first task makes the step bindings, the program
-and the adapter contract (b389), the command prefix every push and gh call takes when `[batch]
-push` of `.shop/delivery.toml` gives one, the rules every subagent is given (the plugin's own, then each batch rule of
-`[batch] rules`, the context's own setup, which the plugin's code never keeps: b75), where the agent stops and what it
-replies, with the batch summary in the batch summary form (batch_summary, b580). The session that started the batch
-dispatches the agent with the brief's path as its whole prompt."""
+against the batch's base revision (i1432, r383, r384), each task's audit command, `shop features vocab --check`
+rooted at its worktree, so a step with no handler is found before its finish (i1437, r388), and, for a context's first
+batch (a laid capability with no test module, or a domain model with no `spec/adapters/cli.toml`), how its first task
+makes the step bindings, the program and the adapter contract (b389), the command prefix every push and gh call takes
+when `[batch] push` of `.shop/delivery.toml` gives one, the rules every subagent is given (the plugin's own, then
+each batch rule of `[batch] rules`, the context's own setup, which the plugin's code never keeps: b75), where the
+agent stops and what it replies, with the batch summary in the batch summary form (batch_summary, b580). The session
+that started the batch dispatches the agent with the brief's path as its whole prompt."""
 import shlex
 from pathlib import Path
 
@@ -98,6 +99,8 @@ def _tasks(root, batch, picked):
                 *(["- Lint command (in the worktree): `%s %s tools check --root %s --base %s`" % (    # i1432
                     python, shlex.quote(str(SCRIPTS / "shop")), shlex.quote(str(tree)), batch.forked_from)]
                   if linted else []),
+                "- Audit command (in the worktree): `%s %s features vocab --check --root %s`" % (     # r388, i1437
+                    python, shlex.quote(str(SCRIPTS / "shop")), shlex.quote(str(tree))),
                 "- Subagent description: `%s %s %s`" % (batch.name, task.task, item.name), ""]
     return out
 

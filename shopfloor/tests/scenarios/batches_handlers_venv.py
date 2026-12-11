@@ -34,11 +34,13 @@ def holds_venv(step):
 
 @four("GivenDoes", "holds", *BOTH)
 def checkout_holds_venv(step):
-    """The base checkout holds the virtual environment (`.venv`), or `venv`, which is made there."""
+    """The base checkout holds the virtual environment (`.venv`), or `venv` (`the `venv` virtual environment`), which
+    is made there."""
     if step.subject != CHECKOUT:
         return False
     step.context["venv"] = CHECKOUT
-    step.context["venv_at"] = step.nps[0].strip("`") if step.nps[0].startswith("`") else ".venv"
+    code = re.search(r"`([^`]+)`", step.nps[0])
+    step.context["venv_at"] = code.group(1) if code else ".venv"
 
 
 @four("GivenDoesNot", "holds", *BOTH)
@@ -46,7 +48,8 @@ def checkout_holds_not(step):
     """The base checkout does not hold `.venv`: none is made there."""
     if step.subject != CHECKOUT:
         return False
-    assert step.nps == ["`.venv`"] and step.context["venv_at"] == "venv", step.text
+    assert re.fullmatch(r"(?:the )?`\.venv`(?: virtual environment)?", step.nps[0]) and len(step.nps) == 1, step.text
+    assert step.context["venv_at"] == "venv", step.text
 
 
 @four("GivenDoes", "holds", *BOTH)
