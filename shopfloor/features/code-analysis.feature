@@ -290,3 +290,17 @@ Feature: Code analysis
     When the person lints the file f1 with the base revision b1
     Then the code analysis service refuses this request
     And the code analysis service names the base revision b1
+
+  @g27 @r27
+  Scenario: Linting this repository with a base revision checks a Python file no commit holds yet
+    Given an uncommitted change u1
+    And a Python file p1
+    And the Python file p1 has the uncommitted change u1
+    And a finding f1
+    And an analysis tool a1
+    And the analysis tool a1 has the finding f1
+    And the Python file p1 holds the finding f1
+    And a base revision b1
+    When the person lints this repository with the base revision b1
+    Then the code analysis service returns the finding f1
+    And the code analysis service fails this check
