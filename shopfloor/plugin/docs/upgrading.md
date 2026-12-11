@@ -48,6 +48,13 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.69 to 0.70
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**work ready refuses an operation added with no table (0.70.0).** An item whose model lines add an operation is ready only once it gives the operation its CLI table (`shop work line <item> --expose <service>.<operation>`) or withholds it (`--withhold`); before, the batch laid a default table naming a command that might not exist.
+
 ## From 0.68 to 0.69
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository

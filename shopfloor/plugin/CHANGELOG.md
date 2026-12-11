@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.70 | [0.70.0](#0700-an-added-operation-exposed-or-withheld-before-it-is-ready-each-tasks-lint-command-in-its-brief-and-a-graph-line-removed-with-its-groups-last-line) |
 | 0.69 | [0.69.0](#0690-readiness-catches-a-group-missing-its-graph-a-findings-item-read-with-its-title-and-tools-check-covering-uncommitted-files) |
 | 0.68 | [0.68.0](#0680-failed-tests-run-alone-by-their-collected-id-the-batchs-workspace-kept-for-a-look-at-a-failure-and-undeclared-outcomes-drawn-as-exits) |
 | 0.67 | [0.67.0](#0670-a-tasks-next-node-run-without-the-steps-wait-model-only-tasks-finished-without-a-build-and-a-failing-scenario-of-no-item-looked-at) |
@@ -53,6 +54,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.70.0: an added operation exposed or withheld before it is ready, each task's lint command in its brief, and a graph line removed with its group's last line
 
 - **`shop work line --remove` of a group's last line takes the group's graph line out too, and `shop work line <item> --remove-graph <cap>#g<n>` takes a graph line out on its own** (i1430, drafting r141, r142, r143): `work ready` no longer refuses a graph line naming a group the item no longer holds; removing a graph line the item does not hold is refused, naming it.
 - **work ready refuses an operation added with no table** (i1431, items r133): an item whose model lines add an operation the domain model does not hold, while the item neither gives it a table (`work line --expose`) nor withholds it (`work line --withhold`), is refused naming the operation, so no batch lays a default table naming a command that does not exist.
