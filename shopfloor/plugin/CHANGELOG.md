@@ -60,6 +60,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- A program's implementer and fixer agents granted the read-only lookup sed -n run with a guard that denies a call of it that writes a file or runs a command (-i, --in-place, -f, a w, W or e command, an s command's w or e flag), so the grant reads only, as decision 0199 says (graph-runner r28)
+
 ## 0.75.0: shop --root before the tool, program agents with no session-start text and read-only lookups, and acceptance tests runnable from any folder
 
 - `shop --root <folder> <command> ...` works as `shop <command> --root <folder> ...` does: the shop program takes the context folder before the command's name and passes it on (measure, migrate and `features test`, which take no `--root`, are run from the folder), where it refused the folder as an invalid command (i1450).

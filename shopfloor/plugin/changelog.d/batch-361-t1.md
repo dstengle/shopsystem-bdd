@@ -1,1 +1,0 @@
-- A program's implementer and fixer agents granted the read-only lookup sed -n run with a guard that denies a call of it that writes a file or runs a command (-i, --in-place, -f, a w, W or e command, an s command's w or e flag), so the grant reads only, as decision 0199 says (graph-runner r28)
