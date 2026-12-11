@@ -834,3 +834,25 @@ shall [x2: thing `codes-list` (parameter), x5: agent the person (constant), x6: 
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x4)
 ```
+
+## r55
+From: b295 r55.
+
+```reading
+If the person parses a requirement that uses `value-compare` and a term that has no value order, then the language service shall refuse the request and name the term and a noun phrase whose indefinite article agrees with the word of the noun phrase.
+shall [x1: agent the person (constant), x3: thing `value-compare` (parameter), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  if [x2: requirement, x4: term]
+    use(subject: x2, object: x3)
+    not [x5: value order]
+      of(x5, x4)
+    use(subject: x2, object: x4)
+    request(e1, language.parse, subject: x1, object: x2)
+  response [x8: noun phrase, x9: indefinite article, x10: noun phrase, x11: word]
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+    of(x9, x8)
+    of(x10, x4)
+    of(x11, x10)
+    agree#2(subject: x9, with: x11)
+    name(e4, subject: x6, object: x8)
+```

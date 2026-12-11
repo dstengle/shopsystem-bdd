@@ -1623,7 +1623,7 @@ one thing's value compared with another's, of one attribute word with one value 
 - Changed: b287
 - Form: the <attribute> of <np> is after|before the <attribute> of <np>
 - Functions: `t_[a-z0-9_]+_\d+_CmpT(?:_t_[a-z0-9_]+_\d+)?`
-- Cited by: consistency#r20, consistency#r52, scenarios#r51
+- Cited by: consistency#r20, consistency#r52, parsing#r55, scenarios#r51
 - Example and its reading:
 
 ```construct
