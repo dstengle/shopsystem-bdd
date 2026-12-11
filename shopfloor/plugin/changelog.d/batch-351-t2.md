@@ -1,0 +1,1 @@
+- **spec parse refuses an option named twice in one trigger** (b246, parsing r54): a line whose trigger lists one code twice, as in "with the `--json` and `--json` options", is refused naming the option, where it was read as one run given the option twice.

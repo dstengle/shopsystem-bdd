@@ -51,7 +51,7 @@ def remember(step, fact):
 
 # The kinds only this feature's Givens bring in: nothing is written of one, the world its facts pick writes it.
 KINDS = ("act", "catalogue entry", "code", "comparison", "compiled grammar", "consequence", "count", "fact", "file form",
-         "frame", "index entry", "logical form", "order", "pack", "parse", "parse cache", "precondition", "preposition",
+         "frame", "index entry", "logical form", "option", "order", "pack", "parse", "parse cache", "precondition", "preposition",
          "refusal", "relation", "sense", "trigger", "value order", "verb", "zero count")
 SHARED = ("rule", "requirement id", "subject", "text", "universal condition", "word", "response", "response request")
 
@@ -97,7 +97,7 @@ def fact(step, name, had):
 
 
 OWN = {"GivenDoes": ("add", "allow", "contradict", "exist", "forbid", "import", "lack", "mean", "mention", "oblige", "override",
-                     "permit", "preclude", "redefine", "refer", "take", "use"),
+                     "permit", "preclude", "redefine", "refer", "repeat", "take", "use"),
        "GivenDoesNot": ("import", "override", "preclude", "unify", "use")}
 for _template, _verbs in OWN.items():
     for _verb in _verbs:
