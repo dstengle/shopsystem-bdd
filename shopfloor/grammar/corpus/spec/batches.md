@@ -4376,3 +4376,44 @@ shall [x3: service the reviews service (constant), x6: service the batches servi
       of(x7, x1)
       keep(e2, subject: x6, object: x7)
 ```
+
+## r383
+From: i1432 r383.
+
+```reading
+While a settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a lint command that holds the workspace of a task of the batch and the base revision of the batch.
+shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x7: service the batches service (constant)]
+  while [x1: settings file, x2: layout rule, x3: item]
+    in(x2, x1)
+    status(x3) = `ready`
+    meet(subject: x3, object: x4)
+  when [x6: batch]
+    request(e1, batches.open, subject: x5, object: x6)
+  response [x8: batch brief, x9: lint command, x10: task, x11: workspace, x12: base revision]
+    of(x10, x6)
+    of(x11, x10)
+    in(x11, x9)
+    in(x9, x8)
+    keep(e2, subject: x7, object: x8)
+    of(x12, x6)
+    keep(e3, subject: x7, object: x12)
+```
+
+## r384
+From: i1432 r384.
+
+```reading
+While no settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint command.
+shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x7: service the batches service (constant)]
+  while [x3: item]
+    not [x1: settings file, x2: layout rule]
+      in(x2, x1)
+    status(x3) = `ready`
+    meet(subject: x3, object: x4)
+  when [x6: batch]
+    request(e1, batches.open, subject: x5, object: x6)
+  response [x8: batch brief]
+    not [x9: lint command]
+      in(x9, x8)
+    keep(e2, subject: x7, object: x8)
+```

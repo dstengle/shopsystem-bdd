@@ -2268,3 +2268,27 @@ shall [x8: agent the person (constant), x9: service the backlog service (constan
     name(e3, subject: x9, object: x2)
     name(e4, subject: x9, object: x7)
 ```
+
+## r133
+From: i1431 r133.
+
+```reading
+While an item is `shaped` and the item holds a model line that specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation and the item does not hold the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
+shall [x4: domain model "the domain model of this bounded context" (indexical), x6: agent the person (constant), x7: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: model line, x3: operation]
+    status(x1) = `shaped`
+    specify#2(subject: x2, object: x3)
+    in(x2, x1)
+    not
+      in(x3, x4)
+    not [x5: operation table]
+      of(x5, x3)
+      in(x5, x1)
+    not
+      in(x3, x1)
+  if
+    request(e1, backlog.ready, subject: x6, object: x1)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x3)
+```

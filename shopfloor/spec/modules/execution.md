@@ -52,6 +52,7 @@ object batch kind of file
   relations: has → test run (many)
   relations: has → refused submit (many)
   relations: has → refused conclude (many)
+  relations: has → base revision (one)
 
 object batch plan kind of file
 
@@ -262,7 +263,11 @@ object batch brief kind of text
   relations: holds → batch rule (many)
   relations: holds → batch summary form (many)
   relations: holds → test command (many)
+  relations: holds → lint command (many)
 
 object refused conclude
   relations: has → reason (one)
+
+object lint command kind of text
+  relations: holds → workspace | base revision (many)
 ```
