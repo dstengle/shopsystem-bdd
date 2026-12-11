@@ -94,23 +94,6 @@ shall [x4: agent the person (constant), x5: service the batches service (constan
     return(e4, subject: x5, object: x6)
 ```
 
-## r68
-From: batches#r41, reworded in request words (0.38.0).
-
-```reading
-While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore.
-shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
-  while [x1: item, x2: chore]
-    status(x1) = `ready`
-    in(x2, x1)
-    meet(subject: x1, object: x3)
-  when [x5: batch]
-    request(e1, batches.open, subject: x4, object: x5)
-  response [x7: batch brief]
-    in(x2, x7)
-    keep(e2, subject: x6, object: x7)
-```
-
 ## r70
 From: batches#r45, reworded in request words (0.38.0).
 
@@ -2810,25 +2793,6 @@ shall [x8: service the batches service (constant)]
     initiates(e2, subject: x8, status(x1) = `done`)
 ```
 
-## r297
-From: i1341 r297.
-
-```reading
-While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable.
-shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
-  while [x1: item, x2: requirement]
-    status(x1) = `ready`
-    in(x2, x1)
-    meet(subject: x1, object: x3)
-  when [x5: batch]
-    request(e1, batches.open, subject: x4, object: x5)
-  response [x7: batch brief, x8: test command]
-    not [x9: variable]
-      in(x9, x8)
-    in(x8, x7)
-    keep(e2, subject: x6, object: x7)
-```
-
 ## r298
 From: i1335 r298.
 
@@ -4512,4 +4476,70 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     in(x9, x7)
     in(x7, x6)
     keep(e2, subject: x5, object: x6)
+```
+
+## r391
+From: i1456 r391.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the item holds a chore, when a session resumes the batch, the batches service shall return a chore check that holds the workspace of the task.
+shall [x6: service the batches service (constant)]
+  while [x1: batch, x2: task, x3: item, x4: chore]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    in(x4, x3)
+  when [x5: session]
+    request(e1, batches.resume, subject: x5, object: x1)
+  response [x7: chore check, x8: workspace]
+    of(x8, x2)
+    in(x8, x7)
+    return(e2, subject: x6, object: x7)
+```
+
+## r392
+Retires: r297. From: i1456 r392.
+
+```reading
+While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable and keep a test command in the batch brief that holds the workspace of a task of the batch.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: item, x2: requirement]
+    status(x1) = `ready`
+    in(x2, x1)
+    meet(subject: x1, object: x3)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: batch brief, x8: test command, x10: test command, x11: task, x12: workspace]
+    not [x9: variable]
+      in(x9, x8)
+    in(x8, x7)
+    keep(e2, subject: x6, object: x7)
+    in(x10, x7)
+    of(x11, x5)
+    of(x12, x11)
+    in(x12, x10)
+    keep(e3, subject: x6, object: x10)
+```
+
+## r393
+Retires: r68. From: i1456 r393.
+
+```reading
+While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: item, x2: chore]
+    status(x1) = `ready`
+    in(x2, x1)
+    meet(subject: x1, object: x3)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: batch brief, x8: chore check, x9: task, x10: workspace]
+    in(x2, x7)
+    keep(e2, subject: x6, object: x7)
+    in(x8, x7)
+    of(x9, x5)
+    of(x10, x9)
+    in(x10, x8)
+    keep(e3, subject: x6, object: x8)
 ```

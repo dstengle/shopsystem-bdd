@@ -970,7 +970,6 @@ quote = { positional = 1 }
 [operations."batches.open"]
 command = "work batch start"
 requirements = [
-  "batches#r68: While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore.",
   "batches#r98: While a settings file holds a batch rule, when the person opens a batch, the batches service shall keep a batch brief that holds the batch rule.",
   "batches#r99: While no settings file holds a batch rule, when the person opens a batch, the batches service shall keep a batch brief that holds no batch rule.",
   "batches#r104: When the person opens a batch, the batches service shall keep a batch brief that holds a batch summary form and return the batch brief.",
@@ -1002,17 +1001,19 @@ requirements = [
   "batches#r242: While an epic whose status is `draft` holds an item whose status is `ready` and an epic whose status is `started` holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic whose status is `draft`.",
   "batches#r243: While an epic whose status is `started` holds an item whose status is `ready` and the rank of the epic is after the rank of another epic whose status is `started` and the epic holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic that the epic outranks.",
   "batches#r245: While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.",
-  "batches#r297: While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable.",
   "batches#r377: While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.",
   "batches#r383: While a settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a lint command that holds the workspace of a task of the batch and the base revision of the batch.",
   "batches#r384: While no settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint command.",
   "batches#r388: While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds an audit command that holds the workspace of a task of the batch.",
+  "batches#r392: While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable and keep a test command in the batch brief that holds the workspace of a task of the batch.",
+  "batches#r393: While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.",
 ]
 
 [operations."batches.resume"]
 command = "work batch resume"
 requirements = [
   "batches#r56: While a batch is `building`, when a session resumes the batch, the batches service shall return the batch plan of the batch and not ask a question.",
+  "batches#r391: While a batch is `building` and a task of an item in the batch is `running` and the item holds a chore, when a session resumes the batch, the batches service shall return a chore check that holds the workspace of the task.",
 ]
 [operations."batches.resume".parameters]
 batch = { positional = 1 }

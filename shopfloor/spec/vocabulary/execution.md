@@ -164,3 +164,4 @@ module: execution
 - **audit command** (noun) → object audit command. The command the batch brief gives a task to audit the steps of its features before the task is finished, `shop features vocab --check` with the workspace of the task as its root. Plural: audit commands.
 - **plugin tool** (noun) → object plugin tool. One of the tools of the plugin that the shop program hands a request to by its name: `work`, `spec`, `features`, `measure`, `migrate` or `tools`. Plural: plugin tools.
 - **run** (verb, action) → operation shop.run. The person has the shop program hand a request to a plugin tool, with the context folder the plugin tool works from. Forms: runs, ran. Frame: <actor> runs <plugin tool>.
+- **chore check** (noun) → object chore check. The check of a chore as the batch brief or a resumed batch gives it to the task that builds the chore, run as given in the folder it names. Plural: chore checks.
