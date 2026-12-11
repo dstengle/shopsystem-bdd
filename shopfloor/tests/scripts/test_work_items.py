@@ -77,7 +77,8 @@ def test_a_tree_whose_conftest_puts_its_scripts_first_is_marked_by_its_own_spec_
     (tree / "conftest.py").write_text(TREE_CONFTEST)
     (tree / "tests").mkdir()
     (tree / "tests" / "test_one.py").write_text(
-        "def test_one():\n    import spec_read\n    assert 'tree' in spec_read.__file__\n")
+        "def test_one():\n    import os, spec_read\n"
+        f"    assert os.path.dirname(spec_read.__file__) == {str(next(tree.glob('*/spec_read.py')).parent)!r}\n")
     env = dict(os.environ, PYTHONPATH=str(plugin))
     env.pop("PYTEST_PLUGINS", None)
     env.pop("PYTEST_ADDOPTS", None)

@@ -53,7 +53,9 @@ def test_a_codified_1_index_still_reads_agent_as_unknown(tmp_path):
     text = index.read_text().replace("language: codified-2", "language: codified-1").replace("imports: [cli]\n", "")
     index.write_text(text)
     out = _model_check(root)
-    assert "v_t13" in out and "write" in out, out
+    v_t13 = out.partition("v_t13 ")[2].split("\n\n")[0].splitlines()[1:]
+    write = [row for row in v_t13 if row.strip().split(", ")[0].endswith("/write")]
+    assert write and 'does not read at "agent"' in write[0], out
 
 
 def test_two_senses_of_a_verb_beside_a_noun_of_its_word_are_no_v_t2(tmp_path):
