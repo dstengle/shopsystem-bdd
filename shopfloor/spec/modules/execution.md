@@ -138,6 +138,7 @@ service shop
   operation inspect(shop)  outcomes: passed | failed
   operation locate(context folder)  outcomes: returned → the spec folder | refused: layout file not in the layout file form, shop file of a shop folder with no context
   operation locate contexts(shop folder)  outcomes: returned → every context folder
+  operation run(plugin tool, context folder)  outcomes: done
 
 actor the driver kind of agent
 
@@ -280,4 +281,6 @@ object retired command
 
 object audit command kind of text
   relations: holds → workspace (many)
+
+object plugin tool
 ```

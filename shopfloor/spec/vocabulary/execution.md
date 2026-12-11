@@ -162,3 +162,5 @@ module: execution
 - **lint command** (noun) → object lint command. The command the batch brief gives a task to lint its change, `shop tools check` with the workspace of the task as its root and the base revision of the batch as its base. Plural: lint commands.
 - **retired command** (noun) → object retired command. A command or a name the plugin has deleted, as `work start`, which the plugin lists and which no kept skill, agent, doc or changelog names. Plural: retired commands.
 - **audit command** (noun) → object audit command. The command the batch brief gives a task to audit the steps of its features before the task is finished, `shop features vocab --check` with the workspace of the task as its root. Plural: audit commands.
+- **plugin tool** (noun) → object plugin tool. One of the tools of the plugin that the shop program hands a request to by its name: `work`, `spec`, `features`, `measure`, `migrate` or `tools`. Plural: plugin tools.
+- **run** (verb, action) → operation shop.run. The person has the shop program hand a request to a plugin tool, with the context folder the plugin tool works from. Forms: runs, ran. Frame: <actor> runs <plugin tool>.

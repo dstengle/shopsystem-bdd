@@ -8,7 +8,7 @@ module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2]
-unbuilt: []
+unbuilt: [r24]
 ---
 
 # Shop
@@ -82,4 +82,7 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 
 ### [g23] A shop whose settings give an agent role an agent model outside the delivery settings form fails its inspection naming the agent role
 - [r23] While a settings file holds an agent role and the agent model of the agent role does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the agent role.
+
+### [g24] A context folder given to the shop program is the one the plugin tool works from
+- [r24] When the person runs a plugin tool with a context folder, the shop service shall locate the context folder and complete the request.
 
