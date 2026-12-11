@@ -56,6 +56,7 @@ object item kind of file
   relations: retires → capability (many)
   relations: precedes → item (many)
   relations: belongs to → capability (one)
+  relations: holds → graph line (many)
 
 object backlog
 
@@ -262,6 +263,7 @@ service drafting
   operation write into shared vocabulary(term, shared vocabulary, item)  outcomes: done | refused: term in the shared vocabulary
   operation retire capability(capability, item, design-decision)  outcomes: done | refused: requirement of the capability, capability with no design-decision
   operation join graph(requirement group, operation, item)  outcomes: done | refused: requirement group of no capability and not in the item
+  operation remove graph line(graph line, item)  outcomes: done | refused: graph line not in the item
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)
@@ -357,4 +359,7 @@ object earlier handoff kind of handoff
 object summary kind of text
 
 object installed plugin kind of plugin
+
+object graph line kind of text
+  relations: for → requirement group (one)
 ```
