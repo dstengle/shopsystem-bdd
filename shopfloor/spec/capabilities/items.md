@@ -8,6 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22]
+unbuilt: [r131, r132]
 ---
 
 # Items
@@ -395,4 +396,10 @@ declined, withdrawn, answered and listed.
 
 ### [g130] After an item of the earlier id form, b<n>, a new item takes the item id form, i<n>, and the earlier item keeps its id
 - [r130] While an item has an item id that conforms to the earlier item id form, when the person notes an idea, the backlog service shall keep another item whose item id conforms to the item id form and not change the item id of the item.
+
+### [g131] A readied item's group that acts on a node of an operation's graph and joins no operation is refused, naming the group and the graph declaration
+- [r131] While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group requests an operation and the requirement has a replied operation and a graph declaration holds a requirement that requests the replied operation, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
+
+### [g132] A readied item's group that reaches an outcome of an operation's graph and joins no operation is refused, naming the group and the graph declaration
+- [r132] While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group reaches an operation outcome of an operation that has a graph declaration, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
 
