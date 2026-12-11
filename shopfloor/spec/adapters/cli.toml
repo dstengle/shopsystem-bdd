@@ -279,6 +279,7 @@ requirements = [
   "records#r3: When the person files a record with a text that denotes an item, the records service shall keep the record that concerns the item.",
   "records#r5: While a text denotes no node and the text denotes no item and the text denotes no batch, if the person files a record with the text, then the records service shall refuse the request and name the text.",
   "records#r6: When the person files a record with a text that denotes a batch, the records service shall keep the record that concerns the batch.",
+  "records#r10: If the person files a record that exceeds the file name limit, then the records service shall refuse the request and name the record and the file name limit.",
 ]
 [operations."records.file".parameters]
 title = { positional = 1 }
@@ -1255,6 +1256,7 @@ requirements = [
   "code-analysis#r23: While no Python file differs from the base branch, if the person lints this repository, then the code analysis service shall refuse the request and name the base branch.",
   "code-analysis#r26: If the person lints a file with a base revision, then the code analysis service shall refuse the request and name the base revision.",
   "code-analysis#r27: While a Python file has an uncommitted change and the Python file holds a finding of an analysis tool, when the person lints this repository with a base revision, the code analysis service shall return the finding and fail the check.",
+  "code-analysis#r28: While a Python file differs from the base branch and the Python file exceeds the `300` size limit and a settings file holds a size rule, when the person lints this repository, the code analysis service shall return the Python file and the line count of the Python file, fail the check and name the Python file.",
 ]
 [operations."code analysis.lint".parameters]
 file = { positional = 1 }
@@ -1423,6 +1425,7 @@ requirement = { option = "--requirement", repeat = true }
 command = "work record"
 requirements = [
   "records#r7: When the person files a design, the records service shall keep the design.",
+  "records#r11: If the person files a design that exceeds the file name limit, then the records service shall refuse the request and name the design and the file name limit.",
 ]
 [operations."records.file design".parameters]
 design = { option = "--design", flag = true }

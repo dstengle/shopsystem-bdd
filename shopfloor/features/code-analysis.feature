@@ -304,3 +304,19 @@ Feature: Code analysis
     When the person lints this repository with the base revision b1
     Then the code analysis service returns the finding f1
     And the code analysis service fails this check
+
+  @g28 @r28
+  Scenario: A Python file a change leaves over the size limit fails the lint where the settings hold the size rule
+    Given a Python file p1
+    And the Python file p1 differs from this base branch
+    And the Python file p1 exceeds `300`
+    And a size rule s2
+    And a settings file s1
+    And the settings file s1 holds the size rule s2
+    And a line count l1
+    And the Python file p1 has the line count l1
+    When the person lints this repository
+    Then the code analysis service returns the Python file p1
+    And the code analysis service returns the line count l1
+    And the code analysis service fails this check
+    And the code analysis service names the Python file p1

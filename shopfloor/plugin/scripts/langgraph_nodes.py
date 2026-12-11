@@ -50,8 +50,10 @@ def run_script(command, arguments=()):
 def agent_env():
     """The environment a plugin agent runs in: this one, the `bin` of the context's virtual environment (`.venv`, else
     `venv`) first on its PATH where the context holds one, so that its `python3` is the venv's and no venv path needs
-    a grant (i1419)."""
+    a grant (i1419), and its prompt cache written at the 5-minute rate, not the 1-hour one, unless the environment
+    says otherwise: a node run's turns are seconds apart (`FORCE_PROMPT_CACHING_5M`, i1444)."""
     env = dict(os.environ)
+    env.setdefault("FORCE_PROMPT_CACHING_5M", "1")
     for venv in VENVS:
         bin_ = os.path.join(os.path.abspath(CONTEXT), venv, "bin")
         if os.path.isdir(bin_):

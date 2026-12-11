@@ -475,7 +475,7 @@ While an item is `ready` and the item exceeds the review limit, when the person 
 shall [x2: agent the review limit (constant), x3: agent the person (constant), x5: service the batches service (constant)]
   while [x1: item]
     status(x1) = `ready`
-    exceed#2(subject: x1, object: x2)
+    exceed#4(subject: x1, object: x2)
   when [x4: batch]
     request(e1, batches.open, subject: x3, object: x4)
   response
@@ -844,7 +844,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
       on(x3, x4)
       of(x3, x1)
     not
-      exceed#2(subject: x1, object: x5)
+      exceed#4(subject: x1, object: x5)
     govern(subject: x6, object: x7)
     in(x6, x1)
     distinct(x8, x6)
@@ -942,7 +942,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     not
       meet(subject: x1, object: x2)
     not
-      exceed#2(subject: x1, object: x3)
+      exceed#4(subject: x1, object: x3)
   when [x5: batch]
     request(e1, batches.open, subject: x4, object: x5)
   response
@@ -1035,7 +1035,7 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
       on(x3, x4)
       of(x3, x1)
     not
-      exceed#2(subject: x1, object: x5)
+      exceed#4(subject: x1, object: x5)
   when [x7: batch]
     request(e1, batches.open, subject: x6, object: x7)
   response [x9: batch, x10: batch plan, x11: task, x12: workspace, x13: specification]
@@ -1685,7 +1685,7 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
       on(x5, x6)
       of(x5, x3)
     not
-      exceed#2(subject: x3, object: x7)
+      exceed#4(subject: x3, object: x7)
   when [x8: batch]
     request(e1, batches.open, subject: x1, object: x8)
   response [x10: workspace, x11: task, x12: specification]
@@ -2021,7 +2021,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
       on(x6, x7)
       of(x6, x4)
     not
-      exceed#2(subject: x4, object: x8)
+      exceed#4(subject: x4, object: x8)
   when [x10: batch]
     request(e1, batches.open, subject: x9, object: x10)
   response
@@ -2054,7 +2054,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
       on(x6, x7)
       of(x6, x4)
     not
-      exceed#2(subject: x4, object: x8)
+      exceed#4(subject: x4, object: x8)
   when [x10: batch]
     request(e1, batches.open, subject: x9, object: x10)
   response
@@ -2089,7 +2089,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
       on(x6, x7)
       of(x6, x4)
     not
-      exceed#2(subject: x4, object: x8)
+      exceed#4(subject: x4, object: x8)
   when [x10: batch]
     request(e1, batches.open, subject: x9, object: x10)
   response

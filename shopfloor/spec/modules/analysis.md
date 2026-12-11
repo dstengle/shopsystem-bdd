@@ -33,6 +33,7 @@ object Python file kind of file
   relations: adds → layout path (many)
   relations: holds → layout path (many)
   relations: has → uncommitted change (many)
+  relations: has → line count (one)
 
 object function kind of identifier
 
@@ -152,4 +153,6 @@ object platform note kind of text
 object revision file kind of file
 
 object base revision kind of text
+
+object line count kind of text
 ```

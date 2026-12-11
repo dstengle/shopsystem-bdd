@@ -92,13 +92,15 @@ def given_unattributed(step):
 @handler("WhenRuns", "`work record`")
 def work_record(step):
     """`work record` in the repository, committed first, with a title, a kind, the index row's text, a body kept
-    outside the repository and the `--about` a Given gave the record."""
+    outside the repository and the `--about` a Given gave the record (its title one a Given gave, else "What was
+    found")."""
     H.built(step)
     H.base(step.repo, step.context)
     step.context["head"] = W.init(step.repo)
     body = step.fixtures("tmp_path_factory").mktemp("body") / "body.md"
     body.write_text("What was found.\n")
-    step.context["result"] = step.run("work", "record", "What was found", "--kind", "analysis", "--summary",
+    title = step.context.get("record_title", "What was found")
+    step.context["result"] = step.run("work", "record", title, "--kind", "analysis", "--summary",
                                       "what was found, in one row", "--body", str(body), *step.context.get("record_about", []))
 
 

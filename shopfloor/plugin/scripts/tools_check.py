@@ -5,26 +5,48 @@ the working tree changed against `--base`, files no commit holds yet among them 
 when `.importlinter` names a root package there (b614). A tool that is missing is a refusal naming it, once each of the
 others ran and printed (b942): a check that could not run, apart from one that found something. The changed files
 are read relative to the context folder, which may be below the top level of its git repository (b1064), and given
-to the tools relative to the context folder `--root` names, which the check runs from (i1424)."""
+to the tools relative to the context folder `--root` names, which the check runs from (i1424). Where the settings
+hold the code rule `size`, a changed Python file over the size limit fails the check, printed with its line count
+(code-analysis r28), as `work batch done` refuses it."""
 import configparser
 import os
 import shutil
 import subprocess
 import tomllib
 
+import delivery_settings
 import tools_layout
+import tools_size
 from plumbing import layout
 from tools_env import TOOLS, Refused, probed
 
 
-def base():
-    """The base branch of the repository: the `base` of `.shop/delivery.toml`, else `main`."""
+def settings():
+    """The data of the context's settings file, `.shop/delivery.toml`; none when there is no such file."""
     path = layout.located(layout.context_folder()).delivery
     try:
-        named = tomllib.loads(path.read_text(encoding="utf-8")).get("base") if path.is_file() else None
+        return tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     except tomllib.TOMLDecodeError as err:
         raise Refused("%s: %s" % (path, err)) from None
+
+
+def base():
+    """The base branch of the repository: the `base` of `.shop/delivery.toml`, else `main`."""
+    named = settings().get("base")
     return named if isinstance(named, str) and named else "main"
+
+
+def sized(changed, folder):
+    """The size rule, where the settings hold it (code-analysis r28): each changed Python file over the size limit
+    printed with its line count, as `work batch done` refuses it (tools_size's `exceeding`); True when there is one."""
+    print("== size ==")
+    over = [(path, tools_size.line_count(folder / path)) for path in changed if (folder / path).is_file()]
+    over = [(path, count) for path, count in over if count > tools_size.DEFAULT_LIMIT]
+    for path, count in over:
+        print("%s %d" % (path, count))
+    print("over the size limit of %d lines: %s" % (tools_size.DEFAULT_LIMIT, ", ".join(p for p, _ in over))
+          if over else "no changed Python file over %d lines" % tools_size.DEFAULT_LIMIT)
+    return bool(over)
 
 
 def linter(python):
@@ -95,6 +117,8 @@ def cmd_check(args):
     missing, reported = [], []
     if args.base or not args.paths:     # the layout rule reads what the change adds (b1022)
         reported += ["layout"] if tools_layout.check(since, changed, folder) else []
+        if "size" in delivery_settings.code_rules(settings()):     # the size rule, as the finish holds it (r28)
+            reported += ["size"] if sized(changed, folder) else []
     project = folder / "pyproject.toml"
     contracts = (folder / ".importlinter").is_file() or (
         project.is_file() and "[tool.importlinter" in project.read_text(encoding="utf-8"))
