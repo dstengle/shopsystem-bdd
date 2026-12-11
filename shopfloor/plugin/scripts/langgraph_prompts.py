@@ -33,7 +33,8 @@ PROMPTS = {
         "it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore "
         "files and check, and its acceptance command are there; `{shop} work batch resume {batch}`, run from {root}, "
         "prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every "
-        "commit ends with `Item: {item}`.\n\n{rules}\n\nReply with what you built and your commits, or with one "
+        "commit ends with `Item: {item}`. A mismatch your own change made (a contract test such as "
+        "test_adapter_cli_check failing) you fix on your task's branch before you reply done.\n\n{rules}\n\nReply with what you built and your commits, or with one "
         "question."),
     "repair": (
         "Task {task} of {batch} (item {item}, branch {branch}) was built, but `work batch done` refused it{times}:\n\n"
@@ -78,7 +79,10 @@ PROMPT_REPLY = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"
                 "with your one open question.")
 PROMPT_LOOK = (": you fix the failed tests it names in the workspace it gives (the merged change the refused submit "
                "tested), running only those tests; never work batch review, never the whole suite, and never submit "
-               "the batch: reply done or failed, and the driver submits it again (r371).")    # a look at's own words (i1422)
+               "the batch: reply done or failed, and the driver submits it again (r371). You commit your fix on the "
+               "branch of the task whose change it fixes (the first task's when none), in that task's worktree "
+               "(`{shop} work batch resume {batch}`, run from {root}, prints it), never only in the batch's "
+               "workspace, which the next submit rebuilds from the tasks' branches (i1433).")    # a look at's own words (i1422)
 PROMPT_LOOKED = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} once the failed tests are "
                  "fixed, or {\"outcome\": \"failed\", \"reason\": \"<why they cannot be>\"}.")    # a look at's: no batch.js text
 PROMPT_SETTLED = {"conflicting kept change": "merge", "kept change citing no item": "kept",
@@ -142,7 +146,8 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
     things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
-              "times": prompt_times(request), "step": prompt_step(request), "look": PROMPT_LOOK,
+              "times": prompt_times(request), "step": prompt_step(request),
+              "look": PROMPT_LOOK.format(shop=shop, batch=batch, root=root),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS}
     if kind == "repair":
