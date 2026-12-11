@@ -1,1 +1,0 @@
-- `shop --root <folder> <command> ...` works as `shop <command> --root <folder> ...` does: the shop program takes the context folder before the command's name and passes it on (measure, migrate and `features test`, which take no `--root`, are run from the folder), where it refused the folder as an invalid command (i1450).

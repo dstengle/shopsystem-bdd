@@ -59,6 +59,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop --root <folder> <command> ...` works as `shop <command> --root <folder> ...` does: the shop program takes the context folder before the command's name and passes it on (measure, migrate and `features test`, which take no `--root`, are run from the folder), where it refused the folder as an invalid command (i1450).
+
 ## 0.74.0: compiled program agents that run with the project instructions and their role's model
 
 - **A compiled program's agent nodes run with the context's project instructions** (i1452, langgraph adapter r24). `claude -p` is now given each CLAUDE.md from the context folder up to its repository's root, outermost first, as `--append-system-prompt`, so a program's builder works by the same rules as the batch workflow's agents; `--setting-sources ''` and only the node's grants are kept (adapter decision 0012).
