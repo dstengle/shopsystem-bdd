@@ -56,6 +56,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **spec parse names a compared attribute with the article its noun takes** (b295, parsing r55): the refusal of a comparison of an attribute with no value order, and of two senses with different value orders, says "the status of an item", where it said "the status of a item".
+
 ## 0.71.0: an option named twice refused, a submit that discards a look-at's uncommitted edit and keeps a late changelog change, and retired commands caught at a task's finish
 
 - **spec parse refuses an option named twice in one trigger** (b246, parsing r54): a line whose trigger lists one code twice, as in "with the `--json` and `--json` options", is refused naming the option, where it was read as one run given the option twice.

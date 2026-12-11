@@ -1,1 +1,0 @@
-- **spec parse names a compared attribute with the article its noun takes** (b295, parsing r55): the refusal of a comparison of an attribute with no value order, and of two senses with different value orders, says "the status of an item", where it said "the status of a item".
