@@ -15,7 +15,7 @@ from plumbing import layout
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g344", "g373", "g374"}
+GROUPS = {"g344", "g373", "g376"}
 BREAKING = "breaking scenario"
 
 
@@ -90,7 +90,7 @@ def submit_refused(step):
     _shape(step)
     batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
     before = step.context.get("submit refused", {}).get("before", [])
-    for _ in before[1:]:     # the batch's earlier refused submits in a row (r373, r374)
+    for _ in before[1:]:     # the batch's earlier refused submits in a row (r373, r376)
         earlier = T.run_batch(step, "review", batch, "--json")
         assert earlier.returncode != 0, (earlier.stdout, earlier.stderr)
     done = T.run_batch(step, "review", batch, "--json")

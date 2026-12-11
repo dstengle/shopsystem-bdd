@@ -71,7 +71,7 @@ def _write(step):
     """The scenarios' tests in `test_review.py`, each in the group `live_logic` in a parallel test run."""
     _reach().make_tests(step)
     parallel = step.context.get("parallel")
-    step.context["delivery"] = PARALLEL if parallel else TESTS
+    step.context["delivery"] = _reach().delivery(step, PARALLEL if parallel else TESTS)
     text = "".join((GROUP if parallel and form != NOT_RUN else "") + form % n
                    for n, form in step.context["alone"].items())
     layout.located(step.repo).scenario_test(_reach().CAPABILITY).write_text(text)

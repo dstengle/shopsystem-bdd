@@ -1,7 +1,7 @@
 """Handlers of batches' lines of an implementer's look at the failure of a scenario of no item in the batch (r371,
-r372, r374, i1417, decision 0193), first in their keys' chains. Of r374 the When is batches_handlers_route_breaking's
+r372, r376, i1417, i1423, decision 0193), first in their keys' chains. Of r376 the When is batches_handlers_route_breaking's
 (the batch's refused submits in a row of batches_handlers_submit_refused, the last the When's, routed), and the Thens
-read the one next request: a look at, by r374 alone, holding the failed test of the scenario of no item
+read the one next request: a look at, by r376 alone, holding the failed test of the scenario of no item
 (batches_handlers_reach's test of the fixture's `review` capability), its failure as the refused submit named it, the
 batch's workspace and the batch brief. Of r371 and r372 `the scenario s1 has the failure f1` is that failing test, the
 When runs `work batch review` of the batch, refused with the `breaking scenario` reason so it keeps the failed test,
@@ -17,7 +17,7 @@ from plumbing import layout
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-LOOKED, ROUTED = {"g371", "g372"}, {"g374"}       # the groups whose When is this module's, route_breaking's
+LOOKED, ROUTED = {"g371", "g372"}, {"g376"}       # the groups whose When is this module's, route_breaking's
 LOOK = "implementers.look at"
 OUTCOMES = {"complete": "done", "fail": "failed"}
 
@@ -88,7 +88,7 @@ def has(step):
         return False
     (k1, _), (k2, _) = F.parts(step)
     if (k1, k2) == ("scenario", "failure"):
-        step.context["delivery"] = _module("batches_handlers_reach").TESTS
+        step.context["delivery"] = _module("batches_handlers_reach").delivery(step)
         _module("batches_handlers_reach").make_tests(step)
         return None
     if (k1, k2) in (("batch", "workspace"), ("batch", "worktree")):
@@ -127,9 +127,9 @@ def _content(step):
 
 
 def _look(step):
-    """The one next request of a look at, by r374 alone, with the run going on."""
+    """The one next request of a look at, by r376 alone, with the run going on."""
     content = _content(step)
-    assert [(r["operation"], r["lines"]) for r in content["requests"]] == [(LOOK, ["batches#r374"])], (
+    assert [(r["operation"], r["lines"]) for r in content["requests"]] == [(LOOK, ["batches#r376"])], (
         step.text, content)
     assert content["ends"] is None, (step.text, content)
     return content["requests"][0]
