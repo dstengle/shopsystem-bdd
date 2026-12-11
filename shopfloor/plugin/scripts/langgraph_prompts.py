@@ -25,10 +25,12 @@ PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph 
     "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3 or git command a "
     "call, no compound command (no &&, ;, | or a subshell) and no cd (give absolute paths, and git -C <folder>); "
     "files read with the Read, Grep and Glob tools and written with Edit and Write, never ls, cat, cp or another "
-    "shell command. python3 is the context's virtual environment's interpreter, first on your PATH. Keep your context "
-    "small, reading files in slices: find the place with Grep (output_mode content with -n and -A, -B or -C context, "
-    "or files_with_matches first), then Read only those lines with offset and limit; never Read a whole file over a "
-    "few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
+    "shell command. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
+    "in single quotes (a single quote inside it as '\\''), never double quotes, which the grant denies as a command "
+    "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH. Keep your "
+    "context small, reading files in slices: find the place with Grep (output_mode content with -n and -A, -B or -C "
+    "context, or files_with_matches first), then Read only those lines with offset and limit; never Read a whole file "
+    "over a few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
 
 PROMPTS = {
     "build": (
