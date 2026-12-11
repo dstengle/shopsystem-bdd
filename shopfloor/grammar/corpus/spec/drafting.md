@@ -2001,3 +2001,21 @@ shall [x3: agent the person (constant), x5: service the drafting service (consta
     in(x4, x1)
     keep(e2, subject: x5, object: x4)
 ```
+
+## r140
+From: i1263 r140.
+
+```reading
+If the person joins a requirement group that no capability has to an operation with an item that does not hold the requirement group, then the drafting service shall refuse the request and name the requirement group.
+shall [x1: agent the person (constant), x6: service the drafting service (constant), x7: request "the request the trigger makes" (indexical)]
+  if [x2: requirement group, x4: operation, x5: item]
+    not [x3: capability]
+      of(x2, x3)
+    not
+      in(x2, x5)
+    request(e1, drafting.join graph, subject: x1, object: x2, to: x4)
+    param(e1, item, x5)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+```

@@ -4278,3 +4278,25 @@ shall [x7: service the batches service (constant), x10: agent the driver (consta
     param(e3, scenario, x3)
     param(e3, batch brief, x12)
 ```
+
+## r377
+From: i1263 r377.
+
+```reading
+While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x6: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: item, x3: requirement group, x4: operation]
+    status(x1) = `ready`
+    not
+      meet(subject: x1, object: x2)
+    not [x5: graph declaration]
+      of(x5, x4)
+    join#2(subject: x3, object: x4)
+    in(x3, x1)
+  when [x7: batch]
+    request(e1, batches.open, subject: x6, object: x7)
+  response
+    request(e2, backlog.reopen, subject: x8, object: x1)
+    name(e3, subject: x8, object: x3)
+    name(e4, subject: x8, object: x4)
+```

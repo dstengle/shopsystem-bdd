@@ -53,6 +53,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **An item joining a group to an operation with no graph declaration no longer meets the readiness bar** (i1263, batches r377, drafting r140): `shop work ready` and `shop work batch start` name `v_graph_undeclared` with the group and the operation for each pair `shop work line --graph` wrote, a live group's as well as the item's own, so `batch start` reopens such an item instead of applying it; `work line --graph`'s refusal of a group neither the capability nor the item holds is now declared by drafting's `join graph`.
+- **`shop work ready` refuses an item whose group acts in an operation's graph and joins no graph** (i1426, items r131, r132): a group with no `graph:` pair whose line replies to an operation a member line of a graph declaration requests, or completes, returns, refuses or fails the request of an operation that has a graph declaration, is named with the graph declaration (`graph <service>.<operation>`) and `shop work line --graph`, so the item is caught at shaping rather than parked mid-batch.
+
 ## 0.68.0: failed tests run alone by their collected id, the batch's workspace kept for a look at a failure, and undeclared outcomes drawn as exits
 
 - **`spec compile --target graph --operation` draws an outcome its operation does not have as an exit node and names it, instead of crashing** (i1276, graphs r77, r78). A member line that reaches an outcome the entry operation does not declare (a `return` of an operation that declares only `done`) now gets an `exit: <outcome>` node of its own in the graph, its JSON and its Mermaid flowchart, is listed under the new gap `undeclared`, and is named in a notice as `<operation>: <outcome>`; the Mermaid render no longer fails on it.

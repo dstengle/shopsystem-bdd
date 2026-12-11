@@ -21,11 +21,13 @@ from pathlib import Path
 
 import backlog_chore
 import backlog_forms
+import backlog_graph
 import backlog_lines
 import features_generate
 import model_decisions
 import readiness_before
 import readiness_bound
+import readiness_graphs
 import readiness_titles
 import request_moves
 import request_text
@@ -124,6 +126,7 @@ def _broken(copy, blocks, before):
             reasons += _modelled(blocks, name, labels.get(name, ""), args)
     reasons += readiness_bound.reasons(found - before, ops, labels)
     reasons += readiness_bound.transitions(found - before, facts, mine, labels)     # v_m9 of its own line (b731)
+    reasons += backlog_graph.undeclared(blocks, found - before, labels, mine)      # a live group's pair (r377)
     return list(dict.fromkeys(reasons))
 
 
@@ -253,6 +256,7 @@ def _laid(copy, item, blocks, mine):
     unparsed = _parses(copy, blocks)       # every stage after it runs whatever it finds, each line named once (b305)
     reasons, warnings = _logic(copy, mine, [uid for uid, _ in blocks.universal], unparsed)
     titled = readiness_titles.shared(copy, blocks)        # two groups of one title collect one scenario (b581)
+    titled += readiness_graphs.unjoined(copy, blocks)      # a group acting in a graph it joins not (i1426)
     return (doubled + titled + list(unparsed.values()) + _broken(copy, blocks, before_lay) + reasons
             + _scenarios(copy, blocks, unparsed), warnings)
 
@@ -280,12 +284,9 @@ def decision_reasons(root, blocks):
         if key not in _RAN:
             _RAN[key] = model_decisions.run(Path(root), decision)
         ran, slug = _RAN[key], decision.ident.rsplit("/", 1)[-1]
-        if ran.holds:
-            continue
-        if not decision.tests:
-            reasons.append("design-decision %s (check) names no test" % slug)
-            continue
-        reasons.append("design-decision %s (check) fails: %s: %s" % (slug, ", ".join(decision.tests), ran.why))
+        if not ran.holds:
+            reasons.append("design-decision %s (check) fails: %s: %s" % (slug, ", ".join(decision.tests), ran.why)
+                           if decision.tests else "design-decision %s (check) names no test" % slug)
     return reasons
 
 
