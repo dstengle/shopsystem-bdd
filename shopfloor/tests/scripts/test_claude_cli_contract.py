@@ -2,7 +2,7 @@
 hand-written scenarios kept beside its contract, the adapter spec's provider/<the Claude CLI's id>/<version>/
 contract.feature (contract_registry_folder's `held`), run against the installed claude, each prompting a
 plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as langgraph_nodes'
-`run_agent` prompts one. Marked provider, so the default run, which leaves that marker out, spends no model call; run
+`run_agent` prompts one, every hook disabled where a scenario says so (print#r5, i1457). Marked provider, so the default run, which leaves that marker out, spends no model call; run
 with `-m provider`. Skipped where no claude is on the PATH or `claude auth status` says it is not logged in."""
 import json
 import shutil
@@ -17,6 +17,8 @@ pytestmark = pytest.mark.provider
 
 PROVIDER = "bounded-context/missingmass.io/shopsystem/claude-cli"
 TIMEOUT = 300
+HOOKS = '{"hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "touch %s"}]}]}}\n'
+NO_HOOKS = '--settings={"disableAllHooks": true}'     # as langgraph_nodes' NO_HOOKS
 AGENT = "---\nname: runner\ndescription: Runs what the prompt asks, briefly.\nmodel: haiku\n---\n\n" \
         "Do exactly what the prompt asks, with as few words as you can.\n"
 
@@ -56,6 +58,15 @@ def plugin(tmp_path, claude):
     return {"claude": claude, "folder": made, "agent": "contract:runner", "work": tmp_path / "work"}
 
 
+@given(parsers.parse('a plugin agent whose plugin has a session-start hook that makes the file "{name}"'),
+       target_fixture="plugin")
+def hooked_plugin(tmp_path, claude, name):
+    made = plugin(tmp_path, claude)
+    (made["folder"] / "hooks").mkdir()
+    (made["folder"] / "hooks" / "hooks.json").write_text(HOOKS % name)
+    return made
+
+
 def prompt(plugin, words, more=()):
     """claude -p as run_agent runs it: its standard output read as the final result, with its exit."""
     args = [plugin["claude"], "-p", words, "--output-format", "json", "--setting-sources", "",
@@ -81,9 +92,25 @@ def prompts_granted(plugin, words, mode, tools):
     return prompt(plugin, words, ["--permission-mode", mode, "--allowedTools", tools])
 
 
+@when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)" with every hook disabled'),
+      target_fixture="run")
+def prompts_unhooked(plugin, words):
+    """Prompted with every hook disabled, its events streamed so its session's start names the agents it loaded."""
+    run = prompt(plugin, words, [NO_HOOKS, "--output-format", "stream-json", "--verbose"])
+    events = [json.loads(x) for x in run["out"].splitlines() if x.strip().startswith("{")]
+    ended = [e for e in events if e.get("type") == "result"]
+    return {**run, "events": events, "out": json.dumps(ended[-1]) if ended else run["out"]}
+
+
 @pytest.fixture
 def result(run):
     return json.loads(run["out"])
+
+
+@then("the Claude CLI's session names the plugin agent among its agents")
+def loaded(plugin, run):
+    started = [e for e in run["events"] if e.get("type") == "system" and e.get("subtype") == "init"]
+    assert started and plugin["agent"] in (started[0].get("agents") or []), started
 
 
 @then("the Claude CLI prints one final result")
