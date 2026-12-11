@@ -58,7 +58,20 @@ def _added(since, folder):
         elif path is not None and (found := HUNK.match(line)):
             start = int(found.group(1))
             out.setdefault(path, set()).update(range(start, start + int(found.group(2) or 1)))
+    if "..." not in since:     # against a revision, the working tree's: a file no commit holds adds every line
+        for path in untracked(folder):
+            out[path] = set(range(1, len((Path(folder) / path).read_text(encoding="utf-8").splitlines()) + 1))
     return out
+
+
+def untracked(folder):
+    """The Python files no commit holds and git does not ignore, relative to the context folder `folder`: of it alone,
+    when it is below the top level of its repository (code-analysis r27)."""
+    prefix = subprocess.run(["git", "rev-parse", "--show-prefix"], capture_output=True, text=True,
+                            cwd=folder).stdout.strip()
+    done = subprocess.run(["git", "ls-files", "--others", "--exclude-standard", "--full-name", "--", ":(top)*.py"],
+                          capture_output=True, text=True, cwd=folder)
+    return [path[len(prefix):] for path in done.stdout.splitlines() if path.startswith(prefix)]
 
 
 def source(since, path, folder):
