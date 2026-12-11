@@ -27,34 +27,29 @@ command = "work batch park"
 [nodes."batches.abandon"]
 command = "work batch abandon"
 
-# batches.run: the plugin agents; an implementer edits its task's worktree and runs python3 and git there, and the
-# read-only lookups grep, sed -n and head, nothing that writes (decision 0199)
+# batches.run: the plugin agents; an implementer edits its task's worktree and runs python3 and git there
 [nodes."implementers.build"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
-                 "Bash(sed -n:*)", "Bash(head:*)"]
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
 role = "implementer"
 
 [nodes."implementers.repair"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
-                 "Bash(sed -n:*)", "Bash(head:*)"]
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
 role = "fixer"
 
 [nodes."implementers.correct"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
-                 "Bash(sed -n:*)", "Bash(head:*)"]
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
 role = "fixer"
 
 [nodes."implementers.look at"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)", "Bash(grep:*)",
-                 "Bash(sed -n:*)", "Bash(head:*)"]
+allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
 role = "judge"
 
 # the reviewer reads only
