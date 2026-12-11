@@ -34,6 +34,7 @@ def line_count(path):
 
 
 def cmd_size(args):
+    os.chdir(getattr(args, "root", None) or ".")   # the context folder `--root` names, its paths relative to it (i1424)
     over = 0
     for path in tracked():
         try:

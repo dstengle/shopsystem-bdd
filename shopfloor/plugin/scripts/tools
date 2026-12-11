@@ -12,7 +12,7 @@ import tools_refs
 import tools_session
 import tools_size
 from adapter_cli_respond import marked, prepare, respond
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 CONTRACT = """\
 contract:
@@ -91,7 +91,11 @@ contract:
     the base revision. Each under its own heading. A tool that
     is missing is said under its heading; each other one runs and prints, then
     the request is refused naming every one missing and those that reported:
-    a check that could not run, apart from one that found something. Over
+    a check that could not run, apart from one that found something. It
+    reads the context folder --root names (before the command or after it;
+    default the one at or above the current directory) and runs git, the
+    interpreter's search and the tools from it, so it runs from any folder;
+    paths given are read from the current folder. Over
     the Python files changed (no paths given, or --base), the layout rule
     first, under its own heading: each layout path a changed line adds to a
     Python file under scripts, hooks or tests, outside the two path modules
@@ -100,8 +104,9 @@ contract:
     missing.
   - size prints each tracked Python file (a .py name or a python shebang) of
     more than --limit lines (300 without it) as '<path> <lines>', counted as
-    the working tree has them, tests included. Exit 1 when any is printed. It
-    needs no interpreter and no tools, only git.
+    the working tree has them, tests included, of the context folder --root
+    names, relative to it. Exit 1 when any is printed. It needs no
+    interpreter and no tools, only git.
 
 exit status: 0 success, 1 something is missing, refused or reported, 2 bad usage.
 """
@@ -121,9 +126,13 @@ def main():
     parser = argparse.ArgumentParser(prog="shop tools", description=__doc__, epilog=CONTRACT,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--python")
+    parser.add_argument("--root", default=layout.root_option(),
+                        help="the context folder check and size read (default: the nearest at or above the current "
+                             "directory that holds context.toml or spec/index.md)")
     sub = parser.add_subparsers(dest="command", required=True)
     given = argparse.ArgumentParser(add_help=False)   # --python after the command too: `tools probe --python <p>`
     given.add_argument("--python", default=argparse.SUPPRESS)
+    given.add_argument("--root", default=argparse.SUPPRESS)   # `tools check --base <c> --root <worktree>` (i1424)
     probe = sub.add_parser("probe", parents=[given])
     probe.add_argument("--log", action="store_true")
     probe.add_argument("--json", action="store_true")
