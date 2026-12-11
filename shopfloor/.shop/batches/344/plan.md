@@ -18,7 +18,7 @@ pull_request:
 | t2 | i1423 | pending | batch-344-i1423 |
 | t3 | i1422 | done | batch-344-i1422 |
 | t4 | i1424 | done | batch-344-i1424 |
-| t5 | i1425 | running | batch-344-i1425 |
+| t5 | i1425 | done | batch-344-i1425 |
 
 ## Plan
 
