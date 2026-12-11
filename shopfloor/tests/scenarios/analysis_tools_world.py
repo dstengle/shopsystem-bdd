@@ -10,6 +10,7 @@ import sys
 from plumbing import plugin_home
 
 MAP = ".shop/scratch/tools/coverage"
+UNCOMMITTED = "src/fresh.py"     # a Python file no commit holds (code-analysis r27)
 NAMES = ("coverage", "pytest-cov", "jedi", "ast-grep", "ruff", "vulture", "import-linter", "hypothesis")
 
 CART = """\"\"\"The cart.\"\"\"
@@ -122,7 +123,8 @@ def started(root, files=None, project=True):
 def branched(root, branch, added=None):
     """The project's commits as its base branch `main` and a branch `work` forked from it, checked out; with branch
     `differs`, src/cart.py (the file the finding is in) changed on `work`, with `others` src/other.py added on it
-    and src/cart.py left; the lines `added` ({path: text}) appended to their files on `work`; nothing with no branch
+    and src/cart.py left; with `uncommitted` src/fresh.py (UNCOMMITTED) written on `work` and no commit made of it
+    (code-analysis r27); the lines `added` ({path: text}) appended to their files on `work`; nothing with no branch
     given."""
     if not branch:
         return
@@ -132,6 +134,8 @@ def branched(root, branch, added=None):
         put(root, {"src/cart.py": (root / "src/cart.py").read_text() + "\n\ndef changed():\n    return 1\n"})
     if branch == "others":
         put(root, {"src/other.py": "def other():\n    return 1\n"})
+    if branch == "uncommitted":
+        (root / UNCOMMITTED).write_text("import os\n")
     if added:
         put(root, {path: (root / path).read_text() + text for path, text in added.items()})
 

@@ -32,6 +32,7 @@ object Python file kind of file
   relations: imports → Python file (many)
   relations: adds → layout path (many)
   relations: holds → layout path (many)
+  relations: has → uncommitted change (many)
 
 object function kind of identifier
 

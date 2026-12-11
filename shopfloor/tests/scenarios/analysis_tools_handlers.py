@@ -55,8 +55,7 @@ def files(step):
 
 
 def stand_in(step):
-    """The stand-in interpreter's config; asking for it means `tools` runs under the stand-in."""
-    return w.interpreter(step.context)
+    return w.interpreter(step.context)     # the stand-in interpreter's config: `tools` runs under the stand-in
 
 
 def name_of(np):
@@ -127,7 +126,7 @@ def given_manifest(step):
 
 # --- what holds ---
 
-ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version", "the platform", "no revision file")
+ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version", "the platform", "no revision file", "the uncommitted change")
 INTERPRETERS = {"`.venv/bin/python`": ".venv", "`venv/bin/python`": "venv", "`$VIRTUAL_ENV/bin/python`": "$VIRTUAL_ENV"}
 
 
@@ -171,7 +170,8 @@ def given_holds(step):
     elif np.startswith("the test"):
         named(step)[step.names[0]] = "tests/test_%s.py" % bare(step.names[1])
     else:
-        named(step)[step.names[0]], named(step)[step.names[1]] = FINDING.split(":")[0], FINDING
+        found = step.context.get("finding", FINDING)     # a file no commit holds yet's (code-analysis r27)
+        named(step).update({step.names[0]: found.split(":")[0], step.names[1]: found})
 
 
 @handler("GivenDoes", "execute")
@@ -194,7 +194,7 @@ def given_has(step):
         step.context.setdefault("owned", {})[step.names[-1]] = (step.subject, step.nps[0])
     else:
         named(step)[step.names[0]] = "ruff"
-        stand_in(step)["ruff"] = FINDING
+        stand_in(step)["ruff"] = step.context.get("finding", FINDING)
 
 
 @handler("GivenDoes", "define")

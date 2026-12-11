@@ -2566,26 +2566,6 @@ shall [x3: service the batches service (constant), x6: agent the driver (constan
     request(e2, batches.abandon, subject: x6, object: x1)
 ```
 
-## r277
-Retires: r205. From: i1270 r277.
-
-```reading
-While a task of an item is `running` and the workspace of the task holds a kept change that touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.
-shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change touching a feature` (parameter)]
-  while [x1: task, x2: item, x3: workspace, x4: kept change, x5: feature]
-    of(x1, x2)
-    status(x1) = `running`
-    of(x3, x1)
-    touch(subject: x4, object: x5)
-    in(x4, x3)
-  if [x6: session]
-    request(e1, batches.finish, subject: x6, object: x1)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x4)
-    name(e4, subject: x7, object: x9)
-```
-
 ## r278
 Retires: r238. From: i1270 r278.
 
@@ -4299,4 +4279,46 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     request(e2, backlog.reopen, subject: x8, object: x1)
     name(e3, subject: x8, object: x3)
     name(e4, subject: x8, object: x4)
+```
+
+## r378
+From: i1427 r378.
+
+```reading
+While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change touches a feature, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x9: service the batches service (constant)]
+  while [x1: task, x2: item, x3: batch, x4: scenario, x5: workspace, x6: kept change, x7: feature]
+    in(x2, x3)
+    of(x1, x2)
+    status(x1) = `running`
+    of(x4, x2)
+    of(x5, x1)
+    succeed(subject: x4, in: x5)
+    not
+      of(x6, x1)
+    in(x6, x5)
+    touch(subject: x6, object: x7)
+  when [x8: session]
+    request(e1, batches.finish, subject: x8, object: x1)
+  response
+    initiates(e2, subject: x9, status(x1) = `done`)
+```
+
+## r379
+Retires: r277. From: i1427 r379.
+
+```reading
+While a task of an item is `running` and a kept change of the task touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.
+shall [x6: service the batches service (constant), x7: request "the request the trigger makes" (indexical), x8: reason `kept change touching a feature` (parameter)]
+  while [x1: task, x2: item, x3: kept change, x4: feature]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x1)
+    touch(subject: x3, object: x4)
+  if [x5: session]
+    request(e1, batches.finish, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+    name(e4, subject: x6, object: x8)
 ```

@@ -55,6 +55,8 @@ been renamed or retired since.
 
 - **An item joining a group to an operation with no graph declaration no longer meets the readiness bar** (i1263, batches r377, drafting r140): `shop work ready` and `shop work batch start` name `v_graph_undeclared` with the group and the operation for each pair `shop work line --graph` wrote, a live group's as well as the item's own, so `batch start` reopens such an item instead of applying it; `work line --graph`'s refusal of a group neither the capability nor the item holds is now declared by drafting's `join graph`.
 - **`shop work ready` refuses an item whose group acts in an operation's graph and joins no graph** (i1426, items r131, r132): a group with no `graph:` pair whose line replies to an operation a member line of a graph declaration requests, or completes, returns, refuses or fails the request of an operation that has a graph declaration, is named with the graph declaration (`graph <service>.<operation>`) and `shop work line --graph`, so the item is caught at shaping rather than parked mid-batch.
+- `shop work batch done` no longer refuses a task whose branch merged another task's branch for the feature changes that branch brings in: only the task's own commits, and a merge's own resolution, are checked for touching a feature (i1427).
+- **`shop tools check --base` checks the Python files no commit holds yet** (i1429, code-analysis r27): against a revision it reads the working tree, so a new file not yet committed is linted by ruff, vulture and the layout rule, and a check that would fail on the committed branch fails before the commit.
 
 ## 0.68.0: failed tests run alone by their collected id, the batch's workspace kept for a look at a failure, and undeclared outcomes drawn as exits
 

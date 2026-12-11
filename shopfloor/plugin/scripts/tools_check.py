@@ -1,5 +1,5 @@
 """tools: ruff, vulture and import-linter over the paths given or changed (check): with no paths, the Python files
-the branch checked out changed against `--base`, else its kept changes since it forked from its base branch (`base`),
+the working tree changed against `--base`, files no commit holds yet among them (code-analysis r27), else its kept changes since it forked from its base branch (`base`),
 `main` or the branch the `base` of `.shop/delivery.toml` names (b490); none there is a refusal naming that branch
 (b293); paths given with `--base` are refused, naming the base revision (code-analysis r26). import-linter runs with `scripts/` on its path
 when `.importlinter` names a root package there (b614). A tool that is missing is a refusal naming it, once each of the
@@ -52,7 +52,8 @@ def linter_env(folder):
 
 def kept(since):
     """The Python files changed against `since`, relative to the context folder: of it alone, when it is below the top
-    level of its repository (b1064); a file moved and left as it was is no change (b1020)."""
+    level of its repository (b1064); a file moved and left as it was is no change (b1020). Against a revision (no
+    range), the working tree's: a Python file no commit holds yet is one too (code-analysis r27)."""
     folder = layout.context_folder()
     prefix = subprocess.run(["git", "rev-parse", "--show-prefix"], capture_output=True, text=True,
                             cwd=folder).stdout.strip()
@@ -61,7 +62,8 @@ def kept(since):
     if done.returncode:
         raise Refused(done.stderr.strip())
     rows = [line.split("\t") for line in done.stdout.splitlines()]
-    return [row[-1][len(prefix):] for row in rows if row[0] != "R100" and row[-1].startswith(prefix)]
+    changed = [row[-1][len(prefix):] for row in rows if row[0] != "R100" and row[-1].startswith(prefix)]
+    return changed + (tools_layout.untracked(folder) if "..." not in since else [])
 
 
 def rooted(args):
