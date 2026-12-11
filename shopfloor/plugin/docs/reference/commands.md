@@ -91,7 +91,7 @@ the item up. The rest of this page goes command by command.
   `refused`, `failed` or `broken` outcome unread on stderr: `shop A && grep b` does not hold when A is refused. A check that expects a refusal reads it:
   `shop ... 2>&1 | grep -qx "outcome: refused"`.
 - **`--root`.** `shop work` and `shop spec` take `--root <dir>` before the subcommand (default: the current directory).
-  `shop features generate` and `shop features vocab` take it after. `shop features` takes `--dir` for its feature files,
+  `shop features generate` and `shop features vocab` take it before or after. `shop features` takes `--dir` for its feature files,
   `shop tools` takes `--python` for the project's interpreter.
 - **Commits.** A `shop work` command that changes a file commits it, alone, with a message that starts with the command
   (`work shape: b250 ... idea -> shaped`), then pushes the branch to its remote. The product commands of `shop spec`
@@ -2073,6 +2073,9 @@ are not seen, so every one is reported: run your suite instead.\
 Synopsis: `shop features vocab [--check] [--tests TESTS] [--root ROOT] [FEATURE ...]`
 
 - `--tests <dir>`: where the step handlers are (default `tests/scenarios`).
+- `--root <dir>`: the context whose features and handlers are read, given before `vocab` or after it: a task's
+  worktree is audited with its own handlers from the base checkout, `shop features --root <worktree> vocab --check`.
+  The batch brief gives each task this audit command.
 
 ```console
 $ shop features vocab --check features/items.feature

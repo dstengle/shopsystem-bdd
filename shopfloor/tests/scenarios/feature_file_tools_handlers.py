@@ -12,6 +12,8 @@ import shlex
 import sys
 from pathlib import Path
 
+from plumbing import layout
+
 
 def shared(name, file):
     """A world module loaded once by path, the one the other modules load under the same name."""
@@ -25,6 +27,7 @@ def shared(name, file):
 W = shared("shop_feature_file_tools_world", "feature_file_tools_world.py")
 GEN = shared("shop_feature_file_tools_capability", "feature_file_tools_capability.py")
 ORDER = shared("shop_feature_file_tools_order", "feature_file_tools_order.py")
+WS = shared("shop_feature_file_tools_workspace", "feature_file_tools_workspace.py")     # i1437
 
 INDEX = ("---\nid: bounded-context/ex.com/prod/ctx\nlanguage: codified-2\nimports: [cli]\n---\n# ctx\n\n## Glossary\n\n"
          "- **the person** (proper noun): the human who runs the tools. Kind of: agent.\n"     # what r1 of g111's
@@ -34,7 +37,7 @@ KINDS = ("feature file", "scenario", "scenario title", "tag", "requirement tag",
          "scenario outline", "examples row", "rule block", "subdirectory", "replacement", "search text", "binding",
          "scenarios call", "test module", "step", "feature", "requirement", "requirement group", "universal condition",
          "capability", "handler", "act", "referent", "description", "precondition", "count", "restriction",
-         "upper bound", "instance", "counter-example", "boundary", "given step", "order", "verb") + GEN.REQ.KINDS
+         "upper bound", "instance", "counter-example", "boundary", "given step", "order", "verb", "workspace") + GEN.REQ.KINDS
 FILES = ("`features count`", "`features list`", "`features deprecated`", "`features bindings`")
 
 
@@ -74,10 +77,17 @@ def given_does(step):
     if W.kind(w, a) == "capability" and W.kind(w, b) == "feature":
         w["values"][b] = "features/%s.feature" % W.value(w, a)
     if W.kind(w, a) == "feature" and W.kind(w, b) in ("scenario", "step"):     # what the example's feature holds
-        w["values"][a] = w["values"].get(a) or GEN.feature(step, w, a)
-        text = (step.repo / w["values"][a]).read_text()
-        pattern = r"^\s*Scenario: (.*)$" if W.kind(w, b) == "scenario" else r"^\s*(?:Given|When|Then) (.*)$"
-        w["values"][b] = re.findall(pattern, text, re.MULTILINE)[0]
+        if a in w["values"] or layout.located(step.repo).features.is_dir():
+            held(step, w, a, b)
+        else:     # a workspace's feature, written by the When (i1437); else unread there
+            w.setdefault("later", []).append((a, b))
+
+
+def held(step, w, a, b):
+    w["values"][a] = w["values"].get(a) or GEN.feature(step, w, a)
+    text = (step.repo / w["values"][a]).read_text()
+    pattern = r"^\s*Scenario: (.*)$" if W.kind(w, b) == "scenario" else r"^\s*(?:Given|When|Then) (.*)$"
+    w["values"][b] = re.findall(pattern, text, re.MULTILINE)[0]
 
 
 @W.own("GivenDoesNot", "has", "introduce")
@@ -114,9 +124,14 @@ def argument(w, text):
 
 @W.own("WhenRuns", *FILES, "`features generate`", "`features vocab`")
 def runs(step):
-    w = W.world(step)
-    names = GEN.prepare(step) if step.command not in FILES else W.build(step) or []
-    args = shlex.split(step.command.strip("`"))[1:]
+    w, before = W.world(step), []
+    if WS.mine(w):     # the audit of a workspace's feature (i1437)
+        before, names = WS.prepare(step, w, W.facts, INDEX)
+    else:
+        for a, b in w.get("later", []):
+            held(step, w, a, b)
+        names = GEN.prepare(step) if step.command not in FILES else W.build(step) or []
+    args = before + shlex.split(step.command.strip("`"))[1:]
     for code, text in step.options:
         args += [code.strip("`")] + ([argument(w, text)] if text else [])
     step.context["result"] = step.run("features", *args, *names)
@@ -169,6 +184,15 @@ def prints_not(step):
     done = result(step)
     for np in step.nps:
         assert said(step, np) not in done.stdout, (said(step, np), done.stdout)
+
+
+@W.own("ThenExitsOk", "`features`")
+def exits_ok(step):
+    """The request completed: `features` exited 0, and an audit found every step its handler (i1437)."""
+    done = result(step)
+    assert done.returncode == 0 and "outcome: failed" not in done.stdout, (done.stdout, done.stderr)
+    if WS.mine(W.world(step)):
+        assert "every step has one handler" in done.stdout, done.stdout
 
 
 @W.own("ThenExitsErr", "`features`")
