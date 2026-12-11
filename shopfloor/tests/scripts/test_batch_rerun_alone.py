@@ -57,7 +57,7 @@ def test_kept_ids_failing_focused_are_refused_not_run_alone_again(repo, monkeypa
     from plumbing.shop_files import Refused
     batch_rerun.keep(repo, "batch-1", ["tests/x.py::test_a", "tests/x.py::test_b"])
     calls, answers = [], [(1, FAILED), (0, "2 passed\n"), (0, "9 passed\n")]
-    def run_tests(root, tree, strict, workspace, unreached, extra=None, args=()):
+    def run_tests(*_, args=(), **__):
         calls.append(list(args))
         code, out = answers.pop(0)
         return "pytest", done(code, out)
@@ -78,7 +78,29 @@ def test_a_run_alone_that_fails_names_each_broken_alone_its_failure_and_each_tha
                      "alone:tests/x.py::test_b"]
     assert said == ("\n\nsucceeded alone: tests/x.py::test_b\n\nfailure of tests/x.py::test_a:\n"
                     "E   assert False, 'alone too'")
-    assert batch_rerun.breaking_alone(done(1, FAILED), done(4, "usage error\n")) == ([], "")
+
+
+def test_a_run_alone_that_runs_none_names_each_with_its_failure_in_the_whole_run():
+    """reviews r33 (i1421): a run alone that names no failed test and does not hold ran none of them; each is named
+    with its failure in the whole run, none as succeeded alone."""
+    names, said = batch_rerun.breaking_alone(done(1, FAILED), done(4, "usage error\n"))
+    assert names == ["scenario:tests/x.py::test_a", "scenario:tests/x.py::test_b",
+                     "failure:FAILED tests/x.py::test_a - boom", "failure:FAILED tests/x.py::test_b"]
+    assert said.startswith("\n\nnot run alone: tests/x.py::test_a, tests/x.py::test_b\n\nfailure of tests/x.py::test_a:")
+    assert "succeeded alone" not in said
+
+
+def test_a_parallel_runs_ids_are_run_alone_by_the_id_collected(repo):
+    """reviews r31, r32 (i1421): xdist by group prints `<id>@<group>`; the run alone is given the id collected, and
+    a failure is read off its section under that id."""
+    out = ("___ test_a ___\nE   assert False, 'grouped'\n=== short test summary info ===\n"
+           "FAILED tests/x.py::test_a@live_logic - grouped\nFAILED tests/x.py::test_b[p@q]\n")
+    assert batch_rerun.failed(out) == ["tests/x.py::test_a", "tests/x.py::test_b[p@q]"]
+    assert batch_rerun.failure(out, "tests/x.py::test_a") == "E   assert False, 'grouped'"
+    calls = []
+    assert batch_rerun.alone(repo, "batch-1", runner(0, calls), done(1, out)) == [
+        "tests/x.py::test_a", "tests/x.py::test_b[p@q]"]
+    assert calls == [["tests/x.py::test_a", "tests/x.py::test_b[p@q]"]]
 
 
 def test_tried_alone_gives_the_run_alone_that_failed(repo):
