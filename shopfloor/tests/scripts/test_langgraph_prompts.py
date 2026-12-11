@@ -136,13 +136,14 @@ def test_a_look_at_never_submits_and_replies_done_or_failed():
 
 def test_a_look_at_commits_its_fix_on_the_branch_of_a_task():
     """i1433: the look at commits its fix on the branch of the task whose change it fixes (the first task's when
-    none), in that task's worktree, never only in the batch's workspace, which the next submit rebuilds from the
-    tasks' branches."""
+    none), in that task's worktree, never only in the batch's workspace, over which the next submit rebuilds and merges
+    the tasks' branches; i1434: an edit left uncommitted there is discarded."""
     submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
     said = filled("implementers.look at", {"scenario": ["t.py::s"], "workspace": "/w/batch-7"}, submit)
     assert "commit your fix on the branch of the task whose change it fixes (the first task's when none)" in said
     assert "in that task's worktree (`python3 /s/shop work batch resume batch-7`, run from /ctx, prints it)" in said
-    assert "never only in the batch's workspace" in said and "rebuilds from the tasks' branches" in said
+    assert "never only in the batch's workspace" in said and "rebuilds over the batch's workspace and merges the tasks' branches into it" in said
+    assert "any edit you leave uncommitted in the batch's workspace is discarded" in said      # i1434
 
 
 def test_a_build_fixes_a_mismatch_its_change_made_on_its_branch_before_done():
