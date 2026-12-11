@@ -677,6 +677,7 @@ object node run
   relations: has → next request (many)
   relations: has → exit node (one, optional)
   relations: takes → next request (many)
+  relations: has → agent model (one, optional)
 
 object read object
   relations: satisfies → restriction (many)
@@ -699,6 +700,7 @@ object failure kind of text
 
 object node binding
   relations: for → operation (one)
+  relations: has → agent role (one, optional)
 
 object option kind of code
 

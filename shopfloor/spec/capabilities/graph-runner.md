@@ -41,3 +41,11 @@ Relied on by: graphs#r70
 - [r23] While a graph holds a graph node that ends with an operation outcome and no graph transition that leaves the graph node holds the operation outcome, if the specification service runs the graph, then the graph runner shall refuse the request and name the graph node, the operation outcome, every node run of the graph, the operation outcome of every node run of the graph and the cost of every node run of the graph.
 Relied on by: graphs#r70
 
+### [g24] A node run of a node whose binding has an agent role runs on the agent model the settings file gives the agent role
+- [r24] While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent model and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent model.
+Relied on by: graphs#r70
+
+### [g25] A node run of a node whose binding has an agent role no settings file holds runs on opus
+- [r25] While an adapter contract holds a node binding for an operation and the node binding has an agent role and no settings file holds the agent role and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent model whose variant is `opus`.
+Relied on by: graphs#r70
+
