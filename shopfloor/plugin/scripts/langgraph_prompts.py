@@ -12,7 +12,7 @@ files, the kept change, the review finding, a repair's refused finishes in a row
 tests only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node
 run it follows, the context folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES)
 and what the node's grants allow (`PROMPT_TOOLS`, i1419: one python3 or git command a call, no cd, files through Read,
-Grep and Glob, Edit and Write), and ends with the JSON
+Grep and Glob, Edit and Write, files read in slices, i1444), and ends with the JSON
 reply the runtime reads (`PROMPT_REPLY`). An operation with no template is prompted by the runtime's own text."""
 import json
 
@@ -27,7 +27,10 @@ PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph 
     "files read with the Read, Grep and Glob tools and written with Edit and Write, never ls, cat, cp or another "
     "shell command. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
     "in single quotes (a single quote inside it as '\\''), never double quotes, which the grant denies as a command "
-    "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH.")
+    "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH. Keep your "
+    "context small, reading files in slices: find the place with Grep (output_mode content with -n and -A, -B or -C "
+    "context, or files_with_matches first), then Read only those lines with offset and limit; never Read a whole file "
+    "over a few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
 
 PROMPTS = {
     "build": (
