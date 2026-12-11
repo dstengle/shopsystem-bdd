@@ -235,6 +235,7 @@ object translation
 object comparison
 
 object value order
+  relations: holds → code (many)
 
 object order
   relations: on → term (many)

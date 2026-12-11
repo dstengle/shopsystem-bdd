@@ -4494,3 +4494,22 @@ shall [x7: service the batches service (constant), x8: request "the request the 
     name(e4, subject: x7, object: x4)
     name(e5, subject: x7, object: x9)
 ```
+
+## r388
+From: i1437 r388.
+
+```reading
+While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds an audit command that holds the workspace of a task of the batch.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x3: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: item]
+    status(x1) = `ready`
+    meet(subject: x1, object: x2)
+  when [x4: batch]
+    request(e1, batches.open, subject: x3, object: x4)
+  response [x6: batch brief, x7: audit command, x8: task, x9: workspace]
+    of(x8, x4)
+    of(x9, x8)
+    in(x9, x7)
+    in(x7, x6)
+    keep(e2, subject: x5, object: x6)
+```

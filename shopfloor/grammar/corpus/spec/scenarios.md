@@ -972,3 +972,22 @@ shall [x2: agent the person (constant), x5: service the scenarios service (const
     name(e4, subject: x5, object: x7)
     name(e5, subject: x5, object: x8)
 ```
+
+## r53
+From: i1437 r53.
+
+```reading
+While a step of a feature has a handler and a workspace holds the feature and the workspace holds the handler and the base checkout holds no handler, when the person audits the feature, the scenarios service shall complete the request.
+shall [x5: base checkout "the working tree the request is made in" (indexical), x7: agent the person (constant), x8: service the scenarios service (constant), x9: request "the request the trigger makes" (indexical)]
+  while [x1: step, x2: feature, x3: handler, x4: workspace]
+    of(x1, x2)
+    of(x3, x1)
+    in(x2, x4)
+    in(x3, x4)
+    not [x6: handler]
+      in(x6, x5)
+  when
+    request(e1, scenarios.audit, subject: x7, object: x2)
+  response
+    complete(e2, subject: x8, object: x9)
+```
