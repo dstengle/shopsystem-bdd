@@ -12,7 +12,8 @@ files, the kept change, the review finding, a repair's refused finishes in a row
 tests only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node
 run it follows, the context folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES)
 and what the node's grants allow (`PROMPT_TOOLS`, i1419: one python3 or git command a call, no cd, files through Read,
-Grep and Glob, Edit and Write, files read in slices, i1444), and ends with the JSON
+Grep and Glob, Edit and Write, files read in slices, i1444; each read-only lookup granted, grep, sed -n or head, named
+as one to combine with others in one call, `prompt_lookups`, decision 0199), and ends with the JSON
 reply the runtime reads (`PROMPT_REPLY`). An operation with no template is prompted by the runtime's own text."""
 import json
 
@@ -23,14 +24,31 @@ PROMPT_RULES = (
     "agents run at once on one machine. The person's live directives apply to you:\n{directives}")
 PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph settings allow (i1419): no batch.js text
     "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3 or git command a "
-    "call, no compound command (no &&, ;, | or a subshell) and no cd (give absolute paths, and git -C <folder>); "
-    "files read with the Read, Grep and Glob tools and written with Edit and Write, never ls, cat, cp or another "
-    "shell command. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
+    "call, or the read-only lookups your grants name below; no compound command (no &&, ;, | or a subshell) but one "
+    "joining those lookups, and no cd (give absolute paths, and git -C <folder>); files read with the Read, Grep and "
+    "Glob tools or those lookups and written with Edit and Write, never ls, cat, cp or another shell command your "
+    "grants do not name. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
     "in single quotes (a single quote inside it as '\\''), never double quotes, which the grant denies as a command "
     "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH. Keep your "
     "context small, reading files in slices: find the place with Grep (output_mode content with -n and -A, -B or -C "
     "context, or files_with_matches first), then Read only those lines with offset and limit; never Read a whole file "
     "over a few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
+READ_ONLY = {"Bash(grep:*)": "grep", "Bash(sed -n:*)": "sed -n", "Bash(head:*)": "head"}     # the shell lookups the
+#   runtime knows to only read files (decision 0199): each, granted, named in the prompt as a lookup to combine
+PROMPT_LOOKUPS = (
+    "\n\nRead-only lookups your grants allow: {names}. Combine several in one call, a Bash command joined by && "
+    "(as grep -n 'def run' /abs/a.py && sed -n '120,160p' /abs/a.py && head -40 /abs/b.py), so that one request "
+    "covers several lookups; never one lookup a call where several are known.")
+
+
+def prompt_lookups(grants):
+    """The text naming each read-only lookup `grants` (a node's: {"allowed tools": [...]}) allows, as lookups to
+    combine in one call (graph-runner r27, decision 0199); empty where it allows none."""
+    names = [READ_ONLY[t] for t in (grants or {}).get("allowed tools") or [] if t in READ_ONLY]
+    if not names:
+        return ""
+    return PROMPT_LOOKUPS.format(names=", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1])
+
 
 PROMPTS = {
     "build": (
@@ -144,9 +162,10 @@ def prompt_step(request):
                        "batch brief": request.get("batch brief", "")}, indent=2)
 
 
-def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None):
+def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None, grants=None):
     """The prompt of an agent node run of `operation` taking `request` after the node run `because` (its reply, errors
-    included), from its operation's template; None when the operation has none, or, for a review, no brief is named."""
+    included), from its operation's template, its rules naming the read-only lookups its node's `grants` allow; None
+    when the operation has none, or, for a review, no brief is named."""
     kind = prompt_kind(operation, because)
     if kind is None or (kind == "review" and not brief):
         return None
@@ -158,7 +177,8 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
               "times": prompt_times(request), "step": prompt_step(request), "lint": PROMPT_LINT,
               "look": PROMPT_LOOK.format(shop=shop, batch=batch, root=root),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
-              "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS}
+              "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS
+              + prompt_lookups(grants)}
     if kind == "repair":
         things["brief"] = PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
     if kind == "settle":
