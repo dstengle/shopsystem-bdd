@@ -180,6 +180,7 @@ object trigger kind of text
 object noun phrase
   relations: has → indefinite article (one)
   relations: has → word (one)
+  relations: has → determiner (one)
 
 object passive form
   relations: has → by-phrase (many)
@@ -701,4 +702,6 @@ object option kind of code
 
 object indefinite article kind of text
   relations: agrees with → word (many)
+
+object determiner kind of text
 ```

@@ -1486,7 +1486,7 @@ an attribute's value in the short form, of a value its entry declares an adjecti
 - Since: b257
 - Form: <np> is <value>
 - Functions: `t_[a-z0-9_]+_\d+_k_\w+_Is`
-- Cited by: no line
+- Cited by: parsing#r57
 - Example and its reading:
 
 ```construct

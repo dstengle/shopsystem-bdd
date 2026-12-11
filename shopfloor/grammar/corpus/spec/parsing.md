@@ -879,3 +879,22 @@ shall [x1: agent the person (constant), x3: thing `ordered` (parameter), x7: ser
     agree#2(subject: x10, with: x12)
     name(e4, subject: x7, object: x9)
 ```
+
+## r57
+From: b259 r57.
+
+```reading
+If the person parses a requirement that uses `adjective-value`, a noun phrase and a term whose part of speech is `noun`, then the language service shall refuse the request and name a noun phrase that has the determiner of the noun phrase.
+shall [x1: agent the person (constant), x3: thing `adjective-value` (parameter), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  if [x2: requirement, x4: noun phrase, x5: term]
+    use(subject: x2, object: x3)
+    use(subject: x2, object: x4)
+    part of speech(x5) = `noun`
+    use(subject: x2, object: x5)
+    request(e1, language.parse, subject: x1, object: x2)
+  response [x8: noun phrase, x9: determiner]
+    refuse(e2, subject: x6, object: x7)
+    of(x9, x4)
+    of(x9, x8)
+    name(e3, subject: x6, object: x8)
+```
