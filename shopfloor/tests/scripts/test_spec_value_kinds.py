@@ -55,18 +55,30 @@ def root():
 
 @pytest.mark.parametrize("line, value, full", [
     ("While a stage is `review`, when the person runs `work start`, `work` shall end the stage.", "`review`",
-     'the tier of the stage is `review`'),
+     'the tier of a stage is `review`'),
     ("While a stage is not `check`, when the person runs `work start`, `work` shall end the stage.", "`check`",
-     'the tier of the stage is not `check`'),
+     'the tier of a stage is not `check`'),
     ("While a stage is one of `check` or `review`, when the person runs `work start`, `work` shall end the stage.",
-     "`check`", 'the tier of the stage is one of'),
+     "`check`", 'the tier of a stage is one of'),
     ("While a file is `1.0.1`, when the person runs `work start`, `work` shall print the file.", "`1.0.1`",
-     'the version of the file is `1.0.1`'),
+     'the version of a file is `1.0.1`'),
 ])
 def test_the_short_form_of_a_noun_value_is_refused_naming_the_full_form(root, line, value, full):
     p = spec_grammar4.parse(root, line)
     assert p.tree is None and p.refusal.startswith("refused: %s is a noun" % value), p.refusal
     assert full in p.refusal and ("whose" in p.refusal) == (" one of " not in line)
+
+
+@pytest.mark.parametrize("line, full", [
+    ("While no stage is `review`, when the person runs `work start`, `work` shall end the stage.",
+     ('"the tier of no stage is `review`"', '"no stage whose tier is `review` exists"')),
+    ("While every stage is `review`, when the person runs `work start`, `work` shall end the stage.",
+     ('"the tier of every stage is `review`"', '"every stage whose tier is `review`"')),
+])
+def test_the_full_form_keeps_the_determiner_of_the_line(root, line, full):
+    p = spec_grammar4.parse(root, line)
+    assert p.tree is None and all(f in p.refusal for f in full), p.refusal
+    assert " a stage" not in p.refusal.split("write", 1)[1], p.refusal
 
 
 @pytest.mark.parametrize("line", [
