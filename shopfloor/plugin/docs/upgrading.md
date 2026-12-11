@@ -48,6 +48,13 @@ the plugin, and the session is told to update the plugin. Rewrite the file by ha
 installs by version and may not move from 4.1.0 down to 0.34.1. `shop migrate status` then lists what is pending, if
 anything.
 
+## From 0.68 to 0.69
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**work ready refuses a group missing its graph (0.69.0).** An item whose requirement group acts on a node of an operation's graph, or reaches an outcome of one, and joins no graph is refused by `shop work ready`, naming the group and the graph; add it with `shop work line <item> --graph <cap>#g<n> <service>.<operation>`.
+
 ## From 0.67 to 0.68
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository

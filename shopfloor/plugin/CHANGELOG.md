@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.69 | [0.69.0](#0690-readiness-catches-a-group-missing-its-graph-a-findings-item-read-with-its-title-and-tools-check-covering-uncommitted-files) |
 | 0.68 | [0.68.0](#0680-failed-tests-run-alone-by-their-collected-id-the-batchs-workspace-kept-for-a-look-at-a-failure-and-undeclared-outcomes-drawn-as-exits) |
 | 0.67 | [0.67.0](#0670-a-tasks-next-node-run-without-the-steps-wait-model-only-tasks-finished-without-a-build-and-a-failing-scenario-of-no-item-looked-at) |
 | 0.66 | [0.66.0](#0660-the-graph-adapter-contract-checked-in-and-compile-gaps-named-in-one-form) |
@@ -52,6 +53,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.69.0: readiness catches a group missing its graph, a finding's item read with its title, and tools check covering uncommitted files
 
 - **An item joining a group to an operation with no graph declaration no longer meets the readiness bar** (i1263, batches r377, drafting r140): `shop work ready` and `shop work batch start` name `v_graph_undeclared` with the group and the operation for each pair `shop work line --graph` wrote, a live group's as well as the item's own, so `batch start` reopens such an item instead of applying it; `work line --graph`'s refusal of a group neither the capability nor the item holds is now declared by drafting's `join graph`.
 - **`shop work ready` refuses an item whose group acts in an operation's graph and joins no graph** (i1426, items r131, r132): a group with no `graph:` pair whose line replies to an operation a member line of a graph declaration requests, or completes, returns, refuses or fails the request of an operation that has a graph declaration, is named with the graph declaration (`graph <service>.<operation>`) and `shop work line --graph`, so the item is caught at shaping rather than parked mid-batch.
