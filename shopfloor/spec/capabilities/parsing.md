@@ -199,3 +199,10 @@ the requirement `r1` holds "While the status of an item is after the status of a
 the requirement `r1` holds "While the priority of an item is after `urgent`, when the person shows the roadmap, the epics service shall return every epic."
 ```
 
+### [g57] A noun value in the short form is refused naming a full form that keeps the determiner of the line
+- [r57] If the person parses a requirement that uses `adjective-value`, a noun phrase and a term whose part of speech is `noun`, then the language service shall refuse the request and name a noun phrase that has the determiner of the noun phrase.
+
+```given
+the requirement `r1` holds "While no design-decision is `check`, when the person shows the roadmap, the epics service shall return every epic."
+```
+

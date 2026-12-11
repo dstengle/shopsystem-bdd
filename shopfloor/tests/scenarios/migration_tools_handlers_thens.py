@@ -219,12 +219,12 @@ def decision_is(step):
 def printed(step, np):
     """The words `migrate` prints for the thing a noun phrase names."""
     what = kind(np)
-    if np.startswith("`"):
-        return [M.bare(np)]
+    if np.startswith("`") or what == "term":     # a term: the rules its own Given says it violates
+        return [M.bare(np)] if what != "term" else M.violated(step, np.split()[-1])
     return {"release of this repository": [M.held(step).get(".shop/plugin-version", "").strip()],
             "upgrade step": M.pending(step), "restated file": ["spec/restated.json"],
             "capability": ["spec/capabilities/cart.md"], "initiative": ["i1"], "frozen request": ["q1"],
-            "term": step.context.get("violates") or ["v_t11"], "content": ["banana"]}[what]
+            "content": ["banana"]}[what]
 
 
 @local("ThenPrints")

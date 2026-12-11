@@ -57,6 +57,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop spec parse` refuses a noun value said in the short form naming full forms that keep the line's own determiner: "no K is `v`" is told "the T of no K is `v`" or "no K whose T is `v` exists", never "a K whose T is `v`" (b259).
+
 ## 0.72.0: a worktree's features audited before its finish, every repair linted against the batch's base, and a refusal's noun with its own article
 
 - **spec parse names a compared attribute with the article its noun takes** (b295, parsing r55): the refusal of a comparison of an attribute with no value order, and of two senses with different value orders, says "the status of an item", where it said "the status of a item".
