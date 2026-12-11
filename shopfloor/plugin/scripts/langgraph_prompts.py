@@ -84,7 +84,8 @@ PROMPT_LOOK = (": you fix the failed tests it names in the workspace it gives (t
                "the batch: reply done or failed, and the driver submits it again (r371). You commit your fix on the "
                "branch of the task whose change it fixes (the first task's when none), in that task's worktree "
                "(`{shop} work batch resume {batch}`, run from {root}, prints it), never only in the batch's "
-               "workspace, which the next submit rebuilds from the tasks' branches (i1433).")    # a look at's own words (i1422)
+               "workspace: the next submit rebuilds over the batch's workspace and merges the tasks' branches into "
+               "it (i1433), and any edit you leave uncommitted in the batch's workspace is discarded (i1434).")    # a look at's own words (i1422)
 PROMPT_LOOKED = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} once the failed tests are "
                  "fixed, or {\"outcome\": \"failed\", \"reason\": \"<why they cannot be>\"}.")    # a look at's: no batch.js text
 PROMPT_SETTLED = {"conflicting kept change": "merge", "kept change citing no item": "kept",

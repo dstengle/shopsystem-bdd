@@ -35,6 +35,7 @@ import batch_rerun
 import batch_timings
 from batch_commits import uncited
 from batch_git import (
+    discard,
     git,
     locked,
     push,
@@ -193,6 +194,7 @@ def _review(root, name):
             if fresh:
                 shutil.rmtree(trees_path(root), ignore_errors=True)
             raise
+        discard(tree)       # a change a look-at left in a kept workspace is never submitted (reviews r34, i1434)
         before = git(tree, "rev-parse", "HEAD").stdout.strip()
         where = remote(root, batch.base)
         remote_before, pushed = remote_head(root, where, batch.branch), False

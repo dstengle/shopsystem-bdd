@@ -169,6 +169,15 @@ def uncommitted(tree):
     return [line[3:] for line in out if not line[3:].startswith(scratch)]
 
 
+def discard(tree):
+    """The worktree put back to its last commit: every change not committed, staged or not, and every untracked file
+    discarded (`.shop/scratch/` and ignored files left), as `uncommitted` reads them (reviews r34, i1434)."""
+    top = layout.top_level(tree)
+    scratch = Path(os.path.relpath(layout.located(tree).scratch, top)).as_posix()
+    git(top, "reset", "-q", "--hard", "HEAD")
+    git(top, "clean", "-fdq", "-e", "/%s/" % scratch)
+
+
 def remove_tree(root, path):
     """The worktree whose workspace or top level is `path` removed, its changes with it, and git's record of it
     pruned; a missing path is no error, an empty directory is removed, and a directory that is not a worktree is left
