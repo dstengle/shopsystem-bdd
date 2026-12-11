@@ -1,1 +1,0 @@
-- **work ready refuses an operation added with no table** (i1431, items r133): an item whose model lines add an operation the domain model does not hold, while the item neither gives it a table (`work line --expose`) nor withholds it (`work line --withhold`), is refused naming the operation, so no batch lays a default table naming a command that does not exist.
