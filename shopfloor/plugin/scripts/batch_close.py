@@ -126,7 +126,10 @@ def abandon(root, name, discard=False):
         for item in items:
             backlog_lifecycle.restore(item)
         batch.status = "abandoned"
-        batch_plan.commit(root, batch, items, "%s: %s -> abandoned; %s -> ready" % (
-            command, batch.name, ", ".join(map(backlog_items.label, items))))
+        parked = _items(root, batch, "needs-input")
+        parts = ["%s -> abandoned" % batch.name]     # each item named with the status the abandon leaves it in (b918)
+        parts += ["%s -> ready" % ", ".join(map(backlog_items.label, items))] if items else []
+        parts += ["%s needs-input" % ", ".join(map(backlog_items.label, parked))] if parked else []
+        batch_plan.commit(root, batch, items, "%s: %s" % (command, "; ".join(parts)))
         _remove_trees(root, batch)
         return batch
