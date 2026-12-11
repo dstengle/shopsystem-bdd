@@ -56,6 +56,9 @@ been renamed or retired since.
 ## Unreleased
 
 - **spec parse refuses an option named twice in one trigger** (b246, parsing r54): a line whose trigger lists one code twice, as in "with the `--json` and `--json` options", is refused naming the option, where it was read as one run given the option twice.
+- **A submit discards an uncommitted change left in the batch's workspace** (i1434, reviews r34): `shop work batch review` puts the batch's workspace back to its last commit before it rebuilds the specification, so an edit a look-at left uncommitted there is never submitted and the submit is no longer refused with git's own message; the look-at prompt says the next submit rebuilds over the workspace and discards such an edit.
+- **work batch review keeps a task's change to its changelog entry made after a kept workspace gathered the entry** (i1435, batches r385): the change is written into the changelog in place of the text gathered, where the submit was refused as a conflicting kept change with no next request.
+- **work batch done refuses a changelog entry naming a retired command** (i1436, batches r387, r386): a task whose entry in `changelog.d` names a command or name the plugin has deleted is refused at its finish, naming the command, the entry and the `changelog entry mentioning a retired command` reason, and the driver repairs it with the entry; before, only the whole-suite review caught it, once the entry was gathered into the changelog.
 
 ## 0.70.0: an added operation exposed or withheld before it is ready, each task's lint command in its brief, and a graph line removed with its group's last line
 

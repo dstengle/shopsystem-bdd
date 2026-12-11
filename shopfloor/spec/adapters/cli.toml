@@ -1032,6 +1032,7 @@ item = { positional = 1 }
 command = "work batch review"
 requirements = [
   "batches#r295: While a task of a batch has a changelog entry, when the driver submits the batch, the batches service shall keep a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.",
+  "batches#r385: While a workspace of a batch holds a changelog that holds the changelog entry of a task of the batch and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.",
   "review-guarantees#r1: When the batches service submits a batch, `pr-reviewer` shall review the proposed change of the batch.",
   "reviews#r2: While the status of an item in a batch is `needs-input` and a kept change cites the item, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the kept change.",
   "reviews#r5: While a batch is `building` and every task of the batch is `done`, when the person submits the batch, the batches service shall keep a proposed change of the batch and set the status of the batch to `in-review`.",
@@ -1055,6 +1056,7 @@ requirements = [
   "reviews#r31: While a batch is `building` and every task of the batch is `done` and a test run of the batch is `parallel` and a scenario breaks in the workspace of the batch and every scenario that breaks in the workspace of the batch succeeds alone in the workspace of the batch, when the person submits the batch, the batches service shall keep a proposed change of the batch, set the status of the batch to `in-review` and name every scenario that succeeds alone in the workspace of the batch.",
   "reviews#r32: While a batch is `building` and every task of the batch is `done` and a test run of the batch is `parallel` and a scenario breaks in the workspace of the batch and the scenario breaks alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario, every scenario that succeeds alone in the workspace of the batch and the `breaking scenario` reason.",
   "reviews#r33: While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch and the scenario does not break alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.",
+  "reviews#r34: While a batch is `building` and every task of the batch is `done` and the workspace of the batch holds an uncommitted change, when the person submits the batch, the batches service shall keep a proposed change of the batch that does not hold the uncommitted change and set the status of the batch to `in-review`.",
 ]
 [operations."batches.submit".parameters]
 batch = { positional = 1 }
@@ -2565,6 +2567,7 @@ requirements = [
   "batches#r375: While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement group, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement group` reason.",
   "batches#r378: While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change touches a feature, when a session finishes the task, the batches service shall set the status of the task to `done`.",
   "batches#r379: While a task of an item is `running` and a kept change of the task touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.",
+  "batches#r387: While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired command, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired command, the changelog entry and the `changelog entry mentioning a retired command` reason.",
 ]
 [operations."batches.finish".parameters]
 batch = { positional = 1, example = "batch-1" }

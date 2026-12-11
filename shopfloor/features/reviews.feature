@@ -502,3 +502,20 @@ Feature: Reviews
     And the batches service names the failure f1
     And the scenario s1 has the failure f1
     And the batches service names `breaking scenario`
+
+  @g34 @r34
+  Scenario: A batch submitted while its workspace holds an uncommitted change is put up for review with no uncommitted change in its proposed change
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And the status of the task t1 is `done`
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And an uncommitted change u1
+    And the workspace w1 holds the uncommitted change u1
+    When the person submits the batch b1
+    Then the batches service keeps the proposed change p1
+    And the batch b1 has the proposed change p1
+    And the proposed change p1 does not hold the uncommitted change u1
+    And the batches service sets the status of the batch b1 to `in-review`

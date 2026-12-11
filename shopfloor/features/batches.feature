@@ -3506,3 +3506,68 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service keeps the batch brief b2
     And the batch brief b2 holds no lint command
+
+  @g385 @r385
+  Scenario: A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, not refused as a conflicting kept change
+    Given a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And a task t1
+    And the batch b1 has the task t1
+    And a changelog entry c2
+    And the task t1 has the changelog entry c2
+    And a changelog c1
+    And the changelog c1 holds the changelog entry c2
+    And the workspace w1 holds the changelog c1
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And the workspace w1 does not hold the kept change k1
+    And the kept change k1 touches the changelog entry c2
+    And a changelog entry c4
+    And a task t2
+    And the batch b1 has the task t2
+    And the task t2 has the changelog entry c4
+    When the driver submits the batch b1
+    Then the batches service keeps the kept change k1
+    And the batches service keeps the changelog c3
+    And the changelog c3 holds the changelog entry c2
+    And the batches service does not keep the changelog entry c4
+
+  @g386 @r386
+  Scenario: A task whose finish is refused for a changelog entry mentioning a retired command, at most twice in a row, is repaired
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And a refused finish r4
+    And the task t1 has the refused finish r4
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a retired command r1
+    And the changelog entry c1 mentions the retired command r1
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `changelog entry mentioning a retired command` reason
+    Then the task t1 has the refused finish r5
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the changelog entry c1 and the refused finish r5 and the batch brief b2
+
+  @g387 @r387
+  Scenario: A task whose changelog entry mentions a retired command is not finished, naming the retired command and the changelog entry mentioning a retired command reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a retired command r1
+    And the changelog entry c1 mentions the retired command r1
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the retired command r1
+    And the batches service names the changelog entry c1
+    And the batches service names `changelog entry mentioning a retired command`
