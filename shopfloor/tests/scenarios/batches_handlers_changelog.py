@@ -13,7 +13,7 @@ from plumbing import plugin_home
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g295", "g296"}
+GROUPS = {"g295", "g296", "g385"}
 
 
 def mine(step):
