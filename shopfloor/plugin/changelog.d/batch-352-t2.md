@@ -1,1 +1,0 @@
-- **work batch review keeps a task's change to its changelog entry made after a kept workspace gathered the entry** (i1435, batches r385): the change is written into the changelog in place of the text gathered, where the submit was refused as a conflicting kept change with no next request.
