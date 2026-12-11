@@ -8,7 +8,7 @@ module: analysis
 specifies: service code analysis
 language: codified-2
 retired: [g12, r12]
-unbuilt: []
+unbuilt: [r28]
 ---
 
 # Code analysis
@@ -122,6 +122,9 @@ Restates: analysis-tools#r52@0.29.
 
 ### [g27] Linting this repository with a base revision checks a Python file no commit holds yet
 - [r27] While a Python file has an uncommitted change and the Python file holds a finding of an analysis tool, when the person lints this repository with a base revision, the code analysis service shall return the finding and fail the check.
+
+### [g28] A Python file a change leaves over the size limit fails the lint where the settings hold the size rule
+- [r28] While a Python file differs from the base branch and the Python file exceeds the `300` size limit and a settings file holds a size rule, when the person lints this repository, the code analysis service shall return the Python file and the line count of the Python file, fail the check and name the Python file.
 
 ## Dropped
 - analysis-tools#r17@0.29: retired with code-analysis#r12 by b942.

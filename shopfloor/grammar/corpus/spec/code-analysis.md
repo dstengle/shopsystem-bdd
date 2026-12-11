@@ -449,3 +449,23 @@ shall [x5: agent the person (constant), x6: repository "the repository the reque
     return(e2, subject: x8, object: x3)
     fail(e3, subject: x8, object: x9)
 ```
+
+## r28
+From: i1441 r28.
+
+```reading
+While a Python file differs from the base branch and the Python file exceeds the `300` size limit and a settings file holds a size rule, when the person lints this repository, the code analysis service shall return the Python file and the line count of the Python file, fail the check and name the Python file.
+shall [x2: base branch "the base branch of the repository the request is made in" (indexical), x3: size limit `300` (parameter), x6: agent the person (constant), x7: repository "the repository the request is made in" (indexical), x8: service the code analysis service (constant), x10: check "the check the trigger makes" (indexical)]
+  while [x1: Python file, x4: settings file, x5: size rule]
+    differ(subject: x1, from: x2)
+    exceed(subject: x1, object: x3)
+    in(x5, x4)
+  when
+    request(e1, code analysis.lint, subject: x6, object: x7)
+  response [x9: line count]
+    return(e2, subject: x8, object: x1)
+    of(x9, x1)
+    return(e3, subject: x8, object: x9)
+    fail(e4, subject: x8, object: x10)
+    name(e5, subject: x8, object: x1)
+```

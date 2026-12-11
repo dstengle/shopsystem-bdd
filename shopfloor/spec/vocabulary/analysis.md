@@ -93,3 +93,4 @@ module: analysis
 - **platform note** (noun) → object platform note. The note of the SessionStart hook that the grammar tools are installed on Linux x86_64 only, and that a devcontainer or a GF built by hand and named by `$SHOPSYSTEM_GF` stands in for it, in place of the install command.
 - **revision file** (noun) → object revision file. The file `coverage.at` that `tools map` writes beside a coverage map, holding the revision the coverage map was made at.
 - **base revision** (noun) → object base revision. A commit a lint request names, the Python files that differ from it being the ones linted.
+- **line count** (noun) → object line count. The number of lines a Python file holds, as `tools size` counts them.
