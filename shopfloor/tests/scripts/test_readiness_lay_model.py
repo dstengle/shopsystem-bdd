@@ -52,6 +52,7 @@ def test_an_item_with_a_model_line_a_term_and_a_line_is_ready(modelled):
     ok(work(modelled, "line", "b1", "--into", "notebook", "--term", TERM))
     ok(work(modelled, "line", "b1", "--into", "notebook", "--relation", "note: pinned on → tag (one, optional)"))
     ok(work(modelled, "line", "b1", "--into", "notebook", LINE))
+    ok(work(modelled, "line", "b1", "--withhold", "notes.pin"))
     blocks = backlog_section.read(backlog_items.find(modelled, "b1"), "b1")
     assert blocks.models[0].lines == ("service notes", "  operation pin(note)  outcomes: done", "", "object note",
                                       "  relations: pinned on → tag (one, optional)")

@@ -308,6 +308,20 @@ i1 "A command-line notes tool": notes#r5 If the person removes a note whose stat
 i1 "A command-line notes tool": notes#g5 serves clear-notes
 ```
 
+Each operation the item's model adds is one the person runs, so the item exposes each in the CLI adapter contract
+(`--expose`): its tables are written from the domain model's operation, and `shop work ready` refuses an operation the
+item neither exposes nor withholds.
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop work line i1 --expose notes.add
+i1 "A command-line notes tool": the operation table of notes.add
+$ shop work line i1 --expose notes.list
+i1 "A command-line notes tool": the operation table of notes.list
+$ shop work line i1 --expose notes.remove
+i1 "A command-line notes tool": the operation table of notes.remove
+```
+
 Then it rates the item and readies it: on a copy of `spec/` with the item applied, every line parses to one meaning,
 no two lines clash, every operation of the model is requested by a line and its refusal stated by one, and each group
 can be written as a scenario.
@@ -849,7 +863,9 @@ i2 "The notes kept by a note storage port": notes#g10 serves find-notes
 ```
 
 And the port's own lines, what the note storage service does when the notes service asks, each naming the core lines
-that rely on it (`--relied-on-by`): a port line no core line relies on is refused too.
+that rely on it (`--relied-on-by`): a port line no core line relies on is refused too. The port's operations are the
+notes service's to call, not the person's, so no command of the program runs them: the item withholds each from the
+CLI adapter contract (`--withhold`), and `shop work ready` refuses an operation the item neither exposes nor withholds.
 
 <!-- docs: context docs/examples/notes-cli -->
 ```console
@@ -859,6 +875,10 @@ i2 "The notes kept by a note storage port": note-storage#r1 relied on by notes#r
 $ shop work line i2 --into note-storage --group "Fetching the notes returns every note" "When the notes service fetches the notes, the note storage service shall return every note." --relied-on-by notes#r7
 i2 "The notes kept by a note storage port": note-storage#r2 When the notes service fetches the notes, the note storage service shall return every note.
 i2 "The notes kept by a note storage port": note-storage#r2 relied on by notes#r7
+$ shop work line i2 --withhold note-storage.store
+i2 "The notes kept by a note storage port": the operation note-storage.store withheld
+$ shop work line i2 --withhold note-storage.fetch
+i2 "The notes kept by a note storage port": the operation note-storage.fetch withheld
 $ shop work rate i2 --value medium-value --urgency low-urgency --size small
 i2 "The notes kept by a note storage port" shaped
 $ shop work ready i2

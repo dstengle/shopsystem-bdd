@@ -661,3 +661,9 @@ graph: batches.run
 graph: batches.run
 - [r380] While a batch has at most one refused conclude, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall review the proposed change of the batch.
 
+### [g383] A batch opened where the layout rule is held keeps a brief whose lint command names each task's workspace and the batch's base revision
+- [r383] While a settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a lint command that holds the workspace of a task of the batch and the base revision of the batch.
+
+### [g384] A batch opened where no layout rule is held keeps a brief with no lint command
+- [r384] While no settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint command.
+

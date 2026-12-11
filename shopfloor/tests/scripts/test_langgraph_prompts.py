@@ -38,6 +38,14 @@ def test_a_build_is_asked_as_the_workflow_s_implementer_brief():
     assert "Every commit ends with `Item: i9`." in said and said.endswith(lp.PROMPT_REPLY)
 
 
+def test_a_build_runs_the_brief_s_lint_command_in_its_worktree():
+    """The build runs its task's lint command as the brief gives it, rooted at its worktree, never in the base
+    checkout (i1432)."""
+    said = filled("implementers.build", {"batch brief": "/b/brief.md"})
+    assert "run your task's lint command as the brief gives it" in said
+    assert "--root <your worktree> --base <the batch's base>" in said and "never the base checkout" in said
+
+
 def test_a_repair_after_a_refused_finish_names_the_refusal_and_its_errors():
     because = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking",
                "errors": [{"reason": "chore breaking", "names": ["check:make lint", "test:tests/a.py::t"]}]}
@@ -124,3 +132,23 @@ def test_a_look_at_never_submits_and_replies_done_or_failed():
     assert "never work batch review, never the whole suite" in said and "never submit the batch" in said
     assert "steps 5-7" not in said and "building-a-batch" not in said and "work batch park" not in said
     assert "the driver submits it again" in said and said.endswith(lp.PROMPT_LOOKED)
+
+
+def test_a_look_at_commits_its_fix_on_the_branch_of_a_task():
+    """i1433: the look at commits its fix on the branch of the task whose change it fixes (the first task's when
+    none), in that task's worktree, never only in the batch's workspace, which the next submit rebuilds from the
+    tasks' branches."""
+    submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
+    said = filled("implementers.look at", {"scenario": ["t.py::s"], "workspace": "/w/batch-7"}, submit)
+    assert "commit your fix on the branch of the task whose change it fixes (the first task's when none)" in said
+    assert "in that task's worktree (`python3 /s/shop work batch resume batch-7`, run from /ctx, prints it)" in said
+    assert "never only in the batch's workspace" in said and "rebuilds from the tasks' branches" in said
+
+
+def test_a_build_fixes_a_mismatch_its_change_made_on_its_branch_before_done():
+    """i1433: a builder that sees a mismatch its own change made (a contract test such as test_adapter_cli_check)
+    fixes it on its branch before replying done, as batch.js's implementerBrief says."""
+    said = filled("implementers.build", {"batch brief": "/b/brief.md"})
+    fix = ("A mismatch your own change made (a contract test such as test_adapter_cli_check failing) you fix on your "
+           "task's branch before you reply done.")
+    assert fix in said and fix in workflow_text()

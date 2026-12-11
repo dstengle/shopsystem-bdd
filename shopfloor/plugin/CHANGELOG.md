@@ -55,6 +55,8 @@ been renamed or retired since.
 ## Unreleased
 
 - **`shop work line --remove` of a group's last line takes the group's graph line out too, and `shop work line <item> --remove-graph <cap>#g<n>` takes a graph line out on its own** (i1430, drafting r141, r142, r143): `work ready` no longer refuses a graph line naming a group the item no longer holds; removing a graph line the item does not hold is refused, naming it.
+- **work ready refuses an operation added with no table** (i1431, items r133): an item whose model lines add an operation the domain model does not hold, while the item neither gives it a table (`work line --expose`) nor withholds it (`work line --withhold`), is refused naming the operation, so no batch lays a default table naming a command that does not exist.
+- **A batch brief gives each task its lint command** (i1432, batches r383, r384): where `.shop/delivery.toml` holds the layout code rule, each task's section of the brief `work batch start` writes holds `shop tools check --root <the task's worktree> --base <the batch's base>`, and the implementer's agent definition and its build prompt (batch.js, the langgraph program) run it as written, so the check covers the task's own change and not the base checkout.
 
 ## 0.69.0: readiness catches a group missing its graph, a finding's item read with its title, and tools check covering uncommitted files
 

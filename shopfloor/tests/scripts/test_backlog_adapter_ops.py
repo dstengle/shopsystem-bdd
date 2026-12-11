@@ -9,6 +9,7 @@ import backlog_adapter
 import backlog_adapter_ops
 import backlog_model
 import backlog_section
+from plumbing import layout
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "domain-model" / "spec"
 PIN = '[operations."notes.pin"]\ncommand = "notes pin"'
@@ -59,3 +60,17 @@ def test_an_operation_the_item_tables_or_withholds_gets_only_the_item_s(tmp_path
     backlog_adapter_ops.lay(other, _blocks(lines, withheld=["notes.pin"]), [])
     assert adapter_tables.table(_contract(other), "notes.pin") is None
     assert "notes.pin" in adapter_tables.unexposed(_contract(other))
+
+
+def test_an_unoffered_operation_is_refused_whatever_the_contract_holds(tmp_path):
+    lines = ["service notes", "  operation pin(note)  outcomes: done"]
+    bare = _root(tmp_path / "bare")
+    (layout.default(bare).adapter_contracts / "cli.toml").unlink()
+    tabled = _root(tmp_path / "tabled")
+    (layout.default(tabled).adapter_contracts / "cli.toml").write_text(_contract(tabled) + "\n" + PIN + "\n")
+    withheld = _root(tmp_path / "withheld")
+    backlog_adapter_ops.lay(withheld, _blocks(["service notes"], withheld=["notes.pin"]), [])
+    for root in (bare, tabled, withheld):
+        reasons = backlog_adapter_ops.unoffered(root, _blocks(lines))
+        assert len(reasons) == 1 and reasons[0].startswith("notes.pin: "), root
+    assert backlog_adapter_ops.unoffered(bare, _blocks(lines, withheld=["notes.pin"])) == []

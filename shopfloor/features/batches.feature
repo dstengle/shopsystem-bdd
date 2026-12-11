@@ -3473,3 +3473,36 @@ Feature: Batches
     And the batch b1 has the refused conclude r4
     When the reviews service completes the request to conclude the review r3
     Then the batches service does not keep the refused conclude r4
+
+  @g383 @r383
+  Scenario: A batch opened where the layout rule is held keeps a brief whose lint command names each task's workspace and the batch's base revision
+    Given a layout rule l1
+    And a settings file s1
+    And the settings file s1 holds the layout rule l1
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a batch b1
+    And a workspace w1
+    And a lint command l2
+    And a batch brief b2
+    When the person opens the batch b1
+    Then the batch b1 has the task t1
+    And the task t1 has the workspace w1
+    And the lint command l2 holds the workspace w1
+    And the batches service keeps the batch brief b2
+    And the batch brief b2 holds the lint command l2
+    And the batches service keeps the base revision b3
+    And the batch b1 has the base revision b3
+
+  @g384 @r384
+  Scenario: A batch opened where no layout rule is held keeps a brief with no lint command
+    Given no settings file holds a layout rule
+    And an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a batch b1
+    And a lint command l1
+    When the person opens the batch b1
+    Then the batches service keeps the batch brief b2
+    And the batch brief b2 holds no lint command

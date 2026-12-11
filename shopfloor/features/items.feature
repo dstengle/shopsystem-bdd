@@ -1995,3 +1995,18 @@ Feature: Items
     Then the backlog service refuses this request
     And the backlog service names the requirement group r1
     And the backlog service names the graph declaration g1
+
+  @g133 @r133
+  Scenario: An item whose model line adds an operation it neither exposes nor withholds is not readied
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a model line m1
+    And an operation o1
+    And the model line m1 specifies the operation o1
+    And the item i1 holds the model line m1
+    And this domain model does not hold the operation o1
+    And the item i1 holds no operation table of the operation o1
+    And the item i1 does not hold the operation o1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the operation o1
