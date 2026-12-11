@@ -1,11 +1,11 @@
 ---
 id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-355
 kind: batch
-status: building
+status: in-review
 base: main
 forked_from: c50e4676afde5cdbab3200f50f1bc7e67158b8ce
 branch: batch-355
-pull_request:
+pull_request: https://github.com/dstengle/shopsystem-bdd/pull/376
 ---
 
 # batch-355
