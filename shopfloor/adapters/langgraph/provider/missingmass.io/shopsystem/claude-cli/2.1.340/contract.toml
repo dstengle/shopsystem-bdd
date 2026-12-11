@@ -12,6 +12,7 @@ requirements = [
   "print#r1: When a client prompts a plugin agent, the Claude CLI shall run the plugin agent once and return a final result.",
   "print#r2: While a client prompts a plugin agent with the setting sources empty, the Claude CLI shall grant the plugin agent only the permission mode and the allowed tools of the request.",
   "print#r3: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the reply of the plugin agent, whether it is an error and the cost of the run.",
+  "print#r4: While a client prompts a plugin agent with appended project instructions and the setting sources empty, the Claude CLI shall run the plugin agent with the project instructions in its system prompt and grant it only the permission mode and the allowed tools of the request.",
 ]
 terms = [
   "the Claude CLI (proper noun): The command-line tool `claude`, at the version installed, 2.1.340, run in print mode.",
@@ -19,7 +20,8 @@ terms = [
   "final result (noun): The one JSON object `claude -p --output-format json` prints on its standard output once the agent's turn ends: `result`, the agent's reply as text; `is_error`, whether the run ended in an error; `total_cost_usd`, the run's cost in dollars. `is_error` is true or false. The process exits 0 when a tool denied left the agent's work undone, `is_error` false and the tool in `permission_denials`, and exits 1 on a final result whose `is_error` is true, so the result is read, never the exit.",
   "permission mode (noun): The mode --permission-mode grants the agent's tool calls: default, acceptEdits, plan or bypassPermissions.",
   "allowed tool (noun): A tool, or a tool with its argument pattern, --allowedTools lets the agent call without asking.",
-  "prompt (verb, action): Run a plugin agent headless with `claude -p <prompt> --output-format json --setting-sources '' --plugin-dir <plugin> --agent <agent>`, adding --permission-mode and --allowedTools when the request grants them; `--setting-sources ''` reads no user, project or local settings, so the agent has only the permissions the request grants. Forms: prompts, prompted. Frame: <actor> prompts <plugin agent>.",
+  "project instructions (noun): Text --append-system-prompt adds to the agent's system prompt: the context's CLAUDE.md files, which `--setting-sources ''` would otherwise leave out with the project's settings.",
+  "prompt (verb, action): Run a plugin agent headless with `claude -p <prompt> --output-format json --setting-sources '' --plugin-dir <plugin> --agent <agent>`, adding --permission-mode and --allowedTools when the request grants them and --append-system-prompt when it gives project instructions; `--setting-sources ''` reads no user, project or local settings, so the agent has only the permissions the request grants. Forms: prompts, prompted. Frame: <actor> prompts <plugin agent>.",
 ]
 
 [objects."plugin agent"]
@@ -39,6 +41,7 @@ parameters = [
   "prompt (text)",
   "permission mode (text)",
   "allowed tools (text)",
+  "project instructions (text)",
 ]
 outcomes = [
   "returned → a final result",
@@ -47,4 +50,5 @@ requirements = [
   "print#r1: When a client prompts a plugin agent, the Claude CLI shall run the plugin agent once and return a final result.",
   "print#r2: While a client prompts a plugin agent with the setting sources empty, the Claude CLI shall grant the plugin agent only the permission mode and the allowed tools of the request.",
   "print#r3: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the reply of the plugin agent, whether it is an error and the cost of the run.",
+  "print#r4: While a client prompts a plugin agent with appended project instructions and the setting sources empty, the Claude CLI shall run the plugin agent with the project instructions in its system prompt and grant it only the permission mode and the allowed tools of the request.",
 ]

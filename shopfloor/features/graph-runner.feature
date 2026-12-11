@@ -107,3 +107,45 @@ Feature: Graph runner
     And the node run n6 has the cost c1
     And the graph runner names the cost c2
     And the node run n7 has the cost c2
+
+  @g24 @r24
+  Scenario: A node run of a node whose binding has an agent role runs on the agent model the settings file gives the agent role
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And an agent model a3
+    And the agent role a2 has the agent model a3
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the agent model a3
+
+  @g25 @r25
+  Scenario: A node run of a node whose binding has an agent role no settings file holds runs on opus
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And no settings file holds the agent role a2
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the variant of the agent model a3 is `opus`
+    And the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the agent model a3

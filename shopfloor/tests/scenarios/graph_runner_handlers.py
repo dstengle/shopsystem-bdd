@@ -1,6 +1,6 @@
 """features/graph-runner.feature (i1295, i1383): the graph the Givens describe built by graph_runner_programs as a
 program of today's runtime and a routing table its stand-in route command answers from, run by graph_runner_world, and
-the Thens read off its final state, its refusal or the route calls it made: the node runs it keeps, the next request
+the Thens read off its final state, its refusal or the route calls it made: the node runs it keeps and the agent model each runs on, the next request
 each takes with the reply it follows, the node runs it routes, the outcome it returns and what its refusal names. A
 handler takes a step only in a scenario of the graph-runner capability (`mine`) and passes on every other."""
 import importlib.util
@@ -81,10 +81,33 @@ def run_then(step):
             w.setdefault("kept", {})[step.names[-1]] = ran["runs"]
     elif step.term in ("take", "takes") and positive:
         takes(w, subject, step.names[-1])
-    elif step.term in ("has", "have") and w["kinds"].get(subject) == "node run":
+    elif step.term in ("has", "have") and (w["kinds"].get(subject) == "node run"
+                                            or step.text.startswith("the node run %s " % subject)):
         X.has_run(w, step)
+    elif step.term in ("has", "have") and w["kinds"].get(subject) == "graph node" and positive:
+        ran_of(w, subject, step.names[-1])
     else:
         return False
+    return None
+
+
+def ran_of(w, node, run):
+    """`the graph node g2 has the node run n2`: a node run of the graph node's operation kept, the node run bound to
+    it."""
+    assert any(r.get("node") == w["bound"][node] for r in w["ran"].get("runs") or []), (node, w["ran"])
+    w["bound"][run] = w["bound"][node]
+
+
+@W.local("ThenK_A", "agent model")
+def variant(step):
+    """`the variant of the agent model a3 is `opus``: the model each agent node run of the graph kept, the agent model
+    bound to it (r25)."""
+    if not mine(step):
+        return False
+    w, want = X.world(step), step.values[0].strip("`")
+    held = [r for r in w["ran"].get("runs") or [] if r.get("model")]
+    assert held and all(r["model"] == want for r in held), (step.text, w["ran"])
+    w["bound"][step.names[0]] = want
     return None
 
 

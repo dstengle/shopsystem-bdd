@@ -127,3 +127,48 @@ shall [x5: service the specification service (constant), x6: service the graph r
         of(x12, x11)
         name(e7, subject: x6, object: x12)
 ```
+
+## r24
+From: i1453 r24.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent model and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent model.
+shall [x9: service the specification service (constant), x10: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x5: settings file, x6: agent model, x7: graph, x8: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    in(x4, x5)
+    of(x6, x4)
+    for(x8, x3)
+    in(x8, x7)
+  when
+    request(e1, graph runner.run, subject: x9, object: x7)
+  response [x11: node run]
+    of(x11, x8)
+    of(x6, x11)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r25
+From: i1453 r25.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and no settings file holds the agent role and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent model whose variant is `opus`.
+shall [x8: service the specification service (constant), x9: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x6: graph, x7: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    not [x5: settings file]
+      in(x4, x5)
+    for(x7, x3)
+    in(x7, x6)
+  when
+    request(e1, graph runner.run, subject: x8, object: x6)
+  response [x10: node run, x11: agent model]
+    of(x10, x7)
+    variant(x11) = `opus`
+    of(x11, x10)
+    keep(e2, subject: x9, object: x10)
+```

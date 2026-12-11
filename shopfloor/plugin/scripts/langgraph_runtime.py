@@ -5,7 +5,8 @@ after it (`PROGRAM`); what runs a node is langgraph_nodes', embedded before it.
 
 The program is wiring only: it decides nothing a requirement line says. A node per operation runs what its binding
 invokes with the things of the next request it takes (`runner`): a script command as the CLI adapter runs it, a plugin
-agent headless, the entry node nothing. A node run sent a next request runs its task's chain in the same LangGraph node
+agent headless on the agent model its node names, which its node run keeps (graph-runner r24, r25), the entry node
+nothing. A node run sent a next request runs its task's chain in the same LangGraph node
 run, each next node run its routing returns naming a thing beyond the run's own starting as soon as its own returns,
 never at the end of LangGraph's step (`chained`, `joined`, r23, i1416). Each node run is then routed (graph-runner r19):
 its reply written to the run folder (`FOLDER`, `<run>.json`) and the route command of the graph's service
@@ -128,7 +129,7 @@ def once(node, request, because, inputs):
         said = run_script(bound["script command"], words)
     elif "plugin agent" in bound:
         said = run_agent(bound["plugin agent"], prompt(node, request, because), grants=node.get("grants"),
-                         keep=findings(because))
+                         keep=findings(because), model=node.get("model"))
     else:
         said = reply(None)
     ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])
@@ -139,6 +140,7 @@ def once(node, request, because, inputs):
         way = routed(node["operation"], said, request, inputs, ident)
     return {"id": ident, "node": node["operation"], "request": request,
             "follows": (because or {}).get("run"), "arguments": list(words),
+            "model": node.get("model") if "plugin agent" in bound else None,
             **{k: said[k] for k in ("outcome", "reason", "errors", "content", "cost")},
             "requests": way.get("requests") or [], "ends": way.get("ends"), "refused": way.get("refused")}
 
