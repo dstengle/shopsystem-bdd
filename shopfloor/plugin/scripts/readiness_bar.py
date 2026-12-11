@@ -21,6 +21,7 @@ from pathlib import Path
 
 import backlog_chore
 import backlog_forms
+import backlog_graph
 import backlog_lines
 import features_generate
 import model_decisions
@@ -124,6 +125,7 @@ def _broken(copy, blocks, before):
             reasons += _modelled(blocks, name, labels.get(name, ""), args)
     reasons += readiness_bound.reasons(found - before, ops, labels)
     reasons += readiness_bound.transitions(found - before, facts, mine, labels)     # v_m9 of its own line (b731)
+    reasons += backlog_graph.undeclared(blocks, found - before, labels, mine)      # a live group's pair (r377)
     return list(dict.fromkeys(reasons))
 
 

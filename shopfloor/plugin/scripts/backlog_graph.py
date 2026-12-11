@@ -5,7 +5,9 @@ block of the capability (backlog_section), one commit of the item. Laid by `lay`
 <operation>, ...` line under its heading in the capability file, after its `serves:` line (spec_read reads it, `spec
 compile --operation` its members, `spec check` its declaration: v_graph_undeclared); the pairs of the item's own groups
 carried to their new ids by `renumbered` (backlog_renumber), as backlog_serves' are. Whether the operation has a graph
-declaration is `spec check`'s, not this command's: the declaration may come by the same item's model lines."""
+declaration is `spec check`'s, not this command's: the declaration may come by the same item's model lines; the
+readiness bar names each pair of the item whose operation has none once laid, the item's own group or a live one
+(`undeclared`, batches r377, i1263)."""
 import re
 
 import backlog_serves
@@ -59,6 +61,17 @@ def cmd(args):
     commit(args.root, item, "work line: %s %s#%s joins %s" % (label(item), capability, gid, operation))
     print("%s: %s#%s joins %s" % (label(item), capability, gid, operation))
     return 0
+
+
+def undeclared(blocks, violations, labels, mine):
+    """The readiness bar's reason of each v_graph_undeclared among `violations` ((code, args)) of a pair the item's
+    blocks write, naming its group and its operation; a group of `mine`, the item's own, named by the bar already."""
+    pairs = {("%s#%s" % (b.capability, gid), operation) for b in blocks for gid, operation in b.graphs}
+    rule = "v_graph_undeclared"
+    return ["%s: %s %s: with %s" % (group, rule, labels.get(rule, ""), operation)
+            for name, args in sorted(violations) if name == rule and len(args) == 2
+            for group, operation in [(args[0].rsplit("/", 1)[-1], args[1])]
+            if (group, operation) in pairs and group not in mine]
 
 
 def renumbered(block, pairs):
