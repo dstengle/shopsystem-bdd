@@ -856,3 +856,26 @@ shall [x1: agent the person (constant), x3: thing `value-compare` (parameter), x
     agree#2(subject: x9, with: x11)
     name(e4, subject: x6, object: x8)
 ```
+
+## r56
+From: i1439 r56.
+
+```reading
+If the person parses a requirement that uses `ordered` and a code that the value order of a term does not hold, then the language service shall refuse the request and name the code and a noun phrase whose indefinite article agrees with the word of the noun phrase.
+shall [x1: agent the person (constant), x3: thing `ordered` (parameter), x7: service the language service (constant), x8: request "the request the trigger makes" (indexical)]
+  if [x2: requirement, x4: code, x5: term, x6: value order]
+    use(subject: x2, object: x3)
+    of(x6, x5)
+    not
+      in(x4, x6)
+    use(subject: x2, object: x4)
+    request(e1, language.parse, subject: x1, object: x2)
+  response [x9: noun phrase, x10: indefinite article, x11: noun phrase, x12: word]
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    of(x10, x9)
+    of(x11, x5)
+    of(x12, x11)
+    agree#2(subject: x10, with: x12)
+    name(e4, subject: x7, object: x9)
+```

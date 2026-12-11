@@ -296,3 +296,6 @@ the capability `shelf` holds:
 ### [g52] Generating a feature with a term of no part of speech names the two verb parts of speech
 - [r52] While a term has no part of speech, if the person generates the feature of a capability, then the scenarios service shall refuse the request and name the term, `(verb, state)` and `(verb, action)`.
 
+### [g53] Auditing a feature of a workspace reads the handlers the workspace holds
+- [r53] While a step of a feature has a handler and a workspace holds the feature and the workspace holds the handler and the base checkout holds no handler, when the person audits the feature, the scenarios service shall complete the request.
+

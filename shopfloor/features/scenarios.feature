@@ -887,3 +887,17 @@ Feature: Scenarios
     And the scenarios service names the term t1
     And the scenarios service names `(verb, state)`
     And the scenarios service names `(verb, action)`
+
+  @g53 @r53
+  Scenario: Auditing a feature of a workspace reads the handlers the workspace holds
+    Given a step s1
+    And a feature f1
+    And the feature f1 has the step s1
+    And a handler h1
+    And the step s1 has the handler h1
+    And a workspace w1
+    And the workspace w1 holds the feature f1
+    And the workspace w1 holds the handler h1
+    And this base checkout holds no handler
+    When the person audits the feature f1
+    Then the scenarios service completes this request

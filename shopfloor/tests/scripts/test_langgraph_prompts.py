@@ -19,7 +19,8 @@ def workflow_text():
 
 def test_every_template_s_fixed_words_are_the_batch_workflow_s():
     text = workflow_text()
-    for name, template in {**lp.PROMPTS, "rules": lp.PROMPT_RULES, "brief": lp.PROMPT_BRIEF}.items():
+    for name, template in {**lp.PROMPTS, "rules": lp.PROMPT_RULES, "brief": lp.PROMPT_BRIEF,
+                           "lint": lp.PROMPT_LINT}.items():
         for fixed, *_ in string.Formatter().parse(template):
             for part in re.split(r"\n\n", fixed):
                 assert part in text, "%s: %r is not batch.js's text" % (name, part)
@@ -44,6 +45,19 @@ def test_a_build_runs_the_brief_s_lint_command_in_its_worktree():
     said = filled("implementers.build", {"batch brief": "/b/brief.md"})
     assert "run your task's lint command as the brief gives it" in said
     assert "--root <your worktree> --base <the batch's base>" in said and "never the base checkout" in said
+
+
+def test_a_repair_a_settle_and_a_correction_run_the_lint_command_against_the_batch_s_base():
+    """i1438: a repair after a refused finish, a settle after a refused submit and a correction run the task's lint
+    command as the build's does, against the batch's base, not the task's lay commit, and never the base checkout."""
+    finish = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking", "errors": []}
+    submit = dict(finish, node="batches.submit", reason="breaking scenario")
+    for operation, because in (("implementers.repair", finish), ("implementers.repair", submit),
+                               ("implementers.correct", None)):
+        said = filled(operation, {"review finding": "f3", "batch brief": "/b/brief.md"}, because)
+        assert "run your task's lint command as the brief gives it" in said, (operation, because)
+        assert "--root <your worktree> --base <the batch's base>" in said, (operation, because)
+        assert "not the task's lay commit, and never the base checkout" in said, (operation, because)
 
 
 def test_a_repair_after_a_refused_finish_names_the_refusal_and_its_errors():

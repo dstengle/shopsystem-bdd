@@ -677,3 +677,6 @@ graph: batches.run
 graph: batches.run
 - [r386] While a task of a batch has at most two refused finishes and the changelog entry of the task mentions a retired command, if the batches service refuses the request to finish the task with the `changelog entry mentioning a retired command` reason, then the driver shall repair the task with the changelog entry and the refused finishes of the task and the batch brief of the batch.
 
+### [g388] A batch opened keeps a brief whose audit command names each task's workspace
+- [r388] While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds an audit command that holds the workspace of a task of the batch.
+

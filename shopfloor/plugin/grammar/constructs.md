@@ -1600,7 +1600,7 @@ an ordered attribute's value compared
 - Since: b240
 - Form: the <attribute> of <np> is after|before <value>
 - Functions: `t_[a-z0-9_]+_\d+_(?:Cmp|Between|PtCode|PtVal)|After|Before`
-- Cited by: no line
+- Cited by: parsing#r56
 - Example and its reading:
 
 ```construct

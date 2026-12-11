@@ -66,7 +66,10 @@ contract:
     world_*.py and *_handlers*.py and exits 1 naming each step of the
     generated feature files (all of them when none is named) that does not
     parse in the step grammar 4 or has no handler, and each key two handlers claim. A scenario of a
-    requirement its capability lists in `unbuilt:` needs no handler.
+    requirement its capability lists in `unbuilt:` needs no handler. DIR,
+    the features and the handler registry are those of --root (given before
+    the subcommand or after it), so a worktree is audited with its own
+    handlers from any folder.
 
   - test [<pytest argument>...] runs pytest with -p work_items and the
     plugin's scripts on PYTHONPATH, by the interpreter that runs it, every
@@ -220,6 +223,8 @@ def main():
         prog="shop features", description=__doc__, epilog=CONTRACT,
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--dir", default="features")
+    parser.add_argument("--root", dest="root_before", metavar="ROOT", help="the context folder of generate and vocab, "
+                        "given before the subcommand as after it (i1437)")
     sub = parser.add_subparsers(dest="command", required=True)
     count = sub.add_parser("count")
     count.add_argument("--by-tag", action="store_true", required=True)
@@ -243,16 +248,18 @@ def main():
     gen.add_argument("names", nargs="*", metavar="CAPABILITY")
     gen.add_argument("--check", action="store_true")
     gen.add_argument("--preview", metavar="FILE")
-    gen.add_argument("--root", default=layout.root_option(), help="the context folder (default: the nearest at or above the current directory that holds context.toml or spec/index.md)")
+    gen.add_argument("--root", help="the context folder (default: --root before the subcommand, else the nearest at or above the current directory that holds context.toml or spec/index.md)")
     gen.set_defaults(run=cmd_generate, raw=True)
     voc = sub.add_parser("vocab")
     voc.add_argument("features", nargs="*", metavar="FEATURE")
     voc.add_argument("--check", action="store_true")
     voc.add_argument("--tests", default="tests/scenarios")
-    voc.add_argument("--root", default=layout.root_option(), help="the context folder (default: the nearest at or above the current directory that holds context.toml or spec/index.md)")
+    voc.add_argument("--root", help="the context folder (default: --root before the subcommand, else the nearest at or above the current directory that holds context.toml or spec/index.md)")
     voc.set_defaults(run=cmd_vocab, raw=True)
     sub.add_parser("test", usage=features_test.USAGE, help=features_test.HELP)
     args = prepare(parser).parse_args()
+    if hasattr(args, "root"):     # generate's and vocab's: after the subcommand, else before it, else the nearest
+        args.root = args.root or args.root_before or layout.root_option()
     if getattr(args, "raw", False):
         return respond("features", args.run, args)
     return respond("features", lambda args: args.run(args, load(args.dir)), args, checks=args.command == "bindings")
