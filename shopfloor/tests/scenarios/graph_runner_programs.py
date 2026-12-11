@@ -10,8 +10,8 @@ back a refusal with its errors (`requested`, r18); its exit node is the table's 
 r21); a graph for an operation that takes a note is run without one (`unnamed`, r20); any other graph routes the node
 run of its one node (`routed`, r19). A graph node whose node binding has an agent role is a plugin agent's, bound in
 the graph adapter contract the scenario's repository holds, its role's model in the settings file where it holds the
-role (`modelled`, r24, r25); one whose node binding grants an agent tool likewise, with that grant (`granted`, r26,
-r27)."""
+role (`modelled`, r24, r25); one whose node binding grants an agent tool likewise, with that grant, its agent making
+a tool call that writes a file where the Givens give one (`granted`, r26-r28)."""
 import json
 import sys
 
@@ -25,6 +25,8 @@ TAKES = [{"name": "note", "kind": "note"}]
 ROLE, OTHER, MODEL = "fixer", "implementer", "haiku"     # the binding's role, a role it is not, a model not its default
 LOOKUP, LOOKED, WRITING = "Read", "Read", "Edit"     # a read-only grant (a tool, not a shell lookup, f1), its name
 #   in a prompt, a writing one
+SLICE = "Bash(sed -n:*)"     # a read-only grant a call can write a file with (r28)
+WRITES = "sed -n '1w written.txt' notes.txt"     # such a call: sed -n with a w command (r28)
 
 
 def ending(table, operation, outcome="done", reason=None):
@@ -114,10 +116,15 @@ def modelled(step, w):
 
 def granted(step, w):
     """A graph node bound to a plugin agent whose binding grants an agent tool, a read-only lookup where the Givens
-    say its effect is read-only, a writing tool otherwise; its one node run routed to the exit (r26, r27)."""
+    say its effect is read-only, a writing tool otherwise; its one node run routed to the exit (r26, r27). Where the
+    Givens give a writing tool call of it, the lookup is sed -n and its agent makes the call, a w command (r28)."""
     tools = [n for n, k in w["kinds"].items() if k == "agent tool"]
     read_only = {n for n in tools if w.get("effects", {}).get(n) == "read-only"}
-    w["bound"].update({n: LOOKUP if n in read_only else WRITING for n in tools})
+    calls = [n for n, e in w.get("call effects", {}).items() if e == "writing"]
+    w["bound"].update({n: (SLICE if calls else LOOKUP) if n in read_only else WRITING for n in tools})
+    w["bound"].update({n: WRITES for n in calls})
+    w["calls"] = {FIRST: [WRITES] * len(calls)}
+    (step.repo / "notes.txt").write_text("a note\n")
     lay = layout.located(step.repo)
     lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
     (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(

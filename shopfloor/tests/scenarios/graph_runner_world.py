@@ -7,7 +7,9 @@ a program as data, wiring only, its graph nodes operations of the notes service,
 <json>` in the scenario's repository, its final state or its refusal read back (`run`). A graph node's script command
 is a stand-in (`NODE`) whose words are the outcome and the reason it gives back; a plugin agent's is a stand-in
 `claude` on the run's PATH giving back each agent's outcome and cost, and the `--model` it was run with, logging
-the `--allowedTools` and the prompt it was run with (`CLAUDE`, `asked`); the route command a stand-in
+the `--allowedTools` and the prompt it was run with (`CLAUDE`, `asked`), and making each tool call the scenario
+gives its agent as a shell call in its environment, logging its exit and the files it wrote (`calls`, `denied`, r28);
+the route command a stand-in
 (`ROUTE`) returning, for the node and the outcome it is given, the next requests and the exit node the scenario's
 routing table holds (`routes.json`), refusing an outcome the table does not hold, naming the node and the outcome, and
 logging each call with the reply it was given (`routed`). A node run the graph has is the run of an agent node of a
@@ -52,12 +54,18 @@ else:
                                                                      "ends": said.get("ends")}}))
 """ % (LOG, TABLE, UNTAKEN)
 CLAUDE = """#!%s
-import json, sys
-said = json.loads(%r)[sys.argv[sys.argv.index("--agent") + 1]]
+import json, os, subprocess, sys
+agent = sys.argv[sys.argv.index("--agent") + 1]
+said = json.loads(%r)[agent]
 model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
 at = sys.argv.index("--allowedTools") + 1 if "--allowedTools" in sys.argv else len(sys.argv)
+calls = []
+for call in json.loads(%r).get(agent, []):
+    before = set(os.listdir("."))
+    done = subprocess.run(call, shell=True, capture_output=True, text=True)
+    calls.append({"call": call, "exit": done.returncode, "wrote": sorted(set(os.listdir(".")) - before)})
 with open(%r, "a") as f:
-    f.write(json.dumps({"agent": sys.argv[sys.argv.index("--agent") + 1], "prompt": sys.argv[sys.argv.index("-p") + 1],
+    f.write(json.dumps({"agent": agent, "prompt": sys.argv[sys.argv.index("-p") + 1], "calls": calls,
                         "tools": [x for x in sys.argv[at:] if not x.startswith("--")]}) + "\\n")
 print(json.dumps({"result": json.dumps({"outcome": said[0], "model": model}), "total_cost_usd": said[1]}))
 """
@@ -151,7 +159,8 @@ def run(step, program, table, inputs=None):
     (repo / TABLE).write_text(json.dumps(table))
     stand_in = repo / BIN / "claude"
     stand_in.parent.mkdir(exist_ok=True)
-    stand_in.write_text(CLAUDE % (sys.executable, json.dumps(w.get("agents", {})), str(repo / ASKED)))
+    stand_in.write_text(CLAUDE % (sys.executable, json.dumps(w.get("agents", {})), json.dumps(w.get("calls", {})),
+                                     str(repo / ASKED)))
     stand_in.chmod(0o755)
     path = repo / PROGRAM
     path.write_text(langgraph_source.source(repo, program))
@@ -217,3 +226,11 @@ def has_run(w, step):
     assert held and all(r.get(field) == want for r in held), (step.text, w["bound"], w["ran"])
     if field == "model":
         assert all((r.get("content") or {}).get("model") == want for r in held), (step.text, held)
+
+
+def denied(w, run, call):
+    """`the node run n2 denies the tool call t1`: the agent of the node run made the shell call bound to t1 in the
+    environment its node run gave it, and the call failed and wrote no file (r28)."""
+    want = w["bound"][call]
+    got = [c for a in w["asked"] if a["agent"] == w["bound"][run] for c in a.get("calls", []) if c["call"] == want]
+    assert got and all(c["exit"] != 0 and not c["wrote"] for c in got), (want, w["asked"])
