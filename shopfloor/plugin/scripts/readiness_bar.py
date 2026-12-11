@@ -284,12 +284,9 @@ def decision_reasons(root, blocks):
         if key not in _RAN:
             _RAN[key] = model_decisions.run(Path(root), decision)
         ran, slug = _RAN[key], decision.ident.rsplit("/", 1)[-1]
-        if ran.holds:
-            continue
-        if not decision.tests:
-            reasons.append("design-decision %s (check) names no test" % slug)
-            continue
-        reasons.append("design-decision %s (check) fails: %s: %s" % (slug, ", ".join(decision.tests), ran.why))
+        if not ran.holds:
+            reasons.append("design-decision %s (check) fails: %s: %s" % (slug, ", ".join(decision.tests), ran.why)
+                           if decision.tests else "design-decision %s (check) names no test" % slug)
     return reasons
 
 
