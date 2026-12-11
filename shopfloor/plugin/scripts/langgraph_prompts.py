@@ -25,7 +25,9 @@ PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph 
     "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3 or git command a "
     "call, no compound command (no &&, ;, | or a subshell) and no cd (give absolute paths, and git -C <folder>); "
     "files read with the Read, Grep and Glob tools and written with Edit and Write, never ls, cat, cp or another "
-    "shell command. python3 is the context's virtual environment's interpreter, first on your PATH.")
+    "shell command. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
+    "in single quotes (a single quote inside it as '\\''), never double quotes, which the grant denies as a command "
+    "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH.")
 
 PROMPTS = {
     "build": (
