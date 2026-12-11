@@ -3356,22 +3356,6 @@ Feature: Batches
     Then the batches service refuses the request to run the batch b1
     And the batches service names the scenario s1
 
-  @g374 @r374
-  Scenario: An implementer looks at the failure of a scenario of no item in the batch, with the batch brief, when the batch's submit is refused for it the first time in a row
-    Given a refused submit r2
-    And a batch b1
-    And the batch b1 has the refused submit r2
-    And a workspace w1
-    And the batch b1 has the workspace w1
-    And a scenario s1
-    And the scenario s1 breaks in the workspace w1
-    And no scenario of an item in the batch b1 breaks in the workspace w1
-    And the batches service submits the batch b1
-    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
-    Then the scenario s1 has the failure f1
-    And the batch b1 has the batch brief b2
-    And the driver looks at the failure f1 in the workspace w1 with the scenario s1 and the batch brief b2
-
   @g375 @r375
   Scenario: A task whose kept change joins a requirement group to an operation is not finished
     Given an item i1
@@ -3390,3 +3374,30 @@ Feature: Batches
     Then the batches service refuses this request
     And the batches service names the kept change k1
     And the batches service names `kept change joining a requirement group`
+
+  @g376 @r376
+  Scenario: A batch whose submit is refused the first time in a row for a scenario of no item in the batch keeps its workspace, holding every kept change the submit tested, and an implementer looks at the failure there with the batch brief
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a scenario s1
+    And the scenario s1 breaks in the workspace w1
+    And no scenario of an item in the batch b1 breaks in the workspace w1
+    And the batches service submits the batch b1
+    And a kept change k1
+    And the batch b1 has the kept change k1
+    And a kept change k2
+    And the batch b1 has the kept change k2
+    And a kept change k3
+    And the batch b1 does not have the kept change k3
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the batch b1 has the workspace w1
+    And the workspace w1 holds the kept change k1
+    And the workspace w1 holds the kept change k2
+    And the workspace w1 does not hold the kept change k3
+    And the batches service keeps the workspace w1
+    And the scenario s1 has the failure f1
+    And the batch b1 has the batch brief b2
+    And the driver looks at the failure f1 in the workspace w1 with the scenario s1 and the batch brief b2
