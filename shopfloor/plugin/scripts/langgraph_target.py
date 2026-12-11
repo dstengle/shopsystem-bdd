@@ -11,9 +11,12 @@ runs a node is the graph adapter contract's,
     agent = "batch-implementer"            # a plugin agent, run headless as claude -p
     permission_mode = "dontAsk"            # what the agent's claude -p runs with, both optional
     allowed_tools = ["Bash(python3:*)"]
+    role = "implementer"                   # the agent role whose agent model it runs on, optional
 
 A node binding's script command runs that command, its plugin agent that agent with the permission mode and the
-allowed tools the binding grants (`grants`); a node of an operation with no node binding is refused, naming every
+allowed tools the binding grants (`grants`), on the agent model the delivery settings' `[agents]` table gives its
+agent role, the role's default where the table does not hold it (`agent_model`, graph-runner r24, r25, as agent_models gives
+the batch workflow's agents theirs, i1224), read when the program is written; a node of an operation with no node binding is refused, naming every
 operation a member line that requests it requests (`unbound`). A contract with a line out of its form is refused before
 anything else, naming that line as `<the contract's path>:<line>` (`form`, `at`). A run reads nothing and evaluates no
 condition (i1383, i1384): the contract holds the node bindings alone."""
@@ -22,6 +25,7 @@ import re
 import tomllib
 
 import adapter_cli
+import agent_models
 import spec_graph
 from plumbing import layout
 from plumbing.shop_refused import Refused
@@ -74,13 +78,14 @@ def form(held, lines):
 
 
 def granting(binding, text):
-    """Whether a node binding's grants are in form (r48, r49): none, or a plugin agent's `permission_mode` text and
-    `allowed_tools` a list of text."""
-    mode, tools = binding.get("permission_mode"), binding.get("allowed_tools")
-    if mode is None and tools is None:
+    """Whether a node binding's grants are in form (r48, r49): none, or a plugin agent's `permission_mode` text,
+    `allowed_tools` a list of text and `role` one of agent_models' agent roles."""
+    mode, tools, role = binding.get("permission_mode"), binding.get("allowed_tools"), binding.get("role")
+    if mode is None and tools is None and role is None:
         return True
     return text(binding.get("agent")) and (mode is None or text(mode)) and (
-        tools is None or isinstance(tools, list) and all(text(x) for x in tools))
+        tools is None or isinstance(tools, list) and all(text(x) for x in tools)) and (
+        role is None or role in agent_models.DEFAULTS)
 
 
 def grants(binding):
@@ -90,6 +95,19 @@ def grants(binding):
     out = {k: binding[key] for k, key in (("permission mode", "permission_mode"), ("allowed tools", "allowed_tools"))
            if binding.get(key)}
     return out or None
+
+
+def models(root):
+    """{agent role: agent model} of the context `root`: its settings file's `[agents]`, each role it does not hold
+    its default (agent_models)."""
+    return agent_models.of_root(root)
+
+
+def agent_model(binding, models):
+    """The agent model a node binding's plugin agent runs on: its agent role's in `models`, else None (the agent
+    definition's)."""
+    binding = binding or {}
+    return models.get(binding.get("role")) if binding.get("agent") and binding.get("role") else None
 
 
 def at(lines, part, key=None):
@@ -205,10 +223,11 @@ def wired(root, operation):
     read = spec_graph.lines(root, None, spec_graph.members(root, operation))
     graph = spec_graph.built(model, read, operation)
     unbound(graph, read, held["nodes"], operation)
-    cli = adapter_cli.read(root)
+    cli, roles = adapter_cli.read(root), models(root)
     nodes = [{"operation": n["operation"],
               "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
               "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),
+              "model": None if n["operation"] == operation else agent_model(held["nodes"][n["operation"]], roles),
               "parameters": parameters(model, cli, n["operation"])}
              for n in graph["nodes"]]
     wiring = {"entry": operation, "nodes": nodes, "route": routing(model, cli, operation),

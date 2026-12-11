@@ -1,6 +1,7 @@
 # The graph adapter contract (langgraph_target, decision 0193): what runs each node of a declared graph that
 # `shop spec compile --target langgraph --operation <service>.<operation>` wires, a script command or a plugin agent
-# run headless as `claude -p` with the grants below; the agent's model is its plugin agent definition's.
+# run headless as `claude -p` with the grants below, on the agent model the delivery settings' [agents] table gives its
+# role (its default, opus, where the table does not hold it), as the batch workflow's agents run (agent_models.ROLE_OF).
 # `shop spec check` keeps it to the model both ways (v_graph_unbound, v_graph_binding_no_operation,
 # v_graph_binding_unrequested).
 
@@ -31,24 +32,29 @@ command = "work batch abandon"
 agent = "batch-implementer"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
+role = "implementer"
 
 [nodes."implementers.repair"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
+role = "fixer"
 
 [nodes."implementers.correct"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
+role = "fixer"
 
 [nodes."implementers.look at"]
 agent = "batch-implementer"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Bash(git:*)"]
+role = "judge"
 
 # the reviewer reads only
 [nodes."reviews.review"]
 agent = "pr-reviewer"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep"]
+role = "reviewer"

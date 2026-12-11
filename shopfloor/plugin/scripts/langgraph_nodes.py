@@ -84,16 +84,19 @@ def instructions():
     return "\n\n".join(x for x in reversed(found) if x)
 
 
-def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None):
+def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, model=None):
     """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with, that JSON its
     text, which the route reads, its outcome, reason and question kept (i1391); the run broken naming its result
     when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
     the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
     without otherwise, and with the context's virtual environment first on its PATH (`agent_env`, i1419), its
     project instructions appended to its system prompt (`instructions`, r24, i1452), no settings read for them. With
-    `keep`, a findings file, its reply is kept there (`kept`)."""
+    `keep`, a findings file, its reply is kept there (`kept`); with `model`, it runs on that agent model (`--model`,
+    graph-runner r24, r25), else on its agent definition's."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
             "--agent", agent]
+    if model:
+        args += ["--model", model]
     told = instructions()
     if told:
         args += ["--append-system-prompt", told]
