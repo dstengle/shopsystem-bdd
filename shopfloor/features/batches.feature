@@ -3401,3 +3401,19 @@ Feature: Batches
     And the scenario s1 has the failure f1
     And the batch b1 has the batch brief b2
     And the driver looks at the failure f1 in the workspace w1 with the scenario s1 and the batch brief b2
+
+  @g377 @r377
+  Scenario: An item holding a group that joins an operation with no graph declaration is reopened at batch opening, naming the group and the operation
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 does not meet this readiness bar
+    And an operation o1
+    And the operation o1 has no graph declaration
+    And a requirement group r1
+    And the requirement group r1 joins the operation o1
+    And the item i1 holds the requirement group r1
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service reopens the item i1
+    And the batches service names the requirement group r1
+    And the batches service names the operation o1

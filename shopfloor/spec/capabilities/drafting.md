@@ -8,7 +8,7 @@ module: tracking
 specifies: service drafting
 language: codified-2
 retired: [g99, r99, g100, r100, g49, r49, g14, r14, g69, r69, g72, r72, g78, r78, g114, r114, g115, r115, g116, r116, g117, r117, g118, r118]
-unbuilt: []
+unbuilt: [r140]
 ---
 
 # Drafting
@@ -414,4 +414,7 @@ capabilities, retirements, rewordings and chores.
 
 ### [g139] A chore assigned to a ready item that holds a chore is kept in place of it
 - [r139] While an item is `ready` and the item holds a chore, when the person assigns a chore to the item, the drafting service shall keep the chore in the item.
+
+### [g140] A requirement group in no capability and not in the item is refused when joined to an operation's graph, naming the group
+- [r140] If the person joins a requirement group that no capability has to an operation with an item that does not hold the requirement group, then the drafting service shall refuse the request and name the requirement group.
 

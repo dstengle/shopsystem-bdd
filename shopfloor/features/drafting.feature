@@ -1456,3 +1456,14 @@ Feature: Drafting
     When the person assigns the chore c2 to the item i1
     Then the item i1 holds the chore c2
     And the drafting service keeps the chore c2
+
+  @g140 @r140
+  Scenario: A requirement group in no capability and not in the item is refused when joined to an operation's graph, naming the group
+    Given a requirement group r1
+    And no capability has the requirement group r1
+    And an item i1
+    And the item i1 does not hold the requirement group r1
+    And an operation o1
+    When the person joins the requirement group r1 to the operation o1 with the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the requirement group r1
