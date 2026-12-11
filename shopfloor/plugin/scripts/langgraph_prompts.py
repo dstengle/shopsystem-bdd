@@ -33,8 +33,9 @@ PROMPTS = {
         "it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore "
         "files and check, and its acceptance command are there; `{shop} work batch resume {batch}`, run from {root}, "
         "prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every "
-        "commit ends with `Item: {item}`.\n\n{rules}\n\nReply with what you built and your commits, or with one "
-        "question."),
+        "commit ends with `Item: {item}`. Before you reply, run your task's lint command as the brief gives it (`shop "
+        "tools check --root <your worktree> --base <the batch's base>`), so it checks your own change, never the base "
+        "checkout.\n\n{rules}\n\nReply with what you built and your commits, or with one question."),
     "repair": (
         "Task {task} of {batch} (item {item}, branch {branch}) was built, but `work batch done` refused it{times}:\n\n"
         "{refused}\n\nFailed tests: {failed}\n\nFix what the refusal names on the task's branch, in its worktree "
