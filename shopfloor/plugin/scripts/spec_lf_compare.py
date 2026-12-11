@@ -15,6 +15,7 @@ of y", of any attribute. One translation of spec_rgl_np's `T_CmpT` and `T_SameAs
 import spec_lf_np as nps
 import spec_lf_order
 from spec_lf_core import Atom, Box
+from spec_rgl_ops import article
 
 PRED = "cmp2"
 OPS = {"After": "after", "Before": "before"}
@@ -27,17 +28,17 @@ def cond(st, t, rest, a):
     if head == "CmpT":
         op, y = OPS[nps.fun(a[2])], a[3]
         if spec_lf_order.order(t) is None:
-            st.notes.append("the %s of a %s has no value order: its entry says neither Order: nor Type:, so one %s "
-                            "is never after or before another" % (t.term, t.kinds[0], t.term))
+            st.notes.append("the %s of %s has no value order: its entry says neither Order: nor Type:, so one %s "
+                            "is never after or before another" % (t.term, article(t.kinds[0]), t.term))
     elif head == "SameAs":
         op, y = "same", a[2]
     else:
         return None
     t2 = dict(st.names.attrs).get(other) if other else None
     if t2 is not None and spec_lf_order.same(t) != spec_lf_order.same(t2):
-        st.notes.append("the senses of %s have different value orders: the %s of a %s is %s, the %s of a %s %s, so "
-                        "one is never compared with the other" % (t.term, t.term, t.kinds[0], said_order(t), t2.term,
-                                                                  t2.kinds[0], said_order(t2)))
+        st.notes.append("the senses of %s have different value orders: the %s of %s is %s, the %s of %s %s, so "
+                        "one is never compared with the other" % (t.term, t.term, article(t.kinds[0]), said_order(t),
+                                                                  t2.term, article(t2.kinds[0]), said_order(t2)))
     x, y = nps.owner(st, a[1]), nps.owner(st, y)
     return st.apply([x, y], lambda r: Atom(PRED, (r[0], t.term, op, r[1])), 2 if a[0] == "PNeg" else None)
 
