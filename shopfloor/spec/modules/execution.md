@@ -164,6 +164,7 @@ object corpus form kind of artifact
 
 object test command kind of text
   relations: holds → virtual environment | variable (many)
+  relations: holds → workspace (many)
 
 object variable kind of text
 
@@ -270,6 +271,7 @@ object batch brief kind of text
   relations: holds → test command (many)
   relations: holds → lint command (many)
   relations: holds → audit command (many)
+  relations: holds → chore check (many)
 
 object refused conclude
   relations: has → reason (one)
@@ -283,4 +285,7 @@ object audit command kind of text
   relations: holds → workspace (many)
 
 object plugin tool
+
+object chore check kind of text
+  relations: holds → workspace (many)
 ```

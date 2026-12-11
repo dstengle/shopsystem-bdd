@@ -170,7 +170,7 @@ def resume_said(root, batch, out):
         label = "%s %s" % (task.task, backlog_items.label(item))
         if tree is not None:
             said.append("%s: running in %s on %s: build %s; then shop work batch done %s %s, or shop work batch park %s %s "
-                        "--question <text>" % (label, tree, task.branch, "; ".join(backlog_chore.said(item)[1:]) or
+                        "--question <text>" % (label, tree, task.branch, "; ".join(backlog_chore.said(item, Path(root) / tree)[1:]) or
                                                ", ".join(item_ids(root, item)), batch.name,
                                                task.task, batch.name, item.name))
         elif item.status != "in-batch":

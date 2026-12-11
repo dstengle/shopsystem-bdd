@@ -10,7 +10,9 @@ back a refusal with its errors (`requested`, r18); its exit node is the table's 
 r21); a graph for an operation that takes a note is run without one (`unnamed`, r20); any other graph routes the node
 run of its one node (`routed`, r19). A graph node whose node binding has an agent role is a plugin agent's, bound in
 the graph adapter contract the scenario's repository holds, its role's model in the settings file where it holds the
-role (`modelled`, r24, r25)."""
+role (`modelled`, r24, r25); one whose node binding grants an agent tool likewise, with that grant (`granted`, r26,
+r27)."""
+import json
 import sys
 
 import langgraph_target
@@ -21,6 +23,8 @@ FIRST, REACHED, LAST = "notes.add", "notes.file", "notes.archive"     # LAST: no
 FAILED, REASON, NOTE = "failed", "no-text", "note-1"
 TAKES = [{"name": "note", "kind": "note"}]
 ROLE, OTHER, MODEL = "fixer", "implementer", "haiku"     # the binding's role, a role it is not, a model not its default
+LOOKUP, LOOKED, WRITING = "Read", "Read", "Edit"     # a read-only grant (a tool, not a shell lookup, f1), its name
+#   in a prompt, a writing one
 
 
 def ending(table, operation, outcome="done", reason=None):
@@ -108,11 +112,32 @@ def modelled(step, w):
     return X.graph([node]), ending({"%s -" % X.ENTRY: {"requests": [{"operation": FIRST}]}}, FIRST), {}
 
 
+def granted(step, w):
+    """A graph node bound to a plugin agent whose binding grants an agent tool, a read-only lookup where the Givens
+    say its effect is read-only, a writing tool otherwise; its one node run routed to the exit (r26, r27)."""
+    tools = [n for n, k in w["kinds"].items() if k == "agent tool"]
+    read_only = {n for n in tools if w.get("effects", {}).get(n) == "read-only"}
+    w["bound"].update({n: LOOKUP if n in read_only else WRITING for n in tools})
+    lay = layout.located(step.repo)
+    lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
+    (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(
+        '[nodes."%s"]\nagent = "%s"\npermission_mode = "dontAsk"\nallowed_tools = %s\n'
+        % (FIRST, FIRST, json.dumps([w["bound"][n] for n in tools])))
+    w["bound"].update({n: FIRST for n, k in w["kinds"].items() if k in ("graph node", "operation")})
+    w["agents"] = {FIRST: ["done", 0.01]}
+    binding = langgraph_target.contract(step.repo)["nodes"][FIRST]
+    node = {"operation": FIRST, "invokes": langgraph_target.invokes(binding),
+            "grants": langgraph_target.grants(binding)}
+    return X.graph([node]), ending({"%s -" % X.ENTRY: {"requests": [{"operation": FIRST}]}}, FIRST), {}
+
+
 def program(step, w):
     """(program, table, inputs) of the scenario's graph."""
     kinds = set(w["kinds"].values())
     if "agent role" in kinds:
         return modelled(step, w)
+    if "agent tool" in kinds:
+        return granted(step, w)
     if "next request" in kinds:
         return requested(step, w)
     if "exit node" in kinds:

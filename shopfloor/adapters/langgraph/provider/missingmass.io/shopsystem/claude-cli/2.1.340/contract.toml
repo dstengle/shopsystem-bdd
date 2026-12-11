@@ -13,6 +13,7 @@ requirements = [
   "print#r2: While a client prompts a plugin agent with the setting sources empty, the Claude CLI shall grant the plugin agent only the permission mode and the allowed tools of the request.",
   "print#r3: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the reply of the plugin agent, whether it is an error and the cost of the run.",
   "print#r4: While a client prompts a plugin agent with appended project instructions and the setting sources empty, the Claude CLI shall run the plugin agent with the project instructions in its system prompt and grant it only the permission mode and the allowed tools of the request.",
+  "print#r5: While a client prompts a plugin agent with every hook disabled, the Claude CLI shall run no hook of the plugin and still load the plugin's agents.",
 ]
 terms = [
   "the Claude CLI (proper noun): The command-line tool `claude`, at the version installed, 2.1.340, run in print mode.",
@@ -21,7 +22,8 @@ terms = [
   "permission mode (noun): The mode --permission-mode grants the agent's tool calls: default, acceptEdits, plan or bypassPermissions.",
   "allowed tool (noun): A tool, or a tool with its argument pattern, --allowedTools lets the agent call without asking.",
   "project instructions (noun): Text --append-system-prompt adds to the agent's system prompt: the context's CLAUDE.md files, which `--setting-sources ''` would otherwise leave out with the project's settings.",
-  "prompt (verb, action): Run a plugin agent headless with `claude -p <prompt> --output-format json --setting-sources '' --plugin-dir <plugin> --agent <agent>`, adding --permission-mode and --allowedTools when the request grants them and --append-system-prompt when it gives project instructions; `--setting-sources ''` reads no user, project or local settings, so the agent has only the permissions the request grants. Forms: prompts, prompted. Frame: <actor> prompts <plugin agent>.",
+  "hook (noun): A command a plugin's hooks/hooks.json runs on an event of the session, its SessionStart hooks adding their output to the agent's first prompt; --settings '{\"disableAllHooks\": true}' disables every one, the plugin's agents still loaded.",
+  "prompt (verb, action): Run a plugin agent headless with `claude -p <prompt> --output-format json --setting-sources '' --plugin-dir <plugin> --agent <agent>`, with --settings '{\"disableAllHooks\": true}' as one word `--settings=<json>`, so no hook runs, adding --permission-mode and --allowedTools when the request grants them and --append-system-prompt when it gives project instructions; `--setting-sources ''` reads no user, project or local settings, so the agent has only the permissions the request grants. Forms: prompts, prompted. Frame: <actor> prompts <plugin agent>.",
 ]
 
 [objects."plugin agent"]
@@ -42,6 +44,7 @@ parameters = [
   "permission mode (text)",
   "allowed tools (text)",
   "project instructions (text)",
+  "settings (text)",
 ]
 outcomes = [
   "returned → a final result",
@@ -51,4 +54,5 @@ requirements = [
   "print#r2: While a client prompts a plugin agent with the setting sources empty, the Claude CLI shall grant the plugin agent only the permission mode and the allowed tools of the request.",
   "print#r3: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the reply of the plugin agent, whether it is an error and the cost of the run.",
   "print#r4: While a client prompts a plugin agent with appended project instructions and the setting sources empty, the Claude CLI shall run the plugin agent with the project instructions in its system prompt and grant it only the permission mode and the allowed tools of the request.",
+  "print#r5: While a client prompts a plugin agent with every hook disabled, the Claude CLI shall run no hook of the plugin and still load the plugin's agents.",
 ]

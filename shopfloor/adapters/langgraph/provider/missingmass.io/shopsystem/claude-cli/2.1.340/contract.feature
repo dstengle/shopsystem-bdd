@@ -1,9 +1,10 @@
 # written by hand from the Claude CLI's contract, provider/missingmass.io/shopsystem/claude-cli/2.1.340/contract.toml
-# (print#r1-r3), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
+# (print#r1-r3, r5), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
 # (decision 0187's third rule): skipped where no claude is installed or it has no credentials
 Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
   A plugin agent is prompted as the adapter prompts it: claude -p <prompt> --output-format json --setting-sources ''
-  --plugin-dir <plugin> --agent <agent>, with --permission-mode and --allowedTools where the request grants them.
+  --plugin-dir <plugin> --agent <agent>, with --permission-mode and --allowedTools where the request grants them,
+  and, where a scenario says so, every hook of the plugin disabled with --settings={"disableAllHooks": true}.
 
   @r1 @r3
   Scenario: A plugin agent prompted replies one final result with its reply, that it is no error and its cost
@@ -39,3 +40,18 @@ Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
     Then the file "made.txt" is made
     And the final result's permission_denials are none
     And the final result's is_error is false
+
+  @r5
+  Scenario: A plugin agent prompted with every hook disabled runs no hook of its plugin, the plugin's agents still loaded
+    Given a plugin agent whose plugin has a session-start hook that makes the file "hooked.txt"
+    When the client prompts the plugin agent to "Reply with the word ok." with every hook disabled
+    Then the file "hooked.txt" is not made
+    And the Claude CLI's session names the plugin agent among its agents
+    And the final result's result is the plugin agent's reply
+    And the final result's is_error is false
+
+  @r5
+  Scenario: A plugin's session-start hook runs when the hooks are not disabled
+    Given a plugin agent whose plugin has a session-start hook that makes the file "hooked.txt"
+    When the client prompts the plugin agent to "Reply with the word ok."
+    Then the file "hooked.txt" is made

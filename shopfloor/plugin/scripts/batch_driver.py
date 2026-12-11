@@ -83,11 +83,11 @@ def _tasks(root, batch, picked):
         tree = tree_path(root, "%s-%s" % (batch.name, task.task))
         ids = backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(root, item.name)))
         caps = sorted({i.split("#")[0] for i in ids})
-        tests = "; ".join("`%s %s features test -q %s -m \"%s\"`" % (       # no variable (i1341)
-            python, shlex.quote(str(SCRIPTS / "shop")), _module(root, c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
+        tests = "; ".join("`%s %s features test --root %s -q %s -m \"%s\"`" % (     # no variable (i1341), its folder (r392)
+            python, shlex.quote(str(SCRIPTS / "shop")), shlex.quote(str(tree)), _module(root, c), " or ".join("r%s" % i.split("#r")[1] for i in ids if i.startswith(c + "#")))
             for c in caps) or "none"
         unbound = [_module(root, c) for c in caps if not (root / _module(root, c)).exists()]
-        chore = ["- %s" % said for said in backlog_chore.said(item)]       # in place of ids (b316)
+        chore = ["- %s" % said for said in backlog_chore.said(item, tree)]       # in place of ids (b316), in its worktree (r393)
         out += ["### %s %s" % (task.task, backlog_items.label(item)), "",
                 "- Worktree: %s (made by `shop work batch start`)" % tree,
                 "- Branch: %s" % task.branch,

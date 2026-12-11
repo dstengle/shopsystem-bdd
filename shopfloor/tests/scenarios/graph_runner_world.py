@@ -6,7 +6,8 @@ The graph runner is today's runtime of a program (langgraph_runtime*, embedded b
 a program as data, wiring only, its graph nodes operations of the notes service, run as `python3 <program> --inputs
 <json>` in the scenario's repository, its final state or its refusal read back (`run`). A graph node's script command
 is a stand-in (`NODE`) whose words are the outcome and the reason it gives back; a plugin agent's is a stand-in
-`claude` on the run's PATH giving back each agent's outcome and cost, and the `--model` it was run with (`CLAUDE`); the route command a stand-in
+`claude` on the run's PATH giving back each agent's outcome and cost, and the `--model` it was run with, logging
+the `--allowedTools` and the prompt it was run with (`CLAUDE`, `asked`); the route command a stand-in
 (`ROUTE`) returning, for the node and the outcome it is given, the next requests and the exit node the scenario's
 routing table holds (`routes.json`), refusing an outcome the table does not hold, naming the node and the outcome, and
 logging each call with the reply it was given (`routed`). A node run the graph has is the run of an agent node of a
@@ -21,7 +22,7 @@ import sys
 import langgraph_source
 
 PROGRAM, NODE, ROUTE, BIN = "program.py", "node.py", "route.py", "bin"
-TABLE, LOG, RUNS = "routes.json", "routed.jsonl", "runs"
+TABLE, LOG, RUNS, ASKED = "routes.json", "routed.jsonl", "runs", "asked.jsonl"
 ENTRY = "notes.run"     # the graph's own operation: its entry node runs nothing
 EARLIER = ["notes.add", "notes.file", "notes.label", "notes.list", "notes.tag", "notes.link", "notes.sort"]
 OUTCOMES = ["done", "added", "filed", "labelled", "listed", "tagged", "linked"]
@@ -54,6 +55,10 @@ CLAUDE = """#!%s
 import json, sys
 said = json.loads(%r)[sys.argv[sys.argv.index("--agent") + 1]]
 model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
+at = sys.argv.index("--allowedTools") + 1 if "--allowedTools" in sys.argv else len(sys.argv)
+with open(%r, "a") as f:
+    f.write(json.dumps({"agent": sys.argv[sys.argv.index("--agent") + 1], "prompt": sys.argv[sys.argv.index("-p") + 1],
+                        "tools": [x for x in sys.argv[at:] if not x.startswith("--")]}) + "\\n")
 print(json.dumps({"result": json.dumps({"outcome": said[0], "model": model}), "total_cost_usd": said[1]}))
 """
 
@@ -146,7 +151,7 @@ def run(step, program, table, inputs=None):
     (repo / TABLE).write_text(json.dumps(table))
     stand_in = repo / BIN / "claude"
     stand_in.parent.mkdir(exist_ok=True)
-    stand_in.write_text(CLAUDE % (sys.executable, json.dumps(w.get("agents", {}))))
+    stand_in.write_text(CLAUDE % (sys.executable, json.dumps(w.get("agents", {})), str(repo / ASKED)))
     stand_in.chmod(0o755)
     path = repo / PROGRAM
     path.write_text(langgraph_source.source(repo, program))
@@ -159,6 +164,8 @@ def run(step, program, table, inputs=None):
         w["ran"] = {"outcome": None, "stdout": ran.stdout, "stderr": ran.stderr}
     log = repo / LOG
     w["routed"] = [json.loads(x) for x in log.read_text().splitlines()] if log.is_file() else []
+    asked = repo / ASKED
+    w["asked"] = [json.loads(x) for x in asked.read_text().splitlines()] if asked.is_file() else []
     return w["ran"]
 
 
@@ -196,10 +203,17 @@ def kept(w, name, positive=True):
 
 def has_run(w, step):
     """`the node run n4 has the operation outcome o2`, `the node run n6 has the cost c1`, `the node run n2 has the agent
-    model a3`: each run of its node, an agent model's the model its node run keeps and its agent was run with."""
-    field = {"cost": "cost", "agent model": "model"}.get(kind(w, step, step.names[-1]), "outcome")
-    want = float(w["bound"][step.names[-1]]) if field == "cost" else w["bound"][step.names[-1]]
+    model a3`: each run of its node, an agent model's the model its node run keeps and its agent was run with; an agent
+    tool's among the allowed tools its agent was run with, an agent prompt's the prompt it was given (r26, r27)."""
+    of = kind(w, step, step.names[-1])
     held = [r for r in w["ran"].get("runs") or [] if r.get("node") == w["bound"][step.names[0]]]
+    if of in ("agent tool", "agent prompt"):
+        field, want = ("tools", "prompt")[of == "agent prompt"], w["bound"][step.names[-1]]
+        got = [a[field] for a in w["asked"] if a["agent"] == w["bound"][step.names[0]]]
+        assert held and got and all(want in g if field == "tools" else g == want for g in got), (step.text, want, got)
+        return
+    field = {"cost": "cost", "agent model": "model"}.get(of, "outcome")
+    want = float(w["bound"][step.names[-1]]) if field == "cost" else w["bound"][step.names[-1]]
     assert held and all(r.get(field) == want for r in held), (step.text, w["bound"], w["ran"])
     if field == "model":
         assert all((r.get("content") or {}).get("model") == want for r in held), (step.text, held)

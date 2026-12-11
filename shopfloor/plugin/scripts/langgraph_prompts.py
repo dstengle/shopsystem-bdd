@@ -7,13 +7,15 @@ implementers.build is asked as batch.js's `implementerBrief`; implementers.repai
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
 through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; implementers.look at as its `judge` of
 work batch advance's `look at failure` step (r374, i1417), its reply done or failed; reviews.review with the review
-brief's path alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
-files, the kept change, the review finding, a repair's refused finishes in a row and the batch brief, its failed
-tests only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node
-run it follows, the context folder, the shop command and the person's live directives (`PROMPT_RULES`, batch.js's RULES)
-and what the node's grants allow (`PROMPT_TOOLS`, i1419: one python3 or git command a call, no cd, files through Read,
-Grep and Glob, Edit and Write, files read in slices, i1444), and ends with the JSON
-reply the runtime reads (`PROMPT_REPLY`). An operation with no template is prompted by the runtime's own text."""
+brief's path and the read-only tools its node grants. Each is filled with the things of its next request (the batch,
+the task, the item, the branch, the files, the kept change, the review finding, a repair's refused finishes in a row
+and the batch brief, its failed tests only the scenarios and tests the refusal or the request names, i1407), the
+refusal, errors included, of the node run it follows, the context folder, the shop command and the person's live
+directives (`PROMPT_RULES`, batch.js's RULES) and what the node's grants allow (`PROMPT_TOOLS`, i1419: one python3
+or git command a call, no cd, files through Read, Grep and Glob, Edit and Write, files read in slices, i1444; each
+read-only tool granted, Read, Grep, Glob, grep, sed -n or head, named as one to combine with others in one call,
+`prompt_lookups`, decision 0199), and ends with the JSON reply the runtime reads (`PROMPT_REPLY`). An operation with no
+template is prompted by the runtime's own text."""
 import json
 
 PROMPT_RULES = (
@@ -23,14 +25,44 @@ PROMPT_RULES = (
     "agents run at once on one machine. The person's live directives apply to you:\n{directives}")
 PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph settings allow (i1419): no batch.js text
     "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3 or git command a "
-    "call, no compound command (no &&, ;, | or a subshell) and no cd (give absolute paths, and git -C <folder>); "
-    "files read with the Read, Grep and Glob tools and written with Edit and Write, never ls, cat, cp or another "
-    "shell command. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
+    "call, or the read-only lookups your grants name below; no compound command (no &&, ;, | or a subshell) but one "
+    "joining those lookups, and no cd (give absolute paths, and git -C <folder>); files read with the Read, Grep and "
+    "Glob tools or those lookups and written with Edit and Write, never ls, cat, cp or another shell command your "
+    "grants do not name. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
     "in single quotes (a single quote inside it as '\\''), never double quotes, which the grant denies as a command "
     "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH. Keep your "
     "context small, reading files in slices: find the place with Grep (output_mode content with -n and -A, -B or -C "
     "context, or files_with_matches first), then Read only those lines with offset and limit; never Read a whole file "
     "over a few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
+READ_ONLY = {"Read": "Read", "Grep": "Grep", "Glob": "Glob", "Bash(grep:*)": "grep", "Bash(sed -n:*)": "sed -n",
+             "Bash(head:*)": "head"}     # each agent tool the runtime knows to only read files (decision 0199, f1):
+#   each, granted, named in the prompt as a lookup to combine
+SHELL = ("grep", "sed -n", "head")     # the shell lookups among them, joined by && in one Bash command
+PROMPT_LOOKUPS = (
+    "\n\nRead-only tools your grants allow: {names}. Combine several lookups in one call where several are known, so "
+    "that one request covers them: {how}; never one lookup a call where several are known.")
+PROMPT_TOOL_CALLS = "{tools} called side by side in one reply"
+PROMPT_SHELL = ("{shell} joined by && in one Bash command (as grep -n 'def run' /abs/a.py && sed -n '120,160p' "
+                "/abs/a.py && head -40 /abs/b.py)")
+
+
+def said_all(names):
+    """`names` as a list said in words: a, b and c."""
+    return ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1]
+
+
+def prompt_lookups(grants):
+    """The text naming each read-only tool `grants` (a node's: {"allowed tools": [...]}) allows, the Read, Grep and
+    Glob tools and the shell lookups grep, sed -n and head alike, as lookups to combine in one call (graph-runner r27,
+    decision 0199); empty where it allows none."""
+    names = [READ_ONLY[t] for t in (grants or {}).get("allowed tools") or [] if t in READ_ONLY]
+    if not names:
+        return ""
+    tools, shell = [n for n in names if n not in SHELL], [n for n in names if n in SHELL]
+    how = ([PROMPT_TOOL_CALLS.format(tools=said_all(tools))] if tools else []) + (
+        [PROMPT_SHELL.format(shell=said_all(shell))] if shell else [])
+    return PROMPT_LOOKUPS.format(names=said_all(names), how=", and ".join(how))
+
 
 PROMPTS = {
     "build": (
@@ -144,9 +176,10 @@ def prompt_step(request):
                        "batch brief": request.get("batch brief", "")}, indent=2)
 
 
-def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None):
+def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None, grants=None):
     """The prompt of an agent node run of `operation` taking `request` after the node run `because` (its reply, errors
-    included), from its operation's template; None when the operation has none, or, for a review, no brief is named."""
+    included), from its operation's template, its rules naming the read-only lookups its node's `grants` allow; None
+    when the operation has none, or, for a review, no brief is named."""
     kind = prompt_kind(operation, because)
     if kind is None or (kind == "review" and not brief):
         return None
@@ -158,7 +191,8 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
               "times": prompt_times(request), "step": prompt_step(request), "lint": PROMPT_LINT,
               "look": PROMPT_LOOK.format(shop=shop, batch=batch, root=root),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
-              "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS}
+              "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS
+              + prompt_lookups(grants)}
     if kind == "repair":
         things["brief"] = PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
     if kind == "settle":
@@ -172,4 +206,6 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
                                                         kept=request.get("kept change", "")))
         things["branch"] = own
     said = PROMPTS[kind].format(**things)
-    return said if kind == "review" else said + (PROMPT_LOOKED if kind == "look at" else PROMPT_REPLY)
+    if kind == "review":     # the brief's path, then the read-only tools its node grants (r27, f1)
+        return said + prompt_lookups(grants)
+    return said + (PROMPT_LOOKED if kind == "look at" else PROMPT_REPLY)

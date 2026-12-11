@@ -75,18 +75,6 @@ Feature: Batches
     And the batches service returns the task t1
     And the batches service returns the status of the task t1
 
-  @g68 @r68
-  Scenario: A batch opened keeps a brief that holds each chore
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And a chore c1
-    And the item i1 holds the chore c1
-    And the item i1 meets this readiness bar
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service keeps the batch brief b2
-    And the batch brief b2 holds the chore c1
-
   @g70 @r70
   Scenario: A task finishes while a parked item's line is out of the batch
     Given an item i1
@@ -2301,22 +2289,6 @@ Feature: Batches
     When the session s1 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
 
-  @g297 @r297
-  Scenario: A batch opened keeps a brief whose test commands hold no variable
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And a requirement r1
-    And the item i1 holds the requirement r1
-    And the item i1 meets this readiness bar
-    And a batch b1
-    And a test command t1
-    And a batch brief b2
-    And a variable v1
-    When the person opens the batch b1
-    Then the test command t1 holds no variable
-    And the batches service keeps the batch brief b2
-    And the batch brief b2 holds the test command t1
-
   @g298 @r298
   Scenario: A task finished with its batch is done
     Given an item i1
@@ -3587,3 +3559,64 @@ Feature: Batches
     And the audit command a1 holds the workspace w1
     And the batches service keeps the batch brief b2
     And the batch brief b2 holds the audit command a1
+
+  @g391 @r391
+  Scenario: A batch resumed gives each running chore task its check naming the task's workspace
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a session s1
+    And a workspace w1
+    And a chore check c2
+    When the session s1 resumes the batch b1
+    Then the task t1 has the workspace w1
+    And the batches service returns the chore check c2
+    And the chore check c2 holds the workspace w1
+
+  @g392 @r392
+  Scenario: A batch opened keeps a brief whose test commands hold no variable and name each task's workspace
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the item i1 meets this readiness bar
+    And a batch b1
+    And a test command t1
+    And a batch brief b2
+    And a workspace w1
+    And a test command t2
+    And a variable v1
+    When the person opens the batch b1
+    Then the test command t1 holds no variable
+    And the batches service keeps the batch brief b2
+    And the batch brief b2 holds the test command t1
+    And the batch b1 has the task t3
+    And the task t3 has the workspace w1
+    And the batches service keeps the test command t2
+    And the batch brief b2 holds the test command t2
+    And the test command t2 holds the workspace w1
+
+  @g393 @r393
+  Scenario: A batch opened keeps a brief that holds each chore and its check naming each task's workspace
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And the item i1 meets this readiness bar
+    And a batch b1
+    And a workspace w1
+    And a chore check c2
+    When the person opens the batch b1
+    Then the batches service keeps the batch brief b2
+    And the batch brief b2 holds the chore c1
+    And the batch b1 has the task t1
+    And the task t1 has the workspace w1
+    And the batches service keeps the chore check c2
+    And the batch brief b2 holds the chore check c2
+    And the chore check c2 holds the workspace w1
