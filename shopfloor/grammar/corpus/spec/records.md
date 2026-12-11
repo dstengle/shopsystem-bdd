@@ -133,3 +133,33 @@ shall [x1: agent the person (constant), x3: service the records service (constan
   response
     keep(e2, subject: x3, object: x2)
 ```
+
+## r10
+From: i1443 r10.
+
+```reading
+If the person files a record that exceeds the file name limit, then the records service shall refuse the request and name the record and the file name limit.
+shall [x1: agent the person (constant), x3: agent the file name limit (constant), x4: service the records service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: record]
+    exceed#2(subject: x2, object: x3)
+    request(e1, records.file, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+    name(e4, subject: x4, object: x3)
+```
+
+## r11
+From: i1443 r11.
+
+```reading
+If the person files a design that exceeds the file name limit, then the records service shall refuse the request and name the design and the file name limit.
+shall [x1: agent the person (constant), x3: agent the file name limit (constant), x4: service the records service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: design]
+    exceed#3(subject: x2, object: x3)
+    request(e1, records.file design, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+    name(e4, subject: x4, object: x3)
+```

@@ -2183,7 +2183,7 @@ shall [x3: agent the person (constant), x5: service the backlog service (constan
     distinct(x6, x1)
     of(x7, x6)
     of(x8, x1)
-    exceed#3(subject: x7, object: x8)
+    exceed#5(subject: x7, object: x8)
     keep(e2, subject: x5, object: x6)
 ```
 

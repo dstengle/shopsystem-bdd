@@ -279,6 +279,7 @@ requirements = [
   "records#r3: When the person files a record with a text that denotes an item, the records service shall keep the record that concerns the item.",
   "records#r5: While a text denotes no node and the text denotes no item and the text denotes no batch, if the person files a record with the text, then the records service shall refuse the request and name the text.",
   "records#r6: When the person files a record with a text that denotes a batch, the records service shall keep the record that concerns the batch.",
+  "records#r10: If the person files a record that exceeds the file name limit, then the records service shall refuse the request and name the record and the file name limit.",
 ]
 [operations."records.file".parameters]
 title = { positional = 1 }
@@ -1423,6 +1424,7 @@ requirement = { option = "--requirement", repeat = true }
 command = "work record"
 requirements = [
   "records#r7: When the person files a design, the records service shall keep the design.",
+  "records#r11: If the person files a design that exceeds the file name limit, then the records service shall refuse the request and name the design and the file name limit.",
 ]
 [operations."records.file design".parameters]
 design = { option = "--design", flag = true }
