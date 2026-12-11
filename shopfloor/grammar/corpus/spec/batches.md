@@ -4417,3 +4417,52 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
       in(x9, x8)
     keep(e2, subject: x7, object: x8)
 ```
+
+## r386
+From: i1436 r386.
+
+```reading
+While a task of a batch has at most two refused finishes and the changelog entry of the task mentions a retired command, if the batches service refuses the request to finish the task with the `changelog entry mentioning a retired command` reason, then the driver shall repair the task with the changelog entry and the refused finishes of the task and the batch brief of the batch.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: task, x2: batch, x4: changelog entry, x5: retired command]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+    of(x4, x1)
+    mention(subject: x4, object: x5)
+  if [x7: request]
+    request(x7, batches.finish, object: x1)
+    refuse(e1, subject: x6, object: x7)
+    reason(x7, "changelog entry mentioning a retired command")
+  response [x9: refused finish, x10: batch brief]
+    of(x9, x1)
+    of(x10, x2)
+    request(e2, implementers.repair, subject: x8, object: x1)
+    param(e2, file, x4)
+    param(e2, refused finish, x9)
+    param(e2, batch brief, x10)
+```
+
+## r387
+From: i1436 r387.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired command, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired command, the changelog entry and the `changelog entry mentioning a retired command` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `changelog entry mentioning a retired command` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: changelog entry, x5: retired command]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x3)
+    mention(subject: x4, object: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x5)
+    name(e4, subject: x7, object: x4)
+    name(e5, subject: x7, object: x9)
+```

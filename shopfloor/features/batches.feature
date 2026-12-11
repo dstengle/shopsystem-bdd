@@ -3506,3 +3506,42 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service keeps the batch brief b2
     And the batch brief b2 holds no lint command
+
+  @g386 @r386
+  Scenario: A task whose finish is refused for a changelog entry mentioning a retired command, at most twice in a row, is repaired
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And a refused finish r4
+    And the task t1 has the refused finish r4
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a retired command r1
+    And the changelog entry c1 mentions the retired command r1
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `changelog entry mentioning a retired command` reason
+    Then the task t1 has the refused finish r5
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the changelog entry c1 and the refused finish r5 and the batch brief b2
+
+  @g387 @r387
+  Scenario: A task whose changelog entry mentions a retired command is not finished, naming the retired command and the changelog entry mentioning a retired command reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a retired command r1
+    And the changelog entry c1 mentions the retired command r1
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the retired command r1
+    And the batches service names the changelog entry c1
+    And the batches service names `changelog entry mentioning a retired command`
