@@ -2,9 +2,10 @@
 """`shop`, the plugin's one command: `shop <command> <args>` runs the plugin's command of that name with the same
 arguments, its output and exit unchanged, and with no notice of the command's old name.
 
-`shop --root <folder> <command> <args>` runs it with that context folder (shop r24, i1450): work, spec, tools and
-features take it as `<command> --root <folder> <args>`; measure, migrate and `features test`, which take no `--root`,
-are run from the folder."""
+`shop --root <folder> <command> <args>` runs it with that context folder (shop r24, i1450): work, spec, and the
+subcommands of tools and features that read one (tools check and size, features generate and vocab) take it as
+`<command> --root <folder> <args>`; measure, migrate and every other subcommand of tools and features, which read no
+`--root`, are run from the folder."""
 import argparse
 import os
 import sys
@@ -52,8 +53,28 @@ def passed_on(root, command, rest):
     return ["--root", root, *rest]
 
 
+ROOTED = {"features": ("generate", "vocab"), "tools": ("check", "size")}   # the subcommands that read `--root`
+VALUED = ("--dir", "--root", "--python")   # the options of features and tools given before the subcommand, with a value
+
+
+def subcommand(rest):
+    """The first word of `rest` that is no option nor an option's value: the subcommand, else None."""
+    words = iter(rest)
+    for word in words:
+        if word in VALUED:
+            next(words, None)
+        elif not word.startswith("-"):
+            return word
+    return None
+
+
 def moved(command, rest):
-    return command in ("measure", "migrate") or command == "features" and rest[:1] == ["test"]
+    """Whether the command reads no `--root`, so is run from the context folder: measure, migrate, and each
+    subcommand of features and tools but those of ROOTED (i1450 f1)."""
+    if command in ("measure", "migrate"):
+        return True
+    named = subcommand(rest)
+    return command in ROOTED and named is not None and named not in ROOTED[command]
 
 
 def main(argv):
