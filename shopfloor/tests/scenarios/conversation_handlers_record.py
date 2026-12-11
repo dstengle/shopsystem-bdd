@@ -9,6 +9,7 @@ Each handler takes a step only in a scenario with a record context (`mine`)."""
 import hashlib
 import importlib.util
 import sys
+from pathlib import Path
 
 S = sys.modules["vocab"]
 
@@ -23,7 +24,7 @@ def _own(name):
     return sys.modules[key]
 
 
-HERE = _own("layout").located(_own("plugin_home").PLACE).scenarios
+HERE = Path(__spec__.origin).resolve().parent     # this file's folder, whose files vocab.load_handlers named (i1440)
 C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_handlers.py").encode()).hexdigest()[:12]]
 B, W, local, talk = C.B, C.W, C.local, C.talk
 
