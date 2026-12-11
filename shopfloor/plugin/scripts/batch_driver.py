@@ -5,7 +5,9 @@ the one fresh agent that runs the batch from `work batch resume` to `awaiting-me
 It names the batch and its base checkout, each task with its worktree, branch, item and requirement ids, the skill the
 agent follows (building-a-batch) by its loop on `work batch advance` and what each step it returns asks (b1004), each
 task's acceptance tests run as `shop features test`, with the plugin's pytest plugin (`-p work_items`), by the base
-checkout's virtual environment's whole path where it holds one (b940), a command that holds no variable (i1341), and, for a context's first batch (a laid capability with no test
+checkout's virtual environment's whole path where it holds one (b940), a command that holds no variable (i1341),
+where the settings file holds the layout code rule each task's lint command, `shop tools check` rooted at its worktree
+against the batch's base revision (i1432, r383, r384), and, for a context's first batch (a laid capability with no test
 module, or a domain model with no `spec/adapters/cli.toml`), how its first task makes the step bindings, the program
 and the adapter contract (b389), the command prefix every push and gh call takes when `[batch]
 push` of `.shop/delivery.toml` gives one, the rules every subagent is given (the plugin's own, then each batch rule of
@@ -20,6 +22,7 @@ import backlog_items
 import backlog_lines
 import batch_plan
 import batch_summary
+import delivery_settings
 import spec_modules
 from batch_command import interpreter
 from batch_git import SCRIPTS, delivery, tree_path, trees_dir
@@ -73,8 +76,10 @@ def batch_rules(root):
 
 def _tasks(root, batch, picked):
     python = shlex.quote(str(interpreter(root) or "python3"))     # the checkout's: a worktree holds none (b940)
+    linted = "layout" in delivery_settings.code_rules(delivery(root))     # the layout rule held (r383, r384)
     out = []
     for task, item in zip(batch.tasks, picked):
+        tree = tree_path(root, "%s-%s" % (batch.name, task.task))
         ids = backlog_lines.ids(backlog_lines.read(item, backlog_items.rel_of(root, item.name)))
         caps = sorted({i.split("#")[0] for i in ids})
         tests = "; ".join("`%s %s features test -q %s -m \"%s\"`" % (       # no variable (i1341)
@@ -83,13 +88,16 @@ def _tasks(root, batch, picked):
         unbound = [_module(root, c) for c in caps if not (root / _module(root, c)).exists()]
         chore = ["- %s" % said for said in backlog_chore.said(item)]       # in place of ids (b316)
         out += ["### %s %s" % (task.task, backlog_items.label(item)), "",
-                "- Worktree: %s (made by `shop work batch start`)" % tree_path(root, "%s-%s" % (batch.name, task.task)),
+                "- Worktree: %s (made by `shop work batch start`)" % tree,
                 "- Branch: %s" % task.branch,
                 "- Item file: %s" % (Path(root) / backlog_items.rel_of(root, item.name)),
                 *(chore or ["- Requirement ids: %s" % (", ".join(ids) or "none"),
                             "- Acceptance tests (in the worktree): %s" % tests,
                             *(["- Step bindings: none yet; this task writes %s (see `## A fresh context`)"
                                % ", ".join(unbound)] if unbound else [])]),
+                *(["- Lint command (in the worktree): `%s %s tools check --root %s --base %s`" % (    # i1432
+                    python, shlex.quote(str(SCRIPTS / "shop")), shlex.quote(str(tree)), batch.forked_from)]
+                  if linted else []),
                 "- Subagent description: `%s %s %s`" % (batch.name, task.task, item.name), ""]
     return out
 

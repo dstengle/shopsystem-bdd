@@ -38,6 +38,14 @@ def test_a_build_is_asked_as_the_workflow_s_implementer_brief():
     assert "Every commit ends with `Item: i9`." in said and said.endswith(lp.PROMPT_REPLY)
 
 
+def test_a_build_runs_the_brief_s_lint_command_in_its_worktree():
+    """The build runs its task's lint command as the brief gives it, rooted at its worktree, never in the base
+    checkout (i1432)."""
+    said = filled("implementers.build", {"batch brief": "/b/brief.md"})
+    assert "run your task's lint command as the brief gives it" in said
+    assert "--root <your worktree> --base <the batch's base>" in said and "never the base checkout" in said
+
+
 def test_a_repair_after_a_refused_finish_names_the_refusal_and_its_errors():
     because = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking",
                "errors": [{"reason": "chore breaking", "names": ["check:make lint", "test:tests/a.py::t"]}]}
