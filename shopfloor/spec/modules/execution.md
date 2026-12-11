@@ -30,6 +30,7 @@ object workspace
   relations: has → feature generator (one)
   relations: has → specification (one)
   relations: has → branch (one)
+  relations: holds → uncommitted change (many)
 
 object kept change
   relations: for → review finding (many); touches → file (many); cites → item (many)
@@ -66,6 +67,7 @@ object task
 
 object proposed change
   relations: holds → kept change (many); has → review (many)
+  relations: holds → uncommitted change (many)
 
 object review folder kind of file
   relations: holds → findings file (one)
