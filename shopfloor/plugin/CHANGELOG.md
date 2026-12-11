@@ -10,7 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
-| 0.75 | [0.75.0](#0750-shop---root-before-the-tool-program-agents-with-no-session-start-text-and-read-only-lookups-and-acceptance-tests-runnable-from-any-folder) |
+| 0.75 | [0.75.1](#0751-a-read-only-sed--n-grant-that-cannot-write) · [0.75.0](#0750-shop---root-before-the-tool-program-agents-with-no-session-start-text-and-read-only-lookups-and-acceptance-tests-runnable-from-any-folder) |
 | 0.74 | [0.74.0](#0740-compiled-program-agents-that-run-with-the-project-instructions-and-their-roles-model) |
 | 0.73 | [0.73.0](#0730-a-short-form-refusal-that-keeps-the-lines-determiner-the-size-limit-in-the-lint-and-program-builders-that-read-in-slices-with-a-5-minute-cache) |
 | 0.72 | [0.72.0](#0720-a-worktrees-features-audited-before-its-finish-every-repair-linted-against-the-batchs-base-and-a-refusals-noun-with-its-own-article) |
@@ -59,6 +59,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.75.1: a read-only sed -n grant that cannot write
 
 - A program's implementer and fixer agents granted the read-only lookup sed -n run with a guard that denies a call of it that writes a file or runs a command (-i, --in-place, -f, a w, W or e command, an s command's w or e flag), so the grant reads only, as decision 0199 says (graph-runner r28)
 

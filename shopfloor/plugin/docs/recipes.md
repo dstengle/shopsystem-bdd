@@ -665,7 +665,7 @@ Once 4.0 is done, take a new backlog item to make some nice user documentation f
 **When:** your `main` is protected and pull requests are opened outside Claude too, so the spec check and the
 scenarios should run on every pull request, with the plugin at the release your repository is on.
 
-`.shop/plugin-version` holds that release (`0.75.0`); the plugin is published as `dstengle/shopfloor`, tagged
+`.shop/plugin-version` holds that release (`0.75.1`); the plugin is published as `dstengle/shopfloor`, tagged
 `v<release>`. This GitHub Actions job, as `.github/workflows/shop.yml`, fetches the plugin at that tag, installs
 pytest and pytest-bdd into a `.venv` and the grammar tools with `shop tools install`, then runs `shop spec check`,
 `shop features generate --check` and the scenarios:
