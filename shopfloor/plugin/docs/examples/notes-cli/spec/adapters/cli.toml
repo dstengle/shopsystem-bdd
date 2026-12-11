@@ -40,3 +40,6 @@ requirements = [
 ]
 [operations."notes.remove".parameters]
 note = { positional = 1, example = "1" }
+
+[unexposed]
+operations = ["note-storage.store", "note-storage.fetch"]
