@@ -92,7 +92,7 @@ async function advance(round, questions = [], command = '') {
 }
 
 function implementerBrief(step, t) {
-  return `You build task ${t.task} of ${B}: item ${t.item}, branch ${t.branch}. Your brief is the batch brief at ${step['batch brief']}: read it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore files and check, and its acceptance command are there; \`${SHOP} work batch resume ${B}\`, run from ${ROOT}, prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every commit ends with \`Item: ${t.item}\`.\n\n${RULES}\n\nReply with what you built and your commits, or with one question.`
+  return `You build task ${t.task} of ${B}: item ${t.item}, branch ${t.branch}. Your brief is the batch brief at ${step['batch brief']}: read it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore files and check, and its acceptance command are there; \`${SHOP} work batch resume ${B}\`, run from ${ROOT}, prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every commit ends with \`Item: ${t.item}\`. A mismatch your own change made (a contract test such as test_adapter_cli_check failing) you fix on your task's branch before you reply done.\n\n${RULES}\n\nReply with what you built and your commits, or with one question.`
 }
 
 // implementers.build of every running task with the batch brief (batches r263): its open questions returned.
