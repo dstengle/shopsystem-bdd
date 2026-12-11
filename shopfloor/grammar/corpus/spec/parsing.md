@@ -817,3 +817,20 @@ shall [x1: agent the person (constant), x3: thing `rc-whose-and` (parameter), x4
     in(x6, x5)
     return(e2, subject: x4, object: x5)
 ```
+
+## r54
+From: b246 r54.
+
+```reading
+While a requirement uses `codes-list` and the trigger of the requirement repeats an option, if the person parses the requirement, then the language service shall refuse the request and name the option.
+shall [x2: thing `codes-list` (parameter), x5: agent the person (constant), x6: service the language service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x3: trigger, x4: option]
+    use(subject: x1, object: x2)
+    of(x3, x1)
+    repeat(subject: x3, object: x4)
+  if
+    request(e1, language.parse, subject: x5, object: x1)
+  response
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+```
