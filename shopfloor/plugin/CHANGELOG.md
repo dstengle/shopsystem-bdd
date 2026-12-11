@@ -54,6 +54,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`shop work line --remove` of a group's last line takes the group's graph line out too, and `shop work line <item> --remove-graph <cap>#g<n>` takes a graph line out on its own** (i1430, drafting r141, r142, r143): `work ready` no longer refuses a graph line naming a group the item no longer holds; removing a graph line the item does not hold is refused, naming it.
+
 ## 0.69.0: readiness catches a group missing its graph, a finding's item read with its title, and tools check covering uncommitted files
 
 - **An item joining a group to an operation with no graph declaration no longer meets the readiness bar** (i1263, batches r377, drafting r140): `shop work ready` and `shop work batch start` name `v_graph_undeclared` with the group and the operation for each pair `shop work line --graph` wrote, a live group's as well as the item's own, so `batch start` reopens such an item instead of applying it; `work line --graph`'s refusal of a group neither the capability nor the item holds is now declared by drafting's `join graph`.

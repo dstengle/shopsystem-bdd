@@ -1,1 +1,0 @@
-- **`shop work line --remove` of a group's last line takes the group's graph line out too, and `shop work line <item> --remove-graph <cap>#g<n>` takes a graph line out on its own** (i1430, drafting r141, r142, r143): `work ready` no longer refuses a graph line naming a group the item no longer holds; removing a graph line the item does not hold is refused, naming it.
