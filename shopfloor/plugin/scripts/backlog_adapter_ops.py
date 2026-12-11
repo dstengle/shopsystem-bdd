@@ -46,6 +46,18 @@ def _given(blocks):
             for i in [t for t, _ in b.tables] + list(b.withheld)}
 
 
+def unoffered(into, blocks):
+    """The readiness bar's reason of each operation a model line of the item declares that the domain model at `into`
+    does not hold (taken before the lay), of which the item holds no operation table and which it does not withhold
+    (items r133, i1431): the lay would write its default table, naming a command that may not exist."""
+    wanted = declared(blocks)
+    before = set(_held(into)) if wanted else set()
+    given = _given(blocks)
+    return ["%s: the item's model lines add the operation, yet the item neither exposes nor withholds it: give it its "
+            "table with `shop work line --expose` or withhold it with `shop work line --withhold %s`" % (ident, ident)
+            for ident in wanted if ident not in before and ident not in given]
+
+
 def lay(into, blocks, files):
     """The item's model lines laid (backlog_model), then its adapter blocks (backlog_adapter), then the table of each
     operation the model lines add that nothing names in the CLI contract, the contract's path added to `files`."""

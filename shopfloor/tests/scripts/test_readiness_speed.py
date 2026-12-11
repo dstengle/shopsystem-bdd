@@ -40,6 +40,8 @@ def modelled(backlog_repo, tmp_path_factory, monkeypatch):
     for args in (("--model", MODEL), ("--term", TERM), (LINE,)):
         done = work(backlog_repo, "line", "b1", "--into", "notebook", *args)
         assert done.returncode == 0, done.stderr
+    done = work(backlog_repo, "line", "b1", "--expose", "notes.pin")      # the operation the item adds (items r133)
+    assert done.returncode == 0, done.stderr
     before = tmp_path_factory.mktemp("before")
     monkeypatch.setattr(readiness_before, "_base", lambda: before)
     return backlog_repo
