@@ -3437,3 +3437,39 @@ Feature: Batches
     Then the batches service refuses this request
     And the batches service names the kept change k1
     And the batches service names `kept change touching a feature`
+
+  @g380 @r380
+  Scenario: A batch whose review's reply is outside the findings form has its proposed change reviewed again, while its conclude is refused at most once in a row
+    Given a refused conclude r3
+    And a batch b1
+    And the batch b1 has the refused conclude r3
+    And a review r2
+    And the batches service concludes the review r2
+    And the batch b1 has the review r2
+    When the reviews service refuses the request to conclude the review r2 with the `reply outside the findings form` reason
+    Then the driver reviews the proposed change p1
+    And the batch b1 has the proposed change p1
+
+  @g381 @r381
+  Scenario: A refused conclude of a batch's review is kept by the batches service, so any driver reads the count
+    Given a review r2
+    And the batches service concludes the review r2
+    And a batch b1
+    And the batch b1 has the review r2
+    When the reviews service refuses the request to conclude the review r2
+    Then the batches service keeps the refused conclude r3
+    And the batch b1 has the refused conclude r3
+    And the refused conclude r3 has the reason r4
+
+  @g382 @r382
+  Scenario: A conclude done of a batch's review starts the count of its refused concludes again
+    Given a refused conclude r1
+    And a batch b1
+    And the batch b1 has the refused conclude r1
+    And a review r3
+    And the batches service concludes the review r3
+    And the batch b1 has the review r3
+    And a refused conclude r4
+    And the batch b1 has the refused conclude r4
+    When the reviews service completes the request to conclude the review r3
+    Then the batches service does not keep the refused conclude r4

@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import backlog_items
+import batch_finding_item
 import batch_git
 import batch_plan
 from plumbing import layout, shop_files
@@ -141,7 +142,8 @@ def _findings(text, rel, numbered):
             rest.pop(0)
         if len(rest) < 2:
             raise Refused("%s: %s: the finding has no `- item:` and `- where:` lines" % (rel, line))
-        item, where = _value(rest[0], "item", rel), _value(rest[1], "where", rel)
+        item = batch_finding_item.item_of(_value(rest[0], "item", rel), rel)
+        where = _value(rest[1], "where", rel)
         body = "\n".join(rest[2:]).strip("\n")
         if triage == "fix now" and not body.strip():
             raise Refused("%s: %s: a fix now finding has no text after its `- where:` line: say what is wrong, why it "

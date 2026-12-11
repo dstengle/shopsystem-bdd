@@ -649,3 +649,15 @@ graph: batches.run
 ### [g379] A task whose own change touches a feature is not finished, naming the kept change touching a feature reason
 - [r379] While a task of an item is `running` and a kept change of the task touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.
 
+### [g381] A refused conclude of a batch's review is kept by the batches service, so any driver reads the count
+graph: batches.run
+- [r381] If the reviews service refuses the request to conclude a review of a batch, then the batches service shall keep a refused conclude of the batch that has a reason.
+
+### [g382] A conclude done of a batch's review starts the count of its refused concludes again
+graph: batches.run
+- [r382] While a batch has a refused conclude, when the reviews service completes the request to conclude a review of the batch, the batches service shall keep no refused conclude of the batch.
+
+### [g380] A batch whose review's reply is outside the findings form has its proposed change reviewed again, while its conclude is refused at most once in a row
+graph: batches.run
+- [r380] While a batch has at most one refused conclude, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall review the proposed change of the batch.
+

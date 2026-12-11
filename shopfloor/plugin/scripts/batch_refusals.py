@@ -81,6 +81,25 @@ def submitting(root, batch):
     forget(root, submit_key(batch))
 
 
+def conclude_key(batch):
+    """The key a batch's refused concludes in a row are kept under: `<batch>-conclude` (batches r381)."""
+    return "%s-conclude" % batch
+
+
+@contextmanager
+def concluding(root, batch):
+    """`work batch reviewed` of the batch `batch`: a refusal of it counted before it is raised again (batches r381),
+    its reason the refusal's reason code (`reply outside the findings form`, review-guarantees r17), else its first
+    line, so that two replies outside the form count as one reason; the count forgotten once the conclude is done
+    (r382). batch_route_conclude reads it (r380)."""
+    try:
+        yield
+    except Refused as why:
+        count(root, conclude_key(batch), why.reason or reason(why))
+        raise
+    forget(root, conclude_key(batch))
+
+
 def forget(root, key):
     """The task `key`'s refused finishes forgotten: its finish done, or its item parked."""
     where(root, key).unlink(missing_ok=True)

@@ -112,3 +112,16 @@ def test_a_breaking_scenario_repairs_every_task_of_each_item_whose_scenario_brok
     assert [(r["task"], r["item"], r["file"]) for r in found] == [
         ("t1", "b1", ["q/test_q.py"]), ("t2", "b2", ["q/test_q.py"])], found
     assert decide("batches#r376", run) is None and decide("batches#r373", run) is None
+
+
+def test_a_conclude_refused_outside_the_findings_form_is_reviewed_again_once(monkeypatch, tmp_path):
+    """r380 (i1428): the first refusal in a row reviews the pull request again; at the second none does."""
+    import batch_findings
+    b = batch("in-review", "b1", pr="https://x/pull/1")
+    run = batch_route_build.Run(tmp_path, b, reasons=[batch_findings.OUTSIDE])
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": batch_findings.OUTSIDE, "count": 1})
+    assert decide("batches#r380", run) == [{"operation": "reviews.review", "batch": "batch-1",
+                                            "change": "https://x/pull/1"}]
+    assert decide("batches#r381", run) is None
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": batch_findings.OUTSIDE, "count": 2})
+    assert decide("batches#r380", run) is None
