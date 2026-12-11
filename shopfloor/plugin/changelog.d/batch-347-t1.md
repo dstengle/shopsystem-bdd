@@ -1,1 +1,0 @@
-- `shop work batch done` no longer refuses a task whose branch merged another task's branch for the feature changes that branch brings in: only the task's own commits, and a merge's own resolution, are checked for touching a feature (i1427).

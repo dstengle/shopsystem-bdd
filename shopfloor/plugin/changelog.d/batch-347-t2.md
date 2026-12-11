@@ -1,1 +1,0 @@
-- **`shop tools check --base` checks the Python files no commit holds yet** (i1429, code-analysis r27): against a revision it reads the working tree, so a new file not yet committed is linted by ruff, vulture and the layout rule, and a check that would fail on the committed branch fails before the commit.
