@@ -3371,3 +3371,22 @@ Feature: Batches
     Then the scenario s1 has the failure f1
     And the batch b1 has the batch brief b2
     And the driver looks at the failure f1 in the workspace w1 with the scenario s1 and the batch brief b2
+
+  @g375 @r375
+  Scenario: A task whose kept change joins a requirement group to an operation is not finished
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And a requirement group r1
+    And the kept change k1 joins the requirement group r1
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the kept change k1
+    And the batches service names `kept change joining a requirement group`

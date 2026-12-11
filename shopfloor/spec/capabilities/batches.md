@@ -640,3 +640,6 @@ graph: batches.run
 graph: batches.run
 - [r372] If the implementers service fails the request to look at the failure of a scenario in the workspace of a batch, then the batches service shall refuse the request to run the batch and name the scenario.
 
+### [g375] A task whose kept change joins a requirement group to an operation is not finished
+- [r375] While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement group, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement group` reason.
+
