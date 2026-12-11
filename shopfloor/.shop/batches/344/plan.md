@@ -14,11 +14,11 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1421 | pending | batch-344-i1421 |
-| t2 | i1423 | pending | batch-344-i1423 |
-| t3 | i1422 | pending | batch-344-i1422 |
-| t4 | i1424 | pending | batch-344-i1424 |
-| t5 | i1425 | pending | batch-344-i1425 |
+| t1 | i1421 | running | batch-344-i1421 |
+| t2 | i1423 | running | batch-344-i1423 |
+| t3 | i1422 | running | batch-344-i1422 |
+| t4 | i1424 | running | batch-344-i1424 |
+| t5 | i1425 | running | batch-344-i1425 |
 
 ## Plan
 
