@@ -508,3 +508,94 @@ shall [x5: agent the person (constant), x6: service the batches service (constan
         name(e5, subject: x6, object: x9)
     name(e6, subject: x6, object: x10)
 ```
+
+## r31
+From: i1421 r31.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a test run of the batch is `parallel` and a scenario breaks in the workspace of the batch and every scenario that breaks in the workspace of the batch succeeds alone in the workspace of the batch, when the person submits the batch, the batches service shall keep a proposed change of the batch, set the status of the batch to `in-review` and name every scenario that succeeds alone in the workspace of the batch.
+shall [x7: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: batch, x3: test run, x4: scenario, x5: workspace]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x3, x1)
+    parallelism(x3) = `parallel`
+    of(x5, x1)
+    break(subject: x4, in: x5)
+    every [x6: scenario]
+      break(subject: x6, in: x5)
+      scope
+        succeed alone(subject: x6, in: x5)
+  when
+    request(e1, batches.submit, subject: x7, object: x1)
+  response [x9: proposed change]
+    of(x9, x1)
+    keep(e2, subject: x8, object: x9)
+    initiates(e3, subject: x8, status(x1) = `in-review`)
+    every [x10: scenario]
+      succeed alone(subject: x10, in: x5)
+      scope
+        name(e4, subject: x8, object: x10)
+```
+
+## r32
+From: i1421 r32.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a test run of the batch is `parallel` and a scenario breaks in the workspace of the batch and the scenario breaks alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario, every scenario that succeeds alone in the workspace of the batch and the `breaking scenario` reason.
+shall [x6: agent the person (constant), x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x11: reason `breaking scenario` (parameter)]
+  while [x1: batch, x3: test run, x4: scenario, x5: workspace]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x3, x1)
+    parallelism(x3) = `parallel`
+    of(x5, x1)
+    break(subject: x4, in: x5)
+    break alone(subject: x4, in: x5)
+  if
+    request(e1, batches.submit, subject: x6, object: x1)
+  response [x9: failure]
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    of(x9, x4)
+    name(e4, subject: x7, object: x9)
+    every [x10: scenario]
+      succeed alone(subject: x10, in: x5)
+      scope
+        name(e5, subject: x7, object: x10)
+    name(e6, subject: x7, object: x11)
+```
+
+## r33
+From: i1421 r33.
+
+```reading
+While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch and the scenario does not break alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.
+shall [x5: agent the person (constant), x6: service the batches service (constant), x7: request "the request the trigger makes" (indexical), x9: reason `breaking scenario` (parameter)]
+  while [x1: batch, x3: scenario, x4: workspace]
+    status(x1) = `building`
+    every [x2: task]
+      of(x2, x1)
+      scope
+        status(x2) = `done`
+    of(x4, x1)
+    break(subject: x3, in: x4)
+    not
+      succeed alone(subject: x3, in: x4)
+    not
+      break alone(subject: x3, in: x4)
+  if
+    request(e1, batches.submit, subject: x5, object: x1)
+  response [x8: failure]
+    refuse(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+    of(x8, x3)
+    name(e4, subject: x6, object: x8)
+    name(e5, subject: x6, object: x9)
+```
