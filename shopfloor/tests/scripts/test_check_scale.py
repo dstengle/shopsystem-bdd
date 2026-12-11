@@ -50,7 +50,6 @@ def ground(domain, facts):
 
 
 @pytest.mark.live_logic
-@pytest.mark.timing
 def test_a_four_times_scaled_spec_grounds_near_linear_and_in_time(context):
     domain, facts = context
     one, before = ground(domain, facts)     # the calibration: one copy, timed in this run under this run's load,
