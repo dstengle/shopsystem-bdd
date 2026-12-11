@@ -10,6 +10,7 @@ import hashlib
 import importlib.util
 import re
 import sys
+from pathlib import Path
 
 S = sys.modules["vocab"]
 
@@ -24,7 +25,7 @@ def _own(name):
     return sys.modules[key]
 
 
-HERE = _own("layout").located(_own("plugin_home").PLACE).scenarios
+HERE = Path(__spec__.origin).resolve().parent     # this file's folder, whose files vocab.load_handlers named (i1440)
 C = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "conversation_handlers.py").encode()).hexdigest()[:12]]
 four = sys.modules["shop_world_four"].four
 B, W = C.B, C.W
