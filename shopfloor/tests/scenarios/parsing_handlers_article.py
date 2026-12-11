@@ -120,3 +120,12 @@ for _template in TEMPLATES:
 W.local("WhenRuns")(runs)
 W.local("ThenExitsErr")(then_ends)
 W.local("ThenDoes")(then_does)
+
+
+def untaken(step):
+    """The registry's key of `the indefinite article i1 agrees with the word w1`, which `features vocab --check`
+    reads: what is left when the local above takes no step."""
+    raise AssertionError("no handler of this scenario's feature took the step: %s" % step.text)
+
+
+sys.modules["vocab"].handler("ThenDoes", "agree")(untaken)     # `features vocab --check`
