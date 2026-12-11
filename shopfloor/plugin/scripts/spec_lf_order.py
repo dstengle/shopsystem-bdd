@@ -78,7 +78,8 @@ def point(st, t, tree):
         return st.names.value(nps.fun(nps.args(tree)[0]))
     value = code(nps.args(tree)[0])
     if key(t, value) is None:
-        st.notes.append("%s is no value of the %s of a %s, which is %s" % (value, t.term, t.kinds[0], described(t)))
+        said = nps.spec_lf_read.article(nps.spec_lf_read.noun(st, t.kinds[0]))     # "of an item", never "a item"
+        st.notes.append("%s is no value of the %s of %s, which is %s" % (value, t.term, said, described(t)))
     return value
 
 

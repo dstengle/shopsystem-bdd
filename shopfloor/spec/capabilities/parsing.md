@@ -8,7 +8,6 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4, g48, r48]
-unbuilt: [r56]
 ---
 
 # Parsing
