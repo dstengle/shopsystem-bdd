@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """`shop`, the plugin's one command: `shop <command> <args>` runs the plugin's command of that name with the same
-arguments, its output and exit unchanged, and with no notice of the command's old name."""
+arguments, its output and exit unchanged, and with no notice of the command's old name.
+
+`shop --root <folder> <command> <args>` runs it with that context folder (shop r24, i1450): work, spec, tools and
+features take it as `<command> --root <folder> <args>`; measure, migrate and `features test`, which take no `--root`,
+are run from the folder."""
 import argparse
 import os
 import sys
@@ -25,16 +29,43 @@ def parser():
     made = argparse.ArgumentParser(
         prog="shop", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=f"commands:\n{listing}\n\n'shop <command> --help' prints a command's own help.")
+    made.add_argument("--root", help="the context folder the command works from")
     made.add_argument("command", choices=list(COMMANDS), metavar="command", help="one of: " + ", ".join(COMMANDS))
     made.add_argument("args", nargs=argparse.REMAINDER, help="the command's own arguments")
     return made
 
 
+def rooted(argv):
+    """The context folder given before the command (`--root <folder>` or `--root=<folder>`), and the rest."""
+    if argv[:1] == ["--root"] and len(argv) > 1:
+        return argv[1], argv[2:]
+    if argv and argv[0].startswith("--root="):
+        return argv[0][len("--root="):], argv[1:]
+    return None, argv
+
+
+def passed_on(root, command, rest):
+    """The command's own arguments with the context folder `root` given as it reads one: after its name where it
+    takes `--root`, else none, the command being run from the folder (`moved`)."""
+    if root is None or moved(command, rest):
+        return rest
+    return ["--root", root, *rest]
+
+
+def moved(command, rest):
+    return command in ("measure", "migrate") or command == "features" and rest[:1] == ["test"]
+
+
 def main(argv):
+    root, argv = rooted(argv)
     if argv and argv[0] in COMMANDS:
+        if root is not None and moved(argv[0], argv[1:]):
+            if not os.path.isdir(root):
+                parser().error(f"--root {root}: no such folder")
+            os.chdir(root)
         os.environ[adapter_cli_respond.BY_SHOP] = "1"
-        os.execv(sys.executable, [sys.executable, os.path.join(HERE, argv[0]), *argv[1:]])
-    parser().parse_args(argv)
+        os.execv(sys.executable, [sys.executable, os.path.join(HERE, argv[0]), *passed_on(root, argv[0], argv[1:])])
+    parser().parse_args(([] if root is None else ["--root", root]) + argv)
     parser().error("a command is due")
 
 
