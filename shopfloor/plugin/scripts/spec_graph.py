@@ -22,7 +22,8 @@ declaration is refused, naming it and every declared graph (r24). A transition's
 `exits` are an exit node of each outcome of that operation (r75), never an unhandled outcome; a member line whose response completes, returns,
 refuses or fails the request of the operation reaches that outcome (`Line.reaches`), a transition to its exit node
 (`exit`, its `reaches` none, r36), and an outcome no member line reaches is a missing exit (`gaps`' `missing`, r37,
-i1268); a member requirement no routing decision of its service takes and a routing decision taking no member
+i1268); an outcome a member line reaches that the operation does not have is an exit node too, and a gap
+(`undeclared`, r77, i1276); a member requirement no routing decision of its service takes and a routing decision taking no member
 requirement are its gaps too (`unrouted`, `unheld`, spec_graph_routes', r66, r67, i1382), and so is each outcome and
 refusal reason of an operation a member line requests that no member line handles (`unanswered`, `unreplied`,
 spec_graph_answers', r71, r72, i1393). A request a response names (`the request to add the note`) is no request the response makes.
@@ -230,6 +231,8 @@ def built(model, read, operation=None):
     graph["exits"] = [{"operation": operation, "outcome": o} for o in nodes[operation]["outcomes"]]
     graph["gaps"]["unhandled"] = [g for g in graph["gaps"]["unhandled"] if g["operation"] != operation]     # r75
     graph["gaps"]["missing"] = missing(graph["exits"], transitions)
+    graph["gaps"]["undeclared"] = undeclared(operation, nodes[operation]["outcomes"], transitions)     # r77
+    graph["exits"] += graph["gaps"]["undeclared"]
     return {"entry": operation, **graph}
 
 
@@ -237,6 +240,13 @@ def missing(exits, transitions):
     """Each exit no transition reaches: a refusal reached on no reason reaches every `refused: <reason>` exit."""
     hit = {t["exit"] for t in transitions if t["exit"]}
     return [x for x in exits if x["outcome"] not in hit and not (REFUSED in hit and x["outcome"].startswith(REFUSED))]
+
+
+def undeclared(operation, outcomes, transitions):
+    """Each outcome a member line reaches that the operation does not have: an exit node of its own, named (r77)."""
+    found = dict.fromkeys(t["exit"] for t in transitions if t["exit"] and t["exit"] not in outcomes
+                          and not (t["exit"] == REFUSED and any(o.startswith(REFUSED) for o in outcomes)))
+    return [{"operation": operation, "outcome": o} for o in found]
 
 
 def gaps(nodes, read):

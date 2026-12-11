@@ -134,3 +134,9 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g76] A graph compiled for a graph declaration's operation has an entry node with each outcome of the operation and names each gap as one name of the gap form
 - [r76] While an operation has a graph declaration, when the person compiles a specification with the graph target and the operation, the specification service shall not name a gap that does not conform to the gap form and return a graph whose entry node holds every operation outcome of the operation.
 
+### [g77] A member requirement that reaches an outcome its graph's operation does not have reaches an exit node for that outcome, which is named
+- [r77] While a graph declaration of an operation holds a requirement in a specification and the requirement reaches an operation outcome that the operation does not have, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that reaches an exit node for the operation outcome and name the operation outcome.
+
+### [g78] A graph compiled in the Mermaid format whose member requirement reaches an outcome its operation does not have conforms to a Mermaid flowchart
+- [r78] While a graph declaration of an operation holds a requirement in a specification and the requirement reaches an operation outcome that the operation does not have, when the person compiles the specification with the graph target and the operation and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart and name the operation outcome.
+

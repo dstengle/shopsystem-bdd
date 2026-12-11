@@ -801,3 +801,53 @@ shall [x3: agent the person (constant), x5: compile target the graph target (con
         in(x11, x10)
     return(e3, subject: x6, object: x9)
 ```
+
+## r77
+From: i1276 r77.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement reaches an operation outcome that the operation does not have, when the person compiles the specification with the graph target and the operation, the specification service shall return a graph that holds a graph transition for the requirement that reaches an exit node for the operation outcome and name the operation outcome.
+shall [x6: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: operation outcome]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    not
+      of(x5, x2)
+    reach#3(subject: x3, object: x5)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+  response [x9: graph, x10: graph transition, x11: exit node]
+    for(x10, x3)
+    for(x11, x5)
+    reach#2(subject: x10, object: x11)
+    in(x10, x9)
+    return(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x5)
+```
+
+## r78
+From: i1276 r78.
+
+```reading
+While a graph declaration of an operation holds a requirement in a specification and the requirement reaches an operation outcome that the operation does not have, when the person compiles the specification with the graph target and the operation and the Mermaid format, the specification service shall return a graph that conforms to the Mermaid flowchart and name the operation outcome.
+shall [x6: agent the person (constant), x7: compile target the graph target (constant), x8: service the specification service (constant), x10: artifact the Mermaid flowchart (constant)]
+  while [x1: graph declaration, x2: operation, x3: requirement, x4: specification, x5: operation outcome]
+    of(x1, x2)
+    in(x3, x4)
+    in(x3, x1)
+    not
+      of(x5, x2)
+    reach#3(subject: x3, object: x5)
+  when
+    request(e1, specification.compile, subject: x6, object: x4)
+    param(e1, compile target, x7)
+    param(e1, operation, x2)
+    param(e1, Mermaid format, on)
+  response [x9: graph]
+    conforms(x9, x10)
+    return(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x5)
+```

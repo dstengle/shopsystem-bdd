@@ -10,10 +10,11 @@ a worktree with uncommitted changes is refused unless `--discard` (plan 4 review
 only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each change is one commit of the batch file
 (and the item) on the base branch, made under the lock. The checks shared with
 `work batch review` are here: the lines commit and the tests, and from batch_commits uncited commits and commits that
-change `.shop/`; `done` refuses a kept change that touches a feature (batches r277, b889), naming it, and one that
-adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming both, and one that
-leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, an own kept change citing no
-item (r347), naming it, and failing tests (r367), naming each scenario that broke and its failure, each with its reason."""
+change `.shop/`; `done` refuses a kept change that touches a feature or joins a requirement group (batch_kept),
+naming it, and one that adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming
+both, and one that leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, an own
+kept change citing no item (r347), naming it, and failing tests (r367), naming each scenario that broke and its
+failure, each with its reason."""
 import shlex
 from pathlib import Path
 
@@ -26,6 +27,7 @@ import batch_changelog
 import batch_command
 import batch_fix
 import batch_git
+import batch_kept
 import batch_plan
 import batch_reach
 import batch_refusals
@@ -37,11 +39,12 @@ import outcome_read
 import spec_unbuilt
 import tools_layout
 import tools_size
-from batch_commits import touching_feature, under_shop, unmergeable
+from batch_commits import under_shop, unmergeable
 from batch_git import delivery, git, is_tree, locked, tree_path, uncommitted
 from plumbing.shop_files import Refused
 
-TOUCHING, LAID = "kept change touching a feature", "Python file adding a layout path"     # finish's (r277, r278)
+LAID = "Python file adding a layout path"     # finish's (r278)
+TOUCHING, JOINING = batch_kept.TOUCHING, batch_kept.JOINING      # finish's (r277, r375)
 OVER, UNCITED = "Python file exceeding the size limit", "kept change citing no item"     # finish's (r300, r347)
 BREAKING = "breaking scenario"      # finish's (r367)
 
@@ -199,12 +202,7 @@ def checked(root, batch, task):
         raise Refused("%s: %s: %s: a commit on %s cites no item (an `Item: %s` line): %s" % (
             command, label, UNCITED, task.branch, task.item, "; ".join(bare)),
             reason=UNCITED, names=["kept change:%s" % bare[0].split()[0]])
-    touching = touching_feature(root, since, task.branch, batch.name)
-    if touching:
-        raise Refused("%s: %s: %s: a kept change on %s touches a feature, which only the specification service's "
-                      "apply writes (the batch's are rebuilt from the base at submit): %s" % (
-                          command, label, TOUCHING, task.branch, "; ".join(touching)),
-                      reason=TOUCHING, names=["kept change:%s" % touching[0].split()[0]])
+    batch_kept.refuse(root, since, task.branch, batch.name, "%s: %s" % (command, label))     # r277, r375
     rules = delivery_settings.code_rules(delivery(tree))
     laid = tools_layout.adding(tree, since) if "layout" in rules else []     # where the settings hold it (r278, r239)
     if laid:

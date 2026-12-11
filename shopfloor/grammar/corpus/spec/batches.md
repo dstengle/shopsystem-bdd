@@ -4250,3 +4250,25 @@ shall [x7: service the batches service (constant), x9: agent the driver (constan
     param(e2, scenario, x3)
     param(e2, batch brief, x11)
 ```
+
+## r375
+From: i1362 r375.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change of the task joins a requirement group, if a session finishes the task with the batch, then the batches service shall refuse the request and name the kept change and the `kept change joining a requirement group` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `kept change joining a requirement group` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: requirement group]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x3)
+    join(subject: x4, object: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x4)
+    name(e4, subject: x7, object: x9)
+```

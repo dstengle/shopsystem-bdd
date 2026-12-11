@@ -2756,7 +2756,7 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
   while [x1: requirement group, x2: operation]
     not [x3: graph declaration]
       of(x3, x2)
-    join(subject: x1, object: x2)
+    join#2(subject: x1, object: x2)
   if
     request(e1, specification.check, subject: x4, object: x5)
   response
