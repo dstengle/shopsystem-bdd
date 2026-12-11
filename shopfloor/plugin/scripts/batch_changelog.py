@@ -4,12 +4,16 @@ its line as a file of its own, `batch-<n>-t<k>.md` in the changelog entries' fol
 conflict on the changelog's `## Unreleased` heading. `work batch review` writes every entry of the batch's tasks, in
 task order, at the end of that heading (made when the changelog has none, the changelog made when there is none) and
 removes the entries, in one commit on the batch's branch citing the batch's items (`gather`); `work batch done` lets a
-chore's commit touch its task's own entry beside the chore's files (`entry`)."""
+chore's commit touch its task's own entry beside the chore's files (`entry`). A task's change to its entry after its
+batch's workspace gathered it (a kept workspace, merging the task's branch again) is a merge's modify/delete conflict
+there: the merge takes it into the changelog in place of the text gathered, and keeps no entry (`regathered`, batches
+r385)."""
 import re
+import subprocess
 from pathlib import Path
 
 from batch_git import git
-from plumbing import plugin_home
+from plumbing import layout, plugin_home
 
 HEADING = "## Unreleased"
 
@@ -60,3 +64,29 @@ def gather(tree, batch, tasks, items):
     git(tree, "commit", "-q", "-m", "%s: the changelog entries of its tasks written into the changelog\n\n%s" % (
         batch, "\n".join("Item: %s" % i for i in dict.fromkeys(items))))
     return True
+
+
+def _staged(there, stage, path):
+    done = subprocess.run(["git", "show", ":%d:%s" % (stage, path)], cwd=there, capture_output=True, text=True)
+    return done.stdout if done.returncode == 0 else None
+
+
+def regathered(tree, paths):
+    """Of `paths` (git's, relative to the top level of the worktree of the context folder `tree`, left in conflict by
+    a merge), each changelog entry the worktree's branch removed and the merged branch changed settled: its text the
+    branch changed written into the changelog in place of the text gathered (at the end of `## Unreleased` when that
+    text is not there), the entry removed, both staged (batches r385). The paths left in conflict."""
+    there = layout.top_level(tree)
+    entries, left = Path(folder(tree)).resolve(), []
+    for path in paths:
+        base, ours, theirs = (_staged(there, k, path) for k in (1, 2, 3))
+        if (there / path).resolve().parent != entries or ours is not None or theirs is None:
+            left.append(path)
+            continue
+        log = changelog(tree)
+        text = log.read_text() if log.is_file() else "# Changelog\n"
+        old, new = (base or "").strip("\n"), theirs.strip("\n")
+        log.write_text(text.replace(old, new, 1) if old and old in text else written(text, [new]))
+        git(there, "rm", "-q", "-f", "--", path)
+        git(tree, "add", "--", log.relative_to(tree).as_posix())
+    return left
