@@ -60,6 +60,9 @@ been renamed or retired since.
 ## Unreleased
 
 - `shop --root <folder> <command> ...` works as `shop <command> --root <folder> ...` does: the shop program takes the context folder before the command's name and passes it on (measure, migrate and `features test`, which take no `--root`, are run from the folder), where it refused the folder as an invalid command (i1450).
+- **A compiled program's agent nodes run with no session-start text** (i1457, langgraph adapter r25). `claude -p` is now given `--settings={"disableAllHooks": true}`, so the plugin's hooks add no directives or item names table to an agent's first prompt (about 4k tokens, $0.15 a run); the live directives stay once in its prompt, and `--setting-sources ''`, the plugin's agents and only the node's grants are kept (adapter decision 0013).
+- A compiled program's implementer, fixer and judge nodes may also run the read-only lookups grep, sed -n and head, and their prompt names each one granted as a lookup to combine with others in one call, so one request covers several lookups (i1458, graph-runner r26, r27).
+- The batch brief's acceptance tests run `shop features test --root <the task's worktree>` and a chore's check, in the brief and in `shop work batch resume`'s output, is `cd <the task's worktree> && <check>`, so an agent runs each as given from any folder; `shop features test` takes `--root <folder>` first, the folder pytest runs in (i1456).
 
 ## 0.74.0: compiled program agents that run with the project instructions and their role's model
 

@@ -1,1 +1,0 @@
-- A compiled program's implementer, fixer and judge nodes may also run the read-only lookups grep, sed -n and head, and their prompt names each one granted as a lookup to combine with others in one call, so one request covers several lookups (i1458, graph-runner r26, r27).
