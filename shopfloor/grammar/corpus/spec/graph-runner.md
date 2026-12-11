@@ -172,3 +172,45 @@ shall [x8: service the specification service (constant), x9: service the graph r
     of(x11, x10)
     keep(e2, subject: x9, object: x10)
 ```
+
+## r26
+From: i1458 r26.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding grants an agent tool and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent tool.
+shall [x7: service the specification service (constant), x8: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent tool, x5: graph, x6: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    grant(subject: x2, object: x4)
+    for(x6, x3)
+    in(x6, x5)
+  when
+    request(e1, graph runner.run, subject: x7, object: x5)
+  response [x9: node run]
+    of(x9, x6)
+    of(x4, x9)
+    keep(e2, subject: x8, object: x9)
+```
+
+## r27
+From: i1458 r27.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding grants an agent tool whose effect is `read-only` and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent prompt that holds the agent tool.
+shall [x7: service the specification service (constant), x8: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent tool, x5: graph, x6: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    effect(x4) = `read-only`
+    grant(subject: x2, object: x4)
+    for(x6, x3)
+    in(x6, x5)
+  when
+    request(e1, graph runner.run, subject: x7, object: x5)
+  response [x9: node run, x10: agent prompt]
+    of(x9, x6)
+    in(x4, x10)
+    of(x10, x9)
+    keep(e2, subject: x8, object: x9)
+```

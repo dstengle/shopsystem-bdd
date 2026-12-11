@@ -49,3 +49,11 @@ Relied on by: graphs#r70
 - [r25] While an adapter contract holds a node binding for an operation and the node binding has an agent role and no settings file holds the agent role and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent model whose variant is `opus`.
 Relied on by: graphs#r70
 
+### [g26] A node run of a node whose binding grants an agent tool has the agent tool
+- [r26] While an adapter contract holds a node binding for an operation and the node binding grants an agent tool and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent tool.
+Relied on by: graphs#r70
+
+### [g27] A node run of a node whose binding grants a read-only agent tool has an agent prompt that names it as a lookup to combine in one call
+- [r27] While an adapter contract holds a node binding for an operation and the node binding grants an agent tool whose effect is `read-only` and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent prompt that holds the agent tool.
+Relied on by: graphs#r70
+
