@@ -160,3 +160,19 @@ Feature: The LangGraph adapter
     When the shop completes the request to route the node run n2 and returns the next request n3
     Then the graph runner keeps the node run n4
     And the node run n4 takes the next request n3
+
+  @g24 @r24
+  Scenario: An agent's node run is prompted with the project instructions of its context, its grants still its node's
+    Given a node run n1
+    And a graph node g1
+    And the graph node g1 has the node run n1
+    And a next request n2
+    And the node run n1 takes the next request n2
+    And a plugin agent p1
+    And the graph node g1 has the plugin agent p1
+    And a project instructions p2
+    And this context folder has the project instructions p2
+    And a graph g2
+    And the graph g2 has the node run n1
+    When the specification service runs the graph g2
+    Then the graph runner prompts the plugin agent p1 with the project instructions p2

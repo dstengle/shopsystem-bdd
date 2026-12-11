@@ -72,3 +72,6 @@ and a command's `bad usage` fails the run as broken, never routed. A run reads n
 
 ### [g23] A task's next node run starts as soon as its own node run returns, while another node run still runs
 - [r23] While a graph has a node run that has no operation outcome, when the shop completes the request to route another node run of the graph and returns a next request that carries a shared referent, the graph runner shall keep a node run that takes the next request.
+
+### [g24] An agent's node run is prompted with the project instructions of its context, its grants still its node's
+- [r24] While a node run of a graph node takes a next request and the graph node has a plugin agent and the context folder has project instructions, when the specification service runs a graph that has the node run, the graph runner shall prompt the plugin agent with the project instructions.
