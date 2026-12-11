@@ -78,6 +78,7 @@ object scenario kind of text
   relations: has → capability | tag | requirement tag | scenario title | replacement | counter-example | boundary | order counter-example | step (many); refers to → requirement id (many); satisfies → precondition (many); succeeds in → workspace (many); breaks in → workspace (many)
   relations: succeeds alone in → workspace (many)
   relations: has → failure (many)
+  relations: breaks alone in → workspace (many)
 
 object step kind of text
   relations: has → handler (many); asserts → act (many)
