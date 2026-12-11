@@ -16,7 +16,9 @@ folder out, pushes it to that repository's `main` with the tag and makes the rel
 - A requirement is never edited in place. A changed one gets a new id and the old id goes to `retired:`
   (design-decision/requirements-retired-never-edited).
 - A short-term direction the person gives a session is written with `shop work directive "<their words>"`, shown to every
-  session while live, and reviewed with `shop work promote` or `shop work drop`; nothing is kept in Claude Code's memory.
+  session while live (the live ones shown at SessionStart and passed on in every brief to an agent), and reviewed with
+  `shop work promote` or `shop work drop`; nothing is kept in Claude Code's memory
+  (design-decision/no-session-keeps-anything-in-claude-code-s-memory).
 - A stated intention goes into the backlog in the same turn: `shop work idea` for this context's own, `shop work request` for
   an upstream's. It is never kept only in a session's memory or in a record's findings.
 - Every report a session or an agent writes (an analysis, an investigation, research with recommendations) is kept
@@ -42,13 +44,12 @@ folder out, pushes it to that repository's `main` with the tag and makes the rel
   their clarity and checkability first.
 - Never read another repository on this machine (another bounded context's, the product's) unless the person asks
   for it; this repository's `main` is the only reference, never a leftover worktree of earlier work.
-- A short-term direction of the person is a directive (`shop work directive`), never Claude Code's memory; the live ones
-  are shown at SessionStart and passed on in every brief to an agent.
 - A session merges, releases and makes the calls itself, and keeps working while the person is away; it stops to ask
-  only for a decision that is really the person's.
-- CLAUDE.md is edited between batches, never while a batch is open.
-- Shell commands are plain, so execution is not stopped for a permission check: one command a call where it can be,
-  no inline variables a scanner cannot read, and never `cp` chained with `rm`.
+  only for a decision that is really the person's (design-decision/a-session-merges-releases-and-decides-while-the-person-is-away).
+- CLAUDE.md is edited between batches, never while a batch is open (design-decision/claude-md-is-edited-only-between-batches).
+- Shell invocations are plain, so execution is not stopped for a permission check: one a call where it can be,
+  no inline variables a scanner cannot read, and never `cp` chained with `rm`
+  (design-decision/shell-invocations-are-plain-so-no-permission-check-stops-a-session).
 
 ## Size limit
 
