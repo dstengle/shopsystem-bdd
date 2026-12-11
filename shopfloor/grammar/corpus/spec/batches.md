@@ -4322,3 +4322,57 @@ shall [x6: service the batches service (constant), x7: request "the request the 
     name(e3, subject: x6, object: x3)
     name(e4, subject: x6, object: x8)
 ```
+
+## r380
+From: i1428 r380.
+
+```reading
+While a batch has at most one refused conclude, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall review the proposed change of the batch.
+shall [x3: service the reviews service (constant), x6: agent the driver (constant)]
+  while [x1: batch]
+    count at most 1 [x2: refused conclude]
+      scope
+        of(x2, x1)
+  if [x4: request, x5: review]
+    of(x5, x1)
+    request(x4, reviews.conclude, object: x5)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "reply outside the findings form")
+  response [x7: proposed change]
+    of(x7, x1)
+    request(e2, reviews.review, subject: x6, object: x7)
+```
+
+## r381
+From: i1428 r381.
+
+```reading
+If the reviews service refuses the request to conclude a review of a batch, then the batches service shall keep a refused conclude of the batch that has a reason.
+shall [x1: service the reviews service (constant), x5: service the batches service (constant)]
+  if [x2: request, x3: review, x4: batch]
+    of(x3, x4)
+    request(x2, reviews.conclude, object: x3)
+    refuse(e1, subject: x1, object: x2)
+  response [x6: refused conclude, x7: reason]
+    of(x6, x4)
+    of(x7, x6)
+    keep(e2, subject: x5, object: x6)
+```
+
+## r382
+From: i1428 r382.
+
+```reading
+While a batch has a refused conclude, when the reviews service completes the request to conclude a review of the batch, the batches service shall keep no refused conclude of the batch.
+shall [x3: service the reviews service (constant), x6: service the batches service (constant)]
+  while [x1: batch, x2: refused conclude]
+    of(x2, x1)
+  when [x4: request, x5: review]
+    of(x5, x1)
+    request(x4, reviews.conclude, object: x5)
+    complete(e1, subject: x3, object: x4)
+  response
+    not [x7: refused conclude]
+      of(x7, x1)
+      keep(e2, subject: x6, object: x7)
+```

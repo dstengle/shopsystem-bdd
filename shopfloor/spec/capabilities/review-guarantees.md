@@ -8,7 +8,7 @@ module: execution
 specifies: guarantees of a review
 language: codified-2
 retired: [g2, r2]
-unbuilt: []
+unbuilt: [r18]
 ---
 
 # Review guarantees
@@ -79,5 +79,12 @@ the findings file findings.md holds "- f1: fixed. Commit 84dd3e9e6 adds the miss
 
 ```given
 the findings file findings.md holds "- f1: done"
+```
+
+### [g18] A review concluded with a finding whose item line gives a title after the item's id keeps the finding citing that item
+- [r18] While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the review finding cites an item in the batch and the review finding holds the title of the item, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites the item.
+
+```given
+the findings file findings.md holds `- item: i1 "Add a note"`
 ```
 

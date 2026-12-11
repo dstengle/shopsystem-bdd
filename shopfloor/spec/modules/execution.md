@@ -23,6 +23,7 @@ object review finding kind of text
   relations: cites → item (one)
   attributes: status: open | corrected | fixed
   lifecycle status: open → corrected; corrected → fixed; open → fixed
+  relations: holds → title (many)
 
 object workspace
   relations: holds → file | repository | kept change | requirement (many); has → workspace name | shared workspace (many)
@@ -50,6 +51,7 @@ object batch kind of file
   relations: has → dispatch (many)
   relations: has → test run (many)
   relations: has → refused submit (many)
+  relations: has → refused conclude (many)
 
 object batch plan kind of file
 
@@ -260,4 +262,7 @@ object batch brief kind of text
   relations: holds → batch rule (many)
   relations: holds → batch summary form (many)
   relations: holds → test command (many)
+
+object refused conclude
+  relations: has → reason (one)
 ```
