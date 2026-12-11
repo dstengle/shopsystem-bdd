@@ -178,6 +178,8 @@ object trigger kind of text
   relations: repeats → option (many)
 
 object noun phrase
+  relations: has → indefinite article (one)
+  relations: has → word (one)
 
 object passive form
   relations: has → by-phrase (many)
@@ -695,4 +697,7 @@ object node binding
   relations: for → operation (one)
 
 object option kind of code
+
+object indefinite article kind of text
+  relations: agrees with → word (many)
 ```

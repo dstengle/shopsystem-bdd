@@ -8,7 +8,7 @@ module: specification
 specifies: service language: parse
 language: codified-2
 retired: [g4, r4, g48, r48]
-unbuilt: []
+unbuilt: [r55]
 ---
 
 # Parsing
@@ -185,4 +185,11 @@ the requirement `r1` holds "While batches holds an item, when the person shapes 
 
 ### [g54] A trigger that names one option twice in its list of options is refused naming the option
 - [r54] While a requirement uses `codes-list` and the trigger of the requirement repeats an option, if the person parses the requirement, then the language service shall refuse the request and name the option.
+
+### [g55] A comparison of a term with no value order is refused naming the term in a noun phrase whose article agrees with its word
+- [r55] If the person parses a requirement that uses `value-compare` and a term that has no value order, then the language service shall refuse the request and name the term and a noun phrase whose indefinite article agrees with the word of the noun phrase.
+
+```given
+the requirement `r1` holds "While the status of an item is after the status of another item, when the person shows the roadmap, the epics service shall return every epic."
+```
 
