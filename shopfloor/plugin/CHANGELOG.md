@@ -57,6 +57,9 @@ been renamed or retired since.
 ## Unreleased
 
 - **spec parse names a compared attribute with the article its noun takes** (b295, parsing r55): the refusal of a comparison of an attribute with no value order, and of two senses with different value orders, says "the status of an item", where it said "the status of a item".
+- **shop features vocab --check audits a worktree from anywhere** (i1437, scenarios r53, batches r388): `--root` is taken before the subcommand as after it (`shop features --root <worktree> vocab --check`), the features and handlers read being the worktree's own, and the batch brief gives each task its audit command, `shop features vocab --check --root <worktree>`, so a step with no handler is found before the task's finish.
+- **A repair, a fix and a correction lint against the batch's base** (i1438): the prompts of a repair after a refused finish, a fix after a refused submit and the fix of a review finding, in the batch workflow and the LangGraph program alike, name the task's lint command, `shop tools check --root <your worktree> --base <the batch's base>`, as the build's does, so the agent checks its change against the batch's base and not against the task's lay commit.
+- `shop spec parse` refuses a comparison with a code that is no value of an ordered attribute naming its kind with the article its word takes, "the priority of an item", never "of a item".
 
 ## 0.71.0: an option named twice refused, a submit that discards a look-at's uncommitted edit and keeps a late changelog change, and retired commands caught at a task's finish
 

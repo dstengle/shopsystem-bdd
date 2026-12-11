@@ -1,1 +1,0 @@
-- `shop spec parse` refuses a comparison with a code that is no value of an ordered attribute naming its kind with the article its word takes, "the priority of an item", never "of a item".
