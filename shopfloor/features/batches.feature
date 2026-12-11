@@ -2116,24 +2116,6 @@ Feature: Batches
     When the batches service completes the request to park the item i1
     Then the driver abandons the batch b1
 
-  @g277 @r277
-  Scenario: A task whose change touches a feature is not finished, naming the kept change touching a feature reason
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And a feature f1
-    And the kept change k1 touches the feature f1
-    And the workspace w1 holds the kept change k1
-    And a session s1
-    When the session s1 finishes the task t1
-    Then the batches service refuses this request
-    And the batches service names the kept change k1
-    And the batches service names `kept change touching a feature`
-
   @g278 @r278
   Scenario: A task whose kept change adds a layout path to a Python file is not finished, naming the Python file adding a layout path reason
     Given a task t1
@@ -3417,3 +3399,41 @@ Feature: Batches
     Then the batches service reopens the item i1
     And the batches service names the requirement group r1
     And the batches service names the operation o1
+
+  @g378 @r378
+  Scenario: A task finishes while its workspace holds another task's merged kept change that touches a feature
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a kept change k1
+    And the task t1 does not have the kept change k1
+    And the workspace w1 holds the kept change k1
+    And a feature f1
+    And the kept change k1 touches the feature f1
+    And a session s2
+    When the session s2 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g379 @r379
+  Scenario: A task whose own change touches a feature is not finished, naming the kept change touching a feature reason
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And a feature f1
+    And the kept change k1 touches the feature f1
+    And a session s1
+    When the session s1 finishes the task t1
+    Then the batches service refuses this request
+    And the batches service names the kept change k1
+    And the batches service names `kept change touching a feature`

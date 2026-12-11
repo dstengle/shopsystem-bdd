@@ -120,5 +120,8 @@ Restates: analysis-tools#r52@0.29.
 ### [g26] A file is not linted with a base revision
 - [r26] If the person lints a file with a base revision, then the code analysis service shall refuse the request and name the base revision.
 
+### [g27] Linting this repository with a base revision checks a Python file no commit holds yet
+- [r27] While a Python file has an uncommitted change and the Python file holds a finding of an analysis tool, when the person lints this repository with a base revision, the code analysis service shall return the finding and fail the check.
+
 ## Dropped
 - analysis-tools#r17@0.29: retired with code-analysis#r12 by b942.

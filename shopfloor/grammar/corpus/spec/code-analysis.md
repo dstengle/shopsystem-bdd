@@ -431,3 +431,21 @@ shall [x1: agent the person (constant), x4: service the code analysis service (c
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x3)
 ```
+
+## r27
+From: i1429 r27.
+
+```reading
+While a Python file has an uncommitted change and the Python file holds a finding of an analysis tool, when the person lints this repository with a base revision, the code analysis service shall return the finding and fail the check.
+shall [x5: agent the person (constant), x6: repository "the repository the request is made in" (indexical), x8: service the code analysis service (constant), x9: check "the check the trigger makes" (indexical)]
+  while [x1: Python file, x2: uncommitted change, x3: finding, x4: analysis tool]
+    of(x2, x1)
+    of(x3, x4)
+    in(x3, x1)
+  when [x7: base revision]
+    request(e1, code analysis.lint, subject: x5, object: x6)
+    param(e1, base revision, x7)
+  response
+    return(e2, subject: x8, object: x3)
+    fail(e3, subject: x8, object: x9)
+```
