@@ -8,7 +8,7 @@ module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
 retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22]
-unbuilt: []
+unbuilt: [r133]
 ---
 
 # Items
@@ -402,4 +402,7 @@ declined, withdrawn, answered and listed.
 
 ### [g132] A readied item's group that reaches an outcome of an operation's graph and joins no operation is refused, naming the group and the graph declaration
 - [r132] While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group reaches an operation outcome of an operation that has a graph declaration, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
+
+### [g133] An item whose model line adds an operation it neither exposes nor withholds is not readied
+- [r133] While an item is `shaped` and the item holds a model line that specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation and the item does not hold the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
 
