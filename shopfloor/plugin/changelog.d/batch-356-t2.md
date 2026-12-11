@@ -1,0 +1,1 @@
+- `shop tools check` fails on a changed Python file over the size limit, printing it with its line count, where `.shop/delivery.toml` holds the code rule `size`, as `work batch done` refuses it (i1441).
