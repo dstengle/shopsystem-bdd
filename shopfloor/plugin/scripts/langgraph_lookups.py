@@ -5,7 +5,7 @@ option (-i, --in-place), a script file it cannot read (-f, --file), an option it
 w, W or e command or an s command's w or e flag (`sed_writes`, `sed_script_writes`), and runs the sed found on the
 PATH before it with the call's own words otherwise. The grant matches the words of a call, so it cannot tell a w
 command from a p; the guard reads the script. Embedded in the program's source before langgraph_nodes' by
-langgraph_source; the guard's own source is these two functions' (`GUARD`), so the check is written once."""
+langgraph_source; the guard's own source is these two functions' and QUIET's (`GUARD`), so the check is written once."""
 import inspect
 import os
 import shutil
@@ -18,6 +18,7 @@ QUIET = ("quiet", "silent", "regexp-extended", "separate", "unbuffered", "null-d
          "debug", "sandbox", "follow-symlinks", "binary", "help", "version")     # sed's long options that write nothing
 GUARD = """#!%s
 import os, sys
+QUIET = %r
 %s
 %s
 why = sed_writes(sys.argv[1:])
@@ -145,7 +146,7 @@ def guarded(grants, path):
         folder = tempfile.mkdtemp(prefix="read-only-")
         guard = os.path.join(folder, "sed")
         with open(guard, "w", encoding="utf-8") as f:
-            f.write(GUARD % (sys.executable, inspect.getsource(sed_script_writes), inspect.getsource(sed_writes),
+            f.write(GUARD % (sys.executable, QUIET, inspect.getsource(sed_script_writes), inspect.getsource(sed_writes),
                              real, real))
         os.chmod(guard, 0o755)
         GUARDED[real] = folder

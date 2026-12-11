@@ -38,9 +38,10 @@ def test_a_grant_without_sed_leaves_the_path():
 def test_the_guard_denies_a_writing_call_and_runs_a_reading_one(tmp_path):
     (tmp_path / "a.txt").write_text("one\ntwo\n")
     env = {**os.environ, "PATH": ll.guarded(GRANTS, os.environ["PATH"])}
-    for words in (["-n", "1w out.txt", "a.txt"], ["-n", "-i", "1p", "a.txt"]):
+    for words in (["-n", "1w out.txt", "a.txt"], ["-n", "-i", "1p", "a.txt"], ["-n", "--in-place", "1p", "a.txt"]):
         done = subprocess.run(["sed", *words], cwd=tmp_path, env=env, capture_output=True, text=True)
         assert done.returncode != 0 and "denied" in done.stderr, done
         assert not (tmp_path / "out.txt").exists() and (tmp_path / "a.txt").read_text() == "one\ntwo\n"
-    done = subprocess.run(["sed", "-n", "2p", "a.txt"], cwd=tmp_path, env=env, capture_output=True, text=True)
-    assert done.returncode == 0 and done.stdout == "two\n", done
+    for words in (["-n", "2p", "a.txt"], ["-n", "--posix", "2p", "a.txt"]):
+        done = subprocess.run(["sed", *words], cwd=tmp_path, env=env, capture_output=True, text=True)
+        assert done.returncode == 0 and done.stdout == "two\n", done
