@@ -1031,7 +1031,7 @@ codes joined by "and" before a plural noun
 - Since: b240
 - Form: the `<code>` and `<code>` <nouns>
 - Functions: `CodeTwo|CodeMore|k_\w+_NamedAnd`
-- Cited by: no line
+- Cited by: parsing#r54
 - Example and its reading:
 
 ```construct

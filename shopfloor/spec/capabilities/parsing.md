@@ -183,3 +183,6 @@ the requirement `r1` holds "While batches holds an item, when the person shapes 
 ### [g53] The logical form keeps both whose clauses of a fan-out as its restrictions
 - [r53] When the person parses a requirement that uses `rc-whose-and` with the logical form, the language service shall return a logical form that holds a fan-out that holds two restrictions.
 
+### [g54] A trigger that names one option twice in its list of options is refused naming the option
+- [r54] While a requirement uses `codes-list` and the trigger of the requirement repeats an option, if the person parses the requirement, then the language service shall refuse the request and name the option.
+

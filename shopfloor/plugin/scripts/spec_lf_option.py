@@ -3,7 +3,8 @@ options)`), one translation of the CLI pack's run with its options in each place
 
 The grammar (spec_rgl and the pack's frames of run): "runs C with the `--x` option", "with the `--x` and `--y`
 options" (`K_NamedAnd`, codes before a plural noun), "with the `--x` option on a K", "with the `--x` option set to v"
-(`k_option_SetTo`, v a code or a thing) and "without the `--x` option" (the option not given).
+(`k_option_SetTo`, v a code or a thing) and "without the `--x` option" (the option not given). A list that names
+one code twice ("the `--x` and `--x` options") is refused naming it (b246).
 
 - the form: an "and" list in a run's `with` or `without` slot is one run with each member (`together`, a role for
   each), never a run for each as "and" gives of any other argument; an option's argument the atom
@@ -37,7 +38,11 @@ def np(st, kind, rest, a):
     referent, its argument read first and said of it by `argument`); None of any other fun."""
     import spec_lf_np as nps  # here: spec_lf_np reads this module's funs
     if rest == "NamedAnd":
-        return NPList("and", [nps.code(st, kind, c) for c in codes(a[0])])
+        members = [nps.code(st, kind, c) for c in codes(a[0])]
+        twice = next((m.ref for i, m in enumerate(members) if m.ref in [n.ref for n in members[:i]]), None)
+        if twice is not None:     # b246: a list of codes names each once
+            raise ValueError("the %s %s is named twice in one list" % (kind, twice.value))
+        return NPList("and", members)
     if rest != "SetTo":
         return None
     option, value = nps.code(st, kind, a[0]), nps.np(st, a[2])

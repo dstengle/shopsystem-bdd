@@ -424,3 +424,5 @@ module: specification
 - **failure** (noun) → object failure. The last lines a scenario prints when it breaks in a workspace, its assertion and the end of its traceback.
 - **node binding** (noun) → object node binding. What runs one graph node of an operation's graph, kept in the graph adapter contract spec/adapters/graph.toml: the script command or the plugin agent the node runs, with the grants of the agent's headless claude -p. Plural: node bindings.
 - **break alone** (verb, state) → relation scenario.breaks alone in. A scenario that broke in a run of the whole suite in a workspace fails again when its test is run there again, by the id the test runner collects it by, with only the other tests that broke. Forms: breaks alone, broken alone. Frame: <scenario> breaks alone in <workspace>.
+- **option** (noun) → object option. A named argument of a command a trigger gives, written as a code (`--json`).
+- **repeat** (verb, state) → relation trigger.repeats. A trigger names one option more than once in its list of options. Forms: repeats, repeated. Frame: <trigger> repeats <option>.

@@ -553,3 +553,15 @@ Feature: Parsing
     And the fan-out f1 holds the restriction r3
     And the language service returns the logical form l1
     And the logical form l1 holds the fan-out f1
+
+  @g54 @r54
+  Scenario: A trigger that names one option twice in its list of options is refused naming the option
+    Given a requirement r1
+    And the requirement r1 uses `codes-list`
+    And a trigger t1
+    And the requirement r1 has the trigger t1
+    And an option o1
+    And the trigger t1 repeats the option o1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the option o1
