@@ -426,3 +426,5 @@ module: specification
 - **break alone** (verb, state) → relation scenario.breaks alone in. A scenario that broke in a run of the whole suite in a workspace fails again when its test is run there again, by the id the test runner collects it by, with only the other tests that broke. Forms: breaks alone, broken alone. Frame: <scenario> breaks alone in <workspace>.
 - **option** (noun) → object option. A named argument of a command a trigger gives, written as a code (`--json`).
 - **repeat** (verb, state) → relation trigger.repeats. A trigger names one option more than once in its list of options. Forms: repeats, repeated. Frame: <trigger> repeats <option>.
+- **indefinite article** (noun) → object indefinite article. "a" or "an" before a noun, "an" before a word that begins with a vowel sound, as in "an item" and "a batch".
+- **agree** (verb, state) → relation indefinite article.agrees with. An indefinite article is the one the word after it takes, as "an" before "item". Forms: agrees, agreed. Frame: <indefinite article> agrees with <word>.

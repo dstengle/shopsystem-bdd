@@ -565,3 +565,20 @@ Feature: Parsing
     When the person parses the requirement r1
     Then the language service refuses this request
     And the language service names the option o1
+
+  @g55 @r55
+  Scenario: A comparison of a term with no value order is refused naming the term in a noun phrase whose article agrees with its word
+    Given the requirement `r1` holds "While the status of an item is after the status of another item, when the person shows the roadmap, the epics service shall return every epic."
+    And a requirement r1
+    And the requirement r1 uses `value-compare`
+    And a term t1
+    And the term t1 has no value order
+    And the requirement r1 uses the term t1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the term t1
+    And the term t1 has the noun phrase n1
+    And the noun phrase n1 has the word w1
+    And the indefinite article i1 agrees with the word w1
+    And the language service names the noun phrase n2
+    And the noun phrase n2 has the indefinite article i1
