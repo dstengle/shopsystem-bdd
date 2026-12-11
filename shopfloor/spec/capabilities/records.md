@@ -47,3 +47,9 @@ the system cites one.
 ### [g6] `work observe` files an observation
 - [r9] When the person files an observation, the records service shall keep the observation.
 
+### [g10] `work record` refuses a title too long for the record's file name
+- [r10] If the person files a record that exceeds the file name limit, then the records service shall refuse the request and name the record and the file name limit.
+
+### [g11] `work record --design` refuses a title too long for the design's folder name
+- [r11] If the person files a design that exceeds the file name limit, then the records service shall refuse the request and name the design and the file name limit.
+

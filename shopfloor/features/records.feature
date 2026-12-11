@@ -77,3 +77,21 @@ Feature: Records
     When the person files the plan p1 with the design d1
     Then the records service refuses this request
     And the records service names the design d1
+
+  @g10 @r10
+  Scenario: `work record` refuses a title too long for the record's file name
+    Given a record r1
+    And the record r1 exceeds the file name limit
+    When the person files the record r1
+    Then the records service refuses this request
+    And the records service names the record r1
+    And the records service names the file name limit
+
+  @g11 @r11
+  Scenario: `work record --design` refuses a title too long for the design's folder name
+    Given a design d1
+    And the design d1 exceeds the file name limit
+    When the person files the design d1
+    Then the records service refuses this request
+    And the records service names the design d1
+    And the records service names the file name limit

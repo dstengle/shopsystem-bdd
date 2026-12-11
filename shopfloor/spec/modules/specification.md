@@ -101,6 +101,7 @@ object violation
 
 object record kind of file
   relations: concerns → node | item | batch (one)
+  relations: exceeds → file name limit (many)
 
 object route kind of text
   attributes: kind: scenario | check | judgement | monitor
@@ -349,8 +350,8 @@ service decisions
     outcomes: done → the design-decision | refused: design-decision not in force, foundation that refers to no universal condition
 
 service records
-  operation file(record, title, summary, text)  outcomes: done → the record | refused: text not a node id
-  operation file design(design, title, summary)  outcomes: done → the design
+  operation file(record, title, summary, text)  outcomes: done → the record | refused: text not a node id, record exceeding the file name limit
+  operation file design(design, title, summary)  outcomes: done → the design | refused: design exceeding the file name limit
   operation file plan(plan, design, title)  outcomes: done → the plan | refused: design that does not exist
   operation file observation(observation, summary)  outcomes: done → the observation
 
@@ -406,6 +407,7 @@ object node
 
 object design kind of file
   relations: holds → plan (many)
+  relations: exceeds → file name limit (many)
 
 object plan kind of file
 
