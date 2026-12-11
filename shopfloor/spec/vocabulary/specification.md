@@ -431,3 +431,9 @@ module: specification
 - **determiner** (noun) → object determiner. The word before the noun of a noun phrase that says which or how many things it names, as "a", "the", "this", "every" or "no". Plural: determiners.
 - **exceed** (verb, state) → relation record.exceeds. A record exceeds the file name limit when the name of its file, its date, its slug from the title or the slug the request gives, and `.md`, is longer than the file name limit. Forms: exceeds, exceeded. Frame: <record> exceeds <file name limit>.
 - **exceed** (verb, state) → relation design.exceeds. A design exceeds the file name limit when the name of its folder, its date and its slug from the title or the slug the request gives, is longer than the file name limit. Forms: exceeds, exceeded. Frame: <design> exceeds <file name limit>.
+- **agent tool** (noun) → object agent tool. A tool a node binding grants the plugin agent its node runs headless, as Read, Grep or a shell tool such as grep, sed -n or head. Plural: agent tools.
+- **effect** (attribute) → attribute agent tool.effect. Whether an agent tool only reads files, read-only, or writes, moves or deletes a file or reaches the network, writing.
+- **read-only** (noun) → value agent tool.effect read-only.
+- **writing** (noun) → value agent tool.effect writing.
+- **grant** (verb, state) → relation node binding.grants. A node binding lets the plugin agent of its node runs use an agent tool, and no tool it does not grant. Forms: grants, granted. Frame: <node binding> grants <agent tool>.
+- **agent prompt** (noun) → object agent prompt. The text a node run gives the plugin agent it runs headless: the task, the rules it keeps and the agent tools it may combine in one call. Plural: agent prompts.

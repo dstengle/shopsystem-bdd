@@ -678,6 +678,8 @@ object node run
   relations: has → exit node (one, optional)
   relations: takes → next request (many)
   relations: has → agent model (one, optional)
+  relations: has → agent tool (many)
+  relations: has → agent prompt (one, optional)
 
 object read object
   relations: satisfies → restriction (many)
@@ -701,6 +703,7 @@ object failure kind of text
 object node binding
   relations: for → operation (one)
   relations: has → agent role (one, optional)
+  relations: grants → agent tool (many)
 
 object option kind of code
 
@@ -708,4 +711,10 @@ object indefinite article kind of text
   relations: agrees with → word (many)
 
 object determiner kind of text
+
+object agent tool
+  attributes: effect: read-only | writing
+
+object agent prompt kind of text
+  relations: holds → agent tool (many)
 ```

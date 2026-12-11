@@ -149,3 +149,41 @@ Feature: Graph runner
     And the graph runner keeps the node run n2
     And the graph node g2 has the node run n2
     And the node run n2 has the agent model a3
+
+  @g26 @r26
+  Scenario: A node run of a node whose binding grants an agent tool has the agent tool
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent tool a2
+    And the node binding n1 grants the agent tool a2
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the agent tool a2
+
+  @g27 @r27
+  Scenario: A node run of a node whose binding grants a read-only agent tool has an agent prompt that names it as a lookup to combine in one call
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent tool a2
+    And the effect of the agent tool a2 is `read-only`
+    And the node binding n1 grants the agent tool a2
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the agent prompt a3 holds the agent tool a2
+    And the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the agent prompt a3
