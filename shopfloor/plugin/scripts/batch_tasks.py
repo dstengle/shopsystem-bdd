@@ -44,7 +44,7 @@ from batch_git import delivery, git, is_tree, locked, tree_path, uncommitted
 from plumbing.shop_files import Refused
 
 LAID = "Python file adding a layout path"     # finish's (r278)
-TOUCHING, JOINING = batch_kept.TOUCHING, batch_kept.JOINING      # finish's (r277, r375)
+TOUCHING, JOINING = batch_kept.TOUCHING, batch_kept.JOINING      # finish's (r379, r375)
 OVER, UNCITED = "Python file exceeding the size limit", "kept change citing no item"     # finish's (r300, r347)
 BREAKING = "breaking scenario"      # finish's (r367)
 
@@ -202,7 +202,7 @@ def checked(root, batch, task):
         raise Refused("%s: %s: %s: a commit on %s cites no item (an `Item: %s` line): %s" % (
             command, label, UNCITED, task.branch, task.item, "; ".join(bare)),
             reason=UNCITED, names=["kept change:%s" % bare[0].split()[0]])
-    batch_kept.refuse(root, since, task.branch, batch.name, "%s: %s" % (command, label))     # r277, r375
+    batch_kept.refuse(root, since, task.branch, batch.name, "%s: %s" % (command, label))     # r379, r375
     rules = delivery_settings.code_rules(delivery(tree))
     laid = tools_layout.adding(tree, since) if "layout" in rules else []     # where the settings hold it (r278, r239)
     if laid:
