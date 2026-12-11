@@ -2221,3 +2221,50 @@ shall [x3: artifact the earlier item id form (constant), x4: agent the person (c
     not
       change(e3, subject: x6, object: x8)
 ```
+
+## r131
+From: i1426 r131.
+
+```reading
+While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group requests an operation and the requirement has a replied operation and a graph declaration holds a requirement that requests the replied operation, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
+shall [x9: agent the person (constant), x10: service the backlog service (constant), x11: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement group, x4: requirement, x5: operation, x6: replied operation, x7: graph declaration, x8: requirement]
+    status(x1) = `shaped`
+    in(x2, x1)
+    not [x3: operation]
+      join#2(subject: x2, object: x3)
+    of(x4, x2)
+    request(subject: x4, object: x5)
+    of(x6, x4)
+    request(subject: x8, object: x6)
+    in(x8, x7)
+  if
+    request(e1, backlog.ready, subject: x9, object: x1)
+  response
+    refuse(e2, subject: x10, object: x11)
+    name(e3, subject: x10, object: x2)
+    name(e4, subject: x10, object: x7)
+```
+
+## r132
+From: i1426 r132.
+
+```reading
+While an item is `shaped` and a requirement group in the item joins no operation and a requirement of the requirement group reaches an operation outcome of an operation that has a graph declaration, if the person readies the item, then the backlog service shall refuse the request and name the requirement group and the graph declaration.
+shall [x8: agent the person (constant), x9: service the backlog service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement group, x4: requirement, x5: operation outcome, x6: operation, x7: graph declaration]
+    status(x1) = `shaped`
+    in(x2, x1)
+    not [x3: operation]
+      join#2(subject: x2, object: x3)
+    of(x4, x2)
+    of(x7, x6)
+    of(x5, x6)
+    reach#3(subject: x4, object: x5)
+  if
+    request(e1, backlog.ready, subject: x8, object: x1)
+  response
+    refuse(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x2)
+    name(e4, subject: x9, object: x7)
+```

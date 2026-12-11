@@ -1953,3 +1953,45 @@ Feature: Items
     And the backlog service does not change the item id i5
     And the item i4 has the item id i5
     And the item id i5 conforms to the item id form
+
+  @g131 @r131
+  Scenario: A readied item's group that acts on a node of an operation's graph and joins no operation is refused, naming the group and the graph declaration
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement group r1
+    And the item i1 holds the requirement group r1
+    And the requirement group r1 joins no operation
+    And a requirement r2
+    And the requirement group r1 has the requirement r2
+    And an operation o1
+    And the requirement r2 requests the operation o1
+    And a replied operation r3
+    And the requirement r2 has the replied operation r3
+    And a requirement r4
+    And the requirement r4 requests the replied operation r3
+    And a graph declaration g1
+    And the graph declaration g1 holds the requirement r4
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement group r1
+    And the backlog service names the graph declaration g1
+
+  @g132 @r132
+  Scenario: A readied item's group that reaches an outcome of an operation's graph and joins no operation is refused, naming the group and the graph declaration
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement group r1
+    And the item i1 holds the requirement group r1
+    And the requirement group r1 joins no operation
+    And a requirement r2
+    And the requirement group r1 has the requirement r2
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And an operation outcome o1
+    And the operation o2 has the operation outcome o1
+    And the requirement r2 reaches the operation outcome o1
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement group r1
+    And the backlog service names the graph declaration g1

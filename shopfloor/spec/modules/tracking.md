@@ -146,7 +146,7 @@ service backlog
   operation rate(item, value, urgency, size)  outcomes: done
   operation link(item, prerequisite)  outcomes: done
   operation ready(item)
-    outcomes: done → the item | refused: item not shaped, bar check unmet, term violating a rule, requirement with no translation, universal condition with no translation, requirement group violating a rule, request line not settled
+    outcomes: done → the item | refused: item not shaped, bar check unmet, term violating a rule, requirement with no translation, universal condition with no translation, requirement group violating a rule, request line not settled, requirement group joining no graph
   operation decline(item)  outcomes: done
   operation withdraw(item, reason)  outcomes: done
   operation answer(item, answer)  outcomes: done
@@ -261,7 +261,7 @@ service drafting
   operation import module(module, capability, item)  outcomes: done | refused: module not in the domain model, module already imported
   operation write into shared vocabulary(term, shared vocabulary, item)  outcomes: done | refused: term in the shared vocabulary
   operation retire capability(capability, item, design-decision)  outcomes: done | refused: requirement of the capability, capability with no design-decision
-  operation join graph(requirement group, operation, item)  outcomes: done
+  operation join graph(requirement group, operation, item)  outcomes: done | refused: requirement group of no capability and not in the item
 
 object record context kind of bounded context
   relations: holds → quote | directive (many); records → shop folder (one)

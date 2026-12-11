@@ -643,3 +643,6 @@ graph: batches.run
 graph: batches.run
 - [r376] While a batch has at most one refused submit and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch, if the batches service refuses the request to submit the batch with the `breaking scenario` reason, then the batches service shall keep the workspace of the batch that holds every kept change of the batch, and the driver shall look at the failure of the scenario in the workspace with the scenario and the batch brief of the batch.
 
+### [g377] An item holding a group that joins an operation with no graph declaration is reopened at batch opening, naming the group and the operation
+- [r377] While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.
+
