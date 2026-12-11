@@ -26,6 +26,7 @@ import features_generate
 import model_decisions
 import readiness_before
 import readiness_bound
+import readiness_graphs
 import readiness_titles
 import request_moves
 import request_text
@@ -253,6 +254,7 @@ def _laid(copy, item, blocks, mine):
     unparsed = _parses(copy, blocks)       # every stage after it runs whatever it finds, each line named once (b305)
     reasons, warnings = _logic(copy, mine, [uid for uid, _ in blocks.universal], unparsed)
     titled = readiness_titles.shared(copy, blocks)        # two groups of one title collect one scenario (b581)
+    titled += readiness_graphs.unjoined(copy, blocks)      # a group acting in a graph it joins not (i1426)
     return (doubled + titled + list(unparsed.values()) + _broken(copy, blocks, before_lay) + reasons
             + _scenarios(copy, blocks, unparsed), warnings)
 
