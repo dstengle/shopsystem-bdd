@@ -4,19 +4,13 @@ import re
 import subprocess
 
 import plugin_found
+import plugin_retired
 import shop_run
 from plumbing import layout, plugin_home
 
 REPO = plugin_found.CONTEXT
 SHOP = layout.top_level(REPO)     # the shop's folder: CLAUDE.md and the marketplace file (decision 0170)
 
-# D12's deleted agents and skills, and the deleted commands and names.
-DELETED_AGENTS = ("code-scout", "bdd-planner", "bdd-implementer", "bdd-task-reviewer", "bdd-branch-reviewer",
-                  "initiative-round", "capability-writer", "delegation-answerer", "spec-checker", "batch-analyst")
-DELETED_SKILLS = ("delivering-an-initiative", "formulating-features", "integrating-a-proposal",
-                  "checking-spec-consistency", "migrating-to-capabilities", "bdd-red-green")
-DELETED_NAMES = ("work run", "--work-item", "supervise_", "work add", "work status", "work note", "work start",
-                 "work delegate", "work retry", "migrate prompting", "migrate compacting")
 HISTORY = re.compile(r"^## \d+\.\d+\.\d+( \(released as \d+\.\d+\.\d+\))?:")
 OLD_EXAMPLE = "plugin 0.30's vocabulary"     # the note above a fenced example of docs/capability-format.md it allows
 
@@ -74,10 +68,8 @@ def texts():
 
 
 def test_no_kept_skill_or_agent_names_a_deleted_one():
-    names = DELETED_AGENTS + DELETED_SKILLS + DELETED_NAMES
-    hits = ["%s:%d names %s" % (rel, n, name) for rel, text in texts()
-            for n, line in enumerate(text.splitlines(), 1) for name in names
-            if re.search(r"(?<![\w-])%s%s" % (re.escape(name), r"(?![\w-])" if name[-1].isalnum() else ""), line)]
+    """D12's deleted agents, skills, commands and names, the plugin's retired commands (plugin_retired)."""
+    hits = ["%s:%d names %s" % (rel, n, name) for rel, text in texts() for n, name in plugin_retired.named(text)]
     assert hits == [], "\n".join(hits)
 
 

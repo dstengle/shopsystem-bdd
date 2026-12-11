@@ -4,14 +4,18 @@ its line as a file of its own, `batch-<n>-t<k>.md` in the changelog entries' fol
 conflict on the changelog's `## Unreleased` heading. `work batch review` writes every entry of the batch's tasks, in
 task order, at the end of that heading (made when the changelog has none, the changelog made when there is none) and
 removes the entries, in one commit on the batch's branch citing the batch's items (`gather`); `work batch done` lets a
-chore's commit touch its task's own entry beside the chore's files (`entry`)."""
+chore's commit touch its task's own entry beside the chore's files (`entry`), and refuses a task whose entry names a
+retired command (plugin_retired), naming the command and the entry with its reason (`refuse_retired`, r387)."""
 import re
 from pathlib import Path
 
+import plugin_retired
 from batch_git import git
 from plumbing import plugin_home
+from plumbing.shop_files import Refused
 
 HEADING = "## Unreleased"
+RETIRED = "changelog entry mentioning a retired command"      # finish's (r387)
 
 
 def changelog(tree):
@@ -27,6 +31,18 @@ def folder(tree):
 def entry(tree, batch, task):
     """The changelog entry of the task `task` (`t<k>`) of the batch `batch` (`batch-<n>`), as text from `tree`."""
     return (folder(tree) / ("%s-%s.md" % (batch, task))).relative_to(tree).as_posix()
+
+
+def refuse_retired(tree, batch, task, branch, said_as):
+    """Refused when the changelog entry of the task `task` of the batch `batch`, in its worktree `tree` on `branch`,
+    names a retired command, naming each, the entry and the `changelog entry mentioning a retired command` reason."""
+    rel = entry(tree, batch, task)
+    path = Path(tree) / rel
+    found = plugin_retired.named(path.read_text(encoding="utf-8")) if path.is_file() else []
+    if found:
+        raise Refused("%s: %s: the changelog entry %s on %s names a retired command, which the plugin has deleted: "
+                      "%s" % (said_as, RETIRED, rel, branch, "; ".join("%s:%d: %s" % (rel, n, w) for n, w in found)),
+                      reason=RETIRED, names=["retired command:%s" % found[0][1], "changelog entry:%s" % rel])
 
 
 def written(text, lines):
