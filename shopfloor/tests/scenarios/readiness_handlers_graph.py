@@ -18,10 +18,10 @@ FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtu
 CAPABILITY, MEMBER, FENCE = "notebook", "### [g1] A note added is filed\n", "```model\n"
 # {requirement id: (the operation its graph is declared of, whether notebook's g1 joins it, the item's line)}
 WORLDS = {
-    "r131": ("notes.add", True, "If the notes service refuses the request to file a note, then the notes service "
-                                "shall archive the note."),
-    "r132": ("notes.archive", False, "While a note is `active`, when the person archives the note, the notes service "
-                                     "shall complete the request."),
+    "r131": ("notes.add", True, ("If the notes service refuses the request to file a note, then the notes service "
+                                 "shall archive the note.")),
+    "r132": ("notes.archive", False, ("While a note is `active`, when the person archives the note, "
+                                      "the notes service shall complete the request.")),
 }
 GROUP = "%s#g10" % CAPABILITY
 
