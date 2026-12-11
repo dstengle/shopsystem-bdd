@@ -1,5 +1,5 @@
 """langgraph_target's graph adapter contract (i1244, i1274): a contract out of its form refused naming its line, one
-in it read, a node binding's grants in their form; the things a graph's entry operation takes (i1383)."""
+in it read, a node binding's grants and agent role in their form; the things a graph's entry operation takes (i1383)."""
 import langgraph_target
 import pytest
 from plumbing import layout
@@ -58,3 +58,20 @@ def test_a_node_binding_grants_its_agent_a_permission_mode_and_allowed_tools(tmp
     assert langgraph_target.grants(binding) == {"permission mode": "dontAsk", "allowed tools": ["Bash(python3:*)"]}
     assert langgraph_target.grants({"agent": "a"}) is None
 
+
+
+def test_a_node_binding_names_the_agent_role_its_agent_model_is_of(tmp_path):
+    """graph-runner r24, r25 (i1453): a plugin agent's `role`, one of agent_models' roles, runs it on that role's
+    model, a role the settings do not hold on its default; a command's role, or a role no agent role is, refused naming
+    the binding's line."""
+    ok = '[nodes."notes.add"]\ncommand = "notes add"\n'
+    assert refused_line(tmp_path, ok + 'role = "fixer"\n') == "1"
+    assert refused_line(tmp_path, ok + '[nodes."notes.file"]\nagent = "a"\nrole = "builder"\n') == "3"
+    lay = layout.located(tmp_path)
+    lay.delivery.parent.mkdir(parents=True, exist_ok=True)
+    lay.delivery.write_text('[agents]\nfixer = "haiku"\n')
+    models = langgraph_target.models(tmp_path)
+    assert langgraph_target.agent_model({"agent": "a", "role": "fixer"}, models) == "haiku"
+    assert langgraph_target.agent_model({"agent": "a", "role": "reviewer"}, models) == "opus"
+    assert langgraph_target.agent_model({"agent": "a"}, models) is None
+    assert langgraph_target.agent_model({"command": "notes add", "role": "fixer"}, models) is None

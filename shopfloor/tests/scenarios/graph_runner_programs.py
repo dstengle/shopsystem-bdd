@@ -8,13 +8,19 @@ has a next request nor an exit node, two nodes the entry's routing requests side
 (`unended`, r22). A node run's next request is a request of another node naming a note, routed from a node that gave
 back a refusal with its errors (`requested`, r18); its exit node is the table's end of a node's outcome (`exited`,
 r21); a graph for an operation that takes a note is run without one (`unnamed`, r20); any other graph routes the node
-run of its one node (`routed`, r19)."""
+run of its one node (`routed`, r19). A graph node whose node binding has an agent role is a plugin agent's, bound in
+the graph adapter contract the scenario's repository holds, its role's model in the settings file where it holds the
+role (`modelled`, r24, r25)."""
 import sys
+
+import langgraph_target
+from plumbing import layout
 
 X = sys.modules["shop_graph_runner_world"]
 FIRST, REACHED, LAST = "notes.add", "notes.file", "notes.archive"     # LAST: no chain node
 FAILED, REASON, NOTE = "failed", "no-text", "note-1"
 TAKES = [{"name": "note", "kind": "note"}]
+ROLE, OTHER, MODEL = "fixer", "implementer", "haiku"     # the binding's role, a role it is not, a model not its default
 
 
 def ending(table, operation, outcome="done", reason=None):
@@ -81,9 +87,32 @@ def routed(step, w):
     return X.graph([X.script(FIRST, "refused", REASON)]), table, {}
 
 
+def modelled(step, w):
+    """A graph node bound to a plugin agent whose binding has an agent role, the settings file giving the role a model
+    where it holds the role, another role's otherwise; its one node run routed to the exit (r24, r25)."""
+    lay = layout.located(step.repo)
+    lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
+    (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(
+        '[nodes."%s"]\nagent = "%s"\nrole = "%s"\n' % (FIRST, FIRST, ROLE))
+    held = X.facts(w, "holds", "agent role", of="settings file")
+    before = lay.delivery.read_text() if lay.delivery.is_file() else ""
+    lay.delivery.parent.mkdir(parents=True, exist_ok=True)
+    lay.delivery.write_text(before + '\n[agents]\n%s = "%s"\n' % (ROLE if held else OTHER, MODEL))
+    w["bound"].update({n: FIRST for n, k in w["kinds"].items() if k in ("graph node", "operation")})
+    w["bound"].update({n: MODEL for n, k in w["kinds"].items() if k == "agent model"})
+    w["agents"] = {FIRST: ["done", 0.01]}
+    binding = langgraph_target.contract(step.repo)["nodes"][FIRST]
+    models = langgraph_target.models(step.repo)
+    node = {"operation": FIRST, "invokes": langgraph_target.invokes(binding), "grants": None,
+            "model": langgraph_target.agent_model(binding, models)}
+    return X.graph([node]), ending({"%s -" % X.ENTRY: {"requests": [{"operation": FIRST}]}}, FIRST), {}
+
+
 def program(step, w):
     """(program, table, inputs) of the scenario's graph."""
     kinds = set(w["kinds"].values())
+    if "agent role" in kinds:
+        return modelled(step, w)
     if "next request" in kinds:
         return requested(step, w)
     if "exit node" in kinds:

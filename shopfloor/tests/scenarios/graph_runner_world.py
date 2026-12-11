@@ -6,7 +6,7 @@ The graph runner is today's runtime of a program (langgraph_runtime*, embedded b
 a program as data, wiring only, its graph nodes operations of the notes service, run as `python3 <program> --inputs
 <json>` in the scenario's repository, its final state or its refusal read back (`run`). A graph node's script command
 is a stand-in (`NODE`) whose words are the outcome and the reason it gives back; a plugin agent's is a stand-in
-`claude` on the run's PATH giving back each agent's outcome and cost (`CLAUDE`); the route command a stand-in
+`claude` on the run's PATH giving back each agent's outcome and cost, and the `--model` it was run with (`CLAUDE`); the route command a stand-in
 (`ROUTE`) returning, for the node and the outcome it is given, the next requests and the exit node the scenario's
 routing table holds (`routes.json`), refusing an outcome the table does not hold, naming the node and the outcome, and
 logging each call with the reply it was given (`routed`). A node run the graph has is the run of an agent node of a
@@ -53,7 +53,8 @@ else:
 CLAUDE = """#!%s
 import json, sys
 said = json.loads(%r)[sys.argv[sys.argv.index("--agent") + 1]]
-print(json.dumps({"result": json.dumps({"outcome": said[0]}), "total_cost_usd": said[1]}))
+model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
+print(json.dumps({"result": json.dumps({"outcome": said[0], "model": model}), "total_cost_usd": said[1]}))
 """
 
 
@@ -194,8 +195,11 @@ def kept(w, name, positive=True):
 
 
 def has_run(w, step):
-    """`the node run n4 has the operation outcome o2`, `the node run n6 has the cost c1`: each run of its node."""
-    field = "cost" if kind(w, step, step.names[-1]) == "cost" else "outcome"
+    """`the node run n4 has the operation outcome o2`, `the node run n6 has the cost c1`, `the node run n2 has the agent
+    model a3`: each run of its node, an agent model's the model its node run keeps and its agent was run with."""
+    field = {"cost": "cost", "agent model": "model"}.get(kind(w, step, step.names[-1]), "outcome")
     want = float(w["bound"][step.names[-1]]) if field == "cost" else w["bound"][step.names[-1]]
     held = [r for r in w["ran"].get("runs") or [] if r.get("node") == w["bound"][step.names[0]]]
     assert held and all(r.get(field) == want for r in held), (step.text, w["bound"], w["ran"])
+    if field == "model":
+        assert all((r.get("content") or {}).get("model") == want for r in held), (step.text, held)
