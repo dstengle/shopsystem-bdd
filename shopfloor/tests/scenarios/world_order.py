@@ -35,18 +35,40 @@ def check(step, output, values, key=None, said=None):
     ordered(output, values, direction, key, said)
 
 
+def entry(step):
+    """The attribute entry of the order `step` states, as its tree names it: the ordered K's own sense of the word
+    (of an "every K" the K's, of a collection the K its members are), not the first entry of the word (b290, as b288
+    in spec_lf_ordered's `member`)."""
+    import spec_lf_np
+    import spec_lf_ordered
+    import spec_rgl_vocab
+    names = spec_lf_np.Names(spec_rgl_vocab.read(step.repo))
+    nodes = [step.tree]
+    while nodes:
+        node = nodes.pop(0)
+        if not isinstance(node, tuple):
+            continue
+        by = spec_lf_ordered.BY.match(node[0])
+        t, rest = names.attr(by.group(2) + "_" if by else node[0])
+        if t is not None and (by or rest.endswith("_Every")):
+            return t
+        nodes += list(node[1:])
+    raise AssertionError("no order in the tree of: %s" % step.text)
+
+
 def then(step):
     """A ThenPrints whose `order` is set, checked against the command's output over the members' recorded values of
-    its attribute (each printed as what the scenario `says` it is, else its name); False for any other step."""
+    its attribute (each printed as what the scenario `says` it is, else its name); False for any other step. The
+    values are the members' alone: a name the step itself says (the collection's, "the worktree w1") is no member."""
     if getattr(step, "order", None) is None:
         return False
     import spec_lf_order
-    import spec_rgl_vocab
     term = step.order[0]
-    values = {m: v for (m, t), v in step.context.get("values", {}).items() if t == term and v is not None}
+    own = entry(step)
+    values = {m: v for (m, t), v in step.context.get("values", {}).items()
+              if t == term and v is not None and m not in step.names}
     assert values, "no member's %s was given: %s" % (term, step.text)
-    entry = next(t for t, _ in spec_rgl_vocab.read(step.repo).attributes if t.term == term)
     says = step.context.get("says", {})
-    check(step, step.context["result"].stdout, values, lambda v: spec_lf_order.key(entry, v),
+    check(step, step.context["result"].stdout, values, lambda v: spec_lf_order.key(own, v),
           lambda m: says.get(m, m))
     return None
