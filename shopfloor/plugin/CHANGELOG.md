@@ -58,6 +58,9 @@ been renamed or retired since.
 ## Unreleased
 
 - `shop spec parse` refuses a noun value said in the short form naming full forms that keep the line's own determiner: "no K is `v`" is told "the T of no K is `v`" or "no K whose T is `v` exists", never "a K whose T is `v`" (b259).
+- `shop tools check` fails on a changed Python file over the size limit, printing it with its line count, where `.shop/delivery.toml` holds the code rule `size`, as `work batch done` refuses it (i1441).
+- A LangGraph program's builder is taught to read files in slices (Grep's context, then Read with offset and limit) and its `claude -p` runs write their prompt cache at the 5-minute rate (`FORCE_PROMPT_CACHING_5M=1`, unless set), so a program build costs about what a usual one does (i1444).
+- `work record` (and `--design`) refuses a title whose file or folder name would be over the file name limit of 255 bytes, naming the record and the limit, where it broke with the OS's 'File name too long'.
 
 ## 0.72.0: a worktree's features audited before its finish, every repair linted against the batch's base, and a refusal's noun with its own article
 

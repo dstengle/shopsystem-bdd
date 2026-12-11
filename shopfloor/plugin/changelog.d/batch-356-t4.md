@@ -1,1 +1,0 @@
-- A LangGraph program's builder is taught to read files in slices (Grep's context, then Read with offset and limit) and its `claude -p` runs write their prompt cache at the 5-minute rate (`FORCE_PROMPT_CACHING_5M=1`, unless set), so a program build costs about what a usual one does (i1444).
