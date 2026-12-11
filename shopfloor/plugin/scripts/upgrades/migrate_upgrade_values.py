@@ -48,7 +48,7 @@ def short(root, terms):
         tree = parsed.tree or (parsed.trees[0] if len(parsed.trees) == 1 else None)
         if not tree:
             continue
-        for fun, _, values in spec_value_kinds.short_forms(spec_meaning.read(tree)):
+        for fun, _, values, _ in spec_value_kinds.short_forms(spec_meaning.read(tree)):
             T = spec_value_kinds.SHORT.match(fun).group(1)
             t = ids.get(T)
             if t is not None and t.term in terms:

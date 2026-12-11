@@ -838,7 +838,7 @@ shall [x2: agent the person (constant), x3: service the work service (constant)]
 
 ```reading
 While a stage is `review`, when the person opens the board, the work service shall end the stage.
-refused: `review` is a noun, a value of the tier of a stage: "a stage is `review`" does not read; write "the tier of the stage is `review`" or "a stage whose tier is `review`"
+refused: `review` is a noun, a value of the tier of a stage: "a stage is `review`" does not read; write "the tier of a stage is `review`" or "a stage whose tier is `review`"
 ```
 
 ### "the T of X is after v": ordered comparison
