@@ -237,3 +237,11 @@ Feature: Shop
     When the person inspects this shop
     Then the shop service fails this check
     And the shop service names the agent role a1
+
+  @g24 @r24
+  Scenario: A context folder given to the shop program is the one the plugin tool works from
+    Given a plugin tool p1
+    And a context folder c1
+    When the person runs the plugin tool p1 with the context folder c1
+    Then the shop service locates the context folder c1
+    And the shop service completes this request

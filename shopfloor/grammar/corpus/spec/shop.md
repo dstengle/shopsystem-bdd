@@ -380,3 +380,17 @@ shall [x4: artifact the delivery settings form (constant), x5: agent the person 
     fail(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x2)
 ```
+
+## r24
+From: i1450 r24.
+
+```reading
+When the person runs a plugin tool with a context folder, the shop service shall locate the context folder and complete the request.
+shall [x1: agent the person (constant), x4: service the shop service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x2: plugin tool, x3: context folder]
+    request(e1, shop.run, subject: x1, object: x2)
+    param(e1, context folder, x3)
+  response
+    request(e2, shop.locate, subject: x4, object: x3)
+    complete(e3, subject: x4, object: x5)
+```
