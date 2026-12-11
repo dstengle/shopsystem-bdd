@@ -175,6 +175,7 @@ object precondition kind of text
   relations: has → logical form (one)
 
 object trigger kind of text
+  relations: repeats → option (many)
 
 object noun phrase
 
@@ -692,4 +693,6 @@ object failure kind of text
 
 object node binding
   relations: for → operation (one)
+
+object option kind of code
 ```
