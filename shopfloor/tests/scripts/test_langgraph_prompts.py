@@ -124,6 +124,14 @@ def test_every_implementer_prompt_names_what_its_node_s_grants_allow():
     assert filled("reviews.review", {}, brief="/ctx/review/brief.md") == "/ctx/review/brief.md"
 
 
+def test_an_implementer_prompt_says_an_argument_with_a_backtick_or_a_dollar_is_single_quoted():
+    """i1442: the python3 grant denies a double-quoted argument holding a backtick or $( as a command substitution,
+    so the prompt teaches single quotes, a single quote inside as '\\''."""
+    assert "backtick or a dollar sign" in lp.PROMPT_TOOLS and "in single quotes" in lp.PROMPT_TOOLS
+    assert "'\\''" in lp.PROMPT_TOOLS and "never double quotes" in lp.PROMPT_TOOLS
+    assert lp.PROMPT_TOOLS in filled("implementers.build", {})
+
+
 def test_a_look_at_is_asked_as_the_workflow_s_judge_of_its_look_at_failure_step():
     """r374 (i1417): the failed tests of no item, each one's failure, the batch's workspace and the batch brief, as
     work batch advance's `look at failure` step gives them to batch.js's judge; its reply done or failed."""
