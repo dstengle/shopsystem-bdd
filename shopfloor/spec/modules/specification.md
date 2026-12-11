@@ -680,6 +680,7 @@ object node run
   relations: has → agent model (one, optional)
   relations: has → agent tool (many)
   relations: has → agent prompt (one, optional)
+  relations: denies → tool call (many)
 
 object read object
   relations: satisfies → restriction (many)
@@ -717,4 +718,8 @@ object agent tool
 
 object agent prompt kind of text
   relations: holds → agent tool (many)
+
+object tool call
+  attributes: effect: read-only | writing
+  relations: for → agent tool (one)
 ```

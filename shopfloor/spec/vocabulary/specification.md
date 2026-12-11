@@ -437,3 +437,8 @@ module: specification
 - **writing** (noun) → value agent tool.effect writing.
 - **grant** (verb, state) → relation node binding.grants. A node binding lets the plugin agent of its node runs use an agent tool, and no tool it does not grant. Forms: grants, granted. Frame: <node binding> grants <agent tool>.
 - **agent prompt** (noun) → object agent prompt. The text a node run gives the plugin agent it runs headless: the task, the rules it keeps and the agent tools it may combine in one call. Plural: agent prompts.
+- **tool call** (noun) → object tool call. One use of an agent tool by the plugin agent of a node run, with the arguments it gives the tool, as one shell call of sed -n. Plural: tool calls.
+- **effect** (attribute) → attribute tool call.effect. Whether a tool call only reads files, read-only, or writes, moves or deletes a file or reaches the network, writing, as sed -n with -i or a w command writes a file.
+- **read-only** (noun) → value tool call.effect read-only.
+- **writing** (noun) → value tool call.effect writing.
+- **deny** (verb, state) → relation node run.denies. A node run keeps the plugin agent it runs headless from making a tool call, which then reads, writes and runs nothing. Forms: denies, denied. Frame: <node run> denies <tool call>.

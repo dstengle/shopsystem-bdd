@@ -214,3 +214,26 @@ shall [x7: service the specification service (constant), x8: service the graph r
     of(x10, x9)
     keep(e2, subject: x8, object: x9)
 ```
+
+## r28
+From: i1461 r28.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding grants an agent tool whose effect is `read-only` and the effect of a tool call for the agent tool is `writing` and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that denies the tool call.
+shall [x8: service the specification service (constant), x9: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent tool, x5: tool call, x6: graph, x7: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    effect(x4) = `read-only`
+    grant(subject: x2, object: x4)
+    for(x5, x4)
+    effect(x5) = `writing`
+    for(x7, x3)
+    in(x7, x6)
+  when
+    request(e1, graph runner.run, subject: x8, object: x6)
+  response [x10: node run]
+    of(x10, x7)
+    deny(subject: x10, object: x5)
+    keep(e2, subject: x9, object: x10)
+```

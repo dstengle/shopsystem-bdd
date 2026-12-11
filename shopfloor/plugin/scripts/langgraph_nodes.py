@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 
+from langgraph_lookups import guarded
 from langgraph_prompts import prompt_lookups, prompt_of
 
 AGENT_TIMEOUT = 3600
@@ -47,18 +48,21 @@ def run_script(command, arguments=()):
                  text=found.stdout)
 
 
-def agent_env():
+def agent_env(grants=None):
     """The environment a plugin agent runs in: this one, the `bin` of the context's virtual environment (`.venv`, else
     `venv`) first on its PATH where the context holds one, so that its `python3` is the venv's and no venv path needs
-    a grant (i1419), and its prompt cache written at the 5-minute rate, not the 1-hour one, unless the environment
-    says otherwise: a node run's turns are seconds apart (`FORCE_PROMPT_CACHING_5M`, i1444)."""
+    a grant (i1419), the sed guard before it where its node's `grants` allow sed -n, so that a call of that read-only
+    lookup that writes a file is denied (`guarded`, graph-runner r28, i1461), and its prompt cache written at the
+    5-minute rate, not the 1-hour one, unless the environment says otherwise: a node run's turns are seconds apart
+    (`FORCE_PROMPT_CACHING_5M`, i1444)."""
     env = dict(os.environ)
     env.setdefault("FORCE_PROMPT_CACHING_5M", "1")
     for venv in VENVS:
         bin_ = os.path.join(os.path.abspath(CONTEXT), venv, "bin")
         if os.path.isdir(bin_):
             env["PATH"] = os.pathsep.join(x for x in (bin_, env.get("PATH")) if x)
-            return env
+            break
+    env["PATH"] = guarded(grants, env.get("PATH", ""))
     return env
 
 
@@ -91,7 +95,8 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     text, which the route reads, its outcome, reason and question kept (i1391); the run broken naming its result
     when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
     the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
-    without otherwise, and with the context's virtual environment first on its PATH (`agent_env`, i1419), its
+    without otherwise, a call of its read-only sed -n that writes a file denied (r28, i1461), and with the
+    context's virtual environment first on its PATH (`agent_env`, i1419), its
     project instructions appended to its system prompt (`instructions`, r24, i1452), no settings read for them, and
     every hook of the plugin disabled, so no session-start text comes before its prompt, which gives the live
     directives once (`NO_HOOKS`, r25, i1457, adapter decision 0013): one word, as it grants nothing. With
@@ -110,7 +115,7 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     if grants.get("allowed tools"):
         args += ["--allowedTools", *grants["allowed tools"]]
     process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, cwd=CONTEXT,
-                               env=agent_env())
+                               env=agent_env(grants))
     try:
         out, err = process.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:

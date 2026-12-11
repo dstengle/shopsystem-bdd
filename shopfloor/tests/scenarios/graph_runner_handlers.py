@@ -1,8 +1,9 @@
 """features/graph-runner.feature (i1295, i1383): the graph the Givens describe built by graph_runner_programs as a
 program of today's runtime and a routing table its stand-in route command answers from, run by graph_runner_world, and
-the Thens read off its final state, its refusal or the route calls it made: the node runs it keeps and the agent model each runs on, the next request
-each takes with the reply it follows, the node runs it routes, the outcome it returns and what its refusal names. A
-handler takes a step only in a scenario of the graph-runner capability (`mine`) and passes on every other."""
+the Thens read off its final state, its refusal or the route calls it made: the node runs it keeps and the agent
+model each runs on, the next request each takes with the reply it follows, the tool calls a node run denies, the node
+runs it routes, the outcome it returns and what its refusal names. A handler takes a step only in a scenario of the
+graph-runner capability (`mine`) and passes on every other."""
 import importlib.util
 import json
 import sys
@@ -50,6 +51,16 @@ def effect(step):
     return None
 
 
+@W.local("GivenK_A", "tool call")
+def call_effect(step):
+    """`the effect of the tool call t1 is `writing``: a call of the read-only tool the node binding grants that writes
+    a file (r28)."""
+    if not mine(step):
+        return False
+    X.world(step).setdefault("call effects", {})[step.names[0]] = step.values[0].strip("`")
+    return None
+
+
 @W.local("WhenRequests")
 def runs(step):
     """The specification service runs the graph g1 (without a shared referent): the program run with its routing
@@ -89,6 +100,8 @@ def run_then(step):
         assert not ran.get("errors") and ran.get("runs"), ran
         if positive:
             w.setdefault("kept", {})[step.names[-1]] = ran["runs"]
+    elif step.term in ("deny", "denies") and positive:
+        X.denied(w, subject, step.names[-1])
     elif step.term in ("take", "takes") and positive:
         takes(w, subject, step.names[-1])
     elif step.term in ("has", "have") and (w["kinds"].get(subject) == "node run"
@@ -167,3 +180,4 @@ def untaken(step):
 
 handler("ThenDoes", "take")(untaken)        # `the node run n3 takes the next request n2`'s key, as above
 handler("ThenDoes", "route")(untaken)       # `the graph runner routes the node run n1`'s key
+handler("ThenDoes", "deny")(untaken)        # `the node run n2 denies the tool call t1`'s key

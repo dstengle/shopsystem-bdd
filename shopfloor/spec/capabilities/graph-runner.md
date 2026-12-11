@@ -57,3 +57,7 @@ Relied on by: graphs#r70
 - [r27] While an adapter contract holds a node binding for an operation and the node binding grants an agent tool whose effect is `read-only` and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent prompt that holds the agent tool.
 Relied on by: graphs#r70
 
+### [g28] A node run of a node whose binding grants a read-only agent tool denies a call of the tool that writes a file
+- [r28] While an adapter contract holds a node binding for an operation and the node binding grants an agent tool whose effect is `read-only` and the effect of a tool call for the agent tool is `writing` and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that denies the tool call.
+Relied on by: graphs#r70
+
