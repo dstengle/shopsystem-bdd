@@ -302,3 +302,28 @@ shall [x5: artifact the findings form (constant), x8: service the reviews servic
     name(e3, subject: x8, object: x4)
     name(e4, subject: x8, object: x10)
 ```
+
+## r18
+From: i1428 r18.
+
+```reading
+While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the review finding cites an item in the batch and the review finding holds the title of the item, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites the item.
+shall [x10: service the reviews service (constant)]
+  while [x1: review folder, x2: batch, x3: findings file, x4: reply, x5: review finding, x6: item, x7: title]
+    of(x1, x2)
+    in(x3, x1)
+    in(x4, x3)
+    in(x5, x4)
+    in(x6, x2)
+    cite#2(subject: x5, object: x6)
+    of(x7, x6)
+    in(x7, x5)
+  when [x8: session, x9: review]
+    of(x9, x2)
+    request(e1, reviews.conclude, subject: x8, object: x9)
+  response [x11: review, x12: review finding]
+    of(x11, x2)
+    cite#2(subject: x12, object: x6)
+    in(x12, x11)
+    keep(e2, subject: x10, object: x11)
+```
