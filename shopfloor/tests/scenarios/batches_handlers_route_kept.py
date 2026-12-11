@@ -42,7 +42,6 @@ def _kept(step):
 
 
 @first("GivenK", "commit")
-@first("GivenK", "kept change")
 def introduced(step):
     """`a kept change k1`: a commit the batch has or not, as a later Given says."""
     if not mine(step):
