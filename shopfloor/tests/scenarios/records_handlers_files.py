@@ -57,6 +57,28 @@ def given_absent(step):
     step.context.setdefault("record_absent", set()).add(step.names[0])
 
 
+@local("GivenDoes")
+def given_exceeds(step):
+    """`the record r1 exceeds the file name limit`, `the design d1 ...`: its title one whose slug, after the date, is
+    longer than the 255 bytes a file name may be; the refusal names the record by its slug and the limit by `255`."""
+    if not mine(step) or step.term != "exceed":
+        return False
+    title = " ".join(["long"] * 60)
+    step.context["record_title"] = title
+    H.says(step, step.names[0], "-".join(["long"] * 60))
+    H.says(step, "the file name limit", "255")
+
+
+@local("ThenDoes")
+def names_limit(step):
+    """`the records service names the file name limit`: its refusal says the limit, as the Given said it is named."""
+    says = step.context.get("says", {})
+    if not mine(step) or step.term != "name" or not step.nps or step.nps[-1] not in says:
+        return False
+    done = step.context["result"]
+    assert done.returncode != 0 and says[step.nps[-1]] in done.stderr, (step.text, done.stdout, done.stderr)
+
+
 def body(step):
     path = step.fixtures("tmp_path_factory").mktemp("body") / "body.md"
     path.write_text("What it says.\n")
@@ -70,10 +92,11 @@ def ready(step):
 
 @handler("WhenRuns", "`work record --design`")
 def file_design(step):
-    """`work record --design` with a title, the index row's text and a body."""
+    """`work record --design` with a title (one a Given gave, else "A design"), the index row's text and a body."""
     ready(step)
     step.context["head"] = W.init(step.repo)
-    step.context["result"] = step.run("work", "record", "A design", "--design", "--summary", "a design, in one row",
+    title = step.context.get("record_title", "A design")
+    step.context["result"] = step.run("work", "record", title, "--design", "--summary", "a design, in one row",
                                       "--body", body(step))
 
 

@@ -8,7 +8,7 @@ module: specification
 specifies: service records
 language: codified-2
 retired: []
-unbuilt: [r10, r11]
+unbuilt: []
 ---
 
 # Records

@@ -1,0 +1,1 @@
+- `work record` (and `--design`) refuses a title whose file or folder name would be over the file name limit of 255 bytes, naming the record and the limit, where it broke with the OS's 'File name too long'.

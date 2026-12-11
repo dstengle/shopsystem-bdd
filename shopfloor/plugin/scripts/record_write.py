@@ -34,7 +34,8 @@ The file written:
 
 and the row `| `<date>-<slug>.md` | <--summary> | <--kind> |` at the end of the table of .shop/records/README.md
 (the file made with its table when it is missing). A record that exists already is refused: a committed record is
-never edited, so give another --slug. It prints the path written.
+never edited, so give another --slug, and so is one whose file name is over the file name limit of 255 bytes,
+naming it: give a shorter title or a --slug. It prints the path written.
 
 work record "<title>" --design --summary "<row>" --body <file> files a design: the folder
 .shop/records/<date>-<slug>/ with its design.md (the frontmatter above, kind design) and the row
@@ -79,6 +80,20 @@ def slugged(slug, title):
         raise shop_files.Refused("the slug %r is not lowercase words joined by hyphens" % slug, reason="not a slug",
                                  names=["parameter:slug"])
     return slug
+
+
+NAME_LIMIT = 255      # the file name limit: the bytes a file system allows the name of one file (records r10, r11)
+
+
+def fitting(name, what):
+    """`name`, the name of the record's file or the design's folder, refused naming `what` and the file name limit
+    when it is longer than the limit (records r10, r11): the slug is the record's id, so it is never cut short."""
+    size = len(name.encode("utf-8"))
+    if size > NAME_LIMIT:
+        raise shop_files.Refused("the %s %s: its name is %d bytes, over the file name limit of %d bytes; give a "
+                                 "shorter title or {names}" % (what, name, size, NAME_LIMIT),
+                                 reason="exceeds the file name limit", names=["parameter:slug"])
+    return name
 
 
 def records(root):
@@ -140,6 +155,7 @@ def write(root, title, summary, kind, body, *, about=None, slug=None, date=None)
     text_of_body = shop_files.read(body_path, body_path.parent).strip()
     path = shop_files.context_path(root)
     name = "%s-%s" % (date, slug)
+    fitting("%s.md" % name, "record")
     lay = layout.located(root)
     rel, readme = lay.relative(lay.records / ("%s.md" % name)), lay.relative(lay.records / "README.md")
     if (root / rel).exists():
