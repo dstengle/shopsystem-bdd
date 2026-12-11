@@ -1,1 +1,0 @@
-- `shop spec parse` refuses a noun value said in the short form naming full forms that keep the line's own determiner: "no K is `v`" is told "the T of no K is `v`" or "no K whose T is `v` exists", never "a K whose T is `v`" (b259).
