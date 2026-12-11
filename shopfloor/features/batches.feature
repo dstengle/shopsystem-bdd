@@ -3507,6 +3507,32 @@ Feature: Batches
     Then the batches service keeps the batch brief b2
     And the batch brief b2 holds no lint command
 
+  @g385 @r385
+  Scenario: A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, not refused as a conflicting kept change
+    Given a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And a task t1
+    And the batch b1 has the task t1
+    And a changelog entry c2
+    And the task t1 has the changelog entry c2
+    And a changelog c1
+    And the changelog c1 holds the changelog entry c2
+    And the workspace w1 holds the changelog c1
+    And a kept change k1
+    And the task t1 has the kept change k1
+    And the workspace w1 does not hold the kept change k1
+    And the kept change k1 touches the changelog entry c2
+    And a changelog entry c4
+    And a task t2
+    And the batch b1 has the task t2
+    And the task t2 has the changelog entry c4
+    When the driver submits the batch b1
+    Then the batches service keeps the kept change k1
+    And the batches service keeps the changelog c3
+    And the changelog c3 holds the changelog entry c2
+    And the batches service does not keep the changelog entry c4
+
   @g386 @r386
   Scenario: A task whose finish is refused for a changelog entry mentioning a retired command, at most twice in a row, is repaired
     Given a task t1

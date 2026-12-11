@@ -4418,6 +4418,34 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
     keep(e2, subject: x7, object: x8)
 ```
 
+## r385
+From: i1435 r385.
+
+```reading
+While a workspace of a batch holds a changelog that holds the changelog entry of a task of the batch and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+shall [x7: agent the driver (constant), x8: service the batches service (constant)]
+  while [x1: workspace, x2: batch, x3: changelog, x4: task, x5: changelog entry, x6: kept change]
+    of(x1, x2)
+    of(x4, x2)
+    of(x5, x4)
+    in(x5, x3)
+    in(x3, x1)
+    of(x6, x4)
+    not
+      in(x6, x1)
+    touch(subject: x6, object: x5)
+  when
+    request(e1, batches.submit, subject: x7, object: x2)
+  response [x9: changelog]
+    keep(e2, subject: x8, object: x6)
+    in(x5, x9)
+    keep(e3, subject: x8, object: x9)
+    not [x10: changelog entry, x11: task]
+      of(x11, x2)
+      of(x10, x11)
+      keep(e4, subject: x8, object: x10)
+```
+
 ## r386
 From: i1436 r386.
 

@@ -667,6 +667,9 @@ graph: batches.run
 ### [g384] A batch opened where no layout rule is held keeps a brief with no lint command
 - [r384] While no settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint command.
 
+### [g385] A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, not refused as a conflicting kept change
+- [r385] While a workspace of a batch holds a changelog that holds the changelog entry of a task of the batch and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
+
 ### [g387] A task whose changelog entry mentions a retired command is not finished, naming the retired command and the changelog entry mentioning a retired command reason
 - [r387] While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired command, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired command, the changelog entry and the `changelog entry mentioning a retired command` reason.
 
