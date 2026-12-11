@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.71 | [0.71.0](#0710-an-option-named-twice-refused-a-submit-that-discards-a-look-ats-uncommitted-edit-and-keeps-a-late-changelog-change-and-retired-commands-caught-at-a-tasks-finish) |
 | 0.70 | [0.70.0](#0700-an-added-operation-exposed-or-withheld-before-it-is-ready-each-tasks-lint-command-in-its-brief-and-a-graph-line-removed-with-its-groups-last-line) |
 | 0.69 | [0.69.0](#0690-readiness-catches-a-group-missing-its-graph-a-findings-item-read-with-its-title-and-tools-check-covering-uncommitted-files) |
 | 0.68 | [0.68.0](#0680-failed-tests-run-alone-by-their-collected-id-the-batchs-workspace-kept-for-a-look-at-a-failure-and-undeclared-outcomes-drawn-as-exits) |
@@ -54,6 +55,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.71.0: an option named twice refused, a submit that discards a look-at's uncommitted edit and keeps a late changelog change, and retired commands caught at a task's finish
 
 - **spec parse refuses an option named twice in one trigger** (b246, parsing r54): a line whose trigger lists one code twice, as in "with the `--json` and `--json` options", is refused naming the option, where it was read as one run given the option twice.
 - **A submit discards an uncommitted change left in the batch's workspace** (i1434, reviews r34): `shop work batch review` puts the batch's workspace back to its last commit before it rebuilds the specification, so an edit a look-at left uncommitted there is never submitted and the submit is no longer refused with git's own message; the look-at prompt says the next submit rebuilds over the workspace and discards such an edit.
