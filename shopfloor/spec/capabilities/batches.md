@@ -7,8 +7,8 @@ group: service
 module: execution
 specifies: object batch, object task, service batches
 language: codified-2
-retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374]
-unbuilt: []
+retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277]
+unbuilt: [r378, r379]
 ---
 
 # Batches
@@ -370,9 +370,6 @@ graph: batches.run
 ### [g280] A task that touches a file outside its chore is not finished, naming the file outside the chore reason
 - [r280] While a task of an item is `running` and the item holds a chore and a kept change in the workspace of the task touches a file that is not in the chore, if a session finishes the task, then the batches service shall refuse the request and name the file and the `file outside the chore` reason.
 
-### [g277] A task whose change touches a feature is not finished, naming the kept change touching a feature reason
-- [r277] While a task of an item is `running` and the workspace of the task holds a kept change that touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.
-
 ### [g278] A task whose kept change adds a layout path to a Python file is not finished, naming the Python file adding a layout path reason
 - [r278] While a task of an item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a layout path and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task, then the batches service shall refuse the request and name the layout path, the Python file and the `Python file adding a layout path` reason.
 
@@ -645,4 +642,10 @@ graph: batches.run
 
 ### [g377] An item holding a group that joins an operation with no graph declaration is reopened at batch opening, naming the group and the operation
 - [r377] While an item is `ready` and the item does not meet the readiness bar and the item holds a requirement group that joins an operation that has no graph declaration, when the person opens a batch, the batches service shall reopen the item and name the requirement group and the operation.
+
+### [g378] A task finishes while its workspace holds another task's merged kept change that touches a feature
+- [r378] While a task of an item in a batch is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds a kept change that the task does not have and the kept change touches a feature, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
+### [g379] A task whose own change touches a feature is not finished, naming the kept change touching a feature reason
+- [r379] While a task of an item is `running` and a kept change of the task touches a feature, if a session finishes the task, then the batches service shall refuse the request and name the kept change and the `kept change touching a feature` reason.
 
