@@ -61,3 +61,14 @@ def test_abandon_refuses_uncommitted_work(started):  # noqa: F811
     done = work(started, "batch", "abandon", "batch-1", "--discard")
     assert done.returncode == 0, done.stderr
     assert batch_plan.find(started, "batch-1").status == "abandoned"
+
+
+def test_abandon_names_each_parked_item(started):  # noqa: F811
+    resumed(started)
+    for item in ("b1", "b2"):
+        assert work(started, "batch", "park", "batch-1", item, "--question", "Which?").returncode == 0
+    done = work(started, "batch", "abandon", "batch-1")
+    assert done.returncode == 0, done.stderr
+    subject = git(started, "log", "-1", "--format=%s").strip()
+    assert subject == 'work batch abandon: batch-1 -> abandoned; b1 "Abandon", b2 "Exit" needs-input', subject
+    assert " -> ready" not in subject, subject

@@ -7,7 +7,9 @@ compile --operation` its members, `spec check` its declaration: v_graph_undeclar
 carried to their new ids by `renumbered` (backlog_renumber), as backlog_serves' are. Whether the operation has a graph
 declaration is `spec check`'s, not this command's: the declaration may come by the same item's model lines; the
 readiness bar names each pair of the item whose operation has none once laid, the item's own group or a live one
-(`undeclared`, batches r377, i1263)."""
+(`undeclared`, batches r377, i1263). `work line <item> --remove-graph <capability>#g<n>` takes the group's pairs out
+of the item, refused naming it when the item holds none (`unjoin`, drafting r142, r143, i1430); `work line --remove`
+of a group's last line takes them out with the group (backlog_reword, r141)."""
 import re
 
 import backlog_serves
@@ -22,10 +24,13 @@ def add_arguments(p):
                    help="the requirement group `<capability>#g<n>` (a live one, or the item's own) and the operation "
                         "`<service>.<operation>` whose graph declaration holds its requirements, written into the "
                         "item's block of the capability")
+    p.add_argument("--remove-graph", dest="remove_graph", metavar="CAP#gN",
+                   help="the requirement group `<capability>#g<n>` whose graph line the item holds, taken out of "
+                        "the item's block of the capability")
 
 
 def given(args):
-    return getattr(args, "graph", None) is not None
+    return getattr(args, "graph", None) is not None or getattr(args, "remove_graph", None) is not None
 
 
 def join(root, item, capability, gid, operation):
@@ -45,8 +50,41 @@ def join(root, item, capability, gid, operation):
     item.sections[SECTION] = render(blocks)
 
 
+def unjoin(root, item, capability, gid):
+    """Every pair of the group `gid` out of the item's block of the capability; nothing committed. Refused, naming
+    the graph line `<capability>#g<n>`, when the item holds none (drafting r143)."""
+    from backlog_section import SECTION, read, render, takes
+    takes(item)
+    blocks = read(item, "the item %s" % item.name)
+    at = next((k for k, b in enumerate(blocks) if b.capability == capability and any(p[0] == gid for p in b.graphs)),
+              None)
+    if at is None:
+        ident = "%s#%s" % (capability, gid)
+        raise Refused("work line: %s holds no graph line of %s" % (label(item), ident),
+                      reason="graph line not in the item", names=["graph line:%s" % ident])
+    blocks[at] = blocks[at]._replace(graphs=tuple(p for p in blocks[at].graphs if p[0] != gid))
+    item.sections[SECTION] = render(blocks)
+
+
+def _removed(args):
+    """`work line <item> --remove-graph <capability>#g<n>` (drafting r142, i1430): one commit of the item."""
+    m = backlog_serves.GROUP.match(args.remove_graph)
+    if not m:
+        raise Refused("work line: --remove-graph: %r is not a requirement group <capability>#g<n>" % args.remove_graph)
+    if args.graph is not None or args.text is not None or args.into is not None:
+        raise Refused("work line: --remove-graph takes a requirement group, with no other piece")
+    item = find(args.root, args.name)
+    capability, gid = m.group("cap"), m.group("g")
+    unjoin(args.root, item, capability, gid)
+    commit(args.root, item, "work line: %s removes the graph line of %s#%s" % (label(item), capability, gid))
+    print("%s: the graph line of %s#%s removed" % (label(item), capability, gid))
+    return 0
+
+
 def cmd(args):
     """`work line <item> --graph <capability>#g<n> <service>.<operation>`: one commit of the item; what it printed."""
+    if getattr(args, "remove_graph", None) is not None:
+        return _removed(args)
     group, operation = args.graph
     m = backlog_serves.GROUP.match(group)
     if not m:

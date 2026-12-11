@@ -1467,3 +1467,34 @@ Feature: Drafting
     When the person joins the requirement group r1 to the operation o1 with the item i1
     Then the drafting service refuses this request
     And the drafting service names the requirement group r1
+
+  @g141 @r141
+  Scenario: Removing the last requirement of a group takes the group's graph line out of the item
+    Given a requirement r1
+    And a requirement group r2
+    And the requirement group r2 has the requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a graph line g1
+    And the graph line g1 is for the requirement group r2
+    And the item i1 holds the graph line g1
+    When the person removes the requirement r1
+    Then the item i1 does not hold the graph line g1
+    And the drafting service does not keep the graph line g1
+
+  @g142 @r142
+  Scenario: A graph line removed from an item is no longer kept
+    Given a graph line g1
+    And an item i1
+    When the person removes the graph line g1 from the item i1
+    Then the item i1 does not hold the graph line g1
+    And the drafting service does not keep the graph line g1
+
+  @g143 @r143
+  Scenario: Removing a graph line that the item does not hold is refused
+    Given a graph line g1
+    And an item i1
+    And the item i1 does not hold the graph line g1
+    When the person removes the graph line g1 from the item i1
+    Then the drafting service refuses this request
+    And the drafting service names the graph line g1

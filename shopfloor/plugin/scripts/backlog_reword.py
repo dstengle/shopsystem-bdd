@@ -53,7 +53,7 @@ def reword(root, name, ident, text):
 
 def remove(root, name, ident):
     """`work line --remove <cap>#r<n>`: the item's line of that id taken out, its group too when it was the last line,
-    and the id the line retires (its pair under `retires:`) out of the block's `retired:`; a block left empty goes too,
+    with the group's graph line (drafting r141, i1430), and the id the line retires (its pair under `retires:`) out of the block's `retired:`; a block left empty goes too,
     but never a new capability's declaration (its narrator, group and purpose: b448); committed. A bare `<cap>` takes
     the item's whole block of the capability out with its model lines (backlog_retract, b450). An id that is no line
     of the item but one its block retires is reinstated (`_unretiring`, b760)."""
@@ -71,6 +71,7 @@ def remove(root, name, ident):
     group.requirements[:] = [(r, t) for r, t in group.requirements if r != rid]
     if not group.requirements:
         del block.groups[g]
+        blocks[b] = block = block._replace(graphs=tuple(p for p in block.graphs if p[0] != group.id))   # r141
     retiring = {old for line, old in block.retires if line == rid}
     if retiring:
         blocks[b] = block._replace(retired=tuple(r for r in block.retired if r not in retiring),
