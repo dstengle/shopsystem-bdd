@@ -308,6 +308,20 @@ i1 "A command-line notes tool": notes#r5 If the person removes a note whose stat
 i1 "A command-line notes tool": notes#g5 serves clear-notes
 ```
 
+Each operation the item's model adds is one the person runs, so the item exposes each in the CLI adapter contract
+(`--expose`): its tables are written from the domain model's operation, and `shop work ready` refuses an operation the
+item neither exposes nor withholds.
+
+<!-- docs: context docs/examples/notes-cli -->
+```console
+$ shop work line i1 --expose notes.add
+i1 "A command-line notes tool": the operation table of notes.add
+$ shop work line i1 --expose notes.list
+i1 "A command-line notes tool": the operation table of notes.list
+$ shop work line i1 --expose notes.remove
+i1 "A command-line notes tool": the operation table of notes.remove
+```
+
 Then it rates the item and readies it: on a copy of `spec/` with the item applied, every line parses to one meaning,
 no two lines clash, every operation of the model is requested by a line and its refusal stated by one, and each group
 can be written as a scenario.
