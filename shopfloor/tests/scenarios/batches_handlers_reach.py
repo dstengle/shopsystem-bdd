@@ -4,6 +4,7 @@ of the fixture's `review`, which holds no requirement id of the task's item (who
 a passing `tests/scenarios/test_work_queue.py`); no kept change of the task touches `features/review.feature`.
 `.shop/delivery.toml` runs pytest over `tests/`, so `work batch done` passes only when it leaves the test of a
 capability the change does not reach out."""
+import re
 import sys
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
@@ -21,8 +22,17 @@ def breaks(step):
     if k != "scenario" or name in step.context.get("scenario_of", {}):
         return False
     step.context.setdefault("unreached", {})[name] = None
-    step.context["delivery"] = TESTS
+    step.context["delivery"] = delivery(step)
     make_tests(step)
+
+
+def delivery(step, tests=TESTS):
+    """`tests` (TESTS); where the scenario breaks in the batch's workspace, the batch's worktrees outside the repository
+    (`[batch] worktrees`, D19): the workspace a submit refused for it keeps (batches r376) is the batches service's,
+    not a change of the repository's files U17 reads. A task's workspace stays where the world makes it."""
+    if not re.search(r"\bthe batch b\d+ has the workspace\b", " ".join(W.scenario_texts(step))):
+        return tests
+    return tests + "worktrees = '%s'\n" % (T.outside(step) / "worktrees").as_posix()
 
 
 @four("GivenDoes", "has", *BOTH)

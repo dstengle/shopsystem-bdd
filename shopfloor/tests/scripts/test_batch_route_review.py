@@ -111,4 +111,4 @@ def test_a_breaking_scenario_repairs_every_task_of_each_item_whose_scenario_brok
     found = decide("batches#r344", run)
     assert [(r["task"], r["item"], r["file"]) for r in found] == [
         ("t1", "b1", ["q/test_q.py"]), ("t2", "b2", ["q/test_q.py"])], found
-    assert decide("batches#r374", run) is None and decide("batches#r373", run) is None
+    assert decide("batches#r376", run) is None and decide("batches#r373", run) is None
