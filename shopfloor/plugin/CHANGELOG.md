@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.73 | [0.73.0](#0730-a-short-form-refusal-that-keeps-the-lines-determiner-the-size-limit-in-the-lint-and-program-builders-that-read-in-slices-with-a-5-minute-cache) |
 | 0.72 | [0.72.0](#0720-a-worktrees-features-audited-before-its-finish-every-repair-linted-against-the-batchs-base-and-a-refusals-noun-with-its-own-article) |
 | 0.71 | [0.71.0](#0710-an-option-named-twice-refused-a-submit-that-discards-a-look-ats-uncommitted-edit-and-keeps-a-late-changelog-change-and-retired-commands-caught-at-a-tasks-finish) |
 | 0.70 | [0.70.0](#0700-an-added-operation-exposed-or-withheld-before-it-is-ready-each-tasks-lint-command-in-its-brief-and-a-graph-line-removed-with-its-groups-last-line) |
@@ -56,6 +57,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.73.0: a short-form refusal that keeps the line's determiner, the size limit in the lint, and program builders that read in slices with a 5-minute cache
 
 - `shop spec parse` refuses a noun value said in the short form naming full forms that keep the line's own determiner: "no K is `v`" is told "the T of no K is `v`" or "no K whose T is `v` exists", never "a K whose T is `v`" (b259).
 - `shop tools check` fails on a changed Python file over the size limit, printing it with its line count, where `.shop/delivery.toml` holds the code rule `size`, as `work batch done` refuses it (i1441).
