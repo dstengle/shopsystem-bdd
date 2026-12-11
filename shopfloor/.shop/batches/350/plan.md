@@ -1,0 +1,23 @@
+---
+id: batch/missingmass.io/shopsystem/shopsystem-bdd/batch-350
+kind: batch
+status: building
+base: main
+forked_from: 67ad10383d245592c607a8e5c97cb84f93c25ccf
+branch: batch-350
+pull_request:
+---
+
+# batch-350
+
+## Tasks
+
+| task | item | status | branch |
+|---|---|---|---|
+| t1 | i1431 | pending | batch-350-i1431 |
+| t2 | i1433 | pending | batch-350-i1433 |
+| t3 | i1432 | pending | batch-350-i1432 |
+
+## Plan
+
+One task for each item: each builds its item's requirement lines, whose generated scenarios are its acceptance tests.
