@@ -18,7 +18,7 @@ import re
 import subprocess
 import sys
 
-from langgraph_prompts import prompt_of
+from langgraph_prompts import prompt_lookups, prompt_of
 
 AGENT_TIMEOUT = 3600
 VENVS = (".venv", "venv")     # batch_command's: the context's virtual environment, the first of them it holds
@@ -189,13 +189,15 @@ def prompt(node, request, because):
     """An agent node's prompt, of its own operation (graph-runner r18): its operation's template copied from the batch
     workflow's (`prompt_of`, i1388), filled with the things the next request it takes holds, the reply, errors
     included, of the node run whose routing returned it (`because`), the context folder, the shop command and the
-    live directives; else each thing of the request and that reply, never the run's inputs as a whole."""
+    live directives; else each thing of the request and that reply, never the run's inputs as a whole; either naming
+    the read-only lookups its node grants, to combine in one call (`prompt_lookups`, graph-runner r27)."""
     work = PROGRAMS.get("work")
     shop = "python3 %s" % os.path.join(os.path.dirname(work), "shop") if work else "shop"
     if node["operation"] in ("implementers.build", "implementers.repair", "implementers.correct", "implementers.look at",
                              "reviews.review"):
         said = prompt_of(node["operation"], request, because, os.path.abspath(CONTEXT), shop,
-                         "" if node["operation"] == "reviews.review" else directives(), briefed(because))
+                         "" if node["operation"] == "reviews.review" else directives(), briefed(because),
+                         node.get("grants"))
         if said:
             return said
     said = ["the %s %s" % (k, json.dumps(v)) for k, v in (request or {}).items() if k not in UNSPELLED]
@@ -204,9 +206,9 @@ def prompt(node, request, because):
     if because:
         follows = {k: because.get(k) for k in ("outcome", "reason", "errors", "content")}
         gave = " It follows the %s node run, which gave back %s." % (because.get("node"), json.dumps(follows))
-    return ("Carry out the operation %s%s.%s End your reply with one JSON object: "
+    return ("Carry out the operation %s%s.%s%s End your reply with one JSON object: "
             '{"outcome": "done" | "refused" | "failed", "reason": "<the reason of a refusal>"}.'
-            % (node["operation"], on, gave))
+            % (node["operation"], on, gave, prompt_lookups(node.get("grants")).replace("\n\n", " ")))
 
 
 def ident(x):

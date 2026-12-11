@@ -40,6 +40,16 @@ def given(step):
     return None
 
 
+@W.local("GivenK_A", "agent tool")
+def effect(step):
+    """`the effect of the agent tool a2 is `read-only``: the tool the scenario's node binding grants, a read-only
+    lookup (r27)."""
+    if not mine(step):
+        return False
+    X.world(step).setdefault("effects", {})[step.names[0]] = step.values[0].strip("`")
+    return None
+
+
 @W.local("WhenRequests")
 def runs(step):
     """The specification service runs the graph g1 (without a shared referent): the program run with its routing
@@ -84,6 +94,8 @@ def run_then(step):
     elif step.term in ("has", "have") and (w["kinds"].get(subject) == "node run"
                                             or step.text.startswith("the node run %s " % subject)):
         X.has_run(w, step)
+    elif step.term in ("hold", "holds") and step.text.startswith("the agent prompt ") and positive:
+        holds(w, subject, step.names[-1])
     elif step.term in ("has", "have") and w["kinds"].get(subject) == "graph node" and positive:
         ran_of(w, subject, step.names[-1])
     else:
@@ -109,6 +121,15 @@ def variant(step):
     assert held and all(r["model"] == want for r in held), (step.text, w["ran"])
     w["bound"][step.names[0]] = want
     return None
+
+
+def holds(w, prompt, tool):
+    """`the agent prompt a3 holds the agent tool a2`: the prompt each agent node run of the graph was given names the
+    read-only lookup its binding grants, as one to combine with others in one call; the prompt bound to a3 (r27)."""
+    said = [a["prompt"] for a in w["asked"]]
+    want = P.LOOKED if w["bound"][tool] == P.LOOKUP else w["bound"][tool]
+    assert said and all(want in s and "one call" in s for s in said), (want, said)
+    w["bound"][prompt] = said[0]
 
 
 def routes(w, node):
