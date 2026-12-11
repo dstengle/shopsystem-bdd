@@ -176,3 +176,17 @@ Feature: The LangGraph adapter
     And the graph g2 has the node run n1
     When the specification service runs the graph g2
     Then the graph runner prompts the plugin agent p1 with the project instructions p2
+
+  @g25 @r25
+  Scenario: An agent's node run starts with no session-start text
+    Given a node run n1
+    And a graph node g1
+    And the graph node g1 has the node run n1
+    And a next request n2
+    And the node run n1 takes the next request n2
+    And a plugin agent p1
+    And the graph node g1 has the plugin agent p1
+    And a graph g2
+    And the graph g2 has the node run n1
+    When the specification service runs the graph g2
+    Then the graph runner prompts the plugin agent p1 without a session-start text

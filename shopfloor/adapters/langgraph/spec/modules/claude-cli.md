@@ -9,12 +9,15 @@ imports: [graph-runner]
 ## Purpose
 
 The Claude CLI as the LangGraph adapter asks it, restated from its contract: a plugin agent prompted headless and the
-final result it replies with, the agent prompted with the project instructions of the context folder it runs in.
+final result it replies with, the agent prompted with the project instructions of the context folder it runs in and
+without the session-start text the plugin's hooks would add.
 
 ```model
 object plugin agent
 
 object project instructions
+
+object session-start text
 
 object context folder
   relations: has → project instructions (one)
@@ -24,5 +27,5 @@ object final result
   relations: has → cost (one)
 
 service claude-cli
-  operation print(plugin agent, template, next request, reply, project instructions)  outcomes: returned → a final result
+  operation print(plugin agent, template, next request, reply, project instructions, session-start text)  outcomes: returned → a final result
 ```

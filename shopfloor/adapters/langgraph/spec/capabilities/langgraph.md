@@ -75,3 +75,6 @@ and a command's `bad usage` fails the run as broken, never routed. A run reads n
 
 ### [g24] An agent's node run is prompted with the project instructions of its context, its grants still its node's
 - [r24] While a node run of a graph node takes a next request and the graph node has a plugin agent and the context folder has project instructions, when the specification service runs a graph that has the node run, the graph runner shall prompt the plugin agent with the project instructions.
+
+### [g25] An agent's node run starts with no session-start text
+- [r25] While a node run of a graph node takes a next request and the graph node has a plugin agent, when the specification service runs a graph that has the node run, the graph runner shall prompt the plugin agent without a session-start text.
