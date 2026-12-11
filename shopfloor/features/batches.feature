@@ -1066,8 +1066,8 @@ Feature: Batches
     And the task t1 has the workspace w1
     And the scenario s1 succeeds in the workspace w1
     And the workspace w1 holds no virtual environment
-    And this base checkout holds `venv`
-    And this base checkout does not hold `.venv`
+    And this base checkout holds the `venv` virtual environment
+    And this base checkout does not hold the `.venv` virtual environment
     And a session s2
     When the session s2 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
@@ -3571,3 +3571,19 @@ Feature: Batches
     And the batches service names the retired command r1
     And the batches service names the changelog entry c1
     And the batches service names `changelog entry mentioning a retired command`
+
+  @g388 @r388
+  Scenario: A batch opened keeps a brief whose audit command names each task's workspace
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a batch b1
+    And a workspace w1
+    And an audit command a1
+    And a batch brief b2
+    When the person opens the batch b1
+    Then the batch b1 has the task t1
+    And the task t1 has the workspace w1
+    And the audit command a1 holds the workspace w1
+    And the batches service keeps the batch brief b2
+    And the batch brief b2 holds the audit command a1

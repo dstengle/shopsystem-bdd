@@ -31,6 +31,7 @@ object workspace
   relations: has → specification (one)
   relations: has → branch (one)
   relations: holds → uncommitted change (many)
+  relations: holds → handler (many)
 
 object kept change
   relations: for → review finding (many); touches → file (many); cites → item (many)
@@ -167,6 +168,7 @@ object variable kind of text
 
 object base checkout
   relations: holds → virtual environment (many)
+  relations: holds → handler (many)
 
 object context configuration kind of file
 
@@ -266,6 +268,7 @@ object batch brief kind of text
   relations: holds → batch summary form (many)
   relations: holds → test command (many)
   relations: holds → lint command (many)
+  relations: holds → audit command (many)
 
 object refused conclude
   relations: has → reason (one)
@@ -274,4 +277,7 @@ object lint command kind of text
   relations: holds → workspace | base revision (many)
 
 object retired command
+
+object audit command kind of text
+  relations: holds → workspace (many)
 ```
