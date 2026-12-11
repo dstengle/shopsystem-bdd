@@ -85,7 +85,7 @@ def granting(binding, text):
         return True
     return text(binding.get("agent")) and (mode is None or text(mode)) and (
         tools is None or isinstance(tools, list) and all(text(x) for x in tools)) and (
-        role is None or role in agent_models.DEFAULTS)
+        role is None or text(role) and role in agent_models.DEFAULTS)
 
 
 def grants(binding):

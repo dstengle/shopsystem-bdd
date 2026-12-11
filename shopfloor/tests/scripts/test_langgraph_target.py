@@ -67,6 +67,8 @@ def test_a_node_binding_names_the_agent_role_its_agent_model_is_of(tmp_path):
     ok = '[nodes."notes.add"]\ncommand = "notes add"\n'
     assert refused_line(tmp_path, ok + 'role = "fixer"\n') == "1"
     assert refused_line(tmp_path, ok + '[nodes."notes.file"]\nagent = "a"\nrole = "builder"\n') == "3"
+    assert refused_line(tmp_path, ok + '[nodes."notes.file"]\nagent = "a"\nrole = ["fixer"]\n') == "3"
+    assert refused_line(tmp_path, ok + '[nodes."notes.file"]\nagent = "a"\nrole = {}\n') == "3"
     lay = layout.located(tmp_path)
     lay.delivery.parent.mkdir(parents=True, exist_ok=True)
     lay.delivery.write_text('[agents]\nfixer = "haiku"\n')
