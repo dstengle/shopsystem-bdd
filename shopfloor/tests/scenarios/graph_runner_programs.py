@@ -23,7 +23,8 @@ FIRST, REACHED, LAST = "notes.add", "notes.file", "notes.archive"     # LAST: no
 FAILED, REASON, NOTE = "failed", "no-text", "note-1"
 TAKES = [{"name": "note", "kind": "note"}]
 ROLE, OTHER, MODEL = "fixer", "implementer", "haiku"     # the binding's role, a role it is not, a model not its default
-LOOKUP, LOOKED, WRITING = "Bash(sed -n:*)", "sed -n", "Edit"     # a read-only grant, its name in a prompt, a writing one
+LOOKUP, LOOKED, WRITING = "Read", "Read", "Edit"     # a read-only grant (a tool, not a shell lookup, f1), its name
+#   in a prompt, a writing one
 
 
 def ending(table, operation, outcome="done", reason=None):
