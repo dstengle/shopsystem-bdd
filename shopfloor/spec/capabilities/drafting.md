@@ -418,3 +418,12 @@ capabilities, retirements, rewordings and chores.
 ### [g140] A requirement group in no capability and not in the item is refused when joined to an operation's graph, naming the group
 - [r140] If the person joins a requirement group that no capability has to an operation with an item that does not hold the requirement group, then the drafting service shall refuse the request and name the requirement group.
 
+### [g141] Removing the last requirement of a group takes the group's graph line out of the item
+- [r141] While an item holds a requirement of a requirement group and the requirement group has one requirement and the item holds a graph line for the requirement group, when the person removes the requirement, the drafting service shall not keep the graph line in the item.
+
+### [g142] A graph line removed from an item is no longer kept
+- [r142] When the person removes a graph line from an item, the drafting service shall not keep the graph line in the item.
+
+### [g143] Removing a graph line that the item does not hold is refused
+- [r143] If the person removes a graph line from an item that does not hold the graph line, then the drafting service shall refuse the request and name the graph line.
+

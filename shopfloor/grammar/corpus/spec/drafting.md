@@ -2019,3 +2019,54 @@ shall [x1: agent the person (constant), x6: service the drafting service (consta
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x2)
 ```
+
+## r141
+From: i1430 r141.
+
+```reading
+While an item holds a requirement of a requirement group and the requirement group has one requirement and the item holds a graph line for the requirement group, when the person removes the requirement, the drafting service shall not keep the graph line in the item.
+shall [x6: agent the person (constant), x7: service the drafting service (constant)]
+  while [x1: item, x2: requirement, x3: requirement group, x5: graph line]
+    of(x2, x3)
+    in(x2, x1)
+    count exactly 1 [x4: requirement]
+      scope
+        of(x4, x3)
+    for(x5, x3)
+    in(x5, x1)
+  when
+    request(e1, drafting.remove, subject: x6, object: x2)
+  response
+    not
+      in(x5, x1)
+      keep(e2, subject: x7, object: x5)
+```
+
+## r142
+From: i1430 r142.
+
+```reading
+When the person removes a graph line from an item, the drafting service shall not keep the graph line in the item.
+shall [x1: agent the person (constant), x4: service the drafting service (constant)]
+  when [x2: graph line, x3: item]
+    request(e1, drafting.remove graph line, subject: x1, object: x2, from: x3)
+  response
+    not
+      in(x2, x3)
+      keep(e2, subject: x4, object: x2)
+```
+
+## r143
+From: i1430 r143.
+
+```reading
+If the person removes a graph line from an item that does not hold the graph line, then the drafting service shall refuse the request and name the graph line.
+shall [x1: agent the person (constant), x4: service the drafting service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: graph line, x3: item]
+    not
+      in(x2, x3)
+    request(e1, drafting.remove graph line, subject: x1, object: x2, from: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```
