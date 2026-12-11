@@ -56,6 +56,16 @@ def migration(step):
     return sys.modules["vocab"].origin(step.request.node) in ("migration-tools", "upgrades")
 
 
+def violated(step, term):
+    """The rules the scenario's own Given says the term `term` violates (`the term t1 violates `v_t11``), which
+    `migrate` names: read off the scenario's steps, at least one."""
+    said = re.compile(r"the term %s violates `([vw]_\w+)`$" % re.escape(term))
+    codes = [m.group(1) for s in sys.modules["vocab"].vocab4.requested.scenario(step.request.node).steps
+             if (m := said.match(s.name))]
+    assert codes, "no Given says the term %s violates a rule" % term
+    return codes
+
+
 # --- Givens ---
 
 
@@ -73,8 +83,6 @@ def recorded(step):
     if step.kind == "uncommitted change":
         rel = "%s.md" % step.names[0]
         step.context.setdefault("untracked", {})[rel] = "not committed\n"
-    for code in re.findall(r" violates `([vw]_\w+)`", step.text):   # the rule a term violates, which migrate names
-        step.context.setdefault("violates", []).append(code)
     if re.match(r"the context id \w+ does not conform to ", step.text):     # founded with no bounded context id
         step.context["context id"] = "not-a-context-id"
     if step.attribute == "release" and step.kind == "repository":     # the release `migrate` reads of it
