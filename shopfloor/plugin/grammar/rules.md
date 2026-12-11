@@ -1847,7 +1847,7 @@ a requirement group joins an operation that has no graph declaration
 - Purpose: Every requirement group's graph: line names an operation a graph declaration declares, so no member of a graph is left out of it.
 - Since: i1260
 - Severity: error
-- Implemented in: `scripts/model.lp`, `scripts/backlog_graph.py`
+- Implemented in: `scripts/model.lp`
 - Cited by: no line
 - Fails on:
 
