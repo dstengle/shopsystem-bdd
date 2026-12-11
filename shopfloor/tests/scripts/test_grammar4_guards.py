@@ -26,7 +26,8 @@ generator through. `FUNS_PER_KIND` went from 41 to 42 with b1209's epics lines (
 kind): its attribute and verb `rank` add 32 funs, as any term of one kind does, and no generator multiplies.
 `SENSES` went from 400 to 460 with b1191's handoffs lines: the handoff's `status` is the 14th attribute entry of the
 word (2A(A-1) = 364 of the 404 senses' funs), and 460 holds a 15th (420 + 40); the bound is what A says, not a
-generator that multiplies.
+generator that multiplies. `SENSES` went from 460 to 480 with i1461's tool call lines: `effect`, an attribute of agent
+tool and of tool call, is a second word of two entries (2A(A-1) = 4, 464 in all), a word's own pairs, not a generator.
 """
 import json
 import pathlib
@@ -54,7 +55,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
 FUNS_PER_KIND = 42
-SENSES = 460
+SENSES = 480
 LOADED = 18.1
 BUDGET = 25.0
 SENSE = re.compile(r"^t_\w+_\d+_(CmpT|SameAs)_t_\w+_\d+$")
