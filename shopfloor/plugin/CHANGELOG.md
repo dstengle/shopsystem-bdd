@@ -52,6 +52,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **`spec compile --target graph --operation` draws an outcome its operation does not have as an exit node and names it, instead of crashing** (i1276, graphs r77, r78). A member line that reaches an outcome the entry operation does not declare (a `return` of an operation that declares only `done`) now gets an `exit: <outcome>` node of its own in the graph, its JSON and its Mermaid flowchart, is listed under the new gap `undeclared`, and is named in a notice as `<operation>: <outcome>`; the Mermaid render no longer fails on it.
+- `shop work batch done` refuses a task whose kept change writes a `graph:` line in a capability file by hand, naming the kept change and the `kept change joining a requirement group` reason: a group is joined to an operation on its item with `shop work line --graph`, so the next lay of the item keeps the pair (i1362).
+
 ## 0.67.0: a task's next node run without the step's wait, model-only tasks finished without a build, and a failing scenario of no item looked at
 
 - **`shop work batch advance` finishes a task whose item holds no requirement and no chore itself** (i1281, batches r368). An item of only model lines or terms, which the batch's opening already wrote, leaves its implementer nothing to commit: the advance now takes `finish task` (`work batch done`) for its task in place of returning `build task`, so such a batch no longer stalls on it.
