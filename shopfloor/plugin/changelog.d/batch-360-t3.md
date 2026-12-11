@@ -1,0 +1,1 @@
+- The batch brief's acceptance tests run `shop features test --root <the task's worktree>` and a chore's check, in the brief and in `shop work batch resume`'s output, is `cd <the task's worktree> && <check>`, so an agent runs each as given from any folder; `shop features test` takes `--root <folder>` first, the folder pytest runs in (i1456).

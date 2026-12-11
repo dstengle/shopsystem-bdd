@@ -3,6 +3,7 @@ backlog's: an item that holds a chore (its `## Chore`, written again as later Gi
 the task's worktree, a file the chore does not hold, which the commit of the item's branch the world makes touches,
 `src/b<j>.txt`), and the Thens that the batch brief holds the chore and that a refusal names the chore or the
 file."""
+import re
 import sys
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
@@ -97,5 +98,6 @@ def brief_holds_chore(step):
     found = step.context["chores"][chore]
     task = text.split("### ", 1)[1:] and [t for t in text.split("\n### ") if B.ident(found["item"]) + ' "' in t]
     assert task, (step.text, text)
-    assert "Chore check: `%s`" % found["check"] in task[0], (step.text, task[0])
+    ran = re.escape(found["check"])     # run in the task's worktree (r393), batches_handlers_folder's Then
+    assert re.search(r"^- Chore check: `(?:cd \S+ && )?%s`$" % ran, task[0], re.MULTILINE), (step.text, task[0])
     assert ", ".join(found["files"]) in task[0] and "Requirement ids" not in task[0], (step.text, task[0])

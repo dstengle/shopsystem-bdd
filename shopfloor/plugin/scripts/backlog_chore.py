@@ -15,7 +15,9 @@ refused (lines own spec/ and features/, `work` owns .shop/). A chore and require
 batch done` runs the check in the task's worktree and refuses a commit of the task that touches a path the chore does
 not name (`run`, `outside`)."""
 import posixpath
+import shlex
 import subprocess
+from pathlib import Path
 from typing import NamedTuple
 
 import outcome_read
@@ -161,15 +163,17 @@ def unlined(item):
     return []
 
 
-def said(item):
+def said(item, tree=None):
     """The chore's lines in a brief, in place of requirement ids: its files and its check; none for an item with no
-    chore."""
+    chore. Given the task's worktree `tree`, the check names it as its folder, `cd <tree> && <check>`, so it runs as
+    given from any folder (batches r391, r393, i1456)."""
     chore = read(item)
     if chore is None:
         return []
+    check = chore.check if tree is None else "cd %s && %s" % (shlex.quote(str(Path(tree).absolute())), chore.check)
     return ["Chore: build it until its check passes; `shop work batch done` runs it",
             "Chore files (a commit of the task touches no other path): %s" % ", ".join(chore.files),
-            "Chore check: `%s`" % chore.check]
+            "Chore check: `%s`" % check]
 
 
 def touched(root, since, branch, item_name):

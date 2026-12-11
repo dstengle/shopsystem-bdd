@@ -71,8 +71,9 @@ contract:
     the subcommand or after it), so a worktree is audited with its own
     handlers from any folder.
 
-  - test [<pytest argument>...] runs pytest with -p work_items and the
-    plugin's scripts on PYTHONPATH, by the interpreter that runs it, every
+  - test [--root <folder>] [<pytest argument>...] runs pytest with -p
+    work_items and the plugin's scripts on PYTHONPATH, by the interpreter
+    that runs it, in --root's folder when given first, every other
     argument after `test` pytest's; its output is pytest's, its outcome
     passed, failed (a test failed or none was collected) or broken (pytest
     could not run), its exit 0 but for broken.

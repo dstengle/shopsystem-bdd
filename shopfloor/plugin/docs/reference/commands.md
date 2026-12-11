@@ -2134,9 +2134,10 @@ Runs the scenarios by pytest with the plugin's pytest plugin (`-p work_items`, s
 strict xfail) and the plugin's scripts on `PYTHONPATH`, by the interpreter that runs `shop`; every argument after `test`
 is pytest's (`-q`, `-m "r1 or r2"`), and its output is pytest's. Its outcome is `passed`, `failed` when a test failed
 or none was collected, or `broken` when pytest itself could not run (an interruption, an internal or a usage error);
-like every command it exits 0 but for `broken`. The batch brief gives each task's acceptance
-tests as this command, which holds no variable.\
-Synopsis: `shop features test [<pytest argument>...]`
+like every command it exits 0 but for `broken`. `--root <folder>`, given first, runs pytest in that folder, so a
+relative test path is the folder's. The batch brief gives each task's acceptance tests as this command, which holds no
+variable and names the task's worktree as its `--root`, so it runs as given from any folder.\
+Synopsis: `shop features test [--root <folder>] [<pytest argument>...]`
 
 ```console
 $ shop features test tests/scenarios/test_notes.py
