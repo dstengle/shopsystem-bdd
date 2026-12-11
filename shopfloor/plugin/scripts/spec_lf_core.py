@@ -130,11 +130,6 @@ class State:
         self.images[key] = self.ref(kind)
         return self.images[key], True
 
-    def bound(self, kind):
-        """The latest referent of `kind` or a kind under it that a part introduced, or None."""
-        return next((r for r in reversed(self.refs) if r.origin in ORIGINS[:3]
-                     and kind in self.vocab.ancestors(r.kind)), None)
-
     def apply(self, args, build, neg_at=None):
         """`apply`, the referents of each box it gives kept as boxed (R2, b222)."""
         refs, conds = apply(args, build, neg_at)
