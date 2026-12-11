@@ -1,0 +1,1 @@
+- **`shop work batch reviewed` reads a finding's item line with its title after the id** (i1428, review-guarantees r18): `- item: i1426 "<title>"` cites the item i1426, and an item line that is neither an id nor an id with its quoted title is refused as a reply outside the findings form.
