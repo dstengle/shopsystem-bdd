@@ -58,6 +58,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **A compiled program's agent nodes run with the context's project instructions** (i1452, langgraph adapter r24). `claude -p` is now given each CLAUDE.md from the context folder up to its repository's root, outermost first, as `--append-system-prompt`, so a program's builder works by the same rules as the batch workflow's agents; `--setting-sources ''` and only the node's grants are kept (adapter decision 0012).
+- **A compiled program's agent nodes run on their agent role's model** (i1453, graph-runner r24, r25). A graph adapter contract's agent binding may name its agent `role`; `spec compile --target langgraph` gives the node the model the delivery settings' `[agents]` table gives that role (opus where it holds none), `claude -p` runs with `--model` and each node run keeps the model. `spec/adapters/graph.toml` binds batches.run's agents as the batch workflow's: build the implementer, repair and correct the fixer, look at the judge, review the reviewer.
+
 ## 0.73.0: a short-form refusal that keeps the line's determiner, the size limit in the lint, and program builders that read in slices with a 5-minute cache
 
 - `shop spec parse` refuses a noun value said in the short form naming full forms that keep the line's own determiner: "no K is `v`" is told "the T of no K is `v`" or "no K whose T is `v` exists", never "a K whose T is `v`" (b259).
