@@ -67,12 +67,8 @@ PROMPTS = {
         "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\".\n\n{rules}\n\nReply with what you "
         "fixed and your commits, or with one question."),
     "look at": (
-        "You settle one step of {batch} that needs a judgement, as the building-a-batch skill (steps 5-7, under the "
-        "plugin's skills/building-a-batch/SKILL.md beside {scripts}/..) says for it. The step, as work batch advance "
-        "returned it:\n\n{step}\n\nDo only what this step needs, with the batch's own commands run from {root} (`{shop} "
-        "work batch park {batch} <item> --question \"<q>\"`, a merge in a task's worktree for a conflict, `{shop} work "
-        "batch abandon {batch}` only when the skill says so). A question for the person goes onto its item with park, "
-        "never to the person.\n\n{rules}\n\nReply in a few lines with what you did."),
+        "You settle one step of {batch} that needs a judgement{look} The step, as work batch advance returned it:\n\n"
+        "{step}\n\n{rules}"),
     "review": "{brief}",
 }
 PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request names the batch brief
@@ -80,6 +76,9 @@ PROMPT_TIMES = " ({count} times in a row for this reason; a third parks the item
 PROMPT_REPLY = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} when you are done, or "
                 "{\"outcome\": \"refused\", \"reason\": \"open question\", \"question\": \"<your one question>\"} "
                 "with your one open question.")
+PROMPT_LOOK = (": you fix the failed tests it names in the workspace it gives (the merged change the refused submit "
+               "tested), running only those tests; never work batch review, never the whole suite, and never submit "
+               "the batch: reply done or failed, and the driver submits it again (r371).")    # a look at's own words (i1422)
 PROMPT_LOOKED = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} once the failed tests are "
                  "fixed, or {\"outcome\": \"failed\", \"reason\": \"<why they cannot be>\"}.")    # a look at's: no batch.js text
 PROMPT_SETTLED = {"conflicting kept change": "merge", "kept change citing no item": "kept",
@@ -143,8 +142,7 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
     things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
-              "times": prompt_times(request), "step": prompt_step(request),
-              "scripts": shop.split()[-1].rpartition("/")[0] or ".",
+              "times": prompt_times(request), "step": prompt_step(request), "look": PROMPT_LOOK,
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS}
     if kind == "repair":

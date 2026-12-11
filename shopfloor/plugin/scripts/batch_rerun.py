@@ -9,6 +9,11 @@ At `work batch review` (`alone`, b1188, reviews r23) a whole run that failed nam
 more: when they pass, nothing is kept and the ids are the scenarios that succeed alone, so a test broken only by the
 load of the whole suite neither fails the review nor sends a judging agent; when some fail again, the refusal names
 each that failed alone too with its failure in the run alone, and each that succeeded alone (`breaking_alone`, r30).
+A run alone that names no failed test and does not hold ran none of them (r33, i1421): they neither succeed nor fail
+alone, and the refusal names each with its failure in the whole run.
+
+A test's id is the one the runner collects it by (`collected`, reviews r31, r32): a parallel run by xdist group
+prints a failed test as `<id>@<group>`, which a run of it alone would not collect.
 
 A test's failure (`failure`, batches r367) is the last lines the run printed of it: of its section in pytest's
 failures report (`____ <test> ____`), its assertion and the end of its traceback, else its short summary line."""
@@ -19,16 +24,22 @@ from batch_git import common_dir
 
 SUMMARY = re.compile(r"^(?:FAILED|ERROR) (\S.*?)(?: - .*)?$")
 HEADER = re.compile(r"^_{3,} (.+?) _{3,}$")       # a section of pytest's failures or errors report
+GROUP = re.compile(r"@[^\[\]@/:]+$")              # xdist's `@<group>` after an id of `--dist loadgroup`
 LAST = 15           # the lines of a failure kept
 
 
+def collected(test):
+    """The id the runner collects the test by: `test` without the `@<group>` xdist prints after it."""
+    return GROUP.sub("", test)
+
+
 def failed(output):
-    """The ids of the tests pytest's short summary names failed or in error, in its order, each once."""
+    """The ids (`collected`) of the tests pytest's short summary names failed or in error, in its order, each once."""
     found = []
     for line in output.splitlines():
         match = SUMMARY.match(line.rstrip())
-        if match and match.group(1) not in found:
-            found.append(match.group(1))
+        if match and collected(match.group(1)) not in found:
+            found.append(collected(match.group(1)))
     return found
 
 
@@ -45,7 +56,7 @@ def failure(output, test):
     if found:
         return "\n".join(found[-LAST:])
     return next((line.rstrip() for line in lines if SUMMARY.match(line.rstrip())
-                 and SUMMARY.match(line.rstrip()).group(1) == test), "")
+                 and collected(SUMMARY.match(line.rstrip()).group(1)) == test), "")
 
 
 def named(output, ids):
@@ -119,11 +130,12 @@ def breaking_alone(done, again):
     """(names, text) of a whole run `done` whose failed tests did not all pass run again alone in `again` (reviews
     r30): each that failed alone too, `scenario:<id>`, its failure in the run alone, `failure:<text>`, then each that
     succeeded alone, `alone:<id>`; said: `succeeded alone:` those, then each failure as `said` says it. A run alone
-    that names no failed test: none and nothing said."""
+    that names no failed test ran none of them (r33): each, `scenario:<id>`, and its failure in the whole run."""
     out = again.stdout + again.stderr
     broke = failed(out)
     if not broke:
-        return [], ""
+        whole, ids = done.stdout + done.stderr, failed(done.stdout + done.stderr)
+        return named(whole, ids), "\n\nnot run alone: %s%s" % (", ".join(ids), said(whole, ids))
     fine = [i for i in failed(done.stdout + done.stderr) if i not in broke]
     return (named(out, broke) + ["alone:%s" % i for i in fine],
             "\n\nsucceeded alone: %s%s" % (", ".join(fine) or "none", said(out, broke)))

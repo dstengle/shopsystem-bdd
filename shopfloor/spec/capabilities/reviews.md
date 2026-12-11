@@ -83,3 +83,12 @@ A batch's change submitted for review once its tasks are done, holding only the 
 ### [g30] A submit whose scenario breaks alone too is refused, naming the scenario, its failure, each scenario that succeeded alone and the breaking scenario reason
 - [r30] While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario, every scenario that succeeds alone in the workspace of the batch and the `breaking scenario` reason.
 
+### [g31] A batch whose broken scenarios in a parallel test run succeed alone when run again is submitted for review, naming them
+- [r31] While a batch is `building` and every task of the batch is `done` and a test run of the batch is `parallel` and a scenario breaks in the workspace of the batch and every scenario that breaks in the workspace of the batch succeeds alone in the workspace of the batch, when the person submits the batch, the batches service shall keep a proposed change of the batch, set the status of the batch to `in-review` and name every scenario that succeeds alone in the workspace of the batch.
+
+### [g32] A submit whose scenario breaks alone too in a parallel test run is refused, naming the scenario, its failure alone, each scenario that succeeded alone and the breaking scenario reason
+- [r32] While a batch is `building` and every task of the batch is `done` and a test run of the batch is `parallel` and a scenario breaks in the workspace of the batch and the scenario breaks alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario, every scenario that succeeds alone in the workspace of the batch and the `breaking scenario` reason.
+
+### [g33] A submit whose broken scenario neither succeeds nor breaks alone is refused, naming the scenario, its failure in the whole run and the breaking scenario reason
+- [r33] While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and the scenario does not succeed alone in the workspace of the batch and the scenario does not break alone in the workspace of the batch, if the person submits the batch, then the batches service shall refuse the request and name the scenario, the failure of the scenario and the `breaking scenario` reason.
+

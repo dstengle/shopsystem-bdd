@@ -5,7 +5,7 @@ the branch checked out changed against `--base`, else its kept changes since it 
 when `.importlinter` names a root package there (b614). A tool that is missing is a refusal naming it, once each of the
 others ran and printed (b942): a check that could not run, apart from one that found something. The changed files
 are read relative to the context folder, which may be below the top level of its git repository (b1064), and given
-to the tools relative to the current folder."""
+to the tools relative to the context folder `--root` names, which the check runs from (i1424)."""
 import configparser
 import os
 import shutil
@@ -64,7 +64,18 @@ def kept(since):
     return [row[-1][len(prefix):] for row in rows if row[0] != "R100" and row[-1].startswith(prefix)]
 
 
+def rooted(args):
+    """Run from the context folder `--root` names (i1424): the paths given, and an interpreter given as a path, read
+    from the current folder first."""
+    root = os.path.abspath(getattr(args, "root", None) or ".")
+    args.paths = [os.path.relpath(os.path.abspath(path), root) for path in args.paths]
+    if args.python and os.sep in args.python:
+        args.python = os.path.abspath(args.python)
+    os.chdir(root)
+
+
 def cmd_check(args):
+    rooted(args)
     python, _why, found = probed(args)
     paths, folder = args.paths, layout.context_folder()
     if args.base and paths:     # the files given or those differing from the base revision, never both (code-analysis r26)
