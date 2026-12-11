@@ -2,6 +2,7 @@
 their branches merged into `batch-<n>` in plan order, the tests run there, the branch pushed and a draft pull request
 created citing each item; a parked item's commits left out; a review that fails halfway leaves things as they were."""
 import json
+from pathlib import Path
 
 import batch_git
 import batch_plan
@@ -213,9 +214,14 @@ def test_review_s_conflict_refusal_names_the_file_and_the_items_in_conflict(thre
 def test_no_conflict_refusal_for_a_review_s_merge_git_refuses_with_no_path_in_conflict(both_done):
     commit_on(both_done, "batch-1-b2", "src/b2.txt", "two\n", "b2 adds\n\nItem: b2")
     tree = batch_git.tree_path(both_done, "batch-1")
-    git(both_done, "worktree", "add", "-q", str(tree), "batch-1")
-    (tree / "src").mkdir(exist_ok=True)
-    (tree / "src" / "b2.txt").write_text("in the way\n")
+    # an untracked file in the way of b2's merge, written by a commit hook once the submit has put the batch's
+    # workspace back to its last commit (reviews r34), so that git refuses the merge with no path in conflict
+    hook = Path(git(both_done, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()) / "hooks"
+    hook.mkdir(exist_ok=True)
+    (hook / "post-commit").write_text(
+        '#!/bin/sh\n[ "$(git rev-parse --abbrev-ref HEAD)" = batch-1 ] || exit 0\nmkdir -p "%s"\n'
+        'echo "in the way" > "%s"\n' % (tree / "src", tree / "src" / "b2.txt"))
+    (hook / "post-commit").chmod(0o755)
     done = work(both_done, "batch", "review", "batch-1", "--json")
     response = json.loads(done.stdout)
     assert response["outcome"] == "broken" and "does not merge" in response["errors"][0]["reason"], done.stdout
