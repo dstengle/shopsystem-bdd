@@ -1,0 +1,1 @@
+- `shop tools check` and `shop tools size` take `--root <context folder>`, before the command or after it, and run from that folder, so they run as written from any folder (i1424).
