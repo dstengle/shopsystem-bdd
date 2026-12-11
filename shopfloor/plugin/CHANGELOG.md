@@ -55,6 +55,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **spec parse refuses an option named twice in one trigger** (b246, parsing r54): a line whose trigger lists one code twice, as in "with the `--json` and `--json` options", is refused naming the option, where it was read as one run given the option twice.
+
 ## 0.70.0: an added operation exposed or withheld before it is ready, each task's lint command in its brief, and a graph line removed with its group's last line
 
 - **`shop work line --remove` of a group's last line takes the group's graph line out too, and `shop work line <item> --remove-graph <cap>#g<n>` takes a graph line out on its own** (i1430, drafting r141, r142, r143): `work ready` no longer refuses a graph line naming a group the item no longer holds; removing a graph line the item does not hold is refused, naming it.
