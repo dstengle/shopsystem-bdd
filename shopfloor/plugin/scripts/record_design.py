@@ -3,7 +3,8 @@
 `# <title>` over the body a file gives) with its row in `.shop/records/README.md`, both committed (`design`); a plan
 filed as `plan-<k>.md` in the folder of its design, `# <title>` over its body, k the next number of the folder's
 plans, and committed (`plan`). A design whose folder exists is refused, since a committed record is never edited,
-and so is a plan whose design does not exist, naming the design."""
+and so is a plan whose design does not exist, naming the design, and a design whose folder's name is over the file
+name limit (r11)."""
 import datetime
 import re
 from pathlib import Path
@@ -35,6 +36,7 @@ def design(root, title, summary, body, *, about=None, slug=None, date=None):
     date, text = dated(date), text_of(body)
     slug = record_write.slugged(slug, title)
     name, path = "%s-%s" % (date, slug), shop_files.context_path(root)
+    record_write.fitting(name, "design")
     folder = record_write.records(root) / name
     if (root / folder).exists():
         raise shop_files.Refused("%s exists, and a committed record is never edited: give another {names}"

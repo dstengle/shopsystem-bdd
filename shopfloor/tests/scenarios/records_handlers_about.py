@@ -79,7 +79,7 @@ def names_text(step):
     scenario says "names the record r1", as its When files the record r1 "with the record r1": grammar 4 reads "with
     the text" in r5 as the parameter `text` given the record (its form's `param(e1, text, x6)`), so the thing named is
     what the When gave as the text, whichever instance the step calls it."""
-    if not mine(step) or step.term != "name" or "record_about" not in step.context:
+    if not mine(step) or step.term != "name" or not step.context.get("record_about"):
         return False
     done, about = step.context["result"], step.context["record_about"][-1]
     assert about in done.stdout + done.stderr and "--about" in done.stderr, (about, done.stdout, done.stderr)
