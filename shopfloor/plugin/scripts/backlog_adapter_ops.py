@@ -46,6 +46,23 @@ def _given(blocks):
             for i in [t for t, _ in b.tables] + list(b.withheld)}
 
 
+def unoffered(into, blocks):
+    """The readiness bar's reason of each operation a model line of the item declares that the domain model at `into`
+    does not hold (taken before the lay), of which the item holds no operation table and which it does not withhold
+    (items r133, i1431), and of which the CLI adapter contract, where there is one, holds no table nor lists under
+    `[unexposed]`: the lay would write its default table, naming a command that may not exist. A context with no CLI
+    contract has no default table laid, so nothing is refused."""
+    wanted = declared(blocks)
+    path = backlog_adapter.contract_path(into, backlog_adapter.PORT) if wanted else None
+    if not wanted or not path.is_file():
+        return []
+    text, before, given = path.read_text(encoding="utf-8"), set(_held(into)), _given(blocks)
+    return ["%s: the item's model lines add the operation, yet the item neither exposes nor withholds it: give it its "
+            "table with `shop work line --expose` or withhold it with `shop work line --withhold %s`" % (ident, ident)
+            for ident in wanted if ident not in before and ident not in given
+            and not adapter_tables.table(text, ident) and ident not in adapter_tables.unexposed(text)]
+
+
 def lay(into, blocks, files):
     """The item's model lines laid (backlog_model), then its adapter blocks (backlog_adapter), then the table of each
     operation the model lines add that nothing names in the CLI contract, the contract's path added to `files`."""

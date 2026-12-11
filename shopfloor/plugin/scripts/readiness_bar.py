@@ -1,11 +1,11 @@
 """The readiness bar (capability readiness; workflow simplification plan 3, D6-D9, D11): an item is passing when every
 request line of the item is settled and its requirement lines are well-formed: they parse in grammar 4
-(spec_language), they bring no problem of the lexicon (v_t4 to v_t13) that the lexicon without them does
-not have (readiness r15), they bring no violation of a `model.lp` rule of `model check` that
-names a group or a requirement of theirs (v15k, v15l, v15n alike: b77, b333) or an element of its model lines (v_m4,
-b477), `model logic` finds no L0 and no L1 naming them and reads each of them (r41), and
-`features generate` writes a scenario for each of their groups that has a step, and no group of theirs shares its
-group title with another of its capability (readiness_titles, b581); every stage after the lexicon's runs
+(spec_language), they bring no problem of the lexicon (v_t4 to v_t13) that the lexicon without them does not have
+(readiness r15), they bring no violation of a `model.lp` rule of `model check` that names a group or a requirement of
+theirs (v15k, v15l, v15n alike: b77, b333) or an element of its model lines (v_m4, b477), no operation its model lines
+add that it neither exposes nor withholds (backlog_adapter_ops' `unoffered`, items r133), `model logic` finds no L0
+and no L1 naming them and reads each of them (r41), and `features generate` writes a scenario for each of their groups
+that has a step, and no group of theirs shares its group title with another of its capability (readiness_titles, b581); every stage after the lexicon's runs
 whatever the stages before it found, so one run names every failing line (b305). The lines are checked on a copy of `spec/` under the temporary directory
 with the item's lines laid in, removed afterwards whatever happens; `spec/` itself is never written. The copy is held
 (spec_held) so its inputs are statted once a state and each line parsed once; the result before the lay is kept on
@@ -19,6 +19,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import backlog_adapter_ops
 import backlog_chore
 import backlog_forms
 import backlog_graph
@@ -242,7 +243,7 @@ def _laid(copy, item, blocks, mine):
         _FACTS.pop(str(copy), None)         # the facts before the lay are no item's
         return problems, violations
     before, before_lay = readiness_before.before(copy, unlaid)
-    doubled = backlog_forms.laid_already(copy, blocks)      # an upstream an item picked before lays (b476)
+    doubled = backlog_forms.laid_already(copy, blocks) + backlog_adapter_ops.unoffered(copy, blocks)    # b476; i1431
     spec_apply.lay(copy, item)       # the specification service's lay (b871)
     reasons = ["%s.md: %s" % (b.capability, p) for b in blocks
                for p in spec_read.capability(backlog_lines.capability_file(copy, b.capability)).problems]
