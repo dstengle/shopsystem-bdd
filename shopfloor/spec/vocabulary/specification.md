@@ -428,3 +428,4 @@ module: specification
 - **repeat** (verb, state) → relation trigger.repeats. A trigger names one option more than once in its list of options. Forms: repeats, repeated. Frame: <trigger> repeats <option>.
 - **indefinite article** (noun) → object indefinite article. "a" or "an" before a noun, "an" before a word that begins with a vowel sound, as in "an item" and "a batch".
 - **agree** (verb, state) → relation indefinite article.agrees with. An indefinite article is the one the word after it takes, as "an" before "item". Forms: agrees, agreed. Frame: <indefinite article> agrees with <word>.
+- **determiner** (noun) → object determiner. The word before the noun of a noun phrase that says which or how many things it names, as "a", "the", "this", "every" or "no". Plural: determiners.

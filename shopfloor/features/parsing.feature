@@ -602,3 +602,19 @@ Feature: Parsing
     And the indefinite article i1 agrees with the word w1
     And the language service names the noun phrase n2
     And the noun phrase n2 has the indefinite article i1
+
+  @g57 @r57
+  Scenario: A noun value in the short form is refused naming a full form that keeps the determiner of the line
+    Given the requirement `r1` holds "While no design-decision is `check`, when the person shows the roadmap, the epics service shall return every epic."
+    And a requirement r1
+    And the requirement r1 uses `adjective-value`
+    And a noun phrase n1
+    And the requirement r1 uses the noun phrase n1
+    And a term t1
+    And the part of speech of the term t1 is `noun`
+    And the requirement r1 uses the term t1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the noun phrase n1 has the determiner d1
+    And the language service names the noun phrase n2
+    And the noun phrase n2 has the determiner d1
