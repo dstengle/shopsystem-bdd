@@ -10,8 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import backlog_items
-import batch_git
 import batch_finding_item
+import batch_git
 import batch_plan
 from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
