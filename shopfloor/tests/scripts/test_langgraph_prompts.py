@@ -108,8 +108,19 @@ def test_a_look_at_is_asked_as_the_workflow_s_judge_of_its_look_at_failure_step(
     submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
     said = filled("implementers.look at", {"scenario": ["t.py::s"], "failure": ["E  assert 1 == 2"],
                                            "workspace": "/w/batch-7", "batch brief": "/b/brief.md"}, submit)
-    assert said.startswith("You settle one step of batch-7 that needs a judgement, as the building-a-batch skill "
-                           "(steps 5-7, under the plugin's skills/building-a-batch/SKILL.md beside /s/..)")
+    assert said.startswith("You settle one step of batch-7 that needs a judgement: you fix the failed tests it names "
+                           "in the workspace it gives")
     assert '"instruction": "look at failure"' in said and '"failed tests": [\n    "t.py::s"' in said
     assert "E  assert 1 == 2" in said and '"workspace": "/w/batch-7"' in said and "/b/brief.md" in said
     assert said.endswith(lp.PROMPT_LOOKED) and '"outcome": "failed"' in lp.PROMPT_LOOKED
+
+
+def test_a_look_at_never_submits_and_replies_done_or_failed():
+    """i1422: the look at fixes the failed tests in the workspace it is given and runs only those, never work batch
+    review nor the whole suite, never submits (the driver submits again, r371), and replies done or failed; it no
+    longer points at building-a-batch's steps 5-7, which lead to work batch review."""
+    submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
+    said = filled("implementers.look at", {"scenario": ["t.py::s"], "workspace": "/w/batch-7"}, submit)
+    assert "never work batch review, never the whole suite" in said and "never submit the batch" in said
+    assert "steps 5-7" not in said and "building-a-batch" not in said and "work batch park" not in said
+    assert "the driver submits it again" in said and said.endswith(lp.PROMPT_LOOKED)
