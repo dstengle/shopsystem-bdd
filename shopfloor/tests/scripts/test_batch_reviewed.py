@@ -249,3 +249,24 @@ def test_advance_says_the_finding_kept_with_no_item(monkeypatch):
     monkeypatch.setattr(batch_reviewed, "reviewed", lambda root, name: review)
     assert batch_advance._reviewed(None, "batch-1", {}) == (
         'shop work batch reviewed batch-1; f3 Minor "a note" names - item: b9, not an item of the batch; kept with no item')
+
+
+TITLED = FIX_NOW_B1.replace("- item: b1\n", '- item: b1 "Abandon"\n')
+
+
+@pytest.mark.requirement("review-guarantees#r18")
+def test_a_finding_whose_item_line_gives_the_title_after_the_id_cites_the_item(briefed):
+    """i1428 (i1265 run 5 W2): `- item: b1 "Abandon"` is read as the item b1, the title after it left out."""
+    ok(reviewed(briefed, TITLED))
+    assert [f.item for f in record(briefed).findings] == ["b1", None]
+    assert batch_plan.find(briefed, "batch-1").status == "building"
+
+
+@pytest.mark.requirement("review-guarantees#r17")
+@pytest.mark.parametrize("line", ['- item: b1 Abandon', '- item: "Abandon"', '- item: b1 "Abandon'])
+def test_an_item_line_not_read_as_an_id_is_a_reply_outside_the_findings_form(briefed, line):
+    """i1428: an item line that is neither `<id>` nor `<id> "<title>"` is refused with the reason, naming the reply."""
+    before = state(briefed)
+    done = reviewed(briefed, FIX_NOW_B1.replace("- item: b1\n", line + "\n"))
+    assert done.returncode == 1 and "reply outside the findings form" in done.stderr, done.stderr
+    assert line in done.stderr and state(briefed) == before, done.stderr

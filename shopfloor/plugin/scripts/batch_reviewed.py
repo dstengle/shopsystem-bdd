@@ -15,6 +15,7 @@ import backlog_items
 import batch_brief
 import batch_findings
 import batch_plan
+import batch_refusals
 import review_reply
 from batch_findings import Review
 from batch_git import current_branch, git, locked
@@ -63,7 +64,13 @@ def _reply(root, batch, where, transcript):
 
 
 def reviewed(root, name, transcript=None):
-    """The review recorded (D12), its reply read from `transcript` or as `_reply` finds it."""
+    """The review recorded (D12), its reply read from `transcript` or as `_reply` finds it; a refusal kept as one of
+    the batch's refused concludes in a row, a conclude done forgetting them (batch_refusals' `concluding`, r381, r382)."""
+    with batch_refusals.concluding(root, name):
+        return _reviewed(root, name, transcript)
+
+
+def _reviewed(root, name, transcript):
     with locked(root):
         batch = _batch(root, name)
         done = batch_findings.reviews(root, batch.name)
