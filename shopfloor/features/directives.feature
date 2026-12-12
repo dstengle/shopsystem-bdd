@@ -41,16 +41,6 @@ Feature: Directives
     Then the conversation service refuses this request
     And the conversation service names the directive d1
 
-  @g6 @r6
-  Scenario: A directive is not promoted to an item that does not exist
-    Given an item i1
-    And the item i1 does not exist
-    And a session s1
-    And a directive d1
-    When the session s1 promotes the directive d1 to the item i1
-    Then the conversation service refuses this request
-    And the conversation service names the item i1
-
   @g7 @r7
   Scenario: A directive that is not live is not dropped
     Given a directive d1
@@ -142,3 +132,13 @@ Feature: Directives
     And the conversation service notifies the session s1 of the quote q2
     And the directive d2 has the quote q2
     And the conversation service notifies the person of the number of directives whose status is `live`
+
+  @g14 @r14
+  Scenario: A directive is not promoted to an item that does not exist
+    Given an item i1
+    And the item i1 does not exist
+    And a session s1
+    And a directive d1
+    When the session s1 promotes the directive d1 to the item i1
+    Then the conversation service refuses this request
+    And the conversation service names the item i1

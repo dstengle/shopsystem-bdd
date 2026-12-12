@@ -111,7 +111,7 @@ object thread
 
 object entry kind of text
   attributes: side: asker | upstream
-  relations: on → context request (many); holds → field | requirement | term | given block (many)
+  relations: on → context request (one); holds → field | requirement | term | given block (many)
   relations: on → report (many)
   relations: holds → reason (many)
 
