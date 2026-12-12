@@ -25,6 +25,7 @@ import backlog_lines
 import backlog_moves
 import batch_changelog
 import batch_command
+import batch_corrections
 import batch_fix
 import batch_git
 import batch_kept
@@ -159,6 +160,7 @@ def resume(root, name):
             out.append((task, tree))
         if moved:
             batch_plan.commit(root, batch, [], "work batch resume: %s %s running" % (batch.name, ", ".join(moved)))
+        batch_corrections.drop(root, batch.name)      # none of the run before it under way (r399)
         batch_fix.trees(root, batch)    # each open finding's worktree, its task left done (plan 5, D14)
         return batch, out
 
@@ -171,8 +173,7 @@ def resume_said(root, batch, out):
         if tree is not None:
             said.append("%s: running in %s on %s: build %s; then shop work batch done %s %s, or shop work batch park %s %s "
                         "--question <text>" % (label, tree, task.branch, "; ".join(backlog_chore.said(item, Path(root) / tree)[1:]) or
-                                               ", ".join(item_ids(root, item)), batch.name,
-                                               task.task, batch.name, item.name))
+                        ", ".join(item_ids(root, item)), batch.name, task.task, batch.name, item.name))
         elif item.status != "in-batch":
             said.append("%s: parked (%s)" % (label, item.status))
         else:

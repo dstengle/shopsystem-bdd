@@ -105,6 +105,8 @@ def test_a_correction_names_its_finding_and_a_review_its_brief_alone():
     assert said.startswith("A review of batch-7's pull request left finding f3 open on item i9. Its full text is in "
                            "the newest review record under /ctx/.shop/batches/7/ (review-<k>.md).")
     assert '--trailer "Item: i9" --trailer "Finding: f3"' in said
+    assert "`git worktree list`, run from /ctx, prints it" in said
+    assert "work batch resume" not in said      # it would forget the corrections under way (batches r399, i1486)
     assert filled("reviews.review", {}, brief="/ctx/review/brief.md") == "/ctx/review/brief.md"
     assert filled("reviews.review", {}) is None and filled("measurement.conduct", {}) is None
 

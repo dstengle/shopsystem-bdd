@@ -7,7 +7,8 @@ node (r333). A node run whose outcome (and refusal reason) no transition leaving
 graph node, the outcome, each reason the node run replied (`replied reason:<reason>`) and the `graph node outcome no
 graph transition takes` reason (r338, r355), so the run's refusal carries the node's own; one that replied a reason
 and that the decisions taken route to no next request and no exit is refused alike, with the `graph node refused with
-no next request` reason (r349). Nothing is changed: routing reads the batch, never writes it.
+no next request` reason (r349). The batch is read, never written: the one thing routing keeps is each correction
+it requests, as under way, beside the batch brief (r404, batch_corrections).
 
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
 errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
