@@ -42,20 +42,28 @@ def elsewhere(types, batch):
     return {agent for agent, (_, text) in types.items() if (text or "").split() and batch not in text.split()}
 
 
-def split(requests, types, batch, window):
+def split(requests, types, batch, window, runs=None):
     """(the requests counted for the batch, the digressions' requests, the starting session): a main session's
     request inside the window is a digression unless it is the starting session's at or before the driver's first
     request; every request of a subagent whose description does not name the batch and whose first request is inside
-    the window is a digression's (b1156)."""
-    session = starting_session(requests, types, batch, window[0])
+    the window is a digression's (b1156). Of a batch the graph runner ran (`runs`, measure_batch_graph, i1474), the
+    requests of the sessions of its node runs are the batch's, never digressions, and the start-up ends at its first
+    node run, there being no dispatch of a driver."""
+    roles = runs.roles if runs else {}
+    session = starting_session([r for r in requests if r.session not in roles], types, batch, window[0])
     drivers = described(types, batch, "driver")
     dispatched = min((_second(r.at) for r in requests if r.agent in drivers), default=window[1])
+    if runs and runs.first:
+        dispatched = _second(runs.first)
     first = {}
     for r in requests:
         first[r.agent] = min(first.get(r.agent, r.at), r.at)
     other = {a for a in elsewhere(types, batch) if a in first and window[0] <= _second(first[a]) <= window[1]}
     ours, digressions = [], []
     for r in requests:
+        if r.session in roles:
+            ours.append(r)
+            continue
         inside = window[0] <= _second(r.at) <= window[1]
         start_up = r.session == session and _second(r.at) <= dispatched
         main = r.agent is None and inside and not start_up
@@ -86,13 +94,18 @@ def recorded_at(root, batch, k):
     return moment(times[-1], batch_findings.rel_of(root, batch, k)) if times else None
 
 
-def review_waits(root, batch, reviews, requests, types):
+def review_waits(root, batch, reviews, requests, types, runs=None):
     """Each review's wait: from its reviewer's last request to its record, in seconds (None when either is not
-    found)."""
+    found). Of a batch the graph runner ran (`runs`), the reviewer of review k is the session of its k-th review node
+    run (i1474)."""
     out = []
     for review in reviews:
         agents = described(types, batch, "review", str(review.number))
-        last = max((r.at for r in requests if r.agent in agents), default=None)
+        if runs:
+            session = runs.reviews[review.number - 1] if review.number <= len(runs.reviews) else None
+            last = max((r.at for r in requests if r.session == session), default=None)
+        else:
+            last = max((r.at for r in requests if r.agent in agents), default=None)
         at = recorded_at(root, batch, review.number)
         seconds = round((at - _second(last)) / datetime.timedelta(seconds=1)) if last and at else None
         out.append({"review": review.number, "seconds": seconds,

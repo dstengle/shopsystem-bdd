@@ -15,6 +15,7 @@ import batch_git
 import batch_pick
 import batch_plan
 import batch_timings
+import measure_batch_graph
 import measure_batch_read
 import measure_batch_sessions
 import measure_batch_startup
@@ -111,9 +112,11 @@ def _figures(root, name, sessions_dir):
     table = measure_cost.prices(root)
     span = (at["started"] or stop, at["built"] or at["closed"] or stop)
     requests, types = measure_batch_read.requests_of(directory), measure_batch_read.agent_types(directory)
-    ours, digressing, starter = measure_batch_startup.split(requests, types, name, span)     # b1003
+    runs = measure_batch_graph.read(root, name)       # the run log of a batch the graph runner ran (i1474)
+    ours, digressing, starter = measure_batch_startup.split(requests, types, name, span, runs)     # b1003
     sessions = measure_batch_sessions.sessions_of(ours, types, span, at["first_review"], table, batch=name,
-                                                  parents=measure_batch_read.parents(directory))
+                                                  parents=measure_batch_read.parents(directory),
+                                                  roles=runs.roles if runs else None)
     digressions = measure_batch_startup.digressions_of(
         measure_batch_sessions.sessions_of(digressing, types, span, None, table, batch=name))
     unpriced = {}
@@ -122,7 +125,7 @@ def _figures(root, name, sessions_dir):
             unpriced[model] = unpriced.get(model, 0) + count
     review = findings_of(root, batch)
     reviews = batch_findings.reviews(root, name)
-    waits = measure_batch_startup.review_waits(root, name, reviews, requests, types)
+    waits = measure_batch_startup.review_waits(root, name, reviews, requests, types, runs)
     defects = {"review": {}, "after_merge": _after_merge(root, name)}
     for f in review["findings"]:
         if f["triage"] == "fix now" and f["item"]:
@@ -136,6 +139,7 @@ def _figures(root, name, sessions_dir):
     for one in timed["opening_phases"]:
         one["duration"] = measure_cost.duration(one["seconds"])
     return {"batch": name, "status": batch.status, "pull_request": batch.pull_request,
+            "batch_driver": measure_batch_graph.driver(runs),
             "items": [{"item": i.name, "title": i.title, "status": i.status} for i in items],
             "window": window, "wall_time_seconds": wall,
             "wall_time": measure_cost.duration(wall) if wall is not None else None,

@@ -46,22 +46,25 @@ def session_time(moments):
     return sum(g for g in gaps if g <= IDLE)
 
 
-def sessions_of(requests, types, window, first_review, table, batch=None, parents=None):
+def sessions_of(requests, types, window, first_review, table, batch=None, parents=None, roles=None):
     """D4's counting: a main session's requests inside the window (both ends inclusive, at the second), a subagent
     whole when its first request is inside it. A subagent that is not counted so but is the parent (`parents`,
     {agent: its parent agent}) of one that is, is the batch's driver: planning, counted like a main session (plan 7
     review Q2). One entry each, in order started, `driver` true for a main session and a driver; each entry's
     `unpriced` is {model: requests} of the requests that have no price, for the caller to gather, and its `cost` is
-    None when none of its requests has a price (M5)."""
+    None when none of its requests has a price (M5). A session of `roles` ({session: role}, measure_batch_graph's, i1474)
+    is that role's, counted whole whichever agent it is, and a driver of no one's."""
     groups = {}
     for request in sorted(requests, key=lambda r: r.at):
         groups.setdefault((request.session, request.agent), []).append(request)
     whole = {agent for (_, agent), mine in groups.items() if agent and _inside(mine[0].at, window)}
     drivers = {(parents or {}).get(agent) for agent in whole} - whole - {None}
     found = []
+    roles = roles or {}
     for (session, agent), mine in groups.items():
-        driver = agent is None or agent in drivers
-        mine = [r for r in mine if _inside(r.at, window)] if driver else (mine if agent in whole else [])
+        driver = session not in roles and (agent is None or agent in drivers)
+        counted = session in roles or agent in whole
+        mine = [r for r in mine if _inside(r.at, window)] if driver else (mine if counted else [])
         if not mine:
             continue
         kind = types.get(agent, (None, None)) if agent else (None, None)
@@ -73,7 +76,8 @@ def sessions_of(requests, types, window, first_review, table, batch=None, parent
         priced = [c for _, c in costs if c is not None]
         seconds = session_time([r.at for r in mine])
         found.append((mine[0].at, {"session": session, "agent": agent, "agent_type": kind[0],
-                      "role": "planning" if driver else role_of(agent, kind, _second(mine[0].at), first_review, batch),
+                      "role": roles[session] if session in roles else "planning" if driver
+                      else role_of(agent, kind, _second(mine[0].at), first_review, batch),
                       "driver": driver,
                       "started": mine[0].at.isoformat(), "requests": len(mine), "session_time_seconds": round(seconds),
                       "output_tokens": sum(r.output_tokens for r in mine),

@@ -9,7 +9,7 @@ from measure_show import cell, ratio, table
 from plumbing import layout
 from plumbing.transcripts import Refused
 
-TOTALS = (("wall time", "wall_time"), ("session time", "session_time"), ("waiting for merge", "waiting_for_merge"),
+TOTALS = (("batch driver", "batch_driver"), ("wall time", "wall_time"), ("session time", "session_time"), ("waiting for merge", "waiting_for_merge"),
           ("output tokens", "output_tokens"), ("new input tokens", "new_input_tokens"),
           ("cache-read tokens", "cache_read_tokens"), ("cost", "cost"), ("test runs", "test_runs"),
           ("test time", "test_time"), ("opening time", "opening_time"))
@@ -25,7 +25,7 @@ def _duration(seconds):
 
 
 def _totals(figures):
-    values = dict(figures.get("tokens", {}), wall_time=figures.get("wall_time"),
+    values = dict(figures.get("tokens", {}), batch_driver=figures.get("batch_driver"), wall_time=figures.get("wall_time"),
                   session_time=figures.get("session_time"),
                   waiting_for_merge=_duration(figures.get("waiting_for_merge_seconds")), cost=figures.get("cost"),
                   test_runs=len(figures["test_runs"]) if "test_runs" in figures else None,
