@@ -1,6 +1,6 @@
 """analysis-tools' Thens (design §14.3), its steps in grammar 4: they read what `tools` printed and how it exited, what
 the stand-in interpreter was asked to run and the coverage map it left; a Then "X has the Y y1" binds y1 to what X has
-in the scenario's project (a commit, a version, a pip command, a heading) for the Thens after it; "the number of Ks
+in the scenario's project (a commit, a version, a pip installation, a heading) for the Thens after it; "the number of Ks
 ..." is the count of the Ks in the scenario's project."""
 import importlib.util
 import json
@@ -141,7 +141,7 @@ def printed(step, want):
 # c1 has the commit c2", b268): what the output shows of its kind, the one it is kept for the Thens after it, or the
 # several it may be (`ONE_OF`) until a Then says which.
 SHOWN = {"the commit ": r'"commit": "([0-9a-f]+)"|made at ([0-9a-f]+)', "the heading ": r"(?m)^(== .+ ==)$",
-         "the pip command ": r"Tried: (.+ -m pip install \S+)", "the Python interpreter ": r"(?m)^(python: \S+)"}
+         "the pip installation ":r"Tried: (.+ -m pip install \S+)", "the Python interpreter ": r"(?m)^(python: \S+)"}
 
 
 def one_of(step):
@@ -237,7 +237,7 @@ def has(step, owner, np):
     ctx = step.context
     if np.startswith("the version"):
         return "%s==%s" % (h.bare(owner), tools_env.PINS[h.bare(owner)])
-    if np.startswith("the pip command"):
+    if np.startswith("the pip installation"):
         return "%s -m pip install %s" % (ctx["python"], PACKAGES[h.tool_of(step, h.name_of(owner))])
     if np.startswith("the commit"):
         return (step.repo / (w.MAP + ".at")).read_text().strip()
