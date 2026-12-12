@@ -1,4 +1,4 @@
-"""The sed guard of a program's read-only lookups (graph-runner r28, i1461, decision 0199): a call of sed -n that writes
+"""The sed guard of a graph's read-only lookups (graph-runner r28, i1461, decision 0199): a call of sed -n that writes
 a file or runs a command denied, one that only reads passed to sed, and the guard first on the PATH of an agent whose
 node grants sed -n alone; and an agent that declares no Bash given it for its lookups in a run (i1469)."""
 import json
@@ -51,7 +51,7 @@ def test_the_guard_denies_a_writing_call_and_runs_a_reading_one(tmp_path):
 
 
 def test_a_reviewer_with_no_shell_is_given_bash_for_its_lookups_alone():
-    """i1469: claude gives an agent no tool its definition does not declare, whatever is granted; the program's review
+    """i1469: claude gives an agent no tool its definition does not declare, whatever is granted; the graph's review
     node's agent, which declares no Bash, is defined for the run with it, its file and its other words unchanged."""
     binding = langgraph_target.contract(plugin_home.PLACE)["nodes"]["reviews.review"]
     option, said = ll.defined(binding["agent"], langgraph_target.grants(binding), str(plugin_home.HOME))

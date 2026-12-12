@@ -1,4 +1,4 @@
-"""batches.run's compiled graph run over i1358's seven paths (i1385, decision 0193 design H): the program `spec compile
+"""batches.run's compiled graph run over i1358's seven paths (i1385, decision 0193 design H): the graph `spec compile
 --target langgraph` writes, run by its own main over a fixture batch, its agents scripted, its script commands stubbed
 and `work batch route` real (batches_run_paths_testing). Each path ends at its exit with the run's outcome, the batch
 submitted once a round: built to awaiting-merge; a finish refused three times, then its item parked; a submit refused

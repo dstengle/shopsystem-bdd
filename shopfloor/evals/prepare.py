@@ -1,4 +1,4 @@
-"""What an attempt of an evaluation starts from: an arm's plugin and its compiled program, taken from a git commit, and
+"""What an attempt of an evaluation starts from: an arm's plugin and its compiled graph, taken from a git commit, and
 the attempt's own copy of the sample product with its task's batch open.
 
 The evaluations' home (this folder, or `run.py --home`'s) holds:
@@ -51,7 +51,7 @@ OPTIONAL = {"timeout": 900, "budget": 1.5}
 # what this process was started with that an attempt is not given: tokens, and what names this repository
 DROPPED = ("GH_TOKEN", "GITHUB_TOKEN", "CLAUDE_PLUGIN_ROOT", "CLAUDE_PROJECT_DIR", "CLAUDECODE", "PYTHONPATH", "PWD", "OLDPWD",
            "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")
-UNREAD = ("records", "backlog", "batches", "quotes")     # folders of the shop no program is compiled from
+UNREAD = ("records", "backlog", "batches", "quotes")     # folders of the shop no graph is compiled from
 
 
 class Refused(Exception):
@@ -77,7 +77,7 @@ class Arm:
     name: str
     commit: str
     nodes: dict     # {operation: {agent, model, effort}}, each where the evaluation sets it
-    program: Path   # the compiled program's file
+    graph: Path   # the compiled graph's file
     plugin: Path    # its plugin's folder
 
 
@@ -168,11 +168,11 @@ def repositories():
 
 
 def arm(name, commit, nodes, folder):
-    """The arm `name`: its commit's shop taken by `git archive` into `folder/<commit>/` and its program compiled there,
-    once for every arm of that commit; a node the evaluation sets that the program does not run is refused."""
+    """The arm `name`: its commit's shop taken by `git archive` into `folder/<commit>/` and its graph compiled there,
+    once for every arm of that commit; a node the evaluation sets that the graph does not run is refused."""
     tree = folder / commit
-    program = tree / "program.py"
-    if not program.is_file():
+    graph = tree / "graph.py"
+    if not graph.is_file():
         shutil.rmtree(tree, ignore_errors=True)
         tree.mkdir(parents=True)
         out = tree / "shop.tar"
@@ -186,28 +186,28 @@ def arm(name, commit, nodes, folder):
                                "--target", "langgraph", "--operation", OPERATION, "--json"], tree / "shop",
                               env=environment({})))
         if not isinstance(said.get("content"), dict) or not said["content"].get("source"):
-            raise Fault("the program of %s at %s is not compiled: %s" % (OPERATION, commit, said.get("errors")))
-        (tree / "program.tmp").write_text(said["content"]["source"], encoding="utf-8")
-        (tree / "program.tmp").rename(program)
-    agents = {n["operation"] for n in module(program).PROGRAM["nodes"] if "plugin agent" in (n.get("invokes") or {})}
+            raise Fault("the graph of %s at %s is not compiled: %s" % (OPERATION, commit, said.get("errors")))
+        (tree / "graph.tmp").write_text(said["content"]["source"], encoding="utf-8")
+        (tree / "graph.tmp").rename(graph)
+    agents = {n["operation"] for n in module(graph).GRAPH["nodes"] if "plugin agent" in (n.get("invokes") or {})}
     unknown = sorted(set(nodes) - agents)
     if unknown:
         raise Refused("%s.nodes: %s is no agent's node of %s" % (name, ", ".join(unknown), OPERATION))
-    return Arm(name, commit, nodes, program, tree / "shop" / "plugin")
+    return Arm(name, commit, nodes, graph, tree / "shop" / "plugin")
 
 
 def module(path):
-    """A fresh module of the program at `path`, its own constants set for one attempt alone."""
+    """A fresh module of the graph at `path`, its own constants set for one attempt alone."""
     spec = importlib.util.spec_from_file_location("evaluated_%s" % uuid.uuid4().hex, path)
     made = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(made)
     return made
 
 
-def program(attempt, place):
-    """The arm's program pointed at the attempt: its context the sample's checkout, its plugin and scripts the
+def graph(attempt, place):
+    """The arm's graph pointed at the attempt: its context the sample's checkout, its plugin and scripts the
     attempt's copies, its settings file the sample's, its run folder in the attempt's."""
-    made = module(attempt.arm.program)
+    made = module(attempt.arm.graph)
     made.CONTEXT, made.PLUGIN = str(place.notes), str(place.plugin)
     made.PROGRAMS = {k: str(place.plugin / Path(v).relative_to(attempt.arm.plugin)) for k, v in made.PROGRAMS.items()}
     if hasattr(made, "SETTINGS"):     # a version whose node runs read their settings (decision 0200)

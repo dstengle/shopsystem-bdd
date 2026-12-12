@@ -1,6 +1,6 @@
-"""The prompt of each agent operation of batches.run in a program `spec compile --target langgraph` writes (decision 0193,
+"""The prompt of each agent operation of batches.run in a graph `spec compile --target langgraph` writes (decision 0193,
 i1388): a template per operation copied from the texts of the batch workflow, workflows/batch.js, so that a run's agents
-are asked as the workflow's are, and a run of the program compares drivers, not prompts. Embedded in the program's
+are asked as the workflow's are, and a run of the graph compares drivers, not prompts. Embedded in the graph's
 source before langgraph_nodes' by langgraph_source, so that it imports no module of the plugin.
 
 implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused

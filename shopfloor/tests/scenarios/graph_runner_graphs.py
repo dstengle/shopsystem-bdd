@@ -1,6 +1,6 @@
-"""The graph of each graph-runner scenario (i1383) as the program langgraph_source runs and the routing table its
+"""The graph of each graph-runner scenario (i1383) as the graph langgraph_source runs and the routing table its
 stand-in route command answers from, built from the Givens graph_runner_world keeps; not a handler module itself,
-loaded by path as `shop_graph_runner_programs`. Each returns (program, table, inputs).
+loaded by path as `shop_graph_runner_graphs`. Each returns (graph, table, inputs).
 
 A graph whose node runs the Givens name for the graph is a chain of agent nodes the entry's routing starts, its last
 node ending with an outcome the table does not hold, which the route refuses (`refused`, r8), or, where they say none
@@ -165,8 +165,8 @@ def reviewed(step, w):
     return X.graph([node]), ending({"%s -" % X.ENTRY: {"requests": [{"operation": FIRST}]}}, FIRST), {}
 
 
-def program(step, w):
-    """(program, table, inputs) of the scenario's graph."""
+def graph(step, w):
+    """(graph, table, inputs) of the scenario's graph."""
     kinds = set(w["kinds"].values())
     if kinds & {"agent role", "node setting"}:
         return tuned(step, w)

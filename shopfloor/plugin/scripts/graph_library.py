@@ -1,7 +1,7 @@
-"""The graph library a compiled program needs to run (batches r409, i1470): LangGraph, the package `spec compile --target
-langgraph`'s program builds and runs its state graph with, and the version the plugin pins, the one the LangGraph
+"""The graph library a compiled graph needs to run (batches r422, i1470): LangGraph, the package `spec compile --target
+langgraph`'s graph builds and runs its state graph with, and the version the plugin pins, the one the LangGraph
 adapter's provider contract is kept at. It is looked for in the interpreter that runs the plugin, which is the one a
-program is run with."""
+graph is run with."""
 import importlib.util
 import sys
 
@@ -24,6 +24,6 @@ def installed():
 def required(command):
     """Refused under `command` where the graph library is missing, naming it, its pinned version and its install."""
     if not installed():
-        raise Refused("%s: %s is not installed in %s, which would run the program: install the version the plugin pins, "
+        raise Refused("%s: %s is not installed in %s, which would run the graph: install the version the plugin pins, "
                       "`%s -m pip install %s==%s`" % (command, NAME, sys.executable, sys.executable, NAME, VERSION),
                       reason=MISSING, names=list(NAMES))
