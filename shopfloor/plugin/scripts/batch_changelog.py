@@ -5,7 +5,7 @@ conflict on the changelog's `## Unreleased` heading. `work batch review` writes 
 task order, at the end of that heading (made when the changelog has none, the changelog made when there is none) and
 removes the entries, in one commit on the batch's branch citing the batch's items (`gather`); `work batch done` lets a
 chore's commit touch its task's own entry beside the chore's files (`entry`), and refuses a task whose entry names a
-retired command (plugin_retired), naming the command and the entry with its reason (`refuse_retired`, r387). A task's
+retired name (plugin_retired), naming the name and the entry with its reason (`refuse_retired`, r437). A task's
 change to its entry after its batch's workspace gathered it (a kept workspace, merging the task's branch again) is a
 merge's modify/delete conflict there: the merge takes it into the changelog in place of the text gathered, and keeps no
 entry (`regathered`, batches r385)."""
@@ -19,7 +19,7 @@ from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
 
 HEADING = "## Unreleased"
-RETIRED = "changelog entry mentioning a retired command"      # finish's (r387)
+RETIRED = "changelog entry mentioning a retired name"      # finish's (r437)
 
 
 def changelog(tree):
@@ -39,14 +39,14 @@ def entry(tree, batch, task):
 
 def refuse_retired(tree, batch, task, branch, said_as):
     """Refused when the changelog entry of the task `task` of the batch `batch`, in its worktree `tree` on `branch`,
-    names a retired command, naming each, the entry and the `changelog entry mentioning a retired command` reason."""
+    names a retired name, naming each, the entry and the `changelog entry mentioning a retired name` reason."""
     rel = entry(tree, batch, task)
     path = Path(tree) / rel
     found = plugin_retired.named(path.read_text(encoding="utf-8")) if path.is_file() else []
     if found:
-        raise Refused("%s: %s: the changelog entry %s on %s names a retired command, which the plugin has deleted: "
+        raise Refused("%s: %s: the changelog entry %s on %s names a retired name, which the plugin has deleted: "
                       "%s" % (said_as, RETIRED, rel, branch, "; ".join("%s:%d: %s" % (rel, n, w) for n, w in found)),
-                      reason=RETIRED, names=["retired command:%s" % found[0][1], "changelog entry:%s" % rel])
+                      reason=RETIRED, names=["retired name:%s" % found[0][1], "changelog entry:%s" % rel])
 
 
 def written(text, lines):

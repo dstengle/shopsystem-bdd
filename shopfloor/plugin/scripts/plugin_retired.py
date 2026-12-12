@@ -1,4 +1,4 @@
-"""The plugin's retired commands (workflow simplification plan 9, D12; batches r387): the agents, skills, commands and
+"""The plugin's retired names (workflow simplification plan 9, D12; batches r437): the agents, skills, commands and
 names the plugin has deleted, which no kept skill, agent, doc or changelog names. `work batch done` reads a task's
 changelog entry against them (batch_changelog's `retired`), and the retirement test the kept texts."""
 import re
@@ -18,6 +18,6 @@ def _pattern(name):
 
 
 def named(text):
-    """Each (line number, retired name) of `text` that names a retired command, in line order."""
+    """Each (line number, retired name) that `text` names, in line order."""
     return [(n, name) for n, line in enumerate(text.splitlines(), 1) for name in RETIRED
             if re.search(_pattern(name), line)]

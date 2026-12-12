@@ -13,7 +13,7 @@ only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each chan
 change `.shop/`; `done` refuses a kept change that touches a feature or joins a requirement group (batch_kept),
 naming it, and one that adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming
 both, and one that leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, an own
-kept change citing no item (r347), naming it, a changelog entry naming a retired command (batch_changelog, r387),
+kept change citing no item (r347), naming it, a changelog entry naming a retired name (batch_changelog, r437),
 and failing tests (r367), naming each scenario that broke and its failure, each with its reason."""
 import shlex
 from pathlib import Path
@@ -217,7 +217,7 @@ def checked(root, batch, task):
         raise Refused("%s: %s: %s: a kept change on %s leaves a Python file over %d lines: %s" % (
             command, label, OVER, task.branch, tools_size.DEFAULT_LIMIT, "; ".join("%s %d" % f for f in over)),
             reason=OVER, names=["Python file:%s" % over[0][0]])
-    batch_changelog.refuse_retired(tree, batch.name, task.task, task.branch, "%s: %s" % (command, label))   # r387
+    batch_changelog.refuse_retired(tree, batch.name, task.task, task.branch, "%s: %s" % (command, label))   # r437
     item = backlog_items.find(root, task.item)
     backlog_chore.in_scope(root, since, task.branch, item, "%s: %s" % (command, label),      # b316
                            own=[batch_changelog.entry(root, batch.name, task.task)])      # its changelog entry (b1185)

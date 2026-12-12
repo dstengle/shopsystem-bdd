@@ -1,9 +1,9 @@
 """Handlers of batches' lines of a task whose finish is refused for its change, repaired with its refused finishes and
-the batch brief (r361-r366, r386, i1407, decision 0193), first in their keys' chains: each `the task t1 has the refused
+the batch brief (r361-r366, r432, i1407, decision 0193), first in their keys' chains: each `the task t1 has the refused
 finish r2` one refusal in a row of the task's finish, the last of them the When's, kept with the When's reason as `work
 batch done` keeps it (batch_refusals). The When runs `work batch route <batch> --from batches.finish --outcome refused
 --reply <file> --task <task> --json` over batches_world's batch, the reply a refused envelope with the When's reason
-naming a file (of a changelog entry mentioning a retired command, g386, the entry); of a breaking scenario (g361), the
+naming a file (of a changelog entry mentioning a retired name, g432, the entry); of a breaking scenario (g361), the
 envelope of `work batch done --json` itself refused by the item's scenario that breaks (batches_handlers_parked's
 tests), run once a refusal in a row. The Thens read the next request: one repair of the task, made by the routing
 decision of the scenario's own line, holding the count of the task's refused finishes, the batch brief, and the file the
@@ -19,9 +19,9 @@ from plumbing import layout
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
 LINES = {"g362": "batches#r362", "g363": "batches#r363", "g364": "batches#r364", "g365": "batches#r365",
-         "g366": "batches#r366", "g361": "batches#r361", "g386": "batches#r386"}
+         "g366": "batches#r366", "g361": "batches#r361", "g432": "batches#r432"}
 BROKEN = "g361"     # the group whose finish `work batch done` itself refuses
-NAMED = {"g386": "changelog entry:batch-1-t1.md"}     # a refusal's name of the file, else `file:`
+NAMED = {"g432": "changelog entry:batch-1-t1.md"}     # a refusal's name of the file, else `file:`
 FILE = "file:src/a.py"
 
 
