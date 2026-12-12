@@ -1,4 +1,4 @@
-"""analysis-tools' platform of the toolchain (toolchain r30-r32, b1122), beside analysis_tools_handlers_grammar.py:
+"""analysis-tools' platform of the toolchain (toolchain r32, r36, r37, b1122), beside analysis_tools_handlers_grammar.py:
 the platform a Given says is `supported` or `unsupported` is the one `tools` sees, Linux x86_64 or macOS arm64, as a
 sitecustomize on PYTHONPATH tells its `platform` module; the platform note of the toolchain is the hook's text of it
 (tools_session's PLATFORM_NOTE)."""
@@ -46,7 +46,7 @@ def given_toolchain_has(step):
 
 @four("ThenPrints", "`tools`", "analysis-tools")
 def prints_note(step):
-    """`... notifies the session s1 of the platform note p2`: said in place of the install command, which the hook
+    """`... notifies the session s1 of the platform note p2`: said in place of the installation, which the hook
     does not say; then analysis_tools_handlers_thens' `prints` checks the note itself."""
     if any(h.named(step).get(h.name_of(np)) == platform_note() for np in step.nps):
         out = step.context["result"].stdout
