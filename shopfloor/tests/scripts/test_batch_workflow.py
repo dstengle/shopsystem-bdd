@@ -128,3 +128,15 @@ def test_no_agent_is_told_to_resume_the_batch_to_find_its_worktree():
         assert "git worktree list\\`, run from ${ROOT}, prints" in body, fn
     fix = source[source.index("async function fix("):source.index("async function settle(")]
     assert "git worktree add <its folder> ${B}-${f.item}" in fix, "a lost worktree has no way back"
+
+
+def test_it_ends_its_driving_run_whatever_it_stops_with():
+    """i1472: the run's response names its driving run, ended once the loop stops or throws (batches r416); a first
+    request refused before any step, as while another run holds the batch (r413), drives nothing."""
+    source = text()
+    assert "DRIVING = content['driving run']" in source, "the driving run is not read"
+    assert "if (command && !content.instruction) throw" in source, "a refused run is driven on"
+    assert source.index("await advance(round, [], RUN)") < source.index("\ntry {\n  while (step.instruction !== 'stop')")
+    assert re.search(r"(?m)^\} finally \{\n  await endRun\(\)\n\}$", source), "the run is not ended when the loop throws"
+    ending = source[source.index("async function endRun("):]
+    assert "work batch end ${DRIVING}" in ending[:ending.index("\n}\n")], "no end command"

@@ -81,26 +81,6 @@ shall [x3: agent the person (constant), x6: service the measurement service (con
     name(e2, subject: x6, object: x1)
 ```
 
-## r5
-From: i1480 r5.
-
-```reading
-While a standard task of an evaluation calls for a question and an attempt of the standard task is `finished` and the attempt has a question, when the person compares the variation of the evaluation with the baseline of the evaluation, the measurement service shall set the result of the attempt to `passed`.
-shall [x6: agent the person (constant), x9: service the measurement service (constant)]
-  while [x1: standard task, x2: evaluation, x3: question, x4: attempt, x5: question]
-    of(x1, x2)
-    call(subject: x1, for: x3)
-    of(x4, x1)
-    state(x4) = `finished`
-    of(x5, x4)
-  when [x7: variation, x8: baseline]
-    of(x7, x2)
-    of(x8, x2)
-    request(e1, measurement.compare arms, subject: x6, object: x7, with: x8)
-  response
-    initiates(e2, subject: x9, result(x4) = `passed`)
-```
-
 ## r6
 From: i1480 r6.
 
@@ -120,4 +100,48 @@ shall [x6: agent the person (constant), x9: service the measurement service (con
     request(e1, measurement.compare arms, subject: x6, object: x7, with: x8)
   response
     initiates(e2, subject: x9, result(x4) = `not passed`)
+```
+
+## r7
+Retires: r5. From: i1498 r7.
+
+```reading
+While a standard task of an evaluation calls for a question and an attempt of the standard task is `finished` and the attempt has a question and the attempt meets the hidden check of the standard task, when the person compares the variation of the evaluation with the baseline of the evaluation, the measurement service shall set the result of the attempt to `passed`.
+shall [x7: agent the person (constant), x10: service the measurement service (constant)]
+  while [x1: standard task, x2: evaluation, x3: question, x4: attempt, x5: question, x6: hidden check]
+    of(x1, x2)
+    call(subject: x1, for: x3)
+    of(x4, x1)
+    state(x4) = `finished`
+    of(x5, x4)
+    of(x6, x1)
+    meet(subject: x4, object: x6)
+  when [x8: variation, x9: baseline]
+    of(x8, x2)
+    of(x9, x2)
+    request(e1, measurement.compare arms, subject: x7, object: x8, with: x9)
+  response
+    initiates(e2, subject: x10, result(x4) = `passed`)
+```
+
+## r8
+From: i1498 r8.
+
+```reading
+While a standard task of an evaluation calls for a question and an attempt of the standard task is `finished` and the attempt has a question and the attempt meets no hidden check, when the person compares the variation of the evaluation with the baseline of the evaluation, the measurement service shall set the result of the attempt to `not passed`.
+shall [x7: agent the person (constant), x10: service the measurement service (constant)]
+  while [x1: standard task, x2: evaluation, x3: question, x4: attempt, x5: question]
+    of(x1, x2)
+    call(subject: x1, for: x3)
+    of(x4, x1)
+    state(x4) = `finished`
+    of(x5, x4)
+    not [x6: hidden check]
+      meet(subject: x4, object: x6)
+  when [x8: variation, x9: baseline]
+    of(x8, x2)
+    of(x9, x2)
+    request(e1, measurement.compare arms, subject: x7, object: x8, with: x9)
+  response
+    initiates(e2, subject: x10, result(x4) = `not passed`)
 ```

@@ -740,14 +740,22 @@ Synopsis: `shop work batch run [--program-driver] [--json] batch`
 $ shop work batch run batch-34
 taken: prepare task: shop work batch resume batch-34
 batch-34 building: build task
+driving run: batch-34-batch-workflow-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10
 ```
+
+One run at a time drives a batch. The run holds it from here until it ends (`shop work batch end`), and the response
+names it, its driving run: the batch, whether the batch workflow or the graph runner drives it, and the session. While
+another run holds the batch it is refused with `batch held by another run`, naming that driving run. A run that was
+killed does not keep the batch: the next run takes it over once the holder's process is gone (the batch workflow's is
+its session's), as does a new run of the session whose batch workflow held it.
 
 With `--program-driver` it runs the batch to its end instead, agents and all: batches.run's program is compiled from the
 specification at the batch's base revision, kept in the batch's driver folder as `program-<base revision>.py`, and run
 on the batch. It answers when the program ends, hours later on a large batch, with the program's outcome (`done`,
 `refused` with its reason, or `broken`) and the batch's pull request; `node-runs.jsonl` in the same folder says
 meanwhile what has run. It needs LangGraph at the version the plugin pins (`pip install langgraph==1.3.0`) and is
-refused without it. A batch awaiting its merge needs no program and is answered as above.
+refused without it. A batch awaiting its merge needs no program and is answered as above. The batch is held while the
+program runs, and let go when it ends.
 
 ```console
 $ shop work batch run batch-34 --program-driver
@@ -755,6 +763,18 @@ batch-34 awaiting-merge: done
 compiled program: /repo/.shop/worktrees/batch-34-driver/program-6ff8a6be0385.py
 program run: /repo/.shop/worktrees/batch-34-driver/program-run-1.json
 named: proposed change:https://github.com/example/repo/pull/34
+```
+
+#### `shop work batch end`
+
+Ends a driving run, whatever it ended with, so that another run may drive its batch. The batch workflow does it when it
+stops, and `shop work batch run --program-driver` ends its own; run it yourself for a run you stopped by hand. The name
+is the one `shop work batch run` gave or its refusal named.\
+Synopsis: `shop work batch end driving-run`
+
+```console
+$ shop work batch end batch-34-batch-workflow-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10
+batch-34-batch-workflow-1-6f1c2a9e-0b7d-4c55-9a53-2f1f3d8c7e10 ended
 ```
 
 #### `shop work batch route`
@@ -765,7 +785,8 @@ next requests the routing decisions make, each naming every thing its operation 
 work batch next` reads. `--task`, `--item` and `--finding` name what the node run was about. Each correction of a review
 finding it requests is kept as under way until the batch is resumed: after a task is finished or an item parked, an open
 finding to fix now is corrected before the batch is submitted, and one whose correction is under way is not asked for
-twice. With `--lines` it lists every routing decision with its requirement id instead.\
+twice. Routing the run's entry (`--from batches.run`) holds the batch for the compiled graph that asked, and ends the
+run refused while another run holds it. With `--lines` it lists every routing decision with its requirement id instead.\
 Synopsis: `shop work batch route [--from NODE] [--outcome OUTCOME] [--reply REPLY] [--task TASK] [--item ITEM]
 [--finding FINDING] [--lines] [--json] [batch]`
 

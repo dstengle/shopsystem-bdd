@@ -3876,3 +3876,57 @@ Feature: Batches
     And the batches service resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the driver corrects the review finding r2
+
+  @g413 @r413
+  Scenario: A batch another run holds refuses a second run, naming the run that holds it
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And a driving run d1
+    And the driving run d1 holds the batch b1
+    And the status of the driving run d1 is `running`
+    When the person runs the batch b1
+    Then the batches service refuses this request
+    And the batches service names the driving run d1
+    And the batches service names `batch held by another run`
+
+  @g414 @r414
+  Scenario: A building batch that no run holds is held by the run that starts
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And no driving run holds the batch b1
+    When the person runs the batch b1
+    Then the batches service keeps the driving run d1
+    And the driving run d1 holds the batch b1
+
+  @g415 @r415
+  Scenario: A batch in review that no run holds is held by the run that starts
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And no driving run holds the batch b1
+    When the person runs the batch b1
+    Then the batches service keeps the driving run d1
+    And the driving run d1 holds the batch b1
+
+  @g416 @r416
+  Scenario: The hold on a batch ends with its run
+    Given a batch b1
+    And a driving run d1
+    And the driving run d1 holds the batch b1
+    And the status of the driving run d1 is `running`
+    When the driver ends the driving run d1
+    Then the batches service sets the status of the driving run d1 to `ended`
+    And the batches service keeps the batch b2
+    And the driving run d1 does not hold the batch b2
+
+  @g417 @r417
+  Scenario: A batch held by a run that no longer runs is taken over
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And a driving run d1
+    And the driving run d1 holds the batch b1
+    And the status of the driving run d1 is `lost`
+    And a driving run d2
+    When the person runs the batch b1
+    Then the batches service sets the status of the driving run d1 to `ended`
+    And the batches service keeps the driving run d2
+    And the driving run d2 holds the batch b1

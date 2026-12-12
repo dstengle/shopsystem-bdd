@@ -84,8 +84,16 @@ def test_a_broken_attempt_is_not_passed_whoever_passed_it_and_its_cost_counts():
 
 @pytest.mark.parametrize(("due", "standing"), [(True, "better"), (False, "worse")])
 def test_a_question_moves_quality_by_whether_one_is_due(due, standing):
-    judged = 0 if due else 20
-    assert compared(arms(20, judged, judged, asked=True), due=due)["quality"]["verdict"] == standing
+    """The variation's attempts asked and the baseline's did not, every one judged passed."""
+    assert compared(arms(20, 20, 20, asked=True), due=due)["quality"]["verdict"] == standing
+
+
+@pytest.mark.parametrize(("due", "asked", "judged", "result"), [
+    (True, True, True, "passed"), (True, True, False, "not passed"), (True, False, True, "not passed"),
+    (True, False, False, "not passed"), (False, False, True, "passed"), (False, False, False, "not passed"),
+    (False, True, True, "not passed"), (False, True, False, "not passed")])
+def test_an_attempt_passes_where_its_check_is_met_and_it_asked_just_where_a_question_is_due(due, asked, judged, result):
+    assert rule.result({"t1": {"question_due": due}}, attempt("variation", 1, judged, asked=asked)) == result
 
 
 def test_an_arm_with_no_attempt_and_a_cost_of_nothing_are_inconclusive():

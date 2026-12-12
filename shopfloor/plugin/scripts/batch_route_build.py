@@ -1,6 +1,6 @@
 """The routing decisions of batches.run's entry, build, repair, finish, park and abandon lines, and of a resumed
 batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r330-r332, r337, r348,
-r354, r356-r358, r361-r366, r386, r400, r401, r409, r411; a resumed batch's running tasks are
+r354, r356-r358, r361-r366, r386, r400, r401, r409, r411, r413; a resumed batch's running tasks are
 batch_route_resume's): one function a transition line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
 the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch,
 the task or item it names and the node's reply. A function returns every next request its line makes, each
@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 import backlog_chore
 import batch_changelog
 import batch_driver
+import batch_driving
 import batch_git
 import batch_queries
 import batch_refusals
@@ -45,6 +46,7 @@ class Run:
     names: list = field(default_factory=list)
     text: str = ""
     reply: str = None   # the file holding the node's reply
+    held: dict = None   # of the run's entry: the driving run of another run that holds the batch (batch_driving)
 
     def kept_change(self, branch=None):
         """The kept change the reply names (`kept change:<sha>`), else the short sha of `branch`'s head, the change
@@ -103,13 +105,13 @@ def _park(run, asked):
 @decides("batches.run", None, "batches#r325", "batches.resume", precondition=True)
 def entry_building(run):
     """r325: a building batch run resumes the batch."""
-    return [request("batches.resume", batch=run.batch.name)] if run.batch.status == "building" else None
+    return [request("batches.resume", batch=run.batch.name)] if run.batch.status == "building" and not run.held else None
 
 
 @decides("batches.run", None, "batches#r326", "batches.brief", precondition=True)
 def entry_in_review(run):
     """r326: a batch run in review briefs the batch, the brief of its review."""
-    return [request("batches.brief", batch=run.batch.name)] if run.batch.status == "in-review" else None
+    return [request("batches.brief", batch=run.batch.name)] if run.batch.status == "in-review" and not run.held else None
 
 
 @decides("batches.run", None, "batches#r354", None, precondition=True, exit="done")
@@ -119,6 +121,12 @@ def entry_awaiting_merge(run):
     if run.batch.status != "awaiting-merge" or not run.batch.pull_request:
         return None
     return ends("done", names=["proposed change:%s" % run.batch.pull_request])
+
+
+@decides("batches.run", None, "batches#r413", None, precondition=True, exit="refused")
+def entry_held(run):
+    """r413: a batch that another run holds ends the run refused, naming that driving run."""
+    return ends("refused", batch_driving.HELD, ["driving run:%s" % run.held["name"]]) if run.held else None
 
 
 @decides("batches.run", None, "batches#r409", None, precondition=True, exit="refused")

@@ -175,3 +175,9 @@ module: execution
 - **missing** (adjective) → value graph library.presence missing. A graph library the Python interpreter that runs the plugin does not have.
 - **agent effort** (noun) → object agent effort. How much an agent thinks before it acts, one of the levels low, medium, high, xhigh and max that the settings give an agent role or a node setting. Plural: agent efforts.
 - **plugin agent** (noun) → object plugin agent. The name of an agent definition of the plugin, which an agent node of a graph runs headless, as batch-implementer or pr-reviewer. Plural: plugin agents.
+- **driving run** (noun) → object driving run. One run that drives a batch, by the graph runner or by the batch workflow, and whose name says which of the two it is and in which session. Plural: driving runs.
+- **running** (adjective) → value driving run.status running. The status a driving run starts with and keeps while the graph runner or the batch workflow still runs the batch.
+- **ended** (adjective) → value driving run.status ended. The status of a driving run the driver ended, or that another driving run took the batch over from.
+- **lost** (adjective) → value driving run.status lost. The status of a driving run that no longer runs and that the driver did not end, as one that was killed.
+- **end** (verb, action) → operation batches.end. The driver says that a driving run is over, whatever it ended with, so that another may drive the batch. Forms: ends, ended. Frame: <actor> ends <driving run>.
+- **status** (attribute) → attribute driving run.status. Whether a driving run still runs, was ended or is lost.

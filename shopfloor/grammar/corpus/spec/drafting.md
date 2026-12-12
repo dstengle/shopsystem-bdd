@@ -1617,7 +1617,7 @@ While a term has a frame that does not end the term, if the person writes the te
 shall [x3: agent the person (constant), x5: service the drafting service (constant), x6: request "the request the trigger makes" (indexical)]
   while [x1: term, x2: frame]
     not
-      end(subject: x2, object: x1)
+      end#2(subject: x2, object: x1)
     of(x2, x1)
   if [x4: item]
     request(e1, drafting.write, subject: x3, object: x1, into: x4)

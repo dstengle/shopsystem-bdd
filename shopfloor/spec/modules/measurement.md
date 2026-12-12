@@ -144,14 +144,18 @@ object baseline kind of arm
 object standard task
   relations: has → attempt (many)
   relations: calls for → question (one, optional)
+  relations: has → hidden check (one)
 
 object attempt
   attributes: state: finished | broken | not run; result: passed | not passed
   relations: has → question (many)
+  relations: meets → hidden check (one, optional)
 
 object quality
   relations: has → verdict (one)
 
 object verdict
   attributes: standing: better | worse | holds | inconclusive
+
+object hidden check
 ```

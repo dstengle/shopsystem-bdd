@@ -68,7 +68,6 @@ module: measurement
 - **better** (adjective) → value verdict.standing better. The variation beats the baseline: the 95% interval of the difference of the pass rates is above 0, or that of the ratio of the mean costs or durations is below 1.
 - **worse** (adjective) → value verdict.standing worse. The baseline beats the variation: the 95% interval of the difference of the pass rates is below 0, or that of the ratio of the mean costs or durations is above 1.
 - **holds** (noun) → value verdict.standing holds. On quality alone, the variation keeps that of the baseline: the 95% interval of the difference of the pass rates includes 0 and its lower end is above minus the margin, 20 points to screen a variation and 10 to change a default.
-- **inconclusive** (adjective) → value verdict.standing inconclusive. The attempts settle no other standing, or an arm has fewer than five attempts of a standard task.
 - **state** (attribute) → attribute attempt.state. How far an attempt went.
 - **finished** (adjective) → value attempt.state finished. The attempt ran to its end and was judged.
 - **broken** (adjective) → value attempt.state broken. The attempt started and ended with no result to judge.
@@ -78,3 +77,6 @@ module: measurement
 - **not passed** (adjective) → value attempt.result not passed. The attempt did not do what its standard task asks.
 - **call** (verb, state) → relation standard task.calls for. A standard task is one whose right answer is a question to the person, as its item leaves a decision open. Forms: calls, called. Frame: <standard task> calls for <question>.
 - **compare** (verb, action) → operation measurement.compare arms. The person asks for the verdicts of an evaluation. Forms: compares, compared. Frame: <actor> compares <variation> with <baseline>.
+- **hidden check** (noun) → object hidden check. The check of a standard task that judges what an attempt left, kept from the attempt and not met by one with no question where the standard task calls for a question.
+- **meet** (verb, state) → relation attempt.meets. What an attempt left is all that the hidden check of its standard task asks. Forms: meets, met. Frame: <attempt> meets <hidden check>.
+- **inconclusive** (adjective) → value verdict.standing inconclusive. The attempts settle no other standing, or an arm has fewer than five attempts of a standard task, or more than one in ten of the attempts of an arm were to start and are `not run`, those a limit left out not counted.
