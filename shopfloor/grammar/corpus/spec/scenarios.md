@@ -21,26 +21,6 @@ shall [x5: agent the person (constant), x6: service the scenarios service (const
       change(e4, subject: x6, object: x8)
 ```
 
-## r2
-From: feature-file-tools#r107, reworded in request words (0.38.0).
-
-```reading
-While a step of a feature has no handler, if the person audits the feature, then the scenarios service shall fail the check, name the step, name the feature and change no file.
-shall [x4: agent the person (constant), x5: service the scenarios service (constant), x6: check "the check the trigger makes" (indexical)]
-  while [x1: step, x2: feature]
-    of(x1, x2)
-    not [x3: handler]
-      of(x3, x1)
-  if
-    request(e1, scenarios.audit, subject: x4, object: x2)
-  response
-    fail(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x1)
-    name(e4, subject: x5, object: x2)
-    not [x7: file]
-      change(e5, subject: x5, object: x7)
-```
-
 ## r3
 From: feature-file-tools#r108, reworded in request words (0.38.0).
 
@@ -990,4 +970,42 @@ shall [x5: base checkout "the working tree the request is made in" (indexical), 
     request(e1, scenarios.audit, subject: x7, object: x2)
   response
     complete(e2, subject: x8, object: x9)
+```
+
+## r54
+From: i1502 r54.
+
+```reading
+While no step vocabulary exists, if the person audits a feature, then the scenarios service shall refuse the request and name this bounded context and the `bounded context with no step vocabulary` reason.
+shall [x2: agent the person (constant), x4: service the scenarios service (constant), x5: request "the request the trigger makes" (indexical), x6: bounded context "the bounded context the request is made in" (indexical), x7: reason `bounded context with no step vocabulary` (parameter)]
+  while
+    not [x1: step vocabulary]
+      exists(x1)
+  if [x3: feature]
+    request(e1, scenarios.audit, subject: x2, object: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x6)
+    name(e4, subject: x4, object: x7)
+```
+
+## r55
+Retires: r2. From: i1502 r55.
+
+```reading
+While a step of a feature has no handler and a step vocabulary exists, if the person audits the feature, then the scenarios service shall fail the check, name the step, name the feature and change no file.
+shall [x5: agent the person (constant), x6: service the scenarios service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: step, x2: feature, x4: step vocabulary]
+    of(x1, x2)
+    not [x3: handler]
+      of(x3, x1)
+    exists(x4)
+  if
+    request(e1, scenarios.audit, subject: x5, object: x2)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+    name(e4, subject: x6, object: x2)
+    not [x8: file]
+      change(e5, subject: x6, object: x8)
 ```

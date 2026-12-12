@@ -451,3 +451,4 @@ module: specification
 - **look at** (noun) → value node run.agent operation look at. The agent of the node run looks at a scenario that broke a submit and is of no task's item.
 - **correct** (noun) → value node run.agent operation correct. The agent of the node run corrects a review finding.
 - **review** (noun) → value node run.agent operation review. The agent of the node run reviews a proposed change.
+- **step vocabulary** (noun) → object step vocabulary. The file `vocab.py` with which handlers claim the steps they run, read by an audit among the scenario tests of this bounded context, else of the bounded context that the plugin's own files are kept in, which an installed plugin does not have. Plural: step vocabularies.

@@ -357,7 +357,7 @@ service records
 
 service scenarios
   operation generate(feature, capability, audit (flag))  outcomes: done → the feature | failed → each stale feature
-  operation audit(feature)  outcomes: passed | failed → each step with no handler
+  operation audit(feature)  outcomes: passed | failed → each step with no handler | refused: bounded context with no step vocabulary
 
 object adapter contract kind of file
   relations: holds → operation (many)
@@ -737,4 +737,6 @@ object node setting kind of setting
   relations: has → agent model (one, optional)
   relations: has → agent effort (one, optional)
   relations: has → plugin agent (one, optional)
+
+object step vocabulary kind of file
 ```
