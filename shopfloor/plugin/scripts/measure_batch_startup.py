@@ -3,7 +3,8 @@ the batch's window, only the start-up of the session that started the batch is t
 to its dispatch of the driver described `<batch> driver`, or to the window's end with no driver); every other one is
 a digression, counted in no role of the batch, as is each subagent whose description does not name the batch (b1156,
 measurement r15). A review's wait runs from the last request of its reviewer (the
-subagent described `<batch> review <k>`) to the commit that recorded the review. Standard library only."""
+subagent described `<batch> review <k>`, else a review node run's session, i1474) to the commit that recorded the
+review. Standard library only."""
 import datetime
 import subprocess
 
@@ -94,19 +95,29 @@ def recorded_at(root, batch, k):
     return moment(times[-1], batch_findings.rel_of(root, batch, k)) if times else None
 
 
+def reviewed_last(batch, number, at, requests, types, runs=None):
+    """The last request of review `number`'s reviewer, or None: the agent dispatched as `<batch> review <k>`, when
+    there is one; else, of a batch the graph runner ran (`runs`), the session of a review node run whose last request
+    is the latest at or before the review's record (`at`), as reviews and review node runs need not match one to one:
+    the workflow may have run some of the reviews, and a broken review is run again (i1474)."""
+    agents = described(types, batch, "review", str(number))
+    dispatched = [r.at for r in requests if r.agent in agents]
+    if dispatched or not runs or not at:
+        return max(dispatched, default=None)
+    last = {}
+    for r in requests:
+        if r.session in runs.reviews:
+            last[r.session] = max(last.get(r.session, r.at), r.at)
+    return max((t for t in last.values() if _second(t) <= at), default=None)
+
+
 def review_waits(root, batch, reviews, requests, types, runs=None):
-    """Each review's wait: from its reviewer's last request to its record, in seconds (None when either is not
-    found). Of a batch the graph runner ran (`runs`), the reviewer of review k is the session of its k-th review node
-    run (i1474)."""
+    """Each review's wait: from its reviewer's last request (reviewed_last) to its record, in seconds (None when
+    either is not found)."""
     out = []
     for review in reviews:
-        agents = described(types, batch, "review", str(review.number))
-        if runs:
-            session = runs.reviews[review.number - 1] if review.number <= len(runs.reviews) else None
-            last = max((r.at for r in requests if r.session == session), default=None)
-        else:
-            last = max((r.at for r in requests if r.agent in agents), default=None)
         at = recorded_at(root, batch, review.number)
+        last = reviewed_last(batch, review.number, at, requests, types, runs)
         seconds = round((at - _second(last)) / datetime.timedelta(seconds=1)) if last and at else None
         out.append({"review": review.number, "seconds": seconds,
                     "duration": None if seconds is None else measure_cost.duration(seconds)})

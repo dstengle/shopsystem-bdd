@@ -1,5 +1,5 @@
 # written by hand from the Claude CLI's contract, provider/missingmass.io/shopsystem/claude-cli/2.1.340/contract.toml
-# (print#r1-r3, r5, r6), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
+# (print#r1-r3, r5-r7), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
 # (decision 0187's third rule): skipped where no claude is installed or it has no credentials
 Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
   A plugin agent is prompted as the adapter prompts it: claude -p <prompt> --output-format json --setting-sources ''
@@ -66,3 +66,11 @@ Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
     And the final result's usage gives the number of its "cache_read_input_tokens"
     And the final result's usage gives the number of its "cache_creation_input_tokens"
     And the final result's permission_denials give the input of the tool "Bash"
+
+  @r7
+  Scenario: A plugin agent prompted with a session id runs in the session of that id, its transcript named by it
+    Given a plugin agent
+    When the client prompts the plugin agent to "Reply with the word ok." with a session id
+    Then the final result's session_id is the session id given
+    And the transcript of the session id given is kept
+    And the final result's is_error is false
