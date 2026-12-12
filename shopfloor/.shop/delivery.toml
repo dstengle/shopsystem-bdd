@@ -17,3 +17,6 @@ rules = ["Never chain cp and rm in one shell command, and keep shell variables f
 
 [code]
 rules = ["layout", "size"]
+
+[agents]
+implementer = "sonnet"
