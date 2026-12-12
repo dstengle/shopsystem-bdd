@@ -5014,3 +5014,99 @@ shall [x3: agent the person (constant), x4: service the batches service (constan
   response
     keep(e2, subject: x4, object: x2)
 ```
+
+## r426
+From: i1475 r426.
+
+```reading
+While no settings file holds a driver setting, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow`.
+shall [x3: agent the person (constant), x5: service the batches service (constant)]
+  while
+    not [x1: settings file, x2: driver setting]
+      in(x2, x1)
+  when [x4: batch]
+    request(e1, batches.open, subject: x3, object: x4)
+  response [x6: driving instruction]
+    chosen driver(x6) = `batch workflow`
+    return(e2, subject: x5, object: x6)
+```
+
+## r428
+From: i1475 r428.
+
+```reading
+While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.
+shall [x2: graph library `langgraph` (constant), x4: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: batch, x3: graph run]
+    not
+      status(x1) = `awaiting-merge`
+    not
+      status(x1) = `abandoned`
+    presence(x2) = `installed`
+    of(x3, x1)
+    ending(x3) = `refused`
+  when
+    request(e1, batches.run, subject: x4, object: x1)
+    param(e1, graph runner, on)
+  response [x6: driving instruction, x7: driving run]
+    chosen driver(x6) = `batch workflow`
+    return(e2, subject: x5, object: x6)
+    status(x7) = `ended`
+    keep(e3, subject: x5, object: x7)
+```
+
+## r429
+From: i1475 r429.
+
+```reading
+While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.
+shall [x2: graph library `langgraph` (constant), x4: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: batch, x3: graph run]
+    not
+      status(x1) = `awaiting-merge`
+    not
+      status(x1) = `abandoned`
+    presence(x2) = `installed`
+    of(x3, x1)
+    ending(x3) = `broken`
+  when
+    request(e1, batches.run, subject: x4, object: x1)
+    param(e1, graph runner, on)
+  response [x6: driving instruction, x7: driving run]
+    chosen driver(x6) = `batch workflow`
+    return(e2, subject: x5, object: x6)
+    status(x7) = `ended`
+    keep(e3, subject: x5, object: x7)
+```
+
+## r430
+From: i1475 r430.
+
+```reading
+While a settings file holds a driver setting and the chosen driver of the driver setting is `graph runner`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.
+shall [x3: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: settings file, x2: driver setting]
+    in(x2, x1)
+    chosen driver(x2) = `graph runner`
+  when [x4: batch]
+    request(e1, batches.open, subject: x3, object: x4)
+  response [x6: driving instruction]
+    chosen driver(x6) = `graph runner`
+    return(e2, subject: x5, object: x6)
+```
+
+## r431
+From: i1475 r431.
+
+```reading
+While a settings file holds a driver setting and the chosen driver of the driver setting is `batch workflow`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow`.
+shall [x3: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: settings file, x2: driver setting]
+    in(x2, x1)
+    chosen driver(x2) = `batch workflow`
+  when [x4: batch]
+    request(e1, batches.open, subject: x3, object: x4)
+  response [x6: driving instruction]
+    chosen driver(x6) = `batch workflow`
+    return(e2, subject: x5, object: x6)
+```

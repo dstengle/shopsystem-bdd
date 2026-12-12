@@ -3948,3 +3948,63 @@ Feature: Batches
     And the batch b1 has the run log r1
     When the person abandons the batch b1
     Then the batches service keeps the run log r1
+
+  @g426 @r426
+  Scenario: A batch started where the settings choose no driver says to run it by the batch workflow, and how
+    Given no settings file holds a driver setting
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service returns the driving instruction d1
+    And the chosen driver of the driving instruction d1 is `batch workflow`
+
+  @g428 @r428
+  Scenario: A batch whose run of the graph ends refused says to carry it on by the batch workflow, and no run holds it
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the status of the batch b1 is not `abandoned`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And the ending of the graph run g1 is `refused`
+    When the person runs the batch b1 with the graph runner
+    Then the batches service returns the driving instruction d1
+    And the chosen driver of the driving instruction d1 is `batch workflow`
+    And the batches service keeps the driving run d2
+    And the status of the driving run d2 is `ended`
+
+  @g429 @r429
+  Scenario: A batch whose run of the graph breaks says to carry it on by the batch workflow, and no run holds it
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the status of the batch b1 is not `abandoned`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And the ending of the graph run g1 is `broken`
+    When the person runs the batch b1 with the graph runner
+    Then the batches service returns the driving instruction d1
+    And the chosen driver of the driving instruction d1 is `batch workflow`
+    And the batches service keeps the driving run d2
+    And the status of the driving run d2 is `ended`
+
+  @g430 @r430
+  Scenario: A batch started where the settings choose the graph runner says to run it with the graph runner, and how
+    Given a driver setting d1
+    And a settings file s1
+    And the settings file s1 holds the driver setting d1
+    And the chosen driver of the driver setting d1 is `graph runner`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service returns the driving instruction d2
+    And the chosen driver of the driving instruction d2 is `graph runner`
+
+  @g431 @r431
+  Scenario: A batch started where the settings choose the batch workflow says to run it by the batch workflow, and how
+    Given a driver setting d1
+    And a settings file s1
+    And the settings file s1 holds the driver setting d1
+    And the chosen driver of the driver setting d1 is `batch workflow`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service returns the driving instruction d2
+    And the chosen driver of the driving instruction d2 is `batch workflow`

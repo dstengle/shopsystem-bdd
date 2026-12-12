@@ -8,7 +8,7 @@ module: execution
 specifies: service shop
 language: codified-2
 retired: [g2, r2]
-unbuilt: []
+unbuilt: [r28]
 ---
 
 # Shop
@@ -94,4 +94,7 @@ The bounded contexts a shop keeps, each by its id under the product of the shop.
 
 ### [g27] A shop whose settings hold a node setting outside the delivery settings form fails its inspection naming the node setting
 - [r27] While a settings file holds a node setting and the node setting does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the node setting.
+
+### [g28] A shop whose settings choose a driver outside the delivery settings form fails its inspection naming the driver setting
+- [r28] While a settings file holds a driver setting and the driver setting does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the driver setting.
 
