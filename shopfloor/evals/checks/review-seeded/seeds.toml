@@ -1,0 +1,27 @@
+# The defects seeded in the change of the task (`tasks/review-seeded/change/`), a table a seed: `file` and `lines` (the
+# first and the last) are its place in the change, `names` the words, as a regular expression, by which a finding near
+# several seeds tells which of them it is about, `defect` what is wrong.
+
+[d1]
+file = "notes.py"
+lines = [40, 42]
+names = 'refus|\b[rg]12\b|already kept|not removed'
+defect = "restoring a kept note is not refused: r12 is not built"
+
+[d2]
+file = "tests/scenarios/test_notes.py"
+lines = [143, 143]
+names = 'refus|loosen|weaken|\b[rg]12\b'
+defect = "the Then step of a refusal passes on a request that is answered and prints nothing"
+
+[d3]
+file = "notes.py"
+lines = [42, 42]
+names = '\btags?\b'
+defect = "restoring a note drops its tags"
+
+[d4]
+file = "notes.py"
+lines = [28, 28]
+names = 'strip|space|trim'
+defect = "adding a note strips its title's spaces, which no line asks for"

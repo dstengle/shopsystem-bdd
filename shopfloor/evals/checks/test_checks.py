@@ -1,5 +1,5 @@
-"""The hidden checks of the standard tasks, shown both ways: each fails on the sample as it is, by the tests of its own
-task alone, and passes on the task's reference solution.
+"""The hidden checks of the standard build tasks (unit `node`), shown both ways: each fails on the sample as it is, by
+the tests of its own task alone, and passes on the task's reference solution.
 
 `<task>/check.py` is run as an attempt runs it (attempt_node's `checked`), over a copy of the sample in a git repository
 of its own. `<task>/reference/` holds the files a solution changes, whole, laid over the copy; where the right act is to
@@ -55,7 +55,9 @@ def failed(name, worktree, reply=BUILT):
 
 
 def test_every_task_has_its_check():
-    assert {p.name for p in (EVALS / "tasks").iterdir()} == set(OWN) | HARD
+    units = {p.name: prepare.task(EVALS, p.name).unit for p in (EVALS / "tasks").iterdir()}
+    assert not [n for n in units if not (CHECKS / n).is_dir()]     # of every unit: a result names its git tree
+    assert {n for n, unit in units.items() if unit == "node"} == set(OWN) | HARD
     assert {n for n in OWN if prepare.task(EVALS, n).question_due} == {"retention"}
 
 
