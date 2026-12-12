@@ -4,7 +4,8 @@ the attempt's own copy of the sample product with its task's batch open.
 The evaluations' home (this folder, or `run.py --home`'s) holds:
 
 - `sample/`: the sample product, a plain tree;
-- `tasks/<task>/task.toml` and `item.md`: a standard task (`task`), its item ready and given as the shop wrote it;
+- `tasks/<task>/task.toml` and `item.md`: a standard task (`task`), its item ready and given as the shop wrote it, and
+  optionally `given/`, files laid over the sample before an attempt's first commit (`product`);
 - `checks/<task>/check.py`: its hidden check (attempt_node's), never in an attempt's folder.
 
 Each must be committed: a result names the git tree hashes of the sample, the task and its check (`hashes`), and one
@@ -235,10 +236,17 @@ def opened(attempt):
             shutil.rmtree(folder, ignore_errors=True)
 
 
+def product(home, name, folder):
+    """What an attempt of the task `name` starts from, at `folder`: the sample, the task's given/ laid over it."""
+    shutil.copytree(home / "sample", folder)
+    if (home / "tasks" / name / "given").is_dir():
+        shutil.copytree(home / "tasks" / name / "given", folder, dirs_exist_ok=True)
+
+
 def _made(attempt, folder):
     notes, plugin, config = folder / "notes", folder / "plugin", folder / "gitconfig"
     shutil.copytree(attempt.arm.plugin, plugin)
-    shutil.copytree(attempt.home / "sample", notes)
+    product(attempt.home, attempt.task.name, notes)
     shutil.copy(EVALS / "gh_stub.py", folder / "gh_stub.py")
     config.write_text("[user]\n\tname = The Writer\n\temail = writer@example.org\n[init]\n\tdefaultBranch = main\n")
     env = {"SHOPSYSTEM_WORK_GH": shlex.join([sys.executable, str(folder / "gh_stub.py")]), "SHOPSYSTEM_NO_WARM": "1",

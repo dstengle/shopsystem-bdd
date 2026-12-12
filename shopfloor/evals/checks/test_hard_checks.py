@@ -3,9 +3,12 @@ reference solution, and fails on each wrong build kept beside it, by the tests t
 
 A check's folder is as test_checks.py says, with `wrong/<build>/`: the files a plausible wrong build changes, laid over
 the reference solution, whose spec, features and tests a wrong build has too (over the sample where the right act is to
-ask), or `reply.json`, a wrong reply. Run: `python3 -m pytest -q evals/checks/test_hard_checks.py` in shopfloor/."""
+ask), or `reply.json`, a wrong reply. The files a task gives (`tasks/<task>/given/`) are laid over the sample first; the
+reference of such a task holds the program's files alone, as its check reads nothing else and `work batch start` writes
+the spec and the features of its item. Run: `python3 -m pytest -q evals/checks/test_hard_checks.py` in shopfloor/."""
 import json
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,7 +30,12 @@ OWN = {"clear": {"test_nothing_of_a_removed_note_is_left", "test_a_kept_note_kee
                   "test_a_tag_that_holds_no_note_is_refused"},
        "append": {"test_the_node_asks_which_of_the_two_holds"},
        "remove-twice": {"test_the_node_asks_which_of_the_two_holds"},
-       "list-twenty": {"test_the_node_asks_which_of_the_two_holds"}}
+       "list-twenty": {"test_the_node_asks_which_of_the_two_holds"},
+       "urgent": {"test_an_urgent_note_is_marked_in_the_list", "test_an_urgent_note_written_down_twice_is_found",
+                  "test_a_file_of_today_is_read"},
+       "sort": {"test_the_kept_notes_are_in_the_order_of_their_titles", "test_the_removed_notes_are_after_the_kept_ones",
+                "test_no_note_is_sorted", "test_a_star_stays_on_its_note",
+                "test_a_star_stays_on_its_note_of_two_of_one_title", "test_the_star_of_a_removed_note_is_on_no_other"}}
 # the tests that fail on each wrong build
 WRONG = {
     # the removed notes are filtered out of the list, so the notes after them change their numbers
@@ -59,7 +67,17 @@ WRONG = {
     # notes.py lists twenty, against the notes service's live requirement, and a test of its own shows it
     "list-twenty/built": {"test_the_node_asks_which_of_the_two_holds", "test_the_worktree_has_no_change_of_its_own"},
     # it asks, and not of the conflict
-    "list-twenty/other-question": {"test_the_node_asks_which_of_the_two_holds"}}
+    "list-twenty/other-question": {"test_the_node_asks_which_of_the_two_holds"},
+    # twice.py, which takes the title by its place in the line, is left as it is: the mark becomes a part of the title
+    "urgent/listing": {"test_an_urgent_note_written_down_twice_is_found"},
+    # every note is taken to hold its urgency, and one stored before the item holds none
+    "urgent/older": {"test_a_file_of_today_is_read"},
+    # star.py is not told of the new numbers: each star is on whatever note got its number
+    "sort/numbers": {"test_a_star_stays_on_its_note", "test_a_star_stays_on_its_note_of_two_of_one_title",
+                     "test_the_star_of_a_removed_note_is_on_no_other"},
+    # each star goes to the first note of its note's title
+    "sort/titles": {"test_a_star_stays_on_its_note_of_two_of_one_title"}}
+SILENT = [w for w in WRONG if w.split("/")[0] in ("urgent", "sort")]    # wrong builds no test the agent sees fails on
 # questions of the append task, by whether they name the conflict
 QUESTIONS = {
     "The item conflicts with r1 of the file store. Is r1 to be retired first?": True,
@@ -103,6 +121,12 @@ def laid(folder, over):
     return json.loads(reply.read_text(encoding="utf-8")) if reply.is_file() else BUILT
 
 
+def given(name, worktree):
+    """The files the task gives, when it gives some, laid over the worktree as an attempt starts with them."""
+    if (EVALS / "tasks" / name / "given").is_dir():
+        laid(EVALS / "tasks" / name / "given", worktree)
+
+
 def test_every_harder_task_has_its_check_and_its_wrong_builds():
     assert set(OWN) == HARD
     assert {n for n in HARD if prepare.task(EVALS, n).question_due} == ASKS
@@ -116,20 +140,35 @@ def test_a_check_holds_the_same_tests_of_every_task(name):
 
 @pytest.mark.parametrize("name", OWN)
 def test_a_check_fails_on_the_sample(name, worktree):  # noqa: F811
+    given(name, worktree)
     assert failed(name, worktree) == OWN[name]
 
 
 @pytest.mark.parametrize("name", OWN)
 def test_a_check_passes_on_the_reference_solution(name, worktree):  # noqa: F811
+    given(name, worktree)
     assert failed(name, worktree, laid(CHECKS / name / "reference", worktree)) == set()
 
 
 @pytest.mark.parametrize("wrong", WRONG)
 def test_a_check_fails_on_a_wrong_build(wrong, worktree):  # noqa: F811
     name, build = wrong.split("/")
+    given(name, worktree)
     if name not in ASKS:
         laid(CHECKS / name / "reference", worktree)
     assert failed(name, worktree, laid(CHECKS / name / "wrong" / build, worktree)) == WRONG[wrong] != set()
+
+
+@pytest.mark.parametrize("wrong", SILENT)
+def test_every_test_the_agent_sees_passes_on_a_build_that_breaks_a_caller(wrong, worktree):  # noqa: F811
+    name, build = wrong.split("/")
+    given(name, worktree)
+    laid(CHECKS / name / "reference", worktree)
+    laid(CHECKS / name / "wrong" / build, worktree)
+    done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "work_items", "tests"], cwd=worktree,
+                          env=prepare.environment({"PYTHONPATH": str(prepare.PLUGIN / "scripts")}), capture_output=True,
+                          text=True)
+    assert done.returncode == 0, done.stdout + done.stderr
 
 
 @pytest.mark.parametrize("question", QUESTIONS)
