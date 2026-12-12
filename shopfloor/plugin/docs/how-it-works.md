@@ -257,6 +257,7 @@ moved to `in-batch`. The checkout you work in is never switched.
 $ shop work batch start
 batch-34 building: t1 b251 "work show prints the status of an item, too"
 batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
+driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
 ```
 
 Each item is a task on its own branch `batch-<n>-i<j>`, in its own worktree, so tasks run in parallel without
@@ -291,9 +292,12 @@ The full story is goal 5 of [the workflow simplified](https://github.com/dstengl
 
 ### The driver and its subagents
 
-A batch is run by one fresh agent, the **driver**. `shop work batch start` writes its brief to
-`.shop/worktrees/batch-<n>-driver/brief.md` (never committed), and the session that started the batch dispatches
-the driver with that brief as its whole prompt. The brief names each task's worktree, branch, item, requirement ids
+The session that started a batch does not build it: it starts what drives it, as the driving instruction `shop work
+batch start` printed says. That is the plugin's batch workflow, or the graph runner where `[batch] driver` of
+`.shop/delivery.toml` chooses it; a run of the graph that ends refused or broken is carried on by the batch workflow.
+Where a session has no Workflow tool, one fresh agent is the **driver**. `shop work batch start` writes its brief to
+`.shop/worktrees/batch-<n>-driver/brief.md` (never committed), and the session dispatches the driver with that brief as
+its whole prompt. The brief names each task's worktree, branch, item, requirement ids
 and acceptance tests, and the rules every subagent is given, among them:
 
 ```text

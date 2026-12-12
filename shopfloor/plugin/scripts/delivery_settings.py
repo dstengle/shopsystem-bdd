@@ -1,7 +1,7 @@
 """`work settings set <setting> <value>` (b462, batches r84-r86): one setting of `.shop/delivery.toml` set in its own
 table (toml_edit: every comment and other key kept) and committed. The delivery settings form is the settings the
 plugin reads there, each under its table and of its type (`FORM`): `base`, `batch_size`, `batch.push`, `batch.tests`,
-`batch.worktrees`, `batch.rules`, `review.size`, `review.checks`, `code.rules`, `prices.<model>`,
+`batch.worktrees`, `batch.rules`, `batch.driver`, the driver setting (driver_setting, i1475), `review.size`, `review.checks`, `code.rules`, `prices.<model>`,
 `agents.<role>`, the agent model of an agent role or a table of its agent model, effort and plugin agent, and
 `nodes.<service>.<operation>`, a node setting, such a table for a graph node that runs a plugin agent (agent_models,
 i1224, i1459); a setting named otherwise is refused naming the setting, and a value not of its type naming the value (`setting`, `value`). `problems`, the keys of
@@ -19,6 +19,8 @@ from agent_models import (
     conforms,
     node_conforms,
 )
+from driver_setting import DRIVER_FORM
+from driver_setting import conforms as driver_conforms
 from measure_cost import FIELDS
 from plumbing import layout, shop_files, toml_edit
 from plumbing.shop_files import Refused
@@ -47,14 +49,16 @@ def _price(v):
 FORM = {((), "base"): ("a text", _text), ((), "batch_size"): ("a whole number of 1 or more", _count),
         (("batch",), "push"): ("a text", _text), (("batch",), "tests"): ("a text", _text),
         (("batch",), "worktrees"): ("a text", _text), (("batch",), "rules"): ("a list of texts", _texts),
+        (("batch",), "driver"): (DRIVER_FORM, driver_conforms),
         (("review",), "size"): ("a whole number of 1 or more", _count),
         (("review",), "checks"): ("a list of texts", _texts), (("code",), "rules"): ("a list of texts", _texts),
         **{(("agents",), role): (ROLE_FORM, conforms) for role in DEFAULTS}}
 PRICE = ("a table of %s, finite numbers of 0 or more" % ", ".join(FIELDS), _price)
 NODE = (NODE_FORM, node_conforms)
+BARE = (conforms, driver_conforms)     # the checks of a setting whose value may be given as its bare name
 OPEN = {"prices": PRICE, "nodes": NODE}     # the tables whose keys the person names: a model, an operation
-NAMES = ["base", "batch_size", "batch.push", "batch.tests", "batch.worktrees", "batch.rules", "review.size",
-         "review.checks", "code.rules", "prices.<model>", "agents.<%s>" % "|".join(DEFAULTS), "nodes.<service>.<operation>"]
+NAMES = ["base", "batch_size", "batch.push", "batch.tests", "batch.worktrees", "batch.rules", "batch.driver",
+         "review.size", "review.checks", "code.rules", "prices.<model>", "agents.<%s>" % "|".join(DEFAULTS), "nodes.<service>.<operation>"]
 TABLES = ("batch", "review", "code", "prices", "agents", "nodes")
 
 
@@ -94,7 +98,7 @@ def value(name, text, form):
         found = tomllib.loads("v = %s\n" % text)["v"]
     except tomllib.TOMLDecodeError:
         found = None
-    if check is _text and not isinstance(found, str) or check is conforms and found is None:
+    if check is _text and not isinstance(found, str) or check in BARE and found is None:
         found = text
     if found is None or not check(found):
         raise Refused("{names} is not %s, as %s is read" % (what, name),

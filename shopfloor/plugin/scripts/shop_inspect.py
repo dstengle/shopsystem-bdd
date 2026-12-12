@@ -3,14 +3,15 @@ naming every part that is missing or wrong at once, each with the command that m
 context configuration `.shop/contexts.toml` while it keeps no bounded context (r12) or is out of its form (shop_contexts,
 r13), each kept id out of the context id form (r8), and the plugin version file at its place in the context's layout
 (`.shop/plugin-version` by default, b1045), this repository named while it has none (r9), the file while it holds no
-version (r10), read as `migrate upgrade` reads it, and each agent role and node setting of the delivery settings out
-of their form (r23, r25-r27, agent_models).
+version (r10), read as `migrate upgrade` reads it, and each agent role and node setting of the delivery settings, and
+their driver setting, out of form (r23, r25-r27, agent_models; r28, driver_setting).
 It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
 the product file is not inspected (b975)."""
 import sys
 from pathlib import Path
 
 import agent_models
+import driver_setting
 import shop_contexts
 from plumbing import domain_envelope, layout
 from plumbing.domain_envelope import Response
@@ -78,6 +79,13 @@ def nodes(root):
                                 else [])]
 
 
+def driver(root):
+    """The finding of the settings file's driver setting outside the delivery settings form, naming it (r28, i1475)."""
+    wrong = driver_setting.problem(agent_models.read(root))
+    return [("driver setting:%s" % driver_setting.SETTING,
+             mended(root, wrong, driver_setting.SETTING, driver_setting.DRIVER_FORM))] if wrong else []
+
+
 def mended(root, message, setting, form):
     lay = layout.located(root)
     return ("%s, in %s; set it with `shop work settings set '%s' '<value>'`, its value %s, or take it out"
@@ -86,7 +94,7 @@ def mended(root, message, setting, form):
 
 def found(root):
     """Every part of the shop's configuration that is missing or wrong, each a (what it names, message)."""
-    return contexts(root) + version(root) + agents(root) + nodes(root)
+    return contexts(root) + version(root) + agents(root) + nodes(root) + driver(root)
 
 
 def cmd_inspect(args):
