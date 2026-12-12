@@ -3,8 +3,8 @@ naming every part that is missing or wrong at once, each with the command that m
 context configuration `.shop/contexts.toml` while it keeps no bounded context (r12) or is out of its form (shop_contexts,
 r13), each kept id out of the context id form (r8), and the plugin version file at its place in the context's layout
 (`.shop/plugin-version` by default, b1045), this repository named while it has none (r9), the file while it holds no
-version (r10), read as `migrate upgrade` reads it, and each agent role of the delivery settings whose agent model is
-out of their form (r23, agent_models).
+version (r10), read as `migrate upgrade` reads it, and each agent role and node setting of the delivery settings out
+of their form (r23, r25-r27, agent_models).
 It reads only, and no batch, hook or `spec check` runs it. Where a product's layer lives is the person's to say, so
 the product file is not inspected (b975)."""
 import sys
@@ -63,17 +63,30 @@ def version(root):
 
 
 def agents(root):
-    """The finding of each agent role of the settings file's `[agents]` whose model is outside the delivery settings form,
-    naming the role (r23, i1224): a model none of haiku, sonnet, opus."""
-    lay = layout.located(root)
-    return [("agent role:%s" % role, "%s in %s; set it with `shop work settings set agents.<role> <%s>` or take its line "
-             "out" % (message, lay.relative(lay.delivery), "|".join(agent_models.VARIANTS)))
+    """The finding of each agent role of the settings file's `[agents]` outside the delivery settings form, naming
+    the role (r23, i1224): its agent model, agent effort (r25) or plugin agent (r26)."""
+    return [("agent role:%s" % role, mended(root, message, "agents.%s" % role, agent_models.ROLE_FORM))
             for role, message in agent_models.problems(agent_models.read(root))]
+
+
+def nodes(root):
+    """The finding of each node setting of the settings file's `[nodes]` outside the delivery settings form, naming the
+    node setting (r27, i1459): one of its three out of form, or an operation bound to no plugin agent."""
+    data = agent_models.read(root)
+    return [("node setting:%s" % op, mended(root, message, "nodes.%s" % op, agent_models.NODE_FORM))
+            for op, message in (agent_models.node_problems(data, agent_models.agent_nodes(root)) if "nodes" in data
+                                else [])]
+
+
+def mended(root, message, setting, form):
+    lay = layout.located(root)
+    return ("%s, in %s; set it with `shop work settings set '%s' '<value>'`, its value %s, or take it out"
+            % (message, lay.relative(lay.delivery), setting, form))
 
 
 def found(root):
     """Every part of the shop's configuration that is missing or wrong, each a (what it names, message)."""
-    return contexts(root) + version(root) + agents(root)
+    return contexts(root) + version(root) + agents(root) + nodes(root)
 
 
 def cmd_inspect(args):

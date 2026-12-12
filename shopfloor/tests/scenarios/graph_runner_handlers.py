@@ -126,7 +126,7 @@ def ran_of(w, node, run):
 @W.local("ThenK_A", "agent model")
 def variant(step):
     """`the variant of the agent model a3 is `opus``: the model each agent node run of the graph kept, the agent model
-    bound to it (r25)."""
+    bound to it (r30)."""
     if not mine(step):
         return False
     w, want = X.world(step), step.values[0].strip("`")

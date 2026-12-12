@@ -1,16 +1,17 @@
 """`work settings set <setting> <value>` (b462, batches r84-r86): one setting of `.shop/delivery.toml` set in its own
 table (toml_edit: every comment and other key kept) and committed. The delivery settings form is the settings the
 plugin reads there, each under its table and of its type (`FORM`): `base`, `batch_size`, `batch.push`, `batch.tests`,
-`batch.worktrees`, `batch.rules`, `review.size`, `review.checks`, `code.rules`, `prices.<model>` and
-`agents.<role>`, the agent model of an agent role (agent_models, i1224); a setting named otherwise is
-refused naming the setting, and a value not of its type naming the value (`setting`, `value`). `problems`, the keys of
+`batch.worktrees`, `batch.rules`, `review.size`, `review.checks`, `code.rules`, `prices.<model>`,
+`agents.<role>`, the agent model of an agent role or a table of its agent model, effort and plugin agent, and
+`nodes.<service>.<operation>`, a node setting, such a table for a graph node that runs a plugin agent (agent_models,
+i1224, i1459); a setting named otherwise is refused naming the setting, and a value not of its type naming the value (`setting`, `value`). `problems`, the keys of
 a settings file's text outside the form; `code_rules`, the code rules a settings file holds (b1206): `layout` and
 `size`, the plugin's rules for its own code, which it applies to a context only where its settings name them."""
 import math
 import tomllib
 from pathlib import Path
 
-from agent_models import DEFAULTS, VARIANTS, conforms
+from agent_models import DEFAULTS, NODE_FORM, ROLE_FORM, agent_nodes, conforms, node_conforms
 from measure_cost import FIELDS
 from plumbing import layout, shop_files, toml_edit
 from plumbing.shop_files import Refused
@@ -41,11 +42,13 @@ FORM = {((), "base"): ("a text", _text), ((), "batch_size"): ("a whole number of
         (("batch",), "worktrees"): ("a text", _text), (("batch",), "rules"): ("a list of texts", _texts),
         (("review",), "size"): ("a whole number of 1 or more", _count),
         (("review",), "checks"): ("a list of texts", _texts), (("code",), "rules"): ("a list of texts", _texts),
-        **{(("agents",), role): ("one of %s" % ", ".join(VARIANTS), conforms) for role in DEFAULTS}}
+        **{(("agents",), role): (ROLE_FORM, conforms) for role in DEFAULTS}}
 PRICE = ("a table of %s, finite numbers of 0 or more" % ", ".join(FIELDS), _price)
+NODE = (NODE_FORM, node_conforms)
+OPEN = {"prices": PRICE, "nodes": NODE}     # the tables whose keys the person names: a model, an operation
 NAMES = ["base", "batch_size", "batch.push", "batch.tests", "batch.worktrees", "batch.rules", "review.size",
-         "review.checks", "code.rules", "prices.<model>", "agents.<%s>" % "|".join(DEFAULTS)]
-TABLES = ("batch", "review", "code", "prices", "agents")
+         "review.checks", "code.rules", "prices.<model>", "agents.<%s>" % "|".join(DEFAULTS), "nodes.<service>.<operation>"]
+TABLES = ("batch", "review", "code", "prices", "agents", "nodes")
 
 
 def code_rules(data):
@@ -63,11 +66,13 @@ def rel(root):
 
 
 def setting(root, name):
-    """(table, key, (what, check)) of a setting's name, `batch_size`, `review.checks` or `prices.<model>`."""
-    table, _, key = name.rpartition(".") if not name.startswith("prices.") else ("prices", ".", name[7:])
+    """(table, key, (what, check)) of a setting's name, `batch_size`, `review.checks`, `prices.<model>` or
+    `nodes.<service>.<operation>`, its operation one the graph adapter contract binds to a plugin agent."""
+    first, _, rest = name.partition(".")
+    table, _, key = (first, ".", rest) if first in OPEN else name.rpartition(".")
     table = tuple(table.split(".")) if table else ()
-    if table == ("prices",) and key:
-        return table, key, PRICE
+    if first in OPEN and key and (first != "nodes" or key in (agent_nodes(root) or ())):
+        return table, key, OPEN[first]
     if (table, key) not in FORM:
         raise Refused("{names} is no setting the plugin reads in %s (%s)" % (rel(root), ", ".join(NAMES)),
                       reason="setting outside the delivery settings form", names=["setting:%s" % name])
@@ -82,7 +87,7 @@ def value(name, text, form):
         found = tomllib.loads("v = %s\n" % text)["v"]
     except tomllib.TOMLDecodeError:
         found = None
-    if check in (_text, conforms) and not isinstance(found, str):
+    if check is _text and not isinstance(found, str) or check is conforms and found is None:
         found = text
     if found is None or not check(found):
         raise Refused("{names} is not %s, as %s is read" % (what, name),
@@ -97,7 +102,7 @@ def problems(text):
     for key, v in data.items():
         if isinstance(v, dict) and key in TABLES:
             for sub, w in v.items():
-                form = PRICE if key == "prices" else FORM.get(((key,), sub))
+                form = OPEN.get(key) or FORM.get(((key,), sub))
                 if form is None or not form[1](w):
                     out.append("%s.%s" % (key, sub))
         elif ((), key) not in FORM or not FORM[((), key)][1](v):

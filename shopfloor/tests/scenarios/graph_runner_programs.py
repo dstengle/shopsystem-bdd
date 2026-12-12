@@ -9,21 +9,23 @@ has a next request nor an exit node, two nodes the entry's routing requests side
 back a refusal with its errors (`requested`, r18); its exit node is the table's end of a node's outcome (`exited`,
 r21); a graph for an operation that takes a note is run without one (`unnamed`, r20); any other graph routes the node
 run of its one node (`routed`, r19). A graph node whose node binding has an agent role is a plugin agent's, bound in
-the graph adapter contract the scenario's repository holds, its role's model in the settings file where it holds the
-role (`modelled`, r24, r25); one whose node binding grants an agent tool likewise, with that grant, its agent making
+the graph adapter contract the scenario's repository holds, what its role and its node setting give it in the settings
+file where the Givens say so (`tuned`, r30-r38); one whose node binding grants an agent tool likewise, with that grant, its agent making
 a tool call that writes a file where the Givens give one (`granted`, r26-r28); one whose node binding has a reviewer
 likewise, its role the reviewer's, its prompt the runtime's own (`reviewed`, r29)."""
 import json
 import sys
 
 import langgraph_target
-from plumbing import layout
+from plumbing import layout, toml_edit
 
 X = sys.modules["shop_graph_runner_world"]
 FIRST, REACHED, LAST = "notes.add", "notes.file", "notes.archive"     # LAST: no chain node
 FAILED, REASON, NOTE = "failed", "no-text", "note-1"
 TAKES = [{"name": "note", "kind": "note"}]
-ROLE, OTHER, MODEL = "fixer", "implementer", "haiku"     # the binding's role, a role it is not, a model not its default
+ROLE, OTHER = "fixer", "implementer"     # the binding's role, a role it is not
+GIVEN = {"model": "haiku", "effort": "max", "agent": "trial-runner"}     # what the Givens give: no default of the three
+PASSED = {"model": "sonnet", "effort": "low", "agent": "pr-reviewer"}     # what the settings give that is not the node's
 LOOKUP, LOOKED, WRITING = "Read", "Read", "Edit"     # a read-only grant (a tool, not a shell lookup, f1), its name
 #   in a prompt, a writing one
 SLICED = "never Read a whole file over a few hundred lines"     # the slice rule of a prompt, in its own words (r29)
@@ -95,24 +97,31 @@ def routed(step, w):
     return X.graph([X.script(FIRST, "refused", REASON)]), table, {}
 
 
-def modelled(step, w):
-    """A graph node bound to a plugin agent whose binding has an agent role, the settings file giving the role a model
-    where it holds the role, another role's otherwise; its one node run routed to the exit (r24, r25)."""
+def tuned(step, w):
+    """A graph node bound to a plugin agent with an agent role, its one node run routed to the exit (r30-r38). What the
+    Givens say the agent role or the node setting has is its `GIVEN`; everything else in the settings file is `PASSED`,
+    which the node run passes over: another role's, another operation's node setting, and, where the node's own
+    setting has the thing named, its agent role's."""
+    given = {X.RAN_WITH[k]: n for n, k in w["kinds"].items() if k in X.RAN_WITH}
+    setting = [n for n, k in w["kinds"].items() if k == "node setting"]
+    has = {X.RAN_WITH[w["kinds"][o]]: s for s, o in X.facts(w, "has") if w["kinds"].get(o) in X.RAN_WITH}
+    own = {f: GIVEN[f] for f, s in has.items() if w["kinds"][s] == "node setting"}
+    role = {f: GIVEN[f] for f, s in has.items() if w["kinds"][s] == "agent role"}
+    roles = {OTHER: PASSED, **({ROLE: PASSED if setting else role} if setting or role else {})}
+    nodes = {REACHED: PASSED, **({FIRST: own} if own else {})}
     lay = layout.located(step.repo)
     lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
     (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(
         '[nodes."%s"]\nagent = "%s"\nrole = "%s"\n' % (FIRST, FIRST, ROLE))
-    held = X.facts(w, "holds", "agent role", of="settings file")
-    before = lay.delivery.read_text() if lay.delivery.is_file() else ""
     lay.delivery.parent.mkdir(parents=True, exist_ok=True)
-    lay.delivery.write_text(before + '\n[agents]\n%s = "%s"\n' % (ROLE if held else OTHER, MODEL))
+    lay.delivery.write_text("".join("%s = %s\n" % ("%s.%s" % (table, json.dumps(name)), toml_edit.literal(held))
+                                    for table, of in (("agents", roles), ("nodes", nodes)) for name, held in of.items()))
     w["bound"].update({n: FIRST for n, k in w["kinds"].items() if k in ("graph node", "operation")})
-    w["bound"].update({n: MODEL for n, k in w["kinds"].items() if k == "agent model"})
-    w["agents"] = {FIRST: ["done", 0.01]}
+    w["bound"].update({n: GIVEN[f] if f in own or f in role else FIRST for f, n in given.items()})     # r36: the binding's
+    w["agents"] = {name: ["done", 0.01] for name in (FIRST, GIVEN["agent"], PASSED["agent"])}
     binding = langgraph_target.contract(step.repo)["nodes"][FIRST]
-    models = langgraph_target.models(step.repo)
     node = {"operation": FIRST, "invokes": langgraph_target.invokes(binding), "grants": None,
-            "model": langgraph_target.agent_model(binding, models)}
+            "role": langgraph_target.agent_role(binding)}
     return X.graph([node]), ending({"%s -" % X.ENTRY: {"requests": [{"operation": FIRST}]}}, FIRST), {}
 
 
@@ -159,8 +168,8 @@ def reviewed(step, w):
 def program(step, w):
     """(program, table, inputs) of the scenario's graph."""
     kinds = set(w["kinds"].values())
-    if "agent role" in kinds:
-        return modelled(step, w)
+    if kinds & {"agent role", "node setting"}:
+        return tuned(step, w)
     if "reviewer" in kinds:
         return reviewed(step, w)
     if "agent tool" in kinds:

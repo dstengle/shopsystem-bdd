@@ -6,10 +6,11 @@ entry operation takes (r20), the route refuses a node run (r8) or the run ends w
 already ran, the outcome and cost of each; a script command's bad usage or a route that does not answer its failure
 as broken in the same form, `"outcome": "broken"` (decision 0115).
 
-The file holds langgraph_prompts', langgraph_lookups', langgraph_log's, langgraph_nodes' and langgraph_runtime's
-source, as they are but their import of each other, and no condition evaluator: the route command decides every next
-request. Then the constants it reads: the program as data (`PROGRAM`), the context folder it runs in (`CONTEXT`), the
-plugin's home its agents are applied from (`PLUGIN`), the folder a batch's driver folder is in (`WORKTREES`) and each
+The file holds langgraph_prompts', langgraph_lookups', langgraph_log's, langgraph_choices', langgraph_nodes' and
+langgraph_runtime's source, as they are but their import of each other, and no condition evaluator: the route command
+decides every next request. Then the constants it reads: the program as data (`PROGRAM`), the context folder it runs in (`CONTEXT`), the
+plugin's home its agents are applied from (`PLUGIN`), the settings file each agent node run reads its agent, agent
+model and effort from (`SETTINGS`, decision 0200), the folder a batch's driver folder is in (`WORKTREES`) and each
 program the CLI adapter contract names, as a path from the context folder
 (`PROGRAMS`), so a script command and the route command run as the CLI adapter runs them. Each node run's reply is
 written to the run folder, with the run's log of them (langgraph_log, i1471): `--run-folder`, else the driver folder of
@@ -20,6 +21,7 @@ import re
 import tomllib
 
 import batch_git
+import langgraph_choices
 import langgraph_log
 import langgraph_lookups
 import langgraph_nodes
@@ -87,9 +89,10 @@ def body(module):
 def source(root, program):
     """The program's source: its head, the runtime, its constants and its main."""
     lay = layout.located(root)
-    runtime = "".join(body(m) for m in (langgraph_prompts, langgraph_lookups, langgraph_log, langgraph_nodes,
-                                          langgraph_runtime))
-    constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\nWORKTREES = %r\n"
+    runtime = "".join(body(m) for m in (langgraph_prompts, langgraph_lookups, langgraph_log, langgraph_choices,
+                                       langgraph_nodes, langgraph_runtime))
+    constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\nSETTINGS = %r\n"
+                 "WORKTREES = %r\n"
                  % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME),
-                    str(batch_git.trees_path(root).resolve())))
+                    str(lay.delivery.resolve()), str(batch_git.trees_path(root).resolve())))
     return HEAD % program["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN

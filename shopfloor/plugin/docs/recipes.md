@@ -741,7 +741,11 @@ checks = [
 
 [agents]
 implementer = "sonnet"
+fixer = { model = "sonnet", effort = "high" }
 runner = "haiku"
+
+[nodes."reviews.review"]
+effort = "max"
 
 [prices."claude-opus-5-5"]
 input = 4.0
@@ -760,7 +764,8 @@ cache_read = 0.20
 | `[review] size` | the changed lines over which the reviewer's brief says "over the limit", and past which `shop work batch start` picks no more items by their estimates | 1000 |
 | `[review] checks` | the commands the reviewer's brief runs, with `{scripts}` and `{forked_from}` filled in | `shop tools size --limit 300` (with the `size` code rule), `shop tools check` (with the `layout` code rule), `shop features generate --check`, `shop features bindings --unbound`, `shop spec decisions --check` |
 | `[prices."<model>"]` | dollars per million tokens: `input`, `output`, `cache_read`, all three | a dated table in `scripts/measure_cost.py` |
-| `[agents] <role>` | the model (`haiku`, `sonnet` or `opus`) each agent role runs on: `implementer` builds a task, `fixer` fixes a finding or a refused task, `reviewer` reviews the pull request, `shaper` shapes an item, `judge` settles a step that needs a judgement, `runner` runs the batch's commands; `shop work batch advance` names it on each step that dispatches an agent, the batch workflow runs the agent on it, `shop measure batch` shows it among the knobs (`model.<role>`) and `shop work inspect` fails on a model it does not know | `opus`, the runner `haiku` |
+| `[agents] <role>` | the model (`haiku`, `sonnet` or `opus`) each agent role runs on: `implementer` builds a task, `fixer` fixes a finding or a refused task, `reviewer` reviews the pull request, `shaper` shapes an item, `judge` settles a step that needs a judgement, `runner` runs the batch's commands; `shop work batch advance` names it on each step that dispatches an agent, the batch workflow runs the agent on it, `shop measure batch` shows it among the knobs (`model.<role>`) and `shop work inspect` fails on a model it does not know. Or a table of any of `model`, `effort` (`low`, `medium`, `high`, `xhigh` or `max`) and `agent` (the name of one of the plugin's agents); the effort and the agent are for a compiled graph's nodes alone, the batch workflow takes the model | `opus`, the runner `haiku`; no effort; the agent the node is bound to |
+| `[nodes."<service>.<operation>"]` | a table of any of `model`, `effort` and `agent` for the one node of a compiled graph that runs that operation's agent, each in place of its role's. A running graph reads these settings again at each node, so a change needs no new compile, and each node run keeps the agent, model and effort it ran with; `shop work inspect` fails on an operation whose node runs no agent | what its role gives |
 
 `[review] checks` replaces the default list, so copy in the defaults you want to keep. A price is used by
 `shop measure batch` for a model the table doesn't know, or over the table's own. A malformed file is refused by the
