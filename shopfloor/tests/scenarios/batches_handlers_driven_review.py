@@ -1,12 +1,11 @@
-"""Handlers of batches' transition lines of the review flow (r266-r269, r271, r288, r312, r395, i1246, i1285, i1316,
-i1342, i1483), and r339's and r342's Givens: a reply of a node (the batches service's submit, park or resume, the
-reviews service's review or conclusion, an implementer's correction) and the driver's next request.
+"""Handlers of batches' transition lines of the review flow (r266-r269, r271, r288, r312, i1246, i1285, i1316,
+i1342), and r339's and r342's Givens: a reply of a node (the batches service's submit or park, the reviews
+service's review or conclusion, an implementer's correction) and the driver's next request.
 The When leaves batches_world's batch as the reply does, through the batch's own commands (`work batch review` the
 submit, `brief` and the reviewer's reply saved at its findings file the review, `reviewed` the conclusion, a commit
-citing the finding the correction, `park` the park, `resume` the resume of a batch whose review is concluded with its
-findings). Of a line batches.run's routing decisions take (r267, r269, r312, r395, decision 0193), it then runs `work
-batch route <batch> --from <node> --outcome done --reply <file> --json`, the reply the node's own (the reviewer's
-reply, the conclusion's or the resume's envelope, the implementer's report), and the Thens read the route's requests,
+citing the finding the correction, `park` the park). Of a line batches.run's routing decisions
+take (r267, r269, r312, decision 0193), it then runs `work batch route <batch> --from <node> --outcome done --reply <file> --json`, the reply the node's own (the reviewer's
+reply, the conclusion's envelope, the implementer's report), and the Thens read the route's requests,
 each of the scenario's own line (`routed`); of the others, `work batch advance --json`, the Thens reading the requests
 it took (`steps taken`), the step it returned, and how plugin/workflows/batch.js dispatches it.
 A correction refused with an open question: batches_handlers_route_park. A submit refused: a kept change on the task's
@@ -23,12 +22,11 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g266", "g267", "g269", "g271", "g288", "g312", "g339", "g342", "g395"}
+GROUPS = {"g266", "g267", "g269", "g271", "g288", "g312", "g339", "g342"}
 QUESTION = "Which of the two readings does the finding mean?"
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
-REQUESTS = ("submit", "review", "conclude", "correct", "park", "resume")
-ROUTED = {"review": "reviews.review", "conclude": "reviews.conclude", "correct": "implementers.correct",
-          "resume": "batches.resume"}
+REQUESTS = ("submit", "review", "conclude", "correct", "park")
+ROUTED = {"review": "reviews.review", "conclude": "reviews.conclude", "correct": "implementers.correct"}
 FACTS = (("GivenDoes", "hold"), ("GivenDoes", "has"), ("GivenDoes", "on"), ("GivenDoes", "cite"),
          ("GivenK", "pull request"), ("GivenK", "review"), ("GivenK", "review finding"), ("GivenK", "workspace"),
          ("GivenK_A", "review finding"), ("GivenK_A", "item"))
@@ -154,7 +152,7 @@ def _shape(step):
 def replies(step):
     """`the batches service completes the request to submit the batch b1 and returns a proposed change p1`, `the
     reviews service completes the request to conclude the review r3`: the batch left as the reply leaves it, then the
-    node run routed (`work batch route`, r267, r269, r312, r395), else `work batch advance --json`."""
+    node run routed (`work batch route`, r267, r269, r312), else `work batch advance --json`."""
     if not mine(step):
         return False
     _shape(step)
@@ -162,27 +160,24 @@ def replies(step):
     reply = None
     if request == "review":
         reply = _reviewed(step, n, findings=False)
-    elif request in ("conclude", "correct", "resume"):
+    elif request in ("conclude", "correct"):
         _reviewed(step, n, findings=True)
         reply = T.outside(step) / "concluded.json"
         reply.write_text(_run(step, "reviewed", n, "--json").stdout, encoding="utf-8")
-        for name, status in world(step).get("status", {}).items():     # a finding already corrected (r312, r395)
+        for name, status in world(step).get("status", {}).items():     # a finding already corrected (r312)
             if status == "corrected":
                 _corrected(step, n, _fid(step, name))
         if step.term == "complete" and request == "correct":
             _corrected(step, n)
             reply = T.outside(step) / "corrected.json"
             reply.write_text(json.dumps({"report": "the finding corrected", "question": None}), encoding="utf-8")
-        if request == "resume":
-            reply = T.outside(step) / "resumed.json"
-            reply.write_text(_run(step, "resume", n, "--json").stdout, encoding="utf-8")
     elif request == "park":
         _run(step, "park", n, _item(step), "--question", QUESTION)
     elif request == "submit":
         refused = _run(step, "review", n, ok=step.term == "complete")
         if step.term == "refuse":
             world(step)["refusal"] = refused.stdout + refused.stderr
-    if {"g267", "g269", "g312", "g395"} & _tags(step):
+    if {"g267", "g269", "g312"} & _tags(step):
         found = ["--finding", "f1"] if request == "correct" else []
         done = _run(step, "route", n, "--from", ROUTED[request], "--outcome", "done", "--reply", str(reply), *found,
                     "--json")

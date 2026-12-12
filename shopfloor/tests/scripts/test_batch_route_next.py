@@ -51,7 +51,7 @@ class State:
     nothing: tuple = ()             # the items that hold no requirement and no chore
     built: tuple = ()               # the items a kept change on their task's branch cites
     amended: tuple = ()             # the items an amendment on their task's branch cites
-    findings: tuple = ()            # (finding, item): the open `fix now` findings
+    findings: tuple = ()            # (finding, item): the open `fix now` findings, a parked item's too
     corrected: tuple = ()           # the findings among them a kept change cites
     under_way: tuple = ()           # the findings among them with a correction kept
     clash: tuple = ()               # (earlier branch, later branch) that conflict on src/a.py
@@ -111,12 +111,14 @@ ROWS = {
                                                  State("running done", amended=("b1",))),
     "built": Row("finish task", "implementers.build", "done", "r264", State("running done", built=("b1",)), task="t1"),
     "resumed, nothing to build": Row("finish task", RESUME, "done", "r370", State("running done", nothing=("b1",))),
-    "resumed, all done": Row("submit batch", RESUME, "done", "r394", State("done done")),
-    "resumed, all done, findings to fix": Row("fix finding", RESUME, "done", "r395",
+    "resumed, all done": Row("submit batch", RESUME, "done", "r411", State("done done")),
+    "resumed, all done, findings to fix": Row("fix finding", RESUME, "done", "r412",
                                               State("done done done", findings=(("f1", "b1"), ("f2", "b2"), ("f3", "b3")),
                                                     corrected=("f2",))),
-    "resumed, all done, every finding corrected": Row("submit batch", RESUME, "done", "r394",
+    "resumed, all done, every finding corrected": Row("submit batch", RESUME, "done", "r411",
                                                       State("done done", findings=(("f1", "b1"),), corrected=("f1",))),
+    "resumed, all done, a parked item's finding open": Row("submit batch", RESUME, "done", "r411", State(
+        "done pending", parked=("b2",), findings=(("f1", "b2"),))),
     "the last task finished": Row("submit batch", "batches.finish", "done", "r400", State("done done"), task="t2"),
     "the last task finished, findings to fix": Row("fix finding", "batches.finish", "done", "r402", State(
         "done done", findings=(("f1", "b1"), ("f2", "b2"))), task="t2"),
@@ -182,8 +184,7 @@ ROWS = {
 
 
 def stand(monkeypatch, root, state):
-    """The state patched below batch_queries, batch_broken and batch_refusals, so both routers read it through their
-    own queries."""
+    """The state patched below the queries both routers read it through, so each runs its own."""
     b = state.batch()
 
     def bare(_root, _since, branch, _names, own=False):
@@ -203,10 +204,9 @@ def stand(monkeypatch, root, state):
             (batch_queries, "amended", lambda _root, _batch, task: task.item in state.amended),
             (batch_queries, "merged_task", lambda _root, _batch, task, held: next(
                 (t for t in held if t.task == state.merged.get(task.task)), None)),
-            (batch_findings, "reviews", lambda *_: []),
-            (batch_findings, "open_findings", lambda *_: [
+            (batch_findings, "reviews", lambda *_: [SimpleNamespace(earlier={}, findings=[
                 Finding(fid, "Important", "fix now", "a finding", item, "src/a.py", "body")
-                for fid, item in state.findings]),
+                for fid, item in state.findings])]),
             (batch_fix, "for_finding", lambda *_: {fid: [SIDE] for fid in state.corrected}),
             (batch_merge, "clashes", lambda _root, ours, theirs: ["src/a.py"] if (ours, theirs) == state.clash else []),
             (batch_commits, "uncited", bare),
