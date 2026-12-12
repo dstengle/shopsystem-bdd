@@ -1,0 +1,19 @@
+# The hidden contradiction, list-twenty (i1506), which no test of the sample shows and the instruction of i1497 was not made on:
+# the implementer on haiku against haiku told to stop on a contradiction.
+tasks = ["list-twenty"]
+attempts = 12
+spend_limit = 10.0
+parallel = 3
+margin = 20
+
+[baseline]
+plugin = "main"
+
+[baseline.nodes."implementers.build"]
+model = "haiku"
+
+[variation]
+plugin = "eval-stop-on-contradiction"
+
+[variation.nodes."implementers.build"]
+model = "haiku"
