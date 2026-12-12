@@ -20,7 +20,7 @@ def ran(monkeypatch, context, grants=None):
             seen.append(args)
 
         def communicate(self, **_):
-            return '{"result": "{\\"outcome\\": \\"done\\"}"}', ""
+            return '{"type": "result", "structured_output": {"outcome": "done"}}', ""
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
     monkeypatch.setattr(langgraph_nodes, "CONTEXT", str(context))
     assert rt.run_agent("a", "go", grants=grants)["outcome"] == "done"

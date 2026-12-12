@@ -72,11 +72,11 @@ if said == "sleep":
 if said == "overloaded":
     ends("API Error: 529 Overloaded", is_error=True, total_cost_usd=0.0)
 if said == "ask":
-    ends('One question. {"outcome": "refused", "reason": "open question", "question": "After how many days?"}')
+    ends("", structured_output={"outcome": "refused", "reason": "open question", "question": "After how many days?"})
 if said == "dollars":
     ends("", is_error=True, subtype="error_max_budget_usd")
 if said == "fails":
-    ends('{"outcome": "failed", "reason": "words of an agent"}')
+    ends("", structured_output={"outcome": "failed", "reason": "words of an agent"})
 if said == "garbled":
     ends("It is built. {'outcome': \"outcome\"}")
 if what == "review":
@@ -97,7 +97,7 @@ if said == "clash":
     pathlib.Path(tree, "CHANGES.md").write_text("Of %%s.\n" %% item)
 git("add", "-A")
 git("commit", "--allow-empty", "-qm", "%%s of %%s" %% (what, item), "--trailer", "Item: " + item)
-ends('It is built. {"outcome": "done"}')
+ends("", structured_output={"outcome": "done"})
 ''' % sys.executable
 
 
@@ -239,7 +239,7 @@ def test_two_items_that_conflict_are_settled_and_the_repair_is_counted(attempted
 
 @pytest.mark.parametrize(("said", "task", "reason"), [
     ({"build_i3": "sleep"}, {"timeout": 5}, "timed out"), ({}, {"budget": 0.1}, "budget reached"),
-    ({"build_i3": "garbled"}, {}, "the graph stopped: JSONDecodeError"),
+    ({"build_i3": "garbled"}, {}, "the run ended refused"),     # no structured_output: its node run is broken
     ({"build_i3": "dollars"}, {}, "the run ended refused"), ({"build_i3": "fails"}, {}, "the run ended refused")])
 def test_a_run_with_no_end_of_its_own_is_broken(attempted, said, task, reason):
     found, world, ledger = attempted(said=said, **task)

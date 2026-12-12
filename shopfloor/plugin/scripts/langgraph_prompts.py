@@ -16,8 +16,8 @@ only the scenarios and tests the refusal or the request names, i1407), the refus
 it follows, the context folder and the person's live directives (`PROMPT_RULES`, batch.js's RULES) and what the node's
 grants allow (`PROMPT_TOOLS`, i1419: one python3 or git command a call, no cd, files through Read, Grep and Glob, Edit
 and Write, files read in slices, i1444; each read-only tool granted, Read, Grep, Glob, grep, sed -n or head, named as
-one to combine with others in one call, `prompt_lookups`, decision 0199), and ends with the JSON reply the runtime
-reads (`PROMPT_REPLY`). An operation with no template is prompted by the runtime's own text."""
+one to combine with others in one call, `prompt_lookups`, decision 0199), and ends by asking for the reply in prose
+and for its outcome, reason and question (`PROMPT_REPLY`), which the agent's run holds to a schema (langgraph_reply). An operation with no template is prompted by the runtime's own text."""
 import json
 
 PROMPT_RULES = (
@@ -134,9 +134,8 @@ PROMPT_FEATURES = (     # merge's and remerge's: a merge that changes one is ref
     "the specification when it submits the batch.")
 PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request names the batch brief
 PROMPT_TIMES = " ({count} times in a row for this reason; a third parks the item)"     # repair's `refused finish`
-PROMPT_REPLY = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} when you are done, or "
-                "{\"outcome\": \"refused\", \"reason\": \"open question\", \"question\": \"<your one question>\"} "
-                "with your one open question.")
+PROMPT_REPLY = ("\n\nWrite that reply as text, for the person to read, then give your outcome: `done` when you are "
+                "done, or `refused` with the reason `open question` and your one open question as its question.")
 PROMPT_LOOK = (": you fix the failed tests it names in the workspace it gives (the merged change the refused submit "
                "tested), running only those tests; never work batch review, never the whole suite, and never submit "
                "the batch: reply done or failed, and the driver submits it again (r371). You commit your fix on the "
@@ -144,8 +143,8 @@ PROMPT_LOOK = (": you fix the failed tests it names in the workspace it gives (t
                "(`git worktree list`, run from {root}, prints it), never only in the batch's "
                "workspace: the next submit rebuilds over the batch's workspace and merges the tasks' branches into "
                "it (i1433), and any edit you leave uncommitted in the batch's workspace is discarded (i1434).")    # a look at's own words (i1422)
-PROMPT_LOOKED = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} once the failed tests are "
-                 "fixed, or {\"outcome\": \"failed\", \"reason\": \"<why they cannot be>\"}.")    # a look at's: no batch.js text
+PROMPT_LOOKED = ("\n\nWrite what you did as text, for the person to read, then give your outcome: `done` once the "
+                 "failed tests are fixed, or `failed` with the reason they cannot be.")    # a look at's: no batch.js text
 PROMPT_SETTLED = {"conflicting kept change": "merge", "kept change citing no item": "kept",
                   "breaking scenario": "failed"}     # a refused submit's reason: what settles it (batch_route_review's)
 

@@ -75,6 +75,26 @@ def test_each_end_of_an_attempt_is_told_and_none_left_out(world):
     assert (world.folder / "report.md").is_file() and world.left() == []
 
 
+def test_an_agent_whose_final_result_has_no_structured_output_gave_no_reply(world):
+    world.evaluation()
+    world.behave(["silent"], ["silent"])
+    assert world.run().returncode == 0
+    assert set(ends(world).values()) == {("broken", "no readable reply")}
+    assert all("--json-schema" in c["argv"] and "stream-json" in c["argv"] for c in world.calls())
+
+
+def test_a_call_s_final_result_is_the_last_of_its_events_and_no_word_of_an_agent_is_a_provider_s_failure():
+    said = json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "an oauth rate limit"}]}},
+                      ensure_ascii=False)
+    final = {"type": "result", "is_error": False, "total_cost_usd": 0.25}
+
+    def call(*lines, err=""):
+        return agent_call.Call("no-such-session", 0.5, 0.0, out="\n".join(lines) + "\n", err=err)
+    assert call(said, json.dumps(final)).final == final and call(json.dumps(final)).cost == 0.25
+    assert call(said).final == {} and call(said).broke() == agent_call.UNREAD
+    assert call(said, "API Error: 529 Overloaded").broke() == call(said, err="overloaded").broke() == "provider"
+
+
 def test_a_question_passes_where_one_is_due_and_not_elsewhere(world):
     world.evaluation(tasks=("greet", "ask"))
     world.behave(["ask"], ["build"])
@@ -135,6 +155,26 @@ def test_an_evaluation_that_changed_is_not_pooled_with_the_old_one(world):
     committed(world.home)
     refused = world.run()
     assert refused.returncode == 1 and "was begun with another sample" in refused.stderr and len(world.calls()) == 2
+
+
+def test_the_files_a_task_gives_are_laid_over_the_sample(world):
+    laid = world.home / "tasks" / "greet" / "given"
+    (laid / "more").mkdir(parents=True)
+    (laid / "notes.py").write_text("GIVEN = True\n")
+    (laid / "more" / "star.py").write_text("STARS = []\n")
+    committed(world.home)
+    world.evaluation(tasks=("greet", "ask"))
+    world.behave(["build"], ["build"])
+    assert world.run("--keep").returncode == 0
+    seen = {}
+    for folder in world.tmp.glob("shop-eval-*"):
+        first = prepare.ran(["git", "rev-list", "--max-parents=0", "main"], folder / "notes").strip()
+        names = prepare.ran(["git", "ls-tree", "-r", "--name-only", first], folder / "notes").split()
+        task = "greet" if "more/star.py" in names else "ask"
+        seen.setdefault(task, []).append((prepare.ran(["git", "show", first + ":notes.py"], folder / "notes"), len(names)))
+    sample = (world.home / "sample" / "notes.py").read_text()
+    assert {text for text, _ in seen["greet"]} == {"GIVEN = True\n"} and {text for text, _ in seen["ask"]} == {sample}
+    assert len(seen["greet"]) == len(seen["ask"]) == 2 and seen["greet"][0][1] == seen["ask"][0][1] + 1
 
 
 def test_an_agent_is_given_its_arm_s_settings_and_no_way_out(world):

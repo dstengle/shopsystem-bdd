@@ -11,13 +11,15 @@ import pytest
 REPLY = "## Verdict\n\nThe reviewer's verdict.\n\n## Findings\n\nNone.\n"
 
 
-def _claude(monkeypatch, said):
+def _claude(monkeypatch, said, **structured):
+    """`claude -p` stood in for: its final result's `result` is `said`, its `structured_output` the rest, if any."""
     class Process:
         def __init__(self, args, **_):
             pass
 
         def communicate(self, timeout=None):
-            return json.dumps({"result": said, "total_cost_usd": 0.5}), ""
+            return json.dumps({"type": "result", "result": said, "total_cost_usd": 0.5,
+                               **({"structured_output": structured} if structured else {})}), ""
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
 
 
@@ -69,17 +71,17 @@ def test_an_empty_reply_keeps_no_findings_file_and_is_broken(monkeypatch, tmp_pa
 def test_an_agent_run_after_a_node_that_wrote_no_review_brief_keeps_nothing(monkeypatch, tmp_path):
     monkeypatch.setattr(nodes, "CONTEXT", str(tmp_path))
     (tmp_path / "brief.md").write_text("# Batch brief\n\nThe findings file it names.\n")
-    _claude(monkeypatch, 'Built.\n{"outcome": "done"}')
+    _claude(monkeypatch, '{"outcome": "done"}', outcome="done")
     state = {"because": {"node": "batches.resume", "outcome": "done", "content": str(tmp_path / "brief.md")}}
     out = rt.runner({"operation": "implementers.build", "invokes": {"plugin agent": "batch-implementer"}})(state)
     assert out["last"]["outcome"] == "done" and "reply" not in out["last"]["content"]
     assert sorted(p.name for p in tmp_path.iterdir()) == ["brief.md"]
 
 
-def test_an_agent_s_reply_reaches_the_routing_as_the_json_it_ends_with(monkeypatch, tmp_path):
+def test_an_agent_s_reply_reaches_the_routing_as_the_json_of_its_structured_output(monkeypatch, tmp_path):
     monkeypatch.setattr(nodes, "CONTEXT", str(tmp_path))
     said = {"outcome": "refused", "reason": "open question", "question": "Which reading is meant?"}
-    _claude(monkeypatch, "I cannot tell which reading is meant.\n\n%s" % json.dumps(said))
+    _claude(monkeypatch, json.dumps(said), **said)
     out = nodes.run_agent("batch-implementer", "Build t1.")
     assert json.loads(out["text"]) == said
     assert (out["outcome"], out["reason"]) == ("refused", "open question")

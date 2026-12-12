@@ -9,7 +9,7 @@ langgraph_source; the guard's own source is these two functions' and QUIET's (`G
 
 A grant gives an agent no tool its definition does not declare: one that declares no Bash, as pr-reviewer, which has no
 shell in the batch workflow, is given its definition again for the run with Bash added, which its grants narrow to the
-lookups (`defined`, i1469)."""
+lookups (`defined`, i1469); one held to a reply schema, with the tool the schema is held by (i1495)."""
 import inspect
 import json
 import os
@@ -142,23 +142,26 @@ def sed_writes(args):
     return None
 
 
-def defined(agent, grants, plugin):
-    """The words that give the plugin agent `agent` the Bash its node's read-only lookups need, where its definition in
-    the folder `plugin` declares its tools and Bash is none of them: `--agents` with that definition, its own
-    description, model and prompt, Bash added to its tools and the lookups named as its only shell (`NARROWED`). None
-    where its grants hold no such lookup or any other Bash, or it has no such definition: the file is never changed."""
+def defined(agent, grants, plugin, more=()):
+    """The words that give the plugin agent `agent` the Bash its node's read-only lookups need and each tool of `more`
+    (the one its reply schema is held by), where its definition in the folder `plugin` declares its tools and leaves one
+    of them out: `--agents` with that definition, its own description, model and prompt, what it lacks added to its
+    tools and, with Bash, the lookups named as its only shell (`NARROWED`). It is given no Bash where its grants hold no
+    such lookup or any other Bash. None where it lacks nothing or has no such definition: the file is never changed."""
     shell = [t for t in (grants or {}).get("allowed tools") or [] if t.split("(")[0] == "Bash"]
     path = os.path.join(plugin, "agents", agent + ".md")
-    if not shell or not set(shell) <= set(LOOKUPS) or not os.path.isfile(path):
+    wanted = (["Bash"] if shell and set(shell) <= set(LOOKUPS) else []) + list(more)
+    if not wanted or not os.path.isfile(path):
         return []
     with open(path, encoding="utf-8") as f:
         _, head, body = f.read().split("---\n", 2)
     held = {k: v.strip() for k, _, v in (x.partition(":") for x in head.splitlines())}
     tools = [t.strip() for t in held.get("tools", "").split(",") if t.strip()]
-    if not tools or "Bash" in tools:
+    added = [t for t in wanted if t not in tools]
+    if not tools or not added:
         return []
-    given = {"description": held.get("description", agent), "tools": tools + ["Bash"],
-             "prompt": body.strip() + NARROWED % ", ".join(LOOKUPS[t] for t in shell)}
+    narrowed = NARROWED % ", ".join(LOOKUPS[t] for t in shell) if "Bash" in added else ""
+    given = {"description": held.get("description", agent), "tools": tools + added, "prompt": body.strip() + narrowed}
     if held.get("model"):
         given["model"] = held["model"]
     return ["--agents", json.dumps({agent: given})]

@@ -3,7 +3,8 @@ hand-written scenarios kept beside its contract, the adapter spec's provider/<th
 contract.feature (contract_registry_folder's `held`), run against the installed claude, each prompting a
 plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as langgraph_nodes'
 `run_agent` prompts one, every hook disabled where a scenario says so (print#r5, i1457), its final result's session, tokens and denied calls read as a run's
-log keeps them (print#r6, i1471), its session the one it is given (print#r7, i1474). Marked provider, so the default run, which leaves that marker out, spends no model call; run
+log keeps them (print#r6, i1471), its session the one it is given (print#r7, i1474), its reply held to a reply schema or, its tools
+without StructuredOutput, to none (print#r8, r9, i1495). Marked provider, so the default run, which leaves that marker out, spends no model call; run
 with `-m provider`. Skipped where no claude is on the PATH or `claude auth status` says it is not logged in."""
 import json
 import os
@@ -13,6 +14,7 @@ import subprocess
 import uuid
 
 import contract_registry_folder
+import langgraph_reply
 import pytest
 from plumbing import layout, plugin_home
 from pytest_bdd import given, parsers, scenarios, then, when
@@ -71,12 +73,23 @@ def hooked_plugin(tmp_path, claude, name):
     return made
 
 
+@given(parsers.parse('a plugin agent whose tools are "{tools}"'), target_fixture="plugin")
+def tooled_plugin(tmp_path, claude, tools):
+    """Its definition given with --agents, as run_agent gives one it adds StructuredOutput to."""
+    given = {"description": "Runs what the prompt asks.", "model": "haiku", "tools": tools.split(", "),
+             "prompt": AGENT.split("---\n", 2)[2].strip()}
+    return {**plugin(tmp_path, claude), "agent": "runner", "defined": ["--agents", json.dumps({"runner": given})]}
+
+
 def prompt(plugin, words, more=()):
-    """claude -p as run_agent runs it: its standard output read as the final result, with its exit."""
-    args = [plugin["claude"], "-p", words, "--output-format", "json", "--setting-sources", "",
-            "--plugin-dir", str(plugin["folder"]), "--agent", plugin["agent"], *more]
+    """claude -p as run_agent runs it: its events, its final result read off them as run_agent reads it, its report,
+    and its exit."""
+    args = [plugin["claude"], "-p", words, *langgraph_reply.EVENTS, "--setting-sources", "", "--plugin-dir",
+            str(plugin["folder"]), "--agent", plugin["agent"], *plugin.get("defined", []), *more]
     done = subprocess.run(args, capture_output=True, text=True, cwd=plugin["work"], timeout=TIMEOUT)
-    return {"exit": done.returncode, "out": done.stdout, "err": done.stderr}
+    final, report, _ = langgraph_reply.printed(done.stdout)
+    return {"exit": done.returncode, "out": done.stdout, "err": done.stderr, "final": final, "report": report,
+            "events": [json.loads(x) for x in done.stdout.split("\n") if x.startswith("{")]}
 
 
 @when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)"'), target_fixture="run")
@@ -99,11 +112,12 @@ def prompts_granted(plugin, words, mode, tools):
 @when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)" with every hook disabled'),
       target_fixture="run")
 def prompts_unhooked(plugin, words):
-    """Prompted with every hook disabled, its events streamed so its session's start names the agents it loaded."""
-    run = prompt(plugin, words, [NO_HOOKS, "--output-format", "stream-json", "--verbose"])
-    events = [json.loads(x) for x in run["out"].splitlines() if x.strip().startswith("{")]
-    ended = [e for e in events if e.get("type") == "result"]
-    return {**run, "events": events, "out": json.dumps(ended[-1]) if ended else run["out"]}
+    return prompt(plugin, words, [NO_HOOKS])
+
+
+@when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)" with a reply schema'), target_fixture="run")
+def prompts_held(plugin, words):
+    return prompt(plugin, words, [*langgraph_reply.held_to("implementers.build"), "--permission-mode", "dontAsk"])
 
 
 @when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)" with a session id'), target_fixture="run")
@@ -114,7 +128,8 @@ def prompts_in_session(plugin, words):
 
 @pytest.fixture
 def result(run):
-    return json.loads(run["out"])
+    assert run["final"], run
+    return run["final"]
 
 
 @then("the Claude CLI's session names the plugin agent among its agents")
@@ -125,7 +140,7 @@ def loaded(plugin, run):
 
 @then("the Claude CLI prints one final result")
 def one_result(run, result):
-    assert isinstance(result, dict) and result.get("type") == "result", run
+    assert [e for e in run["events"] if e.get("type") == "result"] == [result], run
 
 
 @then(parsers.parse("the final result's is_error is {value}"))
@@ -136,6 +151,28 @@ def is_error(result, value):
 @then("the final result's result is the plugin agent's reply")
 def replied(result):
     assert isinstance(result.get("result"), str) and "ok" in result["result"].lower(), result
+
+
+@then("the final result's structured_output conforms to the reply schema")
+def conforms(result):
+    said, schema = result.get("structured_output"), langgraph_reply.schema_of("implementers.build")["properties"]
+    assert isinstance(said, dict) and said.get("outcome") in schema["outcome"]["enum"], result
+    assert set(said) <= set(schema) and all(isinstance(v, str) for v in said.values()), result
+
+
+@then("the final result's result is the text of its structured_output")
+def structured_text(result):
+    assert json.loads(result["result"]) == result["structured_output"], result
+
+
+@then(parsers.parse('the plugin agent\'s prose "{words}" is in the events before the final result'))
+def prose(run, words):
+    assert run["report"] and words in run["report"], run
+
+
+@then("the final result has no structured_output")
+def unstructured(result):
+    assert "structured_output" not in result, result
 
 
 @then("the final result's total_cost_usd is a number")

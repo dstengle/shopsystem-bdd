@@ -108,7 +108,8 @@ def ends(**more):
     print(json.dumps({"type": "result", "is_error": False, "result": "", "total_cost_usd": 0.25, **more}))
     sys.exit(0)
 def replies(**reply):
-    ends(result="Here it is. " + json.dumps(reply))
+    print(json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "Here it is."}]}}))
+    ends(result=json.dumps(reply), structured_output=reply)
 if what == "overloaded":
     ends(is_error=True, result="API Error: 529 Overloaded", total_cost_usd=0.0)
 if what == "budget":

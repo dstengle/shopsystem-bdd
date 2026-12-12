@@ -26,6 +26,10 @@ the run's own things are one node run, an exit node it returns sets the run's ou
 and a command's `bad usage` fails the run as broken, never routed. A run reads nothing and evaluates no condition
 (i1383, i1384).
 
+A plugin agent is held to the form of its reply by its own run (adapter decision 0016): it is prompted with the reply
+schema of its operation, its outcome, its reason and its question, and the prose it writes is kept in its node run as
+its report. The reviewer's reply is the findings form, held to no schema (r33, r34).
+
 A run keeps a log of its node runs (adapter decisions 0014 and 0015): `node-runs.jsonl` in the run folder, the batch's driver
 folder for a run of a batch, an entry for each node run as soon as its reply is read and before it is routed, so a run
 refused or stopped later keeps every node run that ended (r26-r32).
@@ -103,3 +107,9 @@ refused or stopped later keeps every node run that ended (r26-r32).
 
 ### [g32] An agent's permission denials are kept in the run log
 - [r32] While a graph has a run log and a node run of the graph has permission denials, when the graph runner keeps the node run, the graph runner shall keep a log entry in the run log that has the permission denials.
+
+### [g33] An agent's node run is prompted with the reply schema of its operation
+- [r33] While a node run of a graph node takes a next request and the graph node has a plugin agent and the graph node has an operation that has a reply schema, when the specification service runs a graph that has the node run, the graph runner shall prompt the plugin agent with the reply schema.
+
+### [g34] The prose an agent replies with is kept in its node run
+- [r34] When the Claude CLI completes the request to prompt a plugin agent and returns a final result that has a report, the graph runner shall keep a node run that has the report.

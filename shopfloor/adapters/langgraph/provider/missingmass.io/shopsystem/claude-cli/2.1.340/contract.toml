@@ -16,17 +16,21 @@ requirements = [
   "print#r5: While a client prompts a plugin agent with every hook disabled, the Claude CLI shall run no hook of the plugin and still load the plugin's agents.",
   "print#r6: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the session id of the run, the token usage of the run and the permission denials of the run.",
   "print#r7: When a client prompts a plugin agent with a session id, the Claude CLI shall run the plugin agent in the session of that session id.",
+  "print#r8: While the tools of a plugin agent hold StructuredOutput, when a client prompts the plugin agent with a reply schema, the Claude CLI shall print the prose of the plugin agent in the events before the final result and return a final result whose structured_output conforms to the reply schema.",
+  "print#r9: While the tools of a plugin agent leave StructuredOutput out, when a client prompts the plugin agent with a reply schema, the Claude CLI shall return a final result that has no structured_output and is no error.",
 ]
 terms = [
   "the Claude CLI (proper noun): The command-line tool `claude`, at the version installed, 2.1.340, run in print mode.",
   "plugin agent (noun): An agent a plugin defines, loaded from the plugin's folder with --plugin-dir and chosen with --agent.",
-  "final result (noun): The one JSON object `claude -p --output-format json` prints on its standard output once the agent's turn ends: `result`, the agent's reply as text; `is_error`, whether the run ended in an error; `total_cost_usd`, the run's cost in dollars; `session_id`, the session the agent ran in, which names its transcript; `usage`, the run's tokens, `input_tokens`, `output_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens`; `permission_denials`, each tool call the grants denied, its `tool_name` and its `tool_input`. `is_error` is true or false. The process exits 0 when a tool denied left the agent's work undone, `is_error` false and the tool in `permission_denials`, and exits 1 on a final result whose `is_error` is true, so the result is read, never the exit.",
+  "event (noun): One JSON object, a line of what `claude -p --output-format stream-json --verbose` prints on its standard output as the agent runs: its `type`, and, of type `assistant`, its `message`, whose `content` holds the agent's texts and tool calls, and its `parent_tool_use_id`, null but for a subagent's. The last of type `result` is the final result.",
+  "reply schema (noun): A JSON schema --json-schema holds the agent's reply to: the agent is given the tool StructuredOutput and replies by calling it. An agent whose definition declares its tools and leaves StructuredOutput out is held to nothing, with no word of it, whatever --allowedTools names; one that declares it needs no grant of it.",
+  "final result (noun): The one JSON object `claude -p` prints on its standard output once the agent's turn ends, alone with `--output-format json`, as its last event of type `result` with `stream-json`: `result`, the agent's reply as text, or, of one held to a reply schema, the text of its `structured_output`; `structured_output`, the object the agent replied with under a reply schema, left out where it gave none, the run then no error and its exit 0; `is_error`, whether the run ended in an error; `total_cost_usd`, the run's cost in dollars; `session_id`, the session the agent ran in, which names its transcript; `usage`, the run's tokens, `input_tokens`, `output_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens`; `permission_denials`, each tool call the grants denied, its `tool_name` and its `tool_input`. `is_error` is true or false. The process exits 0 when a tool denied left the agent's work undone, `is_error` false and the tool in `permission_denials`, and exits 1 on a final result whose `is_error` is true, so the result is read, never the exit.",
   "permission mode (noun): The mode --permission-mode grants the agent's tool calls: default, acceptEdits, plan or bypassPermissions.",
   "allowed tool (noun): A tool, or a tool with its argument pattern, --allowedTools lets the agent call without asking.",
   "project instructions (noun): Text --append-system-prompt adds to the agent's system prompt: the context's CLAUDE.md files, which `--setting-sources ''` would otherwise leave out with the project's settings.",
   "session id (noun): A UUID that names the session a plugin agent runs in, and so its transcript: the one --session-id gives, so that a client knows it of a run that ends with no final result, else one the Claude CLI makes.",
   "hook (noun): A command a plugin's hooks/hooks.json runs on an event of the session, its SessionStart hooks adding their output to the agent's first prompt; --settings '{\"disableAllHooks\": true}' disables every one, the plugin's agents still loaded.",
-  "prompt (verb, action): Run a plugin agent headless with `claude -p <prompt> --output-format json --setting-sources '' --plugin-dir <plugin> --agent <agent>`, with --settings '{\"disableAllHooks\": true}' as one word `--settings=<json>`, so no hook runs, adding --permission-mode and --allowedTools when the request grants them and --append-system-prompt when it gives project instructions and --session-id when it gives a session id; `--setting-sources ''` reads no user, project or local settings, so the agent has only the permissions the request grants. Forms: prompts, prompted. Frame: <actor> prompts <plugin agent>.",
+  "prompt (verb, action): Run a plugin agent headless with `claude -p <prompt> --output-format stream-json --verbose --setting-sources '' --plugin-dir <plugin> --agent <agent>`, with --settings '{\"disableAllHooks\": true}' as one word `--settings=<json>`, so no hook runs, adding --permission-mode and --allowedTools when the request grants them and --append-system-prompt when it gives project instructions and --session-id when it gives a session id and --json-schema when it gives a reply schema;`--setting-sources ''` reads no user, project or local settings, so the agent has only the permissions the request grants. Forms: prompts, prompted. Frame: <actor> prompts <plugin agent>.",
 ]
 
 [objects."plugin agent"]
@@ -41,6 +45,7 @@ attributes = [
   "session_id (text)",
   "usage (input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens: numbers)",
   "permission_denials (list of tool_name, tool_input)",
+  "structured_output (object, optional)",
 ]
 
 [operations."claude-cli.print"]
@@ -52,6 +57,7 @@ parameters = [
   "project instructions (text)",
   "settings (text)",
   "session id (text)",
+  "reply schema (text)",
 ]
 outcomes = [
   "returned → a final result",
@@ -64,4 +70,6 @@ requirements = [
   "print#r5: While a client prompts a plugin agent with every hook disabled, the Claude CLI shall run no hook of the plugin and still load the plugin's agents.",
   "print#r6: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the session id of the run, the token usage of the run and the permission denials of the run.",
   "print#r7: When a client prompts a plugin agent with a session id, the Claude CLI shall run the plugin agent in the session of that session id.",
+  "print#r8: While the tools of a plugin agent hold StructuredOutput, when a client prompts the plugin agent with a reply schema, the Claude CLI shall print the prose of the plugin agent in the events before the final result and return a final result whose structured_output conforms to the reply schema.",
+  "print#r9: While the tools of a plugin agent leave StructuredOutput out, when a client prompts the plugin agent with a reply schema, the Claude CLI shall return a final result that has no structured_output and is no error.",
 ]
