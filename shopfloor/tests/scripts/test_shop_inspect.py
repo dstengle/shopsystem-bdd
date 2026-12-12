@@ -1,7 +1,7 @@
 """shop_inspect: every part of the shop's configuration that is missing or wrong named at once, each with the command
 that mends it (b866, shop r8-r10, r12); a file out of its form named too, beside the rest (b990, r13); the remedy of the plugin
 version file followed to a passing inspection, the spec unchanged; the notes example's shop passing (r11); an `[agents]` key that is no agent role
-not named, an agent role's model out of form named (r23)."""
+not named, an agent role's model out of form named (r23), and a node setting of an operation no plugin agent runs (r27)."""
 import shutil
 import subprocess
 
@@ -142,3 +142,22 @@ def test_an_agents_key_that_is_no_agent_role_is_not_named_but_an_out_of_form_mod
     delivery.parent.mkdir(parents=True, exist_ok=True)
     delivery.write_text('[agents]\nplanner = "opus"\nimplementer = "gpt"\n')
     assert [name for name, _ in shop_inspect.agents(tmp_path)] == ["agent role:implementer"]
+
+
+def test_a_node_setting_of_an_operation_bound_to_no_plugin_agent_is_named(tmp_path):
+    """i1459: an operation with a script command's binding, one with none, and a table out of form; one in its form is
+    not named, nor is any for its binding while the graph adapter contract cannot be read."""
+    lay = layout.located(tmp_path)
+    for folder in (lay.delivery.parent, lay.adapter_contracts):
+        folder.mkdir(parents=True, exist_ok=True)
+    contract = lay.adapter_contracts / "graph.toml"
+    contract.write_text('[nodes."notes.add"]\nagent = "a"\n[nodes."notes.file"]\ncommand = "notes file"\n')
+    lay.delivery.write_text("".join('nodes."notes.%s" = { effort = "%s" }\n' % x for x in (
+        ("add", "low"), ("file", "low"), ("list", "low"))))
+    found = dict(shop_inspect.nodes(tmp_path))
+    assert list(found) == ["node setting:notes.file", "node setting:notes.list"]
+    assert all("binds it to no plugin agent" in x and "shop work settings set" in x for x in found.values())
+    contract.write_text("nodes = [")
+    assert shop_inspect.nodes(tmp_path) == []
+    lay.delivery.write_text("nodes = 3\n")
+    assert [name for name, _ in shop_inspect.nodes(tmp_path)] == ["node setting:nodes"]

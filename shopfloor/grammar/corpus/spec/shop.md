@@ -394,3 +394,56 @@ shall [x1: agent the person (constant), x4: service the shop service (constant),
     request(e2, shop.locate, subject: x4, object: x3)
     complete(e3, subject: x4, object: x5)
 ```
+
+## r25
+From: i1459 r25.
+
+```reading
+While a settings file holds an agent role and the agent effort of the agent role does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the agent role.
+shall [x4: artifact the delivery settings form (constant), x5: agent the person (constant), x6: shop "the shop the request is made in" (indexical), x7: service the shop service (constant), x8: check "the check the trigger makes" (indexical)]
+  while [x1: settings file, x2: agent role, x3: agent effort]
+    in(x2, x1)
+    of(x3, x2)
+    not
+      conforms(x3, x4)
+  if
+    request(e1, shop.inspect, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```
+
+## r26
+From: i1459 r26.
+
+```reading
+While a settings file holds an agent role and the plugin agent of the agent role does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the agent role.
+shall [x4: artifact the delivery settings form (constant), x5: agent the person (constant), x6: shop "the shop the request is made in" (indexical), x7: service the shop service (constant), x8: check "the check the trigger makes" (indexical)]
+  while [x1: settings file, x2: agent role, x3: plugin agent]
+    in(x2, x1)
+    of(x3, x2)
+    not
+      conforms(x3, x4)
+  if
+    request(e1, shop.inspect, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```
+
+## r27
+From: i1459 r27.
+
+```reading
+While a settings file holds a node setting and the node setting does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the node setting.
+shall [x3: artifact the delivery settings form (constant), x4: agent the person (constant), x5: shop "the shop the request is made in" (indexical), x6: service the shop service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: settings file, x2: node setting]
+    in(x2, x1)
+    not
+      conforms(x2, x3)
+  if
+    request(e1, shop.inspect, subject: x4, object: x5)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+```

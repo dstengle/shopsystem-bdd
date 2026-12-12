@@ -230,7 +230,7 @@ class Calls:
     def Popen(self, args, **more):
         session, budget = str(uuid.uuid4()), self.attempt.task.budget
         args = [*args, "--session-id", session, "--max-budget-usd", "%.2f" % budget,
-                *(["--effort", self.effort] if self.effort else []),
+                *(["--effort", self.effort] if self.effort and "--effort" not in args else []),
                 "--disallowedTools", *("Read(/%s/**)" % d for d in self.attempt.denied)]
         more["env"] = prepare.environment(self.place.env, more.get("env"))
         self.last = Call(session, budget, time.monotonic())

@@ -1,8 +1,10 @@
 """langgraph_target's graph adapter contract (i1244, i1274): a contract out of its form refused naming its line, one
 in it read, a node binding's grants and agent role in their form; the things a graph's entry operation takes (i1383)."""
+import agent_models
+import langgraph_choices
 import langgraph_target
 import pytest
-from plumbing import layout
+from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 
 
@@ -62,7 +64,7 @@ def test_a_node_binding_grants_its_agent_a_permission_mode_and_allowed_tools(tmp
 
 
 def test_a_node_binding_names_the_agent_role_its_agent_model_is_of(tmp_path):
-    """graph-runner r24, r25 (i1453): a plugin agent's `role`, one of agent_models' roles, runs it on that role's
+    """graph-runner r30, r38 (i1453): a plugin agent's `role`, one of agent_models' roles, runs it on that role's
     model, a role the settings do not hold on its default; a command's role, or a role no agent role is, refused naming
     the binding's line."""
     ok = '[nodes."notes.add"]\ncommand = "notes add"\n'
@@ -73,8 +75,12 @@ def test_a_node_binding_names_the_agent_role_its_agent_model_is_of(tmp_path):
     lay = layout.located(tmp_path)
     lay.delivery.parent.mkdir(parents=True, exist_ok=True)
     lay.delivery.write_text('[agents]\nfixer = "haiku"\n')
-    models = langgraph_target.models(tmp_path)
-    assert langgraph_target.agent_model({"agent": "a", "role": "fixer"}, models) == "haiku"
-    assert langgraph_target.agent_model({"agent": "a", "role": "reviewer"}, models) == "opus"
-    assert langgraph_target.agent_model({"agent": "a"}, models) is None
-    assert langgraph_target.agent_model({"command": "notes add", "role": "fixer"}, models) is None
+
+    def model(binding):
+        node = {"operation": "notes.file", "invokes": langgraph_target.invokes(binding),
+                "role": langgraph_target.agent_role(binding)}
+        return langgraph_choices.chosen_of(node, agent_models.read(tmp_path), plugin_home.HOME)["model"]
+    assert model({"agent": "a", "role": "fixer"}) == "haiku"
+    assert model({"agent": "a", "role": "reviewer"}) == "opus"
+    assert model({"agent": "a"}) is None
+    assert langgraph_target.agent_role({"command": "notes add", "role": "fixer"}) is None

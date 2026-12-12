@@ -6,7 +6,7 @@ The graph runner is today's runtime of a program (langgraph_runtime*, embedded b
 a program as data, wiring only, its graph nodes operations of the notes service, run as `python3 <program> --inputs
 <json>` in the scenario's repository, its final state or its refusal read back (`run`). A graph node's script command
 is a stand-in (`NODE`) whose words are the outcome and the reason it gives back; a plugin agent's is a stand-in
-`claude` on the run's PATH giving back each agent's outcome and cost, and the `--model` it was run with, logging
+`claude` on the run's PATH giving back each agent's outcome and cost, its name, and the `--model` and `--effort` it was run with, logging
 the `--allowedTools` and the prompt it was run with (`CLAUDE`, `asked`), and making each tool call the scenario
 gives its agent as a shell call in its environment, logging its exit and the files it wrote (`calls`, `denied`, r28);
 the route command a stand-in
@@ -30,6 +30,7 @@ EARLIER = ["notes.add", "notes.file", "notes.label", "notes.list", "notes.tag", 
 OUTCOMES = ["done", "added", "filed", "labelled", "listed", "tagged", "linked"]
 COSTS = [0.01, 0.02, 0.04, 0.08, 0.16, 0.32, 0.64]
 UNRUN, UNTAKEN = "notes.unrun", "graph node outcome no graph transition takes"
+RAN_WITH = {"agent model": "model", "agent effort": "effort", "plugin agent": "agent"}     # a node run's fields of them
 TAKES = [{"name": "note", "positional": 1, "option": None, "flag": False, "kind": "note"}]
 HAS = re.compile(r"^the node run (\w+) has the (operation outcome|cost) (\w+)$")
 STAND_IN = """import json, sys
@@ -57,7 +58,7 @@ CLAUDE = """#!%s
 import json, os, subprocess, sys
 agent = sys.argv[sys.argv.index("--agent") + 1]
 said = json.loads(%r)[agent]
-model = sys.argv[sys.argv.index("--model") + 1] if "--model" in sys.argv else None
+model, effort = (sys.argv[sys.argv.index(o) + 1] if o in sys.argv else None for o in ("--model", "--effort"))
 at = sys.argv.index("--allowedTools") + 1 if "--allowedTools" in sys.argv else len(sys.argv)
 calls = []
 for call in json.loads(%r).get(agent, []):
@@ -67,7 +68,8 @@ for call in json.loads(%r).get(agent, []):
 with open(%r, "a") as f:
     f.write(json.dumps({"agent": agent, "prompt": sys.argv[sys.argv.index("-p") + 1], "calls": calls,
                         "tools": [x for x in sys.argv[at:] if not x.startswith("--")]}) + "\\n")
-print(json.dumps({"result": json.dumps({"outcome": said[0], "model": model}), "total_cost_usd": said[1]}))
+print(json.dumps({"result": json.dumps({"outcome": said[0], "agent": agent, "model": model, "effort": effort}),
+                  "total_cost_usd": said[1]}))
 """
 
 
@@ -212,7 +214,8 @@ def kept(w, name, positive=True):
 
 def has_run(w, step):
     """`the node run n4 has the operation outcome o2`, `the node run n6 has the cost c1`, `the node run n2 has the agent
-    model a3`: each run of its node, an agent model's the model its node run keeps and its agent was run with; an agent
+    model a3`: each run of its node, an agent model's, an agent effort's and a plugin agent's the one its node run keeps
+    and its agent was run with; an agent
     tool's among the allowed tools its agent was run with, an agent prompt's the prompt it was given (r26, r27)."""
     of = kind(w, step, step.names[-1])
     held = [r for r in w["ran"].get("runs") or [] if r.get("node") == w["bound"][step.names[0]]]
@@ -221,11 +224,11 @@ def has_run(w, step):
         got = [a[field] for a in w["asked"] if a["agent"] == w["bound"][step.names[0]]]
         assert held and got and all(want in g if field == "tools" else g == want for g in got), (step.text, want, got)
         return
-    field = {"cost": "cost", "agent model": "model"}.get(of, "outcome")
+    field = {"cost": "cost", **RAN_WITH}.get(of, "outcome")
     want = float(w["bound"][step.names[-1]]) if field == "cost" else w["bound"][step.names[-1]]
     assert held and all(r.get(field) == want for r in held), (step.text, w["bound"], w["ran"])
-    if field == "model":
-        assert all((r.get("content") or {}).get("model") == want for r in held), (step.text, held)
+    if of in RAN_WITH:
+        assert all((r.get("content") or {}).get(field) == want for r in held), (step.text, held)
 
 
 def denied(w, run, call):
