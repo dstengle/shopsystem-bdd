@@ -727,3 +727,19 @@ graph: batches.run
 graph: batches.run
 - [r412] While a batch is `building` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review of the batch holds a review finding and the review finding is `open` and the triage of the review finding is `fix now` and the review finding cites an item in the batch and the status of the item is not `needs-input`, when the batches service completes the request to resume the batch, the driver shall correct the review finding.
 
+### [g413] A batch another run holds refuses a second run, naming the run that holds it
+graph: batches.run
+- [r413] While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `running`, if the person runs the batch, then the batches service shall refuse the request and name the driving run and the `batch held by another run` reason.
+
+### [g414] A building batch that no run holds is held by the run that starts
+- [r414] While a batch is `building` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.
+
+### [g415] A batch in review that no run holds is held by the run that starts
+- [r415] While a batch is `in-review` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.
+
+### [g416] The hold on a batch ends with its run
+- [r416] While a driving run holds a batch and the driving run is `running`, when the driver ends the driving run, the batches service shall set the status of the driving run to `ended` and keep a batch that the driving run does not hold.
+
+### [g417] A batch held by a run that no longer runs is taken over
+- [r417] While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `lost`, when the person runs the batch, the batches service shall set the status of the driving run to `ended` and keep another driving run that holds the batch.
+

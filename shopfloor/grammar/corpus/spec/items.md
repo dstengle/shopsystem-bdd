@@ -8,7 +8,7 @@ While an item is `shaped` and the item meets the readiness bar, when the person 
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x3: agent the person (constant), x4: service the backlog service (constant)]
   while [x1: item]
     status(x1) = `shaped`
-    meet(subject: x1, object: x2)
+    meet#2(subject: x1, object: x2)
   when
     request(e1, backlog.ready, subject: x3, object: x1)
   response
@@ -24,14 +24,14 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item]
     status(x1) = `shaped`
     not
-      meet(subject: x1, object: x2)
+      meet#2(subject: x1, object: x2)
   if
     request(e1, backlog.ready, subject: x3, object: x1)
   response
     refuse(e2, subject: x4, object: x5)
     every [x6: bar check]
       not
-        meet(subject: x1, object: x6)
+        meet#2(subject: x1, object: x6)
       scope
         name(e3, subject: x4, object: x6)
 ```
@@ -514,7 +514,7 @@ While an item is `ready` and the item meets the readiness bar, when the person r
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x3: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
   while [x1: item]
     status(x1) = `ready`
-    meet(subject: x1, object: x2)
+    meet#2(subject: x1, object: x2)
   when
     request(e1, backlog.ready, subject: x3, object: x1)
   response
@@ -531,14 +531,14 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item]
     status(x1) = `ready`
     not
-      meet(subject: x1, object: x2)
+      meet#2(subject: x1, object: x2)
   if
     request(e1, backlog.ready, subject: x3, object: x1)
   response
     refuse(e2, subject: x4, object: x5)
     every [x6: bar check]
       not
-        meet(subject: x1, object: x6)
+        meet#2(subject: x1, object: x6)
       scope
         name(e3, subject: x4, object: x6)
 ```
@@ -892,7 +892,7 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
     in(x2, x1)
     not [x3: requirement]
       in(x3, x1)
-    meet(subject: x1, object: x4)
+    meet#2(subject: x1, object: x4)
   when
     request(e1, backlog.ready, subject: x5, object: x1)
   response
@@ -1079,7 +1079,7 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
     move(subject: x1, object: x2)
     not [x3: requirement]
       in(x3, x1)
-    meet(subject: x1, object: x4)
+    meet#2(subject: x1, object: x4)
   when
     request(e1, backlog.ready, subject: x5, object: x1)
   response
@@ -1094,7 +1094,7 @@ While an item is `shaped` and the item meets the readiness bar and a capability 
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant)]
   while [x1: item, x3: capability, x4: requirement id]
     status(x1) = `shaped`
-    meet(subject: x1, object: x2)
+    meet#2(subject: x1, object: x2)
     in(x4, x1)
     in(x4, x3)
   when
@@ -1111,7 +1111,7 @@ While an item is `ready` and the item meets the readiness bar and a capability h
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant), x7: request "the request the trigger makes" (indexical)]
   while [x1: item, x3: capability, x4: requirement id]
     status(x1) = `ready`
-    meet(subject: x1, object: x2)
+    meet#2(subject: x1, object: x2)
     in(x4, x1)
     in(x4, x3)
   when
@@ -1132,7 +1132,7 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
     import#4(subject: x1, object: x2)
     not [x3: requirement]
       in(x3, x1)
-    meet(subject: x1, object: x4)
+    meet#2(subject: x1, object: x4)
   when
     request(e1, backlog.ready, subject: x5, object: x1)
   response
@@ -1150,7 +1150,7 @@ shall [x4: readiness bar "the readiness bar of the plugin that runs the command"
     retire#7(subject: x1, object: x2)
     not [x3: requirement]
       in(x3, x1)
-    meet(subject: x1, object: x4)
+    meet#2(subject: x1, object: x4)
   when
     request(e1, backlog.ready, subject: x5, object: x1)
   response
@@ -1173,7 +1173,7 @@ shall [x7: readiness bar "the readiness bar of the plugin that runs the command"
     distinct(x6, x3)
     mean(subject: x6, object: x5)
     retire#7(subject: x1, object: x6)
-    meet(subject: x1, object: x7)
+    meet#2(subject: x1, object: x7)
   when
     request(e1, backlog.ready, subject: x8, object: x1)
   response
@@ -1233,7 +1233,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
     in(x2, x1)
     not [x4: requirement]
       in(x4, x1)
-    meet(subject: x1, object: x5)
+    meet#2(subject: x1, object: x5)
   when
     request(e1, backlog.ready, subject: x6, object: x1)
   response
@@ -1252,7 +1252,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
     in(x2, x1)
     not [x4: requirement]
       in(x4, x1)
-    meet(subject: x1, object: x5)
+    meet#2(subject: x1, object: x5)
   when
     request(e1, backlog.ready, subject: x6, object: x1)
   response
@@ -1525,7 +1525,7 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
   while [x1: item, x2: report]
     refer#6(subject: x1, to: x2)
     status(x1) = `shaped`
-    meet(subject: x1, object: x3)
+    meet#2(subject: x1, object: x3)
   when
     request(e1, backlog.ready, subject: x4, object: x1)
   response [x6: entry]
@@ -1864,7 +1864,7 @@ shall [x3: shared vocabulary "the shared vocabulary of this bounded context" (in
     in(x2, x1)
     use(subject: x4, object: x2)
     in(x4, x1)
-    meet(subject: x1, object: x5)
+    meet#2(subject: x1, object: x5)
   when
     request(e1, backlog.ready, subject: x6, object: x1)
   response

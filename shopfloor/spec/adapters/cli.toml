@@ -2641,7 +2641,19 @@ requirements = [
   "batches#r408: While a batch is not `awaiting-merge` and `langgraph` is `installed` and a program run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch with the program driver, the batches service shall return the operation outcome and name the proposed change.",
   "batches#r409: While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch with the program driver, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.",
   "batches#r410: When the person runs a batch without the program driver, the batches service shall not keep a program run of the batch.",
+  "batches#r413: While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `running`, if the person runs the batch, then the batches service shall refuse the request and name the driving run and the `batch held by another run` reason.",
+  "batches#r414: While a batch is `building` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.",
+  "batches#r415: While a batch is `in-review` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.",
+  "batches#r417: While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `lost`, when the person runs the batch, the batches service shall set the status of the driving run to `ended` and keep another driving run that holds the batch.",
 ]
 [operations."batches.run".parameters]
 batch = { positional = 1, example = "batch-1" }
 "program driver" = { option = "--program-driver", flag = true }
+
+[operations."batches.end"]
+command = "work batch end"
+requirements = [
+  "batches#r416: While a driving run holds a batch and the driving run is `running`, when the driver ends the driving run, the batches service shall set the status of the driving run to `ended` and keep a batch that the driving run does not hold.",
+]
+[operations."batches.end".parameters]
+"driving run" = { positional = 1, example = "driving-run-1" }

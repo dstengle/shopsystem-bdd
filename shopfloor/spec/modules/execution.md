@@ -97,6 +97,7 @@ service batches
   operation run(batch, program driver (flag)) by the person  outcomes: returned → the batch step | done → the batch | refused
   operation brief(batch)  outcomes: done → the review brief
   operation route(node run, batch)  outcomes: returned → every next request and the exit node | refused: graph node outcome no graph transition takes, graph node refused with no next request
+  operation end(driving run) by the driver  outcomes: done
 
 service reviews
   operation review(change)  outcomes: done → the review | failed
@@ -311,4 +312,9 @@ object langgraph kind of graph library
 object agent effort kind of setting value
 
 object plugin agent kind of text
+
+object driving run
+  attributes: status: running | ended | lost
+  lifecycle status: running → ended; running → lost; lost → ended
+  relations: holds → batch (one)
 ```
