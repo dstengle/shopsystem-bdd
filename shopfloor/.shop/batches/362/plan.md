@@ -17,7 +17,7 @@ pull_request:
 | t1 | i1469 | done | batch-362-i1469 |
 | t2 | i1473 | done | batch-362-i1473 |
 | t3 | i1471 | done | batch-362-i1471 |
-| t4 | i1460 | running | batch-362-i1460 |
+| t4 | i1460 | done | batch-362-i1460 |
 
 ## Plan
 
