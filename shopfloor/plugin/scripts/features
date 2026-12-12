@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Read Gherkin feature files without the test runner, and generate them from codified capabilities."""
 import argparse
-import importlib.util
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from features_bindings import cmd_bindings
 from features_gherkin import load
+from features_registry import registry
 from features_report import cmd_count, cmd_deprecated, cmd_list
 import features_test
 from model_parse import frontmatter
-from plumbing import layout, plugin_home
+from plumbing import layout
 from plumbing.shop_refused import Refused
 from adapter_cli_respond import prepare, respond
 
@@ -69,7 +69,9 @@ contract:
     requirement its capability lists in `unbuilt:` needs no handler. DIR,
     the features and the handler registry are those of --root (given before
     the subcommand or after it), so a worktree is audited with its own
-    handlers from any folder.
+    handlers from any folder. Where neither that context nor the plugin's
+    own holds a step vocabulary (vocab.py), the audit is refused naming the
+    context, and nothing is audited.
 
   - test [--root <folder>] [<pytest argument>...] runs pytest with -p
     work_items and the plugin's scripts on PYTHONPATH, by the interpreter
@@ -143,21 +145,6 @@ def cmd_generate(args):
             print("differs: %s" % shown)
             differs = 1
     return differs
-
-
-def registry(root):
-    """The handler registry, loaded once as `vocab`: the step vocabulary of the context at `root`, its tests'
-    scenarios/vocab.py, else that of the context the plugin's home is part of (tests are a context's, never the
-    plugin's: decision 0170, b1062)."""
-    if "vocab" not in sys.modules:
-        path = layout.located(root).scenarios / "vocab.py"
-        if not path.is_file():
-            path = layout.located(layout.context_folder(plugin_home.HOME)).scenarios / "vocab.py"
-        path = str(path)
-        spec = importlib.util.spec_from_file_location("vocab", path)
-        sys.modules["vocab"] = module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-    return sys.modules["vocab"]
 
 
 def steps_of(path):

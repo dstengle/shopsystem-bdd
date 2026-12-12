@@ -28,6 +28,7 @@ W = shared("shop_feature_file_tools_world", "feature_file_tools_world.py")
 GEN = shared("shop_feature_file_tools_capability", "feature_file_tools_capability.py")
 ORDER = shared("shop_feature_file_tools_order", "feature_file_tools_order.py")
 WS = shared("shop_feature_file_tools_workspace", "feature_file_tools_workspace.py")     # i1437
+VOC = shared("shop_feature_file_tools_vocabulary", "feature_file_tools_vocabulary.py")     # i1502
 
 INDEX = ("---\nid: bounded-context/ex.com/prod/ctx\nlanguage: codified-2\nimports: [cli]\n---\n# ctx\n\n## Glossary\n\n"
          "- **the person** (proper noun): the human who runs the tools. Kind of: agent.\n"     # what r1 of g111's
@@ -37,7 +38,7 @@ KINDS = ("feature file", "scenario", "scenario title", "tag", "requirement tag",
          "scenario outline", "examples row", "rule block", "subdirectory", "replacement", "search text", "binding",
          "scenarios call", "test module", "step", "feature", "requirement", "requirement group", "universal condition",
          "capability", "handler", "act", "referent", "description", "precondition", "count", "restriction",
-         "upper bound", "instance", "counter-example", "boundary", "given step", "order", "verb", "workspace") + GEN.REQ.KINDS
+         "upper bound", "instance", "counter-example", "boundary", "given step", "order", "verb", "workspace", VOC.KIND) + GEN.REQ.KINDS
 FILES = ("`features count`", "`features list`", "`features deprecated`", "`features bindings`")
 
 
@@ -69,7 +70,7 @@ def given_k(step):
 
 
 @W.own("GivenDoes", "has", "contain", "bind", "use", "conform", "entail", "holds", "bring in", "precede", "allow",
-       "assert", "mention", "take", "make", "govern", "introduce")
+       "assert", "mention", "take", "make", "govern", "introduce", "exist")
 def given_does(step):
     W.record(step)
     w = W.world(step)
@@ -134,7 +135,9 @@ def runs(step):
     args = before + shlex.split(step.command.strip("`"))[1:]
     for code, text in step.options:
         args += [code.strip("`")] + ([argument(w, text)] if text else [])
-    step.context["result"] = step.run("features", *args, *names)
+    VOC.held(step, w)
+    program, env = VOC.installed(step) if VOC.absent(w) else ("features", None)     # no step vocabulary (i1502)
+    step.context["result"] = step.run(program, *args, *names, env=env)
 
 
 # --- the Thens ----------------------------------------------------------------------------------------------------
@@ -147,6 +150,8 @@ def result(step):
 def said(step, np):
     """What output shows of a noun phrase: a number as `total <n>`, a code as it is, an instance by its value."""
     w = W.world(step)
+    if np == "this bounded context":     # by its id (i1502)
+        return VOC.CONTEXT
     if np.startswith("the number of scenarios of "):
         f = W.ref(np)
         return "total %d" % sum(W.owner(w, s) == f for s in W.free(w))
@@ -222,6 +227,7 @@ def then_does(step):
         GEN.uses(step, w)
     elif step.term == "refuse":
         assert done.returncode != 0, done.stdout
+        assert not VOC.absent(w) or done.gave("refused"), (done.outcome, done.stdout, done.stderr)     # no failed check
     elif step.term == "name":
         assert said(step, step.nps[0]) in done.stdout + done.stderr, (step.nps[0], done.stdout, done.stderr)
     elif step.term == "has":
