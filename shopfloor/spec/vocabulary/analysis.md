@@ -9,7 +9,6 @@ module: analysis
 ## Terms
 
 - **analysis tool** (noun) → object analysis tool. A package `tools` probes and installs.
-- **pip command** (noun) → object pip command. The command `<interpreter> -m pip install <package>` that `tools install` runs for one analysis tool.
 - **coverage map** (noun) → object coverage map. What `tools map` writes under `.shop/scratch/tools/coverage`, made at one commit. This: the coverage map of this repository.
 - **reference** (noun) → object reference. A use of a name the project defines, written `path:line`.
 - **finding** (noun) → object finding. What ruff, vulture or import-linter reports.
@@ -80,8 +79,6 @@ module: analysis
 - **`gf`** (proper noun) → object gf. The Grammatical Framework binary, which `tools install` unpacks from the Debian package of its release.
 - **`pgf`** (proper noun) → object pgf. The Python runtime of GF, the wheel `pgf` at the version the plugin pins.
 - **`dpkg-deb`** (proper noun) → object dpkg-deb. The unpacker of Debian packages, which `tools install` does not need since it reads the data archive of the Debian package of GF itself.
-- **install command** (noun) → object install command. The command a session runs to install the toolchain by the scripts directory of the plugin, `python3 <scripts>/shop tools install`, which resolves in any repository, never `python3 scripts/shop tools install`.
-- **venv command** (noun) → object venv command. The command that makes the virtualenv `.venv` of the repository, after which a session runs the install command again with the Python interpreter of that virtualenv.
 - **`without asking the person`** (proper noun) → object without asking the person. The note of the SessionStart hook that the session installs the toolchain itself, without asking the person.
 - **externally-managed** (noun) → value Python interpreter.management externally-managed. An interpreter that pip refuses to install into, as PEP 668 marks it.
 - **management** (attribute) → attribute Python interpreter.management. Whether pip may install into the Python interpreter or it is marked as managed by the system.
@@ -90,7 +87,10 @@ module: analysis
 - **support** (attribute) → attribute platform.support. Whether the install of the toolchain installs the grammar tools on the platform.
 - **supported** (adjective) → value platform.support supported. A platform the grammar tools are installed for: Linux x86_64.
 - **unsupported** (adjective) → value platform.support unsupported. A platform the grammar tools are not installed for, where the install of the toolchain is refused.
-- **platform note** (noun) → object platform note. The note of the SessionStart hook that the grammar tools are installed on Linux x86_64 only, and that a devcontainer or a GF built by hand and named by `$SHOPSYSTEM_GF` stands in for it, in place of the install command.
 - **revision file** (noun) → object revision file. The file `coverage.at` that `tools map` writes beside a coverage map, holding the revision the coverage map was made at.
 - **base revision** (noun) → object base revision. A commit a lint request names, the Python files that differ from it being the ones linted.
 - **line count** (noun) → object line count. The number of lines a Python file holds, as `tools size` counts them.
+- **pip installation** (noun) → object pip installation. How one analysis tool is installed with pip, as `tools install` runs it: `<interpreter> -m pip install <package>`. Plural: pip installations.
+- **installation** (noun) → object installation. How a session installs the toolchain, by the scripts directory of the plugin: `python3 <scripts>/shop tools install`, which resolves in any repository, never `python3 scripts/shop tools install`. Plural: installations.
+- **virtualenv creation** (noun) → object virtualenv creation. How the virtualenv `.venv` of the repository is made, after which a session installs the toolchain again with the Python interpreter of that virtualenv. Plural: virtualenv creations.
+- **platform note** (noun) → object platform note. The note of the SessionStart hook that the grammar tools are installed on Linux x86_64 only, and that a devcontainer or a GF built by hand and named by `$SHOPSYSTEM_GF` stands in for it, in place of the installation of the toolchain.
