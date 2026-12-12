@@ -1,7 +1,8 @@
-"""Handlers of batches' fanned-out transition line r312 (i1342, decision 0193): every open `fix now` finding no commit
-cites corrected once its review is concluded. batches_handlers_driven_review's When leaves the batch as the reply does
-and routes the conclusion (`work batch route --from reviews.conclude --outcome done`), its response kept in that
-module's world; here the Thens reading the route's requests to correct (`implementers.correct`, each of r312, its
+"""Handlers of batches' fanned-out transition lines r312 and r395 (i1342, i1483, decision 0193): every open `fix now`
+finding no commit cites corrected once its review is concluded, or its batch resumed with every task done.
+batches_handlers_driven_review's When leaves the batch as the reply does and routes the conclusion or the resume (`work
+batch route --from reviews.conclude` or `batches.resume`, `--outcome done`), its response kept in that module's world;
+here the Thens reading the route's requests, corrections alone (`implementers.correct`, each of the scenario's line, its
 review finding on the batch's item, with the item's task branch) and how batch.js dispatches one agent for each. A
 refused submit's repairs: batches_handlers_route_review."""
 import sys
@@ -12,12 +13,16 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g312"}
+GROUPS = {"g312", "g395"}
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 
+def _scenario(step):
+    return sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
+
+
 def mine(step):
-    found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
+    found = _scenario(step)
     return found is not None and found.feature.filename.endswith("/batches.feature") and bool(GROUPS & set(found.tags))
 
 
@@ -41,11 +46,13 @@ def _fans_out(call, over):
 
 
 def _correcting(step):
-    """The review findings the route's requests correct, each of r312, on the batch's item and its task's branch."""
+    """The review findings the route's requests correct, each of the scenario's line, on the batch's item and its
+    task's branch; the route requests nothing else, no submit of the batch (r395)."""
     found = step.context.get("driven_review", {}).get("routed")
     assert found is not None, step.text
     held = [r for r in found["requests"] if r["operation"] == "implementers.correct"]
-    assert held and all(r["lines"] == ["batches#r312"] for r in held), (step.text, found)
+    line = "batches#r%s" % next(t for t in _scenario(step).tags if t in GROUPS)[1:]
+    assert held and held == found["requests"] and all(r["lines"] == [line] for r in held), (step.text, found)
     named = [n for n in step.context["given"].get("item", {}) if n in step.context.get("items", {})]
     item = B.ident(named[0] if named else T.OWN_IN)
     branch = "%s-%s" % (T.batch_name(step, next(iter(step.context["given"]["batch"]))), item)
