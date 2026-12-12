@@ -196,3 +196,4 @@ module: execution
 - **mend** (verb, action) → operation reviews.mend. The pr-reviewer dispatch that gave a reply replies again in one turn, told every slip in the reply, and reads nothing again. Forms: mends, mended. Frame: <actor> mends <review>.
 - **slip** (noun) → object slip. One way a reply of `pr-reviewer` departs from the findings form or from what it reviews, as a line the form does not have, a finding to fix now that cites no item in the batch, an earlier finding it leaves out or a place the proposed change does not hold. Plural: slips.
 - **place** (noun) → object place. The file and line a review finding says it is at, held by a proposed change when the line is in a hunk of the change to that file, the context lines of the hunk among them. Plural: places.
+- **write** (verb, state) → relation kept change.writes. The kept change is the last that changed a line of the passage. Forms: writes, wrote, written. Frame: <kept change> writes <passage>.

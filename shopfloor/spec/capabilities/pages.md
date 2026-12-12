@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r10, r11, r12]
 ---
 
 # Pages
@@ -43,4 +43,13 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g9] The page of a requirement links back to the item that holds it
 - [r9] While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link back for the item.
+
+### [g10] The page of a Python file links, beside each passage, the item whose commit last changed it
+- [r10] While a Python file holds a passage and a kept change that writes the passage cites an item, when the person opens an artifact name that identifies the Python file, the pages service shall return a link for the item that marks the passage.
+
+### [g11] A passage whose last commit names no item has no link beside it
+- [r11] While a Python file holds a passage and no kept change that cites an item writes the passage, when the person opens an artifact name that identifies the Python file, the pages service shall not return a link that marks the passage.
+
+### [g12] The page of an item links each Python file its commits changed
+- [r12] While a kept change that touches a Python file cites an item, when the person opens an artifact name that identifies the item, the pages service shall return a link for the Python file.
 
