@@ -8,7 +8,6 @@ of the evaluations capability (`mine`) and passes on every other."""
 import re
 import sys
 
-import measure_evaluation
 from vocab import handler
 
 W = sys.modules["shop_work_queue_world"]
@@ -71,6 +70,7 @@ def evaluation(w):
 
 
 def compared(tasks, attempts):
+    import measure_evaluation       # here, since `features vocab --check` loads this file beside the base's scripts
     return measure_evaluation.compared(tasks, attempts, MARGIN, SEED)
 
 
