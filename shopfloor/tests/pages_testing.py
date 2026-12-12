@@ -1,0 +1,88 @@
+"""A small shop that holds one artifact of each kind the pages service opens, for the tests of `shop work open`
+(features/pages.feature's world and tests/scripts/test_spec_pages.py): `write(root)` writes it, `HELD` says what each
+page is to give, and `MENTIONS` and `NOTHING` are the artifact mentions the item `i2` holds that identify an artifact
+of the shop and that identify none."""
+from collections import namedtuple
+
+from plumbing import layout
+
+CONTEXT = "ex.com/prod/ctx"
+Held = namedtuple("Held", "name kind title status words artifact")   # words: some of its text; artifact: the one name
+LINE = "When the person opens a drawer, the kitchen service shall return the spoon."
+
+HELD = [
+    Held("i1", "item", "The drawer opens <quietly>", "delivered", "It squeaked on Tuesday.", "i1"),
+    Held("b3", "item", "An item of the earlier id form", "idea", "Noted early.", "b3"),
+    Held("batch-4", "batch", "batch-4", "merged", "One task for the drawer.", "batch-4"),
+    Held("batch-4/review-1", "review", "batch-4/review-1", None, "The drawer is built.", "batch-4/review-1"),
+    Held("review 1 of batch-4", "review", "batch-4/review-1", None, "The drawer is built.", "batch-4/review-1"),
+    Held("quote-5", "quote", "the drawer should open quietly", None, "So what is wrong with it?", "quote-5"),
+    Held("epic-6", "epic", "A kitchen that works", "started", "Every drawer opens.", "epic-6"),
+    Held("directive-7", "directive", "say drawer and never cupboard", "live", "say drawer", "directive-7"),
+    Held("handoff-8", "handoff", "handoff-8", "open", "The drawer is next.", "handoff-8"),
+    Held("design-decision/drawers-are-oiled", "design-decision", "0009. Drawers are oiled", "accepted",
+         "Oil, never grease.", "design-decision/drawers-are-oiled"),
+    Held("decision 0009", "design-decision", "0009. Drawers are oiled", "accepted", "Oil, never grease.",
+         "design-decision/drawers-are-oiled"),
+    Held("kitchen", "capability", "Kitchen", None, "What the kitchen does.", "kitchen"),
+    Held("kitchen#r2", "requirement", "A drawer opened gives its spoon", None, LINE, "kitchen#r2"),
+    Held("kitchen r2", "requirement", "A drawer opened gives its spoon", None, LINE, "kitchen#r2"),
+    Held("kitchen#r1", "capability", "Kitchen", None, "What the kitchen does.", "kitchen"),     # a retired id
+]
+
+# what the item i2 mentions: {the mention: the artifact it identifies}
+MENTIONS = {"i1": "i1", "b3": "b3", "batch-4": "batch-4", "review 1 of batch-4": "batch-4/review-1",
+            "batch-4 review 1": "batch-4/review-1", "quote-5": "quote-5", "epic-6": "epic-6",
+            "directive-7": "directive-7", "handoff-8": "handoff-8", "decision 0009": "design-decision/drawers-are-oiled",
+            "design-decision/drawers-are-oiled": "design-decision/drawers-are-oiled", "kitchen#r2": "kitchen#r2",
+            "kitchen r2": "kitchen#r2", "kitchen#r1": "kitchen",
+            "item/%s/i1" % CONTEXT: "i1"}
+NOTHING = ["i99", "batch-99", "review 9 of batch-4x", "quote-99", "epic-99", "directive-99", "handoff-99",
+           "decision 0099", "design-decision/no-such-thing", "kitchen#r99", "pantry#r1", "item/else.com/prod/ctx/i1"]
+
+
+def _file(path, kind, name, fields, body):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("---\nid: %s/%s/%s\nkind: %s\n%s---\n\n%s" % (
+        kind, CONTEXT, name, kind, "".join("%s: %s\n" % f for f in fields), body))
+
+
+def write(root):
+    """The shop written in the context folder `root`."""
+    lay = layout.default(root)
+    _file(lay.index, "bounded-context", "", (), "# Kitchen\n")
+    lay.index.write_text(lay.index.read_text().replace(CONTEXT + "/\n", CONTEXT + "\n"))
+    item = (("provenance", "own"), ("value", ""), ("urgency", ""), ("size", ""), ("depends_on", "[]"))
+    _file(lay.backlog / "i1.md", "item", "i1", (("status", "delivered"), *item),
+          "# The drawer opens <quietly>\n\n## Notes\n\nIt squeaked on Tuesday. The person said so in quote-5.\n\n"
+          "## Requirements\n\n### kitchen\n\n- [r2] %s\n" % LINE)
+    _file(lay.backlog / "b3.md", "item", "b3", (("status", "idea"), *item),
+          "# An item of the earlier id form\n\n## Notes\n\nNoted early.\n")
+    _file(lay.backlog / "i2.md", "item", "i2", (("status", "idea"), *item, ("source", "[quote-5]"),
+                                              ("capability", "kitchen")),
+          "# An item that mentions the others\n\n## Notes\n\n%s\n\n## Question\n\n%s\n" % (
+              "\n".join("- See %s." % m for m in MENTIONS), "\n".join("- Nor %s." % m for m in NOTHING)))
+    _file(lay.batches / "4" / "plan.md", "batch", "batch-4",
+          (("status", "merged"), ("base", "main"), ("branch", "batch-4"), ("pull_request", "")),
+          "# batch-4\n\n## Tasks\n\n| task | item | status | branch |\n|---|---|---|---|\n"
+          "| t1 | i1 | done | batch-4-i1 |\n\n## Plan\n\nOne task for the drawer.\n")
+    _file(lay.batches / "4" / "review-1.md", "review", "batch-4/review-1",
+          (("batch", "batch-4"), ("result", "clean")), "# batch-4 review 1\n\n## Verdict\n\nThe drawer is built.\n")
+    _file(lay.quotes / "5.md", "quote", "quote-5", (("session", "s1"), ("message", "m1"), ("date", "2026-12-12")),
+          "# quote-5\n\n> the drawer should\n> open quietly\n\n## Messages\n\n### the session, then, m0\n\n"
+          "```text\nSo what is wrong with it? <script>alert(1)</script>\n```\n")
+    _file(lay.epics / "6.md", "epic", "epic-6", (("status", "started"), ("quotes", "[quote-5]"), ("items", "[i1, b3]")),
+          "# A kitchen that works\n\n## Goal\n\nEvery drawer opens.\n")
+    _file(lay.directives / "7.md", "directive", "directive-7",
+          (("status", "live"), ("date", "2026-12-12"), ("quote", "quote-5")),
+          "# directive-7\n\n> say drawer and never cupboard\n")
+    _file(lay.handoffs / "8.md", "handoff", "handoff-8", (("status", "open"), ("date", "2026-12-12")),
+          "# handoff-8\n\n## Summary\n\nThe drawer is next.\n")
+    _file(lay.decisions / "0009-drawers-are-oiled.md", "design-decision", "drawers-are-oiled",
+          (("summary", '"Drawers are oiled."'), ("status", "accepted"), ("tier", "judgement")),
+          "# 0009. Drawers are oiled\n\n## Decision\n\nOil, never grease.\n")
+    _file(lay.capability("kitchen"), "capability", "kitchen",
+          (("title", "Kitchen"), ("language", "codified-2"), ("retired", "[g1, r1]"), ("unbuilt", "[]")),
+          "# Kitchen\n\n## Purpose\nWhat the kitchen does.\n\n## Behaviour\n### [g2] A drawer opened gives its spoon\n"
+          "- [r2] %s\n\n### [g3] A drawer is closed\n- [r3] When the person closes a drawer, the kitchen service "
+          "shall keep the drawer.\n" % LINE)

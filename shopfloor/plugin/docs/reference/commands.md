@@ -1069,6 +1069,27 @@ $ shop work --root docs/examples/notes-cli inspect
 the shop keeps every part of its configuration
 ```
 
+#### `shop work open`
+
+Opens an artifact of the shop as a readable page in the browser: its kind, its title, its status where it has one and
+its whole text, with a link for every artifact its text or a field of it names, and, on a requirement's page, for the
+capability it is in. So you follow the work from a review to its batch, its item and the words it came from without
+leaving the pages. The command starts a server on this machine (127.0.0.1) alone, prints the page's address and answers
+until you interrupt it; each page is made from the files when it is asked for, and nothing is written. A name of
+nothing the shop holds is no link, and opening one is refused, naming it.\
+Synopsis: `shop work open [--json] name`
+
+The name is an item `i<n>` (or `b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>` (or `"review <k> of batch-<n>"`),
+`quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>` or
+`"decision <nnnn>"`, a capability such as `batches`, or a requirement `batches#r446` (or `"batches r446"`); a retired
+requirement's name opens the capability that retires it. With `--json` the page's parts are printed and no server starts.
+
+```
+$ shop work open "review 1 of batch-34"
+http://127.0.0.1:41873/batch-34/review-1
+Open it in a browser; interrupt (Ctrl-C) to stop.
+```
+
 ### Requests
 
 A request is one bounded context asking another (its upstream, or itself) for behaviour, carried on a GitHub issue.
