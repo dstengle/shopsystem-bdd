@@ -442,3 +442,4 @@ module: specification
 - **read-only** (noun) → value tool call.effect read-only.
 - **writing** (noun) → value tool call.effect writing.
 - **deny** (verb, state) → relation node run.denies. A node run keeps the plugin agent it runs headless from making a tool call, which then reads, writes and runs nothing. Forms: denies, denied. Frame: <node run> denies <tool call>.
+- **slice rule** (noun) → object slice rule. The part of an agent prompt that tells the plugin agent to find the place it needs in a file first and to read only those lines of it, never the whole of a long file. Plural: slice rules.

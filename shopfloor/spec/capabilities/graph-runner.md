@@ -61,3 +61,7 @@ Relied on by: graphs#r70
 - [r28] While an adapter contract holds a node binding for an operation and the node binding grants an agent tool whose effect is `read-only` and the effect of a tool call for the agent tool is `writing` and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that denies the tool call.
 Relied on by: graphs#r70
 
+### [g29] A node run of a node whose binding has the reviewer role has an agent prompt that tells the reviewer to read files in slices
+- [r29] While an adapter contract holds a node binding for an operation and the node binding has a reviewer and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent prompt that holds a slice rule.
+Relied on by: graphs#r70
+
