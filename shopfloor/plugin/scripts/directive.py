@@ -186,19 +186,20 @@ def target_exists(root, target):
     return False
 
 
-def _live(root, name, command):
-    found = find(root, name)
+def _check_live(found, command):
     if found.status != "live":
-        raise Refused("%s is %s, not live; shop work %s reviews a live directive" % (name, found.status, command))
-    return found
+        raise Refused("%s is %s, not live; shop work %s reviews a live directive"
+                      % (found.name, found.status, command))
 
 
 def promote(root, name, target):
-    """`work promote directive-<n> --to <target>`: a live directive promoted to the target, which exists."""
-    found = _live(root, name, "promote")
+    """`work promote directive-<n> --to <target>`: a live directive promoted to the target, which exists; a target that
+    does not exist is refused before a directive that is not live (directives#r14 takes precedence over r5)."""
+    found = find(root, name)
     if not target_exists(root, target):
         raise Refused("%s does not exist: --to takes an item b<n>, a design-decision's id or CLAUDE.md, written first"
                       % target)
+    _check_live(found, "promote")
     found.status, found.promoted_to = "promoted", target
     shop_files.committed(root, [rel_of(root, name)], "directive: %s promoted to %s" % (name, target),
                          lambda: _put(root, found))
@@ -209,7 +210,8 @@ def drop(root, name, why):
     """`work drop directive-<n> --why "<reason>"`: a live directive dropped with its reason."""
     if not (why or "").strip():
         raise Refused("--why is empty: give the reason the directive is dropped")
-    found = _live(root, name, "drop")
+    found = find(root, name)
+    _check_live(found, "drop")
     found.status, found.why = "dropped", why.strip()
     shop_files.committed(root, [rel_of(root, name)], "directive: %s dropped" % name, lambda: _put(root, found))
     return found
