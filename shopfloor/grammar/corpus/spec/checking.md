@@ -2047,7 +2047,7 @@ While a term has a frame that does not end the term, if the person validates thi
 shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
   while [x1: term, x2: frame]
     not
-      end(subject: x2, object: x1)
+      end#2(subject: x2, object: x1)
     of(x2, x1)
   if
     request(e1, specification.check, subject: x3, object: x4)

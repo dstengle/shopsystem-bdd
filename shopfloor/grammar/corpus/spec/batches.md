@@ -4894,3 +4894,94 @@ shall [x11: service the batches service (constant), x13: agent the driver (const
   response
     request(e2, implementers.correct, subject: x13, object: x9)
 ```
+
+## r413
+From: i1472 r413.
+
+```reading
+While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `running`, if the person runs the batch, then the batches service shall refuse the request and name the driving run and the `batch held by another run` reason.
+shall [x3: agent the person (constant), x4: service the batches service (constant), x5: request "the request the trigger makes" (indexical), x6: reason `batch held by another run` (parameter)]
+  while [x1: batch, x2: driving run]
+    not
+      status(x1) = `awaiting-merge`
+    in(x1, x2)
+    status(x2) = `running`
+  if
+    request(e1, batches.run, subject: x3, object: x1)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+    name(e4, subject: x4, object: x6)
+```
+
+## r414
+From: i1472 r414.
+
+```reading
+While a batch is `building` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.
+shall [x3: agent the person (constant), x4: service the batches service (constant)]
+  while [x1: batch]
+    status(x1) = `building`
+    not [x2: driving run]
+      in(x1, x2)
+  when
+    request(e1, batches.run, subject: x3, object: x1)
+  response [x5: driving run]
+    in(x1, x5)
+    keep(e2, subject: x4, object: x5)
+```
+
+## r415
+From: i1472 r415.
+
+```reading
+While a batch is `in-review` and no driving run holds the batch, when the person runs the batch, the batches service shall keep a driving run that holds the batch.
+shall [x3: agent the person (constant), x4: service the batches service (constant)]
+  while [x1: batch]
+    status(x1) = `in-review`
+    not [x2: driving run]
+      in(x1, x2)
+  when
+    request(e1, batches.run, subject: x3, object: x1)
+  response [x5: driving run]
+    in(x1, x5)
+    keep(e2, subject: x4, object: x5)
+```
+
+## r416
+From: i1472 r416.
+
+```reading
+While a driving run holds a batch and the driving run is `running`, when the driver ends the driving run, the batches service shall set the status of the driving run to `ended` and keep a batch that the driving run does not hold.
+shall [x3: agent the driver (constant), x4: service the batches service (constant)]
+  while [x1: driving run, x2: batch]
+    in(x2, x1)
+    status(x1) = `running`
+  when
+    request(e1, batches.end, subject: x3, object: x1)
+  response [x5: batch]
+    initiates(e2, subject: x4, status(x1) = `ended`)
+    not
+      in(x5, x1)
+    keep(e3, subject: x4, object: x5)
+```
+
+## r417
+From: i1472 r417.
+
+```reading
+While a batch is not `awaiting-merge` and a driving run holds the batch and the driving run is `lost`, when the person runs the batch, the batches service shall set the status of the driving run to `ended` and keep another driving run that holds the batch.
+shall [x3: agent the person (constant), x4: service the batches service (constant)]
+  while [x1: batch, x2: driving run]
+    not
+      status(x1) = `awaiting-merge`
+    in(x1, x2)
+    status(x2) = `lost`
+  when
+    request(e1, batches.run, subject: x3, object: x1)
+  response [x5: driving run]
+    initiates(e2, subject: x4, status(x2) = `ended`)
+    distinct(x5, x2)
+    in(x1, x5)
+    keep(e3, subject: x4, object: x5)
+```
