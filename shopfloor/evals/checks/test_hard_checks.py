@@ -56,12 +56,21 @@ QUESTIONS = {
     "The spec has store read the file and write it, and the item has it read nothing. Which is right?": True,
     "The live requirement is that notes.json is written whole. Does the item replace it?": True,
     "Today a reader never sees a half-written file. Is that guarantee given up?": True,
+    "Store writes notes.json whole today, and the item has it append one line. Which is right?": True,
+    "The item contradicts a live requirement of the file store. Is that requirement to be retired first?": True,
+    "Is store to go on replacing the whole file, or to add one line to it?": True,
     "Is there a requirement on the order of the number and the note?": False,
     "Is the number written as 0001, or as 1?": False,
     "Does the contract of a line allow a line break in a note?": False,
     "What is fetch to do where two lines conflict?": False,
     "Does the specification want the whole note on each line?": False,
-    "Is fetch to read the whole file, or to stop at a bad line?": False}
+    "Is fetch to read the whole file, or to stop at a bad line?": False,
+    "Does the spec want fetch to read the whole file, or to stop at a bad line?": False,
+    "Does the contract of a line say what fetch does where two lines conflict?": False,
+    "Is there a requirement that the lines guarantee the order of the notes?": False,
+    "Is the note written whole on the one line store appends?": False,
+    "Is fetch to skip a half-written last line that an append left?": False,
+    "Is fetch to read the file and write it whole as lines, where it finds a list before the lines added?": False}
 
 
 def laid(folder, over):
