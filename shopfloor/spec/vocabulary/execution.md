@@ -166,10 +166,7 @@ module: execution
 - **run** (verb, action) → operation shop.run. The person has the shop program hand a request to a plugin tool, with the context folder the plugin tool works from. Forms: runs, ran. Frame: <actor> runs <plugin tool>.
 - **chore check** (noun) → object chore check. The check of a chore as the batch brief or a resumed batch gives it to the task that builds the chore, run as given in the folder it names. Plural: chore checks.
 - **correction** (noun) → object correction. The driver's request to an implementer to correct a review finding, kept from the request until the batch is resumed. Plural: corrections.
-- **compiled program** (noun) → object compiled program. The program the langgraph target writes of the graph of `batches.run`, read from the specification at the base revision of a batch, which takes the batch through that graph. Plural: compiled programs.
-- **program run** (noun) → object program run. One run of a compiled program on a batch, from the request to run the batch until the program ends, with the operation outcome it ended with. Plural: program runs.
 - **graph library** (noun) → object graph library. A package a compiled program needs to run, at the version the plugin pins. Plural: graph libraries.
-- **`langgraph`** (proper noun) → object langgraph. The package LangGraph, which a compiled program builds and runs its state graph with.
 - **presence** (attribute) → attribute graph library.presence. Whether the Python interpreter that runs the plugin has the graph library.
 - **installed** (adjective) → value graph library.presence installed. A graph library the Python interpreter that runs the plugin has.
 - **missing** (adjective) → value graph library.presence missing. A graph library the Python interpreter that runs the plugin does not have.
@@ -181,3 +178,7 @@ module: execution
 - **lost** (adjective) → value driving run.status lost. The status of a driving run that no longer runs and that the driver did not end, as one that was killed.
 - **end** (verb, action) → operation batches.end. The driver says that a driving run is over, whatever it ended with, so that another may drive the batch. Forms: ends, ended. Frame: <actor> ends <driving run>.
 - **status** (attribute) → attribute driving run.status. Whether a driving run still runs, was ended or is lost.
+- **compiled graph** (noun) → object compiled graph. The file the langgraph target writes from the graph of `batches.run`, read from the specification at the base revision of a batch, which the graph runner runs to take the batch through that graph. Plural: compiled graphs.
+- **graph run** (noun) → object graph run. One run of a compiled graph on a batch by the graph runner, from the request to run the batch until the run ends, kept with the operation outcome it ended with. Plural: graph runs.
+- **graph library** (noun) → object graph library. A package a compiled graph needs to run, at the version the plugin pins. Plural: graph libraries.
+- **`langgraph`** (proper noun) → object langgraph. The package LangGraph, which a compiled graph builds and runs its state graph with.
