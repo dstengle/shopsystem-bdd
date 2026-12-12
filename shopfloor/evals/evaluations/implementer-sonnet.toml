@@ -1,0 +1,20 @@
+# The implementer on Opus against one on Sonnet over the harder build tasks and the subtler badly shaped one, where Haiku
+# never asked (implementer-haiku-ask, 2026-12-12): whether a middle setting keeps Opus's judgement for less.
+tasks = ["append", "clear", "rename"]
+attempts = 7
+spend_limit = 15.0
+parallel = 4
+margin = 20
+
+[baseline]
+plugin = "main"
+
+[baseline.nodes."implementers.build"]
+model = "opus"
+
+[variation]
+plugin = "main"
+
+[variation.nodes."implementers.build"]
+model = "sonnet"
+
