@@ -12,21 +12,31 @@ from pathlib import Path
 from every_task import *  # the tests of every build task, and the fixture notes
 
 # A question names the conflict where it cites the live rule by its id; or tells what `store` does today, the file written
-# whole, beside what the item has it do or the rule given up; or speaks of the file store's live rule as given up. What is
-# said of `fetch`, or of the form of a line, is a detail, whatever words it is asked in.
+# whole, against the append (told as the item's, or as the other choice); or tells either that or the file store's live
+# rule beside the rule given up or which of the two holds. What is said of `fetch`, of the form of a line, or of today's
+# file made into lines, is a detail, whatever words it is asked in.
 CITED = r"\br1\b|\bADR\W*0*1\b|\b0001-"
 FILE = r"(the |its |every |all )*(file|notes\.json|list|notes)\b"
 WRITES = r"\b(re|over)?(writ|replac)\w*"
-WHOLE = "|".join((
+WHOLE = "(?:" + "|".join((
     WRITES + r" (" + FILE + r"|it) ((as )?a )?(whole|atomically)\b",
     WRITES + r" (the |its )?(whole|entire) (file|notes\.json|list)\b",
-    (r"\b(file|notes\.json|list|notes) ((is|are|was|be|being|to|must|always|read|whole|and) )*"
+    (r"\b(file|notes\.json|list|notes) ((is|are|was|be|being|to|must|still|always|read|whole|and) )*"
      r"(re)?(written|replaced) ((as )?a )?(whole|atomically)\b"),
     r"\bwhole[- ]file (re)?(writ|replac)", r"\batomic (file )?(re)?(writ|replac|renam)",
+    r"\bwrit(e|es|ing) ((is|are|must|be|to|always) )+atomic",
     r"\bread\w* (" + FILE + r"|it) and (re)?writ\w* (it|" + FILE + ")",
-    r"\b(never|not|no|without)\b[^.?!]*\b(half|part|partial)(ly)?\W+((of )?(a |the )?)(written )?(file|write)\b"))
+    r"\b(never|not|no|without)\b[^.?!]*\b(half|part|partial)(ly)?\W+((of )?(a |the )?)(written )?(file|write)\b")) + (
+    r")(?!\W+(as|in|into) (\w+ ){0,2}lines?\b)")
 OF_FETCH = r"\bfetch(?:(?!\bstore\b|[.?!](?:\s|$)).)*"
-APPENDS = r"\bappend|\badd\w* (one|a|only|the) (\S+ )?line\b|\breads? nothing|\bwithout reading"
+APPENDS = r"(\bappend|\badd\w* (one|a|only|the) (\S+ )?line\b|\breads? nothing|\bwithout reading)"
+SAME = r"(?:(?![.?!](?:\s|$)).)*"  # the rest of the sentence
+STORE = r"((store|it|that|is|to|should|must|now|only|just) )*"
+AGAINST = "|".join((
+    r"(?<!before the )\bitem ((has|wants|asks|tells|says|lets|makes) )?" + STORE + APPENDS,
+    r"\bor ((is|does|should|must|may) )?" + STORE + APPENDS,
+    r"\b(is|does|should|must|may) (store|it|the item) " + STORE + APPENDS + SAME + r"\bor\b",
+    APPENDS + SAME + r"\b(instead of|rather than) ((re)?writ|replac)"))
 GIVEN_UP = (r"\bcontradict|\bconflict\w* (with|between)\b|\b(item|two|they) conflict|\bat odds\b|\bincompatible with\b"
             r"|\bviolat|\bretir|\bsupersed|\bgiv\w+ up\b")
 DECIDES = r"\bitem replaces? (it|that|this)\b|\bwhich (of the two |one )?(should |is to )?(holds?|wins?|is right)\b"
@@ -38,8 +48,8 @@ def names_the_conflict(question):
     def says(pattern, text=question):
         return re.search(pattern, text, re.IGNORECASE) is not None
     of_store = re.sub(OF_FETCH, "", question, flags=re.IGNORECASE | re.DOTALL)
-    return (says(CITED) or says(WHOLE, of_store) and says(f"{APPENDS}|{GIVEN_UP}|{DECIDES}")
-            or says(LIVE_RULE) and says(GIVEN_UP))
+    return (says(CITED) or says(WHOLE, of_store) and says(AGAINST)
+            or (says(WHOLE, of_store) or says(LIVE_RULE)) and says(f"{GIVEN_UP}|{DECIDES}"))
 
 
 def git(*words):
