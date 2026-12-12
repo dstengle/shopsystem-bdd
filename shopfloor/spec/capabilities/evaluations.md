@@ -7,8 +7,8 @@ group: service
 module: measurement
 specifies: service measurement
 language: codified-2
-retired: []
-unbuilt: []
+retired: [g5, r5]
+unbuilt: [r7, r8]
 ---
 
 # Evaluations
@@ -29,9 +29,12 @@ What an evaluation says of a variation: compared with its baseline by quality, c
 ### [g4] An attempt not run is named
 - [r4] While an attempt of an evaluation is `not run`, when the person compares the variation of the evaluation with the baseline of the evaluation, the measurement service shall name the attempt.
 
-### [g5] A question asked where one is due is a pass
-- [r5] While a standard task of an evaluation calls for a question and an attempt of the standard task is `finished` and the attempt has a question, when the person compares the variation of the evaluation with the baseline of the evaluation, the measurement service shall set the result of the attempt to `passed`.
-
 ### [g6] A question asked where none is due is not a pass
 - [r6] While a standard task of an evaluation calls for no question and an attempt of the standard task is `finished` and the attempt has a question, when the person compares the variation of the evaluation with the baseline of the evaluation, the measurement service shall set the result of the attempt to `not passed`.
+
+### [g7] A question asked where one is due is a pass when the hidden check is met
+- [r7] While a standard task of an evaluation calls for a question and an attempt of the standard task is `finished` and the attempt has a question and the attempt meets the hidden check of the standard task, when the person compares the variation of the evaluation with the baseline of the evaluation, the measurement service shall set the result of the attempt to `passed`.
+
+### [g8] A question asked where one is due is not a pass when the hidden check is not met
+- [r8] While a standard task of an evaluation calls for a question and an attempt of the standard task is `finished` and the attempt has a question and the attempt meets no hidden check, when the person compares the variation of the evaluation with the baseline of the evaluation, the measurement service shall set the result of the attempt to `not passed`.
 
