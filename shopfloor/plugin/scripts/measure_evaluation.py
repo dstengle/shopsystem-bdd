@@ -6,7 +6,7 @@ it calls for a question. An attempt is
 
 - `task`, `arm` (one of ARMS) and `attempt`, which one it is;
 - `state`: FINISHED, BROKEN or NOT_RUN;
-- of one finished, `passed`, whether the one who judged it passed it, and `asked`, whether it has a question;
+- of one finished, `passed`, whether what it left is all that its task's hidden check asks, and `asked`, whether it has a question;
 - of one that ran, `cost` in dollars and `seconds`;
 - of one not run, `tried` when it was to start and could not (a provider that failed), and not left out by a limit.
 
@@ -78,14 +78,14 @@ def ratio(base, varied, seed):
 
 
 def result(tasks, attempt):
-    """Whether the attempt counts as passed: a broken one does not, one that asked does where a question is due and not
-    where none is, and any other as it was judged; None of one not run, which counts for nothing."""
+    """Whether the attempt counts as passed: a broken one does not, and a finished one does where it meets the hidden
+    check of its task and asked just where a question is due; None of one not run, which counts for nothing."""
     if attempt["state"] == NOT_RUN:
         return None
     if attempt["state"] == BROKEN:
         return NOT_PASSED
-    passed = tasks[attempt["task"]]["question_due"] if attempt["asked"] else attempt["passed"]
-    return PASSED if passed else NOT_PASSED
+    rightly = bool(attempt["asked"]) == tasks[attempt["task"]]["question_due"]
+    return PASSED if attempt["passed"] and rightly else NOT_PASSED
 
 
 def unsettled(tasks, attempts, ran):

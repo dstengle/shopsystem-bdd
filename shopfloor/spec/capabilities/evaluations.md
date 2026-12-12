@@ -8,7 +8,7 @@ module: measurement
 specifies: service measurement
 language: codified-2
 retired: [g5, r5]
-unbuilt: [r7, r8]
+unbuilt: []
 ---
 
 # Evaluations
