@@ -59,6 +59,8 @@ def add_parsers(sub):
     s.add_argument("--program-driver", action="store_true", help="take the batch to its end with batches.run's own "
                    "program, compiled for the batch's base revision, and reply with the outcome the program ends with; "
                    "it needs LangGraph installed")
+    cmds.add_parser("end", help="end a driving run, as work batch run names it, whatever it ended with, so that another "
+                                "may drive its batch").add_argument("driving_run", metavar="driving-run")
     s = cmds.add_parser("reopen", help="take a batch awaiting its merge back to building with the person's findings "
                                        "file, kept as a review")
     s.add_argument("batch")
@@ -223,6 +225,11 @@ def run(args):
     return batch_advance.cmd_run(args)
 
 
+def end(args):
+    import batch_driving
+    return batch_driving.cmd_end(args)
+
+
 def route(args):
     import batch_route
     return batch_route.cmd_route(args)
@@ -231,7 +238,7 @@ def route(args):
 def cmd_batch(args):
     return {"start": start, "status": status, "resume": resume, "done": done, "park": park, "amend": amend,
             "review": review, "brief": brief, "reviewed": reviewed, "reopen": reopen, "next": next_step,
-            "advance": advance, "run": run, "route": route, "merged": merged, "abandon": abandon}[args.batch_cmd](args)
+            "advance": advance, "run": run, "route": route, "end": end, "merged": merged, "abandon": abandon}[args.batch_cmd](args)
 
 
 COMMANDS = {"batch": cmd_batch}

@@ -10,6 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import batch_driving
 import batch_git
 from plumbing import plugin_home
 
@@ -131,6 +132,7 @@ def runs(step):
     for before in T.BEFORE_RUN:
         before(step)
     world(step)["routed"] = T.run_batch(step, "route", _batch(step), "--from", "batches.run", "--json")
+    T.run_batch(step, "end", batch_driving.holder(step.repo, _batch(step))["name"])     # the entry's hold (r414)
     done = B.run_work(step, "batch", "run", _batch(step), "--json", env=T.env(step), stdin=subprocess.DEVNULL,
                       timeout=120)
     world(step)["run"] = done

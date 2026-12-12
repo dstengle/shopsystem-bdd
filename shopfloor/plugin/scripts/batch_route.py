@@ -8,7 +8,8 @@ graph node, the outcome, each reason the node run replied (`replied reason:<reas
 graph transition takes` reason (r338, r355), so the run's refusal carries the node's own; one that replied a reason
 and that the decisions taken route to no next request and no exit is refused alike, with the `graph node refused with
 no next request` reason (r349). The batch is read, never written: the one thing routing keeps is each correction
-it requests, as under way, beside the batch brief (r404, batch_corrections).
+it requests, as under way, beside the batch brief (r404, batch_corrections), and, at the run's entry, the driving run that
+holds the batch (r414, r415, batch_driving); a batch that another run holds ends the run refused there (r413).
 
 The reply (`--reply`) is the node's: a response envelope (`{outcome, errors: [{reason, names}], content}`), whose
 errors give the refusal's reasons and names (`file:<path>`, `question:<text>`); an implementer's reply
@@ -20,6 +21,7 @@ compile names a line with no decision or a decision with no line."""
 import json
 from pathlib import Path
 
+import batch_driving
 import batch_findings
 import batch_plan
 import batch_route_build
@@ -33,6 +35,7 @@ from plumbing.shop_files import Refused
 UNTAKEN = "graph node outcome no graph transition takes"
 NOWHERE = "graph node refused with no next request"
 TASKED = ("implementers.build", "implementers.repair", "batches.finish")
+ENTRY = "batches.run"
 FOUND = ("implementers.correct",)       # a node run about a review finding, whose item it cites
 
 
@@ -157,6 +160,7 @@ def route(root, args):
         raise Refused("work batch route: no transition leaving %s takes %s" % (
             args.node, " ".join(w for w in said[1:])), reason=UNTAKEN, names=_refusal(args.node, args.outcome, reasons))
     run = _run(root, batch, args.node, args, reasons, names, text)
+    run.held = batch_driving.enter(root, batch) if args.node == ENTRY else None
     requests, end, operations = [], None, _operations(root)
     for decision in decisions:
         found = decision.decide(run)

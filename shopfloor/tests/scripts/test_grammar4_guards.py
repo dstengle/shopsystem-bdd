@@ -28,6 +28,8 @@ kind): its attribute and verb `rank` add 32 funs, as any term of one kind does, 
 word (2A(A-1) = 364 of the 404 senses' funs), and 460 holds a 15th (420 + 40); the bound is what A says, not a
 generator that multiplies. `SENSES` went from 460 to 480 with i1461's tool call lines: `effect`, an attribute of agent
 tool and of tool call, is a second word of two entries (2A(A-1) = 4, 464 in all), a word's own pairs, not a generator.
+`SENSES` went from 480 to 530 with i1472's driving run lines: the driving run's `status` is the 16th attribute entry of
+the word (2A(A-1) = 480 of the 528 senses' funs, 420 of 468 before it), again the word's own pairs.
 """
 import json
 import pathlib
@@ -55,7 +57,7 @@ FORMS = REPO / "tests" / "scripts" / "fixtures" / "grammar4-factored" / "forms.j
 SLASHED = ("VPSlash", "ClSlash", "RS")
 SLASH_PER_KIND = 5
 FUNS_PER_KIND = 42
-SENSES = 480
+SENSES = 530
 LOADED = 18.1
 BUDGET = 25.0
 SENSE = re.compile(r"^t_\w+_\d+_(CmpT|SameAs)_t_\w+_\d+$")

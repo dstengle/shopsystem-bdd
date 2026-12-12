@@ -11,6 +11,7 @@ import json
 import sys
 from pathlib import Path
 
+import batch_driving
 from plumbing import plugin_home
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
@@ -142,6 +143,7 @@ def runs(step):
         return False
     n = _submitted(step)
     world(step)["routed"] = json.loads(_run(step, "route", n, "--from", "batches.run", "--json").stdout)["content"]
+    _run(step, "end", batch_driving.holder(step.repo, n)["name"])     # the entry's hold (r415)
     world(step)["step"] = json.loads(_run(step, "run", n, "--json").stdout)["content"]
 
 

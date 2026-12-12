@@ -10,14 +10,19 @@ and its final state, which it prints. The response is the run's: its outcome, a 
 the names it names, and the batch's proposed change (`proposed change:<pull request>`, r408) where it has one. A
 program that ends with no final state is broken, as is one ending with no outcome of the domain.
 
+The run holds its batch by a driving run (batch_driving, r413-r417) from before the compile until the program ends,
+whatever its outcome: first this process's, then the program's own, which a killed command leaves running.
+
 LangGraph is looked for before anything is compiled or kept (graph_library, r409). A batch awaiting its merge needs no
 program (r354), nor does one merged or abandoned: nothing is run on it, and `work batch run` answers it as ever."""
 import json
+import os
 import re
 import subprocess
 import sys
 
 import batch_driver
+import batch_driving
 import batch_plan
 import graph_library
 import langgraph_log
@@ -26,7 +31,7 @@ from batch_git import git, remove_tree, top_of, tree_path
 from plumbing.domain_envelope import DOMAIN, ERRING, Response, error
 
 OPERATION, COMMAND = "batches.run", "work batch run"
-DRIVEN = ("building", "in-review")      # the statuses a run of the graph starts from (r325, r326)
+DRIVEN = batch_driving.DRIVEN      # the statuses a run of the graph starts from (r325, r326)
 PROGRAM, RUN = "program-%s.py", "program-run-%d.json"
 ENDLESS = "program run with no operation outcome"
 
@@ -46,14 +51,22 @@ def compiled(root, batch):
     return path
 
 
-def run(root, batch, program):
-    """(the path the program run is kept at, its final state) of `program` run on the batch until it ends."""
+def run(root, batch, program, held):
+    """(the path the program run is kept at, its final state) of `program` run on the batch until it ends, `held` the
+    driving run it holds the batch by."""
     folder = program.parent
     print("%s: %s runs %s; its node runs' log: %s" % (COMMAND, program.name, batch.name,
                                                      folder / langgraph_log.LOG_FILE), file=sys.stderr, flush=True)
-    done = subprocess.run([sys.executable, str(program), "--inputs", json.dumps({"batch": batch.name}), "--run-folder",
-                           str(folder)], cwd=root, stdin=subprocess.DEVNULL, capture_output=True, text=True)
-    final = read(done)
+    with subprocess.Popen([sys.executable, str(program), "--inputs", json.dumps({"batch": batch.name}), "--run-folder",
+                           str(folder)], cwd=root, env=dict(os.environ, **{batch_driving.MARK: held}),
+                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as ran:
+        try:
+            batch_driving.runs_in(root, held, ran.pid)
+            stdout, stderr = ran.communicate()
+        except BaseException:
+            ran.kill()
+            raise
+    final = read(subprocess.CompletedProcess(ran.args, ran.returncode, stdout, stderr))
     held = [int(found.group(1)) for p in folder.iterdir() if (found := re.fullmatch(r"program-run-(\d+)\.json", p.name))]
     path = folder / (RUN % (max(held, default=0) + 1))
     path.write_text(json.dumps({"compiled program": program.name, **final}, indent=2) + "\n", encoding="utf-8")
@@ -91,8 +104,12 @@ def driven(root, name):
     graph_library.required(COMMAND)
     if batch.status not in DRIVEN:
         return None
-    program = compiled(root, batch)
-    kept, final = run(root, batch, program)
+    held = batch_driving.take(root, batch, batch_driving.GRAPH_RUNNER)
+    try:
+        program = compiled(root, batch)
+        kept, final = run(root, batch, program, held)
+    finally:
+        batch_driving.end(root, held)
     batch = batch_plan.find(root, name)
     content = {"batch": batch.name, "status": batch.status, "compiled program": str(program), "program run": str(kept)}
     if batch.pull_request:
