@@ -1,6 +1,7 @@
 """The pages of the shop served to a browser of this machine (capability pages, i1536), for `shop work open`
 (spec_page_cli): a server of the standard library on 127.0.0.1 alone, at a port that is free. Each page is made from
-the files when it is asked for (spec_page_html), so it is as they stand then, and a link is the address of the other
+the files when it is asked for (spec_page_html), so it is as they stand then, what did not change held in memory from
+one page to the next, and a link is the address of the other
 artifact's page here. The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
 name, so that no site the browser has open reads the shop through it."""
 import html
@@ -14,13 +15,15 @@ HOST = "127.0.0.1"
 
 
 def handler(root):
+    names = spec_page_html.reading(root)
+
     class Pages(BaseHTTPRequestHandler):
         def do_GET(self):
             host = self.headers.get("Host", "").rsplit(":", 1)[0]
             if host not in (HOST, "localhost"):
                 return self.answer(403, spec_page_html.shell("Not answered", "<p>Asked of another host.</p>"))
             try:
-                return self.answer(200, spec_page_html.opened(root, unquote(urlsplit(self.path).path)[1:]).html)
+                return self.answer(200, spec_page_html.opened(root, unquote(urlsplit(self.path).path)[1:], names).html)
             except Refused as why:
                 return self.answer(404, spec_page_html.shell("No page", "<p>%s</p>" % html.escape(str(why))))
 

@@ -1,0 +1,1 @@
+- A page of `shop work open` links back, under "Named by", to every other artifact that names the one opened, by kind and with its title, and an item's page links each requirement it brought, so a requirement leads back through its item to the person's words; `--json` gives them as `links_back` (i1539).

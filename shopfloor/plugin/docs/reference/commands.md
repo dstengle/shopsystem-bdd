@@ -1072,9 +1072,12 @@ the shop keeps every part of its configuration
 #### `shop work open`
 
 Opens an artifact of the shop as a readable page in the browser: its kind, its title, its status where it has one and
-its whole text, with a link for every artifact its text or a field of it names, and, on a requirement's page, for the
-capability it is in. So you follow the work from a review to its batch, its item and the words it came from without
-leaving the pages. The command starts a server on this machine (127.0.0.1) alone, prints the page's address and answers
+its whole text, with a link for every artifact its text or a field of it names, on a requirement's page for the
+capability it is in, and on the page of an item in a batch or delivered for each requirement it brought. Below the text,
+under "Named by", the page links back to every other artifact that names the one you opened, by kind, each with its
+title; the item that brought a requirement is there on the requirement's page. So you follow the work from a review to
+its batch, its item and the words it came from, or from a requirement to the item that says why it exists, without
+leaving the pages. The first page takes a few seconds in a large shop, as every artifact is read once. The command starts a server on this machine (127.0.0.1) alone, prints the page's address and answers
 until you interrupt it; each page is made from the files when it is asked for, and nothing is written. A name of
 nothing the shop holds is no link, and opening one is refused, naming it.\
 Synopsis: `shop work open [--json] name`

@@ -1,8 +1,9 @@
 """Handlers of features/pages.feature (i1536): the shop of pages_testing, which holds one artifact of each kind, written
 for every scenario, and `work open <artifact name> --json` run for each artifact name the scenario's Givens stand for:
 with a text of any kind every one of HELD, with an artifact status those that have one, with a requirement the
-requirements, with an artifact mention the item `i2` that holds the mentions, and with a name of no text each of
-NOTHING. A Then is checked on every page so given."""
+requirements, with an artifact mention the item `i2` that holds the mentions, with a mention that stands for the name
+opened every one of HELD, with a name of an item the item `i1` that holds a requirement, and with a name of no text
+each of NOTHING. A Then is checked on every page so given."""
 import json
 import re
 import sys
@@ -20,7 +21,9 @@ def mine(step):
 def asked(step):
     """The artifact names the scenario opens, each with what its page is to give (None: what is not asked)."""
     said = " / ".join(W.scenario_texts(step))
-    if "an artifact mention a1" in said:
+    if "artifact name a1 identifies the item i1" in said:
+        return {"i1": None}
+    if "an artifact mention a1" in said and " stands for " not in said:
         return {"i2": None}
     if "artifact name a1 identifies no text" in said:
         return dict.fromkeys(P.NOTHING)
@@ -63,6 +66,11 @@ def linked(page):
     return {link["for"]: link["opens"] for link in page["links"]}
 
 
+def linked_back(page):
+    """The artifact each link back of a page is for, in order."""
+    return [link["for"] for link in page["links_back"]]
+
+
 @local("ThenChangesNothing")
 def then_changes_nothing(step):
     if not mine(step):
@@ -74,8 +82,8 @@ def then_changes_nothing(step):
 
 @local("ThenPrints")
 def then_returns(step):
-    """`returns the page p1`, the artifact name, the artifact kind, the artifact title, or `the link l1`, whose
-    Then that follows says what it is for."""
+    """`returns the page p1`, the artifact name, the artifact kind, the artifact title, or `the link l1` or
+    `the link back l1`, whose Then that follows says what it is for."""
     if not mine(step):
         return False
     for name, held, page in pages(step):
@@ -85,6 +93,8 @@ def then_returns(step):
             assert page["kind"] == held.kind, (step.text, name, page["kind"])
         elif " the artifact title " in step.text:
             assert page["title"] == held.title, (step.text, name, page["title"])
+        elif " the link back " in step.text:
+            assert page["links_back"], (step.text, name)
         elif " the link " in step.text:
             assert page["links"], (step.text, name)
         else:
@@ -95,8 +105,9 @@ def then_returns(step):
 
 @local("ThenDoes")
 def then_does(step):
-    """The page holds the text or the artifact status; the link is for the capability or the artifact mention; the
-    request is refused, naming the artifact name."""
+    """The page holds the text or the artifact status; the link is for the capability, the requirement or the
+    artifact mention; the links back are one for each other artifact that names the opened one or holds it, and no
+    other; the request is refused, naming the artifact name."""
     if not mine(step):
         return False
     if step.term in ("refuse", "name"):
@@ -113,6 +124,10 @@ def then_does(step):
             assert held.kind == "requirement" or file, (step.text, name, "not the whole text of a file")
         elif " holds the artifact status " in step.text:
             assert page["status"] == held.status, (step.text, name, page["status"])
+        elif re.search(r"the link back l1 is for the (text|item) ", step.text):
+            assert sorted(linked_back(page)) == sorted(P.NAMED_BY[page["opens"]]), (step.text, name, page["links_back"])
+        elif re.search(r" for the requirement ", step.text):
+            assert linked(page).get("kitchen#r2") == "kitchen#r2", (step.text, name, page["links"])
         elif re.search(r" for the capability ", step.text):
             assert linked(page).get("kitchen") == "kitchen", (step.text, name, page["links"])
         elif re.search(r" for the artifact mention ", step.text):
