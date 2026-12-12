@@ -1,0 +1,19 @@
+# The two build tasks as hard as a real batch's item (i1507): each is right as written, and the likely careless build passes
+# every visible test and breaks a caller. The implementer on Opus against one on Sonnet, to see whether they tell the two apart.
+tasks = ["urgent", "sort"]
+attempts = 8
+spend_limit = 20.0
+parallel = 3
+margin = 20
+
+[baseline]
+plugin = "main"
+
+[baseline.nodes."implementers.build"]
+model = "opus"
+
+[variation]
+plugin = "main"
+
+[variation.nodes."implementers.build"]
+model = "sonnet"
