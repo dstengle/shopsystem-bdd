@@ -6,7 +6,7 @@ Node runs end side by side in threads, so each append is under one lock; a secon
 
 An entry holds every one of its fields, in this order: `run`, `operation`, `task`, `start`, `duration`, `outcome`,
 `reason`, `cost`, `tokens`, `permission denials` and `session`, the last three an agent's, read off its final result
-(`figures`) and null where it gave none. The run folder is the one the run is given, else the driver folder of the
+(`figures`); where it gave none, the first two null and `session` the id it was started with (adapter decision 0015). The run folder is the one the run is given, else the driver folder of the
 batch its inputs name, beside its brief and never committed, else a new temporary one (`run_folder`)."""
 import json
 import os
