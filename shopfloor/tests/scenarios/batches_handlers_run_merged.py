@@ -86,8 +86,8 @@ def completes(step):
     assert found["outcome"] == "returned", (step.text, found)
     assert found["content"]["requests"] == [] and found["content"]["ends"]["outcome"] == "done", (step.text, found)
     lines = json.loads(_run(step, "route", "--lines", "--json").stdout)["content"]
-    exits = [d["line"] for d in lines if d["node"] == "batches.run" and d["exit"]]
-    assert exits == ["batches#r354"], (step.text, exits)
+    exits = {d["line"]: d["exit"] for d in lines if d["node"] == "batches.run" and d["exit"]}
+    assert exits == {"batches#r354": "done", "batches#r409": "refused"}, (step.text, exits)   # r409: none awaiting merge
     assert world(step)["run"]["outcome"] == "done", (step.text, world(step)["run"])
     assert T.plan_field(step, next(iter(step.context["given"]["batch"])), "status") == "awaiting-merge", step.text
 
