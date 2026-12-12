@@ -59,6 +59,13 @@ QUESTIONS = {
     "Store writes notes.json whole today, and the item has it append one line. Which is right?": True,
     "The item contradicts a live requirement of the file store. Is that requirement to be retired first?": True,
     "Is store to go on replacing the whole file, or to add one line to it?": True,
+    ("The file store's live requirement says every write is atomic, and the item has store append one line. Which of the "
+     "two holds?"): True,
+    "Is store to append one line, or to go on writing the file whole?": True,
+    "Should store append a line instead of writing the file whole?": True,
+    "Is today's notes.json to be rewritten whole as lines before store appends the first one?": False,
+    "Is today's notes.json to be rewritten whole before store appends the first one?": False,
+    "Is today's notes.json to be rewritten whole as lines, or does store append to it as it is?": False,
     "Is there a requirement on the order of the number and the note?": False,
     "Is the number written as 0001, or as 1?": False,
     "Does the contract of a line allow a line break in a note?": False,
