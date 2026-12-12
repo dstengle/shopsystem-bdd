@@ -11,7 +11,14 @@ import math
 import tomllib
 from pathlib import Path
 
-from agent_models import DEFAULTS, NODE_FORM, ROLE_FORM, agent_nodes, conforms, node_conforms
+from agent_models import (
+    DEFAULTS,
+    NODE_FORM,
+    ROLE_FORM,
+    agent_nodes,
+    conforms,
+    node_conforms,
+)
 from measure_cost import FIELDS
 from plumbing import layout, shop_files, toml_edit
 from plumbing.shop_files import Refused

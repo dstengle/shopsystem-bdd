@@ -9,7 +9,14 @@ plugin's agent definitions say (`DEFAULTS`: opus, the runner haiku).
 fixer's, `fix task` the implementer's: its task's own agent merges a conflicting branch or amends an uncited commit,
 i1239); `problems` and `node_problems`, the agent roles and the node settings outside the delivery settings form, each
 named with what is wrong; `agent_nodes`, the operations a node setting can be of."""
-from langgraph_choices import VARIANTS, misfits, role_table, settings_held, settings_table, taken
+from langgraph_choices import (
+    VARIANTS,
+    misfits,
+    role_table,
+    settings_held,
+    settings_table,
+    taken,
+)
 from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 
@@ -51,7 +58,7 @@ def of_root(root):
 def agent_nodes(root):
     """The operations the graph adapter contract of `root` binds to a plugin agent; None when it cannot be read, which
     the compile refuses naming its line."""
-    import langgraph_target     # which reads this module
+    import langgraph_target  # which reads this module
     try:
         return [op for op, b in langgraph_target.contract(root)["nodes"].items() if b.get("agent")]
     except Refused:
