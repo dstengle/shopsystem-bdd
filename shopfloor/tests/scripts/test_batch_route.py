@@ -70,10 +70,10 @@ def test_resume_builds_the_running_or_submits_the_done(monkeypatch, tmp_path):
     assert [(r["operation"], r["task"]) for r in built] == [("implementers.build", "t2")]
     assert "batch brief" in built[0]
     assert decide("batches#r370", running) is None
-    assert decide("batches#r394", running) is None
+    assert decide("batches#r411", running) is None
     done = batch_route_build.Run(tmp_path, batch("building", "done", "done"))
     assert decide("batches#r398", done) is None
-    assert decide("batches#r394", done) == [{"operation": "batches.submit", "batch": "batch-1"}]
+    assert decide("batches#r411", done) == [{"operation": "batches.submit", "batch": "batch-1"}]
 
 
 def test_resume_finishes_a_running_task_with_nothing_to_build(monkeypatch, tmp_path):

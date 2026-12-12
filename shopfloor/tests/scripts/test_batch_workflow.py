@@ -115,3 +115,16 @@ def test_it_takes_a_question_in_the_implementers_own_words():
         body = source[source.index("async function %s(" % fn):]
         body = body[:body.index("\n}\n")]
         assert "return asked(" in body, fn
+
+
+def test_no_agent_is_told_to_resume_the_batch_to_find_its_worktree():
+    """i1491: a batch resumed forgets the corrections under way (batches r399), so each implementer finds its worktree
+    with git worktree list, and a correction's is told how to make a lost one again on its item's branch."""
+    source = text()
+    assert "work batch resume" not in source
+    for fn in ("function implementerBrief(", "async function repair(", "async function fix(", "async function settle("):
+        body = source[source.index(fn):]
+        body = body[:body.index("\n}\n")]
+        assert "git worktree list\\`, run from ${ROOT}, prints" in body, fn
+    fix = source[source.index("async function fix("):source.index("async function settle(")]
+    assert "git worktree add <its folder> ${B}-${f.item}" in fix, "a lost worktree has no way back"

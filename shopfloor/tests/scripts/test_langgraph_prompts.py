@@ -111,6 +111,28 @@ def test_a_correction_names_its_finding_and_a_review_its_brief_alone():
     assert filled("reviews.review", {}) is None and filled("measurement.conduct", {}) is None
 
 
+def test_no_implementer_prompt_resumes_the_batch_to_find_its_worktree():
+    """i1491: a batch resumed forgets the corrections under way (batches r399), so every implementer prompt finds its
+    worktree with git worktree list, run from the base checkout."""
+    finish = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking", "errors": []}
+    submit = dict(finish, node="batches.submit", reason="breaking scenario")
+    for operation, because in (("implementers.build", None), ("implementers.repair", finish),
+                               ("implementers.repair", submit), ("implementers.correct", None),
+                               ("implementers.look at", submit)):
+        said = filled(operation, {"review finding": "f3", "batch brief": "/b/brief.md"}, because)
+        assert "work batch resume" not in said, (operation, because)
+        assert "`git worktree list`, run from /ctx, prints" in said, (operation, because)
+
+
+def test_a_correction_says_how_a_lost_worktree_is_made_again():
+    """i1491: a correction whose worktree is not listed makes it again at its folder, on its item's branch."""
+    said = filled("implementers.correct", {"review finding": "f3"})
+    assert "When it is not listed, or is listed as prunable" in said and "its branch batch-7-i9 still holds" in said
+    assert "`git worktree prune`, then `git worktree add <its folder> batch-7-i9`" in said
+    assert "its folder batch-7-t<k> beside the batch's other worktrees" in said
+    assert "t<k> the item's task in /ctx/.shop/batches/7/plan.md" in said
+
+
 def test_every_implementer_prompt_names_what_its_node_s_grants_allow():
     """i1419: one python3 or git command a call, no compound command, no cd, files through Read, Grep, Glob, Edit and
     Write; a review's prompt is its brief alone."""
@@ -165,7 +187,7 @@ def test_a_look_at_commits_its_fix_on_the_branch_of_a_task():
     submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
     said = filled("implementers.look at", {"scenario": ["t.py::s"], "workspace": "/w/batch-7"}, submit)
     assert "commit your fix on the branch of the task whose change it fixes (the first task's when none)" in said
-    assert "in that task's worktree (`python3 /s/shop work batch resume batch-7`, run from /ctx, prints it)" in said
+    assert "in that task's worktree (`git worktree list`, run from /ctx, prints it)" in said
     assert "never only in the batch's workspace" in said and "rebuilds over the batch's workspace and merges the tasks' branches into it" in said
     assert "any edit you leave uncommitted in the batch's workspace is discarded" in said      # i1434
 

@@ -53,7 +53,8 @@ said = named.get("%%s %%s" %% (what, item), "") or (asks and named.get("%%s %%s 
 with open(here / "lock", "w") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
     with open(here / "calls.jsonl", "a") as out:
-        out.write(json.dumps({"argv": argv, "what": what, "item": item, "session": session, "cwd": os.getcwd()}) + "\n")
+        out.write(json.dumps({"argv": argv, "what": what, "item": item, "session": session, "cwd": os.getcwd(),
+                              "beside": [os.path.join(d, f) for d, _, held in os.walk(here.parent / "tmp") for f in held]}) + "\n")
 folder = pathlib.Path(os.environ["CLAUDE_CONFIG_DIR"]) / "projects" / "p"
 folder.mkdir(parents=True, exist_ok=True)
 tool = {"type": "tool_use", "name": "Bash", "input": {"command": "cat %%s/x" %% said[6:] if said[:6] == "reach " else "ls"}}
@@ -259,6 +260,14 @@ def test_an_agent_gets_what_the_attempt_has_left_and_a_call_outside_is_found_in_
     budgets = {c["what"]: c["argv"][c["argv"].index("--max-budget-usd") + 1] for c in world.calls()}
     assert budgets == {"build": "0.15", "review": "0.10"}     # the two builds spend 0.50
     assert (found["end"], found["reason"]) == ("reached outside", "Bash: %s" % CONTEXT)
+
+
+def test_no_file_of_its_task_is_left_where_an_agent_starts(attempted):
+    _, world, _ = attempted()
+    found = {Path(p).relative_to(world.tmp).parts for c in world.calls() for p in c["beside"]}
+    assert len({p[0] for p in found if p[0].startswith(prepare.PREFIX)}) == 1     # the attempt's own folder
+    assert {p[-1] for p in found if not p[0].startswith(prepare.PREFIX)} == {"sed"}     # the program's guard of it
+    assert "task.toml" not in {p[-1] for p in found}
 
 
 def test_an_evaluation_of_a_graph_without_langgraph_is_refused(attempted, monkeypatch):

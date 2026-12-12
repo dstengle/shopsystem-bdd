@@ -5,19 +5,19 @@ source before langgraph_nodes' by langgraph_source, so that it imports no module
 
 implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
-through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding, which reads its worktree
-with git, for a batch resumed forgets the corrections under way (r399); implementers.look at as its `judge` of
-work batch advance's `look at failure` step (r374, i1417), its reply done or failed; reviews.review with the review
+through a merge of another task's branch to merge again, or failed tests, by the refusal's reason);
+implementers.correct as its `fix` of the finding, which says how a lost worktree is made again; implementers.look at
+as its `judge` of work batch advance's `look at failure` step (r374, i1417), its reply done or failed; each finding
+its worktree with git, for a batch resumed forgets the corrections under way (r399); reviews.review with the review
 brief's path, the read-only tools its node grants and, its role the reviewer's, the slice rule (`prompt_slices`,
-graph-runner r29). Each is filled with the things of its next request (the batch,
-the task, the item, the branch, the files, the kept change, the review finding, a repair's refused finishes in a row
-and the batch brief, its failed tests only the scenarios and tests the refusal or the request names, i1407), the
-refusal, errors included, of the node run it follows, the context folder, the shop command and the person's live
-directives (`PROMPT_RULES`, batch.js's RULES) and what the node's grants allow (`PROMPT_TOOLS`, i1419: one python3
-or git command a call, no cd, files through Read, Grep and Glob, Edit and Write, files read in slices, i1444; each
-read-only tool granted, Read, Grep, Glob, grep, sed -n or head, named as one to combine with others in one call,
-`prompt_lookups`, decision 0199), and ends with the JSON reply the runtime reads (`PROMPT_REPLY`). An operation with no
-template is prompted by the runtime's own text."""
+graph-runner r29). Each is filled with the things of its next request (the batch, the task, the item, the branch, the
+files, the kept change, the review finding, a repair's refused finishes in a row and the batch brief, its failed tests
+only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node run
+it follows, the context folder and the person's live directives (`PROMPT_RULES`, batch.js's RULES) and what the node's
+grants allow (`PROMPT_TOOLS`, i1419: one python3 or git command a call, no cd, files through Read, Grep and Glob, Edit
+and Write, files read in slices, i1444; each read-only tool granted, Read, Grep, Glob, grep, sed -n or head, named as
+one to combine with others in one call, `prompt_lookups`, decision 0199), and ends with the JSON reply the runtime
+reads (`PROMPT_REPLY`). An operation with no template is prompted by the runtime's own text."""
 import json
 
 PROMPT_RULES = (
@@ -78,7 +78,7 @@ PROMPTS = {
     "build": (
         "You build task {task} of {batch}: item {item}, branch {branch}. Your brief is the batch brief at {brief}: read "
         "it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore "
-        "files and check, and its acceptance command are there; `{shop} work batch resume {batch}`, run from {root}, "
+        "files and check, and its acceptance command are there; `git worktree list`, run from {root}, "
         "prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every "
         "commit ends with `Item: {item}`. A mismatch your own change made (a contract test such as "
         "test_adapter_cli_check failing) you fix on your task's branch before you reply done. {lint}\n\n{rules}\n\n"
@@ -86,11 +86,11 @@ PROMPTS = {
     "repair": (
         "Task {task} of {batch} (item {item}, branch {branch}) was built, but `work batch done` refused it{times}:\n\n"
         "{refused}\n\nFailed tests: {failed}\n\nFix what the refusal names on the task's branch, in its worktree "
-        "(`{shop} work batch resume {batch}` from {root} prints it), commits ending with `Item: {item}`.{brief} "
+        "(`git worktree list`, run from {root}, prints it), commits ending with `Item: {item}`.{brief} "
         "{lint}\n\n{rules}\n\nReply with what you fixed and your commits, or with one question."),
     "settle": (
-        "You fix task {task} of {batch} (item {item}, branch {branch}) in its worktree (`{shop} work batch resume "
-        "{batch}` from {root} prints it). {what} Run only the tests your change reaches; never work batch review, never "
+        "You fix task {task} of {batch} (item {item}, branch {branch}) in its worktree (`git worktree list`, "
+        "run from {root}, prints it). {what} Run only the tests your change reaches; never work batch review, never "
         "the whole suite: advance submits the batch once you are done. {lint}\n\n{rules}\n\n"
         "Reply with what you did and your commits, or with one question."),
     "merge": (
@@ -111,7 +111,11 @@ PROMPTS = {
         "A review of {batch}'s pull request left finding {finding} open on item {item}{about}. Its full text is in the "
         "newest review record under {root}/.shop/batches/{n}/ (review-<k>.md). Fix only what the finding says, red "
         "first where a test can show it, on item {item}'s task branch in its worktree (`git worktree list`, "
-        "run from {root}, prints it). End each commit with the two trailers as its last paragraph: git commit -m "
+        "run from {root}, prints it). When it is not listed, or is listed as prunable, its folder is lost and its "
+        "branch {batch}-{item} still holds its commits: make it again from {root} with `git worktree prune`, then "
+        "`git worktree add <its folder> {batch}-{item}`, its folder {batch}-t<k> beside the batch's other worktrees "
+        "(.shop/worktrees under {root} unless the settings name another), t<k> the item's task in "
+        "{root}/.shop/batches/{n}/plan.md. End each commit with the two trailers as its last paragraph: git commit -m "
         "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\". {lint}\n\n{rules}\n\n"
         "Reply with what you fixed and your commits, or with one question."),
     "look at": (
@@ -131,7 +135,7 @@ PROMPT_LOOK = (": you fix the failed tests it names in the workspace it gives (t
                "tested), running only those tests; never work batch review, never the whole suite, and never submit "
                "the batch: reply done or failed, and the driver submits it again (r371). You commit your fix on the "
                "branch of the task whose change it fixes (the first task's when none), in that task's worktree "
-               "(`{shop} work batch resume {batch}`, run from {root}, prints it), never only in the batch's "
+               "(`git worktree list`, run from {root}, prints it), never only in the batch's "
                "workspace: the next submit rebuilds over the batch's workspace and merges the tasks' branches into "
                "it (i1433), and any edit you leave uncommitted in the batch's workspace is discarded (i1434).")    # a look at's own words (i1422)
 PROMPT_LOOKED = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} once the failed tests are "
@@ -201,7 +205,7 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
               "times": prompt_times(request), "step": prompt_step(request), "lint": PROMPT_LINT,
-              "look": PROMPT_LOOK.format(shop=shop, batch=batch, root=root),
+              "look": PROMPT_LOOK.format(root=root),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS
               + prompt_lookups(grants)}
