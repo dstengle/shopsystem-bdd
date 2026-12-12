@@ -445,3 +445,9 @@ module: specification
 - **slice rule** (noun) → object slice rule. The part of an agent prompt that tells the plugin agent to find the place it needs in a file first and to read only those lines of it, never the whole of a long file. Plural: slice rules.
 - **node setting** (noun) → object node setting. The setting of a settings file that gives the graph nodes of one operation their own plugin agent, agent model or agent effort, in place of what their agent role gives. Plural: node settings.
 - **override** (verb, state) → relation node setting.overrides. A node setting gives the node runs of the node binding's graph node its own plugin agent, agent model or agent effort, whichever it has, in place of the agent role's and the node binding's. Forms: overrides, overrode, overridden. Frame: <node setting> overrides <node binding>.
+- **agent operation** (attribute) → attribute node run.agent operation. The operation of the implementers service or of the reviews service that an agent does in a node run.
+- **build** (noun) → value node run.agent operation build. The agent of the node run builds a task.
+- **repair** (noun) → value node run.agent operation repair. The agent of the node run repairs a task that failed or whose branch conflicts.
+- **look at** (noun) → value node run.agent operation look at. The agent of the node run looks at a scenario that broke a submit and is of no task's item.
+- **correct** (noun) → value node run.agent operation correct. The agent of the node run corrects a review finding.
+- **review** (noun) → value node run.agent operation review. The agent of the node run reviews a proposed change.

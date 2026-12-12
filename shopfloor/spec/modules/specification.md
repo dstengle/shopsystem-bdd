@@ -684,6 +684,8 @@ object node run
   relations: denies → tool call (many)
   relations: has → agent effort (one, optional)
   relations: has → plugin agent (one, optional)
+  attributes: agent operation: build | repair | look at | correct | review
+  relations: has → digression (one, optional)
 
 object read object
   relations: satisfies → restriction (many)

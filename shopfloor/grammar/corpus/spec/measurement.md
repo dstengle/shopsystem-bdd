@@ -324,3 +324,165 @@ shall [x4: agent the person (constant), x6: service the measurement service (con
     of(x8, x2)
     return(e3, subject: x6, object: x8)
 ```
+
+## r18
+From: i1474 r18.
+
+```reading
+While a batch has a run log that holds a node run whose agent operation is `build`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: run log, x3: node run]
+    agent operation(x3) = `build`
+    in(x3, x2)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement, x7: role, x8: cost]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    activity(x7) = `implementing`
+    in(x3, x7)
+    keep(e3, subject: x5, object: x3)
+    of(x8, x7)
+    return(e4, subject: x5, object: x8)
+```
+
+## r19
+From: i1474 r19.
+
+```reading
+While a batch has a run log that holds a node run whose agent operation is `repair`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: run log, x3: node run]
+    agent operation(x3) = `repair`
+    in(x3, x2)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement, x7: role, x8: cost]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    activity(x7) = `implementing`
+    in(x3, x7)
+    keep(e3, subject: x5, object: x3)
+    of(x8, x7)
+    return(e4, subject: x5, object: x8)
+```
+
+## r20
+From: i1474 r20.
+
+```reading
+While a batch has a run log that holds a node run whose agent operation is `look at`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: run log, x3: node run]
+    agent operation(x3) = `look at`
+    in(x3, x2)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement, x7: role, x8: cost]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    activity(x7) = `implementing`
+    in(x3, x7)
+    keep(e3, subject: x5, object: x3)
+    of(x8, x7)
+    return(e4, subject: x5, object: x8)
+```
+
+## r21
+From: i1474 r21.
+
+```reading
+While a batch has a run log that holds a node run whose agent operation is `correct`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `fixing` and return the cost of the role.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: run log, x3: node run]
+    agent operation(x3) = `correct`
+    in(x3, x2)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement, x7: role, x8: cost]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    activity(x7) = `fixing`
+    in(x3, x7)
+    keep(e3, subject: x5, object: x3)
+    of(x8, x7)
+    return(e4, subject: x5, object: x8)
+```
+
+## r22
+From: i1474 r22.
+
+```reading
+While a batch has a run log that holds a node run whose agent operation is `review`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `review` and return the cost of the role.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: run log, x3: node run]
+    agent operation(x3) = `review`
+    in(x3, x2)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement, x7: role, x8: cost]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    activity(x7) = `review`
+    in(x3, x7)
+    keep(e3, subject: x5, object: x3)
+    of(x8, x7)
+    return(e4, subject: x5, object: x8)
+```
+
+## r23
+From: i1474 r23.
+
+```reading
+While a batch has a run log that holds a node run, when the person measures the batch, the measurement service shall keep a measurement of the batch and not return a digression of the node run.
+shall [x4: agent the person (constant), x5: service the measurement service (constant)]
+  while [x1: batch, x2: run log, x3: node run]
+    in(x3, x2)
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x4, object: x1)
+  response [x6: measurement]
+    of(x6, x1)
+    keep(e2, subject: x5, object: x6)
+    not [x7: digression]
+      of(x7, x3)
+      return(e3, subject: x5, object: x7)
+```
+
+## r25
+From: i1474 r25.
+
+```reading
+While a batch has no run log, when the person measures the batch, the measurement service shall keep a measurement of the batch whose batch driver is `workflow`.
+shall [x3: agent the person (constant), x4: service the measurement service (constant)]
+  while [x1: batch]
+    not [x2: run log]
+      of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x3, object: x1)
+  response [x5: measurement]
+    of(x5, x1)
+    batch driver(x5) = `workflow`
+    keep(e2, subject: x4, object: x5)
+```
+
+## r26
+From: i1474 r26.
+
+```reading
+While a batch has a run log, when the person measures the batch, the measurement service shall keep a measurement of the batch whose batch driver is `graph runner`.
+shall [x3: agent the person (constant), x4: service the measurement service (constant)]
+  while [x1: batch, x2: run log]
+    of(x2, x1)
+  when
+    request(e1, measurement.measure, subject: x3, object: x1)
+  response [x5: measurement]
+    of(x5, x1)
+    batch driver(x5) = `graph runner`
+    keep(e2, subject: x4, object: x5)
+```

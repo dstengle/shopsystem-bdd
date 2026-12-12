@@ -1077,6 +1077,7 @@ requirements = [
   "batches#r105: While an item in a batch is `in-batch` and the item has a request line of a context request and the context request is `accepted`, when the person merges the proposed change of the batch, the batches service shall resolve the context request.",
   "batches#r246: While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.",
   "batches#r247: While an epic whose status is `started` holds an item in a batch, when the person merges the proposed change of the batch, the batches service shall return the epic and every item in the epic whose status is not `delivered`.",
+  "batches#r424: While a batch has a run log, when the person merges the proposed change of the batch, the batches service shall keep the run log.",
 ]
 
 [operations."batches.abandon"]
@@ -1085,6 +1086,7 @@ cli-only = { options = ["--discard"] }
 requirements = [
   "batches#r52: When the person abandons a batch, the batches service shall keep no review folder of the batch.",
   "batches#r112: While a batch is `building`, when the person abandons the batch, the batches service shall set the status of the batch to `abandoned` and restore every item in the batch whose status is `in-batch`.",
+  "batches#r425: While a batch has a run log, when the person abandons the batch, the batches service shall keep the run log.",
 ]
 [operations."batches.abandon".parameters]
 batch = { positional = 1 }
@@ -1129,6 +1131,14 @@ requirements = [
   "measurement#r14: When the person measures a batch, the measurement service shall keep a measurement of the batch and return the cost of the start-up of the batch, the cost of every digression of the batch and the duration of every review wait of the measurement.",
   "measurement#r15: While a batch has a dispatch that has a dispatch description that does not mention the batch, when the person measures the batch, the measurement service shall keep a measurement of the batch and return the digression of the dispatch.",
   "measurement#r17: While a settings file holds an agent role that has an agent model, when the person measures a batch, the measurement service shall keep a measurement of the batch and return the agent model of the agent role.",
+  "measurement#r18: While a batch has a run log that holds a node run whose agent operation is `build`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.",
+  "measurement#r19: While a batch has a run log that holds a node run whose agent operation is `repair`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.",
+  "measurement#r20: While a batch has a run log that holds a node run whose agent operation is `look at`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.",
+  "measurement#r21: While a batch has a run log that holds a node run whose agent operation is `correct`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `fixing` and return the cost of the role.",
+  "measurement#r22: While a batch has a run log that holds a node run whose agent operation is `review`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `review` and return the cost of the role.",
+  "measurement#r23: While a batch has a run log that holds a node run, when the person measures the batch, the measurement service shall keep a measurement of the batch and not return a digression of the node run.",
+  "measurement#r25: While a batch has no run log, when the person measures the batch, the measurement service shall keep a measurement of the batch whose batch driver is `workflow`.",
+  "measurement#r26: While a batch has a run log, when the person measures the batch, the measurement service shall keep a measurement of the batch whose batch driver is `graph runner`.",
 ]
 [operations."measurement.measure".parameters]
 batch = { positional = 1 }
