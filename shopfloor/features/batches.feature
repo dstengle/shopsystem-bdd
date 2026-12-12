@@ -3154,18 +3154,6 @@ Feature: Batches
     And the batches service names the kept change k1
     And the batches service names `kept change touching a feature`
 
-  @g380 @r380
-  Scenario: A batch whose review's reply is outside the findings form has its proposed change reviewed again, while its conclude is refused at most once in a row
-    Given a refused conclude r3
-    And a batch b1
-    And the batch b1 has the refused conclude r3
-    And a review r2
-    And the batches service concludes the review r2
-    And the batch b1 has the review r2
-    When the reviews service refuses the request to conclude the review r2 with the `reply outside the findings form` reason
-    Then the driver reviews the proposed change p1
-    And the batch b1 has the proposed change p1
-
   @g381 @r381
   Scenario: A refused conclude of a batch's review is kept by the batches service, so any driver reads the count
     Given a review r2
@@ -4156,3 +4144,61 @@ Feature: Batches
     And the requirement r1 retires the requirement id r4
     When the person opens the batch b1
     Then the batches service does not reopen the item i1
+
+  @g451 @r451
+  Scenario: A batch whose review's conclude is refused once for its reply has the review mended, told every slip in the reply
+    Given a refused conclude r5
+    And a batch b1
+    And the batch b1 has the refused conclude r5
+    And a review folder r1
+    And the batch b1 has the review folder r1
+    And a reply r2
+    And a findings file f1
+    And the findings file f1 holds the reply r2
+    And the review folder r1 holds the findings file f1
+    And a review r4
+    And the batches service concludes the review r4
+    And the batch b1 has the review r4
+    And a slip s1
+    And the reply r2 holds the slip s1
+    And a slip s2
+    And the reply r2 holds the slip s2
+    And a slip s3
+    And the reply r2 does not hold the slip s3
+    When the reviews service refuses the request to conclude the review r4 with the `reply outside the findings form` reason
+    Then the driver mends the review r4 with the slip s1
+    And the driver mends the review r4 with the slip s2
+    And the driver does not mend the review r4 with the slip s3
+
+  @g452 @r452
+  Scenario: A batch whose review's conclude is refused twice in a row for its reply has its proposed change reviewed again
+    Given a refused conclude r3
+    And a batch b1
+    And the batch b1 has the refused conclude r3
+    And a refused conclude r4
+    And the batch b1 has the refused conclude r4
+    And a review r2
+    And the batches service concludes the review r2
+    And the batch b1 has the review r2
+    When the reviews service refuses the request to conclude the review r2 with the `reply outside the findings form` reason
+    Then the driver reviews the proposed change p1
+    And the batch b1 has the proposed change p1
+
+  @g453 @r453
+  Scenario: A review mended is concluded
+    Given a review r2
+    And the driver mends the review r2
+    And a batch b1
+    And the batch b1 has the review r2
+    When the reviews service completes the request to mend the review r2 and returns a review r3
+    Then the driver concludes the review r3
+
+  @g454 @r454
+  Scenario: A batch whose review's mend fails has its proposed change reviewed again
+    Given a review r2
+    And the driver mends the review r2
+    And a batch b1
+    And the batch b1 has the review r2
+    When the reviews service fails the request to mend the review r2
+    Then the driver reviews the proposed change p1
+    And the batch b1 has the proposed change p1

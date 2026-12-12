@@ -27,7 +27,7 @@ commands = ["work directives", "work names", "spec constructs", "spec restates",
 
 [unexposed]
 # operations an agent performs when dispatched, or a program spec compile wrote performs, which no command requests
-operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "measurement.compare arms"]
+operations = ["reviews.review", "measurement.conduct", "measurement.hand", "specification.apply", "implementers.build", "implementers.repair", "implementers.correct", "graph runner.run", "specification.start", "shop.run", "measurement.compare arms", "reviews.mend"]
 
 [environment]
 VIRTUAL_ENV = "toolchain.probe: the Python interpreter, when none is given"
@@ -2635,8 +2635,10 @@ requirements = [
   "review-guarantees#r13: When a session concludes a review of a batch, the reviews service shall keep a review of the batch that holds the reply of `pr-reviewer`.",
   "review-guarantees#r14: While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the triage of the review finding is not `fix now` and the review finding cites an item that the batch does not hold, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites no item and notify the session of the review finding and the item.",
   "review-guarantees#r16: While a review of a batch confirms a review finding and the review holds a status reason for the review finding, when a session concludes the review, the reviews service shall keep the review that holds the status reason and set the status of the review finding to `fixed`.",
-  "review-guarantees#r17: While a review folder of a batch holds a findings file that holds a reply and the reply does not conform to the findings form, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the reply and the `reply outside the findings form` reason.",
   "review-guarantees#r18: While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the review finding cites an item in the batch and the review finding holds the title of the item, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites the item.",
+  "review-guarantees#r19: While a review folder of a batch holds a findings file that holds a reply and the reply does not conform to the findings form, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the reply, every slip in the reply and the `reply outside the findings form` reason.",
+  "review-guarantees#r20: While a review folder of a batch holds a findings file that holds a reply and the reply holds a review finding that has a place and the proposed change of the batch does not hold the place, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the review finding, the place and the `reply outside the findings form` reason.",
+  "review-guarantees#r21: While a review folder of a batch holds a findings file that holds a reply and the reply holds a review finding and the triage of the review finding is `fix now` and the review finding cites no item in the batch, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the review finding and the `reply outside the findings form` reason.",
 ]
 [operations."reviews.conclude".parameters]
 batch = { positional = 1, example = "batch-1" }

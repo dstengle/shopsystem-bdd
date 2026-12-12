@@ -7,8 +7,8 @@ group: guarantees
 module: execution
 specifies: guarantees of a review
 language: codified-2
-retired: [g2, r2]
-unbuilt: []
+retired: [g2, r2, g17, r17]
+unbuilt: [r19, r20, r21, r22]
 ---
 
 # Review guarantees
@@ -74,17 +74,26 @@ What `pr-reviewer` reads and writes in reviewing a batch's change, and where its
 the findings file findings.md holds "- f1: fixed. Commit 84dd3e9e6 adds the missing check"
 ```
 
-### [g17] A review whose reply does not conform to the findings form is not concluded, naming the reply
-- [r17] While a review folder of a batch holds a findings file that holds a reply and the reply does not conform to the findings form, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the reply and the `reply outside the findings form` reason.
-
-```given
-the findings file findings.md holds "- f1: done"
-```
-
 ### [g18] A review concluded with a finding whose item line gives a title after the item's id keeps the finding citing that item
 - [r18] While a review folder of a batch holds a findings file and the findings file holds a reply and the reply holds a review finding and the review finding cites an item in the batch and the review finding holds the title of the item, when a session concludes a review of the batch, the reviews service shall keep a review of the batch that holds a review finding that cites the item.
 
 ```given
 the findings file findings.md holds `- item: i1 "Add a note"`
 ```
+
+### [g19] A review whose reply does not conform to the findings form is not concluded, naming the reply and every slip in it at once
+- [r19] While a review folder of a batch holds a findings file that holds a reply and the reply does not conform to the findings form, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the reply, every slip in the reply and the `reply outside the findings form` reason.
+
+### [g20] A review with a finding at a place its proposed change does not hold is not concluded, naming the finding and the place
+- [r20] While a review folder of a batch holds a findings file that holds a reply and the reply holds a review finding that has a place and the proposed change of the batch does not hold the place, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the review finding, the place and the `reply outside the findings form` reason.
+
+```given
+the findings file findings.md holds "- where: notes.py:64"
+```
+
+### [g21] A review with a finding to fix now that cites no item in the batch is not concluded, naming the finding
+- [r21] While a review folder of a batch holds a findings file that holds a reply and the reply holds a review finding and the triage of the review finding is `fix now` and the review finding cites no item in the batch, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the review finding and the `reply outside the findings form` reason.
+
+### [g22] A review mended keeps the next reply of the same reviewer in the findings file of its review folder
+- [r22] While a review folder of a batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply of a dispatch, when the driver mends a review of the batch with a slip in the reply, the reviews service shall keep a findings file in the review folder that holds a reply of the dispatch that follows the review brief and return a review that holds the reply.
 

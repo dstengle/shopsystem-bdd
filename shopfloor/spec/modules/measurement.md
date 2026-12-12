@@ -70,6 +70,7 @@ object target
 object reply kind of text
   relations: follows → review brief (one)
   relations: holds → review finding (many)
+  relations: holds → slip (many)
 
 object trial-runner kind of session
 
