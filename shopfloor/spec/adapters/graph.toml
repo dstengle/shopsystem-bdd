@@ -57,9 +57,9 @@ allowed_tools = ["Read", "Glob", "Grep", "Edit", "Write", "Bash(python3:*)", "Ba
                  "Bash(sed -n:*)", "Bash(head:*)"]
 role = "judge"
 
-# the reviewer reads only
+# the reviewer reads only: the same read-only lookups, and no tool that edits or writes (i1469)
 [nodes."reviews.review"]
 agent = "pr-reviewer"
 permission_mode = "dontAsk"
-allowed_tools = ["Read", "Glob", "Grep"]
+allowed_tools = ["Read", "Glob", "Grep", "Bash(grep:*)", "Bash(sed -n:*)", "Bash(head:*)"]
 role = "reviewer"

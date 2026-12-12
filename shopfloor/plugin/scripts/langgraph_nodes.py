@@ -18,8 +18,8 @@ import re
 import subprocess
 import sys
 
-from langgraph_lookups import guarded
-from langgraph_prompts import prompt_lookups, prompt_of
+from langgraph_lookups import defined, guarded
+from langgraph_prompts import prompt_lookups, prompt_of, prompt_slices
 
 AGENT_TIMEOUT = 3600
 VENVS = (".venv", "venv")     # batch_command's: the context's virtual environment, the first of them it holds
@@ -95,7 +95,8 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     text, which the route reads, its outcome, reason and question kept (i1391); the run broken naming its result
     when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
     the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
-    without otherwise, a call of its read-only sed -n that writes a file denied (r28, i1461), and with the
+    without otherwise, a call of its read-only sed -n that writes a file denied (r28, i1461), its definition
+    given the Bash its read-only lookups need where it declares none (`defined`, i1469), and with the
     context's virtual environment first on its PATH (`agent_env`, i1419), its
     project instructions appended to its system prompt (`instructions`, r24, i1452), no settings read for them, and
     every hook of the plugin disabled, so no session-start text comes before its prompt, which gives the live
@@ -110,6 +111,7 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     if told:
         args += ["--append-system-prompt", told]
     grants = grants or {}
+    args += defined(agent, grants, PLUGIN)
     if grants.get("permission mode"):
         args += ["--permission-mode", grants["permission mode"]]
     if grants.get("allowed tools"):
@@ -195,14 +197,15 @@ def prompt(node, request, because):
     workflow's (`prompt_of`, i1388), filled with the things the next request it takes holds, the reply, errors
     included, of the node run whose routing returned it (`because`), the context folder, the shop command and the
     live directives; else each thing of the request and that reply, never the run's inputs as a whole; either naming
-    the read-only lookups its node grants, to combine in one call (`prompt_lookups`, graph-runner r27)."""
+    the read-only lookups its node grants, to combine in one call (`prompt_lookups`, graph-runner r27), a reviewer's
+    the slice rule (`prompt_slices`, r29)."""
     work = PROGRAMS.get("work")
     shop = "python3 %s" % os.path.join(os.path.dirname(work), "shop") if work else "shop"
     if node["operation"] in ("implementers.build", "implementers.repair", "implementers.correct", "implementers.look at",
                              "reviews.review"):
         said = prompt_of(node["operation"], request, because, os.path.abspath(CONTEXT), shop,
                          "" if node["operation"] == "reviews.review" else directives(), briefed(because),
-                         node.get("grants"))
+                         node.get("grants"), node.get("role"))
         if said:
             return said
     said = ["the %s %s" % (k, json.dumps(v)) for k, v in (request or {}).items() if k not in UNSPELLED]
@@ -211,9 +214,10 @@ def prompt(node, request, because):
     if because:
         follows = {k: because.get(k) for k in ("outcome", "reason", "errors", "content")}
         gave = " It follows the %s node run, which gave back %s." % (because.get("node"), json.dumps(follows))
+    tools = (prompt_lookups(node.get("grants")) + prompt_slices(node.get("role"))).replace("\n\n", " ")
     return ("Carry out the operation %s%s.%s%s End your reply with one JSON object: "
             '{"outcome": "done" | "refused" | "failed", "reason": "<the reason of a refusal>"}.'
-            % (node["operation"], on, gave, prompt_lookups(node.get("grants")).replace("\n\n", " ")))
+            % (node["operation"], on, gave, tools))
 
 
 def ident(x):
