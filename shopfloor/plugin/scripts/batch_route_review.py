@@ -1,7 +1,7 @@
 """The routing decisions of batches.run's submit, brief, review, conclude, correct and look at lines (decision 0193,
-i1381, batches r267, r269, r284, r285, r287, r312, r339, r341-r344, r351, r359, r360, r371-r373, r376, i1361, i1397, i1403,
-i1417): one function a transition line, registered with batch_route_build's `decides` beside the entry, build,
-repair, finish and park lines. A refused submit's repairs are the ones `work batch next`'s `fix task` names, through
+i1381, batches r267, r269, r284, r285, r287, r312, r339, r341-r344, r351, r359, r360, r371-r373, r376, r395, i1361,
+i1397, i1403, i1417, i1483): one function a transition line, registered with batch_route_build's `decides` beside the
+entry, build, repair, finish and park lines. A refused submit's repairs are the ones `work batch next`'s `fix task` names, through
 the queries it shares (batch_queries): every task of the later of two conflicting tasks' item, with the files and the
 earlier task's branch (r341), and only the task whose own kept change cites no item, with that kept change and its
 branch (r342), or, when no task has it of its own, every task whose branch holds it: one whose own line merges
@@ -12,7 +12,8 @@ for a breaking scenario repairs every task of each item whose scenario broke (ba
 no item's scenario broke, an implementer looks at the failure in the batch's workspace while the submit is refused at
 most once in a row (r376), the batch submitted again once it has (r371), and the run ends refused, naming each
 scenario, at the second refusal in a row (r373) or when the look fails (r372). A concluded review's open `fix now`
-findings no commit cites are corrected (r312); one that leaves none open ends the run done, its exit node (r287)."""
+findings no commit cites are corrected (r312), as a resumed batch's are once its
+every task is done (r395); a concluded review that leaves none open ends the run done, its exit node (r287)."""
 import batch_broken
 import batch_driver
 import batch_findings
@@ -47,11 +48,22 @@ def conclude_reviewed(run):
 @decides("reviews.conclude", "done", "batches#r312", "implementers.correct", precondition=True)
 def correct_concluded(run):
     """r312: a concluded review whose batch has open `fix now` findings no commit cites corrects every one of them."""
-    found = batch_queries.unfixed(run.root, run.batch) if run.batch.status == "building" else []
-    if not found:
-        return None
+    return _corrections(run) if run.batch.status == "building" else None
+
+
+@decides("batches.resume", "done", "batches#r395", "implementers.correct", precondition=True)
+def correct_resumed(run):
+    """r395: a resumed building batch whose every task of an item still in it is done and that has open `fix now`
+    findings no commit cites corrects every one of them; with none it is submitted (batch_route_build, r394)."""
+    done = batch_queries.all_done(run.batch, batch_queries.tasks(run.root, run.batch))
+    return _corrections(run) if done else None
+
+
+def _corrections(run):
+    """A correction of every open `fix now` finding no commit cites, on its item's branch, or None (r312, r395)."""
     return [request("implementers.correct", batch=run.batch.name, review_finding=f.fid, item=f.item,
-                    branch=next((t.branch for t in run.batch.tasks if t.item == f.item), None)) for f in found]
+                    branch=next((t.branch for t in run.batch.tasks if t.item == f.item), None))
+            for f in batch_queries.unfixed(run.root, run.batch)] or None
 
 
 @decides("reviews.conclude", "done", "batches#r287", None, precondition=True, exit="done")

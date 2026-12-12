@@ -62,6 +62,7 @@ def decide(line, run):
 
 
 def test_resume_builds_the_running_or_submits_the_done(monkeypatch, tmp_path):
+    monkeypatch.setattr(batch_queries, "unfixed", lambda root, _b: [])
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
     monkeypatch.setattr(batch_queries, "nothing_to_build", lambda root, task: False)
     running = batch_route_build.Run(tmp_path, batch("building", "done", "running"))
@@ -69,10 +70,10 @@ def test_resume_builds_the_running_or_submits_the_done(monkeypatch, tmp_path):
     assert [(r["operation"], r["task"]) for r in built] == [("implementers.build", "t2")]
     assert "batch brief" in built[0]
     assert decide("batches#r370", running) is None
-    assert decide("batches#r329", running) is None
+    assert decide("batches#r394", running) is None
     done = batch_route_build.Run(tmp_path, batch("building", "done", "done"))
     assert decide("batches#r398", done) is None
-    assert decide("batches#r329", done) == [{"operation": "batches.submit", "batch": "batch-1"}]
+    assert decide("batches#r394", done) == [{"operation": "batches.submit", "batch": "batch-1"}]
 
 
 def test_resume_finishes_a_running_task_with_nothing_to_build(monkeypatch, tmp_path):

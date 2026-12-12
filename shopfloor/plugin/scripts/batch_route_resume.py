@@ -4,7 +4,8 @@ poll of `work batch next` reads them, so a resumed batch asks no build a kept ch
 running task takes exactly one: one whose item holds no requirement and no chore is finished (r370); of the rest, one
 whose branch holds a kept change citing its item is finished (r397), and one whose branch holds none (r398), or an
 amendment alone (r396), which builds nothing, is built with the batch brief. A batch with no running task takes none of
-them: batch_route_build submits it once its every task is done (r329)."""
+them: once its every task is done, batch_route_review corrects its open `fix now` findings (r395) or batch_route_build
+submits it (r394)."""
 import batch_driver
 import batch_queries
 from batch_route_build import decides, request

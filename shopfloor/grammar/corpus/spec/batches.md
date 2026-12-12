@@ -3238,39 +3238,6 @@ shall [x9: service the batches service (constant), x12: agent the driver (consta
     request(e2, batches.submit, subject: x12, object: x1)
 ```
 
-## r329
-Retires: r294. From: i1370 r329.
-
-```reading
-While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
-shall [x9: service the batches service (constant), x11: agent the driver (constant)]
-  while [x1: batch, x2: item]
-    status(x1) = `building`
-    in(x2, x1)
-    not
-      status(x2) = `needs-input`
-    not [x3: task, x4: item]
-      in(x4, x1)
-      status(x4) = `in-batch`
-      of(x3, x4)
-      status(x3) = `pending`
-    not [x5: task, x6: item]
-      in(x6, x1)
-      status(x6) = `in-batch`
-      of(x5, x6)
-      status(x5) = `running`
-    not [x7: task, x8: item]
-      in(x8, x1)
-      status(x8) = `in-batch`
-      of(x7, x8)
-      status(x7) = `failed`
-  when [x10: request]
-    request(x10, batches.resume, object: x1)
-    complete(e1, subject: x9, object: x10)
-  response
-    request(e2, batches.submit, subject: x11, object: x1)
-```
-
 ## r330
 Retires: r259. From: i1373 r330.
 
@@ -4517,6 +4484,86 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     of(x10, x9)
     in(x10, x8)
     keep(e3, subject: x6, object: x8)
+```
+
+## r394
+Retires: r329. From: i1483 r394.
+
+```reading
+While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and no review finding on the proposed change of the batch whose triage is `fix now` is `open`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
+shall [x11: service the batches service (constant), x13: agent the driver (constant)]
+  while [x1: batch, x2: item]
+    status(x1) = `building`
+    in(x2, x1)
+    not
+      status(x2) = `needs-input`
+    not [x3: task, x4: item]
+      in(x4, x1)
+      status(x4) = `in-batch`
+      of(x3, x4)
+      status(x3) = `pending`
+    not [x5: task, x6: item]
+      in(x6, x1)
+      status(x6) = `in-batch`
+      of(x5, x6)
+      status(x5) = `running`
+    not [x7: task, x8: item]
+      in(x8, x1)
+      status(x8) = `in-batch`
+      of(x7, x8)
+      status(x7) = `failed`
+    not [x9: review finding, x10: proposed change]
+      of(x10, x1)
+      on(x9, x10)
+      triage(x9) = `fix now`
+      status(x9) = `open`
+  when [x12: request]
+    request(x12, batches.resume, object: x1)
+    complete(e1, subject: x11, object: x12)
+  response
+    request(e2, batches.submit, subject: x13, object: x1)
+```
+
+## r395
+From: i1483 r395.
+
+```reading
+While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review finding on the proposed change of the batch is `open` and the triage of the review finding is `fix now`, when the batches service completes the request to resume the batch, the driver shall correct every review finding on the proposed change of the batch whose triage is `fix now` and whose status is `open`.
+shall [x11: service the batches service (constant), x13: agent the driver (constant)]
+  while [x1: batch, x2: item, x9: review finding, x10: proposed change]
+    status(x1) = `building`
+    in(x2, x1)
+    not
+      status(x2) = `needs-input`
+    not [x3: task, x4: item]
+      in(x4, x1)
+      status(x4) = `in-batch`
+      of(x3, x4)
+      status(x3) = `pending`
+    not [x5: task, x6: item]
+      in(x6, x1)
+      status(x6) = `in-batch`
+      of(x5, x6)
+      status(x5) = `running`
+    not [x7: task, x8: item]
+      in(x8, x1)
+      status(x8) = `in-batch`
+      of(x7, x8)
+      status(x7) = `failed`
+    of(x10, x1)
+    on(x9, x10)
+    status(x9) = `open`
+    triage(x9) = `fix now`
+  when [x12: request]
+    request(x12, batches.resume, object: x1)
+    complete(e1, subject: x11, object: x12)
+  response
+    every [x14: review finding]
+      on(x14, x10)
+      triage(x14) = `fix now`
+      status(x14) = `open`
+      scope
+        request(e2, implementers.correct, subject: x13, object: x14)
 ```
 
 ## r396
