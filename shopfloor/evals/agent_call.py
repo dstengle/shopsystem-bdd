@@ -164,6 +164,14 @@ def stop():
         _killed(process.pid, signal.SIGKILL)
 
 
+def _event(line):
+    """The event a line that `claude` printed holds, None for a line that is none."""
+    with contextlib.suppress(ValueError):
+        said = json.loads(line)
+        return said if isinstance(said, dict) else None
+    return None
+
+
 @dataclasses.dataclass
 class Call:
     """One `claude` run: its session, when it started, what it printed, how it ended."""
@@ -177,12 +185,10 @@ class Call:
 
     @property
     def final(self):
-        """The final result it printed, {} when it printed none."""
-        try:
-            said = json.loads(self.out)
-        except ValueError:
-            return {}
-        return said if isinstance(said, dict) else {}
+        """The final result it printed, the last of the events it printed or, of an older version of the graph, the one
+        object; {} when it printed none."""
+        found = [e for e in map(_event, self.out.split("\n")) if e and e.get("type") == "result"]
+        return found[-1] if found else {}
 
     @property
     def cost(self):
@@ -202,7 +208,9 @@ class Call:
             return BUDGET
         status = final.get("api_error_status")
         failed = isinstance(status, int) and (status >= 500 or status in (401, 403, 408, 429))
-        said = str(final.get("result") or "") if final else self.err + self.out
+        # with no final result, what it printed beside its events: an event holds the agent's words and what its tools gave
+        said = str(final.get("result") or "") if final else "\n".join(
+            [self.err, *(x for x in self.out.split("\n") if _event(x) is None)])
         return "provider" if failed or PROVIDER.search(said) else UNREAD
 
     def figures(self):

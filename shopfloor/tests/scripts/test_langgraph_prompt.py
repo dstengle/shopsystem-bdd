@@ -37,7 +37,7 @@ def test_an_agent_operation_with_a_template_is_prompted_from_it_with_the_live_di
     assert text.startswith("You build task t1 of batch-1: item i1, branch batch-1-i1. Your brief is the batch brief at "
                            "/b/brief.md")
     assert "`git worktree list`, run from " in text and "- directive-1 (quote-1): go on" in text
-    assert "7 live" not in text and '"reason": "open question"' in text and calls == [("work directives", ["--hook"])]
+    assert "7 live" not in text and "the reason `open question`" in text and calls == [("work directives", ["--hook"])]
     nodes.prompt({"operation": "implementers.build"}, request, None)
     assert len(calls) == 1
 

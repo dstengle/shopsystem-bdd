@@ -84,9 +84,10 @@ def choices(graph, node, settings):
 def built(graph, node, settings, request, because, timeout):
     """The reply of the node, run as the graph runs it; None where its text is no reply the graph can read."""
     prompt = graph.prompt(node, request, because)
+    held = {"operation": node["operation"]} if hasattr(graph, "schema_of") else {}     # an older one has no reply schema
     try:
         return graph.run_agent(prompt=prompt, timeout=timeout, grants=node.get("grants"),
-                                 **choices(graph, node, settings))
+                                 **held, **choices(graph, node, settings))
     except ValueError:
         return None
 
@@ -103,7 +104,7 @@ def judged(attempt, place, said, call, worktree, base, task):
     outcome = (said or {}).get("outcome")
     content = (said or {}).get("content") if isinstance((said or {}).get("content"), dict) else {}
     asked = outcome == "refused" and said["reason"] == QUESTION and bool(str(content.get("question") or "").strip())
-    if why or not content:
+    if why or not content or outcome == "broken":
         return {**end, "reason": why or agent_call.UNREAD}
     if outcome != "done" and not asked:
         return {**end, "reason": "a refusal that is no question" if outcome == "refused" else

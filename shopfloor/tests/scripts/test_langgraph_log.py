@@ -25,7 +25,8 @@ ROUTE = {"command": "work batch route", "options": ["--outcome", "--reply", "--t
 BUILD = {"operation": "implementers.build", "invokes": {"plugin agent": "batch-implementer"}}
 FINISH = {"operation": "batches.finish", "invokes": {"script command": "work finish"}}
 REQUEST = {"operation": "implementers.build", "batch": "batch-1", "task": "t1"}
-RESULT = {"result": 'Built.\n{"outcome": "done"}', "is_error": False, "total_cost_usd": 0.5, "session_id": "s-1",
+RESULT = {"type": "result", "structured_output": {"outcome": "done"}, "is_error": False, "total_cost_usd": 0.5,
+          "session_id": "s-1",
           "usage": {"input_tokens": 3, "output_tokens": 5, "cache_read_input_tokens": 7,
                     "cache_creation_input_tokens": 11, "service_tier": "standard"},
           "permission_denials": [{"tool_name": "Bash", "tool_use_id": "u1", "tool_input": {"command": "ls"}}]}

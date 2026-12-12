@@ -7,7 +7,7 @@ fixture's stub of that command (`World.command`), which advances the fixture bat
 done, a refusal counted, an item parked, a review kept: batches_run_paths_stubs); `work batch route` alone runs for real, in the fixture's
 folder. A plugin agent's `claude -p` is a scripted agent (`World.agent`), which reads the task, the item and the
 finding off the prompt the graph wrote, commits on the task's branch as an implementer would and replies with the
-JSON the prompt asks for; the reviewer's reply is the path's review round."""
+outcome the prompt asks for; the reviewer's reply is the path's review round."""
 import contextlib
 import dataclasses
 import importlib.util
@@ -141,12 +141,18 @@ class World(Stubs):
         return subprocess.CompletedProcess(argv, 0, json.dumps(said), "")
 
     def claude(self, args, **_kwargs):
-        """A scripted agent's `claude -p`: its reply as claude's final result, with no cost."""
+        """A scripted agent's `claude -p`: its prose as an event, then claude's final result, with no cost: a reviewer's
+        `result` its reply, another's `structured_output` the JSON its reply ends with."""
         prompt, agent = args[args.index("-p") + 1], args[args.index("--agent") + 1]
         with self.lock:
             self.calls.append(agent)
             text = self.agent(agent, prompt)
-        out = json.dumps({"result": text, "total_cost_usd": 0.0, "is_error": False})
+        final = {"type": "result", "result": text, "total_cost_usd": 0.0, "is_error": False}
+        if agent != "pr-reviewer":
+            text, _, final["result"] = text.rpartition("\n\n")
+            final["structured_output"] = json.loads(final["result"])
+        out = "\n".join(json.dumps(e) for e in (
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}, final))
         return types.SimpleNamespace(communicate=lambda **_wait: (out, ""), terminate=lambda: None)
 
     def agent(self, agent, prompt):

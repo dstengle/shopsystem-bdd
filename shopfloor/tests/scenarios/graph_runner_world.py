@@ -68,8 +68,8 @@ for call in json.loads(%r).get(agent, []):
 with open(%r, "a") as f:
     f.write(json.dumps({"agent": agent, "prompt": sys.argv[sys.argv.index("-p") + 1], "calls": calls,
                         "tools": [x for x in sys.argv[at:] if not x.startswith("--")]}) + "\\n")
-print(json.dumps({"result": json.dumps({"outcome": said[0], "agent": agent, "model": model, "effort": effort}),
-                  "total_cost_usd": said[1]}))
+print(json.dumps({"type": "result", "total_cost_usd": said[1], "structured_output": {
+    "outcome": said[0], "agent": agent, "model": model, "effort": effort}}))
 """
 
 

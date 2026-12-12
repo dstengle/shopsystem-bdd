@@ -3,8 +3,9 @@ graph's source before langgraph_runtime's by langgraph_source, so that it import
 and reads the constants the graph sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`, `SETTINGS`).
 
 A script command is run as the CLI adapter runs it (`run_script`), its reply the envelope as printed, its outcome, its
-errors and its content kept, and a plugin agent headless as `claude -p` (`run_agent`), its reply the JSON its final
-result's text ends with, on what the settings file gives its node when the node runs (`chosen`, decision 0200).
+errors and its content kept, and a plugin agent headless as `claude -p` (`run_agent`), its reply held to the reply
+schema of its operation and its prose kept beside it (langgraph_reply, i1495), on what the settings file gives its node
+when the node runs (`chosen`, decision 0200).
 A node run takes the next request it was sent: its arguments are the things the request holds, each spelled as its
 node's parameter of that name spells it, positionals in their places, then options (`arguments`), and an agent is
 prompted with them and with the reply, errors included, of the node run whose routing returned the request (`prompt`,
@@ -22,6 +23,7 @@ from langgraph_choices import chosen_of, settings_held
 from langgraph_log import figures
 from langgraph_lookups import defined, guarded
 from langgraph_prompts import prompt_lookups, prompt_of, prompt_slices
+from langgraph_reply import EVENTS, STRUCTURED, held_to, printed, structured
 
 AGENT_TIMEOUT = 3600
 VENVS = (".venv", "venv")     # batch_command's: the context's virtual environment, the first of them it holds
@@ -100,24 +102,26 @@ def chosen(node):
 
 
 def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, model=None, effort=None,
-              session=None):
-    """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with, that JSON its
-    text, which the route reads, its outcome, reason and question kept (i1391); the run broken naming its result
+              session=None, operation=None):
+    """A plugin agent run headless: the outcome, reason and question of its final result's `structured_output`, to
+    which the reply schema of `operation` holds it (`held_to`, the adapter's r33, i1495), kept with its prose as their
+    `report` (r34), all as JSON its text, which the route reads (i1391); the run broken naming its result
     when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
     the permission mode and the allowed tools its node grants (r48, r49), which `--setting-sources ""` leaves it
     without otherwise, a call of its read-only sed -n that writes a file denied (r28, i1461), its definition
-    given the Bash its read-only lookups need where it declares none (`defined`, i1469), and with the
+    given the Bash its read-only lookups need where it declares none (`defined`, i1469) and the tool its reply is
+    held by, and with the
     context's virtual environment first on its PATH (`agent_env`, i1419), its
     project instructions appended to its system prompt (`instructions`, r24, i1452), no settings read for them, and
     every hook of the plugin disabled, so no session-start text comes before its prompt, which gives the live
     directives once (`NO_HOOKS`, r25, i1457, adapter decision 0013): one word, as it grants nothing. With
-    `keep`, a findings file, its reply is kept there (`kept`); with `model`, it runs on that agent model (`--model`,
+    `keep`, a findings file, its reply is the findings form, held to no schema, and is kept there (`kept`); with `model`, it runs on that agent model (`--model`,
     graph-runner r30, r38), else on its agent definition's, and with `effort` at that agent effort (`--effort`, r32,
     r34). The figures of its final result, an error's too, are the
     reply's (`figures`, the adapter's r31, r32, i1471); with `session`, a UUID, it runs in the session of that id, the
     reply's when no final result names one, as of an agent timed out (adapter decision 0015)."""
-    args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
-            NO_HOOKS, "--agent", agent]
+    args = ["claude", "-p", prompt, *EVENTS, "--setting-sources", "", "--plugin-dir", PLUGIN, NO_HOOKS,
+            "--agent", agent, *([] if keep else held_to(operation))]
     if model:
         args += ["--model", model]
     if effort:
@@ -128,7 +132,7 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     if told:
         args += ["--append-system-prompt", told]
     grants = grants or {}
-    args += defined(agent, grants, PLUGIN)
+    args += defined(agent, grants, PLUGIN, [] if keep else [STRUCTURED])
     if grants.get("permission mode"):
         args += ["--permission-mode", grants["permission mode"]]
     if grants.get("allowed tools"):
@@ -141,27 +145,23 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
         process.terminate()
         process.communicate()
         return {**reply("broken", "timed out"), "session": session}
-    try:
-        result = json.loads(out)
-    except ValueError:
-        return {**reply("broken", (err or out).strip()), "session": session}
+    result, report, rest = printed(out)
+    if result is None:
+        return {**reply("broken", err.strip() or rest or "no final result"), "session": session}
     said = figures(result)
-    return {**answered(result, keep), **said, "session": said["session"] or session}
+    return {**answered(result, keep, report), **said, "session": said["session"] or session}
 
 
-def answered(result, keep=None):
-    """The reply an agent's final result `result` gives, as `run_agent` says, kept at the findings file `keep`."""
+def answered(result, keep=None, report=None):
+    """The reply an agent's final result `result` gives, as `run_agent` says, with its `report`, the prose it wrote
+    before it, or kept at the findings file `keep`."""
     cost = float(result.get("total_cost_usd") or 0.0)
     if result.get("is_error") is True:
         return reply("broken", str(result.get("result") or result.get("subtype") or "error"), cost=cost)
-    text = str(result.get("result") or "")
     if keep:
-        return kept(text, keep, cost)
-    found = re.findall(r"\{[^{}]*\"outcome\"[^{}]*\}", text)
-    if not found:
-        return reply("broken", "no JSON reply", cost=cost, text=text)
-    said = json.loads(found[-1])
-    return reply(said.get("outcome"), said.get("reason"), said, cost, text=found[-1])
+        return kept(str(result.get("result") or ""), keep, cost)
+    said = structured(result, report)
+    return reply(said["outcome"], said.get("reason"), said, cost, text=json.dumps(said))
 
 
 def briefed(because):
@@ -238,9 +238,9 @@ def prompt(node, request, because):
         follows = {k: because.get(k) for k in ("outcome", "reason", "errors", "content")}
         gave = " It follows the %s node run, which gave back %s." % (because.get("node"), json.dumps(follows))
     tools = (prompt_lookups(node.get("grants")) + prompt_slices(node.get("role"))).replace("\n\n", " ")
-    return ("Carry out the operation %s%s.%s%s End your reply with one JSON object: "
-            '{"outcome": "done" | "refused" | "failed", "reason": "<the reason of a refusal>"}.'
-            % (node["operation"], on, gave, tools))
+    return ("Carry out the operation %s%s.%s%s Write what you did as text, for the person to read, then give your "
+            "outcome, `done`, `refused` or `failed`, with the reason of one that is not `done` and your question where "
+            "you have one." % (node["operation"], on, gave, tools))
 
 
 def ident(x):

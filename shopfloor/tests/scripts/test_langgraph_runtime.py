@@ -178,7 +178,7 @@ def test_a_plugin_agent_runs_with_the_permissions_its_node_grants(monkeypatch):
             seen.append(args)
 
         def communicate(self, **_):
-            return '{"result": "{\\"outcome\\": \\"done\\"}"}', ""
+            return '{"type": "result", "structured_output": {"outcome": "done"}}', ""
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
     grants = {"permission mode": "dontAsk", "allowed tools": ["Bash(python3:*)", "Read"]}
     assert rt.run_agent("a", "go", grants=grants)["outcome"] == "done"
@@ -195,7 +195,7 @@ def test_a_final_result_that_is_an_error_is_the_node_run_broken_naming_its_resul
             pass
 
         def communicate(self, **_):
-            return ('{"is_error": true, "subtype": "error_max_turns", "total_cost_usd": 0.5, '
+            return ('{"type": "result", "is_error": true,"subtype": "error_max_turns", "total_cost_usd": 0.5, '
                     '"result": "stopped {\\"outcome\\": \\"done\\"}"}'), ""
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
     assert rt.run_agent("a", "go") == rt.reply("broken", 'stopped {"outcome": "done"}', cost=0.5)
@@ -244,7 +244,7 @@ def test_a_plugin_agent_runs_with_the_context_s_virtual_environment_first_on_pat
             seen.append(env)
 
         def communicate(self, **_):
-            return '{"result": "{\\"outcome\\": \\"done\\"}"}', ""
+            return '{"type": "result", "structured_output": {"outcome": "done"}}', ""
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
     monkeypatch.setattr(langgraph_nodes, "CONTEXT", str(tmp_path))
     monkeypatch.setenv("PATH", "/usr/bin")

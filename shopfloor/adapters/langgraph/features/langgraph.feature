@@ -297,3 +297,32 @@ Feature: The LangGraph adapter
     Then the graph runner keeps the log entry l1
     And the run log r1 holds the log entry l1
     And the log entry l1 has the permission denials p1
+
+  @g33 @r33
+  Scenario: An agent's node run is prompted with the reply schema of its operation
+    Given a node run n1
+    And a graph node g1
+    And the graph node g1 has the node run n1
+    And a next request n2
+    And the node run n1 takes the next request n2
+    And a plugin agent p1
+    And the graph node g1 has the plugin agent p1
+    And a reply schema r1
+    And an operation o1
+    And the operation o1 has the reply schema r1
+    And the graph node g1 has the operation o1
+    And a graph g2
+    And the graph g2 has the node run n1
+    When the specification service runs the graph g2
+    Then the graph runner prompts the plugin agent p1 with the reply schema r1
+
+  @g34 @r34
+  Scenario: The prose an agent replies with is kept in its node run
+    Given a plugin agent p1
+    And the graph runner prompts the plugin agent p1
+    And a report r2
+    And a final result f1
+    And the final result f1 has the report r2
+    When the Claude CLI completes the request to prompt the plugin agent p1 and returns the final result f1
+    Then the graph runner keeps the node run n1
+    And the node run n1 has the report r2

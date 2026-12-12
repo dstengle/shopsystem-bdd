@@ -75,6 +75,26 @@ def test_each_end_of_an_attempt_is_told_and_none_left_out(world):
     assert (world.folder / "report.md").is_file() and world.left() == []
 
 
+def test_an_agent_whose_final_result_has_no_structured_output_gave_no_reply(world):
+    world.evaluation()
+    world.behave(["silent"], ["silent"])
+    assert world.run().returncode == 0
+    assert set(ends(world).values()) == {("broken", "no readable reply")}
+    assert all("--json-schema" in c["argv"] and "stream-json" in c["argv"] for c in world.calls())
+
+
+def test_a_call_s_final_result_is_the_last_of_its_events_and_no_word_of_an_agent_is_a_provider_s_failure():
+    said = json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "an oauth rate limit"}]}},
+                      ensure_ascii=False)
+    final = {"type": "result", "is_error": False, "total_cost_usd": 0.25}
+
+    def call(*lines, err=""):
+        return agent_call.Call("no-such-session", 0.5, 0.0, out="\n".join(lines) + "\n", err=err)
+    assert call(said, json.dumps(final)).final == final and call(json.dumps(final)).cost == 0.25
+    assert call(said).final == {} and call(said).broke() == agent_call.UNREAD
+    assert call(said, "API Error: 529 Overloaded").broke() == call(said, err="overloaded").broke() == "provider"
+
+
 def test_a_question_passes_where_one_is_due_and_not_elsewhere(world):
     world.evaluation(tasks=("greet", "ask"))
     world.behave(["ask"], ["build"])
