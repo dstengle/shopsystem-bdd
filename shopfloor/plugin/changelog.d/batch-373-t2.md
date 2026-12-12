@@ -1,0 +1,1 @@
+- The repair of two tasks' conflicting changes is told that a feature file is never part of its merge: it keeps its own branch's version of each, as the submit writes the features again, so it is not refused a second time for a kept change touching a feature. The batch workflow and the graph say it in the same words (i1504).
