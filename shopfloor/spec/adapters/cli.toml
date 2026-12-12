@@ -2530,16 +2530,6 @@ item = { positional = 1 }
 "requirement group" = { option = "--graph" }
 operation = { option = "--graph" }
 
-[operations."batches.run"]
-command = "work batch run"
-requirements = [
-  "batches#r325: While a batch is `building`, when the person runs the batch, the driver shall resume the batch.",
-  "batches#r326: While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.",
-  "batches#r354: While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.",
-]
-[operations."batches.run".parameters]
-batch = { positional = 1, example = "batch-1" }
-
 [operations."batches.brief"]
 command = "work batch brief"
 requirements = [
@@ -2633,3 +2623,20 @@ requirements = [
 [operations."drafting.remove graph line".parameters]
 item = { positional = 1 }
 "graph line" = { option = "--remove-graph" }
+
+[operations."batches.run"]
+command = "work batch run"
+requirements = [
+  "batches#r325: While a batch is `building`, when the person runs the batch, the driver shall resume the batch.",
+  "batches#r326: While a batch is `in-review`, when the person runs the batch, the driver shall brief the batch.",
+  "batches#r354: While a batch is `awaiting-merge` and the batch has a proposed change, when the person runs the batch, the batches service shall complete the request to run the batch and name the proposed change.",
+  "batches#r405: While a batch is `building` and `langgraph` is `installed`, when the person runs the batch with the program driver, the batches service shall keep a compiled program for the base revision of the batch and keep a program run of the compiled program.",
+  "batches#r406: While a batch is `in-review` and `langgraph` is `installed`, when the person runs the batch with the program driver, the batches service shall keep a compiled program for the base revision of the batch and keep a program run of the compiled program.",
+  "batches#r407: While a batch is not `awaiting-merge` and `langgraph` is `installed` and a program run of the batch has an operation outcome, when the person runs the batch with the program driver, the batches service shall return the operation outcome.",
+  "batches#r408: While a batch is not `awaiting-merge` and `langgraph` is `installed` and a program run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch with the program driver, the batches service shall return the operation outcome and name the proposed change.",
+  "batches#r409: While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch with the program driver, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.",
+  "batches#r410: When the person runs a batch without the program driver, the batches service shall not keep a program run of the batch.",
+]
+[operations."batches.run".parameters]
+batch = { positional = 1, example = "batch-1" }
+"program driver" = { option = "--program-driver", flag = true }
