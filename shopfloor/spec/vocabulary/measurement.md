@@ -56,3 +56,25 @@ module: measurement
 - **serial** (adjective) → value test run.parallelism serial. A test run runs its tests in the one process that collects them, starting no pytest-xdist worker.
 - **parallel** (adjective) → value test run.parallelism parallel. A test run spreads its tests over pytest-xdist workers.
 - **select** (verb, state) → relation test run.selects. A test run collects a test to run it: a test that a task's change reaches when a session finishes the task, or a scenario of a laid line when the person opens a batch. Forms: selects, selected. Frame: <test run> selects <test>.
+- **evaluation** (noun) → object evaluation. A variation and a baseline run over the same standard tasks, several attempts a task, and compared by quality, cost and duration.
+- **arm** (noun) → object arm. One of the two sides of an evaluation, its variation or its baseline, with the attempts made for it.
+- **variation** (noun) → object variation. The arm of an evaluation that holds the change to be judged, as another model for one node of a graph or another version of the graph.
+- **baseline** (noun) → object baseline. The arm of an evaluation the variation is compared with.
+- **standard task** (noun) → object standard task. A task of fixed content that every arm of an evaluation attempts, each attempt from a fresh copy.
+- **attempt** (noun) → object attempt. One run of an arm of an evaluation on one standard task.
+- **quality** (noun) → object quality. How many of the attempts of each arm of an evaluation passed.
+- **verdict** (noun) → object verdict. What an evaluation says of its variation against its baseline by one measure: its quality, its cost or its duration.
+- **standing** (attribute) → attribute verdict.standing. Where a verdict places the variation against the baseline.
+- **better** (adjective) → value verdict.standing better. The variation beats the baseline: the 95% interval of the difference of the pass rates is above 0, or that of the ratio of the mean costs or durations is below 1.
+- **worse** (adjective) → value verdict.standing worse. The baseline beats the variation: the 95% interval of the difference of the pass rates is below 0, or that of the ratio of the mean costs or durations is above 1.
+- **holds** (noun) → value verdict.standing holds. On quality alone, the variation keeps that of the baseline: the 95% interval of the difference of the pass rates includes 0 and its lower end is above minus the margin, 20 points to screen a variation and 10 to change a default.
+- **inconclusive** (adjective) → value verdict.standing inconclusive. The attempts settle no other standing, or an arm has fewer than five attempts of a standard task.
+- **state** (attribute) → attribute attempt.state. How far an attempt went.
+- **finished** (adjective) → value attempt.state finished. The attempt ran to its end and was judged.
+- **broken** (adjective) → value attempt.state broken. The attempt started and ended with no result to judge.
+- **not run** (adjective) → value attempt.state not run. The attempt was never started, as when the spend limit was reached.
+- **result** (attribute) → attribute attempt.result. Whether an attempt counts as passed in the quality of its evaluation.
+- **passed** (adjective) → value attempt.result passed. The attempt did what its standard task asks.
+- **not passed** (adjective) → value attempt.result not passed. The attempt did not do what its standard task asks.
+- **call** (verb, state) → relation standard task.calls for. A standard task is one whose right answer is a question to the person, as its item leaves a decision open. Forms: calls, called. Frame: <standard task> calls for <question>.
+- **compare** (verb, action) → operation measurement.compare arms. The person asks for the verdicts of an evaluation. Forms: compares, compared. Frame: <actor> compares <variation> with <baseline>.
