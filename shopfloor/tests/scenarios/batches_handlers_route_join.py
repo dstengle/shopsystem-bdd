@@ -1,6 +1,6 @@
-"""Handlers of batches.run's join lines (r327, r328, r394, i1370, i1483, decision 0193), first in their keys'
+"""Handlers of batches.run's join lines (r394, r400, r401, i1370, i1483, i1486, decision 0193), first in their keys'
 chains: a batch submitted once every task of an item still in it is done, when a task is finished, an item parked or
-the batch resumed with no open `fix now` finding. The Givens keep the request the reply is on; the When runs `work
+the batch resumed, with no open `fix now` finding. The Givens keep the request the reply is on; the When runs `work
 batch route <batch> --from <node> --outcome done [--task t | --item i] --json` over batches_world's batch as the reply leaves it: each item the batch holds
 `in-batch` with its tasks `done`, but the parked item `needs-input` with its task still `running`, so only the tasks of
 an item still in the batch are read. The Then reads the route's one request to submit the batch, of the line the
@@ -11,7 +11,7 @@ from pathlib import Path
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g327": "finish", "g328": "park", "g394": "resume"}
+GROUPS = {"g400": "finish", "g401": "park", "g394": "resume"}
 NODES = {"finish": "batches.finish", "park": "batches.park", "resume": "batches.resume"}
 
 
@@ -47,6 +47,15 @@ def given_request(step):
     if not mine(step):
         return False
     world(step)["request"] = (step.term, step.names[-1])
+    return None
+
+
+@first("GivenDoes", "holds")
+def no_open_finding(step):
+    """`no review of the batch b1 holds a review finding whose triage is `fix now` whose status is `open` that cites an
+    item ...`: the batch has no review yet, so no finding."""
+    if not mine(step) or not step.text.startswith("no review of the batch "):
+        return False
     return None
 
 

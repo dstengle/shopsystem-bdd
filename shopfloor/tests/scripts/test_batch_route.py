@@ -132,13 +132,13 @@ def test_a_finish_or_park_submits_once_every_task_of_an_item_still_in_it_is_done
     b = batch("building", "done", "running")
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: task.item != "b2")     # b2 parked
     submit = [{"operation": "batches.submit", "batch": "batch-1"}]
-    assert decide("batches#r327", batch_route_build.Run(tmp_path, b, b.tasks[0])) == submit
-    assert decide("batches#r328", batch_route_build.Run(tmp_path, b, item="b2")) == submit
+    assert decide("batches#r400", batch_route_build.Run(tmp_path, b, b.tasks[0])) == submit
+    assert decide("batches#r401", batch_route_build.Run(tmp_path, b, item="b2")) == submit
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
-    assert decide("batches#r327", batch_route_build.Run(tmp_path, b, b.tasks[0])) is None
-    assert decide("batches#r328", batch_route_build.Run(tmp_path, b, item="b2")) is None
+    assert decide("batches#r400", batch_route_build.Run(tmp_path, b, b.tasks[0])) is None
+    assert decide("batches#r401", batch_route_build.Run(tmp_path, b, item="b2")) is None
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: False)     # every item parked
-    assert decide("batches#r328", batch_route_build.Run(tmp_path, b, item="b2")) is None
+    assert decide("batches#r401", batch_route_build.Run(tmp_path, b, item="b2")) is None
 
 
 def test_a_refused_build_repair_or_correction_parks_with_the_implementers_question(tmp_path):
