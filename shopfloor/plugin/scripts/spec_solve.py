@@ -57,18 +57,26 @@ def _ground(program):
 def _solve(ctl, limit, brave=True):
     """(the shown atoms of the last model, sorted; whether the solve finished within `limit` seconds; whether it
     found a model, or did not finish) of a grounded program. Brave, the last model holds every atom some model has;
-    past the limit, the atoms found so far."""
+    past the limit, the atoms found so far. A brave solve decides the shown atoms first, and true, so few models reach
+    them all; the solver's heuristic is put back after it, for a pair's witness is solved on the same control."""
     ctl.configuration.solve.enum_mode = "brave" if brave else "auto"
     ctl.configuration.solve.models = 0 if brave else 1
+    solver = ctl.configuration.solver
+    before = solver.heuristic, solver.dom_mod
+    if brave:
+        solver.heuristic, solver.dom_mod = "domain", "true,show"
     last = []
 
     def model(m):
         last[:] = [str(s) for s in m.symbols(shown=True)]
-    with ctl.solve(on_model=model, async_=True) as handle:
-        done = handle.wait(limit)
-        if not done:
-            handle.cancel()
-        sat = not done or not handle.get().unsatisfiable
+    try:
+        with ctl.solve(on_model=model, async_=True) as handle:
+            done = handle.wait(limit)
+            if not done:
+                handle.cancel()
+            sat = not done or not handle.get().unsatisfiable
+    finally:
+        solver.heuristic, solver.dom_mod = before
     return sorted(last), done, sat
 
 
