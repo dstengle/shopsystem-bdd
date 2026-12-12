@@ -687,3 +687,55 @@ Feature: Graphs
     Then the specification service returns the graph g2
     And the graph g2 conforms to the Mermaid flowchart
     And the specification service names the operation outcome o2
+
+  @g79 @r79
+  Scenario: A graph compiled with the langgraph target holds no agent model, which each node run reads from the settings file
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And an agent model a3
+    And the agent role a2 has the agent model a3
+    And a requirement r1
+    And a specification s2
+    And the specification s2 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And an agent model a4
+    When the person compiles the specification s2 with the langgraph target and the operation o2
+    Then the specification service returns the graph g2
+    And the graph g2 holds no agent model
+
+  @g80 @r80
+  Scenario: A graph compiled with the langgraph target holds no agent effort, which each node run reads from the settings file
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And an agent effort a3
+    And the agent role a2 has the agent effort a3
+    And a requirement r1
+    And a specification s2
+    And the specification s2 holds the requirement r1
+    And the requirement r1 requests the operation o1
+    And a graph declaration g1
+    And an operation o2
+    And the operation o2 has the graph declaration g1
+    And the graph declaration g1 holds the requirement r1
+    And an agent effort a4
+    When the person compiles the specification s2 with the langgraph target and the operation o2
+    Then the specification service returns the graph g2
+    And the graph g2 holds no agent effort

@@ -108,48 +108,6 @@ Feature: Graph runner
     And the graph runner names the cost c2
     And the node run n7 has the cost c2
 
-  @g24 @r24
-  Scenario: A node run of a node whose binding has an agent role runs on the agent model the settings file gives the agent role
-    Given a node binding n1
-    And an operation o1
-    And the node binding n1 is for the operation o1
-    And an adapter contract a1
-    And the adapter contract a1 holds the node binding n1
-    And an agent role a2
-    And the node binding n1 has the agent role a2
-    And a settings file s1
-    And the settings file s1 holds the agent role a2
-    And an agent model a3
-    And the agent role a2 has the agent model a3
-    And a graph node g2
-    And the graph node g2 is for the operation o1
-    And a graph g1
-    And the graph g1 holds the graph node g2
-    When the specification service runs the graph g1
-    Then the graph runner keeps the node run n2
-    And the graph node g2 has the node run n2
-    And the node run n2 has the agent model a3
-
-  @g25 @r25
-  Scenario: A node run of a node whose binding has an agent role no settings file holds runs on opus
-    Given a node binding n1
-    And an operation o1
-    And the node binding n1 is for the operation o1
-    And an adapter contract a1
-    And the adapter contract a1 holds the node binding n1
-    And an agent role a2
-    And the node binding n1 has the agent role a2
-    And no settings file holds the agent role a2
-    And a graph node g2
-    And the graph node g2 is for the operation o1
-    And a graph g1
-    And the graph g1 holds the graph node g2
-    When the specification service runs the graph g1
-    Then the variant of the agent model a3 is `opus`
-    And the graph runner keeps the node run n2
-    And the graph node g2 has the node run n2
-    And the node run n2 has the agent model a3
-
   @g26 @r26
   Scenario: A node run of a node whose binding grants an agent tool has the agent tool
     Given a node binding n1
@@ -230,3 +188,181 @@ Feature: Graph runner
     And the graph runner keeps the node run n2
     And the graph node g2 has the node run n2
     And the node run n2 has the agent prompt a2
+
+  @g30 @r30
+  Scenario: A node run of a node whose agent role no settings file holds runs on opus, where no node setting gives the node its own agent model
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And no settings file holds the agent role a2
+    And no node setting overrides the node binding n1
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the variant of the agent model a3 is `opus`
+    And the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the agent model a3
+
+  @g31 @r31
+  Scenario: A node run runs on the agent model a node setting gives its node, in place of its agent role's
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a node setting n2
+    And a settings file s1
+    And the settings file s1 holds the node setting n2
+    And the node setting n2 overrides the node binding n1
+    And an agent model a2
+    And the node setting n2 has the agent model a2
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n3
+    And the graph node g2 has the node run n3
+    And the node run n3 has the agent model a2
+
+  @g32 @r32
+  Scenario: A node run runs at the agent effort a node setting gives its node, in place of its agent role's
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a node setting n2
+    And a settings file s1
+    And the settings file s1 holds the node setting n2
+    And the node setting n2 overrides the node binding n1
+    And an agent effort a2
+    And the node setting n2 has the agent effort a2
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n3
+    And the graph node g2 has the node run n3
+    And the node run n3 has the agent effort a2
+
+  @g33 @r33
+  Scenario: A node run runs the plugin agent a node setting gives its node, in place of its agent role's and its binding's
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a node setting n2
+    And a settings file s1
+    And the settings file s1 holds the node setting n2
+    And the node setting n2 overrides the node binding n1
+    And a plugin agent p1
+    And the node setting n2 has the plugin agent p1
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n3
+    And the graph node g2 has the node run n3
+    And the node run n3 has the plugin agent p1
+
+  @g34 @r34
+  Scenario: A node run of a node whose agent role has an agent effort in the settings file runs at it, where no node setting gives the node its own
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And an agent effort a3
+    And the agent role a2 has the agent effort a3
+    And no node setting overrides the node binding n1
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the agent effort a3
+
+  @g35 @r35
+  Scenario: A node run of a node whose agent role has a plugin agent in the settings file runs it, where no node setting gives the node its own
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And a plugin agent p1
+    And the agent role a2 has the plugin agent p1
+    And no node setting overrides the node binding n1
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the plugin agent p1
+
+  @g36 @r36
+  Scenario: A node run of a node whose agent role no settings file holds runs its binding's plugin agent, where no node setting gives the node its own
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a plugin agent p1
+    And the node binding n1 has the plugin agent p1
+    And no settings file holds the agent role a2
+    And no node setting overrides the node binding n1
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the plugin agent p1
+
+  @g38 @r38
+  Scenario: A node run of a node whose agent role has an agent model in the settings file runs on it, where no node setting gives the node its own
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And an agent role a2
+    And the node binding n1 has the agent role a2
+    And a settings file s1
+    And the settings file s1 holds the agent role a2
+    And an agent model a3
+    And the agent role a2 has the agent model a3
+    And no node setting overrides the node binding n1
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    When the specification service runs the graph g1
+    Then the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the agent model a3

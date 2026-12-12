@@ -223,6 +223,8 @@ object review check kind of text
 
 object agent role kind of setting
   relations: has → agent model (one)
+  relations: has → agent effort (one, optional)
+  relations: has → plugin agent (one, optional)
 
 object implementer kind of agent role
 
@@ -305,4 +307,8 @@ object graph library
   relations: has → version (many)
 
 object langgraph kind of graph library
+
+object agent effort kind of setting value
+
+object plugin agent kind of text
 ```

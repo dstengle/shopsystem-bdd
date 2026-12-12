@@ -245,3 +245,37 @@ Feature: Shop
     When the person runs the plugin tool p1 with the context folder c1
     Then the shop service locates the context folder c1
     And the shop service completes this request
+
+  @g25 @r25
+  Scenario: A shop whose settings give an agent role an agent effort outside the delivery settings form fails its inspection naming the agent role
+    Given an agent role a1
+    And a settings file s1
+    And the settings file s1 holds the agent role a1
+    And an agent effort a2
+    And the agent role a1 has the agent effort a2
+    And the agent effort a2 does not conform to the delivery settings form
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the agent role a1
+
+  @g26 @r26
+  Scenario: A shop whose settings give an agent role a plugin agent outside the delivery settings form fails its inspection naming the agent role
+    Given an agent role a1
+    And a settings file s1
+    And the settings file s1 holds the agent role a1
+    And a plugin agent p1
+    And the agent role a1 has the plugin agent p1
+    And the plugin agent p1 does not conform to the delivery settings form
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the agent role a1
+
+  @g27 @r27
+  Scenario: A shop whose settings hold a node setting outside the delivery settings form fails its inspection naming the node setting
+    Given a node setting n1
+    And a settings file s1
+    And the settings file s1 holds the node setting n1
+    And the node setting n1 does not conform to the delivery settings form
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the node setting n1

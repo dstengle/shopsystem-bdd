@@ -128,51 +128,6 @@ shall [x5: service the specification service (constant), x6: service the graph r
         name(e7, subject: x6, object: x12)
 ```
 
-## r24
-From: i1453 r24.
-
-```reading
-While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent model and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent model.
-shall [x9: service the specification service (constant), x10: service the graph runner (constant)]
-  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x5: settings file, x6: agent model, x7: graph, x8: graph node]
-    for(x2, x3)
-    in(x2, x1)
-    of(x4, x2)
-    in(x4, x5)
-    of(x6, x4)
-    for(x8, x3)
-    in(x8, x7)
-  when
-    request(e1, graph runner.run, subject: x9, object: x7)
-  response [x11: node run]
-    of(x11, x8)
-    of(x6, x11)
-    keep(e2, subject: x10, object: x11)
-```
-
-## r25
-From: i1453 r25.
-
-```reading
-While an adapter contract holds a node binding for an operation and the node binding has an agent role and no settings file holds the agent role and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent model whose variant is `opus`.
-shall [x8: service the specification service (constant), x9: service the graph runner (constant)]
-  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x6: graph, x7: graph node]
-    for(x2, x3)
-    in(x2, x1)
-    of(x4, x2)
-    not [x5: settings file]
-      in(x4, x5)
-    for(x7, x3)
-    in(x7, x6)
-  when
-    request(e1, graph runner.run, subject: x8, object: x6)
-  response [x10: node run, x11: agent model]
-    of(x10, x7)
-    variant(x11) = `opus`
-    of(x11, x10)
-    keep(e2, subject: x9, object: x10)
-```
-
 ## r26
 From: i1458 r26.
 
@@ -257,4 +212,197 @@ shall [x7: service the specification service (constant), x8: service the graph r
     in(x11, x10)
     of(x10, x9)
     keep(e2, subject: x8, object: x9)
+```
+
+## r30
+Retires: r25. From: i1459 r30.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and no settings file holds the agent role and no node setting that has an agent model overrides the node binding and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent model whose variant is `opus`.
+shall [x10: service the specification service (constant), x11: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x8: graph, x9: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    not [x5: settings file]
+      in(x4, x5)
+    not [x6: node setting, x7: agent model]
+      of(x7, x6)
+      override#2(subject: x6, object: x2)
+    for(x9, x3)
+    in(x9, x8)
+  when
+    request(e1, graph runner.run, subject: x10, object: x8)
+  response [x12: node run, x13: agent model]
+    of(x12, x9)
+    variant(x13) = `opus`
+    of(x13, x12)
+    keep(e2, subject: x11, object: x12)
+```
+
+## r31
+From: i1459 r31.
+
+```reading
+While an adapter contract holds a node binding for an operation and a settings file holds a node setting and the node setting overrides the node binding and the node setting has an agent model and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent model.
+shall [x9: service the specification service (constant), x10: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: settings file, x5: node setting, x6: agent model, x7: graph, x8: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    in(x5, x4)
+    override#2(subject: x5, object: x2)
+    of(x6, x5)
+    for(x8, x3)
+    in(x8, x7)
+  when
+    request(e1, graph runner.run, subject: x9, object: x7)
+  response [x11: node run]
+    of(x11, x8)
+    of(x6, x11)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r32
+From: i1459 r32.
+
+```reading
+While an adapter contract holds a node binding for an operation and a settings file holds a node setting and the node setting overrides the node binding and the node setting has an agent effort and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent effort.
+shall [x9: service the specification service (constant), x10: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: settings file, x5: node setting, x6: agent effort, x7: graph, x8: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    in(x5, x4)
+    override#2(subject: x5, object: x2)
+    of(x6, x5)
+    for(x8, x3)
+    in(x8, x7)
+  when
+    request(e1, graph runner.run, subject: x9, object: x7)
+  response [x11: node run]
+    of(x11, x8)
+    of(x6, x11)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r33
+From: i1459 r33.
+
+```reading
+While an adapter contract holds a node binding for an operation and a settings file holds a node setting and the node setting overrides the node binding and the node setting has a plugin agent and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the plugin agent.
+shall [x9: service the specification service (constant), x10: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: settings file, x5: node setting, x6: plugin agent, x7: graph, x8: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    in(x5, x4)
+    override#2(subject: x5, object: x2)
+    of(x6, x5)
+    for(x8, x3)
+    in(x8, x7)
+  when
+    request(e1, graph runner.run, subject: x9, object: x7)
+  response [x11: node run]
+    of(x11, x8)
+    of(x6, x11)
+    keep(e2, subject: x10, object: x11)
+```
+
+## r34
+From: i1459 r34.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent effort and no node setting that has an agent effort overrides the node binding and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent effort.
+shall [x11: service the specification service (constant), x12: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x5: settings file, x6: agent effort, x9: graph, x10: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    in(x4, x5)
+    of(x6, x4)
+    not [x7: node setting, x8: agent effort]
+      of(x8, x7)
+      override#2(subject: x7, object: x2)
+    for(x10, x3)
+    in(x10, x9)
+  when
+    request(e1, graph runner.run, subject: x11, object: x9)
+  response [x13: node run]
+    of(x13, x10)
+    of(x6, x13)
+    keep(e2, subject: x12, object: x13)
+```
+
+## r35
+From: i1459 r35.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has a plugin agent and no node setting that has a plugin agent overrides the node binding and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the plugin agent.
+shall [x11: service the specification service (constant), x12: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x5: settings file, x6: plugin agent, x9: graph, x10: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    in(x4, x5)
+    of(x6, x4)
+    not [x7: node setting, x8: plugin agent]
+      of(x8, x7)
+      override#2(subject: x7, object: x2)
+    for(x10, x3)
+    in(x10, x9)
+  when
+    request(e1, graph runner.run, subject: x11, object: x9)
+  response [x13: node run]
+    of(x13, x10)
+    of(x6, x13)
+    keep(e2, subject: x12, object: x13)
+```
+
+## r36
+From: i1459 r36.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and the node binding has a plugin agent and no settings file holds the agent role and no node setting that has a plugin agent overrides the node binding and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the plugin agent.
+shall [x11: service the specification service (constant), x12: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x5: plugin agent, x9: graph, x10: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    of(x5, x2)
+    not [x6: settings file]
+      in(x4, x6)
+    not [x7: node setting, x8: plugin agent]
+      of(x8, x7)
+      override#2(subject: x7, object: x2)
+    for(x10, x3)
+    in(x10, x9)
+  when
+    request(e1, graph runner.run, subject: x11, object: x9)
+  response [x13: node run]
+    of(x13, x10)
+    of(x5, x13)
+    keep(e2, subject: x12, object: x13)
+```
+
+## r38
+Retires: r24. From: i1459 r38.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent model and no node setting that has an agent model overrides the node binding and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has the agent model.
+shall [x11: service the specification service (constant), x12: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x5: settings file, x6: agent model, x9: graph, x10: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    in(x4, x5)
+    of(x6, x4)
+    not [x7: node setting, x8: agent model]
+      of(x8, x7)
+      override#2(subject: x7, object: x2)
+    for(x10, x3)
+    in(x10, x9)
+  when
+    request(e1, graph runner.run, subject: x11, object: x9)
+  response [x13: node run]
+    of(x13, x10)
+    of(x6, x13)
+    keep(e2, subject: x12, object: x13)
 ```

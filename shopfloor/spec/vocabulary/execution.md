@@ -173,3 +173,5 @@ module: execution
 - **presence** (attribute) → attribute graph library.presence. Whether the Python interpreter that runs the plugin has the graph library.
 - **installed** (adjective) → value graph library.presence installed. A graph library the Python interpreter that runs the plugin has.
 - **missing** (adjective) → value graph library.presence missing. A graph library the Python interpreter that runs the plugin does not have.
+- **agent effort** (noun) → object agent effort. How much an agent thinks before it acts, one of the levels low, medium, high, xhigh and max that the settings give an agent role or a node setting. Plural: agent efforts.
+- **plugin agent** (noun) → object plugin agent. The name of an agent definition of the plugin, which an agent node of a graph runs headless, as batch-implementer or pr-reviewer. Plural: plugin agents.

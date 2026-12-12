@@ -851,3 +851,57 @@ shall [x6: agent the person (constant), x7: compile target the graph target (con
     return(e2, subject: x8, object: x9)
     name(e3, subject: x8, object: x5)
 ```
+
+## r79
+From: i1459 r79.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent model and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds no agent model.
+shall [x11: agent the person (constant), x12: compile target the langgraph target (constant), x13: service the specification service (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x5: settings file, x6: agent model, x7: requirement, x8: specification, x9: graph declaration, x10: operation]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    in(x4, x5)
+    of(x6, x4)
+    in(x7, x8)
+    request(subject: x7, object: x3)
+    distinct(x10, x3)
+    of(x9, x10)
+    in(x7, x9)
+  when
+    request(e1, specification.compile, subject: x11, object: x8)
+    param(e1, compile target, x12)
+    param(e1, operation, x10)
+  response [x14: graph]
+    not [x15: agent model]
+      in(x15, x14)
+    return(e2, subject: x13, object: x14)
+```
+
+## r80
+From: i1459 r80.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent effort and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds no agent effort.
+shall [x11: agent the person (constant), x12: compile target the langgraph target (constant), x13: service the specification service (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: agent role, x5: settings file, x6: agent effort, x7: requirement, x8: specification, x9: graph declaration, x10: operation]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    in(x4, x5)
+    of(x6, x4)
+    in(x7, x8)
+    request(subject: x7, object: x3)
+    distinct(x10, x3)
+    of(x9, x10)
+    in(x7, x9)
+  when
+    request(e1, specification.compile, subject: x11, object: x8)
+    param(e1, compile target, x12)
+    param(e1, operation, x10)
+  response [x14: graph]
+    not [x15: agent effort]
+      in(x15, x14)
+    return(e2, subject: x13, object: x14)
+```
