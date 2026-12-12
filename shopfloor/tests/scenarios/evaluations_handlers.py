@@ -70,7 +70,8 @@ def evaluation(w):
 
 
 def compared(tasks, attempts):
-    import measure_evaluation       # here, since `features vocab --check` loads this file beside the base's scripts
+    # imported here, since `features vocab --check` loads this file beside the base's scripts
+    import measure_evaluation
     return measure_evaluation.compared(tasks, attempts, MARGIN, SEED)
 
 
