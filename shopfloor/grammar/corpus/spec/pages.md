@@ -1,0 +1,106 @@
+# pages: every live line with its intended reading
+
+## r1
+From: i1536 r1.
+
+```reading
+When the person opens an artifact name that identifies a text, the pages service shall change nothing and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
+shall [x1: agent the person (constant), x4: service the pages service (constant)]
+  when [x2: artifact name, x3: text]
+    identify#2(subject: x2, object: x3)
+    request(e1, pages.open, subject: x1, object: x2)
+  response [x6: page, x7: artifact kind, x8: artifact title]
+    not [x5: thing]
+      change(e2, subject: x4, object: x5)
+    in(x3, x6)
+    return(e3, subject: x4, object: x6)
+    return(e4, subject: x4, object: x2)
+    of(x7, x3)
+    return(e5, subject: x4, object: x7)
+    of(x8, x3)
+    return(e6, subject: x4, object: x8)
+```
+
+## r2
+From: i1536 r2.
+
+```reading
+While a text has an artifact status, when the person opens an artifact name that identifies the text, the pages service shall return a page that holds the artifact status.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: text, x2: artifact status]
+    of(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: page]
+    in(x2, x6)
+    return(e2, subject: x5, object: x6)
+```
+
+## r3
+From: i1536 r3.
+
+```reading
+While a capability has a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x2)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: link]
+    for(x6, x1)
+    return(e2, subject: x5, object: x6)
+```
+
+## r4
+From: i1536 r4.
+
+```reading
+While an artifact mention identifies a text and another text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall return a link for the artifact mention.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: artifact mention, x2: text, x3: text]
+    identify#3(subject: x1, object: x2)
+    distinct(x3, x2)
+    in(x1, x3)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x3)
+    request(e1, pages.open, subject: x4, object: x5)
+  response [x7: link]
+    for(x7, x1)
+    return(e2, subject: x6, object: x7)
+```
+
+## r5
+From: i1536 r5.
+
+```reading
+While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return a link for the artifact mention.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: artifact mention, x3: text]
+    not [x2: text]
+      identify#3(subject: x1, object: x2)
+    in(x1, x3)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x3)
+    request(e1, pages.open, subject: x4, object: x5)
+  response
+    not [x7: link]
+      for(x7, x1)
+      return(e2, subject: x6, object: x7)
+```
+
+## r6
+From: i1536 r6.
+
+```reading
+If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.
+shall [x1: agent the person (constant), x4: service the pages service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x2: artifact name]
+    not [x3: text]
+      identify#2(subject: x2, object: x3)
+    request(e1, pages.open, subject: x1, object: x2)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+```

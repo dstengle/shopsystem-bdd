@@ -2683,3 +2683,16 @@ requirements = [
 [operations."batches.run".parameters]
 batch = { positional = 1, example = "batch-1" }
 "graph runner" = { option = "--graph-runner", flag = true }
+
+[operations."pages.open"]
+command = "work open"
+requirements = [
+  "pages#r1: When the person opens an artifact name that identifies a text, the pages service shall change nothing and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.",
+  "pages#r2: While a text has an artifact status, when the person opens an artifact name that identifies the text, the pages service shall return a page that holds the artifact status.",
+  "pages#r3: While a capability has a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability.",
+  "pages#r4: While an artifact mention identifies a text and another text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall return a link for the artifact mention.",
+  "pages#r5: While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return a link for the artifact mention.",
+  "pages#r6: If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.",
+]
+[operations."pages.open".parameters]
+"artifact name" = { positional = 1, example = "item-1" }

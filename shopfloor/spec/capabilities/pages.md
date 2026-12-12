@@ -1,0 +1,37 @@
+---
+id: capability/missingmass.io/shopsystem/shopsystem-bdd/pages
+kind: capability
+title: Pages
+narrator: the person
+group: service
+module: specification
+specifies: service pages
+language: codified-2
+retired: []
+unbuilt: []
+---
+
+# Pages
+
+## Purpose
+An artifact of the shop opened by its name as a readable page that links every artifact it names, so the person follows the work from one artifact to the next.
+
+## Behaviour
+### [g1] An artifact opened by its name gives its page with its kind, its title and its whole text
+- [r1] When the person opens an artifact name that identifies a text, the pages service shall change nothing and return a page that holds the text, the artifact name, the artifact kind of the text and the artifact title of the text.
+
+### [g2] The page of an artifact that has a status gives its status
+- [r2] While a text has an artifact status, when the person opens an artifact name that identifies the text, the pages service shall return a page that holds the artifact status.
+
+### [g3] The page of a requirement links the capability it is in
+- [r3] While a capability has a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability.
+
+### [g4] The page of an artifact links each artifact its text names
+- [r4] While an artifact mention identifies a text and another text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall return a link for the artifact mention.
+
+### [g5] A name of nothing the shop holds is no link on a page
+- [r5] While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return a link for the artifact mention.
+
+### [g6] A name of nothing the shop holds is not opened
+- [r6] If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.
+
