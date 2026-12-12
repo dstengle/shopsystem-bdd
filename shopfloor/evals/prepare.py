@@ -201,6 +201,8 @@ def module(path):
     spec = importlib.util.spec_from_file_location("evaluated_%s" % uuid.uuid4().hex, path)
     made = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(made)
+    if not hasattr(made, "GRAPH"):     # a version before i1492 names it PROGRAM, and its own functions read that
+        made.GRAPH = made.PROGRAM
     return made
 
 

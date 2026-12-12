@@ -210,6 +210,17 @@ def test_an_evaluation_out_of_form_is_refused(world, capsys, old, new, says):
     assert "outcome: refused" in said.out and says in said.err
 
 
+def test_an_arm_whose_version_names_its_graph_program_is_read(tmp_path):
+    (tmp_path / "old").mkdir()
+    (tmp_path / "old" / "graph.py").write_text(
+        'PROGRAM = {"nodes": [{"operation": "implementers.build", "invokes": {"plugin agent": "implementer"}}]}\n')
+    arm = prepare.arm("baseline", "old", {"implementers.build": {"model": "base"}}, tmp_path)
+    made = prepare.module(arm.graph)
+    assert made.GRAPH is made.PROGRAM     # what the harness sets in a node, the version's own functions read
+    with pytest.raises(prepare.Refused, match="batches.submit is no agent's node"):
+        prepare.arm("baseline", "old", {"batches.submit": {}}, tmp_path)
+
+
 def test_a_task_of_a_unit_nobody_wrote_is_refused(world, capsys):
     path = world.home / "tasks" / "greet" / "task.toml"
     path.write_text(path.read_text().replace('"node"', '"nothing"'))
