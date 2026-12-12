@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1480 | pending | batch-368-i1480 |
+| t1 | i1480 | running | batch-368-i1480 |
 
 ## Plan
 
