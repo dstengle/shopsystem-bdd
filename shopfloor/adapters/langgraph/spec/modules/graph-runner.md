@@ -35,6 +35,7 @@ object node run
   relations: has → session id (one, optional)
   relations: has → token usage (one, optional)
   relations: has → permission denials (one, optional)
+  relations: has → report (one, optional)
 
 object run log
   relations: holds → log entry (many)
@@ -58,6 +59,7 @@ object next request
 
 object operation
   relations: has → template (one)
+  relations: has → reply schema (one, optional)
 
 object template
 

@@ -1,7 +1,7 @@
 """The prompt of each agent operation of batches.run (decision 0193, i1388): a template per operation whose fixed words
 are the batch workflow's (workflows/batch.js), so that a change to one shows, each filled with the things of its next
-request and the refusal, errors included, of the node run it follows, and ending with the JSON reply the runtime
-reads."""
+request and the refusal, errors included, of the node run it follows, and ending by asking for the reply in
+prose and for its outcome, reason and question."""
 import re
 import string
 
@@ -182,7 +182,7 @@ def test_a_look_at_is_asked_as_the_workflow_s_judge_of_its_look_at_failure_step(
                            "in the workspace it gives")
     assert '"instruction": "look at failure"' in said and '"failed tests": [\n    "t.py::s"' in said
     assert "E  assert 1 == 2" in said and '"workspace": "/w/batch-7"' in said and "/b/brief.md" in said
-    assert said.endswith(lp.PROMPT_LOOKED) and '"outcome": "failed"' in lp.PROMPT_LOOKED
+    assert said.endswith(lp.PROMPT_LOOKED) and "give your outcome" in lp.PROMPT_LOOKED and "`failed`" in lp.PROMPT_LOOKED
 
 
 def test_a_look_at_never_submits_and_replies_done_or_failed():

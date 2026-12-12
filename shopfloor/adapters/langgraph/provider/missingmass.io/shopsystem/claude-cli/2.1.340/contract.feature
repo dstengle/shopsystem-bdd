@@ -1,10 +1,11 @@
 # written by hand from the Claude CLI's contract, provider/missingmass.io/shopsystem/claude-cli/2.1.340/contract.toml
-# (print#r1-r3, r5-r7), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
+# (print#r1-r3, r5-r9), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
 # (decision 0187's third rule): skipped where no claude is installed or it has no credentials
 Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
-  A plugin agent is prompted as the adapter prompts it: claude -p <prompt> --output-format json --setting-sources ''
-  --plugin-dir <plugin> --agent <agent>, with --permission-mode and --allowedTools where the request grants them,
-  and, where a scenario says so, every hook of the plugin disabled with --settings={"disableAllHooks": true}.
+  A plugin agent is prompted as the adapter prompts it: claude -p <prompt> --output-format stream-json --verbose
+  --setting-sources '' --plugin-dir <plugin> --agent <agent>, with --permission-mode and --allowedTools where the
+  request grants them, and, where a scenario says so, every hook of the plugin disabled with
+  --settings={"disableAllHooks": true}, or its reply held to the reply schema of a build with --json-schema.
 
   @r1 @r3
   Scenario: A plugin agent prompted replies one final result with its reply, that it is no error and its cost
@@ -74,3 +75,20 @@ Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
     Then the final result's session_id is the session id given
     And the transcript of the session id given is kept
     And the final result's is_error is false
+
+  @r8
+  Scenario: A plugin agent held to a reply schema replies an object that conforms to it, its prose in the events before
+    Given a plugin agent whose tools are "Read, StructuredOutput"
+    When the client prompts the plugin agent to "Read the file note.txt, which is not there. Write as text, for the person to read: All is well. Then give your outcome: done." with a reply schema
+    Then the final result's structured_output conforms to the reply schema
+    And the final result's result is the text of its structured_output
+    And the plugin agent's prose "All is well" is in the events before the final result
+    And the final result's is_error is false
+
+  @r9
+  Scenario: A plugin agent whose tools leave StructuredOutput out is held to no reply schema, with no word of it
+    Given a plugin agent whose tools are "Read"
+    When the client prompts the plugin agent to "Write the sentence: All is well. Then give your outcome: done." with a reply schema
+    Then the final result has no structured_output
+    And the final result's is_error is false
+    And the Claude CLI exits 0

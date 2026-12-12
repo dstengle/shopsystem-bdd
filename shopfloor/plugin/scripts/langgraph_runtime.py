@@ -134,7 +134,8 @@ def once(node, request, because, inputs):
     elif "plugin agent" in bound:
         ran = chosen(node)
         said = run_agent(ran["agent"], prompt(node, request, because), grants=node.get("grants"),
-                         keep=findings(because), model=ran["model"], effort=ran["effort"], session=str(uuid.uuid4()))
+                         keep=findings(because), model=ran["model"], effort=ran["effort"], session=str(uuid.uuid4()),
+                         operation=node["operation"])
     else:
         said = reply(None)
     ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])

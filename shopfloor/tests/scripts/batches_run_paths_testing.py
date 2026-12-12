@@ -7,7 +7,7 @@ fixture's stub of that command (`World.command`), which advances the fixture bat
 done, a refusal counted, an item parked, a review kept: batches_run_paths_stubs); `work batch route` alone runs for real, in the fixture's
 folder. A plugin agent's `claude -p` is a scripted agent (`World.agent`), which reads the task, the item and the
 finding off the prompt the graph wrote, commits on the task's branch as an implementer would and replies with the
-JSON the prompt asks for; the reviewer's reply is the path's review round.
+outcome the prompt asks for; the reviewer's reply is the path's review round.
 
 A run can be stopped at one node run (`World`'s `stop`, batches_run_paths_stubs' `Stop`, i1476): what runs the node is
 refused, broken or killed there. A run to be killed is run in a child process of its own (`run_killed`), so that the
@@ -127,7 +127,9 @@ class World(Stops, Stubs):
                  status="running", shared=False):
         self.lay = context(folder)
         self.root = self.lay.folder
-        self.refusals, self.asks, self.rounds = refusals or {}, asks or {}, list(rounds)
+        # its own lists, which its finishes empty: the cases of one node share the path they are given
+        self.refusals = {task: list(queued) for task, queued in (refusals or {}).items()}
+        self.asks, self.rounds = asks or {}, list(rounds)
         self.lock, self.calls, self.reviews = threading.RLock(), [], 0
         self.breaks, self.stop = breaks, stop and dataclasses.replace(stop)      # its count its own
         test = self.lay.scenario_test("batches")       # of a capability no item holds a line of
@@ -160,7 +162,9 @@ class World(Stops, Stubs):
     def save(self, batch):
         path = self.root / batch_plan.rel_of(self.root, BATCH)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(batch_plan.render(batch))
+        whole = path.with_suffix(".whole")      # put in place at once: the route reads the plan outside the lock
+        whole.write_text(batch_plan.render(batch))
+        whole.replace(path)
 
     def task(self, tid):
         return batch_plan.task(self.batch(), tid)
@@ -197,8 +201,10 @@ class World(Stops, Stubs):
             return self.batch().tasks
 
     def claude(self, args, **_kwargs):
-        """A scripted agent's `claude -p`: its reply as claude's final result, with no cost; stopped, the reply of an
-        agent that cannot go on, or an error."""
+        """A scripted agent's `claude -p`: its prose as an event, then claude's final result, with no cost: its
+        `result` the reply, or, for an agent held to a reply schema, its `structured_output` the JSON the reply ends
+        with (a reviewer asked again follows no brief, so it is held to one); stopped, the reply of an agent that
+        cannot go on, or an error."""
         prompt, agent = args[args.index("-p") + 1], args[args.index("--agent") + 1]
         about = re.search(r"\b[Tt]ask (t\d+) of ", prompt)
         stops = self.meets(self.kind(agent, prompt), about and about.group(1))
@@ -208,7 +214,12 @@ class World(Stops, Stubs):
             how = self.halted() if stops else None
             if how:
                 text = "I cannot go on.\n\n%s" % json.dumps({"outcome": how, "reason": STOPPED})
-        out = json.dumps({"result": text, "total_cost_usd": 0.0, "is_error": how == "broken"})
+        final = {"type": "result", "result": text, "total_cost_usd": 0.0, "is_error": how == "broken"}
+        if "--json-schema" in args:
+            text, _, final["result"] = text.rpartition("\n\n")
+            final["structured_output"] = json.loads(final["result"])
+        out = "\n".join(json.dumps(e) for e in (
+            {"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}}, final))
         return types.SimpleNamespace(communicate=lambda **_wait: (out, ""), terminate=lambda: None)
 
     def kind(self, agent, prompt):

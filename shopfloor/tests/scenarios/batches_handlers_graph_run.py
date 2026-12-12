@@ -29,11 +29,11 @@ import json, sys
 agent = sys.argv[sys.argv.index("--agent") + 1]
 with open(%r, "a") as f:
     f.write(agent + "\\n")
-said = {"outcome": "failed", "reason": %r}
-text = "Built nothing.\\n\\n" + json.dumps(said)
+said = {"structured_output": {"outcome": "failed", "reason": %r}}
 if agent == "pr-reviewer":
     text = "## Verdict\\n\\nReviewed.\\n\\n## Findings\\n\\nNone.\\n\\n" + json.dumps({"outcome": "done"})
-print(json.dumps({"result": text, "total_cost_usd": 0.0, "is_error": False}))
+    said = {"result": text}
+print(json.dumps({"type": "result", "total_cost_usd": 0.0, "is_error": False, **said}))
 """
 
 

@@ -6,8 +6,8 @@ entry operation takes (r20), the route refuses a node run (r8) or the run ends w
 already ran, the outcome and cost of each; a script command's bad usage or a route that does not answer its failure
 as broken in the same form, `"outcome": "broken"` (decision 0115).
 
-The file holds langgraph_prompts', langgraph_lookups', langgraph_log's, langgraph_choices', langgraph_nodes' and
-langgraph_runtime's source, as they are but their import of each other, and no condition evaluator: the route command
+The file holds langgraph_prompts', langgraph_lookups', langgraph_log's, langgraph_choices', langgraph_reply's,
+langgraph_nodes' and langgraph_runtime's source, as they are but their import of each other, and no condition evaluator: the route command
 decides every next request. Then the constants it reads: the graph as data (`GRAPH`), the context folder it runs in (`CONTEXT`), the
 plugin's home its agents are applied from (`PLUGIN`), the settings file each agent node run reads its agent, agent
 model and effort from (`SETTINGS`, decision 0200), the folder a batch's driver folder is in (`WORKTREES`) and each
@@ -26,6 +26,7 @@ import langgraph_log
 import langgraph_lookups
 import langgraph_nodes
 import langgraph_prompts
+import langgraph_reply
 import langgraph_runtime
 from plumbing import layout, plugin_home
 
@@ -90,7 +91,7 @@ def source(root, graph):
     """The graph's source: its head, the runtime, its constants and its main."""
     lay = layout.located(root)
     runtime = "".join(body(m) for m in (langgraph_prompts, langgraph_lookups, langgraph_log, langgraph_choices,
-                                       langgraph_nodes, langgraph_runtime))
+                                       langgraph_reply, langgraph_nodes, langgraph_runtime))
     constants = ("\n\nGRAPH = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\nSETTINGS = %r\n"
                  "WORKTREES = %r\n"
                  % (json.dumps(graph), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME),
