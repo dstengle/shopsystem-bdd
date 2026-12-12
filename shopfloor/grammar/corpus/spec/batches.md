@@ -3238,39 +3238,6 @@ shall [x9: service the batches service (constant), x12: agent the driver (consta
     request(e2, batches.submit, subject: x12, object: x1)
 ```
 
-## r329
-Retires: r294. From: i1370 r329.
-
-```reading
-While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
-shall [x9: service the batches service (constant), x11: agent the driver (constant)]
-  while [x1: batch, x2: item]
-    status(x1) = `building`
-    in(x2, x1)
-    not
-      status(x2) = `needs-input`
-    not [x3: task, x4: item]
-      in(x4, x1)
-      status(x4) = `in-batch`
-      of(x3, x4)
-      status(x3) = `pending`
-    not [x5: task, x6: item]
-      in(x6, x1)
-      status(x6) = `in-batch`
-      of(x5, x6)
-      status(x5) = `running`
-    not [x7: task, x8: item]
-      in(x8, x1)
-      status(x8) = `in-batch`
-      of(x7, x8)
-      status(x7) = `failed`
-  when [x10: request]
-    request(x10, batches.resume, object: x1)
-    complete(e1, subject: x9, object: x10)
-  response
-    request(e2, batches.submit, subject: x11, object: x1)
-```
-
 ## r330
 Retires: r259. From: i1373 r330.
 
@@ -4061,31 +4028,6 @@ shall [x6: agent the driver (constant), x7: service the batches service (constan
     initiates(e2, subject: x7, status(x2) = `done`)
 ```
 
-## r369
-Retires: r293. From: i1420 r369.
-
-```reading
-While a batch is `building` and a task of an item in the batch is `running` and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall build the task with the batch brief of the batch.
-shall [x6: service the batches service (constant), x8: agent the driver (constant)]
-  while [x1: batch, x2: task, x3: item]
-    status(x1) = `building`
-    in(x3, x1)
-    of(x2, x3)
-    status(x2) = `running`
-    or
-      case [x4: requirement]
-        in(x4, x3)
-      case [x5: chore]
-        in(x5, x3)
-  when [x7: request]
-    request(x7, batches.resume, object: x1)
-    complete(e1, subject: x6, object: x7)
-  response [x9: batch brief]
-    of(x9, x1)
-    request(e2, implementers.build, subject: x8, object: x2)
-    param(e2, batch brief, x9)
-```
-
 ## r370
 From: i1420 r370.
 
@@ -4542,4 +4484,172 @@ shall [x3: readiness bar "the readiness bar of the plugin that runs the command"
     of(x10, x9)
     in(x10, x8)
     keep(e3, subject: x6, object: x8)
+```
+
+## r394
+Retires: r329. From: i1483 r394.
+
+```reading
+While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and no review finding on the proposed change of the batch whose triage is `fix now` is `open`, when the batches service completes the request to resume the batch, the driver shall submit the batch.
+shall [x11: service the batches service (constant), x13: agent the driver (constant)]
+  while [x1: batch, x2: item]
+    status(x1) = `building`
+    in(x2, x1)
+    not
+      status(x2) = `needs-input`
+    not [x3: task, x4: item]
+      in(x4, x1)
+      status(x4) = `in-batch`
+      of(x3, x4)
+      status(x3) = `pending`
+    not [x5: task, x6: item]
+      in(x6, x1)
+      status(x6) = `in-batch`
+      of(x5, x6)
+      status(x5) = `running`
+    not [x7: task, x8: item]
+      in(x8, x1)
+      status(x8) = `in-batch`
+      of(x7, x8)
+      status(x7) = `failed`
+    not [x9: review finding, x10: proposed change]
+      of(x10, x1)
+      on(x9, x10)
+      triage(x9) = `fix now`
+      status(x9) = `open`
+  when [x12: request]
+    request(x12, batches.resume, object: x1)
+    complete(e1, subject: x11, object: x12)
+  response
+    request(e2, batches.submit, subject: x13, object: x1)
+```
+
+## r395
+From: i1483 r395.
+
+```reading
+While a batch is `building` and the status of an item in the batch is not `needs-input` and no task of an item in the batch whose status is `in-batch` is `pending` and no task of an item in the batch whose status is `in-batch` is `running` and no task of an item in the batch whose status is `in-batch` is `failed` and a review finding on the proposed change of the batch is `open` and the triage of the review finding is `fix now`, when the batches service completes the request to resume the batch, the driver shall correct every review finding on the proposed change of the batch whose triage is `fix now` and whose status is `open`.
+shall [x11: service the batches service (constant), x13: agent the driver (constant)]
+  while [x1: batch, x2: item, x9: review finding, x10: proposed change]
+    status(x1) = `building`
+    in(x2, x1)
+    not
+      status(x2) = `needs-input`
+    not [x3: task, x4: item]
+      in(x4, x1)
+      status(x4) = `in-batch`
+      of(x3, x4)
+      status(x3) = `pending`
+    not [x5: task, x6: item]
+      in(x6, x1)
+      status(x6) = `in-batch`
+      of(x5, x6)
+      status(x5) = `running`
+    not [x7: task, x8: item]
+      in(x8, x1)
+      status(x8) = `in-batch`
+      of(x7, x8)
+      status(x7) = `failed`
+    of(x10, x1)
+    on(x9, x10)
+    status(x9) = `open`
+    triage(x9) = `fix now`
+  when [x12: request]
+    request(x12, batches.resume, object: x1)
+    complete(e1, subject: x11, object: x12)
+  response
+    every [x14: review finding]
+      on(x14, x10)
+      triage(x14) = `fix now`
+      status(x14) = `open`
+      scope
+        request(e2, implementers.correct, subject: x13, object: x14)
+```
+
+## r396
+From: i1484 r396.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds an amendment that cites the item and the workspace of the task holds exactly one kept change that cites the item and the item holds a requirement or the item holds a chore, if the batches service completes the request to resume the batch, then the driver shall build the task with the batch brief of the batch.
+shall [x9: service the batches service (constant), x11: agent the driver (constant)]
+  while [x1: batch, x2: task, x3: item, x4: workspace, x5: amendment]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    of(x4, x2)
+    cite(subject: x5, object: x3)
+    in(x5, x4)
+    count exactly 1 [x6: kept change]
+      cite(subject: x6, object: x3)
+      scope
+        in(x6, x4)
+    or
+      case [x7: requirement]
+        in(x7, x3)
+      case [x8: chore]
+        in(x8, x3)
+  if [x10: request]
+    request(x10, batches.resume, object: x1)
+    complete(e1, subject: x9, object: x10)
+  response [x12: batch brief]
+    of(x12, x1)
+    request(e2, implementers.build, subject: x11, object: x2)
+    param(e2, batch brief, x12)
+```
+
+## r397
+From: i1484 r397.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
+shall [x8: service the batches service (constant), x10: agent the driver (constant)]
+  while [x1: batch, x2: task, x3: item, x4: workspace, x5: kept change]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    of(x4, x2)
+    cite(subject: x5, object: x3)
+    in(x5, x4)
+    or
+      case [x6: requirement]
+        in(x6, x3)
+      case [x7: chore]
+        in(x7, x3)
+  when [x9: request]
+    request(x9, batches.resume, object: x1)
+    complete(e1, subject: x8, object: x9)
+  response
+    request(e2, batches.finish, subject: x10, object: x2)
+    param(e2, batch, x1)
+```
+
+## r398
+Retires: r369. From: i1484 r398.
+
+```reading
+While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds no kept change that cites the item and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall build the task with the batch brief of the batch.
+shall [x8: service the batches service (constant), x10: agent the driver (constant)]
+  while [x1: batch, x2: task, x3: item, x4: workspace]
+    status(x1) = `building`
+    in(x3, x1)
+    of(x2, x3)
+    status(x2) = `running`
+    of(x4, x2)
+    not [x5: kept change]
+      cite(subject: x5, object: x3)
+      in(x5, x4)
+    or
+      case [x6: requirement]
+        in(x6, x3)
+      case [x7: chore]
+        in(x7, x3)
+  when [x9: request]
+    request(x9, batches.resume, object: x1)
+    complete(e1, subject: x8, object: x9)
+  response [x11: batch brief]
+    of(x11, x1)
+    request(e2, implementers.build, subject: x10, object: x2)
+    param(e2, batch brief, x11)
 ```

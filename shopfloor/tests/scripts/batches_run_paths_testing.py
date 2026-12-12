@@ -83,7 +83,7 @@ class World(Stubs):
     lines commit, and the path's script: the refusals each task's finish gives first (`refusals`, {task: [(reason,
     names)]}), the question each item's build asks (`asks`, {item: question}) and the fix-now findings each review
     round leaves ([[item]]); a review round past the last is clean. Each item holds one requirement line, so its task
-    is built (batches r369), never finished with nothing to build (r370)."""
+    is built (batches r398), never finished with nothing to build (r370)."""
 
     def __init__(self, folder, items, refusals=None, asks=None, rounds=()):
         self.lay = context(folder)
