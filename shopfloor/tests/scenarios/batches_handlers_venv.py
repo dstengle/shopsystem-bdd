@@ -5,8 +5,8 @@ default `python3 -m pytest ...`; the virtual environment's python is a stand-in 
 that passes (the scenario that succeeds in the workspace, or one of its own), while `python3` on PATH, run in the
 world's repository with no tests, does not pass.
 
-The base checkout's (b940, batches r207-r210): the stand-in at its `.venv` or `venv`, none in the workspace; a test
-command of the settings file that begins with `.venv/bin/python`, or with a variable the stand-in fails without; and
+The base checkout's (b940, batches r209, r427, r435, r436): the stand-in at its `.venv` or `venv`, none in the workspace; a test
+invocation of the settings file that begins with `.venv/bin/python`, or with a variable the stand-in fails without; and
 the Thens that the acceptance tests the batch brief gives an item begin with the stand-in's whole path."""
 import re
 import shlex
@@ -62,9 +62,9 @@ def holds_no_venv(step):
 
 @four("GivenDoes", "holds", *BOTH)
 def test_command_holds(step):
-    """The test command begins with the virtual environment's python, named as in the checkout, or with a variable."""
+    """The test invocation begins with the virtual environment's python, named as in the checkout, or with a variable."""
     (k1, command), (k2, _) = parts(step)
-    if k1 != "test command" or k2 not in ("virtual environment", "variable"):
+    if k1 != "test invocation" or k2 not in ("virtual environment", "variable"):
         return False
     step.context["test_command"] = {command: ".venv/bin/python %s" % PYTEST if k2 == "virtual environment" else
                                     "%s='%s' python3 %s" % (VARIABLE, VALUE, PYTEST)}
@@ -73,18 +73,18 @@ def test_command_holds(step):
 
 @four("GivenDoes", "holds", *BOTH)
 def settings_hold(step):
-    """The settings file holds the test command as `[batch] tests`."""
+    """The settings file holds the test invocation as `[batch] tests`."""
     (k1, _), (k2, command) = parts(step)
-    if (k1, k2) != ("settings file", "test command"):
+    if (k1, k2) != ("settings file", "test invocation"):
         return False
     step.context["venv_delivery"] = '[batch]\ntests = "%s"\n' % step.context["test_command"][command]
 
 
 @four("GivenK", "virtual environment", *BOTH)
-@four("GivenK", "test command", *BOTH)
+@four("GivenK", "test invocation", *BOTH)
 @four("GivenK", "variable", *BOTH)
 def given_venv(step):
-    """The virtual environment, made where a workspace holds it; a test command, a variable, what a later step says."""
+    """The virtual environment, made where a workspace holds it; a test invocation, a variable, what a later step says."""
 
 
 def tree_of(step, workspace):
@@ -135,10 +135,10 @@ def brief_command(step):
 
 @four("ThenDoes", "holds", *BOTH)
 def brief_command_holds(step):
-    """The test command, the acceptance tests the run's batch brief gives the scenario's item, begins with the
+    """The test invocation, the acceptance tests the run's batch brief gives the scenario's item, begins with the
     checkout's virtual environment's python, its whole path."""
     (k1, command), (k2, _) = parts(step)
-    if (k1, k2) != ("test command", "virtual environment"):
+    if (k1, k2) != ("test invocation", "virtual environment"):
         return False
     given = brief_command(step)
     assert shlex.split(given)[0] == str(step.repo.resolve() / ".venv" / "bin" / "python"), (step.text, given)
@@ -147,11 +147,11 @@ def brief_command_holds(step):
 
 @four("ThenDoes", "holds", *BOTH)
 def brief_command_holds_no_variable(step):
-    """The test command, the acceptance tests the run's batch brief gives the scenario's item, holds no variable: no
+    """The test invocation, the acceptance tests the run's batch brief gives the scenario's item, holds no variable: no
     word of it sets one (`NAME=value`) or reads one (`$`), so a session granted its interpreter runs it as it is, and
     it still runs the item's scenarios with the plugin's pytest plugin (`-p work_items` by a shop command)."""
     (k1, command) = parts(step)[0]
-    if k1 != "test command" or step.nps != ["no variable"]:
+    if k1 != "test invocation" or step.nps != ["no variable"]:
         return False
     given = brief_command(step)
     words = shlex.split(given)
@@ -162,9 +162,9 @@ def brief_command_holds_no_variable(step):
 
 @four("ThenDoes", "holds", *BOTH)
 def brief_holds_command(step):
-    """The batch brief the run wrote holds the test command."""
+    """The batch brief the run wrote holds the test invocation."""
     (k1, brief), (k2, command) = parts(step)
-    if (k1, k2) != ("batch brief", "test command"):
+    if (k1, k2) != ("batch brief", "test invocation"):
         return False
     rel = W.node_rel(step.context, brief)
     assert rel, (step.text, "no batch brief was written")

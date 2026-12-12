@@ -44,7 +44,7 @@ def test_a_run_pytest_cannot_make_is_broken(tmp_path):
 
 
 def test_a_root_given_first_is_the_folder_pytest_runs_in(tmp_path):
-    """`--root <folder>` runs pytest there, so a relative test path is the folder's (batches r392, i1456)."""
+    """`--root <folder>` runs pytest there, so a relative test path is the folder's (batches r434, i1456)."""
     tree = tmp_path / "tree"
     tree.mkdir()
     (tree / "test_probe.py").write_text("def test_here():\n    pass\n", encoding="utf-8")

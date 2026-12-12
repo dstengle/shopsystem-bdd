@@ -72,7 +72,7 @@ def lines_commit(root, batch, task, last=False):
 def run_tests(root, tree, strict=True, workspace=None, unreached=(), extra=None, args=()):
     """`[batch] tests` of `.shop/delivery.toml` (default `python3 -m pytest -q -p work_items`) run in `tree`, the
     plugin's scripts on PYTHONPATH (D12), its leading words read by batch_command's rule over `tree`, the `workspace`
-    the tests stand for and `root` (batches r77, r207-r209, reviews r6, b449, b940); with `strict` false, an unbuilt
+    the tests stand for and `root` (batches r77, r209, r427, r435, reviews r6, b449, b940); with `strict` false, an unbuilt
     scenario that passes in `tree` is no failure (`spec_unbuilt.NONSTRICT`, batches r19); the test files `unreached`
     left out of collection by the pytest plugin (batch_reach, b456); `extra` more of the run's environment
     (batch_laid's, b488); `args` given after its words (batch_rerun's ids, b474)."""
