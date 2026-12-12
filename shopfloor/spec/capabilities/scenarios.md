@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service scenarios
 language: codified-2
-retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35]
-unbuilt: []
+retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35, g2, r2]
+unbuilt: [r54, r55]
 ---
 
 # Scenarios
@@ -46,37 +46,6 @@ the feature file `features/shelf.feature` holds:
   Feature: Shelf
     Scenario: Edited by hand
       Given a step
-```
-
-### [g2] `features vocab --check` names a step with no handler and its feature
-- [r2] While a step of a feature has no handler, if the person audits the feature, then the scenarios service shall fail
-  the check, name the step, name the feature and change no file.
-```given
-the capability `shelf` holds:
-  ---
-  id: capability/ex.com/prod/ctx/shelf
-  title: shelf
-  narrator: a client
-  group: service
-  language: codified-2
-  rests_on: []
-  retired: []
-  ---
-  # shelf
-  ## Purpose
-  Something.
-  ## Terms
-  - **book** (noun): a thing.
-  ## Behaviour
-  ## Not yet
-  ## Dropped
-the feature file `features/shelf.feature` holds:
-  # generated from spec/capabilities/shelf.md by features generate; do not edit
-  Feature: shelf
-    Narrator: a client
-    @g1 @r1
-    Scenario: Lending
-      When the person lends a book
 ```
 
 ### [g3] generation writes a scenario of every requirement group of a capability in the language reference
@@ -298,4 +267,66 @@ the capability `shelf` holds:
 
 ### [g53] Auditing a feature of a workspace reads the handlers the workspace holds
 - [r53] While a step of a feature has a handler and a workspace holds the feature and the workspace holds the handler and the base checkout holds no handler, when the person audits the feature, the scenarios service shall complete the request.
+
+### [g54] Auditing a feature in a context with no step vocabulary, its own or the plugin's, is refused
+- [r54] While no step vocabulary exists, if the person audits a feature, then the scenarios service shall refuse the request and name this bounded context and the `bounded context with no step vocabulary` reason.
+
+```given
+the capability `shelf` holds:
+  ---
+  id: capability/ex.com/prod/ctx/shelf
+  title: shelf
+  narrator: a client
+  group: service
+  language: codified-2
+  rests_on: []
+  retired: []
+  ---
+  # shelf
+  ## Purpose
+  Something.
+  ## Terms
+  - **book** (noun): a thing.
+  ## Behaviour
+  ## Not yet
+  ## Dropped
+the feature file `features/shelf.feature` holds:
+  # generated from spec/capabilities/shelf.md by features generate; do not edit
+  Feature: shelf
+    Narrator: a client
+    @g1 @r1
+    Scenario: Lending
+      When the person lends a book
+```
+
+### [g55] Auditing a feature that has a step with no handler names the step and the feature
+- [r55] While a step of a feature has no handler and a step vocabulary exists, if the person audits the feature, then the scenarios service shall fail the check, name the step, name the feature and change no file.
+
+```given
+the capability `shelf` holds:
+  ---
+  id: capability/ex.com/prod/ctx/shelf
+  title: shelf
+  narrator: a client
+  group: service
+  language: codified-2
+  rests_on: []
+  retired: []
+  ---
+  # shelf
+  ## Purpose
+  Something.
+  ## Terms
+  - **book** (noun): a thing.
+  ## Behaviour
+  ## Not yet
+  ## Dropped
+the feature file `features/shelf.feature` holds:
+  # generated from spec/capabilities/shelf.md by features generate; do not edit
+  Feature: shelf
+    Narrator: a client
+    @g1 @r1
+    Scenario: Lending
+      When the person lends a book
+```
 

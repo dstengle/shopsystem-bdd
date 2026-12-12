@@ -344,8 +344,9 @@ audit = { option = "--check", flag = true }
 command = "features vocab"
 cli-only = { options = ["--check", "--root", "--tests"] }
 requirements = [
-  "scenarios#r2: While a step of a feature has no handler, if the person audits the feature, then the scenarios service shall fail the check, name the step, name the feature and change no file.",
   "scenarios#r53: While a step of a feature has a handler and a workspace holds the feature and the workspace holds the handler and the base checkout holds no handler, when the person audits the feature, the scenarios service shall complete the request.",
+  "scenarios#r54: While no step vocabulary exists, if the person audits a feature, then the scenarios service shall refuse the request and name this bounded context and the `bounded context with no step vocabulary` reason.",
+  "scenarios#r55: While a step of a feature has no handler and a step vocabulary exists, if the person audits the feature, then the scenarios service shall fail the check, name the step, name the feature and change no file.",
 ]
 [operations."scenarios.audit".parameters]
 feature = { positional = 1 }
