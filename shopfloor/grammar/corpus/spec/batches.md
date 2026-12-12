@@ -4150,47 +4150,6 @@ shall [x3: service the reviews service (constant), x6: service the batches servi
       keep(e2, subject: x6, object: x7)
 ```
 
-## r383
-From: i1432 r383.
-
-```reading
-While a settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a lint command that holds the workspace of a task of the batch and the base revision of the batch.
-shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x7: service the batches service (constant)]
-  while [x1: settings file, x2: layout rule, x3: item]
-    in(x2, x1)
-    status(x3) = `ready`
-    meet#2(subject: x3, object: x4)
-  when [x6: batch]
-    request(e1, batches.open, subject: x5, object: x6)
-  response [x8: batch brief, x9: lint command, x10: task, x11: workspace, x12: base revision]
-    of(x10, x6)
-    of(x11, x10)
-    in(x11, x9)
-    in(x9, x8)
-    keep(e2, subject: x7, object: x8)
-    of(x12, x6)
-    keep(e3, subject: x7, object: x12)
-```
-
-## r384
-From: i1432 r384.
-
-```reading
-While no settings file holds a layout rule and an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint command.
-shall [x4: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x7: service the batches service (constant)]
-  while [x3: item]
-    not [x1: settings file, x2: layout rule]
-      in(x2, x1)
-    status(x3) = `ready`
-    meet#2(subject: x3, object: x4)
-  when [x6: batch]
-    request(e1, batches.open, subject: x5, object: x6)
-  response [x8: batch brief]
-    not [x9: lint command]
-      in(x9, x8)
-    keep(e2, subject: x7, object: x8)
-```
-
 ## r385
 From: i1435 r385.
 
@@ -4217,25 +4176,6 @@ shall [x7: agent the driver (constant), x8: service the batches service (constan
       of(x11, x2)
       of(x10, x11)
       keep(e4, subject: x8, object: x10)
-```
-
-## r388
-From: i1437 r388.
-
-```reading
-While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds an audit command that holds the workspace of a task of the batch.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x3: agent the person (constant), x5: service the batches service (constant)]
-  while [x1: item]
-    status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
-  when [x4: batch]
-    request(e1, batches.open, subject: x3, object: x4)
-  response [x6: batch brief, x7: audit command, x8: task, x9: workspace]
-    of(x8, x4)
-    of(x9, x8)
-    in(x9, x7)
-    in(x7, x6)
-    keep(e2, subject: x5, object: x6)
 ```
 
 ## r391
@@ -5109,4 +5049,215 @@ shall [x7: service the batches service (constant), x8: request "the request the 
     name(e3, subject: x7, object: x5)
     name(e4, subject: x7, object: x4)
     name(e5, subject: x7, object: x9)
+```
+
+## r438
+From: i1464 r438.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the finding, the Python file and the `Python file adding a finding` reason.
+shall [x12: service the batches service (constant), x13: request "the request the trigger makes" (indexical), x14: reason `Python file adding a finding` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: workspace, x6: Python file, x7: finding, x8: analysis tool, x9: settings file, x10: layout rule]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x5, x3)
+    in(x4, x5)
+    touch(subject: x4, object: x6)
+    of(x7, x8)
+    add#2(subject: x6, object: x7)
+    in(x10, x9)
+    in(x9, x5)
+  if [x11: session]
+    request(e1, batches.finish, subject: x11, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x12, object: x13)
+    name(e3, subject: x12, object: x7)
+    name(e4, subject: x12, object: x6)
+    name(e5, subject: x12, object: x14)
+```
+
+## r439
+From: i1464 r439.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file holds a finding of an analysis tool and the Python file adds no finding and the workspace of the task holds a settings file that holds a layout rule and no scenario breaks in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done`.
+shall [x14: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: workspace, x6: Python file, x7: finding, x8: analysis tool, x10: settings file, x11: layout rule]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x5, x3)
+    in(x4, x5)
+    touch(subject: x4, object: x6)
+    of(x7, x8)
+    in(x7, x6)
+    not [x9: finding]
+      add#2(subject: x6, object: x9)
+    in(x11, x10)
+    in(x10, x5)
+    not [x12: scenario]
+      break(subject: x12, in: x5)
+  when [x13: session]
+    request(e1, batches.finish, subject: x13, object: x3)
+    param(e1, batch, x2)
+  response
+    initiates(e2, subject: x14, status(x3) = `done`)
+```
+
+## r440
+From: i1464 r440.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and the item holds a chore and the chore breaks in the workspace of the task and a kept change in the workspace of the task touches a Python file and the Python file adds a finding of an analysis tool and the workspace of the task holds a settings file that holds a layout rule, if a session finishes the task with the batch, then the batches service shall refuse the request and name the finding, the Python file, the `Python file adding a finding` reason, the chore and the `chore breaking` reason.
+shall [x13: service the batches service (constant), x14: request "the request the trigger makes" (indexical), x15: reason `Python file adding a finding` (parameter), x16: reason `chore breaking` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: chore, x5: workspace, x6: kept change, x7: Python file, x8: finding, x9: analysis tool, x10: settings file, x11: layout rule]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    in(x4, x1)
+    of(x5, x3)
+    break(subject: x4, in: x5)
+    in(x6, x5)
+    touch(subject: x6, object: x7)
+    of(x8, x9)
+    add#2(subject: x7, object: x8)
+    in(x11, x10)
+    in(x10, x5)
+  if [x12: session]
+    request(e1, batches.finish, subject: x12, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x13, object: x14)
+    name(e3, subject: x13, object: x8)
+    name(e4, subject: x13, object: x7)
+    name(e5, subject: x13, object: x15)
+    name(e6, subject: x13, object: x4)
+    name(e7, subject: x13, object: x16)
+```
+
+## r441
+From: i1464 r441.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `Python file adding a finding` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "Python file adding a finding")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
+```
+
+## r442
+Retires: r383. From: i1464 r442.
+
+```reading
+While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds no lint check and keep no audit check in the batch brief.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x3: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: item]
+    status(x1) = `ready`
+    meet#2(subject: x1, object: x2)
+  when [x4: batch]
+    request(e1, batches.open, subject: x3, object: x4)
+  response [x6: batch brief]
+    not [x7: lint check]
+      in(x7, x6)
+    keep(e2, subject: x5, object: x6)
+    not [x8: audit check]
+      in(x8, x6)
+      keep(e3, subject: x5, object: x8)
+```
+
+## r443
+From: i1464 r443.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a scenario of the item has a step that has no handler, if a session finishes the task with the batch, then the batches service shall refuse the request and name the step and the `step with no handler` reason.
+shall [x8: service the batches service (constant), x9: request "the request the trigger makes" (indexical), x10: reason `step with no handler` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: scenario, x5: step]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x1)
+    not [x6: handler]
+      of(x6, x5)
+    of(x5, x4)
+  if [x7: session]
+    request(e1, batches.finish, subject: x7, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x5)
+    name(e4, subject: x8, object: x10)
+```
+
+## r444
+From: i1464 r444.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a Python file and the Python file exceeds the `300` size limit and the workspace of the task holds a settings file that holds a size rule and a scenario of the item breaks in the workspace of the task, if a session finishes the task with the batch, then the batches service shall refuse the request and name the Python file, the `Python file exceeding the size limit` reason, the scenario, the failure of the scenario and the `breaking scenario` reason.
+shall [x7: size limit `300` (parameter), x12: service the batches service (constant), x13: request "the request the trigger makes" (indexical), x14: reason `Python file exceeding the size limit` (parameter), x16: reason `breaking scenario` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: workspace, x6: Python file, x8: settings file, x9: size rule, x10: scenario]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x5, x3)
+    in(x4, x5)
+    touch(subject: x4, object: x6)
+    exceed(subject: x6, object: x7)
+    in(x9, x8)
+    in(x8, x5)
+    of(x10, x1)
+    break(subject: x10, in: x5)
+  if [x11: session]
+    request(e1, batches.finish, subject: x11, object: x3)
+    param(e1, batch, x2)
+  response [x15: failure]
+    refuse(e2, subject: x12, object: x13)
+    name(e3, subject: x12, object: x6)
+    name(e4, subject: x12, object: x14)
+    name(e5, subject: x12, object: x10)
+    of(x15, x10)
+    name(e6, subject: x12, object: x15)
+    name(e7, subject: x12, object: x16)
+```
+
+## r445
+From: i1464 r445.
+
+```reading
+While a task of a batch has at most two refused finishes, if the batches service refuses the request to finish the task with the `step with no handler` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x4: service the batches service (constant), x6: agent the driver (constant)]
+  while [x1: task, x2: batch]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+  if [x5: request]
+    request(x5, batches.finish, object: x1)
+    refuse(e1, subject: x4, object: x5)
+    reason(x5, "step with no handler")
+  response [x7: refused finish, x8: batch brief]
+    of(x7, x1)
+    of(x8, x2)
+    request(e2, implementers.repair, subject: x6, object: x1)
+    param(e2, refused finish, x7)
+    param(e2, batch brief, x8)
 ```

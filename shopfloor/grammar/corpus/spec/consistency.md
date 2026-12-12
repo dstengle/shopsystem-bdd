@@ -104,7 +104,7 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
   while [x1: requirement, x2: consequence]
     of(x2, x1)
     not [x3: consequence]
-      add#2(subject: x1, object: x3)
+      add#3(subject: x1, object: x3)
   when
     request(e1, specification.examine, subject: x4, object: x5)
   response

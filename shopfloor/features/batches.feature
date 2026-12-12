@@ -3306,39 +3306,6 @@ Feature: Batches
     When the reviews service completes the request to conclude the review r3
     Then the batches service does not keep the refused conclude r4
 
-  @g383 @r383
-  Scenario: A batch opened where the layout rule is held keeps a brief whose lint command names each task's workspace and the batch's base revision
-    Given a layout rule l1
-    And a settings file s1
-    And the settings file s1 holds the layout rule l1
-    And an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a batch b1
-    And a workspace w1
-    And a lint command l2
-    And a batch brief b2
-    When the person opens the batch b1
-    Then the batch b1 has the task t1
-    And the task t1 has the workspace w1
-    And the lint command l2 holds the workspace w1
-    And the batches service keeps the batch brief b2
-    And the batch brief b2 holds the lint command l2
-    And the batches service keeps the base revision b3
-    And the batch b1 has the base revision b3
-
-  @g384 @r384
-  Scenario: A batch opened where no layout rule is held keeps a brief with no lint command
-    Given no settings file holds a layout rule
-    And an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a batch b1
-    And a lint command l1
-    When the person opens the batch b1
-    Then the batches service keeps the batch brief b2
-    And the batch brief b2 holds no lint command
-
   @g385 @r385
   Scenario: A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, not refused as a conflicting kept change
     Given a workspace w1
@@ -3364,22 +3331,6 @@ Feature: Batches
     And the batches service keeps the changelog c3
     And the changelog c3 holds the changelog entry c2
     And the batches service does not keep the changelog entry c4
-
-  @g388 @r388
-  Scenario: A batch opened keeps a brief whose audit command names each task's workspace
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a batch b1
-    And a workspace w1
-    And an audit command a1
-    And a batch brief b2
-    When the person opens the batch b1
-    Then the batch b1 has the task t1
-    And the task t1 has the workspace w1
-    And the audit command a1 holds the workspace w1
-    And the batches service keeps the batch brief b2
-    And the batch brief b2 holds the audit command a1
 
   @g391 @r391
   Scenario: A batch resumed gives each running chore task its check naming the task's workspace
@@ -4008,3 +3959,194 @@ Feature: Batches
     And the batches service names the retired name r1
     And the batches service names the changelog entry c1
     And the batches service names `changelog entry mentioning a retired name`
+
+  @g438 @r438
+  Scenario: A task whose kept change adds a finding of an analysis tool to a Python file is not finished, naming the finding and the Python file adding a finding reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And a finding f1
+    And an analysis tool a1
+    And the analysis tool a1 has the finding f1
+    And the Python file p1 adds the finding f1
+    And a layout rule l1
+    And a settings file s1
+    And the settings file s1 holds the layout rule l1
+    And the workspace w1 holds the settings file s1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the finding f1
+    And the batches service names the Python file p1
+    And the batches service names `Python file adding a finding`
+
+  @g439 @r439
+  Scenario: A task whose kept change touches a Python file that held a finding before it and adds none is finished
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And a finding f1
+    And an analysis tool a1
+    And the analysis tool a1 has the finding f1
+    And the Python file p1 holds the finding f1
+    And the Python file p1 adds no finding
+    And a layout rule l1
+    And a settings file s1
+    And the settings file s1 holds the layout rule l1
+    And the workspace w1 holds the settings file s1
+    And no scenario breaks in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g440 @r440
+  Scenario: A task whose Python file adds a finding and whose chore breaks is not finished, naming both with their reasons
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a chore c1
+    And the item i1 holds the chore c1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the chore c1 breaks in the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And a finding f1
+    And an analysis tool a1
+    And the analysis tool a1 has the finding f1
+    And the Python file p1 adds the finding f1
+    And a layout rule l1
+    And a settings file s1
+    And the settings file s1 holds the layout rule l1
+    And the workspace w1 holds the settings file s1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the finding f1
+    And the batches service names the Python file p1
+    And the batches service names `Python file adding a finding`
+    And the batches service names the chore c1
+    And the batches service names `chore breaking`
+
+  @g441 @r441
+  Scenario: A task whose finish is refused for a Python file adding a finding, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `Python file adding a finding` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @g442 @r442
+  Scenario: A batch opened keeps a brief with no lint check and no audit check, which finishing a task runs itself
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a batch b1
+    And a lint check l1
+    And an audit check a1
+    And the batch brief b2 holds the audit check a1
+    When the person opens the batch b1
+    Then the batches service keeps the batch brief b2
+    And the batch brief b2 holds no lint check
+    And the batches service does not keep the audit check a1
+
+  @g443 @r443
+  Scenario: A task whose item's scenario has a step with no handler is not finished, naming the step and the step with no handler reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a step s2
+    And the step s2 has no handler
+    And the scenario s1 has the step s2
+    And a session s3
+    When the session s3 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the step s2
+    And the batches service names `step with no handler`
+
+  @g444 @r444
+  Scenario: A task whose Python file exceeds the size limit and whose scenario breaks is not finished, naming both with their reasons
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And the Python file p1 exceeds `300`
+    And a size rule s2
+    And a settings file s1
+    And the settings file s1 holds the size rule s2
+    And the workspace w1 holds the settings file s1
+    And a scenario s3
+    And the item i1 has the scenario s3
+    And the scenario s3 breaks in the workspace w1
+    And a session s4
+    When the session s4 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the Python file p1
+    And the batches service names `Python file exceeding the size limit`
+    And the batches service names the scenario s3
+    And the batches service names the failure f1
+    And the scenario s3 has the failure f1
+    And the batches service names `breaking scenario`
+
+  @g445 @r445
+  Scenario: A task whose finish is refused for a step with no handler, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `step with no handler` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
