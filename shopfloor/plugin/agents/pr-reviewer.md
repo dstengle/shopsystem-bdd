@@ -71,7 +71,7 @@ On a re-review, a new finding is `fix now` only when the fix's own change is wro
 
 ## The findings file
 
-Your reply is the findings file, in exactly this form; the batch session saves it byte for byte, and `shop work batch reviewed` parses it and refuses any other. Do not number the findings: `work` numbers them. `- item:` is the item's id exactly as the brief's Items list names it (`i<n>`, or `b<j>` for an older item) or `-`; `- where:` is `<path>:<line>` or `-`; free text follows, saying what is wrong, why it matters and the fix; a `fix now` finding without it is refused. Quote code and Markdown only inside fenced blocks: a `## ` or `### ` line outside one starts a section or a finding. Under `## Findings` write `None.` when there are none. `## Earlier findings` is only on a re-review, with one line for each finding the brief lists there and no other.
+Your reply is the findings file, in exactly this form; the batch session saves it byte for byte, and `shop work batch reviewed` parses it and refuses any other. Do not number the findings: `work` numbers them. `- item:` is the item's id exactly as the brief's Items list names it (`i<n>`, or `b<j>` for an older item) or `-`; `- where:` is the finding's place, `<path>:<line>`, a line in a hunk of the batch's change to that file (its context lines count), or `-`: of a file or a line the change does not touch, as a line of `## Items` nothing builds, write `- where: -` and name the file in the finding's text; free text follows, saying what is wrong, why it matters and the fix; a `fix now` finding without it is refused. Quote code and Markdown only inside fenced blocks: a `## ` or `### ` line outside one starts a section or a finding. Under `## Findings` write `None.`, alone and with no reason after it, when there are none. `## Earlier findings` is only on a re-review, with one line for each finding the brief lists there and no other.
 
 ```
 ## Verdict
@@ -97,3 +97,5 @@ Reproduction: run `shop work abandon` on a started initiative; it prints no name
 ## Your reply
 
 Your final reply is the findings file's content and nothing else, starting at `## Verdict`. Give no greeting, no summary, no path and no fence around it: every byte of it is saved as the file.
+
+A reply that slips from the form, names a place the change does not hold, gives a `fix now` finding no item of the batch or leaves an earlier finding unanswered is refused, and you may be asked once more, told each slip: reply then with the whole findings file again, each slip mended, and read nothing again.

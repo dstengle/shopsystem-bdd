@@ -10,7 +10,8 @@ implementers.correct as its `fix` of the finding, which says how a lost worktree
 as its `judge` of work batch advance's `look at failure` step (r374, i1417), its reply done or failed; each finding
 its worktree with git, for a batch resumed forgets the corrections under way (r399); reviews.review with the review
 brief's path, the read-only tools its node grants and, its role the reviewer's, the slice rule (`prompt_slices`,
-graph-runner r29). Each is filled with the things of its next request (the batch, the task, the item, the branch, the
+graph-runner r29), where a reviewer is asked again, with the brief its next request names; reviews.mend with the slips
+of the reply it mends alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
 files, the kept change, the review finding, a repair's refused finishes in a row and the batch brief, its failed tests
 only the scenarios and tests the refusal or the request names, i1407), the refusal, errors included, of the node run
 it follows, the context folder and the person's live directives (`PROMPT_RULES`, batch.js's RULES) and what the node's
@@ -123,6 +124,11 @@ PROMPTS = {
         "{step}\n\n{rules}"),
     "review": "{brief}",
 }
+PROMPT_MEND = (     # the slips alone, in the session that gave the reply: no batch.js text (review-guarantees r22, i1494)
+    "Your reply was refused: it slips from the findings form or from the change it reviews. Each slip in it:\n\n"
+    "{slips}\n\nReply once more with the whole findings file, starting at `## Verdict` and nothing before or after it: "
+    "every finding you gave, each slip mended. Read nothing again and run nothing. A finding about a file or a line the "
+    "change does not touch has `- where: -` and names the file in its text.")
 PROMPT_LINT = ("Before you reply, where [code] rules of {root}/.shop/delivery.toml holds `layout`, lint your change: run "
                "`{shop} tools check --root <the context folder in your worktree> --base <forked_from of "
                "{root}/.shop/batches/{n}/plan.md>`, the batch's base, not the task's lay commit, and never the base "
@@ -183,8 +189,8 @@ def prompt_kind(operation, because):
         return "correct"
     if operation == "implementers.look at":
         return "look at"
-    if operation == "reviews.review":
-        return "review"
+    if operation in ("reviews.review", "reviews.mend"):
+        return operation.split(".")[1]
     return None
 
 
@@ -206,6 +212,8 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
     if kind is None or (kind == "review" and not brief):
         return None
     request = request or {}
+    if kind == "mend":
+        return PROMPT_MEND.format(slips="\n".join("- %s" % s for s in request.get("slip") or []))
     batch, item = request.get("batch", ""), request.get("item", "")
     things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),

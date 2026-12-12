@@ -120,18 +120,19 @@ class World(Stops, Stubs):
     names)]}), the question each item's build asks (`asks`, {item: question}) and the fix-now findings each review
     round leaves ([[item]]); a review round past the last is clean. Each item holds one requirement line, so its task
     is built (batches r398), never finished with nothing to build (r370). `breaks` submits are refused for a scenario
-    of no item's that breaks (`broken`), the run stops at `stop`, the tasks start in `status`, and with `shared` their
-    branches conflict."""
+    of no item's that breaks (`broken`), the run stops at `stop`, the tasks start in `status`, with `shared` their
+    branches conflict, and the first `unformed` replies of the reviewer are outside the findings form."""
 
     def __init__(self, folder, items=("i1", "i2"), refusals=None, asks=None, rounds=(), breaks=0, stop=None,
-                 status="running", shared=False):
+                 status="running", shared=False, unformed=0):
         self.lay = context(folder)
         self.root = self.lay.folder
         # its own lists, which its finishes empty: the cases of one node share the path they are given
         self.refusals = {task: list(queued) for task, queued in (refusals or {}).items()}
         self.asks, self.rounds = asks or {}, list(rounds)
         self.lock, self.calls, self.reviews = threading.RLock(), [], 0
-        self.breaks, self.stop = breaks, stop and dataclasses.replace(stop)      # its count its own
+        self.breaks, self.unformed = breaks, unformed
+        self.stop = stop and dataclasses.replace(stop)      # its count its own
         test = self.lay.scenario_test("batches")       # of a capability no item holds a line of
         test.parent.mkdir(parents=True, exist_ok=True)
         test.write_text("def test_of_no_item():\n    assert False\n")
@@ -203,13 +204,14 @@ class World(Stops, Stubs):
     def claude(self, args, **_kwargs):
         """A scripted agent's `claude -p`: its prose as an event, then claude's final result, with no cost: its
         `result` the reply, or, for an agent held to a reply schema, its `structured_output` the JSON the reply ends
-        with (a reviewer asked again follows no brief, so it is held to one); stopped, the reply of an agent that
+        with; stopped, the reply of an agent that
         cannot go on, or an error."""
         prompt, agent = args[args.index("-p") + 1], args[args.index("--agent") + 1]
         about = re.search(r"\b[Tt]ask (t\d+) of ", prompt)
-        stops = self.meets(self.kind(agent, prompt), about and about.group(1))
+        kind = "mend" if "--resume" in args else self.kind(agent, prompt)
+        stops = self.meets(kind, about and about.group(1))
         with self.lock:
-            self.calls.append(self.kind(agent, prompt))
+            self.calls.append(kind)
             text = self.agent(agent, prompt) if not stops or self.stop.after else None
             how = self.halted() if stops else None
             if how:
@@ -232,6 +234,9 @@ class World(Stops, Stubs):
             task = self.held()[0]
             self.commit(task.branch, task.item, "looked at %d\n" % len(self.calls), "Item: %s" % task.item)
             return json.dumps({"outcome": "done"})
+        if agent == "pr-reviewer" and self.unformed:
+            self.unformed -= 1
+            return 'It is fine.\n\n{"outcome": "done"}'
         if agent == "pr-reviewer":
             found, earlier = self.round(self.reviews + 1)
             return "## Verdict\n\nReviewed.\n\n## Findings\n\n%s\n%s\n%s" % (

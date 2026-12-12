@@ -1,6 +1,7 @@
 """The pull request review's findings (capability pr-review r8; workflow simplification plan 5, D9, D10, D13, D22):
-the findings file (`pr-reviewer`'s reply, saved by the batch session), parsed and refused when a finding is ungraded
-or malformed, and the record `.shop/batches/<n>/review-<k>.md` that `work batch reviewed` renders from it.
+the findings file (`pr-reviewer`'s reply, saved by the batch session), parsed in the findings form
+(batch_findings_form) and refused once with every slip in it, and the record `.shop/batches/<n>/review-<k>.md` that
+`work batch reviewed` renders from it.
 
 A finding is `### <grade> <triage>: <title>` with `- item:` and `- where:` lines and free text; the record numbers it
 `### f<m> ...`. A finding is open from its review on while it is `fix now`, until a later review says `fixed` or its
@@ -10,30 +11,14 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import backlog_items
-import batch_finding_item
+import batch_findings_form as form
 import batch_git
 import batch_plan
+from batch_findings_form import GRADES, OUTSIDE, TRIAGES, Finding  # noqa: F401  (re-exported: read off this module)
 from plumbing import layout, shop_files
 from plumbing.shop_files import Refused
 
-GRADES = ("Critical", "Important", "Minor")
-TRIAGES = ("fix now", "observation", "drop")
 RESULTS = ("fix-now", "clean")
-SECTIONS = ("Verdict", "Findings", "Earlier findings")
-HEADING = re.compile(r"^### (?:(f[1-9]\d*) )?(\S+) (.+?):(?: (.*))?$")
-EARLIER = re.compile(r"^- (f[1-9]\d*): (fixed(?:[.,;:]?(?:\s+\S.*)?)|not fixed: \S.*)$")
-OUTSIDE = "reply outside the findings form"     # reviews.conclude's refusal reason (review-guarantees r17)
-
-
-@dataclass
-class Finding:
-    fid: str | None
-    grade: str
-    triage: str
-    title: str
-    item: str | None
-    where: str | None
-    body: str
 
 
 @dataclass
@@ -70,150 +55,46 @@ def scratch(root, batch, k):
     return batch_git.trees_dir(root) / ("%s-review-%d" % (_name(batch), k))
 
 
-def _fenced(lines):
-    """(line, whether it is text in a fenced block) of each line; a fence's own lines are text too (review S2)."""
-    fence = None
-    for line in lines:
-        mark = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
-        if fence is None and mark:
-            fence = mark.group(1)
-            yield line, True
-        elif fence is not None:
-            if mark and mark.group(1)[0] == fence[0] and len(mark.group(1)) >= len(fence) and \
-                    not line.strip()[len(mark.group(1)):].strip():
-                fence = None
-            yield line, True
-        else:
-            yield line, False
-
-
-def _sections(text, rel):
-    found, heading = {}, None
-    for line, fenced in _fenced(text.split("\n")):
-        if line.startswith("## ") and not fenced:
-            heading = line[3:].strip()
-            if heading not in SECTIONS:
-                raise Refused("%s: ## %s is not a section of a findings file (%s)" % (
-                    rel, heading, ", ".join("## %s" % s for s in SECTIONS)))
-            if heading in found:
-                raise Refused("%s: ## %s is there twice" % (rel, heading))
-            found[heading] = []
-        elif heading is not None:
-            found[heading].append(line)
-        elif line.strip() and not line.startswith("# "):
-            raise Refused("%s: a line before the first `## ` section: %s" % (rel, line))
-    return {h: "\n".join(b).strip("\n") for h, b in found.items()}
-
-
-def _value(line, key, rel):
-    if not line.startswith("- %s: " % key):
-        raise Refused("%s: the line %r is not `- %s: <value>` (or `- %s: -`)" % (rel, line, key, key))
-    value = line[len("- %s: " % key):].strip()
-    return None if value in ("", "-") else value
-
-
-def _findings(text, rel, numbered):
-    if text.strip() == "None.":
-        return []
-    found, current = [], None
-    for line, fenced in _fenced(text.split("\n")):
-        if line.startswith("### ") and not fenced:
-            m = HEADING.match(line)
-            if not m or (numbered and not m.group(1)) or (not numbered and m.group(1)):
-                raise Refused("%s: the heading %r is not `### %s<grade> <triage>: <title>`" % (
-                    rel, line, "f<m> " if numbered else ""))
-            fid, grade, triage, title = m.groups()
-            if grade not in GRADES:
-                raise Refused("%s: %s: the grade %r is not one of %s" % (rel, line, grade, ", ".join(GRADES)))
-            if triage not in TRIAGES:
-                raise Refused("%s: %s: the triage %r is not one of %s" % (rel, line, triage, ", ".join(TRIAGES)))
-            if not (title or "").strip():
-                raise Refused("%s: %s: the finding has no title" % (rel, line))
-            current = [line, fid, grade, triage, title.strip(), []]
-            found.append(current)
-        elif current is None:
-            if line.strip():
-                raise Refused("%s: ## Findings: a line that is not under a `### ` heading: %s" % (rel, line))
-        else:
-            current[5].append(line)
-    out = []
-    for line, fid, grade, triage, title, rest in found:
-        while rest and not rest[0].strip():
-            rest.pop(0)
-        if len(rest) < 2:
-            raise Refused("%s: %s: the finding has no `- item:` and `- where:` lines" % (rel, line))
-        item = batch_finding_item.item_of(_value(rest[0], "item", rel), rel)
-        where = _value(rest[1], "where", rel)
-        body = "\n".join(rest[2:]).strip("\n")
-        if triage == "fix now" and not body.strip():
-            raise Refused("%s: %s: a fix now finding has no text after its `- where:` line: say what is wrong, why it "
-                          "matters and the fix" % (rel, line))
-        out.append(Finding(fid, grade, triage, title, item, where, body))
-    return out
-
-
-def _earlier(text, rel):
-    earlier = {}
-    for line in text.split("\n"):
-        if not line.strip() or line.strip() == "None.":
-            continue
-        m = EARLIER.match(line)
-        if not m:
-            raise Refused("%s: ## Earlier findings: the line %r is not `- f<m>: fixed` or `- f<m>: not fixed: "
-                          "<why>`, either with a status reason after it or not" % (rel, line))
-        if m.group(1) in earlier:
-            raise Refused("%s: ## Earlier findings: %s is there twice" % (rel, m.group(1)))
-        earlier[m.group(1)] = m.group(2)
-    return earlier
-
-
 def fixed(said):
     """Whether an earlier finding's status, as a review said it, is `fixed`, a status reason after it or not
     (review-guarantees r16): `fixed. Commit ... adds ...` is fixed, `not fixed: <why>` is not."""
     return re.match(r"fixed(?!\w)", said or "") is not None
 
 
-def _form(text, rel):
-    """(verdict, findings, earlier) of a reply in the findings form; any way it is not refused with the `reply
-    outside the findings form` reason, naming the reply (review-guarantees r17)."""
-    try:
-        sections = _sections(text, rel)
-        verdict = sections.get("Verdict", "").strip()
-        if not verdict:
-            raise Refused("%s: ## Verdict is missing or empty" % rel)
-        if "Findings" not in sections:
-            raise Refused("%s: ## Findings is missing (write `None.` under it when there are none)" % rel)
-        findings = _findings(sections["Findings"], rel, numbered=False)
-        return verdict, findings, _earlier(sections.get("Earlier findings", ""), rel)
-    except Refused as refused:
-        said = str(refused)
-        raise Refused("%s: %s: %s" % (rel, OUTSIDE, said[len(rel) + 2:] if said.startswith(rel + ": ") else said),
-                      reason=OUTSIDE, names=["file:%s" % rel]) from None
-
-
-def parse_findings(text, rel, items, in_batch, open_ids, unnamed=None):
+def parse_findings(text, rel, items, in_batch, open_ids, unnamed=None, change=None):
     """(verdict, findings, earlier) of the agent's findings file (D9), checked against the batch's items, those still
-    `in-batch`, and the open findings it must answer; refused as `<rel>: <what>`, naming the line. Given the list
-    `unnamed`, a finding not `fix now` that names an item outside the batch is kept with no item and (finding, item)
-    appended to it (review-guarantees r14), not refused."""
-    verdict, findings, earlier = _form(text, rel)
+    `in-batch`, the open findings it must answer and, given the batch's proposed `change` (batch_place's), the places
+    it holds; refused once, as `<rel>: <every slip>` with the `reply outside the findings form` reason, naming each
+    (review-guarantees r19-r21). Given the list `unnamed`, a finding not `fix now` that names an item outside the
+    batch is kept with no item and (finding, item) appended to it (r14), not refused."""
+    slip = form.Slips()
+    sections = form.sections(text, slip)
+    verdict = sections.get("Verdict", "").strip()
+    if not verdict:
+        slip("## Verdict is missing or empty")
+    if "Findings" not in sections:
+        slip("## Findings is missing (write `None.` under it when there are none)")
+    findings = form.findings(sections.get("Findings", "None."), slip, numbered=False)
+    earlier = form.earlier(sections.get("Earlier findings", ""), slip)
     for f in findings:
         if f.item is not None and f.item not in items and unnamed is not None and f.triage != "fix now":
             unnamed.append((f, f.item))
             f.item = None
+        named = "review finding:%s" % f.title
         if f.item is not None and f.item not in items:
-            raise Refused("%s: %s: - item: %s is not an item of the batch" % (rel, f.title, f.item))
-        if f.triage == "fix now" and f.item not in in_batch:
-            raise Refused("%s: %s: a fix now finding names - item: %s, not an item in-batch, whose branch its fix "
-                          "goes on" % (rel, f.title, f.item or "-"))
-    stray = sorted(set(earlier) - set(open_ids), key=lambda f: int(f[1:]))
-    if stray:
-        raise Refused("%s: ## Earlier findings names %s, which is not an open finding of the brief" % (
-            rel, ", ".join(stray)))
-    missing = sorted(set(open_ids) - set(earlier), key=lambda f: int(f[1:]))
-    if missing:
-        raise Refused("%s: ## Earlier findings does not answer %s (`- f<m>: fixed` or `- f<m>: not fixed: <why>`)"
-                      % (rel, ", ".join(missing)))
+            slip("%s: - item: %s is not an item of the batch" % (f.title, f.item), named)
+        elif f.triage == "fix now" and f.item not in in_batch:
+            slip("%s: a fix now finding names - item: %s, not an item in-batch, whose branch its fix goes on" % (
+                f.title, f.item or "-"), named)
+        for place in change.unheld(f.where) if change and f.where else []:
+            slip("%s: - where: %s is not a place the proposed change holds, a line in a hunk of its change to that "
+                 "file (write `- where: -` of any other, and name the file in the finding's text)" % (f.title, place),
+                 named, "place:%s" % place)
+    for fid in sorted(set(earlier) - set(open_ids), key=lambda f: int(f[1:])):
+        slip("## Earlier findings names %s, which is not an open finding of the brief" % fid)
+    for fid in sorted(set(open_ids) - set(earlier), key=lambda f: int(f[1:])):
+        slip("## Earlier findings does not answer %s (`- f<m>: fixed` or `- f<m>: not fixed: <why>`)" % fid)
+    slip.refuse(rel)
     return verdict, findings, earlier
 
 
@@ -253,12 +134,13 @@ def parse(text, rel):
     title = "# %s review %s" % (m.group(1), m.group(2))
     if body.split("\n", 1)[0].strip() != title:
         raise Refused("%s: title: the body does not start with %r" % (rel, title))
-    sections = _sections(body, rel)
+    slip = form.strict(rel)
+    sections = form.sections(body, slip)
     return Review(number=int(m.group(2)), batch=m.group(1), ident=ident, pull_request=data["pull_request"],
                   head=data["head"], range=data["range"], result=data["result"],
                   verdict=sections.get("Verdict", "").strip(),
-                  findings=_findings(sections.get("Findings", "None."), rel, numbered=True),
-                  earlier=_earlier(sections.get("Earlier findings", ""), rel))
+                  findings=form.findings(sections.get("Findings", "None."), slip, numbered=True),
+                  earlier=form.earlier(sections.get("Earlier findings", ""), slip))
 
 
 def reviews(root, batch):

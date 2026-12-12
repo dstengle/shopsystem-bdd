@@ -125,14 +125,28 @@ def test_a_breaking_scenario_repairs_every_task_of_each_item_whose_scenario_brok
     assert decide("batches#r376", run) is None and decide("batches#r373", run) is None
 
 
-def test_a_conclude_refused_outside_the_findings_form_is_reviewed_again_once(monkeypatch, tmp_path):
-    """r380 (i1428): the first refusal in a row reviews the pull request again; at the second none does."""
+def test_a_conclude_refused_outside_the_findings_form_is_mended_then_reviewed_again_once(monkeypatch, tmp_path):
+    """r451, r452 (i1494): the first refusal in a row mends the review with every slip it names, where the review folder
+    holds the reply, the second reviews the pull request again, each with the brief, and at the third none does."""
     import batch_findings
     b = batch("in-review", "b1", pr="https://x/pull/1")
-    run = batch_route_build.Run(tmp_path, b, reasons=[batch_findings.OUTSIDE])
-    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": batch_findings.OUTSIDE, "count": 1})
-    assert decide("batches#r380", run) == [{"operation": "reviews.review", "batch": "batch-1",
-                                            "change": "https://x/pull/1"}]
+    run = batch_route_build.Run(tmp_path, b, reasons=[batch_findings.OUTSIDE],
+                                names=["file:x", "slip:one: two", "slip:three", "place:a.py:1"])
+    folder = tmp_path / "batch-1-review-1"
+    monkeypatch.setattr(batch_findings, "reviews", lambda root, _b: [])
+    monkeypatch.setattr(batch_findings, "scratch", lambda root, _b, _k: folder)
+    brief, reply = str(folder / "brief.md"), folder / "findings.md"
+
+    def at(count):
+        monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": batch_findings.OUTSIDE, "count": count})
+        return decide("batches#r451", run), decide("batches#r452", run)
+    assert at(1) == (None, None)       # no findings file that holds a reply
+    folder.mkdir()
+    reply.write_text("The reply.")
+    again = [{"operation": "reviews.review", "batch": "batch-1", "change": "https://x/pull/1", "review brief": brief}]
+    assert at(1) == ([{"operation": "reviews.mend", "batch": "batch-1", "review": str(reply),
+                       "slip": ["one: two", "three"], "review brief": brief}], None)
     assert decide("batches#r381", run) is None
-    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": batch_findings.OUTSIDE, "count": 2})
-    assert decide("batches#r380", run) is None
+    assert at(2) == (None, again)
+    assert at(3) == (None, None)
+    assert decide("batches#r454", run) == again

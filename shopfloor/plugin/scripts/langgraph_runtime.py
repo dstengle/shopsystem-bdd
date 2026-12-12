@@ -32,6 +32,7 @@ from langgraph_nodes import (
     arguments,
     chosen,
     findings,
+    mended,
     prompt,
     reply,
     run_agent,
@@ -133,9 +134,9 @@ def once(node, request, because, inputs):
         said = run_script(bound["script command"], words)
     elif "plugin agent" in bound:
         ran = chosen(node)
-        said = run_agent(ran["agent"], prompt(node, request, because), grants=node.get("grants"),
-                         keep=findings(because), model=ran["model"], effort=ran["effort"], session=str(uuid.uuid4()),
-                         operation=node["operation"])
+        said = mended(node, request, ran) if node["operation"] == "reviews.mend" else run_agent(
+            ran["agent"], prompt(node, request, because), grants=node.get("grants"), keep=findings(because, request),
+            model=ran["model"], effort=ran["effort"], session=str(uuid.uuid4()), operation=node["operation"])
     else:
         said = reply(None)
     ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])

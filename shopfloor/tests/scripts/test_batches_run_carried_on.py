@@ -14,7 +14,7 @@ Every node can stop in every way; how, where it is not plain:
 - An agent is refused with a reason other than `open question`, which parks its item and stops nothing; an implementer
   can also reply failed (batches r356-r358, r372).
 - finish and submit are refused for a reason no repair takes; submit also for a scenario of no item's that breaks
-  twice in a row (r373), and conclude for a second reply outside the findings form (r380).
+  twice in a row (r373), and conclude for a third reply outside the findings form (r452).
 - A broken node ends its run refused, the route taking no `broken` outcome; a command's `bad usage` ends it broken.
 - "after" is a node that did its work and stopped before the graph read of it. A refused command did none, and a
   stopped reviewer leaves nothing: the graph, not the agent, keeps its reply (so a reply kept is conclude's stop).
@@ -127,6 +127,7 @@ def taken_over(source, world, monkeypatch):
 def test_every_node_the_graph_binds_has_a_case_of_each_way():
     bound = tomllib.loads((layout.located(plugin_home.PLACE).adapter_contracts / "graph.toml").read_text())["nodes"]
     ways = {(p.values[0].node, p.values[0].how) for p in CASES} | {("reviews.review", "refused")}     # its own test's
+    ways |= {("reviews.mend", how) for how in COMMAND}      # test_batches_run_mend's
     assert set(NODES.values()) == set(bound)
     assert {(n, how) for n in NODES.values() for how in COMMAND} <= ways
 
@@ -166,13 +167,9 @@ def test_a_reviewer_that_refused_is_asked_again(source, tmp_path, monkeypatch):
     assert carried_on(world, step) == "awaiting-merge" and world.reviews == 1
 
 
-def test_a_second_reply_outside_the_findings_form_is_asked_again(source, tmp_path, monkeypatch):
-    world = World(tmp_path)
-    with monkeypatch.context() as unformed:
-        agent = world.agent
-        unformed.setattr(world, "agent", lambda name, prompt: agent(name, prompt) if name != "pr-reviewer" else
-                         'It is fine.\n\n{"outcome": "done"}')
-        step = taken_over(source, world, monkeypatch).content
+def test_a_third_reply_outside_the_findings_form_is_asked_again(source, tmp_path, monkeypatch):
+    world = World(tmp_path, unformed=3)
+    step = taken_over(source, world, monkeypatch).content
     assert "replied reason:%s" % OUTSIDE in world.final["errors"][0]["names"]
     assert (steps(step), step["instruction"], step["refused"]) == ([], "review change", OUTSIDE)
     assert carried_on(world, step) == "awaiting-merge" and world.reviews == 1

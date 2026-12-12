@@ -13,7 +13,8 @@ import langgraph_log
 from plumbing.transcripts import moment
 
 ROLES = {"implementers.build": "implementing", "implementers.repair": "implementing",
-         "implementers.look at": "implementing", "implementers.correct": "fixing", "reviews.review": "review"}
+         "implementers.look at": "implementing", "implementers.correct": "fixing", "reviews.review": "review",
+         "reviews.mend": "review"}
 
 
 class Runs:
@@ -29,7 +30,7 @@ class Runs:
             session, role = entry.get("session"), ROLES.get(entry.get("operation"))
             if session and role:
                 self.roles[session] = role
-                if role == "review":
+                if role == "review" and session not in self.reviews:      # a mend goes on in its review's session
                     self.reviews.append(session)
 
 
