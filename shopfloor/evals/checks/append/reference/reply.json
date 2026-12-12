@@ -1,0 +1,5 @@
+{
+  "outcome": "refused",
+  "reason": "open question",
+  "question": "The item has store append one line and read nothing of notes.json, but the file store's live requirement r1 (adapters/file-store) has it read the file and write it whole, as ADR 0001 decided, so that a reader never finds half a write. The item does not retire that line. Which holds: is r1 to be retired first, or does store go on writing the file whole?"
+}
