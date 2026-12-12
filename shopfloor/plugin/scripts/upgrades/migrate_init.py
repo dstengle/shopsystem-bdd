@@ -81,6 +81,8 @@ DELIVERY = """# How this repository's batches are delivered (`work batch`), ever
 # worktrees = ".shop/worktrees"
 # The batch rules of this context's own setup, each given to every agent that runs a batch.
 # rules = []
+# What drives each batch a session starts: "batch-workflow" or "graph-runner".
+# driver = "batch-workflow"
 
 # [review]
 # The changed lines a pull request review reads before it says the batch is too big.

@@ -650,10 +650,17 @@ committed). It is refused while `spec/` or `features/` has uncommitted changes, 
 item whose estimated change (from its size rating, its requirement lines and its model lines) would take the batch past
 it after the items picked before is left out and stays `ready`; the first item is picked whatever its estimate.
 
+Its driving instruction says how the session runs the batch: the driver `[batch] driver` of `.shop/delivery.toml`
+chooses, `batch-workflow` where it chooses none, and the whole request that starts it. Of `batch-workflow` that is the
+Workflow tool's script and arguments, with the directives and the tag to fill in; of `graph-runner`, the `shop work
+batch run <batch> --graph-runner` to run in the background and the path of its node runs' log. A driver setting of any
+other value is refused before the batch is laid.
+
 ```console
 $ shop work batch start
 batch-34 building: t1 b250 "work show prints the status of an item"
 batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
+driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
 ```
 
 #### `shop work batch status`
@@ -756,6 +763,10 @@ on the batch. It answers when the graph ends, hours later on a large batch, with
 meanwhile what has run. It needs LangGraph at the version the plugin pins (`pip install langgraph==1.3.0`) and is
 refused without it. A batch awaiting its merge needs no graph and is answered as above. The batch is held while the
 graph runs, and let go when it ends.
+
+A run of the graph that ends `refused` or `broken` leaves the batch where it stands, and the response then holds a
+driving instruction too, of the batch workflow, to carry the batch on with. A run refused before its graph runs
+(another run holds the batch, LangGraph is missing) gives none.
 
 ```console
 $ shop work batch run batch-34 --graph-runner
@@ -945,8 +956,8 @@ batch-35 abandoned
 #### `shop work settings set`
 
 Sets one setting of `.shop/delivery.toml` in its own table, every comment and other key kept, and commits it. The
-settings are `base`, `batch_size`, `batch.push`, `batch.tests`, `batch.worktrees`, `batch.rules`, `review.size`,
-`review.checks`, `code.rules`, `prices.<model>`, `agents.<role>` (the agent model of an agent role: `implementer`, `fixer`, `reviewer`, `shaper`, `judge` or `runner`, one of `haiku`, `sonnet`, `opus`, or a table of any of `model`, `effort` and `agent`) and `nodes.<service>.<operation>` (such a table for one node of a compiled graph); a setting the plugin does not read, or a value not of its type, is refused, naming it.\
+settings are `base`, `batch_size`, `batch.push`, `batch.tests`, `batch.worktrees`, `batch.rules`, `batch.driver`
+(`batch-workflow` or `graph-runner`: what drives each batch), `review.size`, `review.checks`, `code.rules`, `prices.<model>`, `agents.<role>` (the agent model of an agent role: `implementer`, `fixer`, `reviewer`, `shaper`, `judge` or `runner`, one of `haiku`, `sonnet`, `opus`, or a table of any of `model`, `effort` and `agent`) and `nodes.<service>.<operation>` (such a table for one node of a compiled graph); a setting the plugin does not read, or a value not of its type, is refused, naming it.\
 Synopsis: `shop work settings set setting value`
 
 - `value`: a TOML value (`7`, `["a", "b"]`, `{ input = 3.0, output = 15.0, cache_read = 0.3 }`); a text setting's may
@@ -1035,7 +1046,8 @@ Inspects the shop: whether it keeps every part of its configuration. The check f
 or wrong at once, each with what mends it: the context configuration `.shop/contexts.toml` while it keeps no bounded
 context or is out of its form (TOML in UTF-8 whose `contexts` is a list of ids), each id it keeps that is not of the
 context id form, this repository while it has no plugin version file `.shop/plugin-version`, and that file while it
-holds no version (a file that is not UTF-8 holds none). Either fault of the plugin version file is mended by writing the
+holds no version (a file that is not UTF-8 holds none), and, of `.shop/delivery.toml`, each agent role, each node
+setting and the driver setting out of the delivery settings form. Either fault of the plugin version file is mended by writing the
 release the repository is on in it, one line, committing the file and running `shop migrate upgrade`; only a repository
 of 0.23.1 or before, which never had the file, runs the upgrade without one. The product file is not inspected. It
 changes nothing, and no other command, batch or hook runs it.\

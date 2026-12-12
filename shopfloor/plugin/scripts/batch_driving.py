@@ -22,9 +22,9 @@ from pathlib import Path
 
 import batch_driver
 from batch_git import locked
+from driver_setting import GRAPH_RUNNER, WORKFLOW
 from plumbing.shop_files import Refused
 
-GRAPH_RUNNER, WORKFLOW = "graph-runner", "batch-workflow"
 HELD = "batch held by another run"
 DRIVEN = ("building", "in-review")      # the statuses a run of a batch takes the hold in (r414, r415)
 MARK = "SHOPFLOOR_DRIVING_RUN"          # the environment variable naming, to a compiled graph, the run that runs it
