@@ -181,3 +181,15 @@ module: execution
 - **graph run** (noun) → object graph run. One run of a compiled graph on a batch by the graph runner, from the request to run the batch until the run ends, kept with the operation outcome it ended with. Plural: graph runs.
 - **graph library** (noun) → object graph library. A package a compiled graph needs to run, at the version the plugin pins. Plural: graph libraries.
 - **`langgraph`** (proper noun) → object langgraph. The package LangGraph, which a compiled graph builds and runs its state graph with.
+- **driver setting** (noun) → object driver setting. The setting `[batch] driver` of `.shop/delivery.toml`, which says what drives each batch a session starts. Plural: driver settings.
+- **chosen driver** (attribute) → attribute driver setting.chosen driver. What the driver setting has a batch driven by.
+- **graph runner** (noun) → value driver setting.chosen driver graph runner. The graph runner drives each batch, by a run of the graph of `batches.run`.
+- **batch workflow** (noun) → value driver setting.chosen driver batch workflow. The batch workflow of the plugin drives each batch.
+- **driving instruction** (noun) → object driving instruction. What the batches service tells the session that asked about driving its batch: the driver to drive it by and the request that starts that driver, whole, so that the session looks nothing up. Plural: driving instructions.
+- **chosen driver** (attribute) → attribute driving instruction.chosen driver. What the driving instruction has the batch driven by.
+- **graph runner** (noun) → value driving instruction.chosen driver graph runner. The session runs the batch with the graph runner.
+- **batch workflow** (noun) → value driving instruction.chosen driver batch workflow. The session runs the batch by the batch workflow of the plugin.
+- **ending** (attribute) → attribute graph run.ending. How a graph run ended: with an operation outcome, or with none.
+- **done** (noun) → value graph run.ending done. The graph run took its batch to the end of the graph.
+- **refused** (noun) → value graph run.ending refused. The graph run ended at a refusal, with its reason.
+- **broken** (noun) → value graph run.ending broken. The graph run ended with no operation outcome, as one whose node crashed.

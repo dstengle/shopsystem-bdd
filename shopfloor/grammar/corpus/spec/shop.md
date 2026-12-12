@@ -447,3 +447,20 @@ shall [x3: artifact the delivery settings form (constant), x4: agent the person 
     fail(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x2)
 ```
+
+## r28
+From: i1475 r28.
+
+```reading
+While a settings file holds a driver setting and the driver setting does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the driver setting.
+shall [x3: artifact the delivery settings form (constant), x4: agent the person (constant), x5: shop "the shop the request is made in" (indexical), x6: service the shop service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: settings file, x2: driver setting]
+    in(x2, x1)
+    not
+      conforms(x2, x3)
+  if
+    request(e1, shop.inspect, subject: x4, object: x5)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x2)
+```

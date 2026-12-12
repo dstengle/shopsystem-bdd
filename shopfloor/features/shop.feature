@@ -279,3 +279,13 @@ Feature: Shop
     When the person inspects this shop
     Then the shop service fails this check
     And the shop service names the node setting n1
+
+  @g28 @r28
+  Scenario: A shop whose settings choose a driver outside the delivery settings form fails its inspection naming the driver setting
+    Given a driver setting d1
+    And a settings file s1
+    And the settings file s1 holds the driver setting d1
+    And the driver setting d1 does not conform to the delivery settings form
+    When the person inspects this shop
+    Then the shop service fails this check
+    And the shop service names the driver setting d1
