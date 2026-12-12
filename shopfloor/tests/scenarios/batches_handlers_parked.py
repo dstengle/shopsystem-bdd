@@ -128,7 +128,8 @@ def batch_done(step):
     """`work batch done` on the task, each running task given its worktree on its branch first."""
     task = _task(step)
     if step.context.get("failing"):
-        step.context["delivery"] = failing_tests(step)
+        _, code, rules = step.context.get("delivery", "").partition("\n[code]\n")     # the code rules a Given held (r444)
+        step.context["delivery"] = failing_tests(step) + code + rules
     if step.context.get("passing"):
         step.context["delivery"] = passing_tests(step, task)
     if step.context.get("venv"):            # the default tests, which the virtual environment runs (b449)

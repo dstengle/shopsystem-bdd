@@ -9,7 +9,7 @@ import batch_broken
 from plumbing import layout
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g367"}
+GROUPS = {"g367", "g444"}
 
 
 def mine(step):

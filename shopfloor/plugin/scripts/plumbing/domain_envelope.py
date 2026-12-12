@@ -43,8 +43,9 @@ def error(reason, names=()):
 
 
 def refused(why):
-    """The response of a `shop_refused.Refused`: its reason and names."""
-    return Response("refused", errors=[error(why.reason or str(why), getattr(why, "names", []))])
+    """The response of a `shop_refused.Refused`: its reason and names; of a `RefusedAll`, one error for each part."""
+    return Response("refused", errors=[error(one.reason or str(one), getattr(one, "names", []))
+                                       for one in getattr(why, "parts", None) or [why]])
 
 
 def broken(exc):

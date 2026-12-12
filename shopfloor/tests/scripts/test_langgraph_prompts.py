@@ -39,25 +39,23 @@ def test_a_build_is_asked_as_the_workflow_s_implementer_brief():
     assert "Every commit ends with `Item: i9`." in said and said.endswith(lp.PROMPT_REPLY)
 
 
-def test_a_build_runs_the_brief_s_lint_command_in_its_worktree():
-    """The build runs its task's lint command as the brief gives it, rooted at its worktree, never in the base
-    checkout (i1432)."""
-    said = filled("implementers.build", {"batch brief": "/b/brief.md"})
-    assert "run your task's lint command as the brief gives it" in said
-    assert "--root <your worktree> --base <the batch's base>" in said and "never the base checkout" in said
-
-
-def test_a_repair_a_settle_and_a_correction_run_the_lint_command_against_the_batch_s_base():
-    """i1438: a repair after a refused finish, a settle after a refused submit and a correction run the task's lint
-    command as the build's does, against the batch's base, not the task's lay commit, and never the base checkout."""
+def test_a_build_a_repair_and_a_settle_are_asked_for_no_lint_which_a_finish_runs_itself():
+    """i1464: `work batch done` lints the task's change and audits its steps, so no prompt before it asks for either."""
     finish = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking", "errors": []}
     submit = dict(finish, node="batches.submit", reason="breaking scenario")
-    for operation, because in (("implementers.repair", finish), ("implementers.repair", submit),
-                               ("implementers.correct", None)):
-        said = filled(operation, {"review finding": "f3", "batch brief": "/b/brief.md"}, because)
-        assert "run your task's lint command as the brief gives it" in said, (operation, because)
-        assert "--root <your worktree> --base <the batch's base>" in said, (operation, because)
-        assert "not the task's lay commit, and never the base checkout" in said, (operation, because)
+    for operation, because in (("implementers.build", None), ("implementers.repair", finish),
+                               ("implementers.repair", submit)):
+        said = filled(operation, {"batch brief": "/b/brief.md"}, because)
+        assert "tools check" not in said and "lint" not in said, (operation, because)
+
+
+def test_a_correction_lints_its_change_against_the_batch_s_base_the_lint_written_in_full():
+    """i1438, i1464: no finish follows a correction (batches r269), and no brief gives the lint: its prompt does, rooted
+    at its worktree, against the batch's base, not the task's lay commit, and never the base checkout."""
+    said = filled("implementers.correct", {"review finding": "f3"})
+    assert ("`python3 /s/shop tools check --root <the context folder in your worktree> --base <forked_from of "
+            "/ctx/.shop/batches/7/plan.md>`") in said
+    assert "not the task's lay commit, and never the base checkout" in said
 
 
 def test_a_repair_after_a_refused_finish_names_the_refusal_and_its_errors():

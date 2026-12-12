@@ -142,6 +142,20 @@ def _nowhere(node, outcome, reasons):
                   reason=NOWHERE, names=_refusal(node, outcome, reasons))
 
 
+def merged(requests):
+    """`requests` with the repairs of one task that the several reasons of one refused finish lead to made one,
+    holding what each holds and the lines of each, so the task is repaired once (i1464)."""
+    out = {}
+    for k, made in enumerate(requests):
+        key = made["task"] if made["operation"] == "implementers.repair" else k
+        held = out.setdefault(key, made)
+        if held is made:
+            continue
+        out[key] = {name: held[name] + [v for v in value if v not in held[name]] if isinstance(value, list)
+                    else held[name] or value for name, value in made.items()}
+    return list(out.values())
+
+
 def route(root, args):
     """The routed node run's response: returned with its next requests and end, or refused when no transition takes
     its outcome."""
@@ -168,6 +182,8 @@ def route(root, args):
             end = found["ends"]
         for made in (found if isinstance(found, list) else []):
             requests.append(dict(made, lines=[decision.line]))
+    if args.node == "batches.finish":      # one repair for every reason of one refusal (i1464)
+        requests = merged(requests)
     if reasons and not requests and end is None:
         _nowhere(args.node, args.outcome, reasons)
     return Response("returned", {"batch": batch.name, "from": args.node, "outcome": args.outcome,
@@ -181,7 +197,7 @@ def text(content):
                                                  d["reaches"] or "exit %s" % d["exit"])
                        for d in content)
     lines = ["request: %s %s (%s)" % (r["operation"], ", ".join("%s %s" % (k, v) for k, v in r.items()
-                                                               if k not in ("operation", "lines")), r["lines"][0])
+                                                               if k not in ("operation", "lines")), ", ".join(r["lines"]))
              for r in content["requests"]]
     if content["ends"]:
         lines.append("ends: %s%s" % (content["ends"]["outcome"], " (%s)" % content["ends"]["reason"]

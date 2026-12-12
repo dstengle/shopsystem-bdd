@@ -1,5 +1,5 @@
 """Handlers of batches' lines of a task whose finish is refused for its change, repaired with its refused finishes and
-the batch brief (r361-r366, r432, i1407, decision 0193), first in their keys' chains: each `the task t1 has the refused
+the batch brief (r361-r366, r432, r441, r445, i1407, decision 0193), first in their keys' chains: each `the task t1 has the refused
 finish r2` one refusal in a row of the task's finish, the last of them the When's, kept with the When's reason as `work
 batch done` keeps it (batch_refusals). The When runs `work batch route <batch> --from batches.finish --outcome refused
 --reply <file> --task <task> --json` over batches_world's batch, the reply a refused envelope with the When's reason
@@ -19,7 +19,8 @@ from plumbing import layout
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
 LINES = {"g362": "batches#r362", "g363": "batches#r363", "g364": "batches#r364", "g365": "batches#r365",
-         "g366": "batches#r366", "g361": "batches#r361", "g432": "batches#r432"}
+         "g366": "batches#r366", "g361": "batches#r361", "g432": "batches#r432",
+         "g441": "batches#r441", "g445": "batches#r445"}
 BROKEN = "g361"     # the group whose finish `work batch done` itself refuses
 NAMED = {"g432": "changelog entry:batch-1-t1.md"}     # a refusal's name of the file, else `file:`
 FILE = "file:src/a.py"
