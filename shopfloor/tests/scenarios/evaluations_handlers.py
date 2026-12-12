@@ -58,13 +58,13 @@ def made(ident, arm, **more):
 
 
 def evaluation(w):
-    """(the standard tasks, the attempts) the Givens describe. An attempt named with a question is given the judge's word
-    the line does not follow from: passed where no question is due, not passed where one is. An arm's few attempts are not
-    passed, so that with one more its quality is worse."""
+    """(the standard tasks, the attempts) the Givens describe. Where a question is due, a named attempt meets its
+    hidden check when a Given says so; where none is, it meets it whatever it asked, so that its question alone fails it.
+    An arm's few attempts are not passed, so that with one more its quality is worse."""
     due = bool(linked(w, "s1", "question"))
     few = [a for a, kind in w["kinds"].items() if kind == "arm"]        # the arm whose attempts are the named alone
     named = [made(n, "variation", state=w["states"].get(n, "finished"), asked=bool(linked(w, n, "question")),
-                  passed=not due and not few) for n, kind in w["kinds"].items() if kind == "attempt"]
+                  passed=bool(linked(w, n, "hidden check")) if due else not few) for n, kind in w["kinds"].items() if kind == "attempt"]
     beside = [made(k, arm) for arm in FIGURES if arm == "baseline" or not few for k in range(1, ENOUGH + 1)]
     return {"s1": {"question_due": due}}, beside + named
 

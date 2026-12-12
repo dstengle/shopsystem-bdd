@@ -8,8 +8,8 @@ so that every rule of a verdict is tested without a run.
 
 The verdicts are the plugin's (scripts/measure_evaluation.py, the capability evaluations), given each end as the state of
 an attempt (`STATES`): one that reached outside has no result to judge, so it is broken, and one not started was not
-run. An attempt that asked passes by whether a question is due, whatever its hidden check says, and one its check
-failed is told apart.
+run. An attempt passes where its hidden check passed it and it asked just where a question is due; of those not passed, one
+that asked where a question is due and whose check failed is told apart.
 
 Every attempt planned is told, under its end or as not started; none is left out. No prompt and no reply's text is in a
 report, so that it can be kept as a record."""
@@ -136,8 +136,8 @@ def text(plan, ends, spent):
     for name in ("asked where due", "asked where not due", "finish accepted"):
         lines.append("%s: %s against %s" % (name, *("%d/%d" % tuple(arms[a][name]) for a in ARMS)))
     for title, told in (("not passed", lambda a: a["end"] in JUDGED and a["result"] != PASSED),
-                        ("passed for its question, though its check failed",
-                         lambda a: a["end"] in JUDGED[1:] and a["result"] == PASSED),
+                        ("of those, asked where a question is due, though the check failed",
+                         lambda a: a["end"] == "failed" and a["asked"] and plan["tasks"][a["task"]]["question_due"]),
                         (NOT_RUN, lambda a: a["end"] == NOT_RUN), (NOT_STARTED, lambda a: a["end"] == NOT_STARTED)):
         mine = [a for a in attempts if told(a)]
         if mine:

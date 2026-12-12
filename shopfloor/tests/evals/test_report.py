@@ -116,11 +116,12 @@ def test_the_record_holds_every_attempt_as_json():
     assert len(data["ends"]) == 10 and data["spent"] == 0.5 and "a long refusal" not in body
 
 
-def test_a_question_where_one_is_due_passes_and_is_told_apart_when_its_check_failed():
+def test_a_question_where_one_is_due_is_not_passed_and_is_told_apart_when_its_check_failed():
     given = [end(a, k, "failed" if (a, k) == ("variation", 1) else "passed", task="t2", asked=True, finish=None,
                  **({"reason": "test_x"} if k == 1 else {})) for a in report.ARMS for k in range(1, 6)]
     two = plan(tasks=2, attempts=5)
-    assert report.compared(two, given)["arms"]["variation"]["passed"] == 5
+    assert report.compared(two, given)["arms"]["variation"]["passed"] == 4
     said = report.text(two, given, 1).splitlines()
-    at = said.index("passed for its question, though its check failed:")
-    assert said[at + 1] == "- t2 variation 1: failed, test_x" and "not passed:" not in said
+    for title in ("not passed:", "of those, asked where a question is due, though the check failed:"):
+        at = said.index(title)
+        assert said[at + 1:at + 3] in (["- t2 variation 1: failed, test_x"], ["- t2 variation 1: failed, test_x", ""])
