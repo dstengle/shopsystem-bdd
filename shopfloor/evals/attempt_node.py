@@ -67,12 +67,26 @@ def requested(program, place):
     return found[0], program.followed({"id": "resume", "node": RESUME, **said})
 
 
+def given(settings):
+    """The agent, agent model and effort the evaluation's settings give a node, each only where they do."""
+    return {k: settings[k] for k in ("agent", "model", "effort") if settings.get(k)}
+
+
+def choices(program, node, settings):
+    """{agent, model, effort} as the program's `run_agent` takes them: what the program gives the node, the evaluation's
+    settings over it. A version of the graph that compiles its models in takes no effort: agent_call gives it."""
+    if not hasattr(program, "chosen"):
+        return {"agent": settings.get("agent") or node["invokes"]["plugin agent"],
+                "model": settings.get("model") or node.get("model")}
+    return {**program.chosen(node), **given(settings)}
+
+
 def built(program, node, settings, request, because, timeout):
     """The reply of the node, run as the program runs it; None where its text is no reply the program can read."""
     prompt = program.prompt(node, request, because)
     try:
-        return program.run_agent(settings.get("agent") or node["invokes"]["plugin agent"], prompt, timeout=timeout,
-                                 grants=node.get("grants"), model=settings.get("model") or node.get("model"))
+        return program.run_agent(prompt=prompt, timeout=timeout, grants=node.get("grants"),
+                                 **choices(program, node, settings))
     except ValueError:
         return None
 

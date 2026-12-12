@@ -1,10 +1,10 @@
 """What runs one node of a program `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the
 program's source before langgraph_runtime's by langgraph_source, so that it imports no module of the plugin either
-and reads the constants the program sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`).
+and reads the constants the program sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`, `SETTINGS`).
 
 A script command is run as the CLI adapter runs it (`run_script`), its reply the envelope as printed, its outcome, its
 errors and its content kept, and a plugin agent headless as `claude -p` (`run_agent`), its reply the JSON its final
-result's text ends with.
+result's text ends with, on what the settings file gives its node when the node runs (`chosen`, decision 0200).
 A node run takes the next request it was sent: its arguments are the things the request holds, each spelled as its
 node's parameter of that name spells it, positionals in their places, then options (`arguments`), and an agent is
 prompted with them and with the reply, errors included, of the node run whose routing returned the request (`prompt`,
@@ -18,13 +18,14 @@ import re
 import subprocess
 import sys
 
+from langgraph_choices import chosen_of, settings_held
 from langgraph_log import figures
 from langgraph_lookups import defined, guarded
 from langgraph_prompts import prompt_lookups, prompt_of, prompt_slices
 
 AGENT_TIMEOUT = 3600
 VENVS = (".venv", "venv")     # batch_command's: the context's virtual environment, the first of them it holds
-PROGRAMS, CONTEXT, PLUGIN = {}, ".", "."     # the program sets them after this source
+PROGRAMS, CONTEXT, PLUGIN, SETTINGS = {}, ".", ".", ""     # the program sets them after this source
 
 
 def reply(outcome, reason=None, content=None, cost=0.0, errors=None, text=None):
@@ -92,7 +93,13 @@ def instructions():
     return "\n\n".join(x for x in reversed(found) if x)
 
 
-def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, model=None):
+def chosen(node):
+    """{agent, model, effort} the agent node `node` runs with, the settings file read now, at its node run (graph-runner
+    r30-r38, i1459)."""
+    return chosen_of(node, settings_held(SETTINGS), PLUGIN)
+
+
+def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, model=None, effort=None):
     """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with, that JSON its
     text, which the route reads, its outcome, reason and question kept (i1391); the run broken naming its result
     when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
@@ -104,12 +111,15 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     every hook of the plugin disabled, so no session-start text comes before its prompt, which gives the live
     directives once (`NO_HOOKS`, r25, i1457, adapter decision 0013): one word, as it grants nothing. With
     `keep`, a findings file, its reply is kept there (`kept`); with `model`, it runs on that agent model (`--model`,
-    graph-runner r24, r25), else on its agent definition's. The figures of its final result, an error's too, are the
+    graph-runner r30, r38), else on its agent definition's, and with `effort` at that agent effort (`--effort`, r32,
+    r34). The figures of its final result, an error's too, are the
     reply's (`figures`, the adapter's r31, r32, i1471)."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
             NO_HOOKS, "--agent", agent]
     if model:
         args += ["--model", model]
+    if effort:
+        args += ["--effort", effort]
     told = instructions()
     if told:
         args += ["--append-system-prompt", told]

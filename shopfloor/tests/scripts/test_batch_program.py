@@ -2,10 +2,9 @@
 the program has nothing to do on, and of one where LangGraph is missing. graph_library: LangGraph looked for by its own
 graph module, and the version the plugin pins, the one the LangGraph adapter's provider contract is kept at. The agent
 models of a program compiled for a base revision: the current settings' (decision 0200)."""
-import ast
+import importlib.util
 import json
 import os
-import re
 import sys
 import types
 from pathlib import Path
@@ -98,8 +97,9 @@ def test_a_compiled_program_s_agent_models_are_the_current_settings_not_the_base
     base = git(lay.folder, "rev-parse", "HEAD").strip()
     lay.delivery.write_text('[agents]\nimplementer = "sonnet"\n')
     held = batch_plan.Batch("batch-1", "batch/x/batch-1", "building", "main", base, "batch-1", None)
-    source = batch_program.compiled(lay.folder, held).read_text()
-    [wiring] = re.findall(r"(?m)^PROGRAM = json\.loads\((.*)\)$", source)
-    nodes = {n["operation"]: n for n in json.loads(ast.literal_eval(wiring))["nodes"]}
-    assert nodes["implementers.build"]["model"] == "sonnet"
-    assert nodes["reviews.review"]["model"] == "opus"       # the role's default: the current settings name none
+    found = importlib.util.spec_from_file_location("program", batch_program.compiled(lay.folder, held))
+    program = importlib.util.module_from_spec(found)
+    found.loader.exec_module(program)
+    nodes = {n["operation"]: n for n in program.PROGRAM["nodes"]}
+    assert program.chosen(nodes["implementers.build"])["model"] == "sonnet"
+    assert program.chosen(nodes["reviews.review"])["model"] == "opus"       # the default: the current settings name none

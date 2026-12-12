@@ -116,9 +116,8 @@ def reviewed(program, node, settings, request, because, timeout):
     no reply the graph can read."""
     prompt = program.prompt(node, request, because)
     try:
-        return program.run_agent(settings.get("agent") or node["invokes"]["plugin agent"], prompt, timeout=timeout,
-                                 grants=node.get("grants"), keep=program.findings(because),
-                                 model=settings.get("model") or node.get("model"))
+        return program.run_agent(prompt=prompt, timeout=timeout, grants=node.get("grants"),
+                                 keep=program.findings(because), **attempt_node.choices(program, node, settings))
     except ValueError:
         return None
 

@@ -11,13 +11,13 @@ runs a node is the graph adapter contract's,
     agent = "batch-implementer"            # a plugin agent, run headless as claude -p
     permission_mode = "dontAsk"            # what the agent's claude -p runs with, both optional
     allowed_tools = ["Bash(python3:*)"]
-    role = "implementer"                   # the agent role whose agent model it runs on, optional
+    role = "implementer"                   # the agent role whose settings it runs with, optional
 
 A node binding's script command runs that command, its plugin agent that agent with the permission mode and the
-allowed tools the binding grants (`grants`), on the agent model the delivery settings' `[agents]` table gives its
-agent role, the role's default where the table does not hold it (`agent_model`, graph-runner r24, r25, as agent_models gives
-the batch workflow's agents theirs, i1224), read when the program is written; a node of an operation with no node binding is refused, naming every
-operation a member line that requests it requests (`unbound`). A contract with a line out of its form is refused before
+allowed tools the binding grants (`grants`). The program names that agent and its agent role (`agent_role`) and no agent
+model nor agent effort (graphs r79, r80): each node run reads the three from the settings (langgraph_choices, decision
+0200). A node of an operation with no node binding is refused, naming every operation a member line that requests it
+requests (`unbound`). A contract with a line out of its form is refused before
 anything else, naming that line as `<the contract's path>:<line>` (`form`, `at`). A run reads nothing and evaluates no
 condition (i1383, i1384): the contract holds the node bindings alone."""
 import dataclasses
@@ -95,18 +95,6 @@ def grants(binding):
     out = {k: binding[key] for k, key in (("permission mode", "permission_mode"), ("allowed tools", "allowed_tools"))
            if binding.get(key)}
     return out or None
-
-
-def models(root):
-    """{agent role: agent model} of the context `root`: its settings file's `[agents]`, each role it does not hold
-    its default (agent_models)."""
-    return agent_models.of_root(root)
-
-
-def agent_model(binding, models):
-    """The agent model a node binding's plugin agent runs on: its agent role's in `models`, else None (the agent
-    definition's)."""
-    return models.get(agent_role(binding))
 
 
 def agent_role(binding):
@@ -214,8 +202,8 @@ def entered(model, operation):
 def written(root, operation, home=None):
     """(the program of the graph declared for `operation` in the specification of the context folder `root`, with its
     `source`; the gaps `wired` gives), refused where a member line and a routing decision do not meet (graphs r68,
-    r69). The program runs in the context folder `home`, on the agent models its settings give, `root` when none is
-    given: the base checkout, for a program read from a batch's base revision (batches r405)."""
+    r69). The program runs in the context folder `home`, by its settings, `root` when none is given: the base
+    checkout, for a program read from a batch's base revision (batches r405)."""
     import domain_model
     import langgraph_source
     import spec_graph_routes
@@ -223,7 +211,7 @@ def written(root, operation, home=None):
     spec_graph.declared(domain_model.load(root), operation or "")
     spec_graph_routes.refuse(root, operation, spec_graph.members(root, operation))    # r68, r69
     home = root if home is None else home
-    found, unanswered = wired(root, operation, home)
+    found, unanswered = wired(root, operation)
     found["source"] = langgraph_source.source(home, found)
     return found, unanswered
 
@@ -235,11 +223,9 @@ def program(root, operation):
     return wired(root, operation)[0]
 
 
-def wired(root, operation, home=None):
+def wired(root, operation):
     """(`program`'s wiring, the gaps of what its member lines request and do not answer): spec_graph_answers'
-    unanswered outcomes and unreplied reasons (graphs r73, r74), which the langgraph target names as notices. The
-    agent models are those of the settings of `home`, the context folder the program runs in, `root` when none is given
-    (decision 0200)."""
+    unanswered outcomes and unreplied reasons (graphs r73, r74), which the langgraph target names as notices."""
     import domain_model
     import spec_graph_answers
     held = contract(root)
@@ -248,11 +234,10 @@ def wired(root, operation, home=None):
     read = spec_graph.lines(root, None, spec_graph.members(root, operation))
     graph = spec_graph.built(model, read, operation)
     unbound(graph, read, held["nodes"], operation)
-    cli, roles = adapter_cli.read(root), models(root if home is None else home)
+    cli = adapter_cli.read(root)
     nodes = [{"operation": n["operation"],
               "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
               "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),
-              "model": None if n["operation"] == operation else agent_model(held["nodes"][n["operation"]], roles),
               "role": None if n["operation"] == operation else agent_role(held["nodes"][n["operation"]]),
               "parameters": parameters(model, cli, n["operation"])}
              for n in graph["nodes"]]

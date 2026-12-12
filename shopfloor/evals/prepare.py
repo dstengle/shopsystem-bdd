@@ -206,10 +206,12 @@ def module(path):
 
 def program(attempt, place):
     """The arm's program pointed at the attempt: its context the sample's checkout, its plugin and scripts the
-    attempt's copies, its run folder in the attempt's."""
+    attempt's copies, its settings file the sample's, its run folder in the attempt's."""
     made = module(attempt.arm.program)
     made.CONTEXT, made.PLUGIN = str(place.notes), str(place.plugin)
     made.PROGRAMS = {k: str(place.plugin / Path(v).relative_to(attempt.arm.plugin)) for k, v in made.PROGRAMS.items()}
+    if hasattr(made, "SETTINGS"):     # a version whose node runs read their settings (decision 0200)
+        made.SETTINGS = str(layout.located(place.notes).delivery)
     made.FOLDER["run"] = str(place.folder / "run")
     (place.folder / "run").mkdir(exist_ok=True)
     return made

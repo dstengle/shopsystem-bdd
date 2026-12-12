@@ -124,12 +124,17 @@ class Agents:
     def wired(self, program):
         """The program given this in `subprocess`'s place, the arm's settings over its nodes and the time left to each
         agent. A prompt is written in the thread that then starts its agent, so it tells whose the next one is."""
-        for node in program.PROGRAM["nodes"]:
-            said = self.attempt.arm.nodes.get(node["operation"], {})
-            if said.get("model"):
-                node["model"] = said["model"]
-            if said.get("agent"):
-                node["invokes"] = {**node["invokes"], "plugin agent": said["agent"]}
+        nodes = self.attempt.arm.nodes
+        if hasattr(program, "chosen"):
+            chosen = program.chosen
+            program.chosen = lambda node: {**chosen(node), **attempt_node.given(nodes.get(node["operation"], {}))}
+        else:     # a version that compiles its models in
+            for node in program.PROGRAM["nodes"]:
+                said = nodes.get(node["operation"], {})
+                if said.get("model"):
+                    node["model"] = said["model"]
+                if said.get("agent"):
+                    node["invokes"] = {**node["invokes"], "plugin agent": said["agent"]}
         prompt, run_agent = program.prompt, program.run_agent
 
         def prompted(node, *more):
