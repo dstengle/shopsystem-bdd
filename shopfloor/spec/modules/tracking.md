@@ -270,8 +270,6 @@ object record context kind of bounded context
 
 object names limit
 
-object names command kind of text
-
 object report kind of text
   attributes: status: open | closed
   relations: refers to → item (many)
@@ -364,4 +362,6 @@ object graph line kind of text
   relations: for → requirement group (one)
 
 object file name limit
+
+object names listing kind of text
 ```

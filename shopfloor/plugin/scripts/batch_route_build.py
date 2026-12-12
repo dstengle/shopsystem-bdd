@@ -1,6 +1,6 @@
 """The routing decisions of batches.run's entry, build, repair, finish, park and abandon lines, and of a resumed
 batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r330-r332, r337, r348,
-r354, r356-r358, r361-r366, r386, r400, r401, r411, r413, r422; a resumed batch's running tasks are
+r354, r356-r358, r361-r366, r400, r401, r411, r413, r422, r432; a resumed batch's running tasks are
 batch_route_resume's): one function a transition line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
 the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch,
 the task or item it names and the node's reply. A function returns every next request its line makes, each
@@ -222,15 +222,15 @@ def _refusals(run):
 REPAIRED = (("batches#r362", backlog_chore.BREAKING), ("batches#r363", backlog_chore.OUTSIDE),
             ("batches#r364", batch_tasks.TOUCHING), ("batches#r365", batch_tasks.LAID),
             ("batches#r366", batch_tasks.OVER), ("batches#r361", batch_tasks.BREAKING),
-            ("batches#r386", batch_changelog.RETIRED))
+            ("batches#r432", batch_changelog.RETIRED))
 NAMED = ("file:", "Python file:", "changelog entry:")     # a refusal's names of the files the repair takes
 SCENARIO, FAILURE = "scenario:", "failure:"     # a refusal's names of a failed test and of its failure, in order
 
 
 def _repairs(reason):
-    """r361-r366, r386: a task whose finish is refused for its change, with `reason`, at most twice in a row (as `work
+    """r361-r366, r432: a task whose finish is refused for its change, with `reason`, at most twice in a row (as `work
     batch done` keeps the count) is repaired, with the count, the batch brief, the files the refusal names (its
-    changelog entry too, r386), each scenario that broke and its failure (a failed test never given as a file) and the
+    changelog entry too, r432), each scenario that broke and its failure (a failed test never given as a file) and the
     task's branch; a refusal with another reason (bad usage, a broken command) takes none of these transitions."""
     def repaired(run):
         if _refusals(run)["count"] >= batch_refusals.PARK_AT:

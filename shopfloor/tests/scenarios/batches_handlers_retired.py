@@ -1,9 +1,9 @@
-"""Handlers of batches' scenarios of a task whose changelog entry mentions a retired command (r387, r386, i1436), each
-taking only a step of a scenario of their groups (`mine`), first in its key's chain. A retired command is one the
+"""Handlers of batches' scenarios of a task whose changelog entry mentions a retired name (r437, r432, i1436), each
+taking only a step of a scenario of their groups (`mine`), first in its key's chain. A retired name is one the
 plugin lists (plugin_retired), the n-th Given's the n-th of `COMMANDS`; a changelog entry that mentions it names it in
-its text. Under `work batch done` (g387), once the batch is made the running task's branch holds one more commit,
+its text. Under `work batch done` (g437), once the batch is made the running task's branch holds one more commit,
 citing its item, that adds its entry, `batch-1-t<k>.md` in the changelog entries' folder (batches_handlers_changelog's
-`entry_rel`); the Thens read the retired command and the entry in what `work batch done` refused. Of a repair (g386)
+`entry_rel`); the Thens read the retired name and the entry in what `work batch done` refused. Of a repair (g432)
 the refused finish is batches_handlers_route_repair's, its envelope naming the entry."""
 import sys
 from pathlib import Path
@@ -13,7 +13,7 @@ import plugin_retired
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
 B = sys.modules["shop_backlog_world"]
 parts = F.parts
-GROUPS = {"g387", "g386"}
+GROUPS = {"g437", "g432"}
 COMMANDS = ("work start", "work run", "work retry")
 
 
@@ -41,9 +41,9 @@ def _changelog():
                 if getattr(m, "__file__", None) and m.__file__.endswith("/batches_handlers_changelog.py"))
 
 
-@first("GivenK", "retired command")
+@first("GivenK", "retired name")
 def given_command(step):
-    """`a retired command r1`: the next of `COMMANDS`, each one the plugin lists as retired."""
+    """`a retired name r1`: the next of `COMMANDS`, each one the plugin lists as retired."""
     if not mine(step):
         return False
     commands = world(step)["commands"]
@@ -72,11 +72,11 @@ def given_has(step):
 
 @first("GivenDoes", "mention")
 def given_mentions(step):
-    """`the changelog entry c1 mentions the retired command r1`: the entry's text names the command."""
+    """`the changelog entry c1 mentions the retired name r1`: the entry's text holds the name."""
     if not mine(step):
         return False
     (k1, entry), (k2, command) = parts(step)
-    if (k1, k2) != ("changelog entry", "retired command"):
+    if (k1, k2) != ("changelog entry", "retired name"):
         return False
     world(step)["entries"][entry].append(world(step)["commands"][command])
 
@@ -93,7 +93,7 @@ def entry_rel(step, task):
 
 def _entries(step, name):
     """Once the batch is made: each running task's changelog entry committed on its branch, citing its item."""
-    if not mine(step) or "g387" not in sys.modules["vocab"].vocab4.requested.scenario(step.request.node).tags:
+    if not mine(step) or "g437" not in sys.modules["vocab"].vocab4.requested.scenario(step.request.node).tags:
         return
     n = T.batch_name(step, name)
     for task, entry in world(step)["of"].items():
@@ -114,12 +114,12 @@ T.AFTER_BATCH.append(_entries)
 
 @first("ThenDoes", "name")
 def then_names(step):
-    """`the batches service names the retired command r1` / `the changelog entry c1`: refused, the command or the
+    """`the batches service names the retired name r1` / `the changelog entry c1`: refused, the name or the
     entry's path in what `work batch done` printed."""
     if not mine(step) or "result" not in step.context:
         return False
     kind, name = parts(step)[-1]
-    if kind == "retired command":
+    if kind == "retired name":
         said = world(step)["commands"][name]
     elif kind == "changelog entry":
         said = entry_rel(step, next(t for t, e in world(step)["of"].items() if e == name))

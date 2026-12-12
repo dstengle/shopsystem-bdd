@@ -3,7 +3,7 @@ naming the tree a non-strict one (spec_unbuilt, `work batch done`'s task runs, b
 pytest only.
 
 It keeps the name of plugin 0.30's `--work-item` plugin, whose options went with `work run` in 0.31.0 (workflow
-simplification plan 9, D14), because `batch_tasks`' default test command and consumers' `[batch] tests` load it as
+simplification plan 9, D14), because `batch_tasks`' default test invocation and consumers' `[batch] tests` load it as
 `-p work_items`, the scripts directory on PYTHONPATH; this repository's conftest.py loads it the same way.
 
 It imports `spec_unbuilt` (and with it `spec_read`) only in its collection hook, not at load (b198): `-p work_items`

@@ -997,51 +997,6 @@ Feature: Batches
     Then the module m1 holds the term t1
     And the batches service keeps the module m1
 
-  @g207 @r207
-  Scenario: A task finishes with a test command that names the base checkout's virtual environment
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And the scenario s1 succeeds in the workspace w1
-    And the workspace w1 holds no virtual environment
-    And a virtual environment v1
-    And this base checkout holds the virtual environment v1
-    And a test command t2
-    And the test command t2 holds the virtual environment v1
-    And a settings file s2
-    And the settings file s2 holds the test command t2
-    And a session s3
-    When the session s3 finishes the task t1
-    Then the batches service sets the status of the task t1 to `done`
-
-  @g208 @r208
-  Scenario: A task finishes with a test command that begins with a variable
-    Given a task t1
-    And an item i1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And the scenario s1 succeeds in the workspace w1
-    And the workspace w1 holds no virtual environment
-    And a virtual environment v1
-    And this base checkout holds the virtual environment v1
-    And a variable v2
-    And a test command t2
-    And the test command t2 holds the variable v2
-    And a settings file s2
-    And the settings file s2 holds the test command t2
-    And a session s3
-    When the session s3 finishes the task t1
-    Then the batches service sets the status of the task t1 to `done`
-
   @g209 @r209
   Scenario: A task finishes with its tests run by the base checkout's `venv` virtual environment
     Given a task t1
@@ -1059,23 +1014,6 @@ Feature: Batches
     And a session s2
     When the session s2 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
-
-  @g210 @r210
-  Scenario: A batch opened keeps a brief whose test command names the base checkout's virtual environment
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And a requirement r1
-    And the item i1 holds the requirement r1
-    And the item i1 meets this readiness bar
-    And a virtual environment v1
-    And this base checkout holds the virtual environment v1
-    And a batch b1
-    And a test command t1
-    And a batch brief b2
-    When the person opens the batch b1
-    Then the test command t1 holds the virtual environment v1
-    And the batches service keeps the batch brief b2
-    And the batch brief b2 holds the test command t1
 
   @g211 @r211
   Scenario: A batch advanced with pending tasks only prepares them and asks the driver to build them
@@ -3427,45 +3365,6 @@ Feature: Batches
     And the changelog c3 holds the changelog entry c2
     And the batches service does not keep the changelog entry c4
 
-  @g386 @r386
-  Scenario: A task whose finish is refused for a changelog entry mentioning a retired command, at most twice in a row, is repaired
-    Given a task t1
-    And a batch b1
-    And the batch b1 has the task t1
-    And a refused finish r3
-    And the task t1 has the refused finish r3
-    And a refused finish r4
-    And the task t1 has the refused finish r4
-    And a changelog entry c1
-    And the task t1 has the changelog entry c1
-    And a retired command r1
-    And the changelog entry c1 mentions the retired command r1
-    And the driver finishes the task t1
-    When the batches service refuses the request to finish the task t1 with the `changelog entry mentioning a retired command` reason
-    Then the task t1 has the refused finish r5
-    And the batch b1 has the batch brief b2
-    And the driver repairs the task t1 with the changelog entry c1 and the refused finish r5 and the batch brief b2
-
-  @g387 @r387
-  Scenario: A task whose changelog entry mentions a retired command is not finished, naming the retired command and the changelog entry mentioning a retired command reason
-    Given an item i1
-    And a batch b1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is `in-batch`
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a changelog entry c1
-    And the task t1 has the changelog entry c1
-    And a retired command r1
-    And the changelog entry c1 mentions the retired command r1
-    And a session s1
-    When the session s1 finishes the task t1 with the batch b1
-    Then the batches service refuses this request
-    And the batches service names the retired command r1
-    And the batches service names the changelog entry c1
-    And the batches service names `changelog entry mentioning a retired command`
-
   @g388 @r388
   Scenario: A batch opened keeps a brief whose audit command names each task's workspace
     Given an item i1
@@ -3500,29 +3399,6 @@ Feature: Batches
     Then the task t1 has the workspace w1
     And the batches service returns the chore check c2
     And the chore check c2 holds the workspace w1
-
-  @g392 @r392
-  Scenario: A batch opened keeps a brief whose test commands hold no variable and name each task's workspace
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And a requirement r1
-    And the item i1 holds the requirement r1
-    And the item i1 meets this readiness bar
-    And a batch b1
-    And a test command t1
-    And a batch brief b2
-    And a workspace w1
-    And a test command t2
-    And a variable v1
-    When the person opens the batch b1
-    Then the test command t1 holds no variable
-    And the batches service keeps the batch brief b2
-    And the batch brief b2 holds the test command t1
-    And the batch b1 has the task t3
-    And the task t3 has the workspace w1
-    And the batches service keeps the test command t2
-    And the batch brief b2 holds the test command t2
-    And the test command t2 holds the workspace w1
 
   @g393 @r393
   Scenario: A batch opened keeps a brief that holds each chore and its check naming each task's workspace
@@ -3957,6 +3833,29 @@ Feature: Batches
     Then the batches service returns the driving instruction d1
     And the chosen driver of the driving instruction d1 is `batch workflow`
 
+  @g427 @r427
+  Scenario: A task finishes with a test invocation that begins with a variable
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And the workspace w1 holds no virtual environment
+    And a virtual environment v1
+    And this base checkout holds the virtual environment v1
+    And a variable v2
+    And a test invocation t2
+    And the test invocation t2 holds the variable v2
+    And a settings file s2
+    And the settings file s2 holds the test invocation t2
+    And a session s3
+    When the session s3 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+
   @g428 @r428
   Scenario: A batch whose run of the graph ends refused says to carry it on by the batch workflow, and no run holds it
     Given a batch b1
@@ -4008,3 +3907,104 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service returns the driving instruction d2
     And the chosen driver of the driving instruction d2 is `batch workflow`
+
+  @g432 @r432
+  Scenario: A task whose finish is refused for a changelog entry mentioning a retired name, at most twice in a row, is repaired
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And a refused finish r4
+    And the task t1 has the refused finish r4
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a retired name r1
+    And the changelog entry c1 mentions the retired name r1
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `changelog entry mentioning a retired name` reason
+    Then the task t1 has the refused finish r5
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the changelog entry c1 and the refused finish r5 and the batch brief b2
+
+  @g434 @r434
+  Scenario: A batch opened keeps a brief whose test invocations hold no variable and name each task's workspace
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the item i1 meets this readiness bar
+    And a batch b1
+    And a test invocation t1
+    And a batch brief b2
+    And a workspace w1
+    And a test invocation t2
+    And a variable v1
+    When the person opens the batch b1
+    Then the test invocation t1 holds no variable
+    And the batches service keeps the batch brief b2
+    And the batch brief b2 holds the test invocation t1
+    And the batch b1 has the task t3
+    And the task t3 has the workspace w1
+    And the batches service keeps the test invocation t2
+    And the batch brief b2 holds the test invocation t2
+    And the test invocation t2 holds the workspace w1
+
+  @g435 @r435
+  Scenario: A task finishes with a test invocation that names the base checkout's virtual environment
+    Given a task t1
+    And an item i1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And the workspace w1 holds no virtual environment
+    And a virtual environment v1
+    And this base checkout holds the virtual environment v1
+    And a test invocation t2
+    And the test invocation t2 holds the virtual environment v1
+    And a settings file s2
+    And the settings file s2 holds the test invocation t2
+    And a session s3
+    When the session s3 finishes the task t1
+    Then the batches service sets the status of the task t1 to `done`
+
+  @g436 @r436
+  Scenario: A batch opened keeps a brief whose test invocation names the base checkout's virtual environment
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the item i1 meets this readiness bar
+    And a virtual environment v1
+    And this base checkout holds the virtual environment v1
+    And a batch b1
+    And a test invocation t1
+    And a batch brief b2
+    When the person opens the batch b1
+    Then the test invocation t1 holds the virtual environment v1
+    And the batches service keeps the batch brief b2
+    And the batch brief b2 holds the test invocation t1
+
+  @g437 @r437
+  Scenario: A task whose changelog entry mentions a retired name is not finished, naming the retired name and the changelog entry mentioning a retired name reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a changelog entry c1
+    And the task t1 has the changelog entry c1
+    And a retired name r1
+    And the changelog entry c1 mentions the retired name r1
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the retired name r1
+    And the batches service names the changelog entry c1
+    And the batches service names `changelog entry mentioning a retired name`

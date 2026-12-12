@@ -68,7 +68,7 @@ def texts():
 
 
 def test_no_kept_skill_or_agent_names_a_deleted_one():
-    """D12's deleted agents, skills, commands and names, the plugin's retired commands (plugin_retired)."""
+    """D12's deleted agents, skills, commands and names, the plugin's retired names (plugin_retired)."""
     hits = ["%s:%d names %s" % (rel, n, name) for rel, text in texts() for n, name in plugin_retired.named(text)]
     assert hits == [], "\n".join(hits)
 

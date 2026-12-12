@@ -1,4 +1,4 @@
-"""The batch brief `work batch start` writes (b389): its acceptance-test command loads the plugin's pytest plugin, and
+"""The batch brief `work batch start` writes (b389): its acceptance-test invocation loads the plugin's pytest plugin, and
 for a context with no step bindings, program or adapter contract yet it says how the first task makes them."""
 from types import SimpleNamespace
 
@@ -29,7 +29,7 @@ def _built(root):
 def test_the_acceptance_tests_load_the_plugins_pytest_plugin(tmp_path, monkeypatch):
     _built(tmp_path)
     text = _brief(tmp_path, monkeypatch)
-    tree = batch_driver.tree_path(tmp_path, "batch-1-t1")      # the task's worktree, its folder (r392)
+    tree = batch_driver.tree_path(tmp_path, "batch-1-t1")      # the task's worktree, its folder (r434)
     assert ("`python3 %s features test --root %s -q tests/scenarios/test_notes.py -m \"r1 or r2\"`"
             % (SCRIPTS / "shop", tree)) in text
 

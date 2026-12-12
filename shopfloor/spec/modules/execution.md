@@ -83,7 +83,7 @@ object shared workspace kind of workspace
 service batches
   operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access, shared store unreachable
   operation resume(batch)  outcomes: done
-  operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path, Python file exceeding the size limit, kept change citing no item, breaking scenario, kept change joining a requirement group, changelog entry mentioning a retired command
+  operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path, Python file exceeding the size limit, kept change citing no item, breaking scenario, kept change joining a requirement group, changelog entry mentioning a retired name
   operation park(item, batch, question)  outcomes: done
   operation submit(batch)  outcomes: done → the proposed change | refused: task not done, kept change citing no item, batch with no base merge, conflicting kept change, breaking scenario
   operation merge(proposed change)  outcomes: done
@@ -117,7 +117,7 @@ object setting value kind of text
 object settings file kind of file
   relations: holds → setting (many)
   relations: holds → batch rule (many)
-  relations: holds → test command (many)
+  relations: holds → test invocation (many)
   relations: holds → code rule (many)
   relations: holds → review check (many)
 
@@ -164,10 +164,6 @@ object feature generator kind of file
   attributes: responsiveness: responsive | unresponsive
 
 object corpus form kind of artifact
-
-object test command kind of text
-  relations: holds → virtual environment | variable (many)
-  relations: holds → workspace (many)
 
 object variable kind of text
 
@@ -273,7 +269,7 @@ object batch brief kind of text
   relations: holds → chore (many)
   relations: holds → batch rule (many)
   relations: holds → batch summary form (many)
-  relations: holds → test command (many)
+  relations: holds → test invocation (many)
   relations: holds → lint command (many)
   relations: holds → audit command (many)
   relations: holds → chore check (many)
@@ -283,8 +279,6 @@ object refused conclude
 
 object lint command kind of text
   relations: holds → workspace | base revision (many)
-
-object retired command
 
 object audit command kind of text
   relations: holds → workspace (many)
@@ -325,4 +319,10 @@ object driver setting kind of setting
 
 object driving instruction kind of text
   attributes: chosen driver: graph runner | batch workflow
+
+object test invocation kind of text
+  relations: holds → virtual environment | variable (many)
+  relations: holds → workspace (many)
+
+object retired name
 ```

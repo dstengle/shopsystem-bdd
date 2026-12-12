@@ -1,7 +1,7 @@
-"""items r79 and r81 (b1121), beside conversation_handlers.py: the item that overflows the names limit, the names
+"""items r79 and r134 (b1121), beside conversation_handlers.py: the item that overflows the names limit, the names
 limit of open items (`Title of i<n>`, shaped and rated above the scenario's own) written before it in the backlog's
 rank order, and one that does not, the only open item; and the Then that the SessionStart hook named the names
-command, the plugin's `shop` by its scripts path with `work names`. conversation_handlers' `names_hook` writes the
+listing, the plugin's `shop` by its scripts path with `work names`. conversation_handlers' `names_hook` writes the
 overflowing items (`overflowing`)."""
 import hashlib
 import importlib.util
@@ -50,9 +50,9 @@ def overflowing(step, items):
 
 
 @local("ThenPrints")
-def names_command(step):
-    """`work` notifies the session of the names command: a line of the hook's output names it."""
-    if not step.context.get("conversation") or "the names command" not in step.nps[:1]:
+def names_listing(step):
+    """`work` notifies the session of the names listing: a line of the hook's output names what prints it."""
+    if not step.context.get("conversation") or "the names listing" not in step.nps[:1]:
         return False
     done = step.context["result"]
     assert done.returncode == 0, done.stderr
