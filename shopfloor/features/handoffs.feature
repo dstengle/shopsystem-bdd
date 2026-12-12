@@ -98,7 +98,7 @@ Feature: Handoffs
     Then the conversation service refuses this request
     And the conversation service names the handoff h1
 
-  @g9 @r9
+  @g10 @r10
   Scenario: A handoff that does not exist is not taken up
     Given a handoff h1
     And the handoff h1 does not exist

@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: service backlog
 language: codified-2
-retired: []
-unbuilt: []
+retired: [g9, r9]
+unbuilt: [r10]
 ---
 
 # Handoffs
@@ -41,6 +41,6 @@ What a session hands off to the next: its summary and what is in flight, told to
 ### [g8] A handoff that is not open is not taken up
 - [r8] When a session takes up a handoff whose status is not `open`, the conversation service shall refuse the request and name the handoff.
 
-### [g9] A handoff that does not exist is not taken up
-- [r9] When a session takes up a handoff that does not exist, the conversation service shall refuse the request and name the handoff.
+### [g10] A handoff that does not exist is not taken up
+- [r10] If a session takes up a handoff that does not exist, then the conversation service shall refuse the request and name the handoff.
 

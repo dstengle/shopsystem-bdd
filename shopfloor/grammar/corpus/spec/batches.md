@@ -347,30 +347,6 @@ shall [x5: agent the person (constant), x7: service the batches service (constan
     request(e2, context requests.resolve, subject: x7, object: x4)
 ```
 
-## r109
-Retires: r97. From: b578 r109.
-
-```reading
-While an item is `ready` and the item meets the readiness bar and a requirement of the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, if the person opens the batch, then the batches service shall reopen the item and name the scenario.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x9: agent the person (constant), x10: service the batches service (constant)]
-  while [x1: item, x3: requirement, x5: scenario, x6: requirement id, x7: workspace, x8: batch]
-    status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
-    of(x3, x1)
-    not [x4: requirement id]
-      retire(subject: x3, object: x4)
-    of(x5, x1)
-    of(x6, x3)
-    refer(subject: x5, to: x6)
-    of(x7, x8)
-    succeed(subject: x5, in: x7)
-  if
-    request(e1, batches.open, subject: x9, object: x8)
-  response
-    request(e2, backlog.reopen, subject: x10, object: x1)
-    name(e3, subject: x10, object: x5)
-```
-
 ## r110
 Retires: r55. From: b578 r110.
 
@@ -974,33 +950,6 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   response [x9: adapter contract]
     in(x3, x9)
     keep(e2, subject: x8, object: x9)
-```
-
-## r193
-From: b882 r193.
-
-```reading
-While an item is `ready` and the item meets the readiness bar and the item holds a requirement of a capability and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the requirement retires the requirement id of a requirement of another capability, when the person opens the batch, the batches service shall not reopen the item.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x12: agent the person (constant), x13: service the batches service (constant)]
-  while [x1: item, x3: requirement, x4: capability, x5: scenario, x6: requirement id, x7: workspace, x8: batch, x9: requirement, x10: capability, x11: requirement id]
-    status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
-    of(x3, x4)
-    in(x3, x1)
-    of(x5, x1)
-    of(x6, x3)
-    refer(subject: x5, to: x6)
-    of(x7, x8)
-    succeed(subject: x5, in: x7)
-    distinct(x10, x4)
-    of(x9, x10)
-    of(x11, x9)
-    retire(subject: x3, object: x11)
-  when
-    request(e1, batches.open, subject: x12, object: x8)
-  response
-    not
-      request(e2, backlog.reopen, subject: x13, object: x1)
 ```
 
 ## r194
@@ -1724,96 +1673,6 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     request(e1, batches.open, subject: x8, object: x7)
   response
     name(e2, subject: x9, object: x3)
-```
-
-## r232
-From: b883 r232.
-
-```reading
-While an item is `ready` and the item meets the readiness bar and a requirement of the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens the batch, then the batches service shall allocate the item.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x12: agent the person (constant), x13: service the batches service (constant)]
-  while [x1: item, x3: requirement, x5: scenario, x6: requirement id, x7: workspace, x8: batch, x9: item]
-    status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
-    of(x3, x1)
-    not [x4: requirement id]
-      retire(subject: x3, object: x4)
-    of(x5, x1)
-    of(x6, x3)
-    refer(subject: x5, to: x6)
-    of(x7, x8)
-    succeed(subject: x5, in: x7)
-    distinct(x9, x1)
-    displace(subject: x1, object: x9)
-    status(x9) = `ready`
-    meet#2(subject: x9, object: x2)
-    not [x10: dependency, x11: item]
-      not
-        status(x11) = `delivered`
-      on(x10, x11)
-      of(x10, x9)
-  if
-    request(e1, batches.open, subject: x12, object: x8)
-  response
-    request(e2, backlog.allocate, subject: x13, object: x9)
-```
-
-## r233
-From: b1161 r233.
-
-```reading
-While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens a batch, then the batches service shall allocate the item.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the person (constant), x10: service the batches service (constant)]
-  while [x1: item, x3: requirement, x4: rule, x5: item]
-    status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
-    of(x3, x1)
-    violate(subject: x3, object: x4)
-    distinct(x5, x1)
-    displace(subject: x1, object: x5)
-    status(x5) = `ready`
-    meet#2(subject: x5, object: x2)
-    not [x6: dependency, x7: item]
-      not
-        status(x7) = `delivered`
-      on(x6, x7)
-      of(x6, x5)
-  if [x9: batch]
-    request(e1, batches.open, subject: x8, object: x9)
-  response
-    request(e2, backlog.allocate, subject: x10, object: x5)
-```
-
-## r234
-From: b1161 r234.
-
-```reading
-While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered`, if the person opens a batch, then the batches service shall allocate the item.
-shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x10: agent the person (constant), x12: service the batches service (constant)]
-  while [x1: item, x3: requirement, x4: rule, x5: dependency, x6: item, x7: item]
-    status(x1) = `ready`
-    meet#2(subject: x1, object: x2)
-    of(x3, x1)
-    violate(subject: x3, object: x4)
-    on(x5, x1)
-    exists(x5)
-    distinct(x6, x1)
-    of(x5, x6)
-    status(x6) = `ready`
-    meet#2(subject: x6, object: x2)
-    distinct(x7, x6)
-    displace(subject: x6, object: x7)
-    status(x7) = `ready`
-    meet#2(subject: x7, object: x2)
-    not [x8: dependency, x9: item]
-      not
-        status(x9) = `delivered`
-      on(x8, x9)
-      of(x8, x7)
-  if [x11: batch]
-    request(e1, batches.open, subject: x10, object: x11)
-  response
-    request(e2, backlog.allocate, subject: x12, object: x7)
 ```
 
 ## r235
@@ -5260,4 +5119,155 @@ shall [x4: service the batches service (constant), x6: agent the driver (constan
     request(e2, implementers.repair, subject: x6, object: x1)
     param(e2, refused finish, x7)
     param(e2, batch brief, x8)
+```
+
+## r446
+Retires: r109. From: i1521 r446.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch, when the person opens the batch, the batches service shall reopen the item and name the scenario.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x9: agent the person (constant), x10: service the batches service (constant)]
+  while [x1: item, x3: requirement, x5: scenario, x6: requirement id, x7: workspace, x8: batch]
+    status(x1) = `ready`
+    meet#2(subject: x1, object: x2)
+    in(x3, x1)
+    not [x4: requirement id]
+      retire(subject: x3, object: x4)
+    of(x5, x1)
+    of(x6, x3)
+    refer(subject: x5, to: x6)
+    of(x7, x8)
+    succeed(subject: x5, in: x7)
+  when
+    request(e1, batches.open, subject: x9, object: x8)
+  response
+    request(e2, backlog.reopen, subject: x10, object: x1)
+    name(e3, subject: x10, object: x5)
+```
+
+## r447
+Retires: r232. From: i1521 r447.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement in the item retires no requirement id and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens the batch, the batches service shall allocate the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x12: agent the review limit (constant), x13: agent the person (constant), x14: service the batches service (constant)]
+  while [x1: item, x3: requirement, x5: scenario, x6: requirement id, x7: workspace, x8: batch, x9: item]
+    status(x1) = `ready`
+    meet#2(subject: x1, object: x2)
+    in(x3, x1)
+    not [x4: requirement id]
+      retire(subject: x3, object: x4)
+    of(x5, x1)
+    of(x6, x3)
+    refer(subject: x5, to: x6)
+    of(x7, x8)
+    succeed(subject: x5, in: x7)
+    distinct(x9, x1)
+    displace(subject: x1, object: x9)
+    status(x9) = `ready`
+    meet#2(subject: x9, object: x2)
+    not [x10: dependency, x11: item]
+      not
+        status(x11) = `delivered`
+      on(x10, x11)
+      of(x10, x9)
+    not
+      exceed#4(subject: x9, object: x12)
+  when
+    request(e1, batches.open, subject: x13, object: x8)
+  response
+    request(e2, backlog.allocate, subject: x14, object: x9)
+```
+
+## r448
+Retires: r233. From: i1521 r448.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x8: agent the review limit (constant), x9: agent the person (constant), x11: service the batches service (constant)]
+  while [x1: item, x3: requirement, x4: rule, x5: item]
+    status(x1) = `ready`
+    meet#2(subject: x1, object: x2)
+    of(x3, x1)
+    violate(subject: x3, object: x4)
+    distinct(x5, x1)
+    displace(subject: x1, object: x5)
+    status(x5) = `ready`
+    meet#2(subject: x5, object: x2)
+    not [x6: dependency, x7: item]
+      not
+        status(x7) = `delivered`
+      on(x6, x7)
+      of(x6, x5)
+    not
+      exceed#4(subject: x5, object: x8)
+  when [x10: batch]
+    request(e1, batches.open, subject: x9, object: x10)
+  response
+    request(e2, backlog.allocate, subject: x11, object: x5)
+```
+
+## r449
+Retires: r234. From: i1521 r449.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and a requirement of the item violates a rule and a dependency on the item exists and another item has the dependency and the item is `ready` and the item meets the readiness bar and the item displaces another item and the item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x10: agent the review limit (constant), x11: agent the person (constant), x13: service the batches service (constant)]
+  while [x1: item, x3: requirement, x4: rule, x5: dependency, x6: item, x7: item]
+    status(x1) = `ready`
+    meet#2(subject: x1, object: x2)
+    of(x3, x1)
+    violate(subject: x3, object: x4)
+    on(x5, x1)
+    exists(x5)
+    distinct(x6, x1)
+    of(x5, x6)
+    status(x6) = `ready`
+    meet#2(subject: x6, object: x2)
+    distinct(x7, x6)
+    displace(subject: x6, object: x7)
+    status(x7) = `ready`
+    meet#2(subject: x7, object: x2)
+    not [x8: dependency, x9: item]
+      not
+        status(x9) = `delivered`
+      on(x8, x9)
+      of(x8, x7)
+    not
+      exceed#4(subject: x7, object: x10)
+  when [x12: batch]
+    request(e1, batches.open, subject: x11, object: x12)
+  response
+    request(e2, backlog.allocate, subject: x13, object: x7)
+```
+
+## r450
+Retires: r193. From: i1521 r450.
+
+```reading
+While an item is `ready` and the item meets the readiness bar and the item holds no requirement that retires no requirement id and the item holds a requirement of a capability and a scenario of the item refers to the requirement id of the requirement and the scenario succeeds in a workspace of a batch and the requirement retires the requirement id of a requirement of another capability, when the person opens the batch, the batches service shall not reopen the item.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x14: agent the person (constant), x15: service the batches service (constant)]
+  while [x1: item, x5: requirement, x6: capability, x7: scenario, x8: requirement id, x9: workspace, x10: batch, x11: requirement, x12: capability, x13: requirement id]
+    status(x1) = `ready`
+    meet#2(subject: x1, object: x2)
+    not [x3: requirement]
+      not [x4: requirement id]
+        retire(subject: x3, object: x4)
+      in(x3, x1)
+    of(x5, x6)
+    in(x5, x1)
+    of(x7, x1)
+    of(x8, x5)
+    refer(subject: x7, to: x8)
+    of(x9, x10)
+    succeed(subject: x7, in: x9)
+    distinct(x12, x6)
+    of(x11, x12)
+    of(x13, x11)
+    retire(subject: x5, object: x13)
+  when
+    request(e1, batches.open, subject: x14, object: x10)
+  response
+    not
+      request(e2, backlog.reopen, subject: x15, object: x1)
 ```

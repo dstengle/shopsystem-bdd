@@ -253,27 +253,6 @@ Feature: Batches
     When the person merges the proposed change p1
     Then the batches service resolves the context request c1
 
-  @g109 @r109
-  Scenario: A ready item whose new line's scenario passes on the lay is reopened
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And the item i1 has the requirement r1
-    And the requirement r1 retires no requirement id
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a requirement id r2
-    And the requirement r1 has the requirement id r2
-    And the scenario s1 refers to the requirement id r2
-    And a workspace w1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    And the scenario s1 succeeds in the workspace w1
-    When the person opens the batch b1
-    Then the batches service reopens the item i1
-    And the batches service names the scenario s1
-
   @g110 @r110
   Scenario: An item a ready item depends on and that is not ready is not allocated
     Given an item i1
@@ -741,33 +720,6 @@ Feature: Batches
     When the person opens the batch b1
     Then the batches service keeps the adapter contract a1
     And the adapter contract a1 holds the operation table o1
-
-  @g193 @r193
-  Scenario: A ready item whose line retires a requirement of another capability is not reopened when its scenario passes on the lay
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And a capability c1
-    And the capability c1 has the requirement r1
-    And the item i1 holds the requirement r1
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a requirement id r2
-    And the requirement r1 has the requirement id r2
-    And the scenario s1 refers to the requirement id r2
-    And a workspace w1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    And the scenario s1 succeeds in the workspace w1
-    And a requirement r3
-    And a capability c2
-    And the capability c2 has the requirement r3
-    And a requirement id r4
-    And the requirement r3 has the requirement id r4
-    And the requirement r1 retires the requirement id r4
-    When the person opens the batch b1
-    Then the batches service does not reopen the item i1
 
   @g194 @r194
   Scenario: An item allocated to a batch is applied to the specification of its task's workspace
@@ -1368,74 +1320,6 @@ Feature: Batches
     And the scenario s1 does not break in the workspace w1
     When the person opens the batch b1
     Then the batches service names the scenario s1
-
-  @g232 @r232
-  Scenario: A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And the item i1 has the requirement r1
-    And the requirement r1 retires no requirement id
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a requirement id r2
-    And the requirement r1 has the requirement id r2
-    And the scenario s1 refers to the requirement id r2
-    And a workspace w1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    And the scenario s1 succeeds in the workspace w1
-    And an item i2
-    And the item i1 displaces the item i2
-    And the status of the item i2 is `ready`
-    And the item i2 meets this readiness bar
-    And the item i2 has no dependency
-    When the person opens the batch b1
-    Then the batches service allocates the item i2
-
-  @g233 @r233
-  Scenario: A ready item given back at opening because a requirement of it violates a rule frees its share of the review limit for each item it displaces
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And the item i1 has the requirement r1
-    And a rule r2
-    And the requirement r1 violates the rule r2
-    And an item i2
-    And the item i1 displaces the item i2
-    And the status of the item i2 is `ready`
-    And the item i2 meets this readiness bar
-    And the item i2 has no dependency
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service allocates the item i2
-
-  @g234 @r234
-  Scenario: A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces
-    Given an item i1
-    And the status of the item i1 is `ready`
-    And the item i1 meets this readiness bar
-    And a requirement r1
-    And the item i1 has the requirement r1
-    And a rule r2
-    And the requirement r1 violates the rule r2
-    And a dependency d1
-    And the dependency d1 is on the item i1
-    And the dependency d1 exists
-    And an item i2
-    And the item i2 has the dependency d1
-    And the status of the item i2 is `ready`
-    And the item i2 meets this readiness bar
-    And an item i3
-    And the item i2 displaces the item i3
-    And the status of the item i3 is `ready`
-    And the item i3 meets this readiness bar
-    And the item i3 has no dependency
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service allocates the item i3
 
   @g235 @r235
   Scenario: A batch is not opened while the shared store does not answer
@@ -4150,3 +4034,125 @@ Feature: Batches
     Then the task t1 has the refused finish r4
     And the batch b1 has the batch brief b2
     And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
+
+  @g446 @r446
+  Scenario: A ready item whose new line's scenario passes on the lay is reopened
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 retires no requirement id
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    When the person opens the batch b1
+    Then the batches service reopens the item i1
+    And the batches service names the scenario s1
+
+  @g447 @r447
+  Scenario: A ready item given back at opening because its scenario passes on the lay frees its share of the review limit for each item it displaces
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And the requirement r1 retires no requirement id
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And an item i2
+    And the item i1 displaces the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    When the person opens the batch b1
+    Then the batches service allocates the item i2
+
+  @g448 @r448
+  Scenario: A ready item given back at opening because a requirement of it violates a rule frees its share of the review limit for each item it displaces
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    And an item i2
+    And the item i1 displaces the item i2
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And the item i2 has no dependency
+    And the item i2 does not exceed the review limit
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i2
+
+  @g449 @r449
+  Scenario: A ready item given back at opening with an item it depends on frees its share of the review limit for each item it displaces
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 has the requirement r1
+    And a rule r2
+    And the requirement r1 violates the rule r2
+    And a dependency d1
+    And the dependency d1 is on the item i1
+    And the dependency d1 exists
+    And an item i2
+    And the item i2 has the dependency d1
+    And the status of the item i2 is `ready`
+    And the item i2 meets this readiness bar
+    And an item i3
+    And the item i2 displaces the item i3
+    And the status of the item i3 is `ready`
+    And the item i3 meets this readiness bar
+    And the item i3 has no dependency
+    And the item i3 does not exceed the review limit
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service allocates the item i3
+
+  @g450 @r450
+  Scenario: A ready item whose every line retires a requirement is not reopened when the scenario of a line that retires a requirement of another capability passes on the lay
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r5
+    And the requirement r5 retires no requirement id
+    And the item i1 does not hold the requirement r5
+    And a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the item i1 holds the requirement r1
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And a requirement id r2
+    And the requirement r1 has the requirement id r2
+    And the scenario s1 refers to the requirement id r2
+    And a workspace w1
+    And a batch b1
+    And the batch b1 has the workspace w1
+    And the scenario s1 succeeds in the workspace w1
+    And a requirement r3
+    And a capability c2
+    And the capability c2 has the requirement r3
+    And a requirement id r4
+    And the requirement r3 has the requirement id r4
+    And the requirement r1 retires the requirement id r4
+    When the person opens the batch b1
+    Then the batches service does not reopen the item i1

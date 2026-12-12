@@ -58,21 +58,6 @@ shall [x4: service the conversation service (constant), x5: request "the request
     name(e3, subject: x4, object: x2)
 ```
 
-## r6
-From: conversation#r13, reworded in request words (0.38.0).
-
-```reading
-When a session promotes a directive to an item that does not exist, the conversation service shall refuse the request and name the item.
-shall [x4: service the conversation service (constant), x5: request "the request the trigger makes" (indexical)]
-  when [x1: session, x2: directive, x3: item]
-    not
-      exists(x3)
-    request(e1, conversation.promote, subject: x1, object: x2, to: x3)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x3)
-```
-
 ## r7
 From: conversation#r15, reworded in request words (0.38.0).
 
@@ -170,4 +155,19 @@ shall [x2: service the conversation service (constant), x5: agent the person (co
     number x6 of [x7: directive]
       status(x7) = `live`
     notify(e3, subject: x2, object: x5, of: x6)
+```
+
+## r14
+Retires: r6. From: i1521 r14.
+
+```reading
+If a session promotes a directive to an item that does not exist, then the conversation service shall refuse the request and name the item.
+shall [x4: service the conversation service (constant), x5: request "the request the trigger makes" (indexical)]
+  if [x1: session, x2: directive, x3: item]
+    not
+      exists(x3)
+    request(e1, conversation.promote, subject: x1, object: x2, to: x3)
+  response
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x3)
 ```

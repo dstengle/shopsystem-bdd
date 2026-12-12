@@ -132,13 +132,13 @@ shall [x3: service the conversation service (constant), x4: request "the request
     name(e3, subject: x3, object: x2)
 ```
 
-## r9
-From: b1191 r9.
+## r10
+Retires: r9. From: i1521 r10.
 
 ```reading
-When a session takes up a handoff that does not exist, the conversation service shall refuse the request and name the handoff.
+If a session takes up a handoff that does not exist, then the conversation service shall refuse the request and name the handoff.
 shall [x3: service the conversation service (constant), x4: request "the request the trigger makes" (indexical)]
-  when [x1: session, x2: handoff]
+  if [x1: session, x2: handoff]
     not
       exists(x2)
     request(e1, conversation.take up, subject: x1, object: x2)
