@@ -3,9 +3,9 @@
 agent, whose transcript holds its requests. A session's node run gives it its role by the node run's operation, not by
 the agent role its node is bound to: a build, a repair and a look at a failure implement, a correction fixes, a
 review reviews. A script command's node run has no session and counts in no role. A request of such a session is
-never a digression. The batch has no dispatch of a driver, so its start-up ends at its first node run, and a review's
-wait runs from the last request of its review node run's session. A batch with no run log is the workflow's.
-Standard library only."""
+never a digression. The batch has no dispatch of a driver, so its start-up ends at its first node run, and the
+wait of a review with no dispatch described for it runs from the last request of a review node run's session. A batch
+with no run log is the workflow's. Standard library only."""
 import json
 
 import batch_git
