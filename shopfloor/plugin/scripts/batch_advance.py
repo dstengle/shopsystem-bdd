@@ -27,9 +27,12 @@ building batch every item of which is parked (`abandon batch`, r271) needs no ju
 `work batch run <batch>` (batches.run, r337, r325, r326) is the advance whose response is the run's: returned with the batch
 step while the batch builds or is in review, done once it stops `awaiting-merge` (its review concluded with no finding
 to fix now), naming its proposed change (`proposed change:<pull request>`, r354), refused, `batch abandoned`, once it
-stops abandoned. With `--program-driver` the run is batch_program's, but for a batch it has nothing to do on."""
+stops abandoned. With `--program-driver` the run is batch_program's, but for a batch it has nothing to do on. The run
+holds its batch by a driving run (batch_driving, r413-r417), which its content names (`driving run`) for the driver to
+end once it stops."""
 
 import batch_brief
+import batch_driving
 import batch_findings
 import batch_next
 import batch_plan
@@ -208,9 +211,18 @@ def ended(step, pull_request=None):
 
 
 def cmd_run(args):
-    found = advance(args.root, args.batch)
+    held = batch_driving.take(args.root, batch_plan.find(args.root, args.batch), batch_driving.WORKFLOW)
+    try:
+        found = advance(args.root, args.batch)
+    except BaseException:       # the run is over, with no driver left to end it
+        if held:
+            batch_driving.end(args.root, held)
+        raise
+    if held and batch_driving.holder(args.root, found["batch"]):      # none once the batch was abandoned
+        found["driving run"] = held
     response = ended(found, batch_plan.find(args.root, found["batch"]).pull_request)
     if not args.json:
         print(text(found), end="")
         print("".join("named: %s\n" % n for n in found.get("names", [])), end="")
+        print("driving run: %s\n" % found["driving run"] if "driving run" in found else "", end="")
     return response

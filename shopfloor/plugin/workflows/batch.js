@@ -77,7 +77,9 @@ function asked(replies, tasks) {
 
 // The run's first request, work batch run, which resumes a building batch (batches.run, r325) and briefs one in review (r326); then the advance, each open question
 // passed to it so the driver parks its task's item before any other step.
+// It holds the batch by a driving run (r413-r417), named in its response, so that no other run drives the batch meanwhile.
 const RUN = `work batch run ${B} --json`
+let DRIVING = ''
 async function advance(round, questions = [], command = '') {
   const asking = questions.map(([task, q]) => ` --question ${task} ${quoted(q)}`).join('')
   const requested = command || `work batch advance ${B} --json${asking}`
@@ -88,6 +90,9 @@ async function advance(round, questions = [], command = '') {
   const printed = JSON.parse(r.json)
   if (printed.errors && printed.errors.length) log(`${B} advance ${round}: ${JSON.stringify(printed.errors)}`)
   const content = printed.content || printed
+  if (content['driving run']) DRIVING = content['driving run']
+  // The run refused before any step, as while another run holds the batch (r413): nothing is driven, the holder named.
+  if (command && !content.instruction) throw new Error(`${B} is not run: ${JSON.stringify(printed.errors || printed)}`)
   if (content['agent models'] && content['agent models'].runner) RUNNER = content['agent models'].runner
   return content
 }
@@ -175,29 +180,44 @@ async function judge(step) {
     { label: `${B} judge ${step.instruction}`, phase: 'Judge', model: step['agent model'] })
 }
 
+// batches.end of this run's driving run once the run stops, whatever it stopped with (r416), so another may drive the batch.
+async function endRun() {
+  if (!DRIVING) return
+  try {
+    await agent(`Run this from ${ROOT}:\n\n${SHOP} work batch end ${DRIVING}\n\nReply with its last line. Change nothing and run nothing else.`,
+      { label: `${B} end run`, phase: 'Advance', model: RUNNER, effort: 'low' })
+  } catch (why) {
+    log(`${B}: the driving run ${DRIVING} was not ended (${why}); run work batch end ${DRIVING}`)
+  }
+}
+
 let round = 1, reviews = 0, same = 0, last = ''
 const log_ = [], parked = []
 // Each item an advance parked (an open question, or a task's finish refused a third time in a row for one reason,
 // batches r290), with its question: passed on in the run's result.
 const noteParks = s => { for (const t of s['steps taken'] || []) if (t.startsWith('park item: ')) parked.push(t.slice('park item: '.length)); return s }
 let step = noteParks(await advance(round, [], RUN))
-while (step.instruction !== 'stop') {
-  const key = step.instruction + '|' + JSON.stringify(step.tasks || []) + '|' + (step.refused || '') + '|' + JSON.stringify(step['review finding'] || '')
-  same = (key === last && !(step['steps taken'] || []).length) ? same + 1 : 0
-  last = key
-  if (same >= 2) { log(`${B}: advance returned "${step.instruction}" three times with nothing taken; stopping for the session`); break }
-  log(`${B} round ${round}: ${step.instruction}${(step['steps taken'] || []).length ? ` (taken: ${step['steps taken'].join('; ')})` : ''}`)
-  log_.push({ round, instruction: step.instruction, taken: step['steps taken'] || [], refused: step.refused || null })
-  let questions = []
-  if (step.instruction === 'build task') questions = await build(step)
-  else if (step.instruction === 'finish task' && step.refused) questions = await repair(step)
-  else if (step.instruction === 'review change') { reviews += 1; await review(step, reviews) }
-  else if (step.instruction === 'fix finding') questions = await fix(step)
-  else if (step.instruction === 'fix task' && step.task) await settle(step)
-  else await judge(step)
-  round += 1
-  if (round > 40) { log(`${B}: 40 rounds without stop; stopping for the session`); break }
-  step = noteParks(await advance(round, questions))
+try {
+  while (step.instruction !== 'stop') {
+    const key = step.instruction + '|' + JSON.stringify(step.tasks || []) + '|' + (step.refused || '') + '|' + JSON.stringify(step['review finding'] || '')
+    same = (key === last && !(step['steps taken'] || []).length) ? same + 1 : 0
+    last = key
+    if (same >= 2) { log(`${B}: advance returned "${step.instruction}" three times with nothing taken; stopping for the session`); break }
+    log(`${B} round ${round}: ${step.instruction}${(step['steps taken'] || []).length ? ` (taken: ${step['steps taken'].join('; ')})` : ''}`)
+    log_.push({ round, instruction: step.instruction, taken: step['steps taken'] || [], refused: step.refused || null })
+    let questions = []
+    if (step.instruction === 'build task') questions = await build(step)
+    else if (step.instruction === 'finish task' && step.refused) questions = await repair(step)
+    else if (step.instruction === 'review change') { reviews += 1; await review(step, reviews) }
+    else if (step.instruction === 'fix finding') questions = await fix(step)
+    else if (step.instruction === 'fix task' && step.task) await settle(step)
+    else await judge(step)
+    round += 1
+    if (round > 40) { log(`${B}: 40 rounds without stop; stopping for the session`); break }
+    step = noteParks(await advance(round, questions))
+  }
+} finally {
+  await endRun()
 }
 // What follows a merge is the session's, never this script's (it stops at awaiting-merge): after the person merges,
 // the session runs work batch merged, then rereads each started epic it names against what was delivered (decision 0185).
