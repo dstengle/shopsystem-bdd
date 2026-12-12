@@ -74,3 +74,37 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service refuses this request
     And the pages service names the artifact name a1
+
+  @g7 @r7
+  Scenario: The page of an artifact links back to each other artifact that names it
+    Given an artifact mention a1
+    And an artifact name a2
+    And the artifact mention a1 stands for the artifact name a2
+    And a text t1
+    And the text t1 holds the artifact mention a1
+    And the artifact name a2 does not identify the text t1
+    When the person opens the artifact name a2
+    Then the pages service returns the link back l1
+    And the link back l1 is for the text t1
+
+  @g8 @r8
+  Scenario: The page of an item links each requirement it holds
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And an artifact name a1
+    And the artifact name a1 identifies the item i1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the requirement r1
+
+  @g9 @r9
+  Scenario: The page of a requirement links back to the item that holds it
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    When the person opens the artifact name a1
+    Then the pages service returns the link back l1
+    And the link back l1 is for the item i1

@@ -2693,6 +2693,9 @@ requirements = [
   "pages#r4: While an artifact mention identifies a text and another text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall return a link for the artifact mention.",
   "pages#r5: While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return a link for the artifact mention.",
   "pages#r6: If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.",
+  "pages#r7: While a text holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.",
+  "pages#r8: While an item holds a requirement, when the person opens an artifact name that identifies the item, the pages service shall return a link for the requirement.",
+  "pages#r9: While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link back for the item.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }

@@ -1,7 +1,7 @@
 """A small shop that holds one artifact of each kind the pages service opens, for the tests of `shop work open`
 (features/pages.feature's world and tests/scripts/test_spec_pages.py): `write(root)` writes it, `HELD` says what each
 page is to give, and `MENTIONS` and `NOTHING` are the artifact mentions the item `i2` holds that identify an artifact
-of the shop and that identify none."""
+of the shop and that identify none; `NAMED_BY` says which other artifacts name each one or hold it."""
 from collections import namedtuple
 
 from plumbing import layout
@@ -39,6 +39,11 @@ MENTIONS = {"i1": "i1", "b3": "b3", "batch-4": "batch-4", "review 1 of batch-4":
             "item/%s/i1" % CONTEXT: "i1"}
 NOTHING = ["i99", "batch-99", "review 9 of batch-4x", "quote-99", "epic-99", "directive-99", "handoff-99",
            "decision 0099", "design-decision/no-such-thing", "kitchen#r99", "pantry#r1", "item/else.com/prod/ctx/i1"]
+# {an artifact: each other one that names it}; i1 writes its own line of kitchen#r2 under `### kitchen` as `- [r2]`
+NAMED_BY = {"i1": ["i2", "epic-6", "batch-4"], "b3": ["i2", "epic-6"], "i2": [], "batch-4": ["i2", "batch-4/review-1"],
+            "batch-4/review-1": ["i2"], "quote-5": ["i1", "i2", "epic-6", "directive-7"], "epic-6": ["i2"],
+            "directive-7": ["i2"], "handoff-8": ["i2"], "design-decision/drawers-are-oiled": ["i2"],
+            "kitchen": ["i1", "i2"],"kitchen#r2": ["i1", "i2"], "kitchen#r3": []}
 
 
 def _file(path, kind, name, fields, body):

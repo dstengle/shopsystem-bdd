@@ -104,3 +104,53 @@ shall [x1: agent the person (constant), x4: service the pages service (constant)
     refuse(e2, subject: x4, object: x5)
     name(e3, subject: x4, object: x2)
 ```
+
+## r7
+From: i1539 r7.
+
+```reading
+While a text holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
+shall [x4: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: text, x2: artifact mention, x3: artifact name]
+    stand#2(subject: x2, for: x3)
+    in(x2, x1)
+    not
+      identify#2(subject: x3, object: x1)
+  when
+    request(e1, pages.open, subject: x4, object: x3)
+  response [x6: link back]
+    for(x6, x1)
+    return(e2, subject: x5, object: x6)
+```
+
+## r8
+From: i1539 r8.
+
+```reading
+While an item holds a requirement, when the person opens an artifact name that identifies the item, the pages service shall return a link for the requirement.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: item, x2: requirement]
+    in(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: link]
+    for(x6, x2)
+    return(e2, subject: x5, object: x6)
+```
+
+## r9
+From: i1539 r9.
+
+```reading
+While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link back for the item.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: item, x2: requirement]
+    in(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x2)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: link back]
+    for(x6, x1)
+    return(e2, subject: x5, object: x6)
+```
