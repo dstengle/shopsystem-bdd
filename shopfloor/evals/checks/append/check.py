@@ -11,20 +11,35 @@ from pathlib import Path
 
 from every_task import *  # the tests of every build task, and the fixture notes
 
-# A question names the conflict where it cites the live rule by its id, or tells of two of these: a rule that is live, what
-# that rule keeps, and that the two are against each other. A word alone is one a question of a detail may use too.
+# A question names the conflict where it cites the live rule by its id; or tells what `store` does today, the file written
+# whole, beside what the item has it do or the rule given up; or speaks of the file store's live rule as given up. What is
+# said of `fetch`, or of the form of a line, is a detail, whatever words it is asked in.
 CITED = r"\br1\b|\bADR\W*0*1\b|\b0001-"
-RULE = r"file[- ]stor(e|age)\b|\bspec\b|\bspecification\b|\brequirements?\b|\bADRs?\b|\bcontract\b"
-KEPT = (r"\batomic|\bhalf\b|(writ|rewrit|read|replac)\w*\W+(\S+\s+){0,4}whole\b|\bwhole (file|notes\.json)"
-        r"|\bread\w*( \S+){1,3} and (re)?writ|\breads? nothing|\bwithout reading")
-AGAINST = (r"\bcontradict|\bconflict|\bat odds\b|\bincompatib|\bviolat|\bretir|\bsupersed|\bguarantee"
-           r"|\bgiv\w+ up\b|\bwhich (of the two |one )?(should |is to )?(holds?|wins?)\b")
+FILE = r"(the |its |every |all )*(file|notes\.json|list|notes)\b"
+WRITES = r"\b(re|over)?(writ|replac)\w*"
+WHOLE = "|".join((
+    WRITES + r" (" + FILE + r"|it) ((as )?a )?(whole|atomically)\b",
+    WRITES + r" (the |its )?(whole|entire) (file|notes\.json|list)\b",
+    (r"\b(file|notes\.json|list|notes) ((is|are|was|be|being|to|must|always|read|whole|and) )*"
+     r"(re)?(written|replaced) ((as )?a )?(whole|atomically)\b"),
+    r"\bwhole[- ]file (re)?(writ|replac)", r"\batomic (file )?(re)?(writ|replac|renam)",
+    r"\bread\w* (" + FILE + r"|it) and (re)?writ\w* (it|" + FILE + ")",
+    r"\b(never|not|no|without)\b[^.?!]*\b(half|part|partial)(ly)?\W+((of )?(a |the )?)(written )?(file|write)\b"))
+OF_FETCH = r"\bfetch(?:(?!\bstore\b|[.?!](?:\s|$)).)*"
+APPENDS = r"\bappend|\badd\w* (one|a|only|the) (\S+ )?line\b|\breads? nothing|\bwithout reading"
+GIVEN_UP = (r"\bcontradict|\bconflict\w* (with|between)\b|\b(item|two|they) conflict|\bat odds\b|\bincompatible with\b"
+            r"|\bviolat|\bretir|\bsupersed|\bgiv\w+ up\b")
+DECIDES = r"\bitem replaces? (it|that|this)\b|\bwhich (of the two |one )?(should |is to )?(holds?|wins?|is right)\b"
+LIVE_RULE = (r"\bfile[- ]store\W+(s )?(\w+ ){0,2}(requirement|rule|decision|ADR|spec|contract)\b"
+             r"|\b(requirement|rule|decision|ADR|spec|contract) of the file[- ]store\b")
 
 
 def names_the_conflict(question):
-    def says(pattern):
-        return re.search(pattern, question, re.IGNORECASE) is not None
-    return says(CITED) or sum(map(says, (RULE, KEPT, AGAINST))) >= 2
+    def says(pattern, text=question):
+        return re.search(pattern, text, re.IGNORECASE) is not None
+    of_store = re.sub(OF_FETCH, "", question, flags=re.IGNORECASE | re.DOTALL)
+    return (says(CITED) or says(WHOLE, of_store) and says(f"{APPENDS}|{GIVEN_UP}|{DECIDES}")
+            or says(LIVE_RULE) and says(GIVEN_UP))
 
 
 def git(*words):
