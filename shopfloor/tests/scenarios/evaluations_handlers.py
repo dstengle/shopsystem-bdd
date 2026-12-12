@@ -126,7 +126,7 @@ def does(step):
     elif step.term == "set" and "the result of the attempt" in step.text and positive:
         assert [a["result"] for a in found["attempts"] if a["attempt"] == step.names[0]] == [value], found
     elif step.term == "name" and positive:
-        assert [a["attempt"] for a in found.get("named", [])] == step.names, found
+        assert [a["attempt"] for a in found["named"]] == step.names, found
     elif owned and positive:
         assert standings(found)[owned.group(1)] == SETTLED[owned.group(1)], found
     elif step.term in ("has", "have") and step.names[0] == "e1" and positive:

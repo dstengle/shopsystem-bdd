@@ -77,9 +77,15 @@ def ratio(base, varied, seed):
             found[min(len(found) - 1, int(0.975 * len(found)))])
 
 
-def settled(tasks, attempt):
-    """The attempt with its `result`."""
-    return {**attempt, "result": PASSED if attempt.get("passed") else NOT_PASSED}
+def result(tasks, attempt):
+    """Whether the attempt counts as passed: a broken one does not, one that asked does where a question is due and not
+    where none is, and any other as it was judged; None of one not run, which counts for nothing."""
+    if attempt["state"] == NOT_RUN:
+        return None
+    if attempt["state"] == BROKEN:
+        return NOT_PASSED
+    passed = tasks[attempt["task"]]["question_due"] if attempt["asked"] else attempt["passed"]
+    return PASSED if passed else NOT_PASSED
 
 
 def unsettled(tasks, attempts, ran):
@@ -97,16 +103,16 @@ def unsettled(tasks, attempts, ran):
 
 
 def compared(tasks, attempts, margin, seed):
-    """The variation compared with the baseline: {attempts, why, quality, cost, duration}.
+    """The variation compared with the baseline: {attempts, named, why, quality, cost, duration}.
 
-    `attempts` are those given, in their order, each with its `result`; `why` the reasons every verdict is inconclusive,
-    none when no rule makes it so. `quality` is {verdict, difference, low, high} and `cost` and `duration` {verdict, ratio,
+    `attempts` are those given, in their order, each with its `result`; `named` those of them broken or not run; `why` the
+    reasons every verdict is inconclusive, none when no rule makes it so. `quality` is {verdict, difference, low, high} and `cost` and `duration` {verdict, ratio,
     low, high}, the verdict alone where the attempts give no figure. `margin` is in points; `seed` the resampling's."""
-    attempts = [settled(tasks, a) for a in attempts]
+    attempts = [{**a, "result": result(tasks, a)} for a in attempts]
     ran = {arm: {t: [a for a in attempts if (a["arm"], a["task"]) == (arm, t) and a["state"] != NOT_RUN]
                  for t in tasks} for arm in ARMS}
     why = unsettled(tasks, attempts, ran)
-    out = {"attempts": attempts, "why": why,
+    out = {"attempts": attempts, "named": [a for a in attempts if a["state"] != FINISHED], "why": why,
            **{measure: {"verdict": INCONCLUSIVE} for measure in ("quality", "cost", "duration")}}
     groups = [[a for g in ran[arm].values() for a in g] for arm in ARMS]
     if not all(groups):
