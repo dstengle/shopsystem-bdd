@@ -35,11 +35,12 @@ def test_a_contract_in_its_form_is_read(tmp_path):
 
 def test_a_graph_takes_the_things_its_entry_operation_takes():
     """graph-runner r20 (i1383): each parameter of the graph's operation, its name and the kind of thing it names, is
-    what a run's request names; an operation the model does not hold takes none."""
+    what a run's request names, a flag none of them (batches r405); an operation the model does not hold takes none."""
     import domain_model
     from domain_model_parse import Object, Operation, Parameter, Service
     archive = Operation("notes", "archive")
-    archive.parameters = (Parameter("note", "object", targets=("note",)), Parameter("text", "text"))
+    archive.parameters = (Parameter("note", "object", targets=("note",)), Parameter("text", "text"),
+                          Parameter("quietly", "flag"))
     model = domain_model.Model(objects={"note": Object("note")},
                                services={"notes": Service("notes", operations=[archive])})
     assert langgraph_target.entered(model, "notes.archive") == [{"name": "note", "kind": "note"},

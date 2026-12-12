@@ -55,6 +55,7 @@ object batch kind of file
   relations: has → refused submit (many)
   relations: has → refused conclude (many)
   relations: has → base revision (one)
+  relations: has → program run (many)
 
 object batch plan kind of file
 
@@ -93,7 +94,7 @@ service batches
   operation reopen(batch, review finding)  outcomes: done → the review | refused: batch not awaiting merge
   operation poll(batch)  outcomes: returned → the batch step
   operation advance(batch)  outcomes: returned → the batch step
-  operation run(batch) by the person  outcomes: returned → the batch step | done → the batch | refused
+  operation run(batch, program driver (flag)) by the person  outcomes: returned → the batch step | done → the batch | refused
   operation brief(batch)  outcomes: done → the review brief
   operation route(node run, batch)  outcomes: returned → every next request and the exit node | refused: graph node outcome no graph transition takes, graph node refused with no next request
 
@@ -291,4 +292,17 @@ object chore check kind of text
 
 object correction
   relations: for → review finding (one)
+
+object compiled program kind of file
+  relations: for → base revision (one)
+  relations: has → program run (many)
+
+object program run
+  relations: has → operation outcome (one)
+
+object graph library
+  attributes: presence: installed | missing
+  relations: has → version (many)
+
+object langgraph kind of graph library
 ```

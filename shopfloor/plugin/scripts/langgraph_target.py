@@ -203,11 +203,29 @@ def routing(model, cli, operation):
 
 
 def entered(model, operation):
-    """[{name, kind}] of each parameter of `operation`, the things a run's request names (graph-runner r20)."""
+    """[{name, kind}] of each parameter of `operation` but its flags, which a request gives or leaves out, the things a
+    run's request names (graph-runner r20)."""
     service, _, name = operation.rpartition(".")
     op = model.services[service].operation(name) if service in model.services else None
     return [{"name": p.name, "kind": p.targets[0] if p.type == "object" and p.targets else None}
-            for p in (op.parameters if op is not None else ())]
+            for p in (op.parameters if op is not None else ()) if p.type != "flag"]
+
+
+def written(root, operation, home=None):
+    """(the program of the graph declared for `operation` in the specification of the context folder `root`, with its
+    `source`; the gaps `wired` gives), refused where a member line and a routing decision do not meet (graphs r68,
+    r69). The program runs in the context folder `home`, on the agent models its settings give, `root` when none is
+    given: the base checkout, for a program read from a batch's base revision (batches r405)."""
+    import domain_model
+    import langgraph_source
+    import spec_graph_routes
+    contract(root)
+    spec_graph.declared(domain_model.load(root), operation or "")
+    spec_graph_routes.refuse(root, operation, spec_graph.members(root, operation))    # r68, r69
+    home = root if home is None else home
+    found, unanswered = wired(root, operation, home)
+    found["source"] = langgraph_source.source(home, found)
+    return found, unanswered
 
 
 def program(root, operation):
@@ -217,9 +235,11 @@ def program(root, operation):
     return wired(root, operation)[0]
 
 
-def wired(root, operation):
+def wired(root, operation, home=None):
     """(`program`'s wiring, the gaps of what its member lines request and do not answer): spec_graph_answers'
-    unanswered outcomes and unreplied reasons (graphs r73, r74), which the langgraph target names as notices."""
+    unanswered outcomes and unreplied reasons (graphs r73, r74), which the langgraph target names as notices. The
+    agent models are those of the settings of `home`, the context folder the program runs in, `root` when none is given
+    (decision 0200)."""
     import domain_model
     import spec_graph_answers
     held = contract(root)
@@ -228,7 +248,7 @@ def wired(root, operation):
     read = spec_graph.lines(root, None, spec_graph.members(root, operation))
     graph = spec_graph.built(model, read, operation)
     unbound(graph, read, held["nodes"], operation)
-    cli, roles = adapter_cli.read(root), models(root)
+    cli, roles = adapter_cli.read(root), models(root if home is None else home)
     nodes = [{"operation": n["operation"],
               "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
               "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),

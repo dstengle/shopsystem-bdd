@@ -708,3 +708,22 @@ graph: batches.run
 ### [g399] A batch resumed keeps no correction of the run before it
 - [r399] When the driver resumes a batch, the batches service shall keep no correction for a review finding on the proposed change of the batch.
 
+### [g405] A building batch run with the program driver has batches.run's program compiled for its base revision and run
+- [r405] While a batch is `building` and `langgraph` is `installed`, when the person runs the batch with the program driver, the batches service shall keep a compiled program for the base revision of the batch and keep a program run of the compiled program.
+
+### [g406] A batch in review run with the program driver has batches.run's program compiled for its base revision and run
+- [r406] While a batch is `in-review` and `langgraph` is `installed`, when the person runs the batch with the program driver, the batches service shall keep a compiled program for the base revision of the batch and keep a program run of the compiled program.
+
+### [g407] A batch run with the program driver replies with the outcome its program run ended with
+- [r407] While a batch is not `awaiting-merge` and `langgraph` is `installed` and a program run of the batch has an operation outcome, when the person runs the batch with the program driver, the batches service shall return the operation outcome.
+
+### [g408] A batch run with the program driver that has a proposed change names it
+- [r408] While a batch is not `awaiting-merge` and `langgraph` is `installed` and a program run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch with the program driver, the batches service shall return the operation outcome and name the proposed change.
+
+### [g409] A batch run with the program driver where LangGraph is missing is refused, naming the package and the version the plugin pins
+graph: batches.run
+- [r409] While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch with the program driver, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.
+
+### [g410] A batch run without the program driver has no program run
+- [r410] When the person runs a batch without the program driver, the batches service shall not keep a program run of the batch.
+
