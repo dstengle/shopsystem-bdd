@@ -6,8 +6,8 @@ frontmatter, its title, its status and its whole text; nothing is written, and w
 The names: an item `i<n>` (`b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>` (`review <k> of batch-<n>`, `batch-<n>
 review <k>`), `quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>`
 (`decision <nnnn>`), a capability by its own name, a requirement `<capability>#r<n>` (`<capability> r<n>`), which for a
-retired id is the capability that retires it, and the id of any of them, `<kind>/<context path>/<name>`, of this
-context. In a text a capability's bare name is an ordinary word (`items`), so it is a mention only beside the word
+retired id is the capability that retires it, the id of any of them, `<kind>/<context path>/<name>`, of this context,
+and a Python file by its path (spec_code_files, i1538), whose own text holds no mention. In a text a capability's bare name is an ordinary word (`items`), so it is a mention only beside the word
 capability, in its id, and where the page says it stands alone (`alone`). An item writes the requirements it holds by
 their ids alone, `- [r<n>]` under `### <capability>`: `held` gives them by their names (i1539)."""
 import re
@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 
 import spec_read
 from plumbing import layout, shop_files
+from spec_code_files import FILE, Code
 
 N, SLUG = r"[1-9]\d*", r"[a-z0-9]+(?:-[a-z0-9]+)*"
 NUMBERED = {"quote": "quotes", "epic": "epics", "directive": "directives", "handoff": "handoffs"}
@@ -35,7 +36,8 @@ MENTIONS = [re.compile(r"(?<![\w#-])%s(?![\w#]|-\w)" % form.replace(" ", r"\s+")
             for kind, form in NAMES if kind not in ("capability", "requirement")]
 MENTIONS += [re.compile(r"(?<![\w#-])%s(?:#|\s+)r%s(?![\w#]|-\w)" % (SLUG, N)),
              re.compile(r"\bcapability\s+(?P<said>%s)(?![\w#-])" % SLUG),
-             re.compile(r"(?<![\w#-])(?P<said>%s)\s+capability\b" % SLUG)]
+             re.compile(r"(?<![\w#-])(?P<said>%s)\s+capability\b" % SLUG),
+             re.compile(r"(?<![\w./#~-])(?:(?:[\w.-]+/)+[\w.-]*\w|[\w.-]+\.py)(?![\w/-]|\.\w)")]     # a path
 IDS = re.compile(r"(?<![\w/#-])%s" % ID)
 HELD = re.compile(r"- \[(r%s)\] " % N)
 
@@ -104,7 +106,7 @@ class Shop:
 
     def __init__(self, root, memory=None):
         self.root, self.layout, self.memory = root, layout.of(root), {} if memory is None else memory
-        self.found, self.decided = {}, None
+        self.found, self.decided, self.code = {}, None, Code(self.layout.folder, self.memory)
         try:
             self.context = shop_files.context_path(self.layout.folder)
         except shop_files.Refused:      # no index file: no id is of this context
@@ -166,8 +168,16 @@ class Shop:
         for kind, form in NAMES:
             given = re.fullmatch(form, name)
             if given:
-                return getattr(self, "_" + kind.replace("-", "_"), self._numbered)(kind, name, **given.groupdict())
-        return None
+                found = getattr(self, "_" + kind.replace("-", "_"), self._numbered)(kind, name, **given.groupdict())
+                return found or self._python(name)
+        return self._python(name)
+
+    def _python(self, name):
+        """The Python file `name` is the path of, or None; a byte of it that is not UTF-8 is shown as one."""
+        own = self.code.named(name)
+        path = own and self.code.files()[own]
+        return self._kept("artifact", path, lambda: Artifact(
+            own, FILE, own, path.read_text(encoding="utf-8", errors="replace"))) if own else None
 
     def _artifact(self, name, kind, path):
         return self._kept("artifact", path, lambda: self._made(name, kind, path))

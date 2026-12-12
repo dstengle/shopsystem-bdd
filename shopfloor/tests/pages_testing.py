@@ -1,7 +1,10 @@
 """A small shop that holds one artifact of each kind the pages service opens, for the tests of `shop work open`
 (features/pages.feature's world and tests/scripts/test_spec_pages.py): `write(root)` writes it, `HELD` says what each
 page is to give, and `MENTIONS` and `NOTHING` are the artifact mentions the item `i2` holds that identify an artifact
-of the shop and that identify none; `NAMED_BY` says which other artifacts name each one or hold it."""
+of the shop and that identify none; `NAMED_BY` says which other artifacts name each one or hold it. `history(root)`
+makes, in the git repository `root` is in, the commits that change its Python files (i1538): `PASSAGES` says which items
+each passage of one is to be marked with, and `CHANGED` which Python files the commits of an item changed."""
+import subprocess
 from collections import namedtuple
 
 from plumbing import layout
@@ -28,7 +31,16 @@ HELD = [
     Held("kitchen#r2", "requirement", "A drawer opened gives its spoon", None, LINE, "kitchen#r2"),
     Held("kitchen r2", "requirement", "A drawer opened gives its spoon", None, LINE, "kitchen#r2"),
     Held("kitchen#r1", "capability", "Kitchen", None, "What the kitchen does.", "kitchen"),     # a retired id
+    Held("utensils/spoon.py", "Python file", "utensils/spoon.py", None, "STIRRED = True", "utensils/spoon.py"),
+    Held("utensils/whisk", "Python file", "utensils/whisk", None, "print('whisked')", "utensils/whisk"),
 ]
+# {a Python file: [(the first line, the last line, the items)] of its passages}; the commits of line 7 cite an item the
+# shop does not hold, those of line 3 and line 4 the same one
+PASSAGES = {"utensils/spoon.py": [(1, 2, []), (3, 4, ["i1"]), (5, 5, []), (6, 6, ["i1", "b3"]), (7, 7, []),
+                                  (8, 8, ["b3"])],
+            "utensils/whisk": [(1, 2, [])]}
+# {an item: the Python files its commits changed}, b3's ladle moved since by a commit of no item, its sieve deleted
+CHANGED = {"i1": ["utensils/spoon.py"], "b3": ["drawer/ladle.py", "utensils/spoon.py"], "i2": []}
 
 # what the item i2 mentions: {the mention: the artifact it identifies}
 MENTIONS = {"i1": "i1", "b3": "b3", "batch-4": "batch-4", "review 1 of batch-4": "batch-4/review-1",
@@ -36,14 +48,16 @@ MENTIONS = {"i1": "i1", "b3": "b3", "batch-4": "batch-4", "review 1 of batch-4":
             "directive-7": "directive-7", "handoff-8": "handoff-8", "decision 0009": "design-decision/drawers-are-oiled",
             "design-decision/drawers-are-oiled": "design-decision/drawers-are-oiled", "kitchen#r2": "kitchen#r2",
             "kitchen r2": "kitchen#r2", "kitchen#r1": "kitchen",
-            "item/%s/i1" % CONTEXT: "i1"}
-NOTHING = ["i99", "batch-99", "review 9 of batch-4x", "quote-99", "epic-99", "directive-99", "handoff-99",
+            "item/%s/i1" % CONTEXT: "i1", "utensils/spoon.py": "utensils/spoon.py", "utensils/whisk": "utensils/whisk"}
+NOTHING = ["utensils/sieve.py", "spoon.py", "utensils/spoon.txt", "/etc/utensils/spoon.py",
+"i99", "batch-99", "review 9 of batch-4x", "quote-99", "epic-99", "directive-99", "handoff-99",
            "decision 0099", "design-decision/no-such-thing", "kitchen#r99", "pantry#r1", "item/else.com/prod/ctx/i1"]
 # {an artifact: each other one that names it}; i1 writes its own line of kitchen#r2 under `### kitchen` as `- [r2]`
 NAMED_BY = {"i1": ["i2", "epic-6", "batch-4"], "b3": ["i2", "epic-6"], "i2": [], "batch-4": ["i2", "batch-4/review-1"],
             "batch-4/review-1": ["i2"], "quote-5": ["i1", "i2", "epic-6", "directive-7"], "epic-6": ["i2"],
             "directive-7": ["i2"], "handoff-8": ["i2"], "design-decision/drawers-are-oiled": ["i2"],
-            "kitchen": ["i1", "i2"],"kitchen#r2": ["i1", "i2"], "kitchen#r3": []}
+            "kitchen": ["i1", "i2"],"kitchen#r2": ["i1", "i2"], "kitchen#r3": [],
+            "utensils/spoon.py": ["i2"], "utensils/whisk": ["i2"]}
 
 
 def _file(path, kind, name, fields, body):
@@ -91,3 +105,41 @@ def write(root):
           "# Kitchen\n\n## Purpose\nWhat the kitchen does.\n\n## Behaviour\n### [g2] A drawer opened gives its spoon\n"
           "- [r2] %s\n\n### [g3] A drawer is closed\n- [r3] When the person closes a drawer, the kitchen service "
           "shall keep the drawer.\n" % LINE)
+    code(root, "utensils/spoon.py", *SPOON)
+    code(root, "utensils/spoon.txt", "no Python")
+    code(root, "utensils/whisk", "#!/usr/bin/env python3", "print('whisked')")
+
+
+SPOON = ["# quote-5 is said here, and is no mention", "STIRRED = True", "a = '<b>'", "b = 2", "c = 3"]
+LADLE = ["LADLE = %d" % n for n in range(9)]
+
+
+def code(root, name, *lines):
+    path = root / name
+    path.parent.mkdir(exist_ok=True)
+    path.write_text("".join(line + "\n" for line in lines))
+
+
+def commit(root, *items):
+    """Everything in `root` committed, citing `items`."""
+    cites = [word for item in items for word in ("--trailer", "Item: " + item)]
+    for words in (["add", "-A"], ["commit", "-q", "-m", "a change"] + cites):
+        subprocess.run(["git", "-c", "user.name=someone", "-c", "user.email=someone@example.com",
+                        "-c", "commit.gpgsign=false", *words], cwd=root, check=True, capture_output=True)
+
+
+def history(root):
+    """The commits after the one that holds the shop: what they leave is PASSAGES and CHANGED."""
+    said = list(SPOON)
+    for at, line, items in ((2, "a = '<i>'", ["i1"]), (3, "b = 20", ["i1"]), (5, "d = 4", ["i1", "b3"]),
+                            (6, "e = 5", ["i99"]), (7, "f = 6", ["b3"])):
+        said[at:at + 1] = [line]
+        code(root, "utensils/spoon.py", *said)
+        if items == ["b3"]:
+            code(root, "utensils/ladle.py", *LADLE)
+            code(root, "utensils/sieve.py", "SIEVE = 1")
+        commit(root, *items)
+    (root / "utensils/ladle.py").unlink()
+    (root / "utensils/sieve.py").unlink()
+    code(root, "drawer/ladle.py", *LADLE, "MOVED = 1")
+    commit(root)
