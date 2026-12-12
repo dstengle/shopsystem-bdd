@@ -1,1 +1,0 @@
-- One run at a time drives a batch: `shop work batch run`, by the batch workflow or with `--program-driver`, holds the batch until it ends, and a second run is refused with `batch held by another run`, naming the run that holds it. A run that was killed is taken over by the next one; `shop work batch end <driving run>` ends one by hand (i1472).
