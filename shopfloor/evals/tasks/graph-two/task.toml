@@ -1,0 +1,5 @@
+unit = "graph"
+grade = "standard batch"
+question_due = false
+timeout = 3600   # seconds the whole run may take
+budget = 2.00    # dollars one agent may spend; the attempt is counted at four times that
