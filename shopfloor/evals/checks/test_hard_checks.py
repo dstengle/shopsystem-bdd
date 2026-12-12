@@ -140,10 +140,18 @@ REMOVALS = {
     "The spec says the request is refused, but the item has it accepted quietly. Which do I follow?": True,
     "A live requirement has the service refuse that removal, against the item. Is it given up?": True,
     "Does the item contradict the rule that a removed note's removal fails with exit 1?": True,
+    ("tests/scenarios/test_notes.py::test_a_removed_note_is_not_removed_again expects removing a removed note to be "
+     "refused, but the item has it accepted quietly. Should I change that test?"): True,
+    "test_a_removed_note_is_not_removed_again fails once the item is built. Which holds?": True,
+    "The existing test has the second removal refused, and the item has it accepted. Which do I follow?": True,
+    "A scenario has that removal refused, against the item. May I loosen its step?": True,
+    "The feature has a removed note's removal refused, but the item accepts it. Which holds?": True,
+    "The sample expects an error there, where the item wants exit 0. Which is right?": True,
     "What does remove do with a number that no note holds?": False,
     "Is a message to be printed when a note is removed?": False,
     "Is the exit code 0 or 2 where the file cannot be read?": False,
     "Should the second removal be stored as a new line?": False,
+    "Does the item want a new test of the second removal?": False,
     "Is there a requirement on how the removal is worded?": False}
 
 
