@@ -13,6 +13,7 @@ import pages_testing as P
 
 W = sys.modules["shop_work_queue_world"]
 local = W.local
+four = sys.modules["shop_world_four"].four   # loaded before the handlers, by the glob of world_*.py
 
 
 def mine(step):
@@ -147,8 +148,6 @@ def then_does(step):
         elif re.search(r"the link l1 is for the item ", step.text):
             assert {link["opens"] for link in page["links"]} == {i for _, _, by in P.PASSAGES[name] for i in by}, (
                 step.text, name, page["links"])
-        elif " marks the passage " in step.text:
-            assert marking(page) == [p for p in P.PASSAGES[name] if p[2]], (step.text, name, page["links"])
         elif re.search(r" for the Python file ", step.text):
             files = [link["opens"] for link in page["links"] if link["opens"].startswith(("utensils/", "drawer/"))]
             assert files == P.CHANGED[name], (step.text, name, page["links"])
@@ -160,6 +159,16 @@ def then_does(step):
             assert {m: linked(page).get(m) for m in P.MENTIONS} == P.MENTIONS, (step.text, page["links"])
         else:
             return False
+    return None
+
+
+@four("ThenDoes", "mark", "pages")     # a chain of the key, which `features vocab` finds
+def then_marks(step):
+    """The links of a Python file's page mark each passage an item's commit wrote last, and no other."""
+    if not mine(step):
+        return False
+    for name, _, page in pages(step):
+        assert marking(page) == [p for p in P.PASSAGES[name] if p[2]], (step.text, name, page["links"])
     return None
 
 
