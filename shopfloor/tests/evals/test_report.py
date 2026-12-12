@@ -4,10 +4,9 @@ record with no reply's text."""
 import json
 
 import pytest
-from evaluation_world import EVALS  # noqa: F401 (it puts evals/ on the path)
+from evaluation_world import MODULES
 
-# isort: split
-import report
+report = MODULES["report"]
 
 
 def plan(tasks=1, attempts=20, margin=20):

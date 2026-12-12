@@ -10,14 +10,10 @@ from collections import Counter
 
 import pytest
 import toolchain
-from evaluation_world import World, committed
+from evaluation_world import MODULES, World, committed
 from plugin_found import CONTEXT
 
-# isort: split
-# evals', which evaluation_world puts on the path
-import agent_call
-import prepare
-import run
+agent_call, gh_stub, prepare, run = (MODULES[n] for n in ("agent_call", "gh_stub", "prepare", "run"))
 
 TWO_REQUESTS = 0.30     # what the scripted claude's transcript costs, on claude-haiku-4-5
 
@@ -228,7 +224,6 @@ def test_the_first_comparison_is_in_form():
 
 
 def test_the_stand_in_gh_opens_a_pull_request_and_lists_it(tmp_path, monkeypatch, capsys):
-    import gh_stub
     monkeypatch.setattr(gh_stub, "CALLS", tmp_path / "calls")
     for words in ("auth status", "pr create --draft --head b", "pr list --head b", "pr list --head c"):
         assert gh_stub.main(words.split()) == 0

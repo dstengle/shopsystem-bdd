@@ -2,6 +2,7 @@
 place of the sample product, a scripted `claude`, and evals/run.py run over them (`World`). No real agent runs: the
 `claude` first on PATH is `CLAUDE` below, which does what `behaviours.json` says of its model, one entry a call (the
 last one again and again), writes the transcript a real one would and prints a final result."""
+import importlib
 import json
 import os
 import shutil
@@ -9,12 +10,30 @@ import subprocess
 import sys
 from pathlib import Path
 
+import shop_run
 from docs_testing import EXAMPLE
 from plugin_found import CONTEXT
 from plumbing import layout
 
 EVALS = CONTEXT / "evals"
-sys.path.insert(0, str(EVALS))
+SHARED = ("prepare", "report", "run")     # names another folder's module may have too, as release/prepare.py has
+
+
+def _modules():
+    """evals/'s modules by name. Every test module of a worker shares one sys.modules and sys.path, so the folder and the
+    SHARED names are taken out again, and another folder's module of such a name is put back."""
+    others = {n: sys.modules.pop(n) for n in SHARED if n in sys.modules}
+    sys.path.insert(0, str(EVALS))
+    try:
+        return {n: importlib.import_module(n) for n in (*SHARED, "agent_call", "attempt_node", "gh_stub")}
+    finally:
+        sys.path.remove(str(EVALS))
+        for name in SHARED:
+            sys.modules.pop(name, None)
+        sys.modules.update(others)
+
+
+MODULES = _modules()
 
 ITEM = """---
 id: item/example.org/notes/notes-cli/i1
@@ -156,13 +175,13 @@ class World:
         (self.bin / "behaviours.json").write_text(json.dumps({"base": base, "other": other}))
 
     def words(self, *more):
-        return [sys.executable, str(EVALS / "run.py"), "e", "--home", str(self.home), "--store", str(self.store), *more]
+        return [EVALS / "run.py", "e", "--home", str(self.home), "--store", str(self.store), *more]
 
     def run(self, *more):
-        return subprocess.run(self.words(*more), env=self.env, capture_output=True, text=True, timeout=300)
+        return shop_run.run(*self.words(*more), env=self.env, timeout=300)
 
     def start(self, *more):
-        return subprocess.Popen(self.words(*more), env=self.env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return shop_run.start(*self.words(*more), env=self.env)
 
     @property
     def folder(self):
