@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/a-program-s-agents-
 kind: design-decision
 summary: "A compiled program's implementer and fixer agents are granted the read-only shell tools grep, sed -n and head beside python3 and git, never one that writes, so a lookup costs no more requests than the usual workflow's."
 date: 2026-12-11
-status: accepted
+status: superseded
 tier: judgement
 by: "the person and the session, 2026-12-11"
 ---
