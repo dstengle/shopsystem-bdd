@@ -237,3 +237,24 @@ shall [x8: service the specification service (constant), x9: service the graph r
     deny(subject: x10, object: x5)
     keep(e2, subject: x9, object: x10)
 ```
+
+## r29
+From: i1469 r29.
+
+```reading
+While an adapter contract holds a node binding for an operation and the node binding has a reviewer and a graph holds a graph node for the operation, when the specification service runs the graph, the graph runner shall keep a node run of the graph node that has an agent prompt that holds a slice rule.
+shall [x7: service the specification service (constant), x8: service the graph runner (constant)]
+  while [x1: adapter contract, x2: node binding, x3: operation, x4: reviewer, x5: graph, x6: graph node]
+    for(x2, x3)
+    in(x2, x1)
+    of(x4, x2)
+    for(x6, x3)
+    in(x6, x5)
+  when
+    request(e1, graph runner.run, subject: x7, object: x5)
+  response [x9: node run, x10: agent prompt, x11: slice rule]
+    of(x9, x6)
+    in(x11, x10)
+    of(x10, x9)
+    keep(e2, subject: x8, object: x9)
+```

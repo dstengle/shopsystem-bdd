@@ -209,3 +209,24 @@ Feature: Graph runner
     Then the graph runner keeps the node run n2
     And the graph node g2 has the node run n2
     And the node run n2 denies the tool call t1
+
+  @g29 @r29
+  Scenario: A node run of a node whose binding has the reviewer role has an agent prompt that tells the reviewer to read files in slices
+    Given a node binding n1
+    And an operation o1
+    And the node binding n1 is for the operation o1
+    And an adapter contract a1
+    And the adapter contract a1 holds the node binding n1
+    And a reviewer r1
+    And the node binding n1 has the reviewer r1
+    And a graph node g2
+    And the graph node g2 is for the operation o1
+    And a graph g1
+    And the graph g1 holds the graph node g2
+    And a slice rule s1
+    And an agent prompt a2
+    When the specification service runs the graph g1
+    Then the agent prompt a2 holds the slice rule s1
+    And the graph runner keeps the node run n2
+    And the graph node g2 has the node run n2
+    And the node run n2 has the agent prompt a2

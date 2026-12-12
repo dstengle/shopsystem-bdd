@@ -138,8 +138,14 @@ def variant(step):
 
 def holds(w, prompt, tool):
     """`the agent prompt a3 holds the agent tool a2`: the prompt each agent node run of the graph was given names the
-    read-only lookup its binding grants, as one to combine with others in one call; the prompt bound to a3 (r27)."""
+    read-only lookup its binding grants, as one to combine with others in one call; the prompt bound to a3 (r27).
+    `the agent prompt a2 holds the slice rule s1`: it tells the agent to find the place first and read only those
+    lines, never the whole of a long file (r29)."""
     said = [a["prompt"] for a in w["asked"]]
+    if w["kinds"].get(tool) == "slice rule":
+        assert said and all(w["bound"][tool] in s and "find the place" in s for s in said), (w["bound"][tool], said)
+        w["bound"][prompt] = said[0]
+        return
     want = P.LOOKED if w["bound"][tool] == P.LOOKUP else w["bound"][tool]
     assert said and all(want in s and "one call" in s for s in said), (want, said)
     w["bound"][prompt] = said[0]

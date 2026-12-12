@@ -718,8 +718,11 @@ object agent tool
 
 object agent prompt kind of text
   relations: holds → agent tool (many)
+  relations: holds → slice rule (one, optional)
 
 object tool call
   attributes: effect: read-only | writing
   relations: for → agent tool (one)
+
+object slice rule kind of text
 ```
