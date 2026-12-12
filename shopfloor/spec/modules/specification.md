@@ -755,13 +755,19 @@ object artifact status
 
 object link
   relations: for → artifact mention | capability (one)
+  relations: for → requirement (one)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
+  relations: has → link back (many)
 
 service pages
   operation open(artifact name)  outcomes: returned → the page | refused: artifact name that identifies no text
 
 object artifact mention
   relations: identifies → text (one, optional)
+  relations: stands for → artifact name (many)
+
+object link back
+  relations: for → text (one)
 ```
