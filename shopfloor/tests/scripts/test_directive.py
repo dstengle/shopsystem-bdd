@@ -94,6 +94,14 @@ def test_a_directive_is_promoted_to_a_design_decision_by_its_id(kept):
     assert directive.find(kept, "directive-1").promoted_to == "design-decision/ex.com/prod/ctx/merge-when-away"
 
 
+def test_a_dropped_directive_promoted_to_a_missing_item_is_refused_naming_the_item(kept):
+    """directives#r14, an If line, takes precedence over r5, the refusal of a directive that is not live."""
+    assert work(kept, "drop", "directive-1", "--why", "Done.").returncode == 0
+    refused = work(kept, "promote", "directive-1", "--to", "i999")
+    assert refused.returncode == 1 and "i999 does not exist" in refused.stderr, refused.stderr
+    assert directive.find(kept, "directive-1").status == "dropped"
+
+
 def test_a_drop_with_no_reason_and_a_missing_directive_are_refused(kept):
     assert "--why is empty" in work(kept, "drop", "directive-1", "--why", " ").stderr
     assert "no directive directive-4" in work(kept, "drop", "directive-4", "--why", "x").stderr
