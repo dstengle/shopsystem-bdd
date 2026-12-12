@@ -94,8 +94,8 @@ PROMPTS = {
         "the whole suite: advance submits the batch once you are done. {lint}\n\n{rules}\n\n"
         "Reply with what you did and your commits, or with one question."),
     "merge": (
-        "Its branch conflicts with {merge} in {files}: merge {merge} into {branch} and settle each file so both items' "
-        "changes hold, the merge commit ending with `Item: {item}`."),
+        "Its branch conflicts with {merge} in {files}: merge {merge} into {branch} and settle each file but a feature file "
+        "so both items' changes hold, the merge commit ending with `Item: {item}`. {features}"),
     "kept": (
         "The commit {kept} on {branch} cites no item of the batch: amend it (or reword it in a rebase of the task's own "
         "commits) so its message ends with the trailer `Item: {item}` as its last paragraph."),
@@ -103,7 +103,7 @@ PROMPTS = {
         "The commit {kept} on {branch} cites no item of the batch and came in through its merge of {merge}, whose task "
         "has repaired it since: take that merge out of {branch} (a rebase of the task's own commits without it, or a "
         "reset to before it with the task's own commits applied again) and merge {merge} as it now stands, so {kept} is "
-        "no longer on {branch}, the merge commit ending with `Item: {item}`."),
+        "no longer on {branch}, the merge commit ending with `Item: {item}`. {features}"),
     "failed": (
         "The whole-suite run of work batch review failed on {branch}: fix the failed tests {failed}, commits ending "
         "with `Item: {item}`."),
@@ -126,6 +126,12 @@ PROMPTS = {
 PROMPT_LINT = ("Before you reply, run your task's lint command as the brief gives it (`shop tools check --root <your "
                "worktree> --base <the batch's base>`), so it checks your own change against the batch's base, not "
                "the task's lay commit, and never the base checkout.")    # build, repair, correct (i1432, i1438)
+PROMPT_FEATURES = (     # merge's and remerge's: a merge that changes one is refused again (batches r379, i1504)
+    "A feature file (a path under the features folder) is never part of the merge: do not settle, edit or generate "
+    "one. Merge with `git merge --no-commit` and, before the merge commit, run `git checkout HEAD -- <the feature "
+    "file>` for each one the merge changed or left in conflict, so it keeps your branch's version as it stood before "
+    "the merge; one your branch does not hold stays as the merge brings it. The shop writes the features again from "
+    "the specification when it submits the batch.")
 PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request names the batch brief
 PROMPT_TIMES = " ({count} times in a row for this reason; a third parks the item)"     # repair's `refused finish`
 PROMPT_REPLY = ("\n\nEnd your reply with one JSON object: {\"outcome\": \"done\"} when you are done, or "
@@ -205,6 +211,7 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
               "times": prompt_times(request), "step": prompt_step(request), "lint": PROMPT_LINT,
+              "features": PROMPT_FEATURES,
               "look": PROMPT_LOOK.format(root=root),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS

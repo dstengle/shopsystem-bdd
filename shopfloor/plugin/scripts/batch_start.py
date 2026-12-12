@@ -11,7 +11,8 @@ has a scenario that already passes before it is built (batch_laid, b488), and so
 on it, directly or not (batches r203, b889); no other item is applied again. Then the base
 gets one commit: `plan.md` with a `pending` task for each kept item, the kept items `in-batch`, and the items given
 back `shaped`. The base checkout's own `spec/` and `features/` are never written, and its branch never switched; a
-failure once the branch is made removes the worktrees and branches made before it is raised again."""
+failure once the branch is made removes the worktrees and branches made before it is raised again. What it prints says
+how the batch is to be driven, by the driver setting (batch_instruction; r426, r430, r431)."""
 import time
 from pathlib import Path
 
@@ -20,10 +21,12 @@ import backlog_lifecycle
 import backlog_report_news
 import batch_applied
 import batch_driver
+import batch_instruction
 import batch_pick
 import batch_publishing
 import batch_timings
 import decision_successor
+import driver_setting
 from batch_git import current_branch, git, locked, remove_tree, trees_dir
 from batch_plan import Batch, Task, commit, next_name, open_batch
 from plumbing import layout, phases, shop_files
@@ -50,6 +53,7 @@ def _build(root, base, pick):
     an item is kept. A failure removes every worktree and branch made before it is raised again."""
     batch_driver.push_prefix(root)      # a malformed `[batch] push` refused before anything is written
     batch_driver.batch_rules(root)      # and a malformed `[batch] rules`
+    driver_setting.chosen(root)         # and a malformed `[batch] driver`
     name = next_name(root)
     forked = git(root, "rev-parse", "HEAD").stdout.strip()
     made = []
@@ -172,6 +176,7 @@ def said(root, batch, pick):
         out.append("%s building: %s" % (batch.name, ", ".join(
             "%s %s" % (t.task, backlog_items.label(i)) for t, i in zip(batch.tasks, pick.picked))))
         out.append("batch brief: %s" % batch_driver.path(root, batch.name))
+        out.append(batch_instruction.said(batch_instruction.of(root, batch.name, driver_setting.chosen(root))))
         out += list(pick.superseded)
         out += list(pick.unrun)          # a kept item whose laid scenarios' run stopped before any (batches r231)
     else:

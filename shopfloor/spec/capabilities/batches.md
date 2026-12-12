@@ -749,3 +749,18 @@ graph: batches.run
 ### [g425] A batch abandoned keeps its run log for its measurement
 - [r425] While a batch has a run log, when the person abandons the batch, the batches service shall keep the run log.
 
+### [g430] A batch started where the settings choose the graph runner says to run it with the graph runner, and how
+- [r430] While a settings file holds a driver setting and the chosen driver of the driver setting is `graph runner`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.
+
+### [g431] A batch started where the settings choose the batch workflow says to run it by the batch workflow, and how
+- [r431] While a settings file holds a driver setting and the chosen driver of the driver setting is `batch workflow`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow`.
+
+### [g426] A batch started where the settings choose no driver says to run it by the batch workflow, and how
+- [r426] While no settings file holds a driver setting, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow`.
+
+### [g428] A batch whose run of the graph ends refused says to carry it on by the batch workflow, and no run holds it
+- [r428] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.
+
+### [g429] A batch whose run of the graph breaks says to carry it on by the batch workflow, and no run holds it
+- [r429] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.
+

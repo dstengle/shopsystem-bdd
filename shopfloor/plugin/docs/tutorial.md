@@ -346,13 +346,14 @@ type:**
 
 > Build what's ready.
 
-**The session does:** it starts the batch, which applies the item to `spec/` on the batch's branch, and hands the
-batch brief to one fresh agent, the batch's driver.
+**The session does:** it starts the batch, which applies the item to `spec/` on the batch's branch, and starts
+what drives it, as the driving instruction it prints says.
 
 ```console
 $ shop work batch start
 batch-1 building: t1 i1 "A command-line notes tool"
 batch brief: .../.shop/worktrees/batch-1-driver/brief.md
+driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
 ```
 
 The start's commit on the task's branch wrote `spec/capabilities/notes.md` with the five lines in its `unbuilt:` list,
@@ -898,6 +899,7 @@ capability's `retired:`, the CLI contract's `requirements` kept to the new ids, 
 $ shop work batch start
 batch-2 building: t1 i2 "The notes kept by a note storage port"
 batch brief: .../.shop/worktrees/batch-2-driver/brief.md
+driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
 $ shop work batch resume batch-2
 batch-2 building: plan .shop/batches/2/plan.md
 t1 i2 "The notes kept by a note storage port": running in .shop/worktrees/batch-2-t1 on batch-2-i2: build note-storage#r1, note-storage#r2, notes#r6, notes#r7, notes#r8, notes#r9, notes#r10; then shop work batch done batch-2 t1, or shop work batch park batch-2 i2 --question <text>

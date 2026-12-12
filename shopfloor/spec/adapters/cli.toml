@@ -1007,6 +1007,9 @@ requirements = [
   "batches#r388: While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds an audit command that holds the workspace of a task of the batch.",
   "batches#r392: While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable and keep a test command in the batch brief that holds the workspace of a task of the batch.",
   "batches#r393: While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.",
+  "batches#r426: While no settings file holds a driver setting, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow`.",
+  "batches#r430: While a settings file holds a driver setting and the chosen driver of the driver setting is `graph runner`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.",
+  "batches#r431: While a settings file holds a driver setting and the chosen driver of the driver setting is `batch workflow`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow`.",
 ]
 
 [operations."batches.resume"]
@@ -2128,6 +2131,7 @@ requirements = [
   "shop#r25: While a settings file holds an agent role and the agent effort of the agent role does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the agent role.",
   "shop#r26: While a settings file holds an agent role and the plugin agent of the agent role does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the agent role.",
   "shop#r27: While a settings file holds a node setting and the node setting does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the node setting.",
+  "shop#r28: While a settings file holds a driver setting and the driver setting does not conform to the delivery settings form, if the person inspects the shop, then the shop service shall fail the check and name the driver setting.",
 ]
 
 [operations."batches.advance"]
@@ -2663,6 +2667,8 @@ requirements = [
   "batches#r421: While a batch is not `awaiting-merge` and `langgraph` is `installed` and a graph run of the batch has an operation outcome and the batch has a proposed change, when the person runs the batch with the graph runner, the batches service shall return the operation outcome and name the proposed change.",
   "batches#r422: While a batch is not `awaiting-merge` and `langgraph` is `missing`, if the person runs the batch with the graph runner, then the batches service shall refuse the request and name `langgraph` and the version of `langgraph` that the plugin pins.",
   "batches#r423: When the person runs a batch without the graph runner, the batches service shall not keep a graph run of the batch.",
+  "batches#r428: While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `refused`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.",
+  "batches#r429: While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.",
 ]
 [operations."batches.run".parameters]
 batch = { positional = 1, example = "batch-1" }

@@ -20,7 +20,7 @@ def workflow_text():
 def test_every_template_s_fixed_words_are_the_batch_workflow_s():
     text = workflow_text()
     for name, template in {**lp.PROMPTS, "rules": lp.PROMPT_RULES, "brief": lp.PROMPT_BRIEF,
-                           "lint": lp.PROMPT_LINT}.items():
+                           "lint": lp.PROMPT_LINT, "features": lp.PROMPT_FEATURES}.items():
         for fixed, *_ in string.Formatter().parse(template):
             for part in re.split(r"\n\n", fixed):
                 assert part in text, "%s: %r is not batch.js's text" % (name, part)
@@ -98,6 +98,22 @@ def test_a_repair_after_a_refused_submit_settles_by_its_reason():
                     errors=[{"reason": "breaking scenario", "names": ["scenario:pkg/f.py::s"]}])
     said = filled("implementers.repair", {"file": ["pkg/f.py"]}, breaking)
     assert 'fix the failed tests ["pkg/f.py::s"]' in said
+
+
+def test_a_repair_that_merges_a_branch_says_a_feature_file_is_never_part_of_the_merge():
+    """i1504: a merge that settles or regenerates a feature file is refused a second time (batches r379), so both
+    prompts that merge a branch say to keep the own branch's version, and how; no other repair's does."""
+    conflict = {"node": "batches.submit", "outcome": "refused", "reason": "conflicting kept change", "errors": []}
+    uncited = dict(conflict, reason="kept change citing no item")
+    merged = {"branch": "batch-7-i3", "file": ["x.py"], "kept change": "abc1234"}
+    for because in (conflict, uncited):
+        said = filled("implementers.repair", merged, because)
+        assert "A feature file (a path under the features folder) is never part of the merge" in said, because
+        assert "do not settle, edit or generate one" in said and "`git merge --no-commit`" in said, because
+        assert "`git checkout HEAD -- <the feature file>`" in said, because
+    assert "settle each file but a feature file so both" in filled("implementers.repair", merged, conflict)
+    for because in (uncited, dict(conflict, reason="breaking scenario")):
+        assert "feature file" not in filled("implementers.repair", {"kept change": "abc1234"}, because), because
 
 
 def test_a_correction_names_its_finding_and_a_review_its_brief_alone():

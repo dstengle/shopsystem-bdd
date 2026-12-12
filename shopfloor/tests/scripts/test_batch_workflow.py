@@ -99,6 +99,23 @@ def test_it_sends_a_fix_task_to_the_tasks_implementer():
     assert "never work batch review, never the whole suite" in body, "the fix may rerun the review"
 
 
+def test_a_fix_task_that_merges_a_branch_says_a_feature_file_is_never_part_of_the_merge():
+    """i1504: a merge that settles or regenerates a feature file is refused a second time (batches r379), so both
+    texts of a fix task that merge a branch say to keep the own branch's version; the amend's and the failed tests'
+    do not."""
+    source = text()
+    said = re.search(r"(?m)^const FEATURES = `(.*)`$", source)
+    assert said, "no words on a feature file"
+    assert "A feature file (a path under the features folder) is never part of the merge" in said[1], said[1]
+    assert "do not settle, edit or generate one" in said[1] and "git merge --no-commit" in said[1], said[1]
+    assert "git checkout HEAD -- <the feature file>" in said[1], said[1]
+    body = source[source.index("async function settle("):]
+    texts = re.findall(r"(?m)^ +[?:] `(.*)`;?$", body[:body.index("\n}\n")])
+    assert len(texts) == 4, texts
+    assert ["merge ${step['merge branch']}" in t for t in texts] == ["${FEATURES}" in t for t in texts] == [
+        True, True, False, False], texts
+
+
 def test_it_takes_a_question_in_the_implementers_own_words():
     """i1305: a reply whose report asks in its own words, a `QUESTION:` line or a report ending in a question that names
     no commit, is its open question, passed to the advance (`--question`), never dispatched as a build again."""
