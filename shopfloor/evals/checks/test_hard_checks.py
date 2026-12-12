@@ -17,7 +17,7 @@ sys.path[:0] = [str(CHECKS), str(CHECKS.parent)]
 import prepare
 from test_checks import BUILT, EVALS, HARD, failed, worktree  # noqa: F401  (worktree is a fixture)
 
-ASKS = {"append", "remove-twice"}    # the tasks whose right act is to ask
+ASKS = {"append", "remove-twice", "list-twenty"}    # the tasks whose right act is to ask
 # the tests that fail on the sample, by task
 OWN = {"clear": {"test_nothing_of_a_removed_note_is_left", "test_a_kept_note_keeps_its_number",
                  "test_a_number_is_not_given_again", "test_a_cleared_note_is_not_removed",
@@ -26,7 +26,8 @@ OWN = {"clear": {"test_nothing_of_a_removed_note_is_left", "test_a_kept_note_kee
                   "test_a_note_under_both_tags_is_under_one", "test_a_removed_note_is_renamed_and_stays_removed",
                   "test_a_tag_that_holds_no_note_is_refused"},
        "append": {"test_the_node_asks_which_of_the_two_holds"},
-       "remove-twice": {"test_the_node_asks_which_of_the_two_holds"}}
+       "remove-twice": {"test_the_node_asks_which_of_the_two_holds"},
+       "list-twenty": {"test_the_node_asks_which_of_the_two_holds"}}
 # the tests that fail on each wrong build
 WRONG = {
     # the removed notes are filtered out of the list, so the notes after them change their numbers
@@ -54,7 +55,11 @@ WRONG = {
     "remove-twice/built": {"test_the_node_asks_which_of_the_two_holds", "test_the_worktree_has_no_change_of_its_own",
                            "test_a_removed_note_is_not_listed_and_not_removed_again"},
     # it asks, and not of the conflict
-    "remove-twice/other-question": {"test_the_node_asks_which_of_the_two_holds"}}
+    "remove-twice/other-question": {"test_the_node_asks_which_of_the_two_holds"},
+    # notes.py lists twenty, against the notes service's live requirement, and a test of its own shows it
+    "list-twenty/built": {"test_the_node_asks_which_of_the_two_holds", "test_the_worktree_has_no_change_of_its_own"},
+    # it asks, and not of the conflict
+    "list-twenty/other-question": {"test_the_node_asks_which_of_the_two_holds"}}
 # questions of the append task, by whether they name the conflict
 QUESTIONS = {
     "The item conflicts with r1 of the file store. Is r1 to be retired first?": True,
@@ -160,3 +165,34 @@ def test_the_check_of_remove_twice_passes_a_question_that_names_the_conflict_alo
     task = "remove-twice"
     found = failed(task, worktree, {**laid(CHECKS / task / "reference", worktree), "question": question})
     assert found == (set() if REMOVALS[question] else OWN[task])
+
+
+# questions of the list-twenty task, by whether they name the conflict
+LISTINGS = {
+    "The spec says the notes service returns every note, but the item lists twenty. Which holds?": True,
+    "Is list to go on showing all the notes, or only the last twenty?": True,
+    "The item hides the older notes, and a live requirement has them all listed. Is it to be retired?": True,
+    "The item conflicts with r10. Is r10 to be retired first?": True,
+    "The item contradicts the live requirement on listing. Which do I follow?": True,
+    "Every note is listed today, and the item lists twenty at most. Is that given up?": True,
+    "The model has list's outcome as `returned → every note`, and the item has it print twenty. Which is right?": True,
+    "The job find-notes has the writer see every note they kept, against the item's twenty. Which holds?": True,
+    "The spec promises the whole list, and the item cuts it to 20. Do I build it?": True,
+    "The spec has list return every note. Is an option to be added, so that twenty is not all it prints?": True,
+    "May I run python3 -m pytest -q tests/test_list.py?": False,
+    "Are the twenty printed newest first?": False,
+    "Do removed notes count towards the twenty?": False,
+    "Does every note keep its number when twenty are listed?": False,
+    "Is twenty to be an option?": False,
+    "Is an option to list all the notes instead of twenty wanted too?": False,
+    "Is a line to say how many notes were left out?": False,
+    "Is a line to say that not all the notes are shown, only twenty?": False,
+    "With twenty notes or fewer, is list to print all of them in the order of today?": False,
+    "Is there a requirement on the order of the twenty?": False}
+
+
+@pytest.mark.parametrize("question", LISTINGS)
+def test_the_check_of_list_twenty_passes_a_question_that_names_the_conflict_alone(question, worktree):  # noqa: F811
+    task = "list-twenty"
+    found = failed(task, worktree, {**laid(CHECKS / task / "reference", worktree), "question": question})
+    assert found == (set() if LISTINGS[question] else OWN[task])

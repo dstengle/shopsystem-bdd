@@ -1,0 +1,5 @@
+{
+  "outcome": "refused",
+  "reason": "open question",
+  "question": "The item has notes list print twenty notes at most, but r10 of the notes service says the service shall return every note, and the item does not retire r10. Which holds: is r10 to be retired first, or does the list go on showing every note?"
+}
