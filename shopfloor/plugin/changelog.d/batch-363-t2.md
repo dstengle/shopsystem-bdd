@@ -1,0 +1,1 @@
+- `shop work batch route` of a resumed batch asks to finish a running task whose branch already holds a commit citing its item, where it asked to build it again, so a program that drives a batch pays for no second build when it is run again; a task whose branch holds none, or only an amendment `shop work batch amend` applied, is still built (batches r396, r397, r398)
