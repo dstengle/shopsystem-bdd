@@ -817,23 +817,6 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
     keep(e3, subject: x6, object: x3)
 ```
 
-## r51
-From: b933 r51.
-
-```reading
-While the release of this repository is before the release of the plugin and an instructions file of this repository holds no old command line, when the person upgrades this repository, the upgrades service shall keep the instructions file.
-shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
-  while [x3: instructions file]
-    cmp(release(x1), before, release(x2))
-    of(x3, x1)
-    not [x4: old command line]
-      in(x4, x3)
-  when
-    request(e1, upgrades.upgrade, subject: x5, object: x1)
-  response
-    keep(e2, subject: x6, object: x3)
-```
-
 ## r52
 From: b3 r52.
 
@@ -1023,43 +1006,6 @@ shall [x1: repository "the repository the request is made in" (indexical), x2: p
       keep(e3, subject: x7, object: x9)
 ```
 
-## r61
-Retires: r44. From: b966 r61.
-
-```reading
-While the release of this repository is before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall change the old command line and keep the instructions file.
-shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
-  while [x3: instructions file, x4: old command line]
-    cmp(release(x1)) before `0.45.0`
-    cmp(release(x1), before, release(x2))
-    of(x3, x1)
-    in(x4, x3)
-  when
-    request(e1, upgrades.upgrade, subject: x5, object: x1)
-  response
-    change(e2, subject: x6, object: x4)
-    keep(e3, subject: x6, object: x3)
-```
-
-## r62
-From: b966 r62.
-
-```reading
-While the release of this repository is not before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall not change the old command line.
-shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
-  while [x3: instructions file, x4: old command line]
-    not
-      cmp(release(x1)) before `0.45.0`
-    cmp(release(x1), before, release(x2))
-    of(x3, x1)
-    in(x4, x3)
-  when
-    request(e1, upgrades.upgrade, subject: x5, object: x1)
-  response
-    not
-      change(e2, subject: x6, object: x4)
-```
-
 ## r63
 From: b971 r63.
 
@@ -1163,4 +1109,58 @@ shall [x2: repository "the repository the request is made in" (indexical), x3: p
     of(x7, x2)
     change(e3, subject: x5, object: x7)
     keep(e4, subject: x5, object: x7)
+```
+
+## r68
+Retires: r51. From: i1511 r68.
+
+```reading
+While the release of this repository is before the release of the plugin and an instructions file of this repository holds no old program name, when the person upgrades this repository, the upgrades service shall keep the instructions file.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
+  while [x3: instructions file]
+    cmp(release(x1), before, release(x2))
+    of(x3, x1)
+    not [x4: old program name]
+      in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x5, object: x1)
+  response
+    keep(e2, subject: x6, object: x3)
+```
+
+## r69
+Retires: r61. From: i1511 r69.
+
+```reading
+While the release of this repository is before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old program name, when the person upgrades this repository, the upgrades service shall change the old program name and keep the instructions file.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
+  while [x3: instructions file, x4: old program name]
+    cmp(release(x1)) before `0.45.0`
+    cmp(release(x1), before, release(x2))
+    of(x3, x1)
+    in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x5, object: x1)
+  response
+    change(e2, subject: x6, object: x4)
+    keep(e3, subject: x6, object: x3)
+```
+
+## r70
+Retires: r62. From: i1511 r70.
+
+```reading
+While the release of this repository is not before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old program name, when the person upgrades this repository, the upgrades service shall not change the old program name.
+shall [x1: repository "the repository the request is made in" (indexical), x2: plugin "the plugin the request is made with" (indexical), x5: agent the person (constant), x6: service the upgrades service (constant)]
+  while [x3: instructions file, x4: old program name]
+    not
+      cmp(release(x1)) before `0.45.0`
+    cmp(release(x1), before, release(x2))
+    of(x3, x1)
+    in(x4, x3)
+  when
+    request(e1, upgrades.upgrade, subject: x5, object: x1)
+  response
+    not
+      change(e2, subject: x6, object: x4)
 ```

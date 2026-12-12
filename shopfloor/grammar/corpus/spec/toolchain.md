@@ -184,24 +184,6 @@ shall [x2: Python interpreter "the Python interpreter `tools` runs the analysis 
     name(e3, subject: x5, object: x1)
 ```
 
-## r13
-From: analysis-tools#r46, reworded in request words (0.38.0).
-
-```reading
-While an analysis tool is `uninstallable` and the environment of the Python interpreter is `virtualenv`, if the person installs the toolchain, then the toolchain service shall return the pip command of the analysis tool, refuse the request and name the analysis tool.
-shall [x2: Python interpreter "the Python interpreter `tools` runs the analysis tools with" (indexical), x3: agent the person (constant), x4: toolchain "the toolchain of this repository" (indexical), x5: service the toolchain service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x1: analysis tool]
-    presence(x1) = `uninstallable`
-    environment(x2) = `virtualenv`
-  if
-    request(e1, toolchain.install, subject: x3, object: x4)
-  response [x6: pip command]
-    of(x6, x1)
-    return(e2, subject: x5, object: x6)
-    refuse(e3, subject: x5, object: x7)
-    name(e4, subject: x5, object: x1)
-```
-
 ## r14
 From: analysis-tools#r62, reworded in request words (0.38.0).
 
@@ -379,23 +361,6 @@ shall [x2: repository "the repository the request is made in" (indexical), x5: s
       change(e2, subject: x5, object: x6)
 ```
 
-## r27
-From: b1085 r27.
-
-```reading
-While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the install command of the toolchain.
-shall [x2: agent the person (constant), x4: service the language service (constant), x5: request "the request the trigger makes" (indexical), x6: toolchain "the toolchain of this repository" (indexical)]
-  while [x1: grammar tool]
-    presence(x1) = `missing`
-  if [x3: requirement]
-    request(e1, language.parse, subject: x2, object: x3)
-  response [x7: install command]
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
-    of(x7, x6)
-    name(e4, subject: x4, object: x7)
-```
-
 ## r28
 From: b1085 r28.
 
@@ -412,71 +377,6 @@ shall [x1: grammar tool `gf` (constant), x2: file `dpkg-deb` (constant), x3: Pyt
   response
     request(e2, toolchain.install, subject: x6, object: x1)
     complete(e3, subject: x6, object: x7)
-```
-
-## r29
-From: b1085 r29.
-
-```reading
-While `pgf` is `missing` and no analysis tool is `uninstallable` and the management of the Python interpreter is `externally-managed`, if the person installs the toolchain, then the toolchain service shall refuse the request and name the venv command of the toolchain and the install command of the toolchain.
-shall [x1: grammar tool `pgf` (constant), x3: Python interpreter "the Python interpreter `tools` runs the analysis tools with" (indexical), x4: agent the person (constant), x5: toolchain "the toolchain of this repository" (indexical), x6: service the toolchain service (constant), x7: request "the request the trigger makes" (indexical)]
-  while
-    presence(x1) = `missing`
-    not [x2: analysis tool]
-      presence(x2) = `uninstallable`
-    management(x3) = `externally-managed`
-  if
-    request(e1, toolchain.install, subject: x4, object: x5)
-  response [x8: venv command, x9: install command]
-    refuse(e2, subject: x6, object: x7)
-    of(x8, x5)
-    name(e3, subject: x6, object: x8)
-    of(x9, x5)
-    name(e4, subject: x6, object: x9)
-```
-
-## r30
-Retires: r23. From: b1122 r30.
-
-```reading
-While a grammar tool is `missing` and this repository holds an index file and the platform of the toolchain is `supported`, when a session starts, the toolchain service shall notify the session of the install command of the toolchain and `without asking the person` and change no file.
-shall [x2: repository "the repository the request is made in" (indexical), x4: toolchain "the toolchain of this repository" (indexical), x7: service the toolchain service (constant), x9: text `without asking the person` (constant)]
-  while [x1: grammar tool, x3: index file, x5: platform]
-    presence(x1) = `missing`
-    in(x3, x2)
-    of(x5, x4)
-    support(x5) = `supported`
-  when [x6: session]
-    start(e1, subject: x6)
-  response [x8: install command]
-    of(x8, x4)
-    notify(e2, subject: x7, object: x6, of: x8)
-    notify(e3, subject: x7, object: x6, of: x9)
-    not [x10: file]
-      change(e4, subject: x7, object: x10)
-```
-
-## r31
-Retires: r24. From: b1122 r31.
-
-```reading
-While a grammar tool has a version that the plugin does not pin and this repository holds an index file and the platform of the toolchain is `supported`, when a session starts, the toolchain service shall notify the session of the install command of the toolchain and `without asking the person` and change no file.
-shall [x3: plugin "the plugin the request is made with" (indexical), x4: repository "the repository the request is made in" (indexical), x6: toolchain "the toolchain of this repository" (indexical), x9: service the toolchain service (constant), x11: text `without asking the person` (constant)]
-  while [x1: grammar tool, x2: version, x5: index file, x7: platform]
-    not
-      pin(subject: x3, object: x2)
-    of(x2, x1)
-    in(x5, x4)
-    of(x7, x6)
-    support(x7) = `supported`
-  when [x8: session]
-    start(e1, subject: x8)
-  response [x10: install command]
-    of(x10, x6)
-    notify(e2, subject: x9, object: x8, of: x10)
-    notify(e3, subject: x9, object: x8, of: x11)
-    not [x12: file]
-      change(e4, subject: x9, object: x12)
 ```
 
 ## r32
@@ -497,4 +397,104 @@ shall [x2: repository "the repository the request is made in" (indexical), x4: t
     notify(e2, subject: x7, object: x6, of: x8)
     not [x9: file]
       change(e3, subject: x7, object: x9)
+```
+
+## r33
+Retires: r13. From: i1511 r33.
+
+```reading
+While an analysis tool is `uninstallable` and the environment of the Python interpreter is `virtualenv`, if the person installs the toolchain, then the toolchain service shall return the pip installation of the analysis tool, refuse the request and name the analysis tool.
+shall [x2: Python interpreter "the Python interpreter `tools` runs the analysis tools with" (indexical), x3: agent the person (constant), x4: toolchain "the toolchain of this repository" (indexical), x5: service the toolchain service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: analysis tool]
+    presence(x1) = `uninstallable`
+    environment(x2) = `virtualenv`
+  if
+    request(e1, toolchain.install, subject: x3, object: x4)
+  response [x6: pip installation]
+    of(x6, x1)
+    return(e2, subject: x5, object: x6)
+    refuse(e3, subject: x5, object: x7)
+    name(e4, subject: x5, object: x1)
+```
+
+## r34
+Retires: r27. From: i1511 r34.
+
+```reading
+While a grammar tool is `missing`, if the person parses a requirement, then the language service shall refuse the request and name the grammar tool and the installation of the toolchain.
+shall [x2: agent the person (constant), x4: service the language service (constant), x5: request "the request the trigger makes" (indexical), x6: toolchain "the toolchain of this repository" (indexical)]
+  while [x1: grammar tool]
+    presence(x1) = `missing`
+  if [x3: requirement]
+    request(e1, language.parse, subject: x2, object: x3)
+  response [x7: installation]
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
+    of(x7, x6)
+    name(e4, subject: x4, object: x7)
+```
+
+## r35
+Retires: r29. From: i1511 r35.
+
+```reading
+While `pgf` is `missing` and no analysis tool is `uninstallable` and the management of the Python interpreter is `externally-managed`, if the person installs the toolchain, then the toolchain service shall refuse the request and name the virtualenv creation of the toolchain and the installation of the toolchain.
+shall [x1: grammar tool `pgf` (constant), x3: Python interpreter "the Python interpreter `tools` runs the analysis tools with" (indexical), x4: agent the person (constant), x5: toolchain "the toolchain of this repository" (indexical), x6: service the toolchain service (constant), x7: request "the request the trigger makes" (indexical)]
+  while
+    presence(x1) = `missing`
+    not [x2: analysis tool]
+      presence(x2) = `uninstallable`
+    management(x3) = `externally-managed`
+  if
+    request(e1, toolchain.install, subject: x4, object: x5)
+  response [x8: virtualenv creation, x9: installation]
+    refuse(e2, subject: x6, object: x7)
+    of(x8, x5)
+    name(e3, subject: x6, object: x8)
+    of(x9, x5)
+    name(e4, subject: x6, object: x9)
+```
+
+## r36
+Retires: r30. From: i1511 r36.
+
+```reading
+While a grammar tool is `missing` and this repository holds an index file and the platform of the toolchain is `supported`, when a session starts, the toolchain service shall notify the session of the installation of the toolchain and `without asking the person` and change no file.
+shall [x2: repository "the repository the request is made in" (indexical), x4: toolchain "the toolchain of this repository" (indexical), x7: service the toolchain service (constant), x9: text `without asking the person` (constant)]
+  while [x1: grammar tool, x3: index file, x5: platform]
+    presence(x1) = `missing`
+    in(x3, x2)
+    of(x5, x4)
+    support(x5) = `supported`
+  when [x6: session]
+    start(e1, subject: x6)
+  response [x8: installation]
+    of(x8, x4)
+    notify(e2, subject: x7, object: x6, of: x8)
+    notify(e3, subject: x7, object: x6, of: x9)
+    not [x10: file]
+      change(e4, subject: x7, object: x10)
+```
+
+## r37
+Retires: r31. From: i1511 r37.
+
+```reading
+While a grammar tool has a version that the plugin does not pin and this repository holds an index file and the platform of the toolchain is `supported`, when a session starts, the toolchain service shall notify the session of the installation of the toolchain and `without asking the person` and change no file.
+shall [x3: plugin "the plugin the request is made with" (indexical), x4: repository "the repository the request is made in" (indexical), x6: toolchain "the toolchain of this repository" (indexical), x9: service the toolchain service (constant), x11: text `without asking the person` (constant)]
+  while [x1: grammar tool, x2: version, x5: index file, x7: platform]
+    not
+      pin(subject: x3, object: x2)
+    of(x2, x1)
+    in(x5, x4)
+    of(x7, x6)
+    support(x7) = `supported`
+  when [x8: session]
+    start(e1, subject: x8)
+  response [x10: installation]
+    of(x10, x6)
+    notify(e2, subject: x9, object: x8, of: x10)
+    notify(e3, subject: x9, object: x8, of: x11)
+    not [x12: file]
+      change(e4, subject: x9, object: x12)
 ```

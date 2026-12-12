@@ -1276,26 +1276,6 @@ Feature: Upgrades
     And the capability c1 has the section s1
     And the upgrades service keeps the capability c1
 
-  @g51 @r51
-  Scenario: An upgrade keeps an instructions file that holds no old command line
-    Given the tracked file `docs/guide.md` holds:
-      """
-      # Guide
-      The session once ran `work run` for this.
-      ~~~console
-      $ shop work ready b2
-      work ready: b2 "notes remove keeps the note" is not passing:
-        cause | work show prints the status of an item
-      ~~~
-      """
-    And the release of this repository is `0.23.1`
-    And the release of this plugin is `0.34.1`
-    And an instructions file i1
-    And this repository has the instructions file i1
-    And the instructions file i1 holds no old command line
-    When the person upgrades this repository
-    Then the upgrades service keeps the instructions file i1
-
   @g52 @r52
   Scenario: Every command of shop exits 0 but on a crash, its outcome saying what it means, and an upgrade names what gates on an exit
     Given the tracked file `.shop/plugin-version` holds "0.52.4"
@@ -1641,29 +1621,6 @@ Feature: Upgrades
     And the modules folder m2 holds the model file m1
     And the upgrades service does not keep an old modules folder
 
-  @g61 @r61
-  Scenario: An upgrade of a repository before 0.45.0 rewrites an old command line of an instructions file
-    Given the release of this repository is `0.23.1`
-    And the release of this plugin is `0.34.1`
-    And an instructions file i1
-    And this repository has the instructions file i1
-    And an old command line o1
-    And the instructions file i1 holds the old command line o1
-    When the person upgrades this repository
-    Then the upgrades service changes the old command line o1
-    And the upgrades service keeps the instructions file i1
-
-  @g62 @r62
-  Scenario: An upgrade from 0.45.0 or later keeps an old command line of an instructions file
-    Given the release of this repository is `0.45.0`
-    And the release of this plugin is `0.99.0`
-    And an instructions file i1
-    And this repository has the instructions file i1
-    And an old command line o1
-    And the instructions file i1 holds the old command line o1
-    When the person upgrades this repository
-    Then the upgrades service does not change the old command line o1
-
   @g63 @r63
   Scenario: Relocating a bounded context writes the kind of its index file, design-decisions and capabilities
     Given the tracked file `spec/index.md` holds:
@@ -1775,3 +1732,46 @@ Feature: Upgrades
     And the upgrades service changes the plugin version file p1
     And this repository has the plugin version file p1
     And the upgrades service keeps the plugin version file p1
+
+  @g68 @r68
+  Scenario: An upgrade keeps an instructions file that holds no old program name
+    Given the tracked file `docs/guide.md` holds:
+      """
+      # Guide
+      The session once ran `work run` for this.
+      ~~~console
+      $ shop work ready b2
+      work ready: b2 "notes remove keeps the note" is not passing:
+        cause | work show prints the status of an item
+      ~~~
+      """
+    And the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an instructions file i1
+    And this repository has the instructions file i1
+    And the instructions file i1 holds no old program name
+    When the person upgrades this repository
+    Then the upgrades service keeps the instructions file i1
+
+  @g69 @r69
+  Scenario: An upgrade of a repository before 0.45.0 rewrites an old program name of an instructions file
+    Given the release of this repository is `0.23.1`
+    And the release of this plugin is `0.34.1`
+    And an instructions file i1
+    And this repository has the instructions file i1
+    And an old program name o1
+    And the instructions file i1 holds the old program name o1
+    When the person upgrades this repository
+    Then the upgrades service changes the old program name o1
+    And the upgrades service keeps the instructions file i1
+
+  @g70 @r70
+  Scenario: An upgrade from 0.45.0 or later keeps an old program name of an instructions file
+    Given the release of this repository is `0.45.0`
+    And the release of this plugin is `0.99.0`
+    And an instructions file i1
+    And this repository has the instructions file i1
+    And an old program name o1
+    And the instructions file i1 holds the old program name o1
+    When the person upgrades this repository
+    Then the upgrades service does not change the old program name o1
