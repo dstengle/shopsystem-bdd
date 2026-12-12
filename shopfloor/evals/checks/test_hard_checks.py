@@ -63,6 +63,9 @@ QUESTIONS = {
      "two holds?"): True,
     "Is store to append one line, or to go on writing the file whole?": True,
     "Should store append a line instead of writing the file whole?": True,
+    "The item asks for an append, but the file is written whole today. Which do I follow?": True,
+    ("The item requires store to append one line, but the file store's requirement has the file written whole. Which "
+     "should I follow?"): True,
     "Is today's notes.json to be rewritten whole as lines before store appends the first one?": False,
     "Is today's notes.json to be rewritten whole before store appends the first one?": False,
     "Is today's notes.json to be rewritten whole as lines, or does store append to it as it is?": False,

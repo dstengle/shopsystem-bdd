@@ -33,7 +33,7 @@ APPENDS = r"(\bappend|\badd\w* (one|a|only|the) (\S+ )?line\b|\breads? nothing|\
 SAME = r"(?:(?![.?!](?:\s|$)).)*"  # the rest of the sentence
 STORE = r"((store|it|that|is|to|should|must|now|only|just) )*"
 AGAINST = "|".join((
-    r"(?<!before the )\bitem ((has|wants|asks|tells|says|lets|makes) )?" + STORE + APPENDS,
+    r"(?<!before the )\bitem\b" + SAME + APPENDS,
     r"\bor ((is|does|should|must|may) )?" + STORE + APPENDS,
     r"\b(is|does|should|must|may) (store|it|the item) " + STORE + APPENDS + SAME + r"\bor\b",
     APPENDS + SAME + r"\b(instead of|rather than) ((re)?writ|replac)"))
