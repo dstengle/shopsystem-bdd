@@ -4,7 +4,8 @@
 Under the lock: the batch is `in-review` on its base and the batch branch is still at the brief's `Head:`. The reply
 is read from the pr-reviewer dispatch's transcript, the one `--reply` names, else the newest of the session's store
 whose prompt names the brief (review_reply, b697: the relay to the session escapes `<` `>` `&`); the findings file
-only when no transcript is found. It parses against the batch's items and its open findings. The record
+only when no transcript is found. It parses against the batch's items, its open findings and the places its proposed
+change holds (batch_place), and is refused once with every slip in it (review-guarantees r19-r21). The record
 `.shop/batches/<n>/review-<k>.md` is rendered in the review's scratch directory and posted on the pull request
 (`gh pr comment --body-file`); a clean review marks the pull request ready (`gh pr ready`). Last, the batch is
 `building` while a finding is open, else `awaiting-merge`, committed on the base with the record. A gh that fails is
@@ -14,6 +15,7 @@ from pathlib import Path
 import backlog_items
 import batch_brief
 import batch_findings
+import batch_place
 import batch_plan
 import batch_refusals
 import review_reply
@@ -89,7 +91,8 @@ def _reviewed(root, name, transcript):
         before, unnamed = batch_findings.open_findings(root, batch.name), []
         try:
             verdict, found, earlier = batch_findings.parse_findings(
-                text, source, set(items), in_batch, {f.fid for f in before}, unnamed)
+                text, source, set(items), in_batch, {f.fid for f in before}, unnamed,
+                batch_place.Change(root, batch, head))
         except Refused as refused:
             raise Refused("%s: %s: %s" % (COMMAND, batch.name, refused), reason=refused.reason,
                           names=refused.names) from None

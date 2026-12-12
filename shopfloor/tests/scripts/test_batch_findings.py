@@ -88,13 +88,15 @@ OUTSIDE_FORM = {
 
 @pytest.mark.parametrize("case", sorted(OUTSIDE_FORM))
 def test_a_reply_outside_the_findings_form_is_refused_with_the_reason(case):
-    """review-guarantees r17 (batch-328 f1): every way a reply breaks the findings form is refused with the
+    """review-guarantees r19 (batch-328 f1): every way a reply breaks the findings form is refused with the
     `reply outside the findings form` reason, naming the reply and the line."""
     text, named = OUTSIDE_FORM[case]
     with pytest.raises(Refused) as refused:
         parse(text, open_ids=("f1",) if "Earlier" in text else ())
     said = str(refused.value)
-    assert refused.value.reason == batch_findings.OUTSIDE and refused.value.names == ["file:" + REL], said
+    reply, *slips = refused.value.names
+    assert refused.value.reason == batch_findings.OUTSIDE and reply == "file:" + REL, said
+    assert len(slips) == 1 and slips[0].startswith("slip:") and named in slips[0], slips
     assert said.startswith("%s: %s: " % (REL, batch_findings.OUTSIDE)) and named in said, said
 
 

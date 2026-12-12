@@ -282,27 +282,6 @@ shall [x6: service the reviews service (constant)]
     initiates(e3, subject: x6, status(x3) = `fixed`)
 ```
 
-## r17
-From: i1387 r17.
-
-```reading
-While a review folder of a batch holds a findings file that holds a reply and the reply does not conform to the findings form, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the reply and the `reply outside the findings form` reason.
-shall [x5: artifact the findings form (constant), x8: service the reviews service (constant), x9: request "the request the trigger makes" (indexical), x10: reason `reply outside the findings form` (parameter)]
-  while [x1: review folder, x2: batch, x3: findings file, x4: reply]
-    of(x1, x2)
-    in(x4, x3)
-    in(x3, x1)
-    not
-      conforms(x4, x5)
-  if [x6: session, x7: review]
-    of(x7, x2)
-    request(e1, reviews.conclude, subject: x6, object: x7)
-  response
-    refuse(e2, subject: x8, object: x9)
-    name(e3, subject: x8, object: x4)
-    name(e4, subject: x8, object: x10)
-```
-
 ## r18
 From: i1428 r18.
 
@@ -326,4 +305,107 @@ shall [x10: service the reviews service (constant)]
     cite#2(subject: x12, object: x6)
     in(x12, x11)
     keep(e2, subject: x10, object: x11)
+```
+
+## r19
+Retires: r17. From: i1494 r19.
+
+```reading
+While a review folder of a batch holds a findings file that holds a reply and the reply does not conform to the findings form, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the reply, every slip in the reply and the `reply outside the findings form` reason.
+shall [x5: artifact the findings form (constant), x8: service the reviews service (constant), x9: request "the request the trigger makes" (indexical), x11: reason `reply outside the findings form` (parameter)]
+  while [x1: review folder, x2: batch, x3: findings file, x4: reply]
+    of(x1, x2)
+    in(x4, x3)
+    in(x3, x1)
+    not
+      conforms(x4, x5)
+  if [x6: session, x7: review]
+    of(x7, x2)
+    request(e1, reviews.conclude, subject: x6, object: x7)
+  response
+    refuse(e2, subject: x8, object: x9)
+    name(e3, subject: x8, object: x4)
+    every [x10: slip]
+      in(x10, x4)
+      scope
+        name(e4, subject: x8, object: x10)
+    name(e5, subject: x8, object: x11)
+```
+
+## r20
+From: i1494 r20.
+
+```reading
+While a review folder of a batch holds a findings file that holds a reply and the reply holds a review finding that has a place and the proposed change of the batch does not hold the place, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the review finding, the place and the `reply outside the findings form` reason.
+shall [x10: service the reviews service (constant), x11: request "the request the trigger makes" (indexical), x12: reason `reply outside the findings form` (parameter)]
+  while [x1: review folder, x2: batch, x3: findings file, x4: reply, x5: review finding, x6: place, x7: proposed change]
+    of(x1, x2)
+    in(x4, x3)
+    in(x3, x1)
+    of(x6, x5)
+    in(x5, x4)
+    of(x7, x2)
+    not
+      in(x6, x7)
+  if [x8: session, x9: review]
+    of(x9, x2)
+    request(e1, reviews.conclude, subject: x8, object: x9)
+  response
+    refuse(e2, subject: x10, object: x11)
+    name(e3, subject: x10, object: x5)
+    name(e4, subject: x10, object: x6)
+    name(e5, subject: x10, object: x12)
+```
+
+## r21
+From: i1494 r21.
+
+```reading
+While a review folder of a batch holds a findings file that holds a reply and the reply holds a review finding and the triage of the review finding is `fix now` and the review finding cites no item in the batch, if a session concludes a review of the batch, then the reviews service shall refuse the request and name the review finding and the `reply outside the findings form` reason.
+shall [x9: service the reviews service (constant), x10: request "the request the trigger makes" (indexical), x11: reason `reply outside the findings form` (parameter)]
+  while [x1: review folder, x2: batch, x3: findings file, x4: reply, x5: review finding]
+    of(x1, x2)
+    in(x4, x3)
+    in(x3, x1)
+    in(x5, x4)
+    triage(x5) = `fix now`
+    not [x6: item]
+      in(x6, x2)
+      cite#2(subject: x5, object: x6)
+  if [x7: session, x8: review]
+    of(x8, x2)
+    request(e1, reviews.conclude, subject: x7, object: x8)
+  response
+    refuse(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x5)
+    name(e4, subject: x9, object: x11)
+```
+
+## r22
+From: i1494 r22.
+
+```reading
+While a review folder of a batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply of a dispatch, when the driver mends a review of the batch with a slip in the reply, the reviews service shall keep a findings file in the review folder that holds a reply of the dispatch that follows the review brief and return a review that holds the reply.
+shall [x8: agent the driver (constant), x11: service the reviews service (constant)]
+  while [x1: review folder, x2: batch, x3: review brief, x4: head, x5: findings file, x6: reply, x7: dispatch]
+    of(x1, x2)
+    of(x4, x2)
+    for(x3, x4)
+    in(x3, x1)
+    of(x6, x7)
+    in(x6, x5)
+    in(x5, x1)
+  when [x9: review, x10: slip]
+    of(x9, x2)
+    in(x10, x6)
+    request(e1, reviews.mend, subject: x8, object: x9)
+    param(e1, slip, x10)
+  response [x12: findings file, x13: reply, x14: review]
+    in(x12, x1)
+    of(x13, x7)
+    follow(subject: x13, object: x3)
+    in(x13, x12)
+    keep(e2, subject: x11, object: x12)
+    in(x13, x14)
+    return(e3, subject: x11, object: x14)
 ```

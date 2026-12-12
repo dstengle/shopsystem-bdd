@@ -12,7 +12,9 @@ prompted with them and with the reply, errors included, of the node run whose ro
 graph-runner r18), from its operation's template copied from the batch workflow's where langgraph_prompts holds one
 (i1388), with the live directives. An agent run after the node that wrote a review brief keeps its reply byte for
 byte at the findings file the brief names (`findings`, `kept`, review-guarantees r15, i1288), so that `work batch
-reviewed` reads it there: a headless `claude -p` leaves no dispatch's transcript to read it from."""
+reviewed` reads it there: a headless `claude -p` leaves no dispatch's transcript to read it from; a reviewer asked
+again after a refused conclude keeps its at the one of the brief its next request names, and one whose reply is mended
+does in the session that gave the reply (`mended`, r22, i1494)."""
 import json
 import os
 import re
@@ -20,7 +22,7 @@ import subprocess
 import sys
 
 from langgraph_choices import chosen_of, settings_held
-from langgraph_log import figures
+from langgraph_log import figures, last_session
 from langgraph_lookups import defined, guarded
 from langgraph_prompts import prompt_lookups, prompt_of, prompt_slices
 from langgraph_reply import EVENTS, STRUCTURED, held_to, printed, structured
@@ -102,7 +104,7 @@ def chosen(node):
 
 
 def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, model=None, effort=None,
-              session=None, operation=None):
+              session=None, operation=None, resume=None):
     """A plugin agent run headless: the outcome, reason and question of its final result's `structured_output`, to
     which the reply schema of `operation` holds it (`held_to`, the adapter's r33, i1495), kept with its prose as their
     `report` (r34), all as JSON its text, which the route reads (i1391); the run broken naming its result
@@ -119,15 +121,19 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     graph-runner r30, r38), else on its agent definition's, and with `effort` at that agent effort (`--effort`, r32,
     r34). The figures of its final result, an error's too, are the
     reply's (`figures`, the adapter's r31, r32, i1471); with `session`, a UUID, it runs in the session of that id, the
-    reply's when no final result names one, as of an agent timed out (adapter decision 0015)."""
+    reply's when no final result names one, as of an agent timed out (adapter decision 0015), and with `resume` it goes on
+    in the session of that id, every turn before it read (`--resume`, i1494)."""
     args = ["claude", "-p", prompt, *EVENTS, "--setting-sources", "", "--plugin-dir", PLUGIN, NO_HOOKS,
             "--agent", agent, *([] if keep else held_to(operation))]
     if model:
         args += ["--model", model]
     if effort:
         args += ["--effort", effort]
-    if session:
+    if resume:
+        args += ["--resume", resume]
+    elif session:
         args += ["--session-id", session]
+    session = resume or session
     told = instructions()
     if told:
         args += ["--append-system-prompt", told]
@@ -164,19 +170,36 @@ def answered(result, keep=None, report=None):
     return reply(said["outcome"], said.get("reason"), said, cost, text=json.dumps(said))
 
 
-def briefed(because):
-    """The review brief the node run before returned, the last line of its reply's content (`because`, the reply the
-    node run follows), as a path; None when it names no such file."""
-    content = (because or {}).get("content")
+REVIEWS = ("reviews.review", "reviews.mend")     # the node runs whose reply is a findings file
+UNSESSIONED = "no session to resume"
+
+
+def mended(node, request, ran):
+    """The reviewer's reply mended (review-guarantees r22): one more turn of the session that gave it, the last node
+    run of a review in the run's log, prompted with the slips alone, its reply kept at the findings file of the brief.
+    Failed, so that the change is reviewed afresh (batches r454), with no session to resume or any end but done."""
+    session, keep = last_session(REVIEWS), findings(None, request)
+    if not session or not keep:
+        return reply("failed", UNSESSIONED)
+    said = run_agent(ran["agent"], prompt(node, request, None), grants=node.get("grants"), keep=keep,
+                     model=ran["model"], effort=ran["effort"], resume=session)
+    return said if said["outcome"] == "done" else {**said, "outcome": "failed"}
+
+
+def briefed(because, request=None):
+    """The review brief the next request names (`review brief`, a reviewer asked again), else the one the node run
+    before returned, the last line of its reply's content (`because`, the reply the node run follows), as a path; None
+    when neither names such a file."""
+    content = (request or {}).get("review brief") or (because or {}).get("content")
     lines = [x.strip() for x in content.splitlines() if x.strip()] if isinstance(content, str) else []
     brief = os.path.join(CONTEXT, lines[-1]) if lines else None
     return brief if brief and os.path.isfile(brief) else None
 
 
-def findings(because):
-    """The findings file the review brief the node run before returned names (its `Findings file:` line), the brief
-    `briefed`'s; None when it names no such file."""
-    brief = briefed(because)
+def findings(because, request=None):
+    """The findings file the review brief `briefed` reads names (its `Findings file:` line); None when it names no such
+    file."""
+    brief = briefed(because, request)
     if not brief:
         return None
     with open(brief, encoding="utf-8", errors="replace") as f:
@@ -225,9 +248,9 @@ def prompt(node, request, because):
     work = PROGRAMS.get("work")
     shop = "python3 %s" % os.path.join(os.path.dirname(work), "shop") if work else "shop"
     if node["operation"] in ("implementers.build", "implementers.repair", "implementers.correct", "implementers.look at",
-                             "reviews.review"):
+                             *REVIEWS):
         said = prompt_of(node["operation"], request, because, os.path.abspath(CONTEXT), shop,
-                         "" if node["operation"] == "reviews.review" else directives(), briefed(because),
+                         "" if node["operation"] in REVIEWS else directives(), briefed(because, request),
                          node.get("grants"), node.get("role"))
         if said:
             return said

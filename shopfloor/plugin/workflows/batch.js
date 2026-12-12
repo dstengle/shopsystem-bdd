@@ -122,7 +122,21 @@ async function repair(step) {
 
 // reviews.review of the proposed change the submit opened (batches r266), its review concluded from the reviewer's
 // transcript by work batch reviewed (r267). A batch every item of which is parked advance abandons itself (r271).
+// A reply refused as outside the findings form is the graph runner's to mend, in the session that gave it (reviews.mend,
+// r451). A workflow agent has no next turn and no session a script can resume, so here the mend always fails and a
+// fresh reviewer reads the change (r454), as it does at a second refusal in a row (r452); a third stops the run.
+const OUTSIDE = 'reply outside the findings form'
 async function review(step, k) {
+  for (let refused = 0; ; refused += 1) {
+    const concluded = await reviewOnce(step, refused ? `${k} again ${refused}` : `${k}`)
+    if (concluded && concluded.saved) return log(`${B} review ${k}: ${concluded.note || 'concluded'}`)
+    const why = `${(concluded && concluded.note) || 'no reply of the runner'}`
+    if (refused >= 2 || !why.includes(OUTSIDE)) throw new Error(`the review was not concluded: ${why}`)
+    log(`${B} review ${k}: ${why}; a fresh reviewer reads the change`)
+  }
+}
+
+async function reviewOnce(step, k) {
   const brief = `${step['review folder']}/brief.md`
   const name = `${B} review ${k} ${TAG}`
   const reply = await agent(brief, { label: name, phase: 'Review', agentType: 'shopfloor:pr-reviewer', model: step['agent model'] })
@@ -131,11 +145,9 @@ async function review(step, k) {
   // wrapped, so the reviewer's transcript is found by its meta file and the review concluded from it:
   // work batch reviewed --reply <transcript>. This script writes no findings file.
   const find = `python3 -c "import glob,json,os,sys; ms=sorted(glob.glob(os.path.expanduser('~/.claude/projects/*/*/subagents/workflows/*/agent-*.meta.json')),key=os.path.getmtime,reverse=True); hits=[m for m in ms if (lambda d: d.get('agentType')=='shopfloor:pr-reviewer' and d.get('description')==sys.argv[1])(json.load(open(m)))]; print(hits[0][:-len('.meta.json')]+'.jsonl' if hits else '')" '${name}'`
-  const concluded = await agent(
-    `A pr-reviewer just reviewed ${B}. Its transcript is found by its meta file: the newest agent-*.meta.json under ~/.claude/projects/*/*/subagents/workflows/*/ whose agentType is "shopfloor:pr-reviewer" and whose description is exactly "${name}"; the transcript is the .jsonl of the same name. Run exactly this to print its path:\n\n${find}\n\nIf it prints nothing, return saved=false with the note "no reviewer transcript". Else run from ${ROOT}, with a Bash timeout of 600000 ms:\n\nunset GH_TOKEN; ${SHOP} work batch reviewed ${B} --reply <that path>\n\nReturn saved=true when it ends "outcome: done", with its last lines (the new status, any open finding) as note; else saved=false with its refusal as note. Write no file.`,
+  return agent(
+    `A pr-reviewer just reviewed ${B}. Its transcript is found by its meta file: the newest agent-*.meta.json under ~/.claude/projects/*/*/subagents/workflows/*/ whose agentType is "shopfloor:pr-reviewer" and whose description is exactly "${name}"; the transcript is the .jsonl of the same name. Run exactly this to print its path:\n\n${find}\n\nIf it prints nothing, return saved=false with the note "no reviewer transcript". Else run from ${ROOT}, with a Bash timeout of 600000 ms:\n\nunset GH_TOKEN; ${SHOP} work batch reviewed ${B} --reply <that path>\n\nReturn saved=true when it ends "outcome: done", with its last lines (the new status, any open finding) as note; else saved=false with its refusal, word for word, as note. Write no file.`,
     { label: `${B} conclude review ${k}`, phase: 'Review', schema: SAVED, model: RUNNER, effort: 'low' })
-  if (!concluded || !concluded.saved) throw new Error(`the review was not concluded: ${concluded && concluded.note}`)
-  log(`${B} review ${k}: ${concluded.note || 'concluded'}`)
 }
 
 // implementers.correct of every review finding to fix now, once its review is concluded (batches r312): one implementer

@@ -1,5 +1,5 @@
 # written by hand from the Claude CLI's contract, provider/missingmass.io/shopsystem/claude-cli/2.1.340/contract.toml
-# (print#r1-r3, r5-r9), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
+# (print#r1-r3, r5-r10), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
 # (decision 0187's third rule): skipped where no claude is installed or it has no credentials
 Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
   A plugin agent is prompted as the adapter prompts it: claude -p <prompt> --output-format stream-json --verbose
@@ -74,6 +74,15 @@ Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
     When the client prompts the plugin agent to "Reply with the word ok." with a session id
     Then the final result's session_id is the session id given
     And the transcript of the session id given is kept
+    And the final result's is_error is false
+
+  @r10
+  Scenario: A plugin agent prompted to resume its session goes on in it, with the turns before it
+    Given a plugin agent
+    When the client prompts the plugin agent to "Remember the word marigold. Reply with the word ok." with a session id
+    And the client prompts the plugin agent to resume that session and "Reply with the word you were asked to remember."
+    Then the final result's session_id is the session id given
+    And the final result's result holds "marigold"
     And the final result's is_error is false
 
   @r8

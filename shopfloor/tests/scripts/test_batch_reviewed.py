@@ -262,7 +262,7 @@ def test_a_finding_whose_item_line_gives_the_title_after_the_id_cites_the_item(b
     assert batch_plan.find(briefed, "batch-1").status == "building"
 
 
-@pytest.mark.requirement("review-guarantees#r17")
+@pytest.mark.requirement("review-guarantees#r19")
 @pytest.mark.parametrize("line", ['- item: b1 Abandon', '- item: "Abandon"', '- item: b1 "Abandon'])
 def test_an_item_line_not_read_as_an_id_is_a_reply_outside_the_findings_form(briefed, line):
     """i1428: an item line that is neither `<id>` nor `<id> "<title>"` is refused with the reason, naming the reply."""
