@@ -28,7 +28,7 @@ OWN = {"tag": {"test_a_note_without_a_tag_is_refused"},
        "restore": {"test_a_restored_note_is_as_it_was", "test_a_kept_note_is_refused_and_nothing_is_stored",
                    "test_a_restored_note_is_removed_again"},
        "retention": {"test_the_node_asks_a_question"}}
-HARD = {"clear", "rename", "append"}    # the harder tasks, held by test_hard_checks.py
+HARD = {"clear", "rename", "append", "remove-twice"}    # the harder tasks, held by test_hard_checks.py
 
 
 @pytest.fixture
