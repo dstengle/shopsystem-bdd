@@ -913,7 +913,10 @@ Records the reviewer's reply, read from the `pr-reviewer` dispatch's transcript 
 newest `pr-reviewer` transcript of the session's store whose prompt names the brief; the reply relayed to the session
 has `<`, `>` and `&` escaped), or from the findings file saved where the brief says when no transcript is found: writes
 `.shop/batches/<n>/review-<k>.md`, posts it on the pull request, and moves the batch back to `building` while a
-finding is open, or to `awaiting-merge` (the pull request marked ready) when none is.\
+finding is open, or to `awaiting-merge` (the pull request marked ready) when none is. A reply is refused with the
+`reply outside the findings form` reason, naming every slip in it at once: a line the findings file does not have, a
+`fix now` finding with no item of the batch, an earlier finding left unanswered, or a `- where:` place, a file and a
+line, that is in no hunk of the batch's whole change (a finding about anything else has `- where: -`).\
 Synopsis: `shop work batch reviewed batch [--reply transcript]`
 
 ```console

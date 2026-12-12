@@ -93,9 +93,9 @@ def conclude_key(batch):
 @contextmanager
 def concluding(root, batch):
     """`work batch reviewed` of the batch `batch`: a refusal of it counted before it is raised again (batches r381),
-    its reason the refusal's reason code (`reply outside the findings form`, review-guarantees r17), else its first
+    its reason the refusal's reason code (`reply outside the findings form`, review-guarantees r19-r21), else its first
     line, so that two replies outside the form count as one reason; the count forgotten once the conclude is done
-    (r382). batch_route_conclude reads it (r380)."""
+    (r382). batch_route_conclude reads it (r451, r452)."""
     try:
         yield
     except Refused as why:

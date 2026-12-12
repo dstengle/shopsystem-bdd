@@ -41,7 +41,8 @@ STOPPED = "stopped by the test"      # the reason of a node run stopped refused:
 NODES = {"batch resume": "batches.resume", "batch done": "batches.finish", "batch review": "batches.submit",
          "batch brief": "batches.brief", "batch reviewed": "reviews.conclude", "batch park": "batches.park",
          "batch abandon": "batches.abandon", "build": "implementers.build", "repair": "implementers.repair",
-         "correct": "implementers.correct", "look at": "implementers.look at", "review": "reviews.review"}
+         "correct": "implementers.correct", "look at": "implementers.look at", "review": "reviews.review",
+         "mend": "reviews.mend"}
 
 
 @dataclass
@@ -60,7 +61,7 @@ class Stops:
     """The stopping of a run at its `stop`, a mixin of `World`: it gives `root`, `lock`, `stop`, `calls`, `batch()`."""
     stopped = None      # the call the run stopped at, as `calls` holds it
     orphan = None       # the process id of the agent a killed run left running
-    KEPT = ("calls", "refusals", "reviews", "breaks", "stopped", "orphan")      # what a killed run leaves the fixture
+    KEPT = ("calls", "refusals", "reviews", "breaks", "unformed", "stopped", "orphan")      # what a killed run leaves the fixture
 
     def meets(self, name, tid):
         """Whether this node run is the one the run stops at; then the other tasks are waited for, so that where the
@@ -194,7 +195,7 @@ class Stubs:
         reply = batch_findings.scratch(self.root, batch, self.reviews + 1) / "findings.md"
         if "## Findings" not in reply.read_text():
             batch_refusals.count(self.root, key, batch_findings.OUTSIDE)
-            return refused(batch_findings.OUTSIDE, [])
+            return refused(batch_findings.OUTSIDE, ["slip:## Findings is missing"])
         batch_refusals.forget(self.root, key)
         self.reviews += 1
         held = self.batch()

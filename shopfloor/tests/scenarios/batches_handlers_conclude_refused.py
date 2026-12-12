@@ -1,11 +1,13 @@
-"""Handlers of batches' lines of the refused concludes `work batch reviewed` keeps (r380-r382, i1428), first in their
-keys' chains: the batches service, not a driver, keeps a batch's refused conclude with its reason (r381), a conclude
-done keeps none (r382), and a conclude refused for a reply outside the findings form, at most once in a row, has the
-batch's proposed change reviewed again (r380). The batch is batches_world's, submitted by `work batch review` and
+"""Handlers of batches' lines of the refused concludes `work batch reviewed` keeps and of the mend a first one leads
+to (r381, r382, r451-r454, i1428, i1494), first in their keys' chains: the batches service, not a driver, keeps a batch's refused conclude with its reason (r381), a conclude
+done keeps none (r382), and a conclude refused for a reply outside the findings form twice in a row has the batch's
+proposed change reviewed again (r452). The batch is batches_world's, submitted by `work batch review` and
 briefed by `work batch brief`; each `the batch b1 has the refused conclude r1` is one refusal in a row of its conclude,
-`work batch reviewed` over a reply outside the findings form saved at the brief's findings file, and of r380 the last
+`work batch reviewed` over a reply outside the findings form saved at the brief's findings file, and of r452 the last
 of them the When's, whose envelope `work batch route <batch> --from reviews.conclude --outcome refused --reply <file>`
-routes. Of r382 the When's conclude reads a clean reply."""
+routes. Of r382 the When's conclude reads a clean reply. Of r451 the reply holds a finding a slip, its item line naming
+the slip (`- item: s1 Abandon`), and the first refusal's route requests the mend. Of r453 and r454 that mend is the
+request the When's reply is on, routed as done, its reply the mended findings file, or as failed."""
 import json
 import sys
 
@@ -17,8 +19,10 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four, parts = F.four, F.parts
 BOTH = ("backlog", "batches")
-GROUPS = {"g380", "g381", "g382"}
+GROUPS = {"g381", "g382", "g451", "g452", "g453", "g454"}
+MENDS = {"g453", "g454"}
 OUTSIDE = '## Verdict\n\nThe verdict.\n\n## Findings\n\n### Minor observation: a note\n- item: b1 Abandon\n- where: -\n'
+SLIPPED = "### Minor observation: a note\n- item: %s Abandon\n- where: -\n"
 CLEAN = "## Verdict\n\nThe verdict.\n\n## Findings\n\nNone.\n"
 requested = sys.modules["vocab"].vocab4.requested
 
@@ -44,10 +48,16 @@ def first(template, term):
 
 @first("GivenK", "refused conclude")
 @first("GivenK", "review")
+@first("GivenK", "review folder")
+@first("GivenK", "reply")
+@first("GivenK", "findings file")
+@first("GivenK", "slip")
 @first("GivenDoes", "conclude")
+@first("GivenDoes", "mend")
 def given_made(step):
     """`a refused conclude r1`, `a review r2`, `the batches service concludes the review r2`: made by the batch's
-    `work batch reviewed`, refused or done, that the When runs."""
+    `work batch reviewed`, refused or done, that the When runs; `a review folder r1`, `a reply r2`, `a findings file
+    f1`: the ones `work batch brief` makes and the When fills; `the driver mends the review r2`: the When's."""
     if not mine(step):
         return False
 
@@ -62,7 +72,31 @@ def has(step):
     if (k1, k2) == ("batch", "refused conclude"):
         world(step)["before"].append(n2)
         return None
-    return None if (k1, k2) == ("batch", "review") else False
+    return None if (k1, k2) in (("batch", "review"), ("batch", "review folder")) else False
+
+
+@first("GivenDoes", "hold")
+@first("GivenDoes", "holds")
+def holds(step):
+    """`the reply r2 holds the slip s1`: a finding of the reply whose item line slips; the findings file holds the
+    reply and the review folder the findings file, as the brief places them."""
+    if not mine(step):
+        return False
+    (k1, _), (k2, n2) = parts(step)
+    if (k1, k2) == ("reply", "slip"):
+        world(step).setdefault("slips", []).append(n2)
+        return None
+    return None if (k1, k2) in (("findings file", "reply"), ("review folder", "findings file")) else False
+
+
+@first("GivenDoesNot", "hold")
+@first("GivenDoesNot", "holds")
+def holds_not(step):
+    """`the reply r2 does not hold the slip s3`: no finding of the reply is written for it."""
+    if not mine(step):
+        return False
+    (k1, _), (k2, n2) = parts(step)
+    return None if (k1, k2) == ("reply", "slip") and n2 not in world(step)["slips"] else False
 
 
 def _batch(step):
@@ -97,15 +131,20 @@ def _briefed(step):
 
 @first("WhenHappens", "complete")
 @first("WhenHappens", "refuse")
+@first("WhenHappens", "fail")
 def replies(step):
     """`the reviews service refuses (completes) the request to conclude the review r2`: `work batch reviewed` of the
     batch, refused over a reply outside the findings form once for each refusal in a row before the When's, then the
-    When's own, refused over it again or done over a clean reply; of r380, its refusal routed."""
+    When's own, refused over it again or done over a clean reply; of r452, its refusal routed."""
     if not mine(step):
         return False
     findings, n, w = _briefed(step), _batch(step), world(step)
-    findings.write_text(OUTSIDE, encoding="utf-8")
-    earlier = w["before"][:-1] if "g380" in _tags(step) else w["before"]
+    w["findings"] = findings
+    findings.write_text(OUTSIDE if not w.get("slips") else CLEAN.replace("None.", "\n".join(
+        SLIPPED % s for s in w["slips"])), encoding="utf-8")
+    if MENDS & _tags(step):
+        return _mended(step, findings, n, w)
+    earlier = w["before"][:-1] if {"g451", "g452"} & _tags(step) else w["before"]
     for _ in earlier:
         _run(step, "reviewed", n, ok=False)
     w["kept before"] = batch_refusals.kept(step.repo, _key(step))
@@ -114,11 +153,32 @@ def replies(step):
         findings.write_text(CLEAN, encoding="utf-8")
     done = _run(step, "reviewed", n, "--json", ok=step.term == "complete")
     w["envelope"] = json.loads(done.stdout)
-    if "g380" in _tags(step):
-        reply = T.outside(step) / "concluded.json"
-        reply.write_text(done.stdout, encoding="utf-8")
-        w["routed"] = json.loads(_run(step, "route", n, "--from", "reviews.conclude", "--outcome", "refused",
-                                      "--reply", str(reply), "--json").stdout)["content"]
+    if {"g451", "g452"} & _tags(step):
+        w["routed"] = _refusal_routed(step, n, done)
+    return None
+
+
+def _route(step, n, node, outcome, reply=None):
+    given = ["--reply", str(reply)] if reply else []
+    return json.loads(_run(step, "route", n, "--from", node, "--outcome", outcome, *given, "--json").stdout)["content"]
+
+
+def _refusal_routed(step, n, done):
+    """The route of the refused conclude `done`, its reply the envelope it printed."""
+    reply = T.outside(step) / "concluded.json"
+    reply.write_text(done.stdout, encoding="utf-8")
+    return _route(step, n, "reviews.conclude", "refused", reply)
+
+
+def _mended(step, findings, n, w):
+    """The first conclude refused, its route requesting the mend, and the mend's own reply routed."""
+    [mend] = _refusal_routed(step, n, _run(step, "reviewed", n, "--json", ok=False))["requests"]
+    assert mend["operation"] == "reviews.mend", (step.text, mend)
+    if step.term == "fail":
+        w["routed"] = _route(step, n, "reviews.mend", "failed")
+        return
+    findings.write_text(CLEAN, encoding="utf-8")
+    w["routed"] = _route(step, n, "reviews.mend", "done", findings)
 
 
 def _tags(step):
@@ -175,10 +235,61 @@ def has_then(step):
 @first("ThenDoes", "review")
 def reviews(step):
     """`the driver reviews the proposed change p1`: the route of the refused conclude requested the review of the
-    batch's pull request again, of r380's line alone."""
+    batch's pull request again, of the scenario's line alone, on the brief already written."""
     if not mine(step):
         return False
     held = world(step)["routed"]["requests"]
     want = T.plan_field(step, next(iter(step.context["given"]["batch"])), "pull_request")
     assert [(r["operation"], r["batch"], r["change"], r["lines"]) for r in held] == [
-        ("reviews.review", _batch(step), want, ["batches#r380"])], (step.text, held, want)
+        ("reviews.review", _batch(step), want, _line(step))], (step.text, held, want)
+    assert [r["review brief"] for r in held] == [str(_brief(step))], (step.text, held)
+
+
+def _line(step):
+    return ["batches#r%s" % next(t[1:] for t in _tags(step) if t.startswith("g"))]
+
+
+def _brief(step):
+    return (world(step)["findings"].parent / "brief.md").resolve()
+
+
+def _mends(step):
+    """The slips of the one mend the route requested, of the scenario's line alone: of the batch's review, whose reply
+    is in the findings file, on its brief."""
+    held = world(step)["routed"]["requests"]
+    assert [(r["operation"], r["batch"], r["review"], r["review brief"], r["lines"]) for r in held] == [
+        ("reviews.mend", _batch(step), str(world(step)["findings"].resolve()), str(_brief(step)), _line(step))], (
+            step.text, held)
+    return held[0]["slip"]
+
+
+@first("ThenDoes", "mend")
+def mends(step):
+    """`the driver mends the review r4 with the slip s1`: the mend requested is told the slip of the finding written
+    for it, one of as many as the reply holds."""
+    if not mine(step):
+        return False
+    told = _mends(step)
+    assert len([t for t in told if "%s Abandon" % step.names[1] in t]) == 1, (step.text, told)
+    assert len(told) == len(world(step)["slips"]), (step.text, told)
+
+
+@first("ThenDoesNot", "mend")
+def mends_not(step):
+    """`the driver does not mend the review r4 with the slip s3`: the mend is told of no slip the reply does not
+    hold."""
+    if not mine(step):
+        return False
+    told = _mends(step)
+    assert told and not [t for t in told if step.names[1] in t], (step.text, told)
+
+
+@first("ThenDoes", "conclude")
+def concludes(step):
+    """`the driver concludes the review r3`: the route of the mend done requested the conclusion of the batch's review,
+    the mended reply."""
+    if not mine(step):
+        return False
+    held = world(step)["routed"]["requests"]
+    assert [(r["operation"], r["batch"], r["review"], r["lines"]) for r in held] == [
+        ("reviews.conclude", _batch(step), str(world(step)["findings"]), _line(step))], (step.text, held)

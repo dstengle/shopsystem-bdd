@@ -162,7 +162,7 @@ def test_review_prints_the_next_step(fixing):
 TWO_FIX_NOW = FIX_NOW_B1 + """
 ### Important fix now: exit leaves the queue open
 - item: b2
-- where: src/b2.txt:1
+- where: -
 The line says `closed`; the code writes `open`.
 """
 
@@ -228,7 +228,7 @@ def test_a_fixed_finding_with_a_status_reason_closes_and_the_review_keeps_the_re
     assert [s["status"] for s in batch_finding_status.statuses(fixing, batch)] == ["fixed", "open"]
 
 
-@pytest.mark.requirement("review-guarantees#r17")
+@pytest.mark.requirement("review-guarantees#r19")
 def test_a_reply_outside_the_findings_form_is_refused_naming_it(fixing):
     """i1387: a status neither fixed nor not fixed is refused, naming the line and the reason."""
     fix(fixing)
@@ -254,6 +254,6 @@ def test_reviewed_refuses_a_reply_with_no_verdict_with_the_reason(fixing):
     with pytest.raises(Refused) as refused:
         batch_reviewed.reviewed(fixing, "batch-1")
     assert refused.value.reason == "reply outside the findings form", str(refused.value)
-    assert refused.value.names == ["file:%s" % findings(fixing, 2)], refused.value.names
+    assert refused.value.names == ["file:%s" % findings(fixing, 2), "slip:## Verdict is missing or empty"]
     assert "## Verdict" in str(refused.value), str(refused.value)
     assert state(fixing) == before

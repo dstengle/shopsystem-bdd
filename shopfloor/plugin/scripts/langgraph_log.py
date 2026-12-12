@@ -7,7 +7,8 @@ Node runs end side by side in threads, so each append is under one lock; a secon
 An entry holds every one of its fields, in this order: `run`, `operation`, `task`, `start`, `duration`, `outcome`,
 `reason`, `cost`, `tokens`, `permission denials` and `session`, the last three an agent's, read off its final result
 (`figures`); where it gave none, the first two null and `session` the id it was started with (adapter decision 0015). The run folder is the one the run is given, else the driver folder of the
-batch its inputs name, beside its brief and never committed, else a new temporary one (`run_folder`)."""
+batch its inputs name, beside its brief and never committed, else a new temporary one (`run_folder`). The log is
+read for the session a later node run goes on in (`last_session`, i1494)."""
 import json
 import os
 import re
@@ -42,6 +43,16 @@ def figures(result):
             "denials": None if denials is None else [{"tool": d.get("tool_name"), "input": d.get("tool_input")}
                                                      for d in denials],
             "session": result.get("session_id")}
+
+
+def last_session(operations):
+    """The session of the latest node run of one of `operations` in the run's log, None where it has none."""
+    path = os.path.join(RUN_LOG["folder"] or "", LOG_FILE)
+    if RUN_LOG["folder"] is None or not os.path.isfile(path):
+        return None
+    with APPENDING, open(path, encoding="utf-8") as f:
+        ran = [e for e in map(json.loads, filter(str.strip, f)) if e.get("operation") in operations]
+    return ran[-1].get("session") if ran else None
 
 
 def begun():

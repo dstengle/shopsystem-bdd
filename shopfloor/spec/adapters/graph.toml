@@ -63,3 +63,11 @@ agent = "pr-reviewer"
 permission_mode = "dontAsk"
 allowed_tools = ["Read", "Glob", "Grep", "Bash(grep:*)", "Bash(sed -n:*)", "Bash(head:*)"]
 role = "reviewer"
+
+# the same reviewer's one more turn, in the session that gave the reply: bound as its review is, so that the agent's
+# definition, and with it the session's prompt cache, stays the same (i1494)
+[nodes."reviews.mend"]
+agent = "pr-reviewer"
+permission_mode = "dontAsk"
+allowed_tools = ["Read", "Glob", "Grep", "Bash(grep:*)", "Bash(sed -n:*)", "Bash(head:*)"]
+role = "reviewer"

@@ -3,6 +3,7 @@
 and building-a-batch starts it."""
 import re
 
+from batch_findings import OUTSIDE
 from plumbing import plugin_home
 
 SCRIPT = plugin_home.HOME / "workflows" / "batch.js"
@@ -60,6 +61,16 @@ def test_it_concludes_a_review_from_the_reviewers_transcript_found_by_its_meta_f
     assert "${B} review ${k} ${TAG}" in review, "the reviewer's description does not carry the run's tag"
 
 
+def test_a_reply_outside_the_findings_form_has_a_fresh_reviewer_at_most_twice():
+    """i1494 (batches r452, r454): the workflow cannot mend a reply in its reviewer's session, so it reviews afresh,
+    each reviewer's description its own, and throws at a third refusal in a row or at one for another reason."""
+    source = text()
+    assert "const OUTSIDE = '%s'" % OUTSIDE in source
+    body = source[source.index("async function review("):source.index("async function reviewOnce(")]
+    assert "await reviewOnce(step, refused ? `${k} again ${refused}` : `${k}`)" in body, body
+    assert "if (refused >= 2 || !why.includes(OUTSIDE)) throw new Error(" in body, body
+
+
 def test_it_takes_a_run_tag():
     source = text()
     assert re.search(r"(?m)^const TAG = args\.tag\b", source), "no run tag"
@@ -79,7 +90,7 @@ def test_building_a_batch_passes_a_run_tag():
 def test_it_runs_each_agent_on_the_model_its_step_names():
     """i1224: every agent a step dispatches runs on the step's `agent model`, the runner on the settings' runner."""
     source = text()
-    for fn in ("build", "repair", "review", "fix", "judge"):
+    for fn in ("build", "repair", "reviewOnce", "fix", "judge"):
         body = source[source.index("async function %s(" % fn):]
         body = body[:body.index("\n}\n")]
         assert "model: step['agent model']" in body, fn

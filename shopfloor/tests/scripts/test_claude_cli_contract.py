@@ -3,7 +3,8 @@ hand-written scenarios kept beside its contract, the adapter spec's provider/<th
 contract.feature (contract_registry_folder's `held`), run against the installed claude, each prompting a
 plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as langgraph_nodes'
 `run_agent` prompts one, every hook disabled where a scenario says so (print#r5, i1457), its final result's session, tokens and denied calls read as a run's
-log keeps them (print#r6, i1471), its session the one it is given (print#r7, i1474), its reply held to a reply schema or, its tools
+log keeps them (print#r6, i1471), its session the one it is given (print#r7, i1474) or goes on in (print#r10,
+i1494), its reply held to a reply schema or, its tools
 without StructuredOutput, to none (print#r8, r9, i1495). Marked provider, so the default run, which leaves that marker out, spends no model call; run
 with `-m provider`. Skipped where no claude is on the PATH or `claude auth status` says it is not logged in."""
 import json
@@ -126,6 +127,12 @@ def prompts_in_session(plugin, words):
     return {**prompt(plugin, words, ["--session-id", session]), "session": session}
 
 
+@when(parsers.re(r'the client prompts the plugin agent to resume that session and "(?P<words>[^"]+)"'),
+      target_fixture="run")
+def prompts_resumed(plugin, run, words):
+    return {**prompt(plugin, words, ["--resume", run["session"]]), "session": run["session"]}
+
+
 @pytest.fixture
 def result(run):
     assert run["final"], run
@@ -151,6 +158,11 @@ def is_error(result, value):
 @then("the final result's result is the plugin agent's reply")
 def replied(result):
     assert isinstance(result.get("result"), str) and "ok" in result["result"].lower(), result
+
+
+@then(parsers.parse('the final result\'s result holds "{word}"'))
+def result_holds(result, word):
+    assert word in str(result.get("result")).lower(), result
 
 
 @then("the final result's structured_output conforms to the reply schema")
