@@ -14,7 +14,7 @@ While an item is `shaped` and the item meets the readiness bar, when the person 
 shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x3: agent the person (constant), x4: service the backlog service (constant)]
   while [x1: item]
     status(x1) = `shaped`
-    meet(subject: x1, object: x2)
+    meet#2(subject: x1, object: x2)
   when
     request(e1, backlog.ready, subject: x3, object: x1)
   response
@@ -23,7 +23,8 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
 
 That is items r1. The top half is English a person reads. The bottom half is its meaning: **while** an item `x1`
 is shaped and meets the bar, **when** the person asks the backlog service to ready that same item, the service
-**shall** make its status `ready`. The plugin turns that meaning into a Gherkin scenario, and the scenario is the
+**shall** make its status `ready`. The `#2` of `meet#2` says which sense of *meet* is read, as the vocabulary has
+more than one. The plugin turns that meaning into a Gherkin scenario, and the scenario is the
 test. The line says what is asked and what is answered; which command asks it is the CLI adapter's business
 ([adapter contracts](reference/adapters.md)).
 
