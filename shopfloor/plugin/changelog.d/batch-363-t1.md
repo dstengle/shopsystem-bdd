@@ -1,1 +1,0 @@
-- **A resumed batch corrects its open findings before it is submitted again** (i1483, batches r394, r395 retiring r329): once every task of an item still in the batch is done, `work batch route` of a resume requests the correction of every open `fix now` finding that no commit cites, as `work batch next` does, and the submit only when there is none.

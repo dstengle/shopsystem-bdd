@@ -62,6 +62,8 @@ been renamed or retired since.
 
 - A program's reviewer node is granted the read-only lookups grep, sed -n and head beside Read, Glob and Grep, and no tool that writes, and its prompt names them to combine in one call and tells it to read files in slices; the batch workflow's reviewer still has no shell (graph-runner r29)
 - **A run of a graph compiled with `spec compile --target langgraph` keeps a log of its node runs** (i1471, LangGraph adapter r26-r32, adapter decision 0014): `node-runs.jsonl` in the run folder, one JSON object a line for each node run as soon as its reply is read, with its operation, task, start, duration, outcome, reason, cost, tokens, permission denials and its agent's session; a run of a batch given no `--run-folder` uses the batch's driver folder in place of a temporary one.
+- **A resumed batch corrects its open findings before it is submitted again** (i1483, batches r394, r395 retiring r329): once every task of an item still in the batch is done, `work batch route` of a resume requests the correction of every open `fix now` finding that no commit cites, as `work batch next` does, and the submit only when there is none.
+- `shop work batch route` of a resumed batch asks to finish a running task whose branch already holds a commit citing its item, where it asked to build it again, so a program that drives a batch pays for no second build when it is run again; a task whose branch holds none, or only an amendment `shop work batch amend` applied, is still built (batches r396, r397, r398)
 
 ## 0.75.1: a read-only sed -n grant that cannot write
 
