@@ -93,6 +93,9 @@ object file kind of text
 object text
   relations: forbids → act (many); contains → text (many); precedes → act (many); follows → act (many); introduces → instance (many); mentions → text (many); identifies → bounded context (many)
   relations: denotes → node | item | batch (many)
+  relations: has → artifact kind | artifact title (one)
+  relations: has → artifact status (one, optional)
+  relations: holds → artifact mention (many)
 
 object test
   attributes: verdict: passed | failed
@@ -740,4 +743,25 @@ object node setting kind of setting
   relations: has → plugin agent (one, optional)
 
 object step vocabulary kind of file
+
+object artifact name
+  relations: identifies → text (one, optional)
+
+object artifact kind
+
+object artifact title
+
+object artifact status
+
+object link
+  relations: for → artifact mention | capability (one)
+
+object page
+  relations: holds → text | artifact status (many); has → link (many)
+
+service pages
+  operation open(artifact name)  outcomes: returned → the page | refused: artifact name that identifies no text
+
+object artifact mention
+  relations: identifies → text (one, optional)
 ```

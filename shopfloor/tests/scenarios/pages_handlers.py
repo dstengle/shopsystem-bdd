@@ -1,0 +1,133 @@
+"""Handlers of features/pages.feature (i1536): the shop of pages_testing, which holds one artifact of each kind, written
+for every scenario, and `work open <artifact name> --json` run for each artifact name the scenario's Givens stand for:
+with a text of any kind every one of HELD, with an artifact status those that have one, with a requirement the
+requirements, with an artifact mention the item `i2` that holds the mentions, and with a name of no text each of
+NOTHING. A Then is checked on every page so given."""
+import json
+import re
+import sys
+
+import pages_testing as P
+
+W = sys.modules["shop_work_queue_world"]
+local = W.local
+
+
+def mine(step):
+    return sys.modules["vocab"].vocab4.requested.capability(step.request.node) == "pages"
+
+
+def asked(step):
+    """The artifact names the scenario opens, each with what its page is to give (None: what is not asked)."""
+    said = " / ".join(W.scenario_texts(step))
+    if "an artifact mention a1" in said:
+        return {"i2": None}
+    if "artifact name a1 identifies no text" in said:
+        return dict.fromkeys(P.NOTHING)
+    return {h.name: h for h in P.HELD if ("an artifact status" not in said or h.status)
+            and ("a requirement r1" not in said or h.kind == "requirement")}
+
+
+@local("GivenK")
+@local("GivenDoes")
+@local("GivenDoesNot")
+@local("GivenIs")
+def given(step):
+    """Each artifact, name, mention and relation of a Given is one the shop of pages_testing holds already."""
+    return None if mine(step) else False
+
+
+@local("WhenRuns")
+def when_opened(step):
+    if not mine(step):
+        return False
+    P.write(step.repo)
+    step.context["head"] = W.init(step.repo)
+    step.context["pages"] = [(name, held, step.run("work", "open", name, "--json"))
+                             for name, held in asked(step).items()]
+    return None
+
+
+def pages(step):
+    """(the name opened, what its page is to give, the page the run returned) of each run."""
+    out = []
+    for name, held, done in step.context["pages"]:
+        assert done.gave("returned"), (step.text, name, done.stderr)
+        out.append((name, held, json.loads(done.stdout)["content"]))
+    assert out, step.text
+    return out
+
+
+def linked(page):
+    """{the mention: the artifact its link opens} of a page's links."""
+    return {link["for"]: link["opens"] for link in page["links"]}
+
+
+@local("ThenChangesNothing")
+def then_changes_nothing(step):
+    if not mine(step):
+        return False
+    assert all(run["changed"] == [] for run in W.runs(step)), step.text
+    assert W.head(step.repo) == step.context["head"] and W.git(step.repo, "status", "--porcelain") == "", step.text
+    return None
+
+
+@local("ThenPrints")
+def then_returns(step):
+    """`returns the page p1`, the artifact name, the artifact kind, the artifact title, or `the link l1`, whose
+    Then that follows says what it is for."""
+    if not mine(step):
+        return False
+    for name, held, page in pages(step):
+        if " the artifact name " in step.text:
+            assert page["name"] == name, (step.text, page["name"])
+        elif " the artifact kind " in step.text:
+            assert page["kind"] == held.kind, (step.text, name, page["kind"])
+        elif " the artifact title " in step.text:
+            assert page["title"] == held.title, (step.text, name, page["title"])
+        elif " the link " in step.text:
+            assert page["links"], (step.text, name)
+        else:
+            assert " the page p1" in step.text, step.text
+            assert page["opens"] == (held.artifact if held else name), (step.text, name, page["opens"])
+    return None
+
+
+@local("ThenDoes")
+def then_does(step):
+    """The page holds the text or the artifact status; the link is for the capability or the artifact mention; the
+    request is refused, naming the artifact name."""
+    if not mine(step):
+        return False
+    if step.term in ("refuse", "name"):
+        for name, _, done in step.context["pages"]:
+            assert done.gave("refused"), (step.text, name, done.stdout)
+            if step.term == "name":
+                assert json.loads(done.stdout)["errors"][0]["names"] == ["artifact name:%s" % name], done.stdout
+                assert name in done.stderr, (step.text, done.stderr)
+        return None
+    for name, held, page in pages(step):
+        if " holds the text " in step.text:
+            assert held.words in page["text"], (step.text, name, page["text"])
+            file = next((p for p in step.repo.rglob("*.md") if p.read_text() == page["text"]), None)
+            assert held.kind == "requirement" or file, (step.text, name, "not the whole text of a file")
+        elif " holds the artifact status " in step.text:
+            assert page["status"] == held.status, (step.text, name, page["status"])
+        elif re.search(r" for the capability ", step.text):
+            assert linked(page).get("kitchen") == "kitchen", (step.text, name, page["links"])
+        elif re.search(r" for the artifact mention ", step.text):
+            assert {m: linked(page).get(m) for m in P.MENTIONS} == P.MENTIONS, (step.text, page["links"])
+        else:
+            return False
+    return None
+
+
+@local("ThenPrintsNot")
+def then_returns_no_link(step):
+    """No link for a mention of nothing, on a page that has links for the others."""
+    if not mine(step):
+        return False
+    for _, _, page in pages(step):
+        assert all(m in page["text"] for m in P.NOTHING) and linked(page), step.text
+        assert not set(P.NOTHING) & set(linked(page)), (step.text, page["links"])
+    return None

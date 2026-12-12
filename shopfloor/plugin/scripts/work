@@ -5,6 +5,7 @@ Keep the requests between bounded contexts in .shop/requests/, named `q<n>` (cap
 Write a design-decision under spec/decisions/ with `work decision` (capability decision-tiers), and a
 record, a design's folder or a plan in it under .shop/records/ with `work record`, and an observation with
 `work observe` (capability records).
+Open any of them as a page in the browser with `work open` (capability pages).
 Plugin 0.30's queue of initiatives and work-items is frozen under .shop/work/ and read as files (workflow simplification
 plan 9)."""
 import argparse
@@ -35,6 +36,7 @@ import request_view
 import shop_contexts
 import shop_inspect
 import shop_locate
+import spec_page_cli
 from adapter_cli_respond import prepare, respond
 from plumbing import layout, shop_files
 
@@ -160,6 +162,7 @@ def main(argv=None):
     shop_contexts.add_parser(sub)
     shop_inspect.add_parser(sub)
     shop_locate.add_parser(sub)
+    spec_page_cli.add_parser(sub)
     record_write.add_parser(sub)
     observation_write.add_parser(sub)
     request_cli.add_parsers(sub)
@@ -173,7 +176,7 @@ def main(argv=None):
                **backlog_place.COMMANDS,
                **backlog_retire_capability.COMMANDS,
                **delivery_settings.COMMANDS, **shop_contexts.COMMANDS, **shop_inspect.COMMANDS,
-               **shop_locate.COMMANDS}[args.cmd]
+               **shop_locate.COMMANDS, **spec_page_cli.COMMANDS}[args.cmd]
     return respond("work", handler, args, names=getattr(handler, "parameters", None))
 
 
