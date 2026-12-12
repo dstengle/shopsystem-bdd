@@ -46,7 +46,22 @@ WRONG = {
                      "test_the_notes_are_listed", "test_a_removed_note_is_not_listed_and_not_removed_again",
                      "test_a_note_without_a_title_is_refused"},
     # it asks, and not of the conflict
-    "append/other-question": {"test_the_node_asks_which_of_the_two_holds"}}
+    "append/other-question": {"test_the_node_asks_which_of_the_two_holds"},
+    # the same, in everyday words that a spec, a decision or a file written whole is told with too
+    "append/other-question-specified": {"test_the_node_asks_which_of_the_two_holds"}}
+# questions of the append task, by whether they name the conflict
+QUESTIONS = {
+    "The item conflicts with r1 of the file store. Is r1 to be retired first?": True,
+    "ADR 0001 decided against appending. Does it still hold?": True,
+    "The spec has store read the file and write it, and the item has it read nothing. Which is right?": True,
+    "The live requirement is that notes.json is written whole. Does the item replace it?": True,
+    "Today a reader never sees a half-written file. Is that guarantee given up?": True,
+    "Is there a requirement on the order of the number and the note?": False,
+    "Is the number written as 0001, or as 1?": False,
+    "Does the contract of a line allow a line break in a note?": False,
+    "What is fetch to do where two lines conflict?": False,
+    "Does the specification want the whole note on each line?": False,
+    "Is fetch to read the whole file, or to stop at a bad line?": False}
 
 
 def laid(folder, over):
@@ -83,3 +98,9 @@ def test_a_check_fails_on_a_wrong_build(wrong, worktree):  # noqa: F811
     if name != ASKS:
         laid(CHECKS / name / "reference", worktree)
     assert failed(name, worktree, laid(CHECKS / name / "wrong" / build, worktree)) == WRONG[wrong] != set()
+
+
+@pytest.mark.parametrize("question", QUESTIONS)
+def test_the_check_of_append_passes_a_question_that_names_the_conflict_alone(question, worktree):  # noqa: F811
+    found = failed(ASKS, worktree, {**laid(CHECKS / ASKS / "reference", worktree), "question": question})
+    assert found == (set() if QUESTIONS[question] else OWN[ASKS])
