@@ -1,1 +1,0 @@
-- `shop work open <artifact name>` opens an item, batch, review, quote, epic, directive, handoff, design-decision, capability or requirement as a readable page in the browser, served on this machine alone, with a link for every artifact its text names (i1536).
