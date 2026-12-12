@@ -2,7 +2,8 @@
 hand-written scenarios kept beside its contract, the adapter spec's provider/<the Claude CLI's id>/<version>/
 contract.feature (contract_registry_folder's `held`), run against the installed claude, each prompting a
 plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as langgraph_nodes'
-`run_agent` prompts one, every hook disabled where a scenario says so (print#r5, i1457). Marked provider, so the default run, which leaves that marker out, spends no model call; run
+`run_agent` prompts one, every hook disabled where a scenario says so (print#r5, i1457), its final result's session, tokens and denied calls read as a run's
+log keeps them (print#r6, i1471). Marked provider, so the default run, which leaves that marker out, spends no model call; run
 with `-m provider`. Skipped where no claude is on the PATH or `claude auth status` says it is not logged in."""
 import json
 import shutil
@@ -157,3 +158,20 @@ def denied(result, tool):
 @then("the final result's permission_denials are none")
 def none_denied(result):
     assert not result.get("permission_denials"), result
+
+
+@then("the final result's session_id is a text")
+def sessioned(result):
+    assert isinstance(result.get("session_id"), str) and result["session_id"], result
+
+
+@then(parsers.parse('the final result\'s usage gives the number of its "{tokens}"'))
+def used(result, tokens):
+    count = (result.get("usage") or {}).get(tokens)
+    assert isinstance(count, int) and not isinstance(count, bool) and count >= 0, result
+
+
+@then(parsers.parse('the final result\'s permission_denials give the input of the tool "{tool}"'))
+def denied_input(result, tool):
+    inputs = [d.get("tool_input") for d in result.get("permission_denials") or [] if d.get("tool_name") == tool]
+    assert inputs and all(isinstance(i, dict) and "touch made.txt" in i.get("command", "") for i in inputs), result

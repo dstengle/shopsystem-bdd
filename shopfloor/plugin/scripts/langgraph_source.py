@@ -6,17 +6,21 @@ entry operation takes (r20), the route refuses a node run (r8) or the run ends w
 already ran, the outcome and cost of each; a script command's bad usage or a route that does not answer its failure
 as broken in the same form, `"outcome": "broken"` (decision 0115).
 
-The file holds langgraph_prompts', langgraph_lookups', langgraph_nodes' and langgraph_runtime's source, as they are
-but their import of each other, and no condition evaluator: the route command decides every next request. Then the
-constants it reads: the program as data (`PROGRAM`), the context folder it runs in (`CONTEXT`), the plugin's home its
-agents are applied from (`PLUGIN`) and each program the CLI adapter contract names, as a path from the context folder
+The file holds langgraph_prompts', langgraph_lookups', langgraph_log's, langgraph_nodes' and langgraph_runtime's
+source, as they are but their import of each other, and no condition evaluator: the route command decides every next
+request. Then the constants it reads: the program as data (`PROGRAM`), the context folder it runs in (`CONTEXT`), the
+plugin's home its agents are applied from (`PLUGIN`), the folder a batch's driver folder is in (`WORKTREES`) and each
+program the CLI adapter contract names, as a path from the context folder
 (`PROGRAMS`), so a script command and the route command run as the CLI adapter runs them. Each node run's reply is
-written to the run folder, `--run-folder`, else a new temporary folder."""
+written to the run folder, with the run's log of them (langgraph_log, i1471): `--run-folder`, else the driver folder of
+the batch the run's things name, else a new temporary folder."""
 import inspect
 import json
 import re
 import tomllib
 
+import batch_git
+import langgraph_log
 import langgraph_lookups
 import langgraph_nodes
 import langgraph_prompts
@@ -40,15 +44,15 @@ def refuse(e):
 
 def main():
     import argparse
-    import tempfile
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inputs", default="{}", help="the things the run's request names, {<parameter>: <value>} of "
                         "each parameter of the entry operation, as JSON")
-    parser.add_argument("--run-folder", help="the folder each node run's reply is written to (a new one by default)")
+    parser.add_argument("--run-folder", help="the folder each node run's reply and the run's log are "
+                        "written to (by default the driver folder of the batch the inputs name, else a new one)")
     parser.add_argument("--steps", type=int, default=500, help="the most steps the run takes")
     args = parser.parse_args()
     inputs = json.loads(args.inputs)
-    FOLDER["run"] = args.run_folder or tempfile.mkdtemp(prefix="graph-run-")
+    FOLDER["run"] = RUN_LOG["folder"] = run_folder(args.run_folder, inputs)
     os.makedirs(FOLDER["run"], exist_ok=True)
     try:
         requested(inputs)
@@ -83,8 +87,9 @@ def body(module):
 def source(root, program):
     """The program's source: its head, the runtime, its constants and its main."""
     lay = layout.located(root)
-    runtime = "".join(body(m) for m in (langgraph_prompts, langgraph_lookups, langgraph_nodes,
+    runtime = "".join(body(m) for m in (langgraph_prompts, langgraph_lookups, langgraph_log, langgraph_nodes,
                                           langgraph_runtime))
-    constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\n"
-                 % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME)))
+    constants = ("\n\nPROGRAM = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\nWORKTREES = %r\n"
+                 % (json.dumps(program), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME),
+                    str(batch_git.trees_path(root).resolve())))
     return HEAD % program["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN

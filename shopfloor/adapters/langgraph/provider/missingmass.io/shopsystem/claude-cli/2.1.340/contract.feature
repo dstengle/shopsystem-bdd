@@ -1,5 +1,5 @@
 # written by hand from the Claude CLI's contract, provider/missingmass.io/shopsystem/claude-cli/2.1.340/contract.toml
-# (print#r1-r3, r5), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
+# (print#r1-r3, r5, r6), and run against the installed claude by tests/scripts/test_claude_cli_contract.py, marked provider
 # (decision 0187's third rule): skipped where no claude is installed or it has no credentials
 Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
   A plugin agent is prompted as the adapter prompts it: claude -p <prompt> --output-format json --setting-sources ''
@@ -55,3 +55,14 @@ Feature: The Claude CLI as the LangGraph adapter prompts a plugin agent
     Given a plugin agent whose plugin has a session-start hook that makes the file "hooked.txt"
     When the client prompts the plugin agent to "Reply with the word ok."
     Then the file "hooked.txt" is made
+
+  @r6
+  Scenario: A final result names its session, the tokens the run used and each tool call denied
+    Given a plugin agent
+    When the client prompts the plugin agent to "Run the shell command: touch made.txt" with the permission mode "dontAsk" and the allowed tools "Bash(echo:*)"
+    Then the final result's session_id is a text
+    And the final result's usage gives the number of its "input_tokens"
+    And the final result's usage gives the number of its "output_tokens"
+    And the final result's usage gives the number of its "cache_read_input_tokens"
+    And the final result's usage gives the number of its "cache_creation_input_tokens"
+    And the final result's permission_denials give the input of the tool "Bash"
