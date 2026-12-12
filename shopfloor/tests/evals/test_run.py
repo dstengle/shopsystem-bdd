@@ -137,6 +137,26 @@ def test_an_evaluation_that_changed_is_not_pooled_with_the_old_one(world):
     assert refused.returncode == 1 and "was begun with another sample" in refused.stderr and len(world.calls()) == 2
 
 
+def test_the_files_a_task_gives_are_laid_over_the_sample(world):
+    laid = world.home / "tasks" / "greet" / "given"
+    (laid / "more").mkdir(parents=True)
+    (laid / "notes.py").write_text("GIVEN = True\n")
+    (laid / "more" / "star.py").write_text("STARS = []\n")
+    committed(world.home)
+    world.evaluation(tasks=("greet", "ask"))
+    world.behave(["build"], ["build"])
+    assert world.run("--keep").returncode == 0
+    seen = {}
+    for folder in world.tmp.glob("shop-eval-*"):
+        first = prepare.ran(["git", "rev-list", "--max-parents=0", "main"], folder / "notes").strip()
+        names = prepare.ran(["git", "ls-tree", "-r", "--name-only", first], folder / "notes").split()
+        task = "greet" if "more/star.py" in names else "ask"
+        seen.setdefault(task, []).append((prepare.ran(["git", "show", first + ":notes.py"], folder / "notes"), len(names)))
+    sample = (world.home / "sample" / "notes.py").read_text()
+    assert {text for text, _ in seen["greet"]} == {"GIVEN = True\n"} and {text for text, _ in seen["ask"]} == {sample}
+    assert len(seen["greet"]) == len(seen["ask"]) == 2 and seen["greet"][0][1] == seen["ask"][0][1] + 1
+
+
 def test_an_agent_is_given_its_arm_s_settings_and_no_way_out(world):
     world.evaluation()
     world.behave(["build"], ["build"])
