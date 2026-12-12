@@ -45,7 +45,7 @@ def asked(port, path, method="GET", host=None):
 
 
 def links(page):
-    return dict((html.unescape(said), to) for to, said in re.findall(r'<a href="([^"]*)">([^<]*)</a>', page))
+    return {html.unescape(said): to for to, said in re.findall(r'<a href="([^"]*)">([^<]*)</a>', page)}
 
 
 def words(text):
@@ -69,7 +69,7 @@ def test_the_links_alone_lead_from_a_review_to_the_person_s_words(shop):
             seen.append(page)
     finally:
         started.send_signal(signal.SIGINT)
-    out, err = started.communicate(timeout=20)
+    err = started.communicate(timeout=20)[1]
     assert "the drawer should" in seen[-1] and started.returncode == 0 and "Traceback" not in err, err
 
 
