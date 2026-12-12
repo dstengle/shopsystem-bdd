@@ -24,6 +24,7 @@ object review finding kind of text
   attributes: status: open | corrected | fixed
   lifecycle status: open → corrected; corrected → fixed; open → fixed
   relations: holds → title (many)
+  relations: has → place (one, optional)
 
 object workspace
   relations: holds → file | repository | kept change | requirement (many); has → workspace name | shared workspace (many)
@@ -71,6 +72,7 @@ object task
 object proposed change
   relations: holds → kept change (many); has → review (many)
   relations: holds → uncommitted change (many)
+  relations: holds → place (many)
 
 object review folder kind of file
   relations: holds → findings file (one)
@@ -103,6 +105,7 @@ service batches
 service reviews
   operation review(change)  outcomes: done → the review | failed
   operation conclude(review, batch)  outcomes: done | refused: reply outside the findings form
+  operation mend(review, slip) by the driver  outcomes: done → the review | failed
 
 object capability form kind of artifact
 
@@ -323,4 +326,8 @@ object retired name
 object lint check kind of text
 
 object audit check kind of text
+
+object slip kind of text
+
+object place kind of text
 ```

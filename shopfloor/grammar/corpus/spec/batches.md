@@ -3955,26 +3955,6 @@ shall [x6: service the batches service (constant), x7: request "the request the 
     name(e4, subject: x6, object: x8)
 ```
 
-## r380
-From: i1428 r380.
-
-```reading
-While a batch has at most one refused conclude, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall review the proposed change of the batch.
-shall [x3: service the reviews service (constant), x6: agent the driver (constant)]
-  while [x1: batch]
-    count at most 1 [x2: refused conclude]
-      scope
-        of(x2, x1)
-  if [x4: request, x5: review]
-    of(x5, x1)
-    request(x4, reviews.conclude, object: x5)
-    refuse(e1, subject: x3, object: x4)
-    reason(x4, "reply outside the findings form")
-  response [x7: proposed change]
-    of(x7, x1)
-    request(e2, reviews.review, subject: x6, object: x7)
-```
-
 ## r381
 From: i1428 r381.
 
@@ -5270,4 +5250,80 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
   response
     not
       request(e2, backlog.reopen, subject: x15, object: x1)
+```
+
+## r451
+From: i1494 r451.
+
+```reading
+While a batch has exactly one refused conclude and a review folder of the batch holds a findings file that holds a reply, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall mend the review with every slip in the reply.
+shall [x6: service the reviews service (constant), x9: agent the driver (constant)]
+  while [x1: batch, x3: review folder, x4: findings file, x5: reply]
+    count exactly 1 [x2: refused conclude]
+      scope
+        of(x2, x1)
+    of(x3, x1)
+    in(x5, x4)
+    in(x4, x3)
+  if [x7: request, x8: review]
+    of(x8, x1)
+    request(x7, reviews.conclude, object: x8)
+    refuse(e1, subject: x6, object: x7)
+    reason(x7, "reply outside the findings form")
+  response
+    every [x10: slip]
+      in(x10, x5)
+      scope
+        request(e2, reviews.mend, subject: x9, object: x8)
+        param(e2, slip, x10)
+```
+
+## r452
+Retires: r380. From: i1494 r452.
+
+```reading
+While a batch has exactly two refused concludes, if the reviews service refuses the request to conclude a review of the batch with the `reply outside the findings form` reason, then the driver shall review the proposed change of the batch.
+shall [x3: service the reviews service (constant), x6: agent the driver (constant)]
+  while [x1: batch]
+    count exactly 2 [x2: refused conclude]
+      scope
+        of(x2, x1)
+  if [x4: request, x5: review]
+    of(x5, x1)
+    request(x4, reviews.conclude, object: x5)
+    refuse(e1, subject: x3, object: x4)
+    reason(x4, "reply outside the findings form")
+  response [x7: proposed change]
+    of(x7, x1)
+    request(e2, reviews.review, subject: x6, object: x7)
+```
+
+## r453
+From: i1494 r453.
+
+```reading
+When the reviews service completes the request to mend a review of a batch and returns a review, the driver shall conclude the review.
+shall [x1: service the reviews service (constant), x6: agent the driver (constant)]
+  when [x2: request, x3: review, x4: batch, x5: review]
+    of(x3, x4)
+    request(x2, reviews.mend, object: x3)
+    complete(e1, subject: x1, object: x2)
+    result(x2, x5)
+  response
+    request(e2, reviews.conclude, subject: x6, object: x5)
+```
+
+## r454
+From: i1494 r454.
+
+```reading
+If the reviews service fails the request to mend a review of a batch, then the driver shall review the proposed change of the batch.
+shall [x1: service the reviews service (constant), x5: agent the driver (constant)]
+  if [x2: request, x3: review, x4: batch]
+    of(x3, x4)
+    request(x2, reviews.mend, object: x3)
+    fail(e1, subject: x1, object: x2)
+  response [x6: proposed change]
+    of(x6, x4)
+    request(e2, reviews.review, subject: x5, object: x6)
 ```
