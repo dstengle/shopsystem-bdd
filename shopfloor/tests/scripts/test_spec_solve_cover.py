@@ -38,7 +38,9 @@ def covered(root, kept, refused):
     ("While a note is `active`, " + ARCHIVED, EITHER + IF_ARCHIVED),
     (EITHER + ARCHIVED, "While a note is not `draft`, " + IF_ARCHIVED),
     ("While a note carries no tag, " + ARCHIVED, "While a note carries no tag, " + IF_ARCHIVED),
-], ids=["trigger", "stateless", "another-value", "one-of", "each-of", "no"])
+    # the values a closed list leaves (batch-380 review 1 f1)
+    ("While a note is not `draft`, " + ARCHIVED, EITHER + IF_ARCHIVED),
+], ids=["trigger", "stateless", "another-value", "one-of", "each-of", "no", "values-left"])
 def test_an_if_line_that_holds_in_every_state_covers(tmp_path, kept, refused):
     assert covered(tmp_path, kept, refused) == PAIR
 
@@ -52,7 +54,12 @@ def test_an_if_line_that_holds_in_every_state_covers(tmp_path, kept, refused):
     ("While no note whose priority is `high` carries a tag, when the person archives a note, " + KEEP,
      "While no note carries a tag, if the person archives a note, " + REFUSE),
     ("While a note carries a tag, " + ARCHIVED, "While a note carries at least two tags, " + IF_ARCHIVED),
-], ids=["stateless", "one-of", "another-value", "no", "another-thing", "no-of-two", "count"])
+    ("While a note is not `draft`, " + ARCHIVED,
+     "While the status of a note is one of `draft` or `active`, " + IF_ARCHIVED),
+    # a note with no priority is one whose priority is not `low`
+    ("While the priority of a note is not `low`, " + ARCHIVED, "While the priority of a note is `high`, " + IF_ARCHIVED),
+], ids=["stateless", "one-of", "another-value", "no", "another-thing", "no-of-two", "count", "some-values-left",
+        "no-value"])
 def test_an_if_line_that_holds_in_some_states_does_not_cover(tmp_path, kept, refused):
     assert covered(tmp_path, kept, refused) == []
 
