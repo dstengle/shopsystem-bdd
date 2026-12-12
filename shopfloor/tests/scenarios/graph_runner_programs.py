@@ -11,7 +11,8 @@ r21); a graph for an operation that takes a note is run without one (`unnamed`, 
 run of its one node (`routed`, r19). A graph node whose node binding has an agent role is a plugin agent's, bound in
 the graph adapter contract the scenario's repository holds, its role's model in the settings file where it holds the
 role (`modelled`, r24, r25); one whose node binding grants an agent tool likewise, with that grant, its agent making
-a tool call that writes a file where the Givens give one (`granted`, r26-r28)."""
+a tool call that writes a file where the Givens give one (`granted`, r26-r28); one whose node binding has a reviewer
+likewise, its role the reviewer's, its prompt the runtime's own (`reviewed`, r29)."""
 import json
 import sys
 
@@ -25,6 +26,7 @@ TAKES = [{"name": "note", "kind": "note"}]
 ROLE, OTHER, MODEL = "fixer", "implementer", "haiku"     # the binding's role, a role it is not, a model not its default
 LOOKUP, LOOKED, WRITING = "Read", "Read", "Edit"     # a read-only grant (a tool, not a shell lookup, f1), its name
 #   in a prompt, a writing one
+SLICED = "never Read a whole file over a few hundred lines"     # the slice rule of a prompt, in its own words (r29)
 SLICE = "Bash(sed -n:*)"     # a read-only grant a call can write a file with (r28)
 WRITES = "sed -n '1w written.txt' notes.txt"     # such a call: sed -n with a w command (r28)
 
@@ -138,11 +140,29 @@ def granted(step, w):
     return X.graph([node]), ending({"%s -" % X.ENTRY: {"requests": [{"operation": FIRST}]}}, FIRST), {}
 
 
+def reviewed(step, w):
+    """A graph node bound to a plugin agent whose binding has the reviewer role, granting it no tool, so that its
+    prompt's slice rule comes of its role alone; its one node run routed to the exit (r29)."""
+    lay = layout.located(step.repo)
+    lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
+    (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(
+        '[nodes."%s"]\nagent = "%s"\nrole = "reviewer"\n' % (FIRST, FIRST))
+    w["bound"].update({n: FIRST for n, k in w["kinds"].items() if k in ("graph node", "operation")})
+    w["bound"].update({n: SLICED for n, k in w["kinds"].items() if k == "slice rule"})
+    w["agents"] = {FIRST: ["done", 0.01]}
+    binding = langgraph_target.contract(step.repo)["nodes"][FIRST]
+    node = {"operation": FIRST, "invokes": langgraph_target.invokes(binding), "grants": None,
+            "role": langgraph_target.agent_role(binding)}
+    return X.graph([node]), ending({"%s -" % X.ENTRY: {"requests": [{"operation": FIRST}]}}, FIRST), {}
+
+
 def program(step, w):
     """(program, table, inputs) of the scenario's graph."""
     kinds = set(w["kinds"].values())
     if "agent role" in kinds:
         return modelled(step, w)
+    if "reviewer" in kinds:
+        return reviewed(step, w)
     if "agent tool" in kinds:
         return granted(step, w)
     if "next request" in kinds:

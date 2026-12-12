@@ -106,8 +106,13 @@ def models(root):
 def agent_model(binding, models):
     """The agent model a node binding's plugin agent runs on: its agent role's in `models`, else None (the agent
     definition's)."""
+    return models.get(agent_role(binding))
+
+
+def agent_role(binding):
+    """The agent role a node binding gives the plugin agent it runs, else None."""
     binding = binding or {}
-    return models.get(binding.get("role")) if binding.get("agent") and binding.get("role") else None
+    return binding.get("role") if binding.get("agent") else None
 
 
 def at(lines, part, key=None):
@@ -228,6 +233,7 @@ def wired(root, operation):
               "invokes": None if n["operation"] == operation else invokes(held["nodes"][n["operation"]]),
               "grants": None if n["operation"] == operation else grants(held["nodes"][n["operation"]]),
               "model": None if n["operation"] == operation else agent_model(held["nodes"][n["operation"]], roles),
+              "role": None if n["operation"] == operation else agent_role(held["nodes"][n["operation"]]),
               "parameters": parameters(model, cli, n["operation"])}
              for n in graph["nodes"]]
     wiring = {"entry": operation, "nodes": nodes, "route": routing(model, cli, operation),

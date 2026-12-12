@@ -7,7 +7,8 @@ implementers.build is asked as batch.js's `implementerBrief`; implementers.repai
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
 through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; implementers.look at as its `judge` of
 work batch advance's `look at failure` step (r374, i1417), its reply done or failed; reviews.review with the review
-brief's path and the read-only tools its node grants. Each is filled with the things of its next request (the batch,
+brief's path, the read-only tools its node grants and, its role the reviewer's, the slice rule (`prompt_slices`,
+graph-runner r29). Each is filled with the things of its next request (the batch,
 the task, the item, the branch, the files, the kept change, the review finding, a repair's refused finishes in a row
 and the batch brief, its failed tests only the scenarios and tests the refusal or the request names, i1407), the
 refusal, errors included, of the node run it follows, the context folder, the shop command and the person's live
@@ -23,6 +24,10 @@ PROMPT_RULES = (
     "Never use git stash or Claude Code's memory. Run only your own scenarios and the tests your change reaches, never "
     "the whole suite: work batch done runs the tests a change reaches and work batch review the whole suite, and several "
     "agents run at once on one machine. The person's live directives apply to you:\n{directives}")
+PROMPT_SLICES = (     # the slice rule (graph-runner r29), an implementer's in PROMPT_TOOLS
+    "Keep your context small, reading files in slices: find the place with Grep (output_mode content with -n and -A, "
+    "-B or -C context, or files_with_matches first), then Read only those lines with offset and limit; never Read a "
+    "whole file over a few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
 PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph settings allow (i1419): no batch.js text
     "\n\nYour tools are granted narrowly, and any other call is denied: Bash only for one python3 or git command a "
     "call, or the read-only lookups your grants name below; no compound command (no &&, ;, | or a subshell) but one "
@@ -30,10 +35,8 @@ PROMPT_TOOLS = (     # what an implementer node's grants in the adapter's graph 
     "Glob tools or those lookups and written with Edit and Write, never ls, cat, cp or another shell command your "
     "grants do not name. An argument holding a backtick or a dollar sign, as a specification line often does, is given "
     "in single quotes (a single quote inside it as '\\''), never double quotes, which the grant denies as a command "
-    "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH. Keep your "
-    "context small, reading files in slices: find the place with Grep (output_mode content with -n and -A, -B or -C "
-    "context, or files_with_matches first), then Read only those lines with offset and limit; never Read a whole file "
-    "over a few hundred lines.")     # i1444: whole-file Reads doubled a build's prompt
+    "substitution (i1442). python3 is the context's virtual environment's interpreter, first on your PATH. "
+    + PROMPT_SLICES)
 READ_ONLY = {"Read": "Read", "Grep": "Grep", "Glob": "Glob", "Bash(grep:*)": "grep", "Bash(sed -n:*)": "sed -n",
              "Bash(head:*)": "head"}     # each agent tool the runtime knows to only read files (decision 0199, f1):
 #   each, granted, named in the prompt as a lookup to combine
@@ -62,6 +65,12 @@ def prompt_lookups(grants):
     how = ([PROMPT_TOOL_CALLS.format(tools=said_all(tools))] if tools else []) + (
         [PROMPT_SHELL.format(shell=said_all(shell))] if shell else [])
     return PROMPT_LOOKUPS.format(names=said_all(names), how=", and ".join(how))
+
+
+def prompt_slices(role):
+    """The slice rule of a node whose binding has the reviewer role (graph-runner r29, i1469); empty for another's, an
+    implementer's being in PROMPT_TOOLS."""
+    return "\n\n" + PROMPT_SLICES if role == "reviewer" else ""
 
 
 PROMPTS = {
@@ -176,10 +185,12 @@ def prompt_step(request):
                        "batch brief": request.get("batch brief", "")}, indent=2)
 
 
-def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None, grants=None):
+def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None, grants=None,
+              role=None):
     """The prompt of an agent node run of `operation` taking `request` after the node run `because` (its reply, errors
-    included), from its operation's template, its rules naming the read-only lookups its node's `grants` allow; None
-    when the operation has none, or, for a review, no brief is named."""
+    included), from its operation's template, its rules naming the read-only lookups its node's `grants` allow, a
+    review's the slice rule where its node's `role` is the reviewer; None when the operation has none, or, for a
+    review, no brief is named."""
     kind = prompt_kind(operation, because)
     if kind is None or (kind == "review" and not brief):
         return None
@@ -206,6 +217,6 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
                                                         kept=request.get("kept change", "")))
         things["branch"] = own
     said = PROMPTS[kind].format(**things)
-    if kind == "review":     # the brief's path, then the read-only tools its node grants (r27, f1)
-        return said + prompt_lookups(grants)
+    if kind == "review":     # the brief's path, the read-only tools its node grants (r27, f1), the slice rule (r29)
+        return said + prompt_lookups(grants) + prompt_slices(role)
     return said + (PROMPT_LOOKED if kind == "look at" else PROMPT_REPLY)

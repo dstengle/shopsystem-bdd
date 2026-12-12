@@ -1,11 +1,14 @@
 """The sed guard of a program's read-only lookups (graph-runner r28, i1461, decision 0199): a call of sed -n that writes
 a file or runs a command denied, one that only reads passed to sed, and the guard first on the PATH of an agent whose
-node grants sed -n alone."""
+node grants sed -n alone; and an agent that declares no Bash given it for its lookups in a run (i1469)."""
+import json
 import os
 import subprocess
 
 import langgraph_lookups as ll
+import langgraph_target
 import pytest
+from plumbing import plugin_home
 
 GRANTS = {"allowed tools": ["Read", ll.SLICE]}
 WRITING = [["-n", "-i", "1p", "a.txt"], ["-ni", "1p", "a.txt"], ["-n", "--in-place=.bak", "1p", "a.txt"],
@@ -45,3 +48,23 @@ def test_the_guard_denies_a_writing_call_and_runs_a_reading_one(tmp_path):
     for words in (["-n", "2p", "a.txt"], ["-n", "--posix", "2p", "a.txt"]):
         done = subprocess.run(["sed", *words], cwd=tmp_path, env=env, capture_output=True, text=True)
         assert done.returncode == 0 and done.stdout == "two\n", done
+
+
+def test_a_reviewer_with_no_shell_is_given_bash_for_its_lookups_alone():
+    """i1469: claude gives an agent no tool its definition does not declare, whatever is granted; the program's review
+    node's agent, which declares no Bash, is defined for the run with it, its file and its other words unchanged."""
+    binding = langgraph_target.contract(plugin_home.PLACE)["nodes"]["reviews.review"]
+    option, said = ll.defined(binding["agent"], langgraph_target.grants(binding), str(plugin_home.HOME))
+    given = json.loads(said)["pr-reviewer"]
+    assert option == "--agents" and given["tools"] == ["Read", "Glob", "Grep", "Bash"] and given["model"] == "opus"
+    assert given["prompt"].startswith("You review one batch's pull request, once")
+    assert "for the read-only lookups grep, sed -n, head alone" in given["prompt"]
+
+
+def test_no_agent_is_defined_again_without_need():
+    """An agent that declares Bash, one granted a Bash beyond the lookups or none, and one of no definition."""
+    lookup, home = {"allowed tools": ["Read", "Bash(grep:*)"]}, str(plugin_home.HOME)
+    assert ll.defined("batch-implementer", lookup, home) == [] and ll.defined("none", lookup, home) == []
+    for tools in (["Read"], ["Bash(grep:*)", "Bash(git:*)"], ["Bash"]):
+        assert ll.defined("pr-reviewer", {"allowed tools": tools}, home) == []
+    assert ll.defined("pr-reviewer", None, home) == []
