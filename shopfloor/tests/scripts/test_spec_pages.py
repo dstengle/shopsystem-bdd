@@ -112,7 +112,7 @@ def test_a_page_is_made_from_the_file_as_it_stands(shop, served):
 
 def back(page):
     """{a kind as the page says it: the names of its links back}, in order, {} of a page that has none."""
-    _, has, shown = page.partition('<section class="back">')
+    _, _, shown = page.partition('<section class="back">')
     return {kind: list(links(some)) for kind, some in re.findall(r"<h3>(\w[\w-]*)</h3>\n(.*?)</ul>", shown, re.DOTALL)}
 
 

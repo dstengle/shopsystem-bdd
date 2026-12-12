@@ -113,7 +113,7 @@ class Writer:
                                                              self.said(value.strip(), key == "capability")))
         return '<table class="fields">\n%s\n</table>' % "\n".join(rows)
 
-    def blocks(self, lines, held=()):
+    def blocks(self, lines, held=None):
         """The HTML of the lines of a Markdown text; `held`, the requirement each line of an item's own writes."""
         out, at = [], 0
         while at < len(lines):
@@ -144,7 +144,7 @@ class Writer:
                 out.append("<blockquote>%s</blockquote>" % self.blocks([x[1:].removeprefix(" ") for x in lines[at:end]]))
                 at = end
             elif kind == "list":
-                at, shown = self.list(lines, at, held)
+                at, shown = self.list(lines, at, held or {})
                 out.append(shown)
             else:
                 end = at + 1
@@ -154,13 +154,13 @@ class Writer:
                 at = end
         return "\n".join(out)
 
-    def list(self, lines, at, held=()):
+    def list(self, lines, at, held):
         """(the line after the list that starts at `at`, its HTML), each entry with the indented lines under it."""
         tag, entries = "ol" if lines[at][0].isdigit() else "ul", []
         while at < len(lines) and starts(lines, at) == "list" and (lines[at][0].isdigit() == (tag == "ol")):
             mark = len(BULLET.match(lines[at]).group())
             number = ' value="%s"' % re.match(r"\d+", lines[at]).group() if tag == "ol" else ""
-            requirement = held[at] if at in held else None
+            requirement = held.get(at)
             entry, at = [lines[at][mark:]], at + 1
             while at < len(lines) and (lines[at][:1] in " \t" or lines[at] and starts(lines, at) is None and lines[at - 1]):
                 entry.append(lines[at].lstrip() if len(lines[at]) - len(lines[at].lstrip()) <= mark else lines[at][mark:])
