@@ -7,7 +7,7 @@ group: service
 module: tracking
 specifies: object directive, service conversation: give, promote, drop
 language: codified-2
-retired: [g2, r2]
+retired: [g2, r2, g6, r6]
 unbuilt: []
 ---
 
@@ -33,10 +33,6 @@ The person's short-term directions: given with their quote, told to every sessio
 - [r5] When a session promotes a directive whose status is not `live` to an item, the conversation service shall refuse
   the request and name the directive.
 
-### [g6] A directive is not promoted to an item that does not exist
-- [r6] When a session promotes a directive to an item that does not exist, the conversation service shall refuse the
-  request and name the item.
-
 ### [g7] A directive that is not live is not dropped
 - [r7] When a session drops a directive whose status is not `live` with a reason, the conversation service shall refuse
   the request and name the directive.
@@ -55,4 +51,7 @@ The person's short-term directions: given with their quote, told to every sessio
 
 ### [g13] A session that starts is told every live directive and the person their number
 - [r13] When a session starts, the conversation service shall notify the session of the quote of every directive whose status is `live` and notify the person of the number of directives whose status is `live`.
+
+### [g14] A directive is not promoted to an item that does not exist
+- [r14] If a session promotes a directive to an item that does not exist, then the conversation service shall refuse the request and name the item.
 
