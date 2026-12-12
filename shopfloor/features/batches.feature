@@ -3930,3 +3930,21 @@ Feature: Batches
     And the batch b1 has the graph run g1
     When the person runs the batch b1 without the graph runner
     Then the batches service does not keep the graph run g1
+
+  @g424 @r424
+  Scenario: A batch merged keeps its run log for its measurement
+    Given a run log r1
+    And a batch b1
+    And the batch b1 has the run log r1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    When the person merges the proposed change p1
+    Then the batches service keeps the run log r1
+
+  @g425 @r425
+  Scenario: A batch abandoned keeps its run log for its measurement
+    Given a run log r1
+    And a batch b1
+    And the batch b1 has the run log r1
+    When the person abandons the batch b1
+    Then the batches service keeps the run log r1

@@ -8,7 +8,7 @@ module: measurement
 specifies: service measurement
 language: codified-2
 retired: [g4, r4, g8, r8, g1, r1, g12, r12]
-unbuilt: []
+unbuilt: [r18, r19, r20, r21, r22, r23, r25, r26]
 ---
 
 # Measurement
@@ -93,6 +93,30 @@ the measurement `m3` holds:
 
 ### [g17] A batch measured gives the agent model of each agent role it ran with
 - [r17] While a settings file holds an agent role that has an agent model, when the person measures a batch, the measurement service shall keep a measurement of the batch and return the agent model of the agent role.
+
+### [g18] A batch measured counts a build of its run log as implementing
+- [r18] While a batch has a run log that holds a node run whose agent operation is `build`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.
+
+### [g19] A batch measured counts a repair of its run log as implementing
+- [r19] While a batch has a run log that holds a node run whose agent operation is `repair`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.
+
+### [g20] A batch measured counts a look at a failure of its run log as implementing
+- [r20] While a batch has a run log that holds a node run whose agent operation is `look at`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `implementing` and return the cost of the role.
+
+### [g21] A batch measured counts a correction of its run log as fixing
+- [r21] While a batch has a run log that holds a node run whose agent operation is `correct`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `fixing` and return the cost of the role.
+
+### [g22] A batch measured counts a review of its run log as review
+- [r22] While a batch has a run log that holds a node run whose agent operation is `review`, when the person measures the batch, the measurement service shall keep a measurement of the batch, keep the node run in a role whose activity is `review` and return the cost of the role.
+
+### [g23] A batch measured counts no node run of its run log as a digression
+- [r23] While a batch has a run log that holds a node run, when the person measures the batch, the measurement service shall keep a measurement of the batch and not return a digression of the node run.
+
+### [g25] A batch with no run log is measured as run by the workflow
+- [r25] While a batch has no run log, when the person measures the batch, the measurement service shall keep a measurement of the batch whose batch driver is `workflow`.
+
+### [g26] A batch with a run log is measured as run by the graph runner
+- [r26] While a batch has a run log, when the person measures the batch, the measurement service shall keep a measurement of the batch whose batch driver is `graph runner`.
 
 ## Dropped
 - batch-measurement#r45@0.29: retired with measurement#r8 by b420.
