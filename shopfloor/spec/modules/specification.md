@@ -756,6 +756,8 @@ object artifact status
 object link
   relations: for → artifact mention | capability (one)
   relations: for → requirement (one)
+  relations: for → item | Python file (one)
+  relations: marks → passage (one, optional)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
@@ -770,4 +772,6 @@ object artifact mention
 
 object link back
   relations: for → text (one)
+
+object passage
 ```

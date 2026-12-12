@@ -33,6 +33,7 @@ object Python file kind of file
   relations: has → uncommitted change (many)
   relations: has → line count (one)
   relations: adds → finding (many)
+  relations: holds → passage (many)
 
 object function kind of identifier
 
