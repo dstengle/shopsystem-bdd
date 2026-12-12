@@ -1,4 +1,4 @@
-"""b883 (batches r232): the items the review limit left out tried again by batch_pick's `again` once an item picked
+"""b883 (batches r447): the items the review limit left out tried again by batch_pick's `again` once an item picked
 before them is given back at opening: picked after the kept items when they fit without the given-back item's
 estimate, left out when they still do not, and the first taken whatever its estimate when nothing is kept."""
 import re

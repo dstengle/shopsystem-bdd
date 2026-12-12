@@ -3,8 +3,9 @@
 `@pytest.mark.live_logic`, so `-m "not live_logic"` leaves out every test that solves the live spec.
 
 `EXPECTED` is {"<code> <id> <id>": why} of the live findings that are known and open; the tests pass over them. A
-finding is keyed by its code and ids, not its text, whose witness pre-state is one model of many (plan-r3 S12). Each
-why is a question for the person (plan-r3 S11, `report-S11.md`); answering one removes its findings from here."""
+finding is keyed by its code and ids, not its text, whose witness pre-state is one model of many (plan-r3 S12). An
+accepted contradiction is an item of the backlog, never only a row here: each why names its item, and settling the
+item removes its findings from here."""
 import os
 import pathlib
 import sys
@@ -23,23 +24,8 @@ os.environ["SHOPSYSTEM_NO_WARM"] = "1"
 # The tests against GitHub run only when they are given a repository to write to (requests r27-r41).
 collect_ignore = [] if os.environ.get("SHOPSYSTEM_TEST_GITHUB_REPO") else ["test_request_github.py"]
 
-# the questions of the live findings (report-S11.md, report-checker-gaps.md); every one was answered
-# (report-answers.md) or went with supervision, retired in 0.31.0 (workflow simplification plan 9)
-EXPECTED: dict[str, str] = {
-    # b187: a relation of cardinality many relates an entry to any number of context requests (consistency r48), and
-    # the domain model says `entry: on → context request (many)`, so an entry on two requests, held by one of them and
-    # not the other, is both notified (r6) and not (r7); is an entry on one context request (`(one)`)?
-    "L1 request-watch#r6 request-watch#r7": "is an entry on one context request, not any number of them?",
-    # i1298: a refusal of a request beside a change on its trigger, neither an If line over the other (consistency r58)
-    **{"L1 batches#r%d batches#r%d" % pair: "which of opening a batch's refusals (no shared store, an issue host "
-       "denying access, an unreachable store) takes precedence over reopening or allocating an item?"
-       for pair in ((109, 229), (109, 230), (109, 235), (229, 232), (229, 233), (229, 234), (230, 232), (230, 233),
-                    (230, 234), (232, 235), (233, 235), (234, 235))},
-    "L1 directives#r3 directives#r6": "is a live directive promoted to an item that does not exist refused, not "
-                                      "promoted?",
-    "L1 handoffs#r7 handoffs#r9": "can an open handoff not exist, or is taking up one that does not exist an If line?",
-}
-
+# none is open: the last fifteen were settled by i1521; a row added here names the backlog item that settles it
+EXPECTED: dict[str, str] = {}
 
 
 @pytest.hookimpl(tryfirst=True)

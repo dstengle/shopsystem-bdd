@@ -1,10 +1,11 @@
-"""An item that displaces another in batches' pick (b883, batches r232): "the item i1 displaces the item i2" writes
+"""An item that displaces another in batches' pick (b883, batches r447): "the item i1 displaces the item i2" writes
 i2 ranked below every other ready item (batches_handlers_limit's `LOW`), with a line of its own (batches_handlers_
 applied's `PASS`) and the world's own item `i92` another (batches_handlers_limit's `OWN`), so that v15n leaves neither
 out beside i1's and the limit alone decides, each one line of the default size as i1's; and, once the other hooks of
 `work batch start` set `.shop/delivery.toml` (batches_handlers_xpass' tests), sets the review limit (`[review] size`)
 to the estimates of every other ready item but i1 (batch_estimate's `estimate`): i2's estimate, added to those the
-pick took before it with i1 among them, is more than the limit, and without i1's is not."""
+pick took before it with i1 among them, is more than the limit, and without i1's is not: "the item i2 does
+not exceed the review limit", once i1 is given back, which batches_handlers_limit takes, keeping i2's line."""
 import sys
 
 import backlog_items

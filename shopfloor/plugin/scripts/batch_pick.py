@@ -131,7 +131,7 @@ def pick(root, size=None):
 
 def again(root, kept, over, size=None):
     """The Pick of the items left out for the review limit (`over`, in rank order) tried again after the items kept
-    (`kept`, renumbered) once an item picked before them was given back at opening (b883, batches r232): each picked
+    (`kept`, renumbered) once an item picked before them was given back at opening (b883, batches r447): each picked
     whose estimate, added to the kept items' and those picked before it here, is within the limit and which the bar
     passes laid over them, up to `batch_size` with the kept. An item that depends on one not `delivered` is not
     picked: its workspace would be made from that item's task branch, which this pick does not lay. `picked` holds the

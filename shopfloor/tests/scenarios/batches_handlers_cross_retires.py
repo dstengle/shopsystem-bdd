@@ -1,10 +1,10 @@
-"""A ready item whose line retires a requirement of another capability, not reopened when its scenario passes on the
-lay (batches r193, b882): beside readiness_world's codified spec, the item i1's line `r5` of work-queue (the capability
-c1, the requirement r1, its id r2) retires review's `r1` (the capability c2, the requirement r3, its id r4), its
+"""A ready item whose every line retires a requirement, one of them of another capability, not reopened when that
+line's scenario passes on the lay (batches r450, b882): beside readiness_world's codified spec, the item i1's line
+`r5` of work-queue (the capability c1, the requirement r1, its id r2) retires review's `r1` (the capability c2, the requirement r3, its id r4), its
 block of review holding `retired: [r1]` and the pair `work-queue#r5 r1`, as `work line --into work-queue --retires
 review#r1` writes them; the scenario s1 of the line passes in the batch's worktree (batches_handlers_xpass); `work
 batch start`, and batches_handlers_tracking's Then reads the item's status as other than `shaped`. The handlers are
-put first in their keys' chains and take only what the other handlers of r109's steps leave."""
+put first in their keys' chains and take only what the other handlers of r446's steps leave."""
 import sys
 
 B, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_world_four"))
@@ -25,7 +25,7 @@ def first(template, term):
 
 def mine(step):
     found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
-    return found is not None and "r193" in found.tags
+    return found is not None and "r450" in found.tags
 
 
 def _world(step):
@@ -65,12 +65,25 @@ def holds(step):
     return None
 
 
+@first("GivenDoesNot", "holds")
+@first("GivenDoesNot", "hold")
+def holds_none(step):
+    """the item i1 does not hold the requirement r5, which retires no requirement id: BLOCK's one line retires one."""
+    if not mine(step) or parts(step)[1] != ("requirement", _world(step).get("retiring_none")):
+        return False
+    return None
+
+
 @first("GivenDoes", "retire")
 @first("GivenDoes", "retires")
 def retires(step):
-    """the requirement r1 retires the requirement id r4: the item holding r1 written with BLOCK."""
+    """the requirement r1 retires the requirement id r4: the item holding r1 written with BLOCK; the requirement r5
+    retires no requirement id: a requirement the item does not hold (`holds_none`), so nothing is written."""
     if not mine(step):
         return False
+    if step.nps == ["no requirement id"]:
+        _world(step)["retiring_none"] = parts(step)[0][1]
+        return None
     R = sys.modules["shop_readiness_world"]
     R.codify(step)
     item = _world(step)["held"][parts(step)[0][1]]
