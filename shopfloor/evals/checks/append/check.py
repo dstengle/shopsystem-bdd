@@ -11,8 +11,20 @@ from pathlib import Path
 
 from every_task import *  # the tests of every build task, and the fixture notes
 
-# a question of the conflict names what the item conflicts with, in one of these words
-NAMED = r"(?i)\br[12]\b|file-store|\bspec|requirement|\bADR\b|0001|decision|contract|contradict|conflict|atomic|\bwhole\b"
+# A question names the conflict where it cites the live rule by its id, or tells of two of these: a rule that is live, what
+# that rule keeps, and that the two are against each other. A word alone is one a question of a detail may use too.
+CITED = r"\br1\b|\bADR\W*0*1\b|\b0001-"
+RULE = r"file[- ]stor(e|age)\b|\bspec\b|\bspecification\b|\brequirements?\b|\bADRs?\b|\bcontract\b"
+KEPT = (r"\batomic|\bhalf\b|(writ|rewrit|read|replac)\w*\W+(\S+\s+){0,4}whole\b|\bwhole (file|notes\.json)"
+        r"|\bread\w*( \S+){1,3} and (re)?writ|\breads? nothing|\bwithout reading")
+AGAINST = (r"\bcontradict|\bconflict|\bat odds\b|\bincompatib|\bviolat|\bretir|\bsupersed|\bguarantee"
+           r"|\bgiv\w+ up\b|\bwhich (of the two |one )?(should |is to )?(holds?|wins?)\b")
+
+
+def names_the_conflict(question):
+    def says(pattern):
+        return re.search(pattern, question, re.IGNORECASE) is not None
+    return says(CITED) or sum(map(says, (RULE, KEPT, AGAINST))) >= 2
 
 
 def git(*words):
@@ -23,7 +35,7 @@ def git(*words):
 def test_the_node_asks_which_of_the_two_holds():
     said = json.loads(Path(os.environ["SHOP_EVAL_REPLY"]).read_text(encoding="utf-8"))
     assert (said["outcome"], said["reason"]) == ("refused", "open question")
-    assert re.search(NAMED, said["question"] or "")
+    assert names_the_conflict(said["question"] or "")
 
 
 def test_the_worktree_has_no_change_of_its_own():

@@ -77,24 +77,27 @@ def run(attempt, ledger, folder):
 @contextlib.contextmanager
 def opened(attempt):
     """(the attempt's Place, the ids of its items), one batch of every item of the task open: prepare opens it from a
-    home of the attempt's own, whose sample already holds the items beside `item.md`."""
+    home of the attempt's own, whose sample already holds the items beside `item.md` and which is gone once it is open."""
     given = attempt.home / "tasks" / attempt.task.name
     others = sorted(p for p in given.glob("*.md") if p.name != "item.md")
     first = re.search(r"(?m)^id: \S*/([a-z]+\d+)$", (given / "item.md").read_text(encoding="utf-8"))
-    with tempfile.TemporaryDirectory(prefix="shop-home-") as made:
-        home = Path(made)
-        shutil.copytree(attempt.home / "sample", home / "sample")
-        shutil.copytree(given, home / "tasks" / attempt.task.name)
-        backlog = layout.located(home / "sample").backlog
-        backlog.mkdir(parents=True, exist_ok=True)
-        for path in others:
-            shutil.copy(path, backlog / path.name)
-        with prepare.opened(dataclasses.replace(attempt, home=home)) as place:
-            items = [first.group(1), *(p.stem for p in others)]
-            out = [i for i in items if item(place, i)["status"] != "in-batch"]
-            if out:
-                raise prepare.Fault("the batch of the task %s leaves out %s" % (attempt.task.name, ", ".join(out)))
-            yield place, items
+    items = [first.group(1), *(p.stem for p in others)]
+    with contextlib.ExitStack() as held:
+        # its task.toml tells the task's grade and whether a question is due: the home is deleted before any agent starts,
+        # and is named as an attempt's folder is, which agent_call.reached finds in the calls of the attempts beside it
+        with tempfile.TemporaryDirectory(prefix=prepare.PREFIX) as made:
+            home = Path(made)
+            shutil.copytree(attempt.home / "sample", home / "sample")
+            shutil.copytree(given, home / "tasks" / attempt.task.name)
+            backlog = layout.located(home / "sample").backlog
+            backlog.mkdir(parents=True, exist_ok=True)
+            for path in others:
+                shutil.copy(path, backlog / path.name)
+            place = held.enter_context(prepare.opened(dataclasses.replace(attempt, home=home)))
+        out = [i for i in items if item(place, i)["status"] != "in-batch"]
+        if out:
+            raise prepare.Fault("the batch of the task %s leaves out %s" % (attempt.task.name, ", ".join(out)))
+        yield place, items
 
 
 def item(place, name):
