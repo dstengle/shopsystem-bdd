@@ -1,7 +1,8 @@
 """The page of an artifact (capability pages, i1536): `opened(root, name)` gives what it holds, the artifact name asked
 for, its kind, title, status and whole text, a link for each artifact its text names or, an item's, each requirement it
-holds, and apart from them a link back for each other artifact that names it (i1539), with its HTML. The text is Markdown, rendered as far as the shop's files use it: frontmatter as a table, headings, paragraphs, lists, tables,
-quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written. Every character of
+holds and each Python file its commits changed, and apart from them a link back for each other artifact that names it (i1539), with its HTML; what it shows of
+Python files is spec_page_code's (i1538). Any other text is Markdown, rendered as far as the shop's files use it:
+frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written. Every character of
 the text is escaped, so that a file's own HTML is read and never run."""
 import html
 import re
@@ -9,6 +10,7 @@ from dataclasses import dataclass, field
 from itertools import groupby
 from urllib.parse import quote
 
+import spec_page_code
 from plumbing.shop_refused import Refused
 from spec_page_names import Names
 from spec_pages import candidates, held
@@ -28,7 +30,7 @@ table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ddd;padding
 vertical-align:top;overflow-wrap:anywhere}.fields{font-size:.85rem;color:#555}
 pre{background:#f6f6f6;padding:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}code{background:#f6f6f6}
 blockquote{border-left:4px solid #bbb;margin-left:0;padding-left:1rem}a{color:#0b57d0}
-.back{border-top:1px solid #ccc;margin-top:2rem}"""
+.back,.files{border-top:1px solid #ccc;margin-top:2rem}""" + spec_page_code.STYLE
 SHELL = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
          '<meta name="viewport" content="width=device-width"><title>%s</title><style>%s</style></head>\n'
          "<body>\n%s\n</body></html>\n")
@@ -70,9 +72,9 @@ class Writer:
     def __init__(self, shop, page):
         self.shop, self.page = shop, page
 
-    def link(self, mention, artifact, shown=None):
-        """The link for `mention`, read as `shown` where the text writes it shorter."""
-        entry = {"for": " ".join(mention.split()), "opens": artifact.name}
+    def link(self, mention, artifact, shown=None, **marks):
+        """The link for `mention`, read as `shown` where the text writes it shorter, with the passage it `marks`."""
+        entry = {"for": " ".join(mention.split()), "opens": artifact.name, **marks}
         if entry not in self.page.links:
             self.page.links.append(entry)
         return anchor(artifact.name, shown or mention)
@@ -273,7 +275,8 @@ def opened(root, name, names=None):
                       names=["artifact name:%s" % name])
     made = Page(name, artifact, back=names.back(artifact))
     writer = Writer(shop, made)
-    head, body, _, holds = parts(artifact)
+    python = artifact.kind == spec_page_code.FILE
+    head, body, _, holds = ([], [], False, {}) if python else parts(artifact)
     out = ['<header><p class="kind">%s <strong>%s</strong>%s</p>' % (
         html.escape(artifact.kind), html.escape(name),
         ' <span class="status">%s</span>' % html.escape(artifact.status) if artifact.status else "")]
@@ -282,7 +285,8 @@ def opened(root, name, names=None):
         out.append("<p>In the capability %s</p>" % writer.link(artifact.capability, shop.find(artifact.capability)))
     out.append("</header>")
     out += [writer.fields(head)] if head else []
-    out.append("<main>\n%s\n</main>" % writer.blocks(body, holds))
+    out.append("<main>\n%s\n</main>" % (spec_page_code.code(writer) if python else writer.blocks(body, holds)))
+    out += [spec_page_code.changed(writer)] if artifact.kind == "item" else []
     out += [back(made.back)] if made.back else []
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out))
     return made
