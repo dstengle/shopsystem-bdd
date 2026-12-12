@@ -331,7 +331,11 @@ $ shop work rate i1 --value high-value --urgency high-urgency --size small
 i1 "A command-line notes tool" shaped
 $ shop work ready i1
 i1 "A command-line notes tool" ready
+work ready: warning: precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
 ```
+
+The warning refuses nothing: removing a note already `removed` is r5's case, and r4 holds for every other note. An If
+line that left r4 no case at all would refuse the item.
 
 The session doesn't ask you to approve the lines; it tells you the item is ready and what its lines say. Ask "what does
 r2 say exactly?" and it reads the line back from its logical form ([the example](examples/notes-cli/README.md#what-a-line-means)
@@ -884,6 +888,7 @@ $ shop work rate i2 --value medium-value --urgency low-urgency --size small
 i2 "The notes kept by a note storage port" shaped
 $ shop work ready i2
 i2 "The notes kept by a note storage port" ready
+work ready: warning: precedence notes#r8: the If line notes#r5 takes precedence over it on its trigger
 ```
 
 **The files:** `.shop/backlog/i2.md`, the item: the port capability's block, its model lines and words, the notes
