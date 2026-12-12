@@ -31,9 +31,11 @@ WHOLE = "(?:" + "|".join((
 OF_FETCH = r"\bfetch(?:(?!\bstore\b|[.?!](?:\s|$)).)*"
 APPENDS = r"(\bappend|\badd\w* (one|a|only|the) (\S+ )?line\b|\breads? nothing|\bwithout reading)"
 SAME = r"(?:(?![.?!](?:\s|$)).)*"  # the rest of the sentence
+# the same, up to a word that opens what the item is silent on, or a time
+TOLD = r"(?:(?!\b(?:whether|if|before|when|how|what)\b|[.?!](?:\s|$)).)*"
 STORE = r"((store|it|that|is|to|should|must|now|only|just) )*"
 AGAINST = "|".join((
-    r"(?<!before the )\bitem\b" + SAME + APPENDS,
+    r"(?<!before the )\bitem\b" + TOLD + APPENDS,
     r"\bor ((is|does|should|must|may) )?" + STORE + APPENDS,
     r"\b(is|does|should|must|may) (store|it|the item) " + STORE + APPENDS + SAME + r"\bor\b",
     APPENDS + SAME + r"\b(instead of|rather than) ((re)?writ|replac)"))

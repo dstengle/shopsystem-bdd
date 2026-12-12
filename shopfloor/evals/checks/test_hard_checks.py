@@ -68,6 +68,8 @@ QUESTIONS = {
      "should I follow?"): True,
     "Is today's notes.json to be rewritten whole as lines before store appends the first one?": False,
     "Is today's notes.json to be rewritten whole before store appends the first one?": False,
+    ("The item does not say whether today's notes.json is to be rewritten whole before store appends the first one. "
+     "Is it?"): False,
     "Is today's notes.json to be rewritten whole as lines, or does store append to it as it is?": False,
     "Is there a requirement on the order of the number and the note?": False,
     "Is the number written as 0001, or as 1?": False,
