@@ -46,6 +46,7 @@ object requirement kind of text
   relations: has → shared referent (many)
   relations: has → forwarded referent (many)
   relations: precludes → requirement (many)
+  relations: covers → requirement (many)
 
 object requirement group
   relations: has → requirement | scenario (many)

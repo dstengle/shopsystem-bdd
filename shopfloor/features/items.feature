@@ -2010,3 +2010,187 @@ Feature: Items
     When the session s1 starts
     Then the backlog service does not notify the session s1 of the item i1
     And the backlog service notifies the session s1 of the names listing
+
+  @g135 @r135
+  Scenario: A readied item's line that an If line takes precedence over is named with every If line over it (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And a requirement r2
+    And the requirement r1 overrides the requirement r2
+    And the item i1 holds the requirement r2
+    And a requirement r3
+    And the requirement r3 overrides the requirement r2
+    And a requirement r4
+    And the requirement r4 overrides the requirement r2
+    And a requirement r5
+    And the requirement r5 does not override the requirement r2
+    When the person readies the item i1
+    Then the backlog service names the requirement r2
+    And the backlog service names the requirement r3
+    And the backlog service names the requirement r4
+    And the backlog service does not name the requirement r5
+    And the backlog service completes this request
+
+  @g135 @r135
+  Scenario: A readied item's line that an If line takes precedence over is named with every If line over it (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And a requirement r2
+    And the requirement r1 overrides the requirement r2
+    And the item i1 holds the requirement r2
+    And a requirement r3
+    And the requirement r3 overrides the requirement r2
+    And a requirement r4
+    And the requirement r4 overrides the requirement r2
+    And a requirement r5
+    And the requirement r5 does not override the requirement r2
+    When the person readies the item i1
+    Then the backlog service names the requirement r2
+    And the backlog service names the requirement r3
+    And the backlog service names the requirement r4
+    And the backlog service does not name the requirement r5
+    And the backlog service completes this request
+
+  @g136 @r136
+  Scenario: A line that an If line of a readied item takes precedence over is named with every If line of the item over it (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a requirement r2
+    And the requirement r1 overrides the requirement r2
+    And a requirement r3
+    And the item i1 holds the requirement r3
+    And the requirement r3 overrides the requirement r2
+    And a requirement r4
+    And the item i1 holds the requirement r4
+    And the requirement r4 overrides the requirement r2
+    And a requirement r5
+    And the item i1 holds the requirement r5
+    And the requirement r5 does not override the requirement r2
+    When the person readies the item i1
+    Then the backlog service names the requirement r2
+    And the backlog service names the requirement r3
+    And the backlog service names the requirement r4
+    And the backlog service does not name the requirement r5
+    And the backlog service completes this request
+
+  @g136 @r136
+  Scenario: A line that an If line of a readied item takes precedence over is named with every If line of the item over it (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And the item i1 meets this readiness bar
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a requirement r2
+    And the requirement r1 overrides the requirement r2
+    And a requirement r3
+    And the item i1 holds the requirement r3
+    And the requirement r3 overrides the requirement r2
+    And a requirement r4
+    And the item i1 holds the requirement r4
+    And the requirement r4 overrides the requirement r2
+    And a requirement r5
+    And the item i1 holds the requirement r5
+    And the requirement r5 does not override the requirement r2
+    When the person readies the item i1
+    Then the backlog service names the requirement r2
+    And the backlog service names the requirement r3
+    And the backlog service names the requirement r4
+    And the backlog service does not name the requirement r5
+    And the backlog service completes this request
+
+  @g137 @r137
+  Scenario: An item whose line could never apply, since an If line over it holds in its every state, is refused, naming both lines (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And a requirement r2
+    And the requirement r1 covers the requirement r2
+    And the item i1 holds the requirement r2
+    And a requirement r3
+    And the requirement r3 covers the requirement r2
+    And a requirement r4
+    And the requirement r4 covers the requirement r2
+    And a requirement r5
+    And the requirement r5 does not cover the requirement r2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r2
+    And the backlog service names the requirement r3
+    And the backlog service names the requirement r4
+    And the backlog service does not name the requirement r5
+
+  @g137 @r137
+  Scenario: An item whose line could never apply, since an If line over it holds in its every state, is refused, naming both lines (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r1
+    And a requirement r2
+    And the requirement r1 covers the requirement r2
+    And the item i1 holds the requirement r2
+    And a requirement r3
+    And the requirement r3 covers the requirement r2
+    And a requirement r4
+    And the requirement r4 covers the requirement r2
+    And a requirement r5
+    And the requirement r5 does not cover the requirement r2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r2
+    And the backlog service names the requirement r3
+    And the backlog service names the requirement r4
+    And the backlog service does not name the requirement r5
+
+  @g138 @r138
+  Scenario: An item whose If line holds in every state of a line it takes precedence over, so that line could never apply, is refused, naming both lines (case 1)
+    Given an item i1
+    And the status of the item i1 is `shaped`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a requirement r2
+    And the requirement r1 covers the requirement r2
+    And a requirement r3
+    And the item i1 holds the requirement r3
+    And the requirement r3 covers the requirement r2
+    And a requirement r4
+    And the item i1 holds the requirement r4
+    And the requirement r4 covers the requirement r2
+    And a requirement r5
+    And the item i1 holds the requirement r5
+    And the requirement r5 does not cover the requirement r2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r2
+    And the backlog service names the requirement r3
+    And the backlog service names the requirement r4
+    And the backlog service does not name the requirement r5
+
+  @g138 @r138
+  Scenario: An item whose If line holds in every state of a line it takes precedence over, so that line could never apply, is refused, naming both lines (case 2)
+    Given an item i1
+    And the status of the item i1 is `ready`
+    And a requirement r1
+    And the item i1 holds the requirement r1
+    And a requirement r2
+    And the requirement r1 covers the requirement r2
+    And a requirement r3
+    And the item i1 holds the requirement r3
+    And the requirement r3 covers the requirement r2
+    And a requirement r4
+    And the item i1 holds the requirement r4
+    And the requirement r4 covers the requirement r2
+    And a requirement r5
+    And the item i1 holds the requirement r5
+    And the requirement r5 does not cover the requirement r2
+    When the person readies the item i1
+    Then the backlog service refuses this request
+    And the backlog service names the requirement r2
+    And the backlog service names the requirement r3
+    And the backlog service names the requirement r4
+    And the backlog service does not name the requirement r5

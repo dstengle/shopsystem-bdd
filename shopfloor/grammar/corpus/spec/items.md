@@ -2292,3 +2292,111 @@ shall [x2: agent the names limit (constant), x4: service the backlog service (co
       notify(e2, subject: x4, object: x3, of: x1)
     notify(e3, subject: x4, object: x3, of: x5)
 ```
+
+## r135
+From: i1522 r135.
+
+```reading
+While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement overrides another requirement and the requirement is in the item, when the person readies the item, the backlog service shall name the requirement and every requirement that overrides the requirement and complete the request.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x3: requirement, x4: requirement]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+    meet#2(subject: x1, object: x2)
+    distinct(x4, x3)
+    override(subject: x3, object: x4)
+    in(x4, x1)
+  when
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response
+    name(e2, subject: x6, object: x4)
+    every [x7: requirement]
+      override(subject: x7, object: x4)
+      scope
+        name(e3, subject: x6, object: x7)
+    complete(e4, subject: x6, object: x8)
+```
+
+## r136
+From: i1522 r136.
+
+```reading
+While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item overrides another requirement, when the person readies the item, the backlog service shall name the requirement and every requirement in the item that overrides the requirement and complete the request.
+shall [x2: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x5: agent the person (constant), x6: service the backlog service (constant), x8: request "the request the trigger makes" (indexical)]
+  while [x1: item, x3: requirement, x4: requirement]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+    meet#2(subject: x1, object: x2)
+    in(x3, x1)
+    distinct(x4, x3)
+    override(subject: x3, object: x4)
+  when
+    request(e1, backlog.ready, subject: x5, object: x1)
+  response
+    name(e2, subject: x6, object: x4)
+    every [x7: requirement]
+      in(x7, x1)
+      override(subject: x7, object: x4)
+      scope
+        name(e3, subject: x6, object: x7)
+    complete(e4, subject: x6, object: x8)
+```
+
+## r137
+From: i1522 r137.
+
+```reading
+While the status of an item is one of `shaped` or `ready` and a requirement covers another requirement and the requirement is in the item, if the person readies the item, then the backlog service shall refuse the request and name the requirement and every requirement that covers the requirement.
+shall [x4: agent the person (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement, x3: requirement]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+    distinct(x3, x2)
+    cover#2(subject: x2, object: x3)
+    in(x3, x1)
+  if
+    request(e1, backlog.ready, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+    every [x7: requirement]
+      cover#2(subject: x7, object: x3)
+      scope
+        name(e4, subject: x5, object: x7)
+```
+
+## r138
+From: i1522 r138.
+
+```reading
+While the status of an item is one of `shaped` or `ready` and a requirement in the item covers another requirement, if the person readies the item, then the backlog service shall refuse the request and name the requirement and every requirement in the item that covers the requirement.
+shall [x4: agent the person (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: requirement, x3: requirement]
+    or
+      case
+        status(x1) = `shaped`
+      case
+        status(x1) = `ready`
+    in(x2, x1)
+    distinct(x3, x2)
+    cover#2(subject: x2, object: x3)
+  if
+    request(e1, backlog.ready, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+    every [x7: requirement]
+      in(x7, x1)
+      cover#2(subject: x7, object: x3)
+      scope
+        name(e4, subject: x5, object: x7)
+```

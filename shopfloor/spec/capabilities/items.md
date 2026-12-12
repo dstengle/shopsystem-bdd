@@ -406,3 +406,15 @@ declined, withdrawn, answered and listed.
 ### [g134] A session that starts is told the names listing in place of an item past the names limit
 - [r134] While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
 
+### [g135] A readied item's line that an If line takes precedence over is named with every If line over it
+- [r135] While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement overrides another requirement and the requirement is in the item, when the person readies the item, the backlog service shall name the requirement and every requirement that overrides the requirement and complete the request.
+
+### [g136] A line that an If line of a readied item takes precedence over is named with every If line of the item over it
+- [r136] While the status of an item is one of `shaped` or `ready` and the item meets the readiness bar and a requirement in the item overrides another requirement, when the person readies the item, the backlog service shall name the requirement and every requirement in the item that overrides the requirement and complete the request.
+
+### [g137] An item whose line could never apply, since an If line over it holds in its every state, is refused, naming both lines
+- [r137] While the status of an item is one of `shaped` or `ready` and a requirement covers another requirement and the requirement is in the item, if the person readies the item, then the backlog service shall refuse the request and name the requirement and every requirement that covers the requirement.
+
+### [g138] An item whose If line holds in every state of a line it takes precedence over, so that line could never apply, is refused, naming both lines
+- [r138] While the status of an item is one of `shaped` or `ready` and a requirement in the item covers another requirement, if the person readies the item, then the backlog service shall refuse the request and name the requirement and every requirement in the item that covers the requirement.
+
