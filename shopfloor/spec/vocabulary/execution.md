@@ -165,3 +165,4 @@ module: execution
 - **plugin tool** (noun) → object plugin tool. One of the tools of the plugin that the shop program hands a request to by its name: `work`, `spec`, `features`, `measure`, `migrate` or `tools`. Plural: plugin tools.
 - **run** (verb, action) → operation shop.run. The person has the shop program hand a request to a plugin tool, with the context folder the plugin tool works from. Forms: runs, ran. Frame: <actor> runs <plugin tool>.
 - **chore check** (noun) → object chore check. The check of a chore as the batch brief or a resumed batch gives it to the task that builds the chore, run as given in the folder it names. Plural: chore checks.
+- **correction** (noun) → object correction. The driver's request to an implementer to correct a review finding, kept from the request until the batch is resumed. Plural: corrections.

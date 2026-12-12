@@ -1014,6 +1014,7 @@ command = "work batch resume"
 requirements = [
   "batches#r56: While a batch is `building`, when a session resumes the batch, the batches service shall return the batch plan of the batch and not ask a question.",
   "batches#r391: While a batch is `building` and a task of an item in the batch is `running` and the item holds a chore, when a session resumes the batch, the batches service shall return a chore check that holds the workspace of the task.",
+  "batches#r399: When the driver resumes a batch, the batches service shall keep no correction for a review finding on the proposed change of the batch.",
 ]
 [operations."batches.resume".parameters]
 batch = { positional = 1 }
