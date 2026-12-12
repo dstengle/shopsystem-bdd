@@ -3770,77 +3770,6 @@ Feature: Batches
     Then the batches service keeps the correction c1
     And the correction c1 is for the review finding r1
 
-  @g405 @r405
-  Scenario: A building batch run with the program driver has batches.run's program compiled for its base revision and run
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And the presence of `langgraph` is `installed`
-    When the person runs the batch b1 with the program driver
-    Then the batch b1 has the base revision b2
-    And the batches service keeps the compiled program c1
-    And the compiled program c1 is for the base revision b2
-    And the batches service keeps the program run p1
-    And the compiled program c1 has the program run p1
-
-  @g406 @r406
-  Scenario: A batch in review run with the program driver has batches.run's program compiled for its base revision and run
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And the presence of `langgraph` is `installed`
-    When the person runs the batch b1 with the program driver
-    Then the batch b1 has the base revision b2
-    And the batches service keeps the compiled program c1
-    And the compiled program c1 is for the base revision b2
-    And the batches service keeps the program run p1
-    And the compiled program c1 has the program run p1
-
-  @g407 @r407
-  Scenario: A batch run with the program driver replies with the outcome its program run ended with
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the presence of `langgraph` is `installed`
-    And a program run p1
-    And the batch b1 has the program run p1
-    And an operation outcome o1
-    And the program run p1 has the operation outcome o1
-    When the person runs the batch b1 with the program driver
-    Then the batches service returns the operation outcome o1
-
-  @g408 @r408
-  Scenario: A batch run with the program driver that has a proposed change names it
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the presence of `langgraph` is `installed`
-    And a program run p1
-    And the batch b1 has the program run p1
-    And an operation outcome o1
-    And the program run p1 has the operation outcome o1
-    And a proposed change p2
-    And the batch b1 has the proposed change p2
-    When the person runs the batch b1 with the program driver
-    Then the batches service returns the operation outcome o1
-    And the batches service names the proposed change p2
-
-  @g409 @r409
-  Scenario: A batch run with the program driver where LangGraph is missing is refused, naming the package and the version the plugin pins
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the presence of `langgraph` is `missing`
-    When the person runs the batch b1 with the program driver
-    Then the batches service refuses this request
-    And the batches service names `langgraph`
-    And the batches service names the version v1
-    And `langgraph` has the version v1
-    And this plugin pins the version v1
-
-  @g410 @r410
-  Scenario: A batch run without the program driver has no program run
-    Given a batch b1
-    And a program run p1
-    And the batch b1 has the program run p1
-    When the person runs the batch b1 without the program driver
-    Then the batches service does not keep the program run p1
-
   @g411 @r411
   Scenario: A resumed batch whose every task of an item still in it is done, with no open review finding to fix now of such an item, is submitted
     Given a batch b1
@@ -3930,3 +3859,74 @@ Feature: Batches
     Then the batches service sets the status of the driving run d1 to `ended`
     And the batches service keeps the driving run d2
     And the driving run d2 holds the batch b1
+
+  @g418 @r418
+  Scenario: A building batch run with the graph runner has the graph of batches.run compiled for its base revision and run
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And the presence of `langgraph` is `installed`
+    When the person runs the batch b1 with the graph runner
+    Then the batch b1 has the base revision b2
+    And the batches service keeps the compiled graph c1
+    And the compiled graph c1 is for the base revision b2
+    And the batches service keeps the graph run g1
+    And the compiled graph c1 has the graph run g1
+
+  @g419 @r419
+  Scenario: A batch in review run with the graph runner has the graph of batches.run compiled for its base revision and run
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And the presence of `langgraph` is `installed`
+    When the person runs the batch b1 with the graph runner
+    Then the batch b1 has the base revision b2
+    And the batches service keeps the compiled graph c1
+    And the compiled graph c1 is for the base revision b2
+    And the batches service keeps the graph run g1
+    And the compiled graph c1 has the graph run g1
+
+  @g420 @r420
+  Scenario: A batch run with the graph runner replies with the outcome its graph run ended with
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And an operation outcome o1
+    And the graph run g1 has the operation outcome o1
+    When the person runs the batch b1 with the graph runner
+    Then the batches service returns the operation outcome o1
+
+  @g421 @r421
+  Scenario: A batch run with the graph runner that has a proposed change names it
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And an operation outcome o1
+    And the graph run g1 has the operation outcome o1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    When the person runs the batch b1 with the graph runner
+    Then the batches service returns the operation outcome o1
+    And the batches service names the proposed change p1
+
+  @g422 @r422
+  Scenario: A batch run with the graph runner where LangGraph is missing is refused, naming the package and the version the plugin pins
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the presence of `langgraph` is `missing`
+    When the person runs the batch b1 with the graph runner
+    Then the batches service refuses this request
+    And the batches service names `langgraph`
+    And the batches service names the version v1
+    And `langgraph` has the version v1
+    And this plugin pins the version v1
+
+  @g423 @r423
+  Scenario: A batch run without the graph runner has no graph run
+    Given a batch b1
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    When the person runs the batch b1 without the graph runner
+    Then the batches service does not keep the graph run g1
