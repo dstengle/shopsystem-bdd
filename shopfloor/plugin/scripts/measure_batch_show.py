@@ -109,12 +109,13 @@ def show(figures):
 
 def _rows(figures):
     """(name, shown, value the ratio is of) of each row of `compare`, the sizes (knobs) last (plan 7 review M7)."""
+    import measure_cost
     tokens, defects = figures.get("tokens", {}), figures.get("defects", {})
     out = [("wall time", figures.get("wall_time"), figures.get("wall_time_seconds")),
            ("session time", figures.get("session_time"), figures.get("session_time_seconds")),
            ("test time", figures.get("test_time"), figures.get("test_time_seconds")),
            ("opening time", figures.get("opening_time"), figures.get("opening_time_seconds"))]
-    out += [(name, tokens.get(key), tokens.get(key)) for name, key in TOTALS[3:6]]
+    out += [(name, tokens.get(key), tokens.get(key)) for name, key in TOTALS if key in measure_cost.KINDS]
     out += [("cost", figures.get("cost"), figures.get("cost")),
             ("defects per item", defects.get("per_item"), defects.get("per_item"))]
     out += [("%s cost" % role, r.get("cost"), r.get("cost")) for role, r in figures.get("cost_by_role", {}).items()]
