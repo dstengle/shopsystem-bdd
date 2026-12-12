@@ -10,11 +10,10 @@ a worktree with uncommitted changes is refused unless `--discard` (plan 4 review
 only when it is that worktree on its branch (`batch_git.is_tree`, S1). Each change is one commit of the batch file
 (and the item) on the base branch, made under the lock. The checks shared with
 `work batch review` are here: the lines commit and the tests, and from batch_commits uncited commits and commits that
-change `.shop/`; `done` refuses a kept change that touches a feature or joins a requirement group (batch_kept),
-naming it, and one that adds a layout path to a Python file (tools_layout's rule alone, batches r278, b1055), naming
-both, and one that leaves a Python file it touches over the size limit (tools_size's rule, r300), naming it, an own
-kept change citing no item (r347), naming it, a changelog entry naming a retired name (batch_changelog, r437),
-and failing tests (r367), naming each scenario that broke and its failure, each with its reason."""
+change `.shop/`; `done`, once its worktree is as it wants, runs every check of the change (batch_finish's `held`) and
+refuses once, naming what each that failed names, with its reason (r440, r444): batch_finish's, batch_kept's (a feature
+touched, a requirement group joined), batch_changelog's (r437), the tests the change reaches (r367), naming each
+scenario that broke and its failure, backlog_chore's, the lint (batch_lint, r438) and the audit (batch_audit, r443)."""
 import shlex
 from pathlib import Path
 
@@ -23,12 +22,15 @@ import backlog_items
 import backlog_lifecycle
 import backlog_lines
 import backlog_moves
+import batch_audit
 import batch_changelog
 import batch_command
 import batch_corrections
+import batch_finish
 import batch_fix
 import batch_git
 import batch_kept
+import batch_lint
 import batch_plan
 import batch_reach
 import batch_refusals
@@ -38,15 +40,12 @@ import batch_timings
 import delivery_settings
 import outcome_read
 import spec_unbuilt
-import tools_layout
-import tools_size
-from batch_commits import under_shop, unmergeable
+from batch_commits import under_shop
 from batch_git import delivery, git, is_tree, locked, tree_path, uncommitted
 from plumbing.shop_files import Refused
 
-LAID = "Python file adding a layout path"     # finish's (r278)
+LAID, OVER, UNCITED = batch_finish.LAID, batch_finish.OVER, batch_finish.UNCITED      # finish's (r278, r300, r347)
 TOUCHING, JOINING = batch_kept.TOUCHING, batch_kept.JOINING      # finish's (r379, r375)
-OVER, UNCITED = "Python file exceeding the size limit", "kept change citing no item"     # finish's (r300, r347)
 BREAKING = "breaking scenario"      # finish's (r367)
 
 TESTS = "python3 -m pytest -q -p work_items"
@@ -198,43 +197,36 @@ def checked(root, batch, task):
     if shop:
         raise Refused("%s: %s: a commit on %s changes %s, which only the base branch's batch commands change" % (
             command, label, task.branch, ", ".join(shop)))
-    bare = unmergeable(root, since, task.branch, citable(root, batch, task), batch)     # r346
-    if bare:
-        raise Refused("%s: %s: %s: a commit on %s cites no item (an `Item: %s` line): %s" % (
-            command, label, UNCITED, task.branch, task.item, "; ".join(bare)),
-            reason=UNCITED, names=["kept change:%s" % bare[0].split()[0]])
-    batch_kept.refuse(root, since, task.branch, batch.name, "%s: %s" % (command, label))     # r379, r375
+    said, branch = "%s: %s" % (command, label), task.branch
     rules = delivery_settings.code_rules(delivery(tree))
-    laid = tools_layout.adding(tree, since) if "layout" in rules else []     # where the settings hold it (r278, r239)
-    if laid:
-        raise Refused("%s: %s: %s: a kept change on %s adds a layout path to a Python file, which takes its paths "
-                      "from plumbing/layout: %s" % (command, label, LAID, task.branch, "; ".join(
-                          "%s:%d: layout path %s" % found for found in laid)),
-                      reason=LAID,
-                      names=["layout path:%s" % laid[0][2], "Python file:%s" % laid[0][0]])
-    over = tools_size.exceeding(tree, since) if "size" in rules else []      # the size rule likewise (r300)
-    if over:
-        raise Refused("%s: %s: %s: a kept change on %s leaves a Python file over %d lines: %s" % (
-            command, label, OVER, task.branch, tools_size.DEFAULT_LIMIT, "; ".join("%s %d" % f for f in over)),
-            reason=OVER, names=["Python file:%s" % over[0][0]])
-    batch_changelog.refuse_retired(tree, batch.name, task.task, task.branch, "%s: %s" % (command, label))   # r437
     item = backlog_items.find(root, task.item)
-    backlog_chore.in_scope(root, since, task.branch, item, "%s: %s" % (command, label),      # b316
-                           own=[batch_changelog.entry(root, batch.name, task.task)])      # its changelog entry (b1185)
-    left = spec_unbuilt.unbuilt(tree)
-    ids = item_ids(root, item)
-    unbuilt = [i for i in ids if i.split("#")[1] in left.get(i.split("#")[0], ())]
-    if unbuilt:
-        raise Refused("%s: %s: still in unbuilt: %s" % (command, label, ", ".join(unbuilt)))
-    head = git(tree, "rev-parse", "HEAD").stdout.strip()
-    skipped = batch_reach.unreached(git, tree, since, head, ids)        # only the tests the change reaches (b456)
-    with batch_timings.timed(root, batch.name, "done", task.task) as run:    # its duration (b73)
+    ids, head = item_ids(root, item), git(tree, "rev-parse", "HEAD").stdout.strip()
+    layout_held, size_held = "layout" in rules, "size" in rules     # where the settings hold them (r278, r239, r300)
+    batch_finish.held([     # every one run, then one refusal of those that failed (r440, r444)
+        lambda: batch_finish.cited(root, since, task, citable(root, batch, task), batch, said),
+        lambda: batch_kept.refuse(root, since, branch, batch.name, said),     # r379, r375
+        lambda: layout_held and batch_finish.laid(tree, since, branch, said),
+        lambda: size_held and batch_finish.sized(tree, since, branch, said),
+        lambda: batch_changelog.refuse_retired(tree, batch.name, task.task, branch, said),     # r437
+        lambda: backlog_chore.in_scope(root, since, branch, item, said,      # b316, its changelog entry apart (b1185)
+                                       own=[batch_changelog.entry(root, batch.name, task.task)]),
+        lambda: batch_finish.built(tree, ids, said),
+        lambda: reached_pass(root, batch, task, tree, since, head, ids, said),
+        lambda: backlog_chore.passes(item, tree, said, workspace=tree, root=root),
+    ], beside=[
+        lambda: layout_held and batch_lint.refuse(root, batch, tree, branch, said),     # r438
+        lambda: batch_audit.refuse(root, tree, ids, branch, said)])     # r443
+    return head
+
+
+def reached_pass(root, batch, task, tree, since, head, ids, said):
+    """Refused when a test the task's change reaches fails in its workspace (b456), the run timed (b73)."""
+    skipped = batch_reach.unreached(git, tree, since, head, ids)
+    with batch_timings.timed(root, batch.name, "done", task.task) as run:
         run["parallelism"] = batch_serial.done(root, tree, skipped, lambda args: run_tests(
             root, tree, False, tree, skipped, args=args), TESTS)        # no worker for a few tests (b1195)
-        tests_pass(root, tree, "%s: %s" % (command, label), strict=False, workspace=tree, unreached=skipped,
+        tests_pass(root, tree, said, strict=False, workspace=tree, unreached=skipped,
                    key="%s-%s" % (batch.name, task.task), extra=batch_serial.env(run["parallelism"]))   # r19
-    backlog_chore.passes(item, tree, "%s: %s" % (command, label), workspace=tree, root=root)    # after the tests
-    return head
 
 
 def done(root, name, tid):

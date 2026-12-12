@@ -830,10 +830,16 @@ worktree, else of the base checkout; a path under `.venv/` or `venv/` is the bas
 (`python3` left as it is before a script of the plugin's own in a review's check).
 Where `.shop/delivery.toml` holds the code rule `layout` (`[code] rules`), it refuses a change of the task that adds a
 layout path to a Python file, naming it as `<path>:<line>: layout path <text>`; a context that holds no such rule may
-locate its files as it likes.
+locate its files as it likes. There it also runs [`shop tools check`](#shop-tools-check) on the change against the
+batch's base, and refuses a finding of ruff, vulture or import-linter the change adds to a Python file it touches
+(`Python file adding a finding`); one the file already had at the base is not refused, whatever line it is on now.
+Where the context keeps a step vocabulary (`vocab.py` among its scenario tests), it audits the steps of the item's own
+scenarios, as [`shop features vocab --check`](#shop-features-vocab) does, and refuses one with no handler (`step with no
+handler`); a context bound with plain pytest-bdd is not audited.
 For an item that holds a chore, it then runs the chore's check there and refuses while it exits non-zero or leaves a `refused`, `failed` or `broken`
-[outcome](#things-every-command-shares) unread (the tests are read the same way), and refuses a commit of the task that touches a path the chore does not name other than the task's own changelog entry (`changelog.d/batch-<n>-t<k>.md` beside the changelog). A refusal names what is
-missing:
+[outcome](#things-every-command-shares) unread (the tests are read the same way), and refuses a commit of the task that touches a path the chore does not name other than the task's own changelog entry (`changelog.d/batch-<n>-t<k>.md` beside the changelog). Once the worktree is
+clean and on its branch, every check is run before it refuses, and the refusal names each that failed with its output
+(under `--json`, one error each):
 
 ```console
 $ shop work batch done batch-34 t1
@@ -2128,8 +2134,7 @@ Synopsis: `shop features vocab [--check] [--tests TESTS] [--root ROOT] [FEATURE 
 - `--tests <dir>`: where the step handlers are (default `tests/scenarios`).
 - `--root <dir>`: the context whose features and handlers are read, given before `vocab` or after it: a task's
   worktree is audited with its own handlers from the base checkout, `shop features --root <worktree> vocab --check`.
-  The batch brief gives each task this audit command, and says there is nothing to audit where there is no step
-  vocabulary.
+  `shop work batch done` runs this audit itself, of the steps of the task's item alone, so no batch brief gives it.
 
 ```console
 $ shop features vocab --check features/items.feature

@@ -213,7 +213,8 @@ def in_scope(root, since, branch, item, said_as, own=()):
 
 def passes(item, tree, said_as, workspace=None, root=None):
     """`work batch done`'s refusal of a chore item while its check does not hold in `tree` (with the interpreter
-    `run_tests` gets of `tree`, `workspace` and `root`), naming the chore and the `chore breaking` reason (r279)."""
+    `run_tests` gets of `tree`, `workspace` and `root`), naming the chore, its check's last lines (`output:<text>`) and the
+    `chore breaking` reason (r279)."""
     chore = read(item)
     if chore is None:
         return
@@ -221,7 +222,8 @@ def passes(item, tree, said_as, workspace=None, root=None):
     if not outcome_read.holds(done):
         named = name(item, chore)
         raise Refused("%s: %s: %s fails in %s (%s):\n%s" % (said_as, BREAKING, named, tree, outcome_read.why(done),
-                                                           _tail(done)), reason=BREAKING, names=["chore:%s" % named])
+                                                           _tail(done)), reason=BREAKING,
+                      names=["chore:%s" % named] + ["output:%s" % text for text in [_tail(done)] if text.strip()])
 
 
 COMMANDS = {"chore": cmd_chore}

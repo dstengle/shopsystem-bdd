@@ -15,7 +15,7 @@ from plumbing import layout
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g278", "g239", "g383", "g384"}     # g383, g384: the brief's lint command (batches_handlers_lint)
+GROUPS = {"g278", "g239"}
 
 
 def mine(step):
