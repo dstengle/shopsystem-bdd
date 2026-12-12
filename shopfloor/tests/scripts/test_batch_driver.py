@@ -1,4 +1,4 @@
-"""The batch brief `work batch start` writes (b389): its acceptance-test command loads the plugin's pytest plugin, and
+"""The batch brief `work batch start` writes (b389): its acceptance-test invocation loads the plugin's pytest plugin, and
 for a context with no step bindings, program or adapter contract yet it says how the first task makes them."""
 from types import SimpleNamespace
 
