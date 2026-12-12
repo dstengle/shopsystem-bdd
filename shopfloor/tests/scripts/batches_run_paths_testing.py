@@ -127,7 +127,9 @@ class World(Stops, Stubs):
                  status="running", shared=False):
         self.lay = context(folder)
         self.root = self.lay.folder
-        self.refusals, self.asks, self.rounds = refusals or {}, asks or {}, list(rounds)
+        # its own lists, which its finishes empty: the cases of one node share the path they are given
+        self.refusals = {task: list(queued) for task, queued in (refusals or {}).items()}
+        self.asks, self.rounds = asks or {}, list(rounds)
         self.lock, self.calls, self.reviews = threading.RLock(), [], 0
         self.breaks, self.stop = breaks, stop and dataclasses.replace(stop)      # its count its own
         test = self.lay.scenario_test("batches")       # of a capability no item holds a line of
@@ -160,7 +162,9 @@ class World(Stops, Stubs):
     def save(self, batch):
         path = self.root / batch_plan.rel_of(self.root, BATCH)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(batch_plan.render(batch))
+        whole = path.with_suffix(".whole")      # put in place at once: the route reads the plan outside the lock
+        whole.write_text(batch_plan.render(batch))
+        whole.replace(path)
 
     def task(self, tid):
         return batch_plan.task(self.batch(), tid)
