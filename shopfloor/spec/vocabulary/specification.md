@@ -443,3 +443,5 @@ module: specification
 - **writing** (noun) → value tool call.effect writing.
 - **deny** (verb, state) → relation node run.denies. A node run keeps the plugin agent it runs headless from making a tool call, which then reads, writes and runs nothing. Forms: denies, denied. Frame: <node run> denies <tool call>.
 - **slice rule** (noun) → object slice rule. The part of an agent prompt that tells the plugin agent to find the place it needs in a file first and to read only those lines of it, never the whole of a long file. Plural: slice rules.
+- **node setting** (noun) → object node setting. The setting of a settings file that gives the graph nodes of one operation their own plugin agent, agent model or agent effort, in place of what their agent role gives. Plural: node settings.
+- **override** (verb, state) → relation node setting.overrides. A node setting gives the node runs of the node binding's graph node its own plugin agent, agent model or agent effort, whichever it has, in place of the agent role's and the node binding's. Forms: overrides, overrode, overridden. Frame: <node setting> overrides <node binding>.

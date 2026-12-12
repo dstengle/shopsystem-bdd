@@ -627,6 +627,7 @@ object graph
   relations: holds → requirement (many)
   relations: has → node run (many)
   relations: for → operation (one)
+  relations: holds → agent model | agent effort (many)
 
 object graph node
   relations: for → operation (one); holds → operation outcome (many)
@@ -681,6 +682,8 @@ object node run
   relations: has → agent tool (many)
   relations: has → agent prompt (one, optional)
   relations: denies → tool call (many)
+  relations: has → agent effort (one, optional)
+  relations: has → plugin agent (one, optional)
 
 object read object
   relations: satisfies → restriction (many)
@@ -705,6 +708,7 @@ object node binding
   relations: for → operation (one)
   relations: has → agent role (one, optional)
   relations: grants → agent tool (many)
+  relations: has → plugin agent (one, optional)
 
 object option kind of code
 
@@ -725,4 +729,10 @@ object tool call
   relations: for → agent tool (one)
 
 object slice rule kind of text
+
+object node setting kind of setting
+  relations: overrides → node binding (one)
+  relations: has → agent model (one, optional)
+  relations: has → agent effort (one, optional)
+  relations: has → plugin agent (one, optional)
 ```
