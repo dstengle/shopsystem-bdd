@@ -25,6 +25,15 @@ object context folder
 object final result
   relations: has → operation outcome (one)
   relations: has → cost (one)
+  relations: has → session id (one)
+  relations: has → token usage (one)
+  relations: has → permission denials (one)
+
+object session id
+
+object token usage
+
+object permission denials
 
 service claude-cli
   operation print(plugin agent, template, next request, reply, project instructions, session-start text)  outcomes: returned → a final result

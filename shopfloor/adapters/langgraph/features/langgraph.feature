@@ -190,3 +190,110 @@ Feature: The LangGraph adapter
     And the graph g2 has the node run n1
     When the specification service runs the graph g2
     Then the graph runner prompts the plugin agent p1 without a session-start text
+
+  @g26 @r26
+  Scenario: A node run's operation and outcome are kept in the run log
+    Given a run log r1
+    And a graph g1
+    And the graph g1 has the run log r1
+    And an operation o1
+    And a graph node g2
+    And the graph node g2 has the operation o1
+    And the graph g1 holds the graph node g2
+    And a node run n1
+    And the graph node g2 has the node run n1
+    When the graph runner keeps the node run n1
+    Then the graph runner keeps the log entry l1
+    And the run log r1 holds the log entry l1
+    And the log entry l1 has the operation o1
+    And the graph runner keeps the operation outcome o2
+    And the node run n1 has the operation outcome o2
+
+  @g27 @r27
+  Scenario: When a node run started and how long it ran are kept in the run log
+    Given a run log r1
+    And a graph g1
+    And the graph g1 has the run log r1
+    And a node run n1
+    And the graph g1 has the node run n1
+    When the graph runner keeps the node run n1
+    Then the node run n1 has the start time s1
+    And the graph runner keeps the log entry l1
+    And the run log r1 holds the log entry l1
+    And the log entry l1 has the start time s1
+    And the graph runner keeps the duration d1
+    And the node run n1 has the duration d1
+
+  @g28 @r28
+  Scenario: The thing a node run is about, as its task, is kept in the run log
+    Given a run log r1
+    And a graph g1
+    And the graph g1 has the run log r1
+    And a node run n1
+    And the graph g1 has the node run n1
+    And a next request n2
+    And a shared referent s1
+    And the next request n2 carries the shared referent s1
+    And the node run n1 takes the next request n2
+    When the graph runner keeps the node run n1
+    Then the graph runner keeps the log entry l1
+    And the run log r1 holds the log entry l1
+    And the log entry l1 has the shared referent s1
+
+  @g29 @r29
+  Scenario: Why a node run was refused is kept in the run log
+    Given a run log r1
+    And a graph g1
+    And the graph g1 has the run log r1
+    And a node run n1
+    And the graph g1 has the node run n1
+    And a refusal reason r2
+    And the node run n1 has the refusal reason r2
+    When the graph runner keeps the node run n1
+    Then the graph runner keeps the log entry l1
+    And the run log r1 holds the log entry l1
+    And the log entry l1 has the refusal reason r2
+
+  @g30 @r30
+  Scenario: What a node run cost is kept in the run log
+    Given a run log r1
+    And a graph g1
+    And the graph g1 has the run log r1
+    And a node run n1
+    And the graph g1 has the node run n1
+    And a cost c1
+    And the node run n1 has the cost c1
+    When the graph runner keeps the node run n1
+    Then the graph runner keeps the log entry l1
+    And the run log r1 holds the log entry l1
+    And the log entry l1 has the cost c1
+
+  @g31 @r31
+  Scenario: An agent's session and tokens are kept in the run log
+    Given a run log r1
+    And a graph g1
+    And the graph g1 has the run log r1
+    And a node run n1
+    And the graph g1 has the node run n1
+    And a session id s1
+    And the node run n1 has the session id s1
+    When the graph runner keeps the node run n1
+    Then the graph runner keeps the log entry l1
+    And the run log r1 holds the log entry l1
+    And the log entry l1 has the session id s1
+    And the graph runner keeps the token usage t1
+    And the node run n1 has the token usage t1
+
+  @g32 @r32
+  Scenario: An agent's permission denials are kept in the run log
+    Given a run log r1
+    And a graph g1
+    And the graph g1 has the run log r1
+    And a node run n1
+    And the graph g1 has the node run n1
+    And a permission denials p1
+    And the node run n1 has the permission denials p1
+    When the graph runner keeps the node run n1
+    Then the graph runner keeps the log entry l1
+    And the run log r1 holds the log entry l1
+    And the log entry l1 has the permission denials p1

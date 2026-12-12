@@ -15,6 +15,7 @@ answers and the things a run keeps.
 object graph
   relations: holds → graph node (many)
   relations: has → node run (many)
+  relations: has → run log (one)
 
 object graph node
   relations: has → node run (many)
@@ -28,6 +29,28 @@ object node run
   relations: has → cost (one)
   relations: has → next request (many)
   relations: has → exit node (one, optional)
+  relations: has → start time (one)
+  relations: has → duration (one)
+  relations: has → refusal reason (one, optional)
+  relations: has → session id (one, optional)
+  relations: has → token usage (one, optional)
+  relations: has → permission denials (one, optional)
+
+object run log
+  relations: holds → log entry (many)
+
+object log entry
+  relations: for → node run (one)
+  relations: has → operation (one)
+  relations: has → start time (one)
+  relations: has → duration (one)
+  relations: has → operation outcome (one)
+  relations: has → cost (one)
+  relations: has → shared referent (many)
+  relations: has → refusal reason (one, optional)
+  relations: has → session id (one, optional)
+  relations: has → token usage (one, optional)
+  relations: has → permission denials (one, optional)
 
 object next request
   relations: carries → shared referent (many)
@@ -46,6 +69,12 @@ object exit node
 object operation outcome
 
 object cost
+
+object start time
+
+object duration
+
+object refusal reason
 
 object shared referent
 

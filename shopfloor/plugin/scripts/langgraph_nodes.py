@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 
+from langgraph_log import figures
 from langgraph_lookups import defined, guarded
 from langgraph_prompts import prompt_lookups, prompt_of, prompt_slices
 
@@ -27,9 +28,10 @@ PROGRAMS, CONTEXT, PLUGIN = {}, ".", "."     # the program sets them after this 
 
 
 def reply(outcome, reason=None, content=None, cost=0.0, errors=None, text=None):
-    """A node run's reply: its outcome, first reason, content and cost, every error it names and its text as given."""
+    """A node run's reply: its outcome, first reason, content and cost, every error it names, its text as given, and
+    an agent's figures, None until its final result gives them (`figures`)."""
     return {"outcome": outcome, "reason": reason, "content": content, "cost": cost, "errors": errors or [],
-            "text": text}
+            "text": text, "tokens": None, "denials": None, "session": None}
 
 
 def run_script(command, arguments=()):
@@ -102,7 +104,8 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     every hook of the plugin disabled, so no session-start text comes before its prompt, which gives the live
     directives once (`NO_HOOKS`, r25, i1457, adapter decision 0013): one word, as it grants nothing. With
     `keep`, a findings file, its reply is kept there (`kept`); with `model`, it runs on that agent model (`--model`,
-    graph-runner r24, r25), else on its agent definition's."""
+    graph-runner r24, r25), else on its agent definition's. The figures of its final result, an error's too, are the
+    reply's (`figures`, the adapter's r31, r32, i1471)."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
             NO_HOOKS, "--agent", agent]
     if model:
@@ -128,6 +131,11 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
         result = json.loads(out)
     except ValueError:
         return reply("broken", (err or out).strip())
+    return {**answered(result, keep), **figures(result)}
+
+
+def answered(result, keep=None):
+    """The reply an agent's final result `result` gives, as `run_agent` says, kept at the findings file `keep`."""
     cost = float(result.get("total_cost_usd") or 0.0)
     if result.get("is_error") is True:
         return reply("broken", str(result.get("result") or result.get("subtype") or "error"), cost=cost)

@@ -26,6 +26,10 @@ the run's own things are one node run, an exit node it returns sets the run's ou
 and a command's `bad usage` fails the run as broken, never routed. A run reads nothing and evaluates no condition
 (i1383, i1384).
 
+A run keeps a log of its node runs (adapter decision 0014): `node-runs.jsonl` in the run folder, the batch's driver
+folder for a run of a batch, an entry for each node run as soon as its reply is read and before it is routed, so a run
+refused or stopped later keeps every node run that ended (r26-r32).
+
 ## Behaviour
 
 ### [g1] A run compiles a state graph of the graph
@@ -78,3 +82,24 @@ and a command's `bad usage` fails the run as broken, never routed. A run reads n
 
 ### [g25] An agent's node run starts with no session-start text
 - [r25] While a node run of a graph node takes a next request and the graph node has a plugin agent, when the specification service runs a graph that has the node run, the graph runner shall prompt the plugin agent without a session-start text.
+
+### [g26] A node run's operation and outcome are kept in the run log
+- [r26] While a graph has a run log and the graph holds a graph node that has an operation, when the graph runner keeps a node run of the graph node, the graph runner shall keep a log entry in the run log that has the operation and the operation outcome of the node run.
+
+### [g27] When a node run started and how long it ran are kept in the run log
+- [r27] While a graph has a run log, when the graph runner keeps a node run of the graph, the graph runner shall keep a log entry in the run log that has the start time of the node run and the duration of the node run.
+
+### [g28] The thing a node run is about, as its task, is kept in the run log
+- [r28] While a graph has a run log and a node run of the graph takes a next request that carries a shared referent, when the graph runner keeps the node run, the graph runner shall keep a log entry in the run log that has the shared referent.
+
+### [g29] Why a node run was refused is kept in the run log
+- [r29] While a graph has a run log and a node run of the graph has a refusal reason, when the graph runner keeps the node run, the graph runner shall keep a log entry in the run log that has the refusal reason.
+
+### [g30] What a node run cost is kept in the run log
+- [r30] While a graph has a run log and a node run of the graph has a cost, when the graph runner keeps the node run, the graph runner shall keep a log entry in the run log that has the cost.
+
+### [g31] An agent's session and tokens are kept in the run log
+- [r31] While a graph has a run log and a node run of the graph has a session id, when the graph runner keeps the node run, the graph runner shall keep a log entry in the run log that has the session id and the token usage of the node run.
+
+### [g32] An agent's permission denials are kept in the run log
+- [r32] While a graph has a run log and a node run of the graph has permission denials, when the graph runner keeps the node run, the graph runner shall keep a log entry in the run log that has the permission denials.
