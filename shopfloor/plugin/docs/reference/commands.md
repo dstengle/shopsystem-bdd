@@ -2120,13 +2120,16 @@ $ shop features generate --check
 Prints the step vocabulary: each function of the step grammar with its type. With `--check`, it checks that every
 generated step parses and has exactly one handler registered with the plugin's `handler` (`from vocab import
 handler`), loading the `world_*.py` and `*_handlers*.py` files under `--tests`. Steps bound with plain pytest-bdd
-are not seen, so every one is reported: run your suite instead.\
+are not seen, so every one is reported: run your suite instead. Where there is no step vocabulary at all (no
+`vocab.py` beside the handlers, which is so of a repository whose steps are all plain pytest-bdd), nothing is checked:
+the request is refused, naming the context and `bounded context with no step vocabulary`.\
 Synopsis: `shop features vocab [--check] [--tests TESTS] [--root ROOT] [FEATURE ...]`
 
 - `--tests <dir>`: where the step handlers are (default `tests/scenarios`).
 - `--root <dir>`: the context whose features and handlers are read, given before `vocab` or after it: a task's
   worktree is audited with its own handlers from the base checkout, `shop features --root <worktree> vocab --check`.
-  The batch brief gives each task this audit command.
+  The batch brief gives each task this audit command, and says there is nothing to audit where there is no step
+  vocabulary.
 
 ```console
 $ shop features vocab --check features/items.feature
