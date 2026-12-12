@@ -18,7 +18,7 @@ def add_parser(sub):
                                     "names a link: serve the pages on 127.0.0.1 and print the page's address")
     p.add_argument("name", help="the artifact name: i<n>, batch-<n>, batch-<n>/review-<k>, quote-<n>, epic-<n>, "
                                 "directive-<n>, handoff-<n>, \"decision <nnnn>\", design-decision/<slug>, a "
-                                "capability, or <capability>#r<n>")
+                                "capability, <capability>#r<n>, or the path of a Python file")
 
 
 COMMANDS = {"open": cmd_open}

@@ -108,3 +108,45 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service returns the link back l1
     And the link back l1 is for the item i1
+
+  @g10 @r10
+  Scenario: The page of a Python file links, beside each passage, the item whose commit last changed it
+    Given a passage p2
+    And a Python file p1
+    And the Python file p1 holds the passage p2
+    And a kept change k1
+    And the kept change k1 writes the passage p2
+    And an item i1
+    And the kept change k1 cites the item i1
+    And an artifact name a1
+    And the artifact name a1 identifies the Python file p1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the link l1 marks the passage p2
+
+  @g11 @r11
+  Scenario: A passage whose last commit names no item has no link beside it
+    Given a passage p2
+    And a Python file p1
+    And the Python file p1 holds the passage p2
+    And no kept change writes the passage p2
+    And an artifact name a1
+    And the artifact name a1 identifies the Python file p1
+    And a link l1
+    And the link l1 marks the passage p2
+    When the person opens the artifact name a1
+    Then the pages service does not return the link l1
+
+  @g12 @r12
+  Scenario: The page of an item links each Python file its commits changed
+    Given a kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And an item i1
+    And the kept change k1 cites the item i1
+    And an artifact name a1
+    And the artifact name a1 identifies the item i1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the Python file p1

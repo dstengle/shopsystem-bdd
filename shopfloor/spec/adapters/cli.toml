@@ -2696,6 +2696,9 @@ requirements = [
   "pages#r7: While a text holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.",
   "pages#r8: While an item holds a requirement, when the person opens an artifact name that identifies the item, the pages service shall return a link for the requirement.",
   "pages#r9: While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link back for the item.",
+  "pages#r10: While a Python file holds a passage and a kept change that writes the passage cites an item, when the person opens an artifact name that identifies the Python file, the pages service shall return a link for the item that marks the passage.",
+  "pages#r11: While a Python file holds a passage and no kept change that cites an item writes the passage, when the person opens an artifact name that identifies the Python file, the pages service shall not return a link that marks the passage.",
+  "pages#r12: While a kept change that touches a Python file cites an item, when the person opens an artifact name that identifies the item, the pages service shall return a link for the Python file.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }

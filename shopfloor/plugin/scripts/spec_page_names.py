@@ -38,6 +38,7 @@ class Names:
         """`named` as the files stand, {an artifact's name: the others that name it}."""
         shop = self.shop()
         stamps = {path: stamp(path) for path in [shop.layout.index, *(p for p, _ in shop.files())]}
+        stamps["Python files"] = set(shop.code.files())     # what a path names; their own text names nothing
         if stamps == self.stamps:
             return
         read, named = {}, {}

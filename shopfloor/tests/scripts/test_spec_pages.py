@@ -8,7 +8,9 @@ capability's bare name; and the lines an item holds."""
 import html
 import http.client
 import re
+import shutil
 import signal
+import subprocess
 import threading
 from http.server import ThreadingHTTPServer
 
@@ -25,6 +27,9 @@ from plumbing import layout
 @pytest.fixture
 def shop(tmp_path):
     P.write(tmp_path)
+    subprocess.run(["git", "init", "-q", "-b", "main"], cwd=tmp_path, check=True)
+    P.commit(tmp_path)
+    P.history(tmp_path)
     return tmp_path
 
 
@@ -104,7 +109,8 @@ def test_the_server_answers_a_read_of_this_machine_and_nothing_else(served):
 def test_a_page_is_made_from_the_file_as_it_stands(shop, served):
     lay = layout.default(shop)
     path, epic = lay.backlog / "b3.md", lay.epics / "6.md"
-    (lay.backlog / "i2.md").unlink()        # nothing names b3: its links are its text's alone
+    shutil.rmtree(shop / ".git")        # no commit cites b3 and nothing names it: its links are its text's alone
+    (lay.backlog / "i2.md").unlink()
     epic.write_text(epic.read_text().replace("[i1, b3]", "[i1]"))
     path.write_text(path.read_text().replace("Noted early.", "Noted again: see epic-6."))
     assert links(served("/b3")[1]) == {"epic-6": "/epic-6"}

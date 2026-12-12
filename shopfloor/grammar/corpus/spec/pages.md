@@ -154,3 +154,59 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
     for(x6, x1)
     return(e2, subject: x5, object: x6)
 ```
+
+## r10
+From: i1538 r10.
+
+```reading
+While a Python file holds a passage and a kept change that writes the passage cites an item, when the person opens an artifact name that identifies the Python file, the pages service shall return a link for the item that marks the passage.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: Python file, x2: passage, x3: kept change, x4: item]
+    in(x2, x1)
+    write(subject: x3, object: x2)
+    cite(subject: x3, object: x4)
+  when [x6: artifact name]
+    identify#2(subject: x6, object: x1)
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: link]
+    for(x8, x4)
+    mark(subject: x8, object: x2)
+    return(e2, subject: x7, object: x8)
+```
+
+## r11
+From: i1538 r11.
+
+```reading
+While a Python file holds a passage and no kept change that cites an item writes the passage, when the person opens an artifact name that identifies the Python file, the pages service shall not return a link that marks the passage.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: Python file, x2: passage]
+    in(x2, x1)
+    not [x3: kept change, x4: item]
+      cite(subject: x3, object: x4)
+      write(subject: x3, object: x2)
+  when [x6: artifact name]
+    identify#2(subject: x6, object: x1)
+    request(e1, pages.open, subject: x5, object: x6)
+  response
+    not [x8: link]
+      mark(subject: x8, object: x2)
+      return(e2, subject: x7, object: x8)
+```
+
+## r12
+From: i1538 r12.
+
+```reading
+While a kept change that touches a Python file cites an item, when the person opens an artifact name that identifies the item, the pages service shall return a link for the Python file.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: kept change, x2: Python file, x3: item]
+    touch(subject: x1, object: x2)
+    cite(subject: x1, object: x3)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x3)
+    request(e1, pages.open, subject: x4, object: x5)
+  response [x7: link]
+    for(x7, x2)
+    return(e2, subject: x6, object: x7)
+```
