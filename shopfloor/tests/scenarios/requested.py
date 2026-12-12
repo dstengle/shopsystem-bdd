@@ -74,7 +74,7 @@ ADDED = {"consistency#g33": "design-model-check", "consistency#g34": "design-mod
          "reviews#g7": "batches", "reviews#g26": "batches",     # b491: task branches merged in task order; i1270
          **{"drafting#g%d" % n: "readiness" for n in (28, 130, 139)},  # b458: a retired one's decisions; b1165; i1328
          "measurement#g10": "telemetry", "measurement#g11": "batch-measurement",    # b420: compare's frames of two
-         **{"measurement#g%d" % n: "telemetry" for n in (13, 14, 15, 16, 17)},    # b73, b876, b1003, b1156: timings, sessions; b1157: a review; i1224: agent models
+         **{"measurement#g%d" % n: "telemetry" for n in (13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 25, 26)},    # b73, b876, b1003, b1156: timings, sessions; b1157: a review; i1224: agent models; i1474: a run log
          "items#g31": "backlog", "items#g32": "backlog",                         # b431: work reopen
          **{"parsing#g%d" % n: "design-model-check" for n in (19, 20, 22)},     # b452: spec parse --item
          **{"items#g%d" % n: "backlog" for n in (33, 34, 38, 39, 42, 43, 44, 45, 46, 47)},   # b281: work merge, work annotate; b465, b484; b480

@@ -8,7 +8,7 @@ module: measurement
 specifies: service measurement
 language: codified-2
 retired: [g4, r4, g8, r8, g1, r1, g12, r12]
-unbuilt: [r18, r19, r20, r21, r22, r23, r25, r26]
+unbuilt: []
 ---
 
 # Measurement

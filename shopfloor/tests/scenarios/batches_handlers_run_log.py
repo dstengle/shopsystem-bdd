@@ -54,7 +54,7 @@ def _driver_folder(step, name):
     folder = _folder(step)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "brief.md").write_text("the batch brief\n")
-    for log, found in step.context["given"].get("run log", {}).items():
+    for found in step.context["given"].get("run log", {}).values():
         if found.get("batch") == name:
             (folder / "node-runs.jsonl").write_text(LOG)
             step.context["run log"] = (folder / "node-runs.jsonl", LOG)
