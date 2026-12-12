@@ -60,6 +60,9 @@ been renamed or retired since.
 
 ## Unreleased
 
+- A program's reviewer node is granted the read-only lookups grep, sed -n and head beside Read, Glob and Grep, and no tool that writes, and its prompt names them to combine in one call and tells it to read files in slices; the batch workflow's reviewer still has no shell (graph-runner r29)
+- **A run of a graph compiled with `spec compile --target langgraph` keeps a log of its node runs** (i1471, LangGraph adapter r26-r32, adapter decision 0014): `node-runs.jsonl` in the run folder, one JSON object a line for each node run as soon as its reply is read, with its operation, task, start, duration, outcome, reason, cost, tokens, permission denials and its agent's session; a run of a batch given no `--run-folder` uses the batch's driver folder in place of a temporary one.
+
 ## 0.75.1: a read-only sed -n grant that cannot write
 
 - A program's implementer and fixer agents granted the read-only lookup sed -n run with a guard that denies a call of it that writes a file or runs a command (-i, --in-place, -f, a w, W or e command, an s command's w or e flag), so the grant reads only, as decision 0199 says (graph-runner r28)

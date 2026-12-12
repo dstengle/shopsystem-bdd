@@ -1,14 +1,15 @@
 """The runtime of a program `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the program's
 source by langgraph_source so that the program runs alone, with LangGraph and the standard library: it imports no
 module of the plugin and names no path of its own, taking the program as data from the constant the program sets
-after it (`PROGRAM`); what runs a node is langgraph_nodes', embedded before it.
+after it (`PROGRAM`); what runs a node is langgraph_nodes' and the run's log langgraph_log's, embedded before it.
 
 The program is wiring only: it decides nothing a requirement line says. A node per operation runs what its binding
 invokes with the things of the next request it takes (`runner`): a script command as the CLI adapter runs it, a plugin
 agent headless on the agent model its node names, which its node run keeps (graph-runner r24, r25), the entry node
 nothing. A node run sent a next request runs its task's chain in the same LangGraph node
 run, each next node run its routing returns naming a thing beyond the run's own starting as soon as its own returns,
-never at the end of LangGraph's step (`chained`, `joined`, r23, i1416). Each node run is then routed (graph-runner r19):
+never at the end of LangGraph's step (`chained`, `joined`, r23, i1416). Each node run is then kept in the
+run's log (`log_node_run`, the adapter's r26-r32, i1471) and routed (graph-runner r19):
 its reply written to the run folder (`FOLDER`, `<run>.json`) and the route command of the graph's service
 (`PROGRAM["route"]`, `work batch route` of the batches service) called with the run's things, the node it ran, its
 outcome, its reply and the things its request holds that the route takes (`routed`). One conditional edge per node reads
@@ -25,6 +26,7 @@ import subprocess  # noqa: F401 (run_agent's, which this module hands on)
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
+from langgraph_log import begun, log_node_run
 from langgraph_nodes import (
     UNSPELLED,
     arguments,
@@ -121,7 +123,8 @@ def routed(operation, said, request, inputs, run):
 
 def once(node, request, because, inputs):
     """One node run of `node`, taking the next request `request` (else the run's own), its binding run with the
-    request's things and the reply it follows (`because`), then routed: the node run kept."""
+    request's things and the reply it follows (`because`), logged, then routed: the node run kept."""
+    start = begun()
     request = request or {"operation": node["operation"], **inputs}
     bound = node.get("invokes") or {}
     words = arguments(node, request)
@@ -133,6 +136,7 @@ def once(node, request, because, inputs):
     else:
         said = reply(None)
     ident = "%s-%s" % (node["operation"], uuid.uuid4().hex[:8])
+    log_node_run(ident, node["operation"], request, said, start)
     if said["outcome"] == "refused" and said["reason"] == BAD_USAGE:     # never routed (decision 0115)
         way = {"refused": {"outcome": "broken", "reason": BAD_USAGE, "names": [node["operation"]]
                            + [n for e in said["errors"] for n in e.get("names") or []]}}

@@ -14,11 +14,12 @@ requirements = [
   "print#r3: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the reply of the plugin agent, whether it is an error and the cost of the run.",
   "print#r4: While a client prompts a plugin agent with appended project instructions and the setting sources empty, the Claude CLI shall run the plugin agent with the project instructions in its system prompt and grant it only the permission mode and the allowed tools of the request.",
   "print#r5: While a client prompts a plugin agent with every hook disabled, the Claude CLI shall run no hook of the plugin and still load the plugin's agents.",
+  "print#r6: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the session id of the run, the token usage of the run and the permission denials of the run.",
 ]
 terms = [
   "the Claude CLI (proper noun): The command-line tool `claude`, at the version installed, 2.1.340, run in print mode.",
   "plugin agent (noun): An agent a plugin defines, loaded from the plugin's folder with --plugin-dir and chosen with --agent.",
-  "final result (noun): The one JSON object `claude -p --output-format json` prints on its standard output once the agent's turn ends: `result`, the agent's reply as text; `is_error`, whether the run ended in an error; `total_cost_usd`, the run's cost in dollars. `is_error` is true or false. The process exits 0 when a tool denied left the agent's work undone, `is_error` false and the tool in `permission_denials`, and exits 1 on a final result whose `is_error` is true, so the result is read, never the exit.",
+  "final result (noun): The one JSON object `claude -p --output-format json` prints on its standard output once the agent's turn ends: `result`, the agent's reply as text; `is_error`, whether the run ended in an error; `total_cost_usd`, the run's cost in dollars; `session_id`, the session the agent ran in, which names its transcript; `usage`, the run's tokens, `input_tokens`, `output_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens`; `permission_denials`, each tool call the grants denied, its `tool_name` and its `tool_input`. `is_error` is true or false. The process exits 0 when a tool denied left the agent's work undone, `is_error` false and the tool in `permission_denials`, and exits 1 on a final result whose `is_error` is true, so the result is read, never the exit.",
   "permission mode (noun): The mode --permission-mode grants the agent's tool calls: default, acceptEdits, plan or bypassPermissions.",
   "allowed tool (noun): A tool, or a tool with its argument pattern, --allowedTools lets the agent call without asking.",
   "project instructions (noun): Text --append-system-prompt adds to the agent's system prompt: the context's CLAUDE.md files, which `--setting-sources ''` would otherwise leave out with the project's settings.",
@@ -35,6 +36,9 @@ attributes = [
   "result (text)",
   "is_error: true | false",
   "total_cost_usd (number)",
+  "session_id (text)",
+  "usage (input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens: numbers)",
+  "permission_denials (list of tool_name, tool_input)",
 ]
 
 [operations."claude-cli.print"]
@@ -55,4 +59,5 @@ requirements = [
   "print#r3: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the reply of the plugin agent, whether it is an error and the cost of the run.",
   "print#r4: While a client prompts a plugin agent with appended project instructions and the setting sources empty, the Claude CLI shall run the plugin agent with the project instructions in its system prompt and grant it only the permission mode and the allowed tools of the request.",
   "print#r5: While a client prompts a plugin agent with every hook disabled, the Claude CLI shall run no hook of the plugin and still load the plugin's agents.",
+  "print#r6: When the plugin agent ends its turn, the Claude CLI shall return a final result that has the session id of the run, the token usage of the run and the permission denials of the run.",
 ]

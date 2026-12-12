@@ -15,6 +15,11 @@ module: graph-runner
 - **node run** (noun) → object node run. One request of a graph node's operation in a run of a graph, with the thing it acts on, its outcome and its cost. Plural: node runs.
 - **operation outcome** (noun) → object operation outcome. One outcome that an operation of the domain model declares: `done`, `returned`, `passed`, `failed`, or `refused` with one of its reasons. Plural: operation outcomes.
 - **cost** (noun) → object cost. What the tokens of a node run cost, in dollars.
+- **run log** (noun) → object run log. What a run of a graph keeps of its node runs, a log entry for each, in the order their replies were read. Plural: run logs.
+- **log entry** (noun) → object log entry. What a run log holds of one node run: its operation, the shared referent it is about, when it started, how long it ran, its outcome and its cost, and, where it has them, its refusal reason, its session id, its token usage and its permission denials. Plural: log entries.
+- **start time** (noun) → object start time. The moment a node run starts. Plural: start times.
+- **duration** (noun) → object duration. How long a node run took, from its start until its reply was read, its routing left out. Plural: durations.
+- **refusal reason** (noun) → object refusal reason. Why a node run did not do what its request asked, as its reply says it. Plural: refusal reasons.
 - **shared referent** (noun) → object shared referent. A thing a request names beyond the things the run's request names, as the task of a build or the item of a park. Plural: shared referents.
 - **next request** (noun) → object next request. A request of an operation the route command returns for a node run, holding every thing the operation takes. Plural: next requests.
 - **exit node** (noun) → object exit node. The end of a graph at an outcome of its operation, which the route command returns for a node run. Plural: exit nodes.
