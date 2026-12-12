@@ -1,1 +1,0 @@
-- `shop work open <path of a Python file>` opens the file as a page that links, beside each block of its lines, the items the last commit of those lines cites, and an item's page links each Python file its commits changed; a path written in an artifact's text is a link too, and `--json` gives the lines a link stands beside as `marks` (i1538).
