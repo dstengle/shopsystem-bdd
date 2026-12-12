@@ -17,9 +17,7 @@ object Python interpreter kind of file
 
 object analysis tool
   attributes: presence: installed | missing | uninstallable
-  relations: has → version | pip command | heading | finding (many)
-
-object pip command kind of text
+  relations: has → version | pip installation | heading | finding (many)
 
 object coverage map kind of file
   attributes: revision (text)
@@ -101,8 +99,8 @@ object jedi kind of analysis tool
 object gf-rgl kind of analysis tool
 
 object toolchain
-  relations: has → install command (one)
-  relations: has → venv command (one)
+  relations: has → installation (one)
+  relations: has → virtualenv creation (one)
   relations: has → platform (one)
   relations: has → platform note (one)
 
@@ -139,10 +137,6 @@ object pgf kind of grammar tool
 
 object dpkg-deb kind of file
 
-object install command kind of text
-
-object venv command kind of text
-
 object without asking the person kind of text
 
 object platform
@@ -155,4 +149,10 @@ object revision file kind of file
 object base revision kind of text
 
 object line count kind of text
+
+object pip installation kind of text
+
+object installation kind of text
+
+object virtualenv creation kind of text
 ```

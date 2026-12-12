@@ -126,7 +126,7 @@ def given_manifest(step):
 
 # --- what holds ---
 
-ELSEWHERE = ("the layout path", "the index", "no index", "the install", "the venv", "the version", "the platform", "no revision file", "the uncommitted change")
+ELSEWHERE = ("the layout path", "the index", "no index", "the installation", "the virtualenv creation", "the version", "the platform", "no revision file", "the uncommitted change")
 INTERPRETERS = {"`.venv/bin/python`": ".venv", "`venv/bin/python`": "venv", "`$VIRTUAL_ENV/bin/python`": "$VIRTUAL_ENV"}
 
 
@@ -190,7 +190,7 @@ def given_has(step):
         function(step, step.names[-1], "nowhere")
     elif step.nps[0].startswith("the function"):
         named(step)[step.names[0]] = "src/cart.py"
-    elif step.nps[0].startswith(("the pip command", "the heading")):    # what the run shows of the tool (b416)
+    elif step.nps[0].startswith(("the pip installation", "the heading")):    # what the run shows of the tool (b416)
         step.context.setdefault("owned", {})[step.names[-1]] = (step.subject, step.nps[0])
     else:
         named(step)[step.names[0]] = "ruff"

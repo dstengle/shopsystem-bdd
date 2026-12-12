@@ -95,11 +95,6 @@ object ignore file kind of tracked file
 
 object ignore file form kind of artifact
 
-object instructions file kind of tracked file
-  relations: holds → old command line (many)
-
-object old command line kind of text
-
 object branch
   relations: differs from → base branch (one)
 
@@ -128,4 +123,9 @@ object Set up this repository for the plugin kind of text
 object /tutorial kind of text
 
 object status gate kind of text
+
+object instructions file kind of tracked file
+  relations: holds → old program name (many)
+
+object old program name kind of text
 ```

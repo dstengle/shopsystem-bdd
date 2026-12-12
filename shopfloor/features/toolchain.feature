@@ -99,18 +99,6 @@ Feature: Toolchain
     Then the toolchain service refuses this request
     And the toolchain service names the analysis tool a1
 
-  @g13 @r13
-  Scenario: An install of an uninstallable analysis tool gives its pip command and is refused
-    Given an analysis tool a1
-    And the presence of the analysis tool a1 is `uninstallable`
-    And the environment of this Python interpreter is `virtualenv`
-    And a pip command p1
-    And the analysis tool a1 has the pip command p1
-    When the person installs this toolchain
-    Then the toolchain service returns the pip command p1
-    And the toolchain service refuses this request
-    And the toolchain service names the analysis tool a1
-
   @g14 @r14
   Scenario: A function is not traced while `coverage` is missing
     Given the presence of `coverage` is `missing`
@@ -194,17 +182,6 @@ Feature: Toolchain
     When the session s1 starts
     Then the toolchain service changes nothing
 
-  @g27 @r27
-  Scenario: A parse with a missing grammar tool is refused naming the install command by the plugin's scripts path
-    Given a grammar tool g1
-    And the presence of the grammar tool g1 is `missing`
-    And a requirement r1
-    When the person parses the requirement r1
-    Then the language service refuses this request
-    And the language service names the grammar tool g1
-    And the language service names the install command i1
-    And this toolchain has the install command i1
-
   @g28 @r28
   Scenario: An install unpacks GF without dpkg-deb
     Given the presence of `gf` is `missing`
@@ -213,54 +190,6 @@ Feature: Toolchain
     When the person installs this toolchain
     Then the toolchain service installs `gf`
     And the toolchain service completes this request
-
-  @g29 @r29
-  Scenario: An install into an externally managed interpreter is refused naming the virtualenv to make and the install command
-    Given the presence of `pgf` is `missing`
-    And no analysis tool whose presence is `uninstallable` exists
-    And the management of this Python interpreter is `externally-managed`
-    When the person installs this toolchain
-    Then the toolchain service refuses this request
-    And the toolchain service names the venv command v1
-    And this toolchain has the venv command v1
-    And the toolchain service names the install command i1
-    And this toolchain has the install command i1
-
-  @g30 @r30
-  Scenario: A session that starts with a missing grammar tool on a supported platform is told to install the toolchain without asking the person
-    Given a grammar tool g1
-    And the presence of the grammar tool g1 is `missing`
-    And an index file i1
-    And this repository holds the index file i1
-    And a platform p1
-    And this toolchain has the platform p1
-    And the support of the platform p1 is `supported`
-    And a session s1
-    And an install command i2
-    And this toolchain has the install command i2
-    When the session s1 starts
-    Then the toolchain service notifies the session s1 of the install command i2
-    And the toolchain service notifies the session s1 of `without asking the person`
-    And the toolchain service does not change a file
-
-  @g31 @r31
-  Scenario: A session that starts with a grammar tool off its pin on a supported platform is told to install the toolchain without asking the person
-    Given a version v1
-    And this plugin does not pin the version v1
-    And a grammar tool g1
-    And the grammar tool g1 has the version v1
-    And an index file i1
-    And this repository holds the index file i1
-    And a platform p1
-    And this toolchain has the platform p1
-    And the support of the platform p1 is `supported`
-    And a session s1
-    And an install command i2
-    And this toolchain has the install command i2
-    When the session s1 starts
-    Then the toolchain service notifies the session s1 of the install command i2
-    And the toolchain service notifies the session s1 of `without asking the person`
-    And the toolchain service does not change a file
 
   @g32 @r32
   Scenario: A session that starts with a missing grammar tool on an unsupported platform is told the platform the grammar tools need, not the install command
@@ -276,4 +205,75 @@ Feature: Toolchain
     And this toolchain has the platform note p2
     When the session s1 starts
     Then the toolchain service notifies the session s1 of the platform note p2
+    And the toolchain service does not change a file
+
+  @g33 @r33
+  Scenario: An install of an uninstallable analysis tool gives its pip installation and is refused
+    Given an analysis tool a1
+    And the presence of the analysis tool a1 is `uninstallable`
+    And the environment of this Python interpreter is `virtualenv`
+    And a pip installation p1
+    And the analysis tool a1 has the pip installation p1
+    When the person installs this toolchain
+    Then the toolchain service returns the pip installation p1
+    And the toolchain service refuses this request
+    And the toolchain service names the analysis tool a1
+
+  @g34 @r34
+  Scenario: A parse with a missing grammar tool is refused naming the installation of the toolchain by the plugin's scripts path
+    Given a grammar tool g1
+    And the presence of the grammar tool g1 is `missing`
+    And a requirement r1
+    When the person parses the requirement r1
+    Then the language service refuses this request
+    And the language service names the grammar tool g1
+    And the language service names the installation i1
+    And this toolchain has the installation i1
+
+  @g35 @r35
+  Scenario: An install into an externally managed interpreter is refused naming the virtualenv to make and the installation of the toolchain
+    Given the presence of `pgf` is `missing`
+    And no analysis tool whose presence is `uninstallable` exists
+    And the management of this Python interpreter is `externally-managed`
+    When the person installs this toolchain
+    Then the toolchain service refuses this request
+    And the toolchain service names the virtualenv creation v1
+    And this toolchain has the virtualenv creation v1
+    And the toolchain service names the installation i1
+    And this toolchain has the installation i1
+
+  @g36 @r36
+  Scenario: A session that starts with a missing grammar tool on a supported platform is told to install the toolchain without asking the person
+    Given a grammar tool g1
+    And the presence of the grammar tool g1 is `missing`
+    And an index file i1
+    And this repository holds the index file i1
+    And a platform p1
+    And this toolchain has the platform p1
+    And the support of the platform p1 is `supported`
+    And a session s1
+    And an installation i2
+    And this toolchain has the installation i2
+    When the session s1 starts
+    Then the toolchain service notifies the session s1 of the installation i2
+    And the toolchain service notifies the session s1 of `without asking the person`
+    And the toolchain service does not change a file
+
+  @g37 @r37
+  Scenario: A session that starts with a grammar tool off its pin on a supported platform is told to install the toolchain without asking the person
+    Given a version v1
+    And this plugin does not pin the version v1
+    And a grammar tool g1
+    And the grammar tool g1 has the version v1
+    And an index file i1
+    And this repository holds the index file i1
+    And a platform p1
+    And this toolchain has the platform p1
+    And the support of the platform p1 is `supported`
+    And a session s1
+    And an installation i2
+    And this toolchain has the installation i2
+    When the session s1 starts
+    Then the toolchain service notifies the session s1 of the installation i2
+    And the toolchain service notifies the session s1 of `without asking the person`
     And the toolchain service does not change a file

@@ -7,7 +7,7 @@ group: service
 module: upgrades
 specifies: service upgrades
 language: codified-2
-retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30]
+retired: [g31, r31, g38, r38, g40, r40, g39, r39, g47, r47, g45, r45, g55, r55, g44, r44, g18, r18, g17, r17, g30, r30, g51, r51, g61, r61, g62, r62]
 unbuilt: []
 ---
 
@@ -808,20 +808,6 @@ the tracked file `spec/capabilities/checkout.md` holds:
   ## Behaviour
 ```
 
-### [g51] An upgrade keeps an instructions file that holds no old command line
-- [r51] While the release of this repository is before the release of the plugin and an instructions file of this repository holds no old command line, when the person upgrades this repository, the upgrades service shall keep the instructions file.
-
-```given
-the tracked file `docs/guide.md` holds:
-  # Guide
-  The session once ran `work run` for this.
-  ~~~console
-  $ shop work ready b2
-  work ready: b2 "notes remove keeps the note" is not passing:
-    cause | work show prints the status of an item
-  ~~~
-```
-
 ### [g53] An upgrade to 0.47.0 writes the kind of each file that has none
 - [r53] While the release of this repository is after `0.46.0` and before `0.47.0` and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall change every design-decision that does not conform to the kind form, change every capability that does not conform to the kind form, change every vocabulary file that does not conform to the kind form, change every index file that does not conform to the kind form and keep a design-decision that conforms to the kind form.
 
@@ -1018,12 +1004,6 @@ the tracked file `adapters/depot/spec/model/stock.md` holds:
   # The stock
 ```
 
-### [g61] An upgrade of a repository before 0.45.0 rewrites an old command line of an instructions file
-- [r61] While the release of this repository is before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall change the old command line and keep the instructions file.
-
-### [g62] An upgrade from 0.45.0 or later keeps an old command line of an instructions file
-- [r62] While the release of this repository is not before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old command line, when the person upgrades this repository, the upgrades service shall not change the old command line.
-
 ### [g63] Relocating a bounded context writes the kind of its index file, design-decisions and capabilities
 - [r63] While a bounded context has an index file that does not conform to the kind form, when the person relocates the bounded context, the upgrades service shall keep an index file that conforms to the kind form, keep a design-decision that conforms to the kind form and keep a capability that conforms to the kind form.
 
@@ -1093,6 +1073,26 @@ the tracked file `.shop/plugin-version` holds "0.23.1"
 
 ### [g67] upgrades#r30 is reworded to the general rule: every upgrade step not after this repository's release, no step pending
 - [r67] While the release of every upgrade step is not after the release of this repository and the release of this repository is before the release of the plugin, when the person upgrades this repository, the upgrades service shall return `no upgrade step is pending`, change the plugin version file of this repository and keep the plugin version file.
+
+### [g68] An upgrade keeps an instructions file that holds no old program name
+- [r68] While the release of this repository is before the release of the plugin and an instructions file of this repository holds no old program name, when the person upgrades this repository, the upgrades service shall keep the instructions file.
+
+```given
+the tracked file `docs/guide.md` holds:
+  # Guide
+  The session once ran `work run` for this.
+  ~~~console
+  $ shop work ready b2
+  work ready: b2 "notes remove keeps the note" is not passing:
+    cause | work show prints the status of an item
+  ~~~
+```
+
+### [g69] An upgrade of a repository before 0.45.0 rewrites an old program name of an instructions file
+- [r69] While the release of this repository is before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old program name, when the person upgrades this repository, the upgrades service shall change the old program name and keep the instructions file.
+
+### [g70] An upgrade from 0.45.0 or later keeps an old program name of an instructions file
+- [r70] While the release of this repository is not before `0.45.0` and the release of this repository is before the release of the plugin and an instructions file of this repository holds an old program name, when the person upgrades this repository, the upgrades service shall not change the old program name.
 
 ## Dropped
 - migration-tools#r28@0.29: retired with upgrades#r18 by b1141.

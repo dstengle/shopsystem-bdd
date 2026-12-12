@@ -1,10 +1,10 @@
-"""upgrades' old command lines of an instructions file (b632, r61; b933, r51; b966, r62), each handler a `local` of work_queue_world's table,
+"""upgrades' old program names of an instructions file (r68, r69, r70), each handler a `local` of work_queue_world's table,
 imported by the glob after migration_tools_handlers_thens so taken before its handlers: "the instructions file i1
-holds the old command line o1" writes `CLAUDE.md` into the given block, its old command lines (a backticked one, a
-fenced one of two commands) beside a line that only mentions a name; the Thens read it as `migrate upgrade` left it,
-each old command line run as `shop <name>`, the mention left alone, and kept in the upgrade's one commit. An upgrade from
-0.45.0 or later "does not change the old command line o1": the file as given, out of that commit. In "the instructions
-file i1 holds no old command line" it is the page under `docs/` the given block holds, which the Then reads byte for byte as given and out of the commit."""
+holds the old program name o1" writes `CLAUDE.md` into the given block, its old program names (a backticked one, a
+fenced line of two) beside a line that only mentions a name; the Thens read it as `migrate upgrade` left it,
+each old program name run as `shop <name>`, the mention left alone, and kept in the upgrade's one commit. An upgrade from
+0.45.0 or later "does not change the old program name o1": the file as given, out of that commit. In "the instructions
+file i1 holds no old program name" it is the page under `docs/` the given block holds, which the Then reads byte for byte as given and out of the commit."""
 import re
 
 from scenarios import migration_tools_handlers as M
@@ -29,10 +29,10 @@ NEW = """# CLAUDE.md
 shop spec check && shop features generate --check
 ```
 """
-HOLDS = re.compile(r"the instructions file \w+ holds the old command line \w+$")
+HOLDS = re.compile(r"the instructions file \w+ holds the old program name \w+$")
 
 
-HOLDS_NONE = re.compile(r"the instructions file (\w+) holds no old command line$")
+HOLDS_NONE = re.compile(r"the instructions file (\w+) holds no old program name$")
 
 
 def mine(step, what):
@@ -61,8 +61,8 @@ def holds_none(step):
 
 @local("ThenDoes")
 def changed(step):
-    """"changes the old command line o1", which the CLI's spelling says "rewrites" (requested's VERBS)."""
-    if not mine(step, "old command line"):
+    """"changes the old program name o1", which the CLI's spelling says "rewrites" (requested's VERBS)."""
+    if not mine(step, "old program name"):
         return False
     assert step.context["done"].returncode == 0, M.said(step)
     assert M.read(step, INSTRUCTIONS) == NEW, M.read(step, INSTRUCTIONS)
@@ -71,9 +71,9 @@ def changed(step):
 
 @local("ThenDoesNot")
 def not_changed(step):
-    """"does not change the old command line o1": the upgrade made its one commit, and the instructions file is byte for
+    """"does not change the old program name o1": the upgrade made its one commit, and the instructions file is byte for
     byte as given and no file of that commit."""
-    if not mine(step, "old command line"):
+    if not mine(step, "old program name"):
         return False
     assert step.context["done"].returncode == 0, M.said(step)
     old = step.context["old"]
@@ -102,7 +102,7 @@ def kept(step):
 
 @local("ThenDoes")
 def kept_as_given(step):
-    """"keeps the instructions file i1" that holds no old command line: byte for byte, in no commit of the upgrade."""
+    """"keeps the instructions file i1" that holds no old program name: byte for byte, in no commit of the upgrade."""
     page = step.context.get("pages", {}).get(step.nps[0]) if M.migration(step) and step.nps else None
     if page is None or step.term not in ("write", "commit", "keep"):
         return False

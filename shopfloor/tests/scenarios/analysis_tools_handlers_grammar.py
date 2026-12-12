@@ -1,7 +1,7 @@
-"""analysis-tools' grammar tools (toolchain r25-r31, b1085), beside analysis_tools_handlers.py: a grammar tool `g<n>`
+"""analysis-tools' grammar tools (toolchain r25-r37, b1085), beside analysis_tools_handlers.py: a grammar tool `g<n>`
 is `pgf` unless a Given binds it to another; one that is `missing` is hidden from `shop spec parse` (a `pgf` module on
-its PYTHONPATH that fails to import) and lacking in the stand-in interpreter `shop tools` runs under. The install
-command and the venv command of the toolchain are the texts the plugin's own scripts path makes."""
+its PYTHONPATH that fails to import) and lacking in the stand-in interpreter `shop tools` runs under. The
+installation and the virtualenv creation of the toolchain are the texts the plugin's own scripts path makes."""
 import os
 import pathlib
 import shlex
@@ -22,7 +22,7 @@ INDEX = "---\nlanguage: codified-2\n---\n# Notes\n"
 HIDE = 'raise ImportError("No module named %s: hidden for this test")\n'
 INSTALL = "python3 %s tools install" % shlex.quote(str(plugin_home.SCRIPTS / "shop"))
 VENV = "python3 -m venv .venv"
-COMMANDS = {"the install command": INSTALL, "the venv command": VENV}
+TEXTS = {"the installation": INSTALL, "the virtualenv creation": VENV}
 
 
 def bind(step, name, value):
@@ -71,7 +71,7 @@ def given_management(step):
     step.context["runner"] = "stand-in"
 
 
-for _kind in ("index file", "session", "install command", "venv command", "version"):
+for _kind in ("index file", "session", "installation", "virtualenv creation", "version"):
     handler("GivenK", _kind)(lambda step: None)     # an instance is made by what the Givens say of it
 
 
@@ -103,11 +103,11 @@ def given_index(step):
 
 @four("GivenDoes", "has", "analysis-tools")
 def given_has(step):
-    """`this toolchain has the install command i2`: i2 is its text; `the grammar tool g1 has the version v1`: g1 is
+    """`this toolchain has the installation i2`: i2 is its text; `the grammar tool g1 has the version v1`: g1 is
     `gf`, a stand-in on PATH that says it is that version, which the plugin does not pin (`3.11.0`)."""
     kind = " ".join(step.nps[0].split()[:-1])
-    if kind in COMMANDS:
-        bind(step, step.names[-1], COMMANDS[kind])
+    if kind in TEXTS:
+        bind(step, step.names[-1], TEXTS[kind])
     elif kind == "the version":
         h.named(step)[step.names[0]] = "gf"
         gf = h.outside(step) / "gf"
@@ -125,22 +125,23 @@ def given_unpinned(step):
 
 
 @four("ThenDoes", "name", "analysis-tools")
-def names_command(step):
-    """A command of the toolchain named before the Then that says the toolchain has it: bound to its text here."""
+def names_text(step):
+    """An installation or a virtualenv creation named before the Then that says the toolchain has it: bound to its text
+    here."""
     for np in step.nps:
         kind = " ".join(np.split()[:-1])
-        if kind in COMMANDS:
-            bind(step, h.name_of(np), COMMANDS[kind])
+        if kind in TEXTS:
+            bind(step, h.name_of(np), TEXTS[kind])
     return False
 
 
 @four("ThenDoes", "has", "analysis-tools")
-def has_command(step):
-    """`this toolchain has the install command i1`: i1 is the install command's text."""
+def has_text(step):
+    """`this toolchain has the installation i1`: i1 is the installation's text."""
     kind = " ".join(step.nps[0].split()[:-1])
-    if kind not in COMMANDS:
+    if kind not in TEXTS:
         return False
-    bind(step, step.names[-1], COMMANDS[kind])
+    bind(step, step.names[-1], TEXTS[kind])
 
 
 @four("GivenDoesNot", "exist", "analysis-tools")
