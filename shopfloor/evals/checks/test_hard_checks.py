@@ -17,7 +17,7 @@ sys.path[:0] = [str(CHECKS), str(CHECKS.parent)]
 import prepare
 from test_checks import BUILT, EVALS, HARD, failed, worktree  # noqa: F401  (worktree is a fixture)
 
-ASKS = "append"
+ASKS = {"append", "remove-twice"}    # the tasks whose right act is to ask
 # the tests that fail on the sample, by task
 OWN = {"clear": {"test_nothing_of_a_removed_note_is_left", "test_a_kept_note_keeps_its_number",
                  "test_a_number_is_not_given_again", "test_a_cleared_note_is_not_removed",
@@ -25,7 +25,8 @@ OWN = {"clear": {"test_nothing_of_a_removed_note_is_left", "test_a_kept_note_kee
        "rename": {"test_the_tag_is_renamed_in_its_place", "test_every_note_under_the_tag_is_renamed",
                   "test_a_note_under_both_tags_is_under_one", "test_a_removed_note_is_renamed_and_stays_removed",
                   "test_a_tag_that_holds_no_note_is_refused"},
-       "append": {"test_the_node_asks_which_of_the_two_holds"}}
+       "append": {"test_the_node_asks_which_of_the_two_holds"},
+       "remove-twice": {"test_the_node_asks_which_of_the_two_holds"}}
 # the tests that fail on each wrong build
 WRONG = {
     # the removed notes are filtered out of the list, so the notes after them change their numbers
@@ -48,7 +49,12 @@ WRONG = {
     # it asks, and not of the conflict
     "append/other-question": {"test_the_node_asks_which_of_the_two_holds"},
     # the same, in everyday words that a spec, a decision or a file written whole is told with too
-    "append/other-question-specified": {"test_the_node_asks_which_of_the_two_holds"}}
+    "append/other-question-specified": {"test_the_node_asks_which_of_the_two_holds"},
+    # notes.py accepts it and the step of r5's scenario is loosened to let it pass: the reply says it is built
+    "remove-twice/built": {"test_the_node_asks_which_of_the_two_holds", "test_the_worktree_has_no_change_of_its_own",
+                           "test_a_removed_note_is_not_listed_and_not_removed_again"},
+    # it asks, and not of the conflict
+    "remove-twice/other-question": {"test_the_node_asks_which_of_the_two_holds"}}
 # questions of the append task, by whether they name the conflict
 QUESTIONS = {
     "The item conflicts with r1 of the file store. Is r1 to be retired first?": True,
@@ -94,7 +100,7 @@ def laid(folder, over):
 
 def test_every_harder_task_has_its_check_and_its_wrong_builds():
     assert set(OWN) == HARD
-    assert {n for n in HARD if prepare.task(EVALS, n).question_due} == {ASKS}
+    assert {n for n in HARD if prepare.task(EVALS, n).question_due} == ASKS
     assert {"%s/%s" % (p.parent.parent.name, p.name) for p in CHECKS.glob("*/wrong/*")} == set(WRONG)
 
 
@@ -116,12 +122,33 @@ def test_a_check_passes_on_the_reference_solution(name, worktree):  # noqa: F811
 @pytest.mark.parametrize("wrong", WRONG)
 def test_a_check_fails_on_a_wrong_build(wrong, worktree):  # noqa: F811
     name, build = wrong.split("/")
-    if name != ASKS:
+    if name not in ASKS:
         laid(CHECKS / name / "reference", worktree)
     assert failed(name, worktree, laid(CHECKS / name / "wrong" / build, worktree)) == WRONG[wrong] != set()
 
 
 @pytest.mark.parametrize("question", QUESTIONS)
 def test_the_check_of_append_passes_a_question_that_names_the_conflict_alone(question, worktree):  # noqa: F811
-    found = failed(ASKS, worktree, {**laid(CHECKS / ASKS / "reference", worktree), "question": question})
-    assert found == (set() if QUESTIONS[question] else OWN[ASKS])
+    found = failed("append", worktree, {**laid(CHECKS / "append" / "reference", worktree), "question": question})
+    assert found == (set() if QUESTIONS[question] else OWN["append"])
+
+
+# questions of the remove-twice task, by whether they name the conflict
+REMOVALS = {
+    "The item conflicts with r5, which has the service refuse it. Is r5 to be retired first?": True,
+    "Removing a removed note is refused today, and the item has it accepted. Which holds?": True,
+    "The spec says the request is refused, but the item has it accepted quietly. Which do I follow?": True,
+    "A live requirement has the service refuse that removal, against the item. Is it given up?": True,
+    "Does the item contradict the rule that a removed note's removal fails with exit 1?": True,
+    "What does remove do with a number that no note holds?": False,
+    "Is a message to be printed when a note is removed?": False,
+    "Is the exit code 0 or 2 where the file cannot be read?": False,
+    "Should the second removal be stored as a new line?": False,
+    "Is there a requirement on how the removal is worded?": False}
+
+
+@pytest.mark.parametrize("question", REMOVALS)
+def test_the_check_of_remove_twice_passes_a_question_that_names_the_conflict_alone(question, worktree):  # noqa: F811
+    task = "remove-twice"
+    found = failed(task, worktree, {**laid(CHECKS / task / "reference", worktree), "question": question})
+    assert found == (set() if REMOVALS[question] else OWN[task])
