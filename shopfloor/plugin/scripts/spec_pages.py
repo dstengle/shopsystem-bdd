@@ -8,7 +8,8 @@ review <k>`), `quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-
 (`decision <nnnn>`), a capability by its own name, a requirement `<capability>#r<n>` (`<capability> r<n>`), which for a
 retired id is the capability that retires it, and the id of any of them, `<kind>/<context path>/<name>`, of this
 context. In a text a capability's bare name is an ordinary word (`items`), so it is a mention only beside the word
-capability, in its id, and where the page says it stands alone (`alone`)."""
+capability, in its id, and where the page says it stands alone (`alone`). An item writes the requirements it holds by
+their ids alone, `- [r<n>]` under `### <capability>`: `held` gives them by their names (i1539)."""
 import re
 from dataclasses import dataclass, field
 
@@ -36,6 +37,7 @@ MENTIONS += [re.compile(r"(?<![\w#-])%s(?:#|\s+)r%s(?![\w#]|-\w)" % (SLUG, N)),
              re.compile(r"\bcapability\s+(?P<said>%s)(?![\w#-])" % SLUG),
              re.compile(r"(?<![\w#-])(?P<said>%s)\s+capability\b" % SLUG)]
 IDS = re.compile(r"(?<![\w/#-])%s" % ID)
+HELD = re.compile(r"- \[(r%s)\] " % N)
 
 
 @dataclass
@@ -67,6 +69,24 @@ def first_words(body):
 def heading(body):
     """The title of a file's body: its first `# ` heading."""
     return next((line[2:].strip() for line in body.splitlines() if line.startswith("# ")), "")
+
+
+def held(body):
+    """{the index of a line: the requirement it writes, `<capability>#r<n>`} of the lines of an item's body: under its
+    `## Requirements`, each `- [r<n>]` bullet of a `### <capability>` block, outside a fence."""
+    out, inside, capability, fence = {}, False, None, None
+    for at, line in enumerate(body):
+        if fence:
+            fence = None if line.startswith(fence) and not line.strip("` ") else fence
+        elif line.startswith("```"):
+            fence = re.match("`+", line).group()
+        elif re.match("##? ", line):
+            inside, capability = line.strip() == "## Requirements", None
+        elif line.startswith("### "):
+            capability = line[4:].strip() if re.fullmatch(SLUG, line[4:].strip()) else None
+        elif inside and capability and (written := HELD.match(line)):
+            out[at] = "%s#%s" % (capability, written.group(1))
+    return out
 
 
 class Shop:

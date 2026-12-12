@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from urllib.parse import quote
 
 from plumbing.shop_refused import Refused
-from spec_pages import Shop
+from spec_pages import Shop, held
 
 FENCE = re.compile(r"^(`{3,})(.*)$")
 HEAD = re.compile(r"^(#{1,6}) +(.*)$")
@@ -46,6 +46,11 @@ def address(name):
     return "/" + quote(name, safe="/")
 
 
+def anchor(name, shown):
+    """The HTML link to the page of the artifact `name`, read as `shown`."""
+    return '<a href="%s">%s</a>' % (html.escape(address(name)), html.escape(shown))
+
+
 def shell(title, body):
     """A whole HTML page of `body`."""
     return SHELL % (html.escape(title), STYLE, body)
@@ -57,11 +62,19 @@ class Writer:
     def __init__(self, shop, page):
         self.shop, self.page = shop, page
 
-    def link(self, mention, artifact):
+    def link(self, mention, artifact, shown=None):
+        """The link for `mention`, read as `shown` where the text writes it shorter."""
         entry = {"for": " ".join(mention.split()), "opens": artifact.name}
         if entry not in self.page.links:
             self.page.links.append(entry)
-        return '<a href="%s">%s</a>' % (html.escape(address(artifact.name)), html.escape(mention))
+        return anchor(artifact.name, shown or mention)
+
+    def holds(self, requirement, shown):
+        """The HTML `shown` of an item's own line of `requirement`, `[r<n>] ...`, its id a link."""
+        ident = requirement.partition("#")[2]
+        for _, _, found in self.shop.mentions(requirement):
+            shown = shown.replace("[%s]" % ident, "[%s]" % self.link(requirement, found, ident), 1)
+        return shown
 
     def said(self, text, alone=False):
         """`text` escaped, each mention of another artifact a link."""
@@ -92,8 +105,8 @@ class Writer:
                                                              self.said(value.strip(), key == "capability")))
         return '<table class="fields">\n%s\n</table>' % "\n".join(rows)
 
-    def blocks(self, lines):
-        """The HTML of the lines of a Markdown text."""
+    def blocks(self, lines, held=()):
+        """The HTML of the lines of a Markdown text; `held`, the requirement each line of an item's own writes."""
         out, at = [], 0
         while at < len(lines):
             line = lines[at]
@@ -123,7 +136,7 @@ class Writer:
                 out.append("<blockquote>%s</blockquote>" % self.blocks([x[1:].removeprefix(" ") for x in lines[at:end]]))
                 at = end
             elif kind == "list":
-                at, shown = self.list(lines, at)
+                at, shown = self.list(lines, at, held)
                 out.append(shown)
             else:
                 end = at + 1
@@ -133,12 +146,13 @@ class Writer:
                 at = end
         return "\n".join(out)
 
-    def list(self, lines, at):
+    def list(self, lines, at, held=()):
         """(the line after the list that starts at `at`, its HTML), each entry with the indented lines under it."""
         tag, entries = "ol" if lines[at][0].isdigit() else "ul", []
         while at < len(lines) and starts(lines, at) == "list" and (lines[at][0].isdigit() == (tag == "ol")):
             mark = len(BULLET.match(lines[at]).group())
             number = ' value="%s"' % re.match(r"\d+", lines[at]).group() if tag == "ol" else ""
+            requirement = held[at] if at in held else None
             entry, at = [lines[at][mark:]], at + 1
             while at < len(lines) and (lines[at][:1] in " \t" or lines[at] and starts(lines, at) is None and lines[at - 1]):
                 entry.append(lines[at].lstrip() if len(lines[at]) - len(lines[at].lstrip()) <= mark else lines[at][mark:])
@@ -146,6 +160,7 @@ class Writer:
             shown = self.blocks(entry)
             if shown.count("<p>") == 1 and shown.startswith("<p>"):
                 shown = shown.replace("<p>", "", 1).replace("</p>", "", 1)
+            shown = self.holds(requirement, shown) if requirement else shown
             entries.append("<li%s>%s</li>" % (number, shown))
             after = run(lines, at, lambda x: not x.strip())
             if after < len(lines) and starts(lines, after) == "list":       # a blank line between two entries
@@ -212,6 +227,6 @@ def opened(root, name):
         out.append("<p>In the capability %s</p>" % writer.link(artifact.capability, shop.find(artifact.capability)))
     out.append("</header>")
     out += [writer.fields(head)] if head else []
-    out.append("<main>\n%s\n</main>" % writer.blocks(body))
+    out.append("<main>\n%s\n</main>" % writer.blocks(body, held(body) if artifact.kind == "item" else ()))
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out))
     return made

@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: []
-unbuilt: [r7, r8, r9]
+unbuilt: [r7, r9]
 ---
 
 # Pages
