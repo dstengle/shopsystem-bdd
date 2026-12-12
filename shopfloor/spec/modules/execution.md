@@ -288,4 +288,7 @@ object plugin tool
 
 object chore check kind of text
   relations: holds → workspace (many)
+
+object correction
+  relations: for → review finding (one)
 ```

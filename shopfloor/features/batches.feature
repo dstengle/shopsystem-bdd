@@ -2579,38 +2579,6 @@ Feature: Batches
     When the person runs the batch b1
     Then the driver briefs the batch b1
 
-  @g327 @r327
-  Scenario: A batch whose every task of an item still in it is done when a task is finished is submitted
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is not `needs-input`
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
-    And a task t1
-    And the driver finishes the task t1
-    And the batch b1 has the task t1
-    When the batches service completes the request to finish the task t1
-    Then the driver submits the batch b1
-
-  @g328 @r328
-  Scenario: A batch whose every task of an item still in it is done when an item is parked is submitted
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is not `needs-input`
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
-    And an item i2
-    And the driver parks the item i2
-    And the batch b1 holds the item i2
-    When the batches service completes the request to park the item i2
-    Then the driver submits the batch b1
-
   @g330 @r330
   Scenario: An item whose task's build is refused with an open question is parked with that question
     Given a task t1
@@ -3749,3 +3717,104 @@ Feature: Batches
     When the batches service completes the request to resume the batch b1
     Then the batch b1 has the batch brief b2
     And the driver builds the task t1 with the batch brief b2
+
+  @g399 @r399
+  Scenario: A batch resumed keeps no correction of the run before it
+    Given a batch b1
+    And a correction c1
+    And a review finding r1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    And the review finding r1 is on the proposed change p1
+    And the correction c1 is for the review finding r1
+    When the driver resumes the batch b1
+    Then the batches service does not keep the correction c1
+
+  @g400 @r400
+  Scenario: A batch whose every task of an item still in it is done when a task is finished, with no open review finding to fix now of such an item, is submitted
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is not `needs-input`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And no review of the batch b1 holds a review finding whose triage is `fix now` whose status is `open` that cites an item whose status is `in-batch`
+    And a task t1
+    And the driver finishes the task t1
+    And the batch b1 has the task t1
+    When the batches service completes the request to finish the task t1
+    Then the driver submits the batch b1
+
+  @g401 @r401
+  Scenario: A batch whose every task of an item still in it is done when an item is parked, with no open review finding to fix now of such an item, is submitted
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is not `needs-input`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And no review of the batch b1 holds a review finding whose triage is `fix now` whose status is `open` that cites an item whose status is `in-batch`
+    And an item i2
+    And the driver parks the item i2
+    And the batch b1 holds the item i2
+    When the batches service completes the request to park the item i2
+    Then the driver submits the batch b1
+
+  @g402 @r402
+  Scenario: A batch whose every task of an item still in it is done when a task is finished has each open review finding to fix now with no correction under way corrected
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And a review r1
+    And the batch b1 has the review r1
+    And a review finding r2
+    And the review r1 holds the review finding r2
+    And the status of the review finding r2 is `open`
+    And the triage of the review finding r2 is `fix now`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the review finding r2 cites the item i1
+    And the status of the item i1 is not `needs-input`
+    And no correction is for the review finding r2
+    And a task t1
+    And the driver finishes the task t1
+    And the batch b1 has the task t1
+    When the batches service completes the request to finish the task t1
+    Then the driver corrects the review finding r2
+
+  @g403 @r403
+  Scenario: A batch whose every task of an item still in it is done when an item is parked has each open review finding to fix now with no correction under way corrected
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And a review r1
+    And the batch b1 has the review r1
+    And a review finding r2
+    And the review r1 holds the review finding r2
+    And the status of the review finding r2 is `open`
+    And the triage of the review finding r2 is `fix now`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the review finding r2 cites the item i1
+    And the status of the item i1 is not `needs-input`
+    And no correction is for the review finding r2
+    And an item i2
+    And the driver parks the item i2
+    And the batch b1 holds the item i2
+    When the batches service completes the request to park the item i2
+    Then the driver corrects the review finding r2
+
+  @g404 @r404
+  Scenario: A review finding the driver has corrected keeps its correction as under way
+    Given a review finding r1
+    When the driver corrects the review finding r1
+    Then the batches service keeps the correction c1
+    And the correction c1 is for the review finding r1
