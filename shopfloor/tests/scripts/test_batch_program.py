@@ -1,14 +1,21 @@
 """batch_program (batches r405-r409, i1470): what an ended program's run is read as, its errors; the response of a batch
 the program has nothing to do on, and of one where LangGraph is missing. graph_library: LangGraph looked for by its own
-graph module, and the version the plugin pins, the one the LangGraph adapter's provider contract is kept at."""
+graph module, and the version the plugin pins, the one the LangGraph adapter's provider contract is kept at. The agent
+models of a program compiled for a base revision: the current settings' (decision 0200)."""
+import ast
 import json
+import os
+import re
 import sys
 import types
+from pathlib import Path
 
 import batch_plan
 import batch_program
 import graph_library
 import pytest
+from backlog_testing import git
+from batches_run_paths_testing import context
 from plumbing import layout, plugin_home
 from plumbing.shop_refused import Refused
 
@@ -78,3 +85,21 @@ def test_the_pinned_version_is_the_provider_contract_s():
     held = list((layout.located(plugin_home.PLACE).adapters / graph_library.NAME).glob(
         "provider/**/%s/*/contract.toml" % graph_library.NAME))
     assert [p.parent.name for p in held] == [graph_library.VERSION]
+
+
+def test_a_compiled_program_s_agent_models_are_the_current_settings_not_the_base_revision_s(tmp_path):
+    """Decision 0200: the specification is the base revision's, the `[agents]` the base checkout's, committed or not."""
+    lay = context(tmp_path / "repo")
+    os.symlink(plugin_home.HOME, lay.folder / Path(plugin_home.HOME).relative_to(plugin_home.PLACE))
+    lay.delivery.parent.mkdir(parents=True, exist_ok=True)
+    lay.delivery.write_text('[agents]\nimplementer = "haiku"\nreviewer = "haiku"\n')
+    git(lay.folder, "add", "-A")
+    git(lay.folder, "commit", "-q", "-m", "the base")
+    base = git(lay.folder, "rev-parse", "HEAD").strip()
+    lay.delivery.write_text('[agents]\nimplementer = "sonnet"\n')
+    held = batch_plan.Batch("batch-1", "batch/x/batch-1", "building", "main", base, "batch-1", None)
+    source = batch_program.compiled(lay.folder, held).read_text()
+    [wiring] = re.findall(r"(?m)^PROGRAM = json\.loads\((.*)\)$", source)
+    nodes = {n["operation"]: n for n in json.loads(ast.literal_eval(wiring))["nodes"]}
+    assert nodes["implementers.build"]["model"] == "sonnet"
+    assert nodes["reviews.review"]["model"] == "opus"       # the role's default: the current settings name none
