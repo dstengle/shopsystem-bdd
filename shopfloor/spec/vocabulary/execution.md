@@ -166,6 +166,7 @@ module: execution
 - **run** (verb, action) → operation shop.run. The person has the shop program hand a request to a plugin tool, with the context folder the plugin tool works from. Forms: runs, ran. Frame: <actor> runs <plugin tool>.
 - **chore check** (noun) → object chore check. The check of a chore as the batch brief or a resumed batch gives it to the task that builds the chore, run as given in the folder it names. Plural: chore checks.
 - **correction** (noun) → object correction. The driver's request to an implementer to correct a review finding, kept from the request until the batch is resumed. Plural: corrections.
+- **graph library** (noun) → object graph library. A package a compiled program needs to run, at the version the plugin pins. Plural: graph libraries.
 - **presence** (attribute) → attribute graph library.presence. Whether the Python interpreter that runs the plugin has the graph library.
 - **installed** (adjective) → value graph library.presence installed. A graph library the Python interpreter that runs the plugin has.
 - **missing** (adjective) → value graph library.presence missing. A graph library the Python interpreter that runs the plugin does not have.
