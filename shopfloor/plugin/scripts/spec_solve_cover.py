@@ -2,12 +2,13 @@
 of `spec logic` (spec_solve_precedence), whether the If line's trigger and state hold in every state of the other's.
 
 Each line's trigger and pre-state is read from its logical form (`State`, spec_lf_facts' walk with its response left
-out), one state of each way through its `or` boxes. W is covered by I when each state of W satisfies some state of I: a
+out), one state of each way through its `or` boxes, and of W one of each value its "is not" leaves of a closed list. W is covered by I when each state of W satisfies some state of I: a
 substitution of I's things by W's, each of I's thing's kind or a kind of it, under which W states each fact of I. The
 answer errs one way: a cover is said only when W's own words entail it. So what the facts of a condition would read as
 more than it says (a `no` or a `not` over two conditions at once, an every, a count, a thing that is another's value)
 is one fact of the whole condition (`whole`), met only by the same condition, and what they would leave out (a reply's
 parameters, `unsaid`) is met by none."""
+import itertools
 from dataclasses import fields, is_dataclass
 
 import clingo
@@ -20,6 +21,7 @@ import spec_lf_ids
 import spec_lf_option
 import spec_rgl_vocab
 from spec_lf_core import Atom, Box, Ref, const, next_choice
+from spec_lf_values import ABSENT
 
 SILENT = ("role", "named", "form", "cnl4", "ckey")     # facts that say nothing of the state by themselves
 # what W states besides its own facts: another value of an attribute, and what a `no` says of each thing of its kind
@@ -131,9 +133,38 @@ def _read(facts, name):
     return [(place[r], k) for r, k in kinds if place[r] in used], said
 
 
-def _world(n, facts, actors):
-    """The facts of state number n of a line that may be covered."""
-    kinds, said = _read(facts, lambda role: role)
+def _closed(domain):
+    """{attribute: every value a thing may have of it} of each attribute whose values are a closed list: those listed,
+    and none (`ABSENT`) but of a lifecycle, which always has a value."""
+    listed, opened, moving = {}, set(), set()
+    for f in domain:
+        if f.startswith(("val(", "dense(", "trans(")):
+            fact = clingo.parse_term(f.rstrip("."))
+            args = [str(a) for a in fact.arguments]
+            if fact.name == "val":
+                listed.setdefault(args[1], []).append(args[2])
+            elif fact.name == "dense":
+                opened.add(args[0])
+            else:
+                moving.add(args[1])
+    return {t: values + [ABSENT] * (t not in moving) for t, values in listed.items() if t not in opened}
+
+
+def _split(said, closed):
+    """The facts `said` of one state as one state for each value left of each attribute in `closed` that they say only
+    what it is not; an attribute they leave no value is not split."""
+    conds = [tuple(args) for p, args in said if p == "cond"]
+    valued = {(x, t) for x, t, _, pol in conds if pol == "pos"}
+    ways = []
+    for x, t in dict.fromkeys((x, t) for x, t, _, _ in conds if t in closed and (x, t) not in valued):
+        left = [v for v in closed[t] if (x, t, v, "neg") not in conds]
+        if left:
+            ways.append([("cond", [x, t, v, "pos"]) for v in left])
+    return [said + list(way) for way in itertools.product(*ways)]
+
+
+def _world(n, kinds, said, actors):
+    """The facts of state number n of a line that may be covered, its things' `kinds` and what is `said` of them."""
     terms = {a for _, args in said for a in args}
     out = ["isa(%d,%s,%s)." % (n, x, k) for x, k in kinds + [(a, k) for a, k in actors if a in terms]]
     return out + ["f(%d,%s,(%s,))." % (n, p, ",".join(args)) if len(args) == 1 else
@@ -166,12 +197,14 @@ def covering(root, pairs):
     actors = [tuple(str(a) for a in clingo.parse_term(f.rstrip(".")).arguments) for f in ctx.domain
               if f.startswith("akind(")]
     program, of = [f for f in ctx.domain if f.startswith("sub(")], {}
+    closed = _closed(ctx.domain)
     for w, over in pairs:
-        for facts in read[w]:
-            n = len(of)
-            of[n] = w
-            program += _world(n, facts, actors)
-            program += [line for i in over for state in read[i] for line in _rule(n, w, i, state)]
+        for kinds, said in (_read(facts, lambda role: role) for facts in read[w]):
+            for state in _split(said, closed):
+                n = len(of)
+                of[n] = w
+                program += _world(n, kinds, state, actors)
+                program += [line for i in over for facts in read[i] for line in _rule(n, w, i, facts)]
     ctl = clingo.Control(["--warn=none"])
     ctl.add("base", [], "\n".join(program) + BACKGROUND)
     ctl.ground([("base", [])])
