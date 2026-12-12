@@ -12,6 +12,7 @@ from types import SimpleNamespace
 import backlog_items
 import batch_broken
 import batch_commits
+import batch_corrections
 import batch_findings
 import batch_fix
 import batch_git
@@ -52,6 +53,7 @@ class State:
     amended: tuple = ()             # the items an amendment on their task's branch cites
     findings: tuple = ()            # (finding, item): the open `fix now` findings
     corrected: tuple = ()           # the findings among them a kept change cites
+    under_way: tuple = ()           # the findings among them with a correction kept
     clash: tuple = ()               # (earlier branch, later branch) that conflict on src/a.py
     own: tuple = ()                 # the branches with a kept change of their own that cites no item
     side: tuple = ()                # the branches holding one that no task has of its own
@@ -115,9 +117,14 @@ ROWS = {
                                                     corrected=("f2",))),
     "resumed, all done, every finding corrected": Row("submit batch", RESUME, "done", "r394",
                                                       State("done done", findings=(("f1", "b1"),), corrected=("f1",))),
-    "the last task finished": Row("submit batch", "batches.finish", "done", "r327", State("done done"), task="t2"),
-    "parked, the others done": Row("submit batch", "batches.park", "done", "r328",
-                                   State("done pending", parked=("b2",))),
+    "the last task finished": Row("submit batch", "batches.finish", "done", "r400", State("done done"), task="t2"),
+    "the last task finished, findings to fix": Row("fix finding", "batches.finish", "done", "r402", State(
+        "done done", findings=(("f1", "b1"), ("f2", "b2"))), task="t2"),
+    "the last task finished, all corrected": Row("submit batch", "batches.finish", "done", "r400", State(
+        "done done", findings=(("f1", "b1"),), corrected=("f1",)), task="t2"),
+    "parked, the others done": Row("submit batch", "batches.park", "done", "r401", State("done pending", parked=("b2",))),
+    "parked, the others done, findings to fix": Row("fix finding", "batches.park", "done", "r403", State(
+        "done done pending", parked=("b3",), findings=(("f1", "b1"), ("f2", "b2")), corrected=("f1",))),
     "corrected": Row("submit batch", "implementers.correct", "done", "r269",
                      State("done done", findings=(("f1", "b1"),), corrected=("f1",))),
     "looked at and fixed": Row("submit batch", "implementers.look at", "done", "r371",
@@ -144,6 +151,15 @@ ROWS = {
     "a scenario of no item broke": Row("look at failure", SUBMIT, "refused", "r376",
                                        State("done done", failed=BROKE, submits=1), BREAKING),
 
+    # On purpose: a correction under way is not asked for again (r402, r403), the poll knows of none.
+    "parked, a correction under way": Row("fix finding", "batches.park", "done", "", State(
+        "done pending", parked=("b2",), findings=(("f1", "b1"),), under_way=("f1",)), instead=[]),
+    "finished, one correction of two under way": Row("fix finding", "batches.finish", "done", "r402", State(
+        "done done", findings=(("f1", "b1"), ("f2", "b2")), under_way=("f1",)), task="t2",
+        instead=[("implementers.correct", {"review finding": "f2"})]),
+    "parked, one correction of two under way": Row("fix finding", "batches.park", "done", "r403", State(
+        "done done pending", parked=("b3",), findings=(("f1", "b1"), ("f2", "b2")), under_way=("f2",)),
+        instead=[("implementers.correct", {"review finding": "f1"})]),
     # On purpose: a third refused submit in a row parks (r343, r339, r351), the poll counts no refusal.
     "conflict, third refusal": Row("fix task", SUBMIT, "refused", "r343",
                                    State("done done", clash=LATER, submits=3), CLASH, instead=[parked("b2")]),
@@ -175,6 +191,7 @@ def stand(monkeypatch, root, state):
         return [own_change(x) for x in ([branch] if own else [branch, merged]) if x in state.own] + (
             [SIDE] if branch in state.side and not own else [])
     batch_git.git(root, "init", "-q")
+    batch_corrections.claim(root, b.name, state.under_way)
     for module, name, stood in (
             (batch_plan, "find", lambda _root, _name: b),
             (backlog_items, "find", lambda _root, item: SimpleNamespace(
@@ -280,4 +297,4 @@ def test_every_instruction_of_the_poll_is_answered():
 
 def test_only_the_lines_that_differ_on_purpose_have_a_row_of_their_own():
     assert {line for r in ROWS.values() if r.instead is not None for line in r.lines.split()} == {
-        "r343", "r339", "r351", "r373", "r359", "r360"}
+        "r343", "r339", "r351", "r373", "r359", "r360", "r402", "r403"}

@@ -1,5 +1,6 @@
-"""Handlers of batches' fanned-out transition lines r312 and r395 (i1342, i1483, decision 0193): every open `fix now`
-finding no commit cites corrected once its review is concluded, or its batch resumed with every task done.
+"""Handlers of batches' fanned-out transition lines r312, r395, r402 and r403 (i1342, i1483, i1486, decision 0193):
+every open `fix now` finding no commit cites corrected once its review is concluded, or its batch resumed with every
+task done, a task finished or an item parked (batches_handlers_corrections' When).
 batches_handlers_driven_review's When leaves the batch as the reply does and routes the conclusion or the resume (`work
 batch route --from reviews.conclude` or `batches.resume`, `--outcome done`), its response kept in that module's world;
 here the Thens reading the route's requests, corrections alone (`implementers.correct`, each of the scenario's line, its
@@ -13,7 +14,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g312", "g395"}
+GROUPS = {"g312", "g395", "g402", "g403"}
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 

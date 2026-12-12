@@ -5,7 +5,8 @@ source before langgraph_nodes' by langgraph_source, so that it imports no module
 
 implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
-through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding; implementers.look at as its `judge` of
+through a merge of another task's branch to merge again, or failed tests, by the refusal's reason); implementers.correct as its `fix` of the finding, which reads its worktree
+with git, for a batch resumed forgets the corrections under way (r399); implementers.look at as its `judge` of
 work batch advance's `look at failure` step (r374, i1417), its reply done or failed; reviews.review with the review
 brief's path, the read-only tools its node grants and, its role the reviewer's, the slice rule (`prompt_slices`,
 graph-runner r29). Each is filled with the things of its next request (the batch,
@@ -109,8 +110,8 @@ PROMPTS = {
     "correct": (
         "A review of {batch}'s pull request left finding {finding} open on item {item}{about}. Its full text is in the "
         "newest review record under {root}/.shop/batches/{n}/ (review-<k>.md). Fix only what the finding says, red "
-        "first where a test can show it, on item {item}'s task branch in its worktree (`{shop} work batch resume "
-        "{batch}` from {root} prints it). End each commit with the two trailers as its last paragraph: git commit -m "
+        "first where a test can show it, on item {item}'s task branch in its worktree (`git worktree list`, "
+        "run from {root}, prints it). End each commit with the two trailers as its last paragraph: git commit -m "
         "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\". {lint}\n\n{rules}\n\n"
         "Reply with what you fixed and your commits, or with one question."),
     "look at": (

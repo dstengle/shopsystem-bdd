@@ -1,6 +1,6 @@
 """The routing decisions of batches.run's entry, build, repair, finish, park and abandon lines, and of a resumed
-batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325-r328, r330-r332, r337, r348, r354,
-r356-r358, r361-r366, r386, r394; a resumed batch's running tasks are batch_route_resume's): one function a transition
+batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r330-r332, r337, r348,
+r354, r356-r358, r361-r366, r386, r394, r400, r401; a resumed batch's running tasks are batch_route_resume's): one function a transition
 line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
 the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch,
 the task or item it names and the node's reply. A function returns every next request its line makes, each
@@ -124,7 +124,7 @@ def entry_awaiting_merge(run):
 def submit_resumed(run):
     """r394: a resumed building batch whose every task of an item still in it is done is submitted, none of its `fix
     now` findings open: one no commit cites is corrected first (batch_route_review, r395)."""
-    return None if batch_queries.unfixed(run.root, run.batch) else _submit(run)
+    return _submit(run)
 
 
 @decides("implementers.build", "done", "batches#r264", "batches.finish")
@@ -182,16 +182,19 @@ def failed_correction(run):
 
 
 def _submit(run):
-    """The join of r327, r328, r394: the batch submitted once it is `building`, holds an item still `in-batch` and
-    every task of such an item is done; a parked item's tasks are not waited for."""
-    if not batch_queries.all_done(run.batch, batch_queries.tasks(run.root, run.batch)):
+    """The join of r394, r400, r401: the batch submitted once it is `building`, holds an item still `in-batch`, every
+    task of such an item is done and no `fix now` finding on such an item is open, with no commit citing it; a parked
+    item's tasks and findings are not waited for."""
+    if not batch_queries.all_done(run.batch, batch_queries.tasks(run.root, run.batch)) or batch_queries.unfixed(
+            run.root, run.batch):
         return None
     return [request("batches.submit", batch=run.batch.name)]
 
 
-@decides("batches.finish", "done", "batches#r327", "batches.submit", precondition=True)
+@decides("batches.finish", "done", "batches#r400", "batches.submit", precondition=True)
 def submit_finished(run):
-    """r327: a building batch whose every task of an item still in it is done when a task is finished is submitted."""
+    """r400: a building batch whose every task of an item still in it is done when a task is finished is submitted,
+    none of its `fix now` findings open: one is corrected first (batch_route_review, r402)."""
     return _submit(run)
 
 
@@ -260,9 +263,10 @@ def abandon_parked(run):
     return [request("batches.abandon", batch=run.batch.name)]
 
 
-@decides("batches.park", "done", "batches#r328", "batches.submit", precondition=True)
+@decides("batches.park", "done", "batches#r401", "batches.submit", precondition=True)
 def submit_parked(run):
-    """r328: a building batch whose every task of an item still in it is done when an item is parked is submitted."""
+    """r401: a building batch whose every task of an item still in it is done when an item is parked is submitted, none
+    of its `fix now` findings open: one is corrected first (batch_route_review, r403)."""
     return _submit(run)
 
 
