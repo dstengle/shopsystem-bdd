@@ -7,8 +7,8 @@ group: service
 module: execution
 specifies: object batch, object task, service batches
 language: codified-2
-retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68]
-unbuilt: []
+retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g369, r369]
+unbuilt: [r397, r398, r396]
 ---
 
 # Batches
@@ -606,10 +606,6 @@ graph: batches.run
 ### [g368] A batch advanced with a task whose item holds only model lines or terms finishes the task itself, with no build asked
 - [r368] While a batch is `building` and a task of an item in the batch is `pending` and the item holds no requirement and the item holds no chore, when the driver advances the batch, the batches service shall set the status of the task to `done`.
 
-### [g369] A resumed batch has each running task whose item holds a requirement or a chore built with the batch brief
-graph: batches.run
-- [r369] While a batch is `building` and a task of an item in the batch is `running` and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall build the task with the batch brief of the batch.
-
 ### [g370] A resumed batch has each running task whose item holds only model lines or terms finished, with no build asked
 graph: batches.run
 - [r370] While a batch is `building` and a task of an item in the batch is `running` and the item holds no requirement and the item holds no chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
@@ -681,4 +677,16 @@ graph: batches.run
 
 ### [g393] A batch opened keeps a brief that holds each chore and its check naming each task's workspace
 - [r393] While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.
+
+### [g397] A resumed batch has each running task whose workspace holds a kept change citing its item finished, with no build asked
+graph: batches.run
+- [r397] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall finish the task with the batch.
+
+### [g398] A resumed batch has each running task whose workspace holds no kept change citing its item built with the batch brief
+graph: batches.run
+- [r398] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds no kept change that cites the item and the item holds a requirement or the item holds a chore, when the batches service completes the request to resume the batch, the driver shall build the task with the batch brief of the batch.
+
+### [g396] A resumed batch has each running task whose only kept change citing its item is an amendment built with the batch brief
+graph: batches.run
+- [r396] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds an amendment that cites the item and the workspace of the task holds exactly one kept change that cites the item and the item holds a requirement or the item holds a chore, if the batches service completes the request to resume the batch, then the driver shall build the task with the batch brief of the batch.
 

@@ -3219,38 +3219,6 @@ Feature: Batches
     When the driver advances the batch b1
     Then the batches service sets the status of the task t1 to `done`
 
-  @g369 @r369
-  Scenario: A resumed batch has each running task whose item holds a requirement or a chore built with the batch brief (case 1)
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a requirement r2
-    And the item i1 holds the requirement r2
-    And the batches service resumes the batch b1
-    When the batches service completes the request to resume the batch b1
-    Then the batch b1 has the batch brief b2
-    And the driver builds the task t1 with the batch brief b2
-
-  @g369 @r369
-  Scenario: A resumed batch has each running task whose item holds a requirement or a chore built with the batch brief (case 2)
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a chore c1
-    And the item i1 holds the chore c1
-    And the batches service resumes the batch b1
-    When the batches service completes the request to resume the batch b1
-    Then the batch b1 has the batch brief b2
-    And the driver builds the task t1 with the batch brief b2
-
   @g370 @r370
   Scenario: A resumed batch has each running task whose item holds only model lines or terms finished, with no build asked
     Given a batch b1
@@ -3620,3 +3588,129 @@ Feature: Batches
     And the batches service keeps the chore check c2
     And the batch brief b2 holds the chore check c2
     And the chore check c2 holds the workspace w1
+
+  @g396 @r396
+  Scenario: A resumed batch has each running task whose only kept change citing its item is an amendment built with the batch brief (case 1)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And an amendment a1
+    And the amendment a1 cites the item i1
+    And the workspace w1 holds the amendment a1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And the workspace w1 holds the kept change k1
+    And a requirement r2
+    And the item i1 holds the requirement r2
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the batch b1 has the batch brief b2
+    And the driver builds the task t1 with the batch brief b2
+
+  @g396 @r396
+  Scenario: A resumed batch has each running task whose only kept change citing its item is an amendment built with the batch brief (case 2)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And an amendment a1
+    And the amendment a1 cites the item i1
+    And the workspace w1 holds the amendment a1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And the workspace w1 holds the kept change k1
+    And a chore c1
+    And the item i1 holds the chore c1
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the batch b1 has the batch brief b2
+    And the driver builds the task t1 with the batch brief b2
+
+  @g397 @r397
+  Scenario: A resumed batch has each running task whose workspace holds a kept change citing its item finished, with no build asked (case 1)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And the workspace w1 holds the kept change k1
+    And a requirement r2
+    And the item i1 holds the requirement r2
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the driver finishes the task t1 with the batch b1
+
+  @g397 @r397
+  Scenario: A resumed batch has each running task whose workspace holds a kept change citing its item finished, with no build asked (case 2)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the kept change k1 cites the item i1
+    And the workspace w1 holds the kept change k1
+    And a chore c1
+    And the item i1 holds the chore c1
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the driver finishes the task t1 with the batch b1
+
+  @g398 @r398
+  Scenario: A resumed batch has each running task whose workspace holds no kept change citing its item built with the batch brief (case 1)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And no kept change in the workspace w1 cites the item i1
+    And a requirement r2
+    And the item i1 holds the requirement r2
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the batch b1 has the batch brief b2
+    And the driver builds the task t1 with the batch brief b2
+
+  @g398 @r398
+  Scenario: A resumed batch has each running task whose workspace holds no kept change citing its item built with the batch brief (case 2)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And no kept change in the workspace w1 cites the item i1
+    And a chore c1
+    And the item i1 holds the chore c1
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the batch b1 has the batch brief b2
+    And the driver builds the task t1 with the batch brief b2
