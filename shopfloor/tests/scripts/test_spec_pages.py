@@ -1,8 +1,10 @@
 """The pages `shop work open` serves (capability pages, i1536), over HTTP as a browser reads them: the address printed
 is the artifact's page and its links alone lead from a review to its batch, its item and the person's quote; every
 word of an artifact's text is on its page, and a file's own HTML is shown and not run; the server answers a read of
-this machine and nothing else, gives a file as it stands when it is asked for, and changes nothing. Beside them, the
-mentions of a text: the longest name, an id of another context, a capability's bare name."""
+this machine and nothing else, gives a file as it stands when it is asked for, and changes nothing. The links back
+(i1539) lead from a requirement to the item that brought it and the person's words, are of the files as they stand, and
+read again only what changed. Beside them, the mentions of a text: the longest name, an id of another context, a
+capability's bare name; and the lines an item holds."""
 import html
 import http.client
 import re
@@ -14,6 +16,7 @@ import pages_testing as P
 import pytest
 import shop_run
 import spec_page_html
+import spec_page_names
 import spec_page_server
 import spec_pages
 from plumbing import layout
@@ -99,9 +102,75 @@ def test_the_server_answers_a_read_of_this_machine_and_nothing_else(served):
 
 
 def test_a_page_is_made_from_the_file_as_it_stands(shop, served):
-    path = layout.default(shop).backlog / "b3.md"
+    lay = layout.default(shop)
+    path, epic = lay.backlog / "b3.md", lay.epics / "6.md"
+    (lay.backlog / "i2.md").unlink()        # nothing names b3: its links are its text's alone
+    epic.write_text(epic.read_text().replace("[i1, b3]", "[i1]"))
     path.write_text(path.read_text().replace("Noted early.", "Noted again: see epic-6."))
     assert links(served("/b3")[1]) == {"epic-6": "/epic-6"}
+
+
+def back(page):
+    """{a kind as the page says it: the names of its links back}, in order, {} of a page that has none."""
+    _, has, shown = page.partition('<section class="back">')
+    return {kind: list(links(some)) for kind, some in re.findall(r"<h3>(\w[\w-]*)</h3>\n(.*?)</ul>", shown, re.DOTALL)}
+
+
+def test_the_links_alone_lead_from_a_requirement_to_the_person_s_words(served):
+    page = served("/kitchen%23r2")[1]
+    assert back(page) == {"items": ["i1", "i2"]} and "</a> The drawer opens &lt;quietly&gt;</li>" in page
+    item = served(links(page)["i1"])[1]
+    assert links(item)["r2"] == "/kitchen%23r2"
+    assert "the drawer should" in served(links(item)["quote-5"])[1]
+
+
+def test_the_links_back_are_by_kind_apart_from_the_text(served):
+    assert back(served("/quote-5")[1]) == {"items": ["i1", "i2"], "epics": ["epic-6"], "directives": ["directive-7"]}
+    assert "Named by" not in served("/i2")[1]
+
+
+def test_a_requirement_of_no_known_item_still_opens(shop, served):
+    path = layout.default(shop).backlog / "b3.md"
+    path.write_text(path.read_text() + "\n## Requirements\n\n### kitchen\n\n- [r3] When it rains, it pours.\n")
+    status, page = served("/kitchen%23r3")      # b3 is an idea: the id of its line is another's since
+    assert status == 200 and "Named by" not in page and "r3" not in links(served("/b3")[1])
+    path.write_text(path.read_text().replace("status: idea", "status: delivered"))
+    assert back(served("/kitchen%23r3")[1]) == {"items": ["b3"]}
+
+
+def test_the_links_back_are_of_the_files_as_they_stand(shop, served):
+    backlog = layout.default(shop).backlog
+    assert back(served("/b3")[1]) == {"items": ["i2"], "epics": ["epic-6"]}
+    (backlog / "i99.md").write_text((backlog / "b3.md").read_text().replace("Noted early.", "As b3 says."))
+    assert back(served("/b3")[1]) == {"items": ["i2", "i99"], "epics": ["epic-6"]}
+    assert back(served("/i99")[1]) == {"items": ["i2"]}     # i2 named it before it was there
+    (backlog / "i2.md").unlink()
+    assert back(served("/b3")[1]) == {"items": ["i99"], "epics": ["epic-6"]}
+    (backlog / "i99.md").write_bytes(b"\xff")       # a file that cannot be read names nothing
+    assert back(served("/b3")[1]) == {"epics": ["epic-6"]}
+
+
+def test_what_an_artifact_names_is_read_again_only_when_its_file_changed(shop):
+    seen = []
+
+    def noted(artifact):
+        seen.append(artifact.name)
+        return spec_page_html.noted(artifact)
+    names = spec_page_names.Names(shop, noted)
+    item = names.shop().find("i1")
+    assert [a.name for a in names.back(item)] == ["i2", "epic-6", "batch-4"] and len(seen) == len(set(seen)) > 10
+    del seen[:]
+    names.back(item)
+    assert seen == []
+    path = layout.default(shop).backlog / "b3.md"
+    path.write_text(path.read_text().replace("Noted early.", "Noted after i1."))
+    assert [a.name for a in names.back(item)] == ["b3", "i2", "epic-6", "batch-4"] and seen == ["b3"]
+
+
+def test_an_item_holds_the_lines_of_its_requirements_section():
+    body = ["### a", "- [r1] no.", "## Requirements", "### a", "retired: [r9]", "- [r2] yes.", "```given", "- [r3] no.",
+            "```", "### a model", "- [r4] no.", "### b-c", "- [r5] yes.", "## Notes", "- [r6] no."]
+    assert spec_pages.held(body) == {5: "a#r2", 12: "b-c#r5"}
 
 
 def test_the_mentions_of_a_text(shop):

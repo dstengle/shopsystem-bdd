@@ -1,7 +1,7 @@
 """The artifacts of the shop by their artifact names (capability pages, i1536): `Shop(root).find(name)` the one artifact
 an artifact name identifies, or None, and `Shop(root).mentions(text)` the artifact mentions a text holds, each with
 the artifact it identifies. An artifact is read from its file when it is asked for, as any kind's file is: its
-frontmatter, its title, its status and its whole text; nothing is written and nothing is kept.
+frontmatter, its title, its status and its whole text; nothing is written, and what is kept is in memory alone.
 
 The names: an item `i<n>` (`b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>` (`review <k> of batch-<n>`, `batch-<n>
 review <k>`), `quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>`
@@ -71,6 +71,15 @@ def heading(body):
     return next((line[2:].strip() for line in body.splitlines() if line.startswith("# ")), "")
 
 
+def stamp(path):
+    """What tells one state of the file `path` from another; None when there is no such file."""
+    try:
+        at = path.stat()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    return at.st_mtime_ns, at.st_ctime_ns, at.st_size, at.st_ino
+
+
 def held(body):
     """{the index of a line: the requirement it writes, `<capability>#r<n>`} of the lines of an item's body: under its
     `## Requirements`, each `- [r<n>]` bullet of a `### <capability>` block, outside a fence."""
@@ -90,15 +99,54 @@ def held(body):
 
 
 class Shop:
-    """The artifacts of the context of `root`, each file read once."""
+    """The artifacts of the context of `root`, each file read once; `memory`, kept from one Shop to the next, holds what
+    was read of each file, which is read again only when it changed."""
 
-    def __init__(self, root):
-        self.root, self.layout = root, layout.of(root)
-        self.found, self.decided, self.read = {}, None, {}
+    def __init__(self, root, memory=None):
+        self.root, self.layout, self.memory = root, layout.of(root), {} if memory is None else memory
+        self.found, self.decided = {}, None
         try:
             self.context = shop_files.context_path(self.layout.folder)
         except shop_files.Refused:      # no index file: no id is of this context
             self.context = None
+
+    def files(self):
+        """(the file, the artifact name) of each artifact of the shop that has a file of its own."""
+        lay = self.layout
+        return [*((p, p.stem) for p in lay.backlog.glob("*.md")),
+                *((p, "%s-%s" % (kind, p.stem)) for kind, at in NUMBERED.items() for p in getattr(lay, at).glob("*.md")),
+                *((p, "batch-" + p.parent.name) for p in lay.batches.glob("*/plan.md")),
+                *((p, "batch-%s/%s" % (p.parent.name, p.stem)) for p in lay.batches.glob("*/review-*.md")),
+                *((p, "decision " + p.name[:4]) for p in lay.decisions.glob("*.md")),
+                *((p, p.stem) for p in lay.capabilities.glob("*.md"))]
+
+    def every(self):
+        """Each artifact of the shop, the requirements of a capability after it; a file that cannot be read is none."""
+        for _, name in self.files():
+            found = self.readable(name)
+            if found:
+                yield found
+                if found.kind == "capability":
+                    yield from self._requirements(found)[0].values()
+
+    def readable(self, name):
+        """The artifact `name` identifies, or None, also when its file cannot be read."""
+        try:
+            return self.find(name)
+        except shop_files.Refused:
+            return None
+
+    def _kept(self, what, path, read):
+        """`read()`, what `what` is of the file `path`, kept until the file changes; None when there is no such file."""
+        at, kept = stamp(path), self.memory.get((what, path))
+        if at is None:
+            return None
+        if kept is None or kept[0] != at:
+            try:
+                kept = self.memory[what, path] = (at, read())
+            except FileNotFoundError:       # gone since
+                return None
+        return kept[1]
 
     def find(self, name):
         """The artifact the artifact name `name` identifies, or None."""
@@ -122,8 +170,9 @@ class Shop:
         return None
 
     def _artifact(self, name, kind, path):
-        if not path.is_file():
-            return None
+        return self._kept("artifact", path, lambda: self._made(name, kind, path))
+
+    def _made(self, name, kind, path):
         text = shop_files.read(path, self.layout.folder)
         fields, body = shop_files.frontmatter(text)
         title = first_words(body) if kind in SPOKEN else fields.get("title") if kind == "capability" else \
@@ -145,11 +194,13 @@ class Shop:
 
     def _design_decision(self, kind, name, number=None, slug=None):
         if self.decided is None:        # each decision file by its number and by the slug of its id
-            self.decided = {}
+            decided = {}
             for path in sorted(self.layout.decisions.glob("[0-9][0-9][0-9][0-9]-*.md")):
-                ident = str(shop_files.frontmatter(shop_files.read(path, self.layout.folder))[0].get("id") or "")
-                own = ident.rsplit("/", 1)[-1] or path.stem[5:]
-                self.decided[own] = self.decided[path.stem[:4]] = (own, path)
+                ident = self._kept("id", path, lambda at=path: str(
+                    shop_files.frontmatter(shop_files.read(at, self.layout.folder))[0].get("id") or ""))
+                own = (ident or "").rsplit("/", 1)[-1] or path.stem[5:]
+                decided[own] = decided[path.stem[:4]] = (own, path)
+            self.decided = decided
         own, path = self.decided.get(number or slug, (None, None))
         return self._artifact("design-decision/%s" % own, kind, path) if own else None
 
@@ -160,14 +211,19 @@ class Shop:
         held = self._capability("capability", capability, capability)
         if held is None:
             return None
-        if capability not in self.read:
-            self.read[capability] = spec_read.capability(self.layout.capability(capability))
-        for group in self.read[capability].groups:
-            for line in group.requirements:
-                if line.id == requirement:
-                    return Artifact("%s#%s" % (capability, requirement), kind, group.title,
-                                    self._lines(held.text, line.line_no), {}, capability)
-        return held if requirement in self.read[capability].retired else None
+        live, retired = self._requirements(held)
+        return live.get(requirement) or (held if requirement in retired else None)
+
+    def _requirements(self, held):
+        """({id: the requirement}, the retired ids) of the capability `held`."""
+        path = self.layout.capability(held.name)
+
+        def read():
+            found = spec_read.capability(path)
+            return {line.id: Artifact("%s#%s" % (held.name, line.id), "requirement", group.title,
+                                      self._lines(held.text, line.line_no), {}, held.name)
+                    for group in found.groups for line in group.requirements}, found.retired
+        return self._kept("requirements", path, read) or ({}, [])
 
     @staticmethod
     def _lines(text, at):
@@ -180,20 +236,30 @@ class Shop:
         """[(start, end, artifact)] of each artifact mention of `text` that identifies an artifact, in order, the
         longest of those that start at one place; with `alone`, a text that is a capability's name alone is one too.
         An id of another context identifies nothing here, nor does any name in it."""
-        if alone and re.fullmatch(SLUG, text.strip()):
-            found = self.find(text)
-            at = text.index(text.strip())
-            return [(at, at + len(text.strip()), found)] if found else []
-        spans = [(m.start(), m.end(), self.find(m.group())) for m in IDS.finditer(text)]
-        for form in MENTIONS:
-            for m in form.finditer(text):
-                start, end = m.span("said") if "said" in form.groupindex else m.span()
-                found = self.find(text[start:end])
-                if found:
-                    spans.append((start, end, found))
-        out, at = [], 0
-        for start, end, found in sorted(spans, key=lambda s: (s[0], -s[1])):
-            if start >= at:
-                at = end
-                out += [(start, end, found)] if found else []
-        return out
+        return identified(candidates(text, alone), self.find)
+
+
+def candidates(text, alone=False):
+    """[(start, end, name, whether it is an id)] of each place of `text` that is in the form of an artifact mention,
+    whatever the shop holds, in order, the longest first of those that start at one place."""
+    said = text.strip()
+    if alone and re.fullmatch(SLUG, said):
+        at = text.index(said)
+        return [(at, at + len(said), said, False)]
+    spans = [(*m.span(), m.group(), True) for m in IDS.finditer(text)]
+    for form in MENTIONS:
+        for m in form.finditer(text):
+            start, end = m.span("said") if "said" in form.groupindex else m.span()
+            spans.append((start, end, text[start:end], False))
+    return sorted(spans, key=lambda s: (s[0], -s[1]))
+
+
+def identified(spans, find):
+    """[(start, end, artifact)] of the candidates `spans` whose name `find` finds, none of them in another."""
+    out, at = [], 0
+    for start, end, name, ident in spans:
+        found = find(name) if start >= at else None
+        if found or ident and start >= at:
+            at = end
+            out += [(start, end, found)] if found else []
+    return out

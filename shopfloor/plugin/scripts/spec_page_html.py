@@ -1,16 +1,21 @@
 """The page of an artifact (capability pages, i1536): `opened(root, name)` gives what it holds, the artifact name asked
-for, its kind, title, status and whole text and a link for each artifact its text names, with its HTML. The text is
-Markdown, rendered as far as the shop's files use it: frontmatter as a table, headings, paragraphs, lists, tables,
+for, its kind, title, status and whole text, a link for each artifact its text names or, an item's, each requirement it
+holds, and apart from them a link back for each other artifact that names it (i1539), with its HTML. The text is Markdown, rendered as far as the shop's files use it: frontmatter as a table, headings, paragraphs, lists, tables,
 quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written. Every character of
 the text is escaped, so that a file's own HTML is read and never run."""
 import html
 import re
 from dataclasses import dataclass, field
+from itertools import groupby
 from urllib.parse import quote
 
 from plumbing.shop_refused import Refused
-from spec_pages import Shop, held
+from spec_page_names import Names
+from spec_pages import candidates, held
 
+# the states of an item whose lines are the specification's: the id of a line only proposed may since be another's
+APPLIED = ("in-batch", "delivered")
+PLURALS = {"capability": "capabilities"}        # the kinds whose plural is not the kind and an s
 FENCE = re.compile(r"^(`{3,})(.*)$")
 HEAD = re.compile(r"^(#{1,6}) +(.*)$")
 BULLET = re.compile(r"^(?:[-*]|\d+[.)]) +")
@@ -22,7 +27,8 @@ header{border-bottom:1px solid #ccc;margin-bottom:1.5rem}h1{font-size:1.5rem;lin
 table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ddd;padding:.25rem .6rem;text-align:left;
 vertical-align:top;overflow-wrap:anywhere}.fields{font-size:.85rem;color:#555}
 pre{background:#f6f6f6;padding:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}code{background:#f6f6f6}
-blockquote{border-left:4px solid #bbb;margin-left:0;padding-left:1rem}a{color:#0b57d0}"""
+blockquote{border-left:4px solid #bbb;margin-left:0;padding-left:1rem}a{color:#0b57d0}
+.back{border-top:1px solid #ccc;margin-top:2rem}"""
 SHELL = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
          '<meta name="viewport" content="width=device-width"><title>%s</title><style>%s</style></head>\n'
          "<body>\n%s\n</body></html>\n")
@@ -34,11 +40,13 @@ class Page:
     artifact: object
     links: list = field(default_factory=list)
     html: str = ""
+    back: list = field(default_factory=list)        # the other artifacts that name it, a link back for each
 
     def as_dict(self):
         a = self.artifact
         return {"name": self.name, "opens": a.name, "kind": a.kind, "title": a.title, "status": a.status,
-                "text": a.text, "links": self.links}
+                "text": a.text, "links": self.links,
+                "links_back": [{"for": b.name, "kind": b.kind, "title": b.title} for b in self.back]}
 
 
 def address(name):
@@ -205,20 +213,67 @@ def split(text):
     return text[4:end].splitlines(), text[end + 4:].splitlines()
 
 
-def opened(root, name):
+def parts(artifact):
+    """(the lines of the frontmatter, those of the body without the title, whether the body held the title and what it
+    holds by line) of an artifact's text: the title is the page's own heading."""
+    head, body = split(artifact.text)
+    first = run(body, 0, lambda x: not x.strip())
+    titled = body[first:first + 1] == ["# " + artifact.title]
+    if titled:
+        del body[first]
+    return head, body, titled, held(body) if artifact.kind == "item" and artifact.status in APPLIED else {}
+
+
+class Noting:
+    """In place of the shop, for a Writer: identifies nothing, and notes the candidates of each text it is given."""
+
+    def __init__(self):
+        self.noted = []
+
+    def mentions(self, text, alone=False):
+        found = candidates(text, alone)
+        self.noted += [found] if found else []
+        return []
+
+
+def noted(artifact):
+    """The candidates of each piece of an artifact's text that its page would link, for spec_page_names."""
+    noting, (head, body, titled, holds) = Noting(), parts(artifact)
+    writer = Writer(noting, Page(artifact.name, artifact))
+    writer.fields(head)
+    writer.inline(artifact.title if titled else "")
+    writer.blocks(body, holds)
+    return noting.noted
+
+
+def reading(root):
+    """The shop of `root` and what names what in it, read once for every page opened with it."""
+    return Names(root, noted)
+
+
+def back(artifacts):
+    """The HTML of a page's links back, by kind, each with the artifact's title."""
+    out = ['<section class="back">', "<h2>Named by</h2>"]
+    for kind, some in groupby(artifacts, key=lambda a: a.kind):
+        out.append("<h3>%s</h3>\n<ul>" % html.escape(PLURALS.get(kind, kind + "s")))
+        out += ["<li>%s%s</li>" % (anchor(a.name, a.name), " " + html.escape(a.title) if a.title != a.name else "")
+                for a in some]
+        out.append("</ul>")
+    return "\n".join([*out, "</section>"])
+
+
+def opened(root, name, names=None):
     """The page of the artifact the artifact name `name` identifies in the context of `root`; refused, naming the
-    artifact name, when it identifies none."""
-    shop = Shop(root)
+    artifact name, when it identifies none. `names`, the `reading` of `root` kept from one page to the next."""
+    names = names or reading(root)
+    shop = names.shop()
     artifact = shop.find(name)
     if artifact is None:
         raise Refused("{names} is the name of no artifact this shop holds", reason="no artifact of that name",
                       names=["artifact name:%s" % name])
-    made = Page(name, artifact)
+    made = Page(name, artifact, back=names.back(artifact))
     writer = Writer(shop, made)
-    head, body = split(artifact.text)
-    first = run(body, 0, lambda x: not x.strip())
-    if body[first:first + 1] == ["# " + artifact.title]:     # the title is the page's own heading
-        del body[first]
+    head, body, _, holds = parts(artifact)
     out = ['<header><p class="kind">%s <strong>%s</strong>%s</p>' % (
         html.escape(artifact.kind), html.escape(name),
         ' <span class="status">%s</span>' % html.escape(artifact.status) if artifact.status else "")]
@@ -227,6 +282,7 @@ def opened(root, name):
         out.append("<p>In the capability %s</p>" % writer.link(artifact.capability, shop.find(artifact.capability)))
     out.append("</header>")
     out += [writer.fields(head)] if head else []
-    out.append("<main>\n%s\n</main>" % writer.blocks(body, held(body) if artifact.kind == "item" else ()))
+    out.append("<main>\n%s\n</main>" % writer.blocks(body, holds))
+    out += [back(made.back)] if made.back else []
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out))
     return made
