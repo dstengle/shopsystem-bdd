@@ -1,8 +1,8 @@
 """`work names` (capability conversation r4; workflow simplification plan 8, D8): one table of every item and every
 batch with its name beside its id, items then batches by number, a batch named by the labels of its tasks' items; and
-the SessionStart hook's `work names --hook` (items r79, r80, r82, r83, r134, b1121): the table of the items not delivered, refused or
-withdrawn, at most the names limit of them in the backlog's rank order, of the batches not merged or abandoned and of
-the context requests not delivered, refused or withdrawn, each with its title (items r114, b17),
+the SessionStart hook's `work names --hook` (items r79, r80, r82, r83, r134, b1121): the table of the items not
+delivered, refused or withdrawn, at most the names limit of them in the backlog's rank order, of the batches not merged
+or abandoned and of the context requests not delivered, refused or withdrawn, each with its title (items r114, b17),
 under one line telling the session to name things by their names, and a line naming the names listing for the items
 past the limit; silent when there is nothing to name and never failing a session's start (design goal 10). Standard
 library only."""

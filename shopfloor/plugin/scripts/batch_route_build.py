@@ -222,7 +222,7 @@ def _refusals(run):
 REPAIRED = (("batches#r362", backlog_chore.BREAKING), ("batches#r363", backlog_chore.OUTSIDE),
             ("batches#r364", batch_tasks.TOUCHING), ("batches#r365", batch_tasks.LAID),
             ("batches#r366", batch_tasks.OVER), ("batches#r361", batch_tasks.BREAKING),
-            ("batches#r432",batch_changelog.RETIRED))
+            ("batches#r432", batch_changelog.RETIRED))
 NAMED = ("file:", "Python file:", "changelog entry:")     # a refusal's names of the files the repair takes
 SCENARIO, FAILURE = "scenario:", "failure:"     # a refusal's names of a failed test and of its failure, in order
 
