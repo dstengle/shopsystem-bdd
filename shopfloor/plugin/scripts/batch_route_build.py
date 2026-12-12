@@ -1,5 +1,5 @@
 """The routing decisions of batches.run's entry, resume, build, repair, finish, park and abandon lines (decision 0193,
-batches r261, r264, r271, r290, r325-r332, r337, r348, r354, r356-r358, r361-r366, r369, r370, r386): one function a
+batches r261, r264, r271, r290, r325-r328, r330-r332, r337, r348, r354, r356-r358, r361-r366, r369, r370, r386, r394): one function a
 transition line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it
 holds and the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the
 batch, the task or item it names and the node's reply. A function returns every next request its line makes, each
@@ -147,10 +147,11 @@ def finish_unbuildable(run):
     return [request("batches.finish", batch=run.batch.name, task=t.task, item=t.item) for t in nothing] or None
 
 
-@decides("batches.resume", "done", "batches#r329", "batches.submit", precondition=True)
+@decides("batches.resume", "done", "batches#r394", "batches.submit", precondition=True)
 def submit_resumed(run):
-    """r329: a resumed building batch whose every task of an item still in it is done is submitted."""
-    return _submit(run)
+    """r394: a resumed building batch whose every task of an item still in it is done is submitted, none of its `fix
+    now` findings open: one no commit cites is corrected first (batch_route_review, r395)."""
+    return None if batch_queries.unfixed(run.root, run.batch) else _submit(run)
 
 
 @decides("implementers.build", "done", "batches#r264", "batches.finish")
@@ -208,7 +209,7 @@ def failed_correction(run):
 
 
 def _submit(run):
-    """The join of r327, r328, r329: the batch submitted once it is `building`, holds an item still `in-batch` and
+    """The join of r327, r328, r394: the batch submitted once it is `building`, holds an item still `in-batch` and
     every task of such an item is done; a parked item's tasks are not waited for."""
     if not batch_queries.all_done(run.batch, batch_queries.tasks(run.root, run.batch)):
         return None

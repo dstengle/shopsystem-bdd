@@ -105,7 +105,7 @@ ROWS = {
                                                       State("pending running", parked=("b1",))),
     "built": Row("finish task", "implementers.build", "done", "r264", State("running done", built=("b1",)), task="t1"),
     "resumed, nothing to build": Row("finish task", RESUME, "done", "r370", State("running done", nothing=("b1",))),
-    "resumed, all done": Row("submit batch", RESUME, "done", "r329", State("done done")),
+    "resumed, all done": Row("submit batch", RESUME, "done", "r394", State("done done")),
     "the last task finished": Row("submit batch", "batches.finish", "done", "r327", State("done done"), task="t2"),
     "parked, the others done": Row("submit batch", "batches.park", "done", "r328",
                                    State("done pending", parked=("b2",))),
