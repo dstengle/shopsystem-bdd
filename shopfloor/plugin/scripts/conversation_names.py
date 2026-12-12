@@ -1,9 +1,9 @@
 """`work names` (capability conversation r4; workflow simplification plan 8, D8): one table of every item and every
 batch with its name beside its id, items then batches by number, a batch named by the labels of its tasks' items; and
-the SessionStart hook's `work names --hook` (items r79-r83, b1121): the table of the items not delivered, refused or
-withdrawn, at most the names limit of them in the backlog's rank order, of the batches not merged or abandoned and of
-the context requests not delivered, refused or withdrawn, each with its title (items r114, b17),
-under one line telling the session to name things by their names, and a line naming the names command for the items
+the SessionStart hook's `work names --hook` (items r79, r80, r82, r83, r134, b1121): the table of the items not
+delivered, refused or withdrawn, at most the names limit of them in the backlog's rank order, of the batches not merged
+or abandoned and of the context requests not delivered, refused or withdrawn, each with its title (items r114, b17),
+under one line telling the session to name things by their names, and a line naming the names listing for the items
 past the limit; silent when there is nothing to name and never failing a session's start (design goal 10). Standard
 library only."""
 import shlex
@@ -19,13 +19,13 @@ from plumbing.shop_files import Refused
 HOOK_LINE = ("The names of this repository's items, batches and requests: tell the person each by its name beside its id "
              '(b3 "Fix the parser"), never by its id alone.')
 EMPTY = "there is no item in .shop/backlog/ and no batch in .shop/batches/"
-NAMES_LIMIT = 50        # the items a starting session is told of by name (items r79, r81)
+NAMES_LIMIT = 50        # the items a starting session is told of by name (items r79, r134)
 CLOSED_ITEM = ("delivered", "refused", "withdrawn")
 CLOSED_BATCH = ("merged", "abandoned")
 
 
-def names_command():
-    """The names command, the plugin's `shop` by its own scripts path, which resolves in any repository."""
+def names_listing():
+    """What prints the names listing, the plugin's `shop` by its own scripts path, which resolves in any repository."""
     return "python3 %s work names" % shlex.quote(str(plugin_home.script("shop")))
 
 
@@ -48,7 +48,7 @@ def rows(root):
 def open_rows(root):
     """(rows, past): (id, name, status) of the items not delivered, refused or withdrawn, the first NAMES_LIMIT of
     them in the backlog's rank order, then of every batch not merged or abandoned, then of every context request not
-    delivered, refused or withdrawn (items r114); and the number of open items past the limit (items r79-r83)."""
+    delivered, refused or withdrawn (items r114); and the number of open items past the limit (items r79, r134)."""
     items = backlog_items.items(root)
     by_name = {i.name: i for i in items}
     ranked = [i for _, its in ordered([i for i in items if i.status not in CLOSED_ITEM]) for i in its]
@@ -71,7 +71,7 @@ def table(root):
 
 def hook_text(cwd):
     """What the SessionStart hook prints at the top level of the cwd's repository: HOOK_LINE, the table of
-    open_rows and, with items past the names limit, a line naming the names command for them; nothing when there is
+    open_rows and, with items past the names limit, a line naming the names listing for them; nothing when there is
     nothing to name or no `.shop/`, `work names: <why>` for a refusal; at a shop folder whose shop file names a record
     context, that context's (b1020). Never raises."""
     try:
@@ -83,7 +83,7 @@ def hook_text(cwd):
         if not found and not past:
             return ""
         more = ["%d more items not delivered, refused or withdrawn are not listed; `%s` prints every item and batch."
-                % (past, names_command())] if past else []
+                % (past, names_listing())] if past else []
         return "\n".join([HOOK_LINE, _table(found)] + more)
     except Refused as why:
         return "work names: %s" % why

@@ -1,5 +1,5 @@
 """scripts/work_items.py, the plugin's pytest plugin: in a repository with no conftest of its own, loaded as a batch's
-default test command loads it (`-p work_items`, the scripts directory on PYTHONPATH)."""
+default test invocation loads it (`-p work_items`, the scripts directory on PYTHONPATH)."""
 import os
 import subprocess
 import sys

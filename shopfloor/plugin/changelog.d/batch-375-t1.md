@@ -1,0 +1,1 @@
+- **work batch done names a retired name, not a retired command** (i1510, batches r437, r432): a task whose changelog entry names something the plugin has deleted is refused with the reason `changelog entry mentioning a retired name`, and the refusal's `names` give it as `retired name:<name>`; what is refused and how the driver repairs it are unchanged.

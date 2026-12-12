@@ -82,8 +82,8 @@ def test_the_hook_says_why_before_the_table(named):
 
 
 def test_the_hook_names_the_open_items_in_rank_order_up_to_the_limit(backlog_repo):
-    """items r79-r83 (b1121): the open items, the first 50 in the backlog's rank order (in-batch before shaped), the
-    batches not merged or abandoned, and the names command for the open items past the limit."""
+    """items r79, r134 (b1121): the open items, the first 50 in the backlog's rank order (in-batch before shaped), the
+    batches not merged or abandoned, and the names listing for the open items past the limit."""
     for n in range(1, 53):
         item(backlog_repo, n, "Item number %d" % n, "shaped")
     item(backlog_repo, 53, "Batched", "in-batch")
@@ -162,7 +162,7 @@ def test_the_hook_is_wired():
 @pytest.mark.timing
 def test_the_names_hook_is_fast(backlog_repo):
     """Review Focus 3: the hook's wall time on 200 items and 20 batches, the median of three runs; the batches merged,
-    it names the names limit of the items and the names command for the rest (items r79, r81, r83, b1121)."""
+    it names the names limit of the items and the names listing for the rest (items r79, r83, r134, b1121)."""
     T.crowded(backlog_repo)
     took = []
     for _ in range(3):

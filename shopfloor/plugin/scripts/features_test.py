@@ -1,11 +1,11 @@
 """`shop features test <pytest arguments>`: a context's scenarios run by pytest with the plugin's pytest plugin
 (`-p work_items`, so an `unbuilt:` id's scenario is a strict xfail) and the plugin's scripts last on PYTHONPATH, by the
 interpreter that runs `shop` (batches r297, i1341). The batch brief gives each task's acceptance tests as this command
-run by the base checkout's interpreter (batch_driver, b940), so its test command holds no variable and a session
+run by the base checkout's interpreter (batch_driver, b940), so its test invocation holds no variable and a session
 granted that interpreter runs it as the brief says. Its output is pytest's; its outcome is said by pytest's exit
 (`OUTCOMES`: passed, failed when a test failed or none was collected, broken when pytest itself could not run) and
 its own exit is 0 but for broken (decision 0156, review finding f2). A leading `--root <folder>` runs pytest in that
-folder, so the brief's command names the task's worktree and runs as given from any folder (batches r392, i1456)."""
+folder, so the brief's command names the task's worktree and runs as given from any folder (batches r434, i1456)."""
 import os
 import subprocess
 import sys

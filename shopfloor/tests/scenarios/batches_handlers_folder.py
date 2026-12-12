@@ -1,5 +1,5 @@
-"""Handlers of batches' scenarios of the folder a task's test command and chore check name (r391-r393, i1456), each
-taking only a step of a scenario of its groups (`mine`), first in its key's chain.
+"""Handlers of batches' scenarios of the folder a task's test invocation and chore check name (r391, r393, r434,
+i1456), each taking only a step of a scenario of its groups (`mine`), first in its key's chain.
 
 `work batch start` is run (the world's When) and the Thens read the brief it wrote, or `work batch resume` and the
 Thens read what it printed: under the task, its worktree (`- Worktree:` of its section, or `running in <tree>` of its
@@ -16,7 +16,7 @@ from plumbing import layout, plugin_home
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
 four, parts = F.four, F.parts
-GROUPS = {"g391", "g392", "g393"}
+GROUPS = {"g391", "g393", "g434"}
 TESTS = re.compile(r"^- Acceptance tests \(in the worktree\): `([^`]+)`$", re.MULTILINE)
 CHECK = re.compile(r"Chore check: `(.+?)`(?:;|$)", re.MULTILINE)
 
@@ -107,7 +107,7 @@ def _check(step, name):
 def _tests(step, name):
     found = TESTS.findall(_task_text(step))
     assert len(found) == 1, (step.text, _task_text(step))
-    _seen(step)[name] = ("test command", found[0])
+    _seen(step)[name] = ("test invocation", found[0])
     step.context.setdefault("brief_command", {})[name] = found[0]      # batches_handlers_venv's brief holds it
 
 
@@ -122,9 +122,9 @@ def returns(step):
 
 @first("ThenDoes", "keep")
 def keeps(step):
-    """`the batches service keeps the chore check c2` (the test command t2): the task's section of the brief holds
+    """`the batches service keeps the chore check c2` (the test invocation t2): the task's section of the brief holds
     one."""
-    if not (mine(step) and parts(step)[-1][0] in ("chore check", "test command")):
+    if not (mine(step) and parts(step)[-1][0] in ("chore check", "test invocation")):
         return False
     kind, name = parts(step)[-1]
     (_check if kind == "chore check" else _tests)(step, name)
@@ -133,7 +133,7 @@ def keeps(step):
 @first("ThenDoes", "holds")
 def holds(step):
     """`the chore check c2 holds the workspace w1`: the chore's own check run in the task's worktree, `cd <worktree>
-    && <check>`; `the test command t2 holds the workspace w1`: the plugin's `shop features test` whose `--root` is
+    && <check>`; `the test invocation t2 holds the workspace w1`: the plugin's `shop features test` whose `--root` is
     the task's worktree, no variable; `the batch brief b2 holds the chore check c2`: its line is the brief's."""
     if not mine(step):
         return False
@@ -145,7 +145,7 @@ def holds(step):
         assert Path(words[1]).is_absolute() and str(Path(words[1]).resolve()) == _seen(step)[n2], (step.text, said)
         chores = step.context["chores"]
         assert len(chores) == 1 and said.endswith("&& " + next(iter(chores.values()))["check"]), (step.text, said)
-    elif k1 == "test command" and k2 in ("workspace", "worktree"):
+    elif k1 == "test invocation" and k2 in ("workspace", "worktree"):
         words = shlex.split(_seen(step)[n1][1])
         assert words[1:4] == [str(plugin_home.script("shop")), "features", "test"], (step.text, words)
         assert not any(re.match(r"[A-Za-z_][A-Za-z0-9_]*=", w) or "$" in w for w in words), (step.text, words)
