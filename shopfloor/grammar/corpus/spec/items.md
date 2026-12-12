@@ -1363,28 +1363,6 @@ shall [x3: service the backlog service (constant)]
       notify(e2, subject: x3, object: x2, of: x1)
 ```
 
-## r81
-From: b1121 r81.
-
-```reading
-While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names command.
-shall [x2: agent the names limit (constant), x4: service the backlog service (constant), x5: text the names command (constant)]
-  while [x1: item]
-    not
-      status(x1) = `delivered`
-    not
-      status(x1) = `refused`
-    not
-      status(x1) = `withdrawn`
-    overflow(subject: x1, object: x2)
-  when [x3: session]
-    start(e1, subject: x3)
-  response
-    not
-      notify(e2, subject: x4, object: x3, of: x1)
-    notify(e3, subject: x4, object: x3, of: x5)
-```
-
 ## r82
 From: b1121 r82.
 
@@ -2291,4 +2269,26 @@ shall [x4: domain model "the domain model of this bounded context" (indexical), 
   response
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x3)
+```
+
+## r134
+Retires: r81. From: i1510 r134.
+
+```reading
+While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
+shall [x2: agent the names limit (constant), x4: service the backlog service (constant), x5: text the names listing (constant)]
+  while [x1: item]
+    not
+      status(x1) = `delivered`
+    not
+      status(x1) = `refused`
+    not
+      status(x1) = `withdrawn`
+    overflow(subject: x1, object: x2)
+  when [x3: session]
+    start(e1, subject: x3)
+  response
+    not
+      notify(e2, subject: x4, object: x3, of: x1)
+    notify(e3, subject: x4, object: x3, of: x5)
 ```

@@ -7,8 +7,8 @@ group: service
 module: execution
 specifies: object batch, object task, service batches
 language: codified-2
-retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410]
-unbuilt: []
+retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392]
+unbuilt: [r435, r427, r436, r437, r432, r434]
 ---
 
 # Batches
@@ -205,17 +205,8 @@ when the change is merged.
 ### [g206] An item picked whose requirement id a capability holds keeps the term it moves once renumbered
 - [r206] While an item is `ready` and the item meets the readiness bar and the item moves a term that means an element and a module holds the element and a capability holds a requirement id that the item holds, when the person opens a batch, the batches service shall keep the module that holds the term.
 
-### [g207] A task finishes with a test command that names the base checkout's virtual environment
-- [r207] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
-
-### [g208] A task finishes with a test command that begins with a variable
-- [r208] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.
-
 ### [g209] A task finishes with its tests run by the base checkout's `venv` virtual environment
 - [r209] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
-
-### [g210] A batch opened keeps a brief whose test command names the base checkout's virtual environment
-- [r210] While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds the virtual environment.
 
 ### [g211] A batch advanced with pending tasks only prepares them and asks the driver to build them
 - [r211] While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running`, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running` and the batch brief of the batch.
@@ -647,21 +638,11 @@ graph: batches.run
 ### [g385] A task's change to its changelog entry after its batch's workspace gathered the entry is kept in the changelog at the next submit, not refused as a conflicting kept change
 - [r385] While a workspace of a batch holds a changelog that holds the changelog entry of a task of the batch and a kept change of the task that the workspace does not hold touches the changelog entry, when the driver submits the batch, the batches service shall keep the kept change and a changelog that holds the changelog entry and keep no changelog entry of a task of the batch.
 
-### [g387] A task whose changelog entry mentions a retired command is not finished, naming the retired command and the changelog entry mentioning a retired command reason
-- [r387] While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired command, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired command, the changelog entry and the `changelog entry mentioning a retired command` reason.
-
-### [g386] A task whose finish is refused for a changelog entry mentioning a retired command, at most twice in a row, is repaired
-graph: batches.run
-- [r386] While a task of a batch has at most two refused finishes and the changelog entry of the task mentions a retired command, if the batches service refuses the request to finish the task with the `changelog entry mentioning a retired command` reason, then the driver shall repair the task with the changelog entry and the refused finishes of the task and the batch brief of the batch.
-
 ### [g388] A batch opened keeps a brief whose audit command names each task's workspace
 - [r388] While an item is `ready` and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds an audit command that holds the workspace of a task of the batch.
 
 ### [g391] A batch resumed gives each running chore task its check naming the task's workspace
 - [r391] While a batch is `building` and a task of an item in the batch is `running` and the item holds a chore, when a session resumes the batch, the batches service shall return a chore check that holds the workspace of the task.
-
-### [g392] A batch opened keeps a brief whose test commands hold no variable and name each task's workspace
-- [r392] While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable and keep a test command in the batch brief that holds the workspace of a task of the batch.
 
 ### [g393] A batch opened keeps a brief that holds each chore and its check naming each task's workspace
 - [r393] While an item is `ready` and the item holds a chore and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds the chore and keep a chore check in the batch brief that holds the workspace of a task of the batch.
@@ -763,4 +744,23 @@ graph: batches.run
 
 ### [g429] A batch whose run of the graph breaks says to carry it on by the batch workflow, and no run holds it
 - [r429] While a batch is not `awaiting-merge` or `abandoned` and `langgraph` is `installed` and the ending of a graph run of the batch is `broken`, when the person runs the batch with the graph runner, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and keep a driving run whose status is `ended`.
+
+### [g435] A task finishes with a test invocation that names the base checkout's virtual environment
+- [r435] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
+### [g427] A task finishes with a test invocation that begins with a variable
+- [r427] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.
+
+### [g436] A batch opened keeps a brief whose test invocation names the base checkout's virtual environment
+- [r436] While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds the virtual environment.
+
+### [g437] A task whose changelog entry mentions a retired name is not finished, naming the retired name and the changelog entry mentioning a retired name reason
+- [r437] While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired name, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired name, the changelog entry and the `changelog entry mentioning a retired name` reason.
+
+### [g432] A task whose finish is refused for a changelog entry mentioning a retired name, at most twice in a row, is repaired
+graph: batches.run
+- [r432] While a task of a batch has at most two refused finishes and the changelog entry of the task mentions a retired name, if the batches service refuses the request to finish the task with the `changelog entry mentioning a retired name` reason, then the driver shall repair the task with the changelog entry and the refused finishes of the task and the batch brief of the batch.
+
+### [g434] A batch opened keeps a brief whose test invocations hold no variable and name each task's workspace
+- [r434] While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds no variable and keep a test invocation in the batch brief that holds the workspace of a task of the batch.
 

@@ -1257,52 +1257,6 @@ shall [x2: readiness bar "the readiness bar of the plugin that runs the command"
     keep(e2, subject: x10, object: x5)
 ```
 
-## r207
-From: b940 r207.
-
-```reading
-While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
-shall [x6: base checkout "the working tree the request is made in" (indexical), x11: service the batches service (constant)]
-  while [x1: task, x2: item, x3: scenario, x4: workspace, x7: virtual environment, x8: settings file, x9: test command]
-    of(x1, x2)
-    status(x1) = `running`
-    of(x3, x2)
-    of(x4, x1)
-    succeed(subject: x3, in: x4)
-    not [x5: virtual environment]
-      in(x5, x4)
-    in(x7, x6)
-    in(x7, x9)
-    in(x9, x8)
-  when [x10: session]
-    request(e1, batches.finish, subject: x10, object: x1)
-  response
-    initiates(e2, subject: x11, status(x1) = `done`)
-```
-
-## r208
-From: b940 r208.
-
-```reading
-While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test command that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.
-shall [x6: base checkout "the working tree the request is made in" (indexical), x12: service the batches service (constant)]
-  while [x1: task, x2: item, x3: scenario, x4: workspace, x7: virtual environment, x8: settings file, x9: test command, x10: variable]
-    of(x1, x2)
-    status(x1) = `running`
-    of(x3, x2)
-    of(x4, x1)
-    succeed(subject: x3, in: x4)
-    not [x5: virtual environment]
-      in(x5, x4)
-    in(x7, x6)
-    in(x10, x9)
-    in(x9, x8)
-  when [x11: session]
-    request(e1, batches.finish, subject: x11, object: x1)
-  response
-    initiates(e2, subject: x12, status(x1) = `done`)
-```
-
 ## r209
 From: b940 r209.
 
@@ -1324,25 +1278,6 @@ shall [x6: base checkout "the working tree the request is made in" (indexical), 
     request(e1, batches.finish, subject: x9, object: x1)
   response
     initiates(e2, subject: x10, status(x1) = `done`)
-```
-
-## r210
-From: b940 r210.
-
-```reading
-While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds the virtual environment.
-shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: base checkout "the working tree the request is made in" (indexical), x6: agent the person (constant), x8: service the batches service (constant)]
-  while [x1: item, x2: requirement, x5: virtual environment]
-    status(x1) = `ready`
-    in(x2, x1)
-    meet#2(subject: x1, object: x3)
-    in(x5, x4)
-  when [x7: batch]
-    request(e1, batches.open, subject: x6, object: x7)
-  response [x9: batch brief, x10: test command]
-    in(x5, x10)
-    in(x10, x9)
-    keep(e2, subject: x8, object: x9)
 ```
 
 ## r211
@@ -4284,55 +4219,6 @@ shall [x7: agent the driver (constant), x8: service the batches service (constan
       keep(e4, subject: x8, object: x10)
 ```
 
-## r386
-From: i1436 r386.
-
-```reading
-While a task of a batch has at most two refused finishes and the changelog entry of the task mentions a retired command, if the batches service refuses the request to finish the task with the `changelog entry mentioning a retired command` reason, then the driver shall repair the task with the changelog entry and the refused finishes of the task and the batch brief of the batch.
-shall [x6: service the batches service (constant), x8: agent the driver (constant)]
-  while [x1: task, x2: batch, x4: changelog entry, x5: retired command]
-    of(x1, x2)
-    count at most 2 [x3: refused finish]
-      scope
-        of(x3, x1)
-    of(x4, x1)
-    mention(subject: x4, object: x5)
-  if [x7: request]
-    request(x7, batches.finish, object: x1)
-    refuse(e1, subject: x6, object: x7)
-    reason(x7, "changelog entry mentioning a retired command")
-  response [x9: refused finish, x10: batch brief]
-    of(x9, x1)
-    of(x10, x2)
-    request(e2, implementers.repair, subject: x8, object: x1)
-    param(e2, file, x4)
-    param(e2, refused finish, x9)
-    param(e2, batch brief, x10)
-```
-
-## r387
-From: i1436 r387.
-
-```reading
-While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired command, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired command, the changelog entry and the `changelog entry mentioning a retired command` reason.
-shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `changelog entry mentioning a retired command` (parameter)]
-  while [x1: item, x2: batch, x3: task, x4: changelog entry, x5: retired command]
-    in(x1, x2)
-    status(x1) = `in-batch`
-    of(x3, x1)
-    status(x3) = `running`
-    of(x4, x3)
-    mention(subject: x4, object: x5)
-  if [x6: session]
-    request(e1, batches.finish, subject: x6, object: x3)
-    param(e1, batch, x2)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x5)
-    name(e4, subject: x7, object: x4)
-    name(e5, subject: x7, object: x9)
-```
-
 ## r388
 From: i1437 r388.
 
@@ -4370,30 +4256,6 @@ shall [x6: service the batches service (constant)]
     of(x8, x2)
     in(x8, x7)
     return(e2, subject: x6, object: x7)
-```
-
-## r392
-Retires: r297. From: i1456 r392.
-
-```reading
-While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test command that holds no variable and keep a test command in the batch brief that holds the workspace of a task of the batch.
-shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
-  while [x1: item, x2: requirement]
-    status(x1) = `ready`
-    in(x2, x1)
-    meet#2(subject: x1, object: x3)
-  when [x5: batch]
-    request(e1, batches.open, subject: x4, object: x5)
-  response [x7: batch brief, x8: test command, x10: test command, x11: task, x12: workspace]
-    not [x9: variable]
-      in(x9, x8)
-    in(x8, x7)
-    keep(e2, subject: x6, object: x7)
-    in(x10, x7)
-    of(x11, x5)
-    of(x12, x11)
-    in(x12, x10)
-    keep(e3, subject: x6, object: x10)
 ```
 
 ## r393
@@ -5031,6 +4893,29 @@ shall [x3: agent the person (constant), x5: service the batches service (constan
     return(e2, subject: x5, object: x6)
 ```
 
+## r427
+Retires: r208. From: i1510 r427.
+
+```reading
+While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds a variable, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x6: base checkout "the working tree the request is made in" (indexical), x12: service the batches service (constant)]
+  while [x1: task, x2: item, x3: scenario, x4: workspace, x7: virtual environment, x8: settings file, x9: test invocation, x10: variable]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x2)
+    of(x4, x1)
+    succeed(subject: x3, in: x4)
+    not [x5: virtual environment]
+      in(x5, x4)
+    in(x7, x6)
+    in(x10, x9)
+    in(x9, x8)
+  when [x11: session]
+    request(e1, batches.finish, subject: x11, object: x1)
+  response
+    initiates(e2, subject: x12, status(x1) = `done`)
+```
+
 ## r428
 From: i1475 r428.
 
@@ -5109,4 +4994,119 @@ shall [x3: agent the person (constant), x5: service the batches service (constan
   response [x6: driving instruction]
     chosen driver(x6) = `batch workflow`
     return(e2, subject: x5, object: x6)
+```
+
+## r432
+Retires: r386. From: i1510 r432.
+
+```reading
+While a task of a batch has at most two refused finishes and the changelog entry of the task mentions a retired name, if the batches service refuses the request to finish the task with the `changelog entry mentioning a retired name` reason, then the driver shall repair the task with the changelog entry and the refused finishes of the task and the batch brief of the batch.
+shall [x6: service the batches service (constant), x8: agent the driver (constant)]
+  while [x1: task, x2: batch, x4: changelog entry, x5: retired name]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+    of(x4, x1)
+    mention(subject: x4, object: x5)
+  if [x7: request]
+    request(x7, batches.finish, object: x1)
+    refuse(e1, subject: x6, object: x7)
+    reason(x7, "changelog entry mentioning a retired name")
+  response [x9: refused finish, x10: batch brief]
+    of(x9, x1)
+    of(x10, x2)
+    request(e2, implementers.repair, subject: x8, object: x1)
+    param(e2, file, x4)
+    param(e2, refused finish, x9)
+    param(e2, batch brief, x10)
+```
+
+## r434
+Retires: r392. From: i1510 r434.
+
+```reading
+While an item is `ready` and the item holds a requirement and the item meets the readiness bar, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds no variable and keep a test invocation in the batch brief that holds the workspace of a task of the batch.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: agent the person (constant), x6: service the batches service (constant)]
+  while [x1: item, x2: requirement]
+    status(x1) = `ready`
+    in(x2, x1)
+    meet#2(subject: x1, object: x3)
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: batch brief, x8: test invocation, x10: test invocation, x11: task, x12: workspace]
+    not [x9: variable]
+      in(x9, x8)
+    in(x8, x7)
+    keep(e2, subject: x6, object: x7)
+    in(x10, x7)
+    of(x11, x5)
+    of(x12, x11)
+    in(x12, x10)
+    keep(e3, subject: x6, object: x10)
+```
+
+## r435
+Retires: r207. From: i1510 r435.
+
+```reading
+While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds a virtual environment and a settings file holds a test invocation that holds the virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
+shall [x6: base checkout "the working tree the request is made in" (indexical), x11: service the batches service (constant)]
+  while [x1: task, x2: item, x3: scenario, x4: workspace, x7: virtual environment, x8: settings file, x9: test invocation]
+    of(x1, x2)
+    status(x1) = `running`
+    of(x3, x2)
+    of(x4, x1)
+    succeed(subject: x3, in: x4)
+    not [x5: virtual environment]
+      in(x5, x4)
+    in(x7, x6)
+    in(x7, x9)
+    in(x9, x8)
+  when [x10: session]
+    request(e1, batches.finish, subject: x10, object: x1)
+  response
+    initiates(e2, subject: x11, status(x1) = `done`)
+```
+
+## r436
+Retires: r210. From: i1510 r436.
+
+```reading
+While an item is `ready` and the item holds a requirement and the item meets the readiness bar and the base checkout holds a virtual environment, when the person opens a batch, the batches service shall keep a batch brief that holds a test invocation that holds the virtual environment.
+shall [x3: readiness bar "the readiness bar of the plugin that runs the command" (indexical), x4: base checkout "the working tree the request is made in" (indexical), x6: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: item, x2: requirement, x5: virtual environment]
+    status(x1) = `ready`
+    in(x2, x1)
+    meet#2(subject: x1, object: x3)
+    in(x5, x4)
+  when [x7: batch]
+    request(e1, batches.open, subject: x6, object: x7)
+  response [x9: batch brief, x10: test invocation]
+    in(x5, x10)
+    in(x10, x9)
+    keep(e2, subject: x8, object: x9)
+```
+
+## r437
+Retires: r387. From: i1510 r437.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and the changelog entry of the task mentions a retired name, if a session finishes the task with the batch, then the batches service shall refuse the request and name the retired name, the changelog entry and the `changelog entry mentioning a retired name` reason.
+shall [x7: service the batches service (constant), x8: request "the request the trigger makes" (indexical), x9: reason `changelog entry mentioning a retired name` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: changelog entry, x5: retired name]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x4, x3)
+    mention(subject: x4, object: x5)
+  if [x6: session]
+    request(e1, batches.finish, subject: x6, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x5)
+    name(e4, subject: x7, object: x4)
+    name(e5, subject: x7, object: x9)
 ```

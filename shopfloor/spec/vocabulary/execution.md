@@ -86,7 +86,6 @@ module: execution
 - **look at failure** (noun) → value batch step.instruction look at failure. A batch step that asks the driver to look at the scenarios that broke a submit when they are of no task's item, with no task to fix named.
 - **fix** (noun) → object fix. A kept change on the branch of a task of a building batch, made after the batch's last submit that a scenario broke, which the next submit tests. Plural: fixes.
 - **abandon batch** (noun) → value batch step.instruction abandon batch. A batch step that asks the driver to abandon a batch that is still building when every item it held is parked, so no item is left to build.
-- **feature generator** (noun) → object feature generator. The plugin's code that writes a capability's feature from its requirement groups, as a workspace holds it: a batch's workspace may hold a newer one than the checkout a command runs in.
 - **the corpus form** (proper noun) → object corpus form. A corpus file's layout: its heading, then one block a requirement in id order, each block separated from the next by one blank line and the last ending the file with no blank line after it.
 - **responsiveness** (attribute) → attribute feature generator.responsiveness. Whether a run of the feature generator ends within its time limit.
 - **responsive** (adjective) → value feature generator.responsiveness responsive.
@@ -96,9 +95,6 @@ module: execution
 - **the index form** (proper noun) → object index form. `spec/index.md` as 0.46 keeps it: one `## Composition` section, whose table `| module | kind | capabilities |` has a row for each module and each driven port, its kind that of its model file, naming its capabilities.
 - **the capability form** (proper noun) → object capability form. A capability file as 0.46 keeps it: its frontmatter names its `module:` and what it `specifies:`, no `area:`, and it holds no empty section but `## Behaviour` (decision 0153).
 - **virtual environment** (noun) → object virtual environment. The directory `.venv`, or `venv` where there is no `.venv`, at the top of a workspace or of the base checkout, whose `bin/python` runs the tests of a task and of a batch in place of the `python3` on `PATH`. Plural: virtual environments.
-- **test command** (noun) → object test command. The command that runs the tests of a task or of a batch, the setting `[batch] tests` of a settings file or the command the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. Plural: test commands.
-- **variable** (noun) → object variable. A word `<name>=<value>` at the start of a test command, set in the environment its tests run in. Plural: variables.
-- **base checkout** (noun) → object base checkout. The working tree the commands of a batch are run in, whose linked worktrees are the workspaces of its tasks. This: the working tree the request is made in.
 - **inspect** (verb, action) → operation shop.inspect. The person asks whether a shop keeps every part of its configuration. Forms: inspects, inspected. Frame: <actor> inspects <shop>.
 - **the context configuration** (proper noun) → object context configuration. The file `.shop/contexts.toml` of the shop, which keeps its bounded contexts, each by its id.
 - **the context configuration form** (proper noun) → object context configuration form. The form of the context configuration: TOML in UTF-8 whose `contexts` is a list of the ids of bounded contexts.
@@ -124,14 +120,12 @@ module: execution
 - **code rule** (noun) → object code rule. A rule of how a bounded context's own code is written, which the plugin applies to the code of a context only where the settings file of the context holds it, as one entry of the setting `[code] rules`. Plural: code rules.
 - **layout rule** (noun) → object layout rule. The code rule `layout`: every path of a file of the context is got from its layout module, and no other Python file adds a layout path. Plural: layout rules.
 - **size rule** (noun) → object size rule. The code rule `size`: no Python file of the context exceeds the `300` size limit. Plural: size rules.
-- **review check** (noun) → object review check. One command of the setting `[review] checks` of a settings file, which a review brief gives the pr-reviewer to run in place of the plugin's default checks. Plural: review checks.
 - **agent role** (noun) → object agent role. A role an agent plays for the shop, a setting of the table `[agents]` of a settings file, whose setting value is the agent model the agent runs on. Plural: agent roles.
 - **implementer** (noun) → object implementer. The agent role of the agent that builds a task of a batch. Plural: implementers.
 - **fixer** (noun) → object fixer. The agent role of the agent that fixes a review finding or a task of a batch. Plural: fixers.
 - **reviewer** (noun) → object reviewer. The agent role of the agent that reviews the proposed change of a batch. Plural: reviewers.
 - **shaper** (noun) → object shaper. The agent role of the agent that shapes an item of a wave. Plural: shapers.
 - **judge** (noun) → object judge. The agent role of the agent that settles a batch step that needs a judgement, as parking an item or looking at a failure. Plural: judges.
-- **runner** (noun) → object runner. The agent role of the agent that runs the batch's commands for the driver, as advancing the batch and concluding a review. Plural: runners.
 - **agent model** (noun) → object agent model. The model an agent of an agent role runs on, the setting value of the agent role. Plural: agent models.
 - **variant** (attribute) → attribute agent model.variant. Which of the models an agent can run on an agent model is.
 - **haiku** (noun) → value agent model.variant haiku.
@@ -160,7 +154,6 @@ module: execution
 - **join** (verb, state) → relation kept change.joins. A commit's change writes a graph: line under a requirement group of a capability, joining the group to an operation by hand rather than by the item's apply. Forms: joins, joined. Frame: <kept change> joins <requirement group>.
 - **refused conclude** (noun) → object refused conclude. A refusal of the request to conclude a review of a batch, counted among the batch's refusals in a row with the reason of its latest refusal, that latest one among them: a conclude done starts the count again.
 - **lint command** (noun) → object lint command. The command the batch brief gives a task to lint its change, `shop tools check` with the workspace of the task as its root and the base revision of the batch as its base. Plural: lint commands.
-- **retired command** (noun) → object retired command. A command or a name the plugin has deleted, as `work start`, which the plugin lists and which no kept skill, agent, doc or changelog names. Plural: retired commands.
 - **audit command** (noun) → object audit command. The command the batch brief gives a task to audit the steps of its features before the task is finished, `shop features vocab --check` with the workspace of the task as its root. Plural: audit commands.
 - **plugin tool** (noun) → object plugin tool. One of the tools of the plugin that the shop program hands a request to by its name: `work`, `spec`, `features`, `measure`, `migrate` or `tools`. Plural: plugin tools.
 - **run** (verb, action) → operation shop.run. The person has the shop program hand a request to a plugin tool, with the context folder the plugin tool works from. Forms: runs, ran. Frame: <actor> runs <plugin tool>.
@@ -193,3 +186,10 @@ module: execution
 - **done** (noun) → value graph run.ending done. The graph run took its batch to the end of the graph.
 - **refused** (noun) → value graph run.ending refused. The graph run ended at a refusal, with its reason.
 - **broken** (noun) → value graph run.ending broken. The graph run ended with no operation outcome, as one whose node crashed.
+- **test invocation** (noun) → object test invocation. What runs the tests of a task or of a batch, a program with its arguments: the setting `[batch] tests` of a settings file, or what the batch brief gives for the acceptance tests of a task, which holds the virtual environment whose interpreter it begins with. Plural: test invocations.
+- **variable** (noun) → object variable. A word `<name>=<value>` at the start of a test invocation, set in the environment its tests run in. Plural: variables.
+- **retired name** (noun) → object retired name. A name the plugin has deleted, of an agent, a skill, an option or a request of its program, as `work start`, which the plugin lists and which no kept skill, agent, doc or changelog names. Plural: retired names.
+- **base checkout** (noun) → object base checkout. The working tree the requests about a batch are made in, whose linked worktrees are the workspaces of its tasks. This: the working tree the request is made in.
+- **review check** (noun) → object review check. One check of the setting `[review] checks` of a settings file, which a review brief gives the pr-reviewer to run in place of the checks the plugin gives by default. Plural: review checks.
+- **runner** (noun) → object runner. The agent role of the agent that makes the requests about the batch for the driver, as advancing the batch and concluding a review. Plural: runners.
+- **feature generator** (noun) → object feature generator. The plugin's code that writes a capability's feature from its requirement groups, as a workspace holds it: a batch's workspace may hold a newer one than the checkout a request is made in.

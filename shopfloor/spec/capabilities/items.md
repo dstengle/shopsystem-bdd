@@ -7,8 +7,8 @@ group: service
 module: tracking
 specifies: object item, service backlog, the readiness policy
 language: codified-2
-retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22]
-unbuilt: []
+retired: [g3, r3, g18, r18, g33, r33, g64, r64, g73, r73, g29, r29, g12, r12, g103, r103, g104, r104, g22, r22, g81, r81]
+unbuilt: [r134]
 ---
 
 # Items
@@ -262,9 +262,6 @@ declined, withdrawn, answered and listed.
 ### [g80] A session that starts is not told of a delivered, refused or withdrawn item
 - [r80] While an item is one of `delivered`, `refused` or `withdrawn`, when a session starts, the backlog service shall not notify the session of the item.
 
-### [g81] A session that starts is told the names command in place of an item past the names limit
-- [r81] While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names command.
-
 ### [g82] A session that starts is told every batch not merged or abandoned
 - [r82] While a batch is not `merged` or `abandoned`, when a session starts, the backlog service shall notify the session of the batch.
 
@@ -405,4 +402,7 @@ declined, withdrawn, answered and listed.
 
 ### [g133] An item whose model line adds an operation it neither exposes nor withholds is not readied
 - [r133] While an item is `shaped` and the item holds a model line that specifies an operation and the domain model does not hold the operation and the item holds no operation table of the operation and the item does not hold the operation, if the person readies the item, then the backlog service shall refuse the request and name the operation.
+
+### [g134] A session that starts is told the names listing in place of an item past the names limit
+- [r134] While an item is not `delivered`, `refused` or `withdrawn` and the item overflows the names limit, when a session starts, the backlog service shall not notify the session of the item and notify the session of the names listing.
 

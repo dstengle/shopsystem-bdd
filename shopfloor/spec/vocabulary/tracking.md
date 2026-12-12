@@ -209,7 +209,6 @@ module: tracking
 - **import** (verb, action) → operation drafting.import module. Forms: imports, imported. Frame: <actor> imports <module> into <item>.
 - **import** (verb, state) → relation item.imports. An item names a module that its batch adds to the imports of the module of the capability the item names it with. Forms: imports, imported. Frame: <item> imports <module>.
 - **the names limit** (proper noun) → object names limit. The number of items a session is told of by name when it starts, 50.
-- **the names command** (proper noun) → object names command. The command that prints every item and every batch with its name beside its id, `python3 <scripts>/shop work names`.
 - **overflow** (verb, state) → relation item.overflows. An item that is not delivered, refused or withdrawn overflows the names limit when at least the names limit of the items that are not delivered, refused or withdrawn come before it in the backlog's rank order. Forms: overflows, overflowed. Frame: <item> overflows <names limit>.
 - **report** (noun) → object report. A fault or a wish that a user of the plugin files outside the backlog, kept by the report's own host, whose record names the items linked to it. Plural: reports.
 - **status** (attribute) → attribute report.status. Whether the report still waits on this bounded context.
@@ -230,7 +229,6 @@ module: tracking
 - **display** (verb, action) → operation backlog.display. A session shows a message of its own on the screen, each item and batch id the message mentions given with its title. Forms: displays, displayed. Frame: <actor> displays <message>.
 - **mention** (verb, state) → relation message.mentions. A message holds the id of an item or of a batch. Forms: mentions, mentioned. Frame: <message> mentions <item>.
 - **mention** (verb, state) → relation message.mentions. A message holds the id of a batch. Forms: mentions, mentioned. Frame: <message> mentions <batch>.
-- **chore** (noun) → object chore. What an item with no requirement line names in their place: the files its work changes and the command that shows the work done, when it exits 0 and no `shop` command it runs leaves the outcome refused, failed or broken unread.
 - **the directive review** (proper noun) → object directive review. The review of the skill `shopfloor:reviewing-directives`, which a session offers the person and in which each live directive is promoted to an item, kept or dropped on the person's word.
 - **the directive age limit** (proper noun) → object directive age limit. The number of days since its date past which a live directive is to be reviewed, 7.
 - **outlast** (verb, state) → relation directive.outlasts. A directive outlasts the directive age limit when more than the directive age limit of days have passed since its date. Forms: outlasts, outlasted. Frame: <directive> outlasts <directive age limit>.
@@ -302,3 +300,5 @@ module: tracking
 - **graph line** (noun) → object graph line. The graph: line of an item's block of a capability, which joins one requirement group, the item's own or a live one, to the operation whose graph declaration is to hold the group's requirements when the batch applies the item. Plural: graph lines.
 - **remove** (verb, action) → operation drafting.remove graph line. The person takes a graph line out of an item, so that its batch does not join the requirement group to the operation. Forms: removes, removed. Frame: <actor> removes <graph line> from <item>.
 - **the file name limit** (proper noun) → object file name limit. The number of bytes a file system allows the name of one file, 255.
+- **the names listing** (proper noun) → object names listing. The listing of every item and every batch with its name beside its id, which `python3 <scripts>/shop work names` prints.
+- **chore** (noun) → object chore. What an item with no requirement line names in their place: the files its work changes and the check that shows the work done, when it exits 0 and no `shop` request it makes leaves the outcome refused, failed or broken unread.

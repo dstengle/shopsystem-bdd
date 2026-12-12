@@ -1157,18 +1157,6 @@ Feature: Items
     When the session s1 starts
     Then the backlog service does not notify the session s1 of the item i1
 
-  @g81 @r81
-  Scenario: A session that starts is told the names command in place of an item past the names limit
-    Given an item i1
-    And the status of the item i1 is not `delivered`
-    And the status of the item i1 is not `refused`
-    And the status of the item i1 is not `withdrawn`
-    And the item i1 overflows the names limit
-    And a session s1
-    When the session s1 starts
-    Then the backlog service does not notify the session s1 of the item i1
-    And the backlog service notifies the session s1 of the names command
-
   @g82 @r82
   Scenario: A session that starts is told every batch not merged or abandoned
     Given a batch b1
@@ -2010,3 +1998,15 @@ Feature: Items
     When the person readies the item i1
     Then the backlog service refuses this request
     And the backlog service names the operation o1
+
+  @g134 @r134
+  Scenario: A session that starts is told the names listing in place of an item past the names limit
+    Given an item i1
+    And the status of the item i1 is not `delivered`
+    And the status of the item i1 is not `refused`
+    And the status of the item i1 is not `withdrawn`
+    And the item i1 overflows the names limit
+    And a session s1
+    When the session s1 starts
+    Then the backlog service does not notify the session s1 of the item i1
+    And the backlog service notifies the session s1 of the names listing
