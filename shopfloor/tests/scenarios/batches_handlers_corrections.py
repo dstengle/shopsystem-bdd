@@ -1,10 +1,11 @@
-"""Handlers of the corrections under way of a batch's review findings (r399, r402-r404, i1486, decision 0193), first
-in their keys' chains. Over batches_handlers_driven_review's world the batch is reviewed and its review concluded with
-an open `fix now` finding on the scenario's item, every task done. r402 and r403: the When is the finish of a task or
-the park of another item (`work batch park`), done, routed by `work batch route --from batches.finish` or
-`batches.park`, the route kept in that module's world, where batches_handlers_driven_fans' Then reads its corrections.
-r404: the When routes the conclusion, which requests the correction; r399: the Given's correction is kept the same
-way and the When is `work batch resume`. Their Thens read batch_corrections' `kept`, as the route reads it."""
+"""Handlers of the corrections under way of a batch's review findings (r399, r402-r404, i1486, decision 0193) and of a
+resumed batch's corrections (r412, i1490), first in their keys' chains. Over batches_handlers_driven_review's world the
+batch is reviewed and its review concluded with an open `fix now` finding on the scenario's item, every task done.
+r402, r403 and r412: the When is the finish of a task, the park of another item (`work batch park`) or the resume of the
+batch (`work batch resume`), done, routed by `work batch route --from batches.finish`, `batches.park` or
+`batches.resume`, the route kept in that module's world, where batches_handlers_driven_fans' Then reads its corrections.
+r404: the When routes the conclusion, which requests the correction; r399: the Given's correction is kept the same way
+and the When is `work batch resume`. Their Thens read batch_corrections' `kept`, as the route reads it."""
 import json
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ from pathlib import Path
 import batch_corrections
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g399", "g402", "g403", "g404"}
+GROUPS = {"g399", "g402", "g403", "g404", "g412"}
 RECORDED = (("GivenK", "correction"), ("GivenK", "review"), ("GivenK", "review finding"), ("GivenK", "pull request"),
             ("GivenK_A", "review finding"), ("GivenDoes", "hold"), ("GivenDoes", "holds"), ("GivenDoes", "has"),
             ("GivenDoes", "on"), ("GivenDoes", "for"), ("GivenDoes", "cite"))
@@ -53,8 +54,10 @@ for _key in RECORDED:
 
 @first("GivenDoes", "finish")
 @first("GivenDoes", "park")
+@first("GivenDoes", "resume")
 def given_request(step):
-    """`the driver finishes the task t1`, `the driver parks the item i2`: the request the When's reply is on."""
+    """`the driver finishes the task t1`, `the driver parks the item i2`, `the batches service resumes the batch b1`:
+    the request the When's reply is on."""
     if not mine(step):
         return False
     review().world(step)["request"] = (step.term, step.names[-1])
@@ -80,7 +83,8 @@ def _route(step, batch, *words):
 
 @first("WhenHappens", "complete")
 def completes(step):
-    """`the batches service completes the request to finish the task t1` (to park the item i2): the node run routed."""
+    """`the batches service completes the request to finish the task t1` (to park the item i2, to resume the batch
+    b1): the node run routed."""
     if not mine(step):
         return False
     world = review().world(step)
@@ -89,6 +93,10 @@ def completes(step):
     if request == "park":
         review()._run(step, "park", batch, B.ident(named), "--question", QUESTION)
         about = ["--item", B.ident(named)]
+    elif request == "resume":
+        reply = T.outside(step) / "resumed.json"
+        reply.write_text(review()._run(step, "resume", batch, "--json").stdout, encoding="utf-8")
+        about = ["--reply", str(reply)]
     else:
         about = ["--task", T.task_id(step, named)]
     world["routed"] = _route(step, batch, "--from", "batches.%s" % request, *about)

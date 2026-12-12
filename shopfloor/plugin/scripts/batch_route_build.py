@@ -1,7 +1,7 @@
 """The routing decisions of batches.run's entry, build, repair, finish, park and abandon lines, and of a resumed
 batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r330-r332, r337, r348,
-r354, r356-r358, r361-r366, r386, r394, r400, r401, r409; a resumed batch's running tasks are batch_route_resume's): one function a transition
-line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
+r354, r356-r358, r361-r366, r386, r400, r401, r409, r411; a resumed batch's running tasks are
+batch_route_resume's): one function a transition line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
 the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch,
 the task or item it names and the node's reply. A function returns every next request its line makes, each
 `request` naming every thing its operation takes, or None where its line's precondition does not hold; an exit line
@@ -129,10 +129,10 @@ def entry_no_library(run):
     return ends("refused", graph_library.MISSING, graph_library.NAMES)
 
 
-@decides("batches.resume", "done", "batches#r394", "batches.submit", precondition=True)
+@decides("batches.resume", "done", "batches#r411", "batches.submit", precondition=True)
 def submit_resumed(run):
-    """r394: a resumed building batch whose every task of an item still in it is done is submitted, none of its `fix
-    now` findings open: one no commit cites is corrected first (batch_route_review, r395)."""
+    """r411: a resumed building batch whose every task of an item still in it is done is submitted, no `fix
+    now` finding on such an item open: one no commit cites is corrected first (batch_route_review, r412)."""
     return _submit(run)
 
 
@@ -191,7 +191,7 @@ def failed_correction(run):
 
 
 def _submit(run):
-    """The join of r394, r400, r401: the batch submitted once it is `building`, holds an item still `in-batch`, every
+    """The join of r400, r401, r411: the batch submitted once it is `building`, holds an item still `in-batch`, every
     task of such an item is done and no `fix now` finding on such an item is open, with no commit citing it; a parked
     item's tasks and findings are not waited for."""
     if not batch_queries.all_done(run.batch, batch_queries.tasks(run.root, run.batch)) or batch_queries.unfixed(

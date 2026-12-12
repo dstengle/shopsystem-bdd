@@ -2,7 +2,7 @@
 correct lines, each request holding every thing its operation takes; a refused submit's repairs are the ones the
 queries `work batch next` shares name (r341, r342) while the batch's submit is refused at most twice in a row, its
 item parked at the third (r343, r339); a concluded review corrects its open `fix now` findings (r312), as a
-resumed batch does once its every task is done (r395), or, leaving none open, ends the run done at its exit node (r287)."""
+resumed batch does once its every task is done (r412), or, leaving none open, ends the run done at its exit node (r287)."""
 from types import SimpleNamespace
 
 import batch_queries
@@ -42,7 +42,7 @@ def test_every_request_holds_what_its_operation_takes(monkeypatch, tmp_path):
     monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: {"reason": None, "count": 1})
     run = batch_route_build.Run(tmp_path, b, reply="reply.md", names=["kept change:abc1234"])
     for line in ("batches#r284", "batches#r285", "batches#r267", "batches#r312", "batches#r269", "batches#r341",
-                 "batches#r342", "batches#r395"):
+                 "batches#r342", "batches#r412"):
         assert batch_route.checked(decide(line, run), operations), line
     assert decide("batches#r285", run)[0]["change"] == "https://x/pull/1"
     assert decide("batches#r267", run) == [{"operation": "reviews.conclude", "batch": "batch-1", "review": "reply.md"}]
@@ -101,11 +101,11 @@ def test_a_resumed_batch_corrects_its_findings_once_every_task_is_done(monkeypat
     monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
     monkeypatch.setattr(batch_queries, "unfixed", lambda root, _b: [SimpleNamespace(fid="f1", item="b2")])
     run = batch_route_build.Run(tmp_path, batch("building", "b1", "b2"))
-    assert decide("batches#r395", run) == [{"operation": "implementers.correct", "batch": "batch-1",
+    assert decide("batches#r412", run) == [{"operation": "implementers.correct", "batch": "batch-1",
                                             "review finding": "f1", "item": "b2", "branch": "batch-1-b2"}]
-    assert decide("batches#r394", run) is None
+    assert decide("batches#r411", run) is None
     run.batch.tasks[0].status = "running"
-    assert decide("batches#r395", run) is None and decide("batches#r394", run) is None
+    assert decide("batches#r412", run) is None and decide("batches#r411", run) is None
 
 
 def test_a_breaking_scenario_repairs_every_task_of_each_item_whose_scenario_broke(monkeypatch, tmp_path):

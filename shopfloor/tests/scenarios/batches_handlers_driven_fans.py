@@ -1,8 +1,8 @@
-"""Handlers of batches' fanned-out transition lines r312, r395, r402 and r403 (i1342, i1483, i1486, decision 0193):
-every open `fix now` finding no commit cites corrected once its review is concluded, or its batch resumed with every
+"""Handlers of batches' fanned-out transition lines r312, r402, r403 and r412 (i1342, i1483, i1486, i1490,
+decision 0193): every open `fix now` finding no commit cites corrected once its review is concluded, or its batch resumed with every
 task done, a task finished or an item parked (batches_handlers_corrections' When).
-batches_handlers_driven_review's When leaves the batch as the reply does and routes the conclusion or the resume (`work
-batch route --from reviews.conclude` or `batches.resume`, `--outcome done`), its response kept in that module's world;
+batches_handlers_driven_review's When leaves the batch as the reply does and routes the conclusion (`work batch
+route --from reviews.conclude --outcome done`), its response kept in that module's world;
 here the Thens reading the route's requests, corrections alone (`implementers.correct`, each of the scenario's line, its
 review finding on the batch's item, with the item's task branch) and how batch.js dispatches one agent for each. A
 refused submit's repairs: batches_handlers_route_review."""
@@ -14,7 +14,7 @@ W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_wo
                                        "shop_world_four"))
 four = F.four
 BOTH = ("backlog", "batches")
-GROUPS = {"g312", "g395", "g402", "g403"}
+GROUPS = {"g312", "g402", "g403", "g412"}
 WORKFLOW = plugin_home.HOME / "workflows" / "batch.js"
 
 
@@ -48,7 +48,7 @@ def _fans_out(call, over):
 
 def _correcting(step):
     """The review findings the route's requests correct, each of the scenario's line, on the batch's item and its
-    task's branch; the route requests nothing else, no submit of the batch (r395)."""
+    task's branch; the route requests nothing else, no submit of the batch (r412)."""
     found = step.context.get("driven_review", {}).get("routed")
     assert found is not None, step.text
     held = [r for r in found["requests"] if r["operation"] == "implementers.correct"]

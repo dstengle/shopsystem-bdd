@@ -1,6 +1,6 @@
-"""Handlers of batches.run's join lines (r394, r400, r401, i1370, i1483, i1486, decision 0193), first in their keys'
+"""Handlers of batches.run's join lines (r400, r401, r411, i1370, i1483, i1486, i1490, decision 0193), first in their keys'
 chains: a batch submitted once every task of an item still in it is done, when a task is finished, an item parked or
-the batch resumed, with no open `fix now` finding. The Givens keep the request the reply is on; the When runs `work
+the batch resumed, with no open `fix now` finding of such an item. The Givens keep the request the reply is on; the When runs `work
 batch route <batch> --from <node> --outcome done [--task t | --item i] --json` over batches_world's batch as the reply leaves it: each item the batch holds
 `in-batch` with its tasks `done`, but the parked item `needs-input` with its task still `running`, so only the tasks of
 an item still in the batch are read. The Then reads the route's one request to submit the batch, of the line the
@@ -11,7 +11,7 @@ from pathlib import Path
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g400": "finish", "g401": "park", "g394": "resume"}
+GROUPS = {"g400": "finish", "g401": "park", "g411": "resume"}
 NODES = {"finish": "batches.finish", "park": "batches.park", "resume": "batches.resume"}
 
 
