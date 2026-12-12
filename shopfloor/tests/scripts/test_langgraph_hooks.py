@@ -1,4 +1,4 @@
-"""A program's agent node run with no session-start text (the adapter's r25, i1457, adapter decision 0013): `run_agent`
+"""A graph's agent node run with no session-start text (the adapter's r25, i1457, adapter decision 0013): `run_agent`
 passes `--settings` with `disableAllHooks` true, so no hook of the plugin adds its text to the agent's first prompt,
 keeping `--setting-sources ''`, `--plugin-dir` and only the grants its node gives; the live directives stay given once
 in the node's prompt as its template's rules give them."""

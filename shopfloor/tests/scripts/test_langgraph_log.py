@@ -38,7 +38,7 @@ def entries(folder):
 @pytest.fixture
 def runs(monkeypatch, tmp_path):
     """A run whose log is in `tmp_path`, the route returning nothing after a node run."""
-    monkeypatch.setattr(rt, "PROGRAM", {"route": ROUTE, "nodes": [BUILD, FINISH]})
+    monkeypatch.setattr(rt, "GRAPH", {"route": ROUTE, "nodes": [BUILD, FINISH]})
     monkeypatch.setitem(rt.FOLDER, "run", str(tmp_path))
     monkeypatch.setitem(log.RUN_LOG, "folder", str(tmp_path))
     monkeypatch.setattr(rt, "run_script", lambda command, _words: rt.reply("returned", content={}))
@@ -143,15 +143,15 @@ def test_a_run_with_no_log_keeps_none(monkeypatch, tmp_path):
 
 
 def ran(monkeypatch, root, *args):
-    """A program of batches.run, then a build of t1, then the exit, written over the context `root` and run by its own
+    """A graph of batches.run, then a build of t1, then the exit, written over the context `root` and run by its own
     main with `args`: the log's entries are what it leaves."""
     nodes = [{"operation": "batches.run", "invokes": None}, {**FINISH, "parameters": []}]
     source = langgraph_source.source(root, {"entry": "batches.run", "nodes": nodes, "route": ROUTE, "takes": []})
-    written = root / "program.py"
+    written = root / "graph.py"
     written.write_text(source)
-    found = importlib.util.spec_from_file_location("program", written)
-    program = importlib.util.module_from_spec(found)
-    found.loader.exec_module(program)
+    found = importlib.util.spec_from_file_location("graph", written)
+    graph = importlib.util.module_from_spec(found)
+    found.loader.exec_module(graph)
 
     def process(words, **_):
         said = {"outcome": "done"}
@@ -161,9 +161,9 @@ def ran(monkeypatch, root, *args):
             said = {"outcome": "returned", "content": {"requests": [request] if first else [],
                                                        "ends": None if first else {"outcome": "done"}}}
         return types.SimpleNamespace(stdout=json.dumps(said), stderr="")
-    program.subprocess = types.SimpleNamespace(run=process)
-    monkeypatch.setattr("sys.argv", ["program", *args])
-    program.main()
+    graph.subprocess = types.SimpleNamespace(run=process)
+    monkeypatch.setattr("sys.argv", ["graph", *args])
+    graph.main()
 
 
 def test_a_batch_s_run_logs_in_its_driver_folder_and_a_second_run_appends(monkeypatch, tmp_path):

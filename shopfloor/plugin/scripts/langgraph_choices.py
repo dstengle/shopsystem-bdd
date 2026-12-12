@@ -1,5 +1,5 @@
 """What an agent node of a graph runs with, its plugin agent, agent model and agent effort, read from the settings file
-(decision 0200, graph-runner r30-r38, i1459), embedded in a program's source before langgraph_nodes' by
+(decision 0200, graph-runner r30-r38, i1459), embedded in a graph's source before langgraph_nodes' by
 langgraph_source, so that a setting changed between two node runs of one run is the later one's and no choice is
 compiled in. It is the one place that says the form of the three, which agent_models reads too.
 

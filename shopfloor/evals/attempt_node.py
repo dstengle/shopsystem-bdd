@@ -1,11 +1,11 @@
-"""One attempt of the unit `node`: the node `implementers.build` of the arm's program run once on its task, then judged.
+"""One attempt of the unit `node`: the node `implementers.build` of the arm's graph run once on its task, then judged.
 
 `run` (what run.py calls of every unit, `attempt_<unit>.py`) takes a prepare.Attempt, the ledger its agents' spend is
 kept in and the folder its files are kept in, and returns the attempt's end with its figures; `reserved` is what the
 attempt is counted at while it runs.
 
 The node gets what a live one gets: the next request the shop's routing returns after the batch is resumed, the prompt
-the program writes of it, and the program's own `run_agent` with the node's grants. The evaluation's settings stand
+the graph writes of it, and the graph's own `run_agent` with the node's grants. The evaluation's settings stand
 over the node's agent, agent model and effort. What the node's build earns is then read once, with no repair: whether
 the shop's finish accepts it, and whether the hidden check passes.
 
@@ -41,30 +41,30 @@ def reserved(task):
 
 def run(attempt, ledger, folder):
     with prepare.opened(attempt) as place:
-        program = prepare.program(attempt, place)
+        graph = prepare.graph(attempt, place)
         settings = attempt.arm.nodes.get(NODE, {})
-        program.subprocess = calls = agent_call.Calls(ledger, attempt, place, settings.get("effort"))
-        node = next(n for n in program.PROGRAM["nodes"] if n["operation"] == NODE)
-        request, because = requested(program, place)
+        graph.subprocess = calls = agent_call.Calls(ledger, attempt, place, settings.get("effort"))
+        node = next(n for n in graph.GRAPH["nodes"] if n["operation"] == NODE)
+        request, because = requested(graph, place)
         worktree = worktree_of(place, request["branch"])
         base = git(place, worktree, "rev-parse", "HEAD").strip()
-        said = built(program, node, settings, request, because, attempt.task.timeout)
+        said = built(graph, node, settings, request, because, attempt.task.timeout)
         call = calls.last
         kept(folder, attempt, call, git(place, worktree, "status", "--porcelain") + git(place, worktree, "diff", base))
         end = judged(attempt, place, said, call, worktree, base, request["task"])
         return {**call.figures(), **end, **({"folder": str(place.folder)} if attempt.keep else {})}
 
 
-def requested(program, place):
-    """(the next request of the build node, the reply it follows), as the program gets them: the batch resumed by the
-    program, and the shop's route asked what follows."""
-    node = next(n for n in program.PROGRAM["nodes"] if n["operation"] == RESUME)
-    said = program.run_script(node["invokes"]["script command"], [place.batch])
-    way = program.routed(RESUME, said, None, {"batch": place.batch}, "resume")
+def requested(graph, place):
+    """(the next request of the build node, the reply it follows), as the graph gets them: the batch resumed by the
+    graph, and the shop's route asked what follows."""
+    node = next(n for n in graph.GRAPH["nodes"] if n["operation"] == RESUME)
+    said = graph.run_script(node["invokes"]["script command"], [place.batch])
+    way = graph.routed(RESUME, said, None, {"batch": place.batch}, "resume")
     found = [r for r in way.get("requests") or [] if r["operation"] == NODE]
     if said["outcome"] != "done" or len(found) != 1:
         raise prepare.Fault("%s is not resumed to one build: %s" % (place.batch, way.get("refused") or said["reason"]))
-    return found[0], program.followed({"id": "resume", "node": RESUME, **said})
+    return found[0], graph.followed({"id": "resume", "node": RESUME, **said})
 
 
 def given(settings):
@@ -72,21 +72,21 @@ def given(settings):
     return {k: settings[k] for k in ("agent", "model", "effort") if settings.get(k)}
 
 
-def choices(program, node, settings):
-    """{agent, model, effort} as the program's `run_agent` takes them: what the program gives the node, the evaluation's
+def choices(graph, node, settings):
+    """{agent, model, effort} as the graph's `run_agent` takes them: what the graph gives the node, the evaluation's
     settings over it. A version of the graph that compiles its models in takes no effort: agent_call gives it."""
-    if not hasattr(program, "chosen"):
+    if not hasattr(graph, "chosen"):
         return {"agent": settings.get("agent") or node["invokes"]["plugin agent"],
                 "model": settings.get("model") or node.get("model")}
-    return {**program.chosen(node), **given(settings)}
+    return {**graph.chosen(node), **given(settings)}
 
 
-def built(program, node, settings, request, because, timeout):
-    """The reply of the node, run as the program runs it; None where its text is no reply the program can read."""
-    prompt = program.prompt(node, request, because)
+def built(graph, node, settings, request, because, timeout):
+    """The reply of the node, run as the graph runs it; None where its text is no reply the graph can read."""
+    prompt = graph.prompt(node, request, because)
     try:
-        return program.run_agent(prompt=prompt, timeout=timeout, grants=node.get("grants"),
-                                 **choices(program, node, settings))
+        return graph.run_agent(prompt=prompt, timeout=timeout, grants=node.get("grants"),
+                                 **choices(graph, node, settings))
     except ValueError:
         return None
 

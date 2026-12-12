@@ -12,7 +12,7 @@ operation never: its outcomes are the graph's exits, a missing one shown in the 
 
 `--target` names the compiler's compile target (i1255): `graph`, the graph above and the one written when none is
 named; `gherkin`, the feature of each capability as `features generate` writes it (r15), its features the content of
-a `done`; `langgraph`, with `--operation`, the program of the graph declared for the operation, a LangGraph state graph
+a `done`; `langgraph`, with `--operation`, the compiled graph of the graph declared for the operation, a LangGraph state graph
 (`langgraph`, i1244), refused naming each member requirement no routing decision takes or each routing decision
 taking no member requirement (spec_graph_routes', r68, r69, i1382), which the graph target names as notices, as it does each outcome and refusal reason of an operation a member
 requirement requests that no member requirement handles (spec_graph_answers', r71, r72, i1393); a target the compiler does not have refused, naming it and the compiler's targets (r18); an option the target
@@ -151,15 +151,15 @@ def gherkin(root, args):
 
 
 def langgraph(root, args):
-    """The langgraph target (i1244): the program of the graph declared for `--operation` (langgraph_target), returned
-    with its source, the LangGraph program's Python text, which is what it prints without `--json`, and the outcomes
+    """The langgraph target (i1244): the compiled graph of the graph declared for `--operation` (langgraph_target), returned
+    with its source, the LangGraph state graph's Python text, which is what it prints without `--json`, and the outcomes
     and refusal reasons its member lines request and do not answer as notices, as the graph target names them (r73,
     r74)."""
     import langgraph_target
-    program, unanswered = langgraph_target.written(root, args.operation)
+    graph, unanswered = langgraph_target.written(root, args.operation)
     if not args.json:
-        print(program["source"], end="")
-    return Response("returned", program, notices=spec_graph_answers.notices(unanswered))
+        print(graph["source"], end="")
+    return Response("returned", graph, notices=spec_graph_answers.notices(unanswered))
 
 
 TARGETS = {"gherkin": gherkin, "graph": None, "langgraph": langgraph}
@@ -203,7 +203,7 @@ def add_parser(sub):
                    help="compile the graph declared for this operation (its entry): the lines of its member groups")
     c.add_argument("--target", default="graph", metavar="TARGET",
                    help="the compile target: graph (the default), gherkin, the features `features generate` writes, "
-                   "or langgraph, the LangGraph program of the graph declared for --operation")
+                   "or langgraph, the LangGraph state graph of the graph declared for --operation")
     c.add_argument("--Mermaid-format", dest="Mermaid_format", action="store_true",
                    help="render the graph as a Mermaid flowchart")
 

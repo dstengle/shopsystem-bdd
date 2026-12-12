@@ -1,14 +1,14 @@
-"""Handlers of a batch run with the program driver (batches r405-r410, i1470), first in their keys' chains. The
+"""Handlers of a batch run with the graph runner (batches r418-r423, i1470), first in their keys' chains. The
 repository holds a copy of this context's own specification with the plugin at its place, so `work batch run
---program-driver` compiles batches.run from the batch's base revision and runs the program on the batch b1, batch-1 of
-one task: a building one, or one in review with its pull request, the proposed change. The program runs the real
+--graph-runner` compiles batches.run from the batch's base revision and runs the graph on the batch b1, batch-1 of
+one task: a building one, or one in review with its pull request, the proposed change. The graph runs the real
 `work batch` commands; its agents are a stand-in `claude` on the PATH: an implementer whose build fails, which ends the
 run refused naming the task, and a reviewer with no finding, which ends it done. LangGraph is the installed one, or
 `missing`: a module of its name that holds no graph, found before it. A change of the specification after the batch's
-base that no compile takes (a graph adapter contract out of its form) shows which revision a program is compiled for.
-A run the program ends refused has changed the batch's worktrees, which are the batches service's, so they are kept
+base that no compile takes (a graph adapter contract out of its form) shows which revision a graph is compiled for.
+A run the graph ends refused has changed the batch's worktrees, which are the batches service's, so they are kept
 outside the repository whose files U17 reads, as batches_handlers_reach's are; where LangGraph is missing they stay in it.
-The Thens read the driver folder's compiled program and program runs, and the run's response."""
+The Thens read the driver folder's compiled graph and graph runs, and the run's response."""
 import json
 import os
 import sys
@@ -19,7 +19,7 @@ import batch_plan
 from plumbing import layout, plugin_home
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g405", "g406", "g407", "g408", "g409", "g410"}
+GROUPS = {"g418", "g419", "g420", "g421", "g422", "g423"}
 BATCH, ITEM, URL = "batch-1", "i1", T.URL % 1
 LIBRARY = "langgraph"
 FAILURE = "the build cannot go on"
@@ -43,7 +43,7 @@ def mine(step):
 
 
 def world(step):
-    return step.context.setdefault("program driven", {"holds": set(), "library": "`installed`"})
+    return step.context.setdefault("graph run driven", {"holds": set(), "library": "`installed`"})
 
 
 def first(template, term):
@@ -57,12 +57,12 @@ def first(template, term):
 
 
 @first("GivenK", "batch")
-@first("GivenK", "program run")
+@first("GivenK", "graph run")
 @first("GivenK", "operation outcome")
 @first("GivenK", "pull request")
 @first("GivenDoes", "has")
 def given_thing(step):
-    """A thing of the batch: its proposed change makes it in review with one; its program run and the outcome of it are
+    """A thing of the batch: its proposed change makes it in review with one; its graph run and the outcome of it are
     what the When's run leaves (r407, r408), or an earlier run's (r410)."""
     if not mine(step):
         return False
@@ -152,8 +152,8 @@ def _folder(step):
 
 
 def _runs(step):
-    """Each program run kept in the batch's driver folder, its final state."""
-    return [json.loads(p.read_text()) for p in sorted(_folder(step).glob("program-run-*.json"))]
+    """Each graph run kept in the batch's driver folder, its final state."""
+    return [json.loads(p.read_text()) for p in sorted(_folder(step).glob("graph-run-*.json"))]
 
 
 def _kept(step):
@@ -164,19 +164,19 @@ def _kept(step):
 
 @first("WhenRuns", "`work batch run`")
 def runs(step):
-    """`the person runs the batch b1 with (without) the program driver`: `work batch run batch-1 --json`, with
-    `--program-driver` when it is with it; a Given's earlier run without it made first, with the program driver."""
+    """`the person runs the batch b1 with (without) the graph runner`: `work batch run batch-1 --json`, with
+    `--graph-runner` when it is with it; a Given's earlier run without it made first, with the graph runner."""
     if not mine(step):
         return False
     w = world(step)
     _made(step)
     said = [s.name for s in sys.modules["vocab"].vocab4.requested.scenario(step.request.node).steps]
-    env, driven = _env(step), "the person runs the batch b1 with the program driver" in said
+    env, driven = _env(step), "the person runs the batch b1 with the graph runner" in said
     if not driven:
-        step.run("work", "batch", "run", BATCH, "--program-driver", "--json", env=env, timeout=300)
-        assert _runs(step), "the earlier program run is not kept"
+        step.run("work", "batch", "run", BATCH, "--graph-runner", "--json", env=env, timeout=300)
+        assert _runs(step), "the earlier graph run is not kept"
     w["before"], w["head"] = _kept(step), _git(step, "rev-parse", "HEAD")
-    words = ["batch", "run", BATCH, *(["--program-driver"] if driven else []), "--json"]
+    words = ["batch", "run", BATCH, *(["--graph-runner"] if driven else []), "--json"]
     done = step.context["result"] = step.run("work", *words, env=env, timeout=300)
     try:
         w["said"] = json.loads(done.stdout)
@@ -186,21 +186,21 @@ def runs(step):
     return None
 
 
-def _program(step):
-    """The compiled program kept: the one file of it in the batch's driver folder."""
-    found = sorted(_folder(step).glob("program-*.py"))
+def _graph(step):
+    """The compiled graph kept: the one file of it in the batch's driver folder."""
+    found = sorted(_folder(step).glob("graph-*.py"))
     assert len(found) == 1, (step.text, found, world(step)["ran"])
     return found[0]
 
 
 @first("ThenDoes", "write")
 def keeps(step):
-    """`the batches service keeps the compiled program c1`, a Python program of batches.run; `... the program run p1`:
+    """`the batches service keeps the compiled graph c1`, a Python graph of batches.run; `... the graph run p1`:
     one, whose agents ran."""
     if not mine(step):
         return False
     if step.names[-1].startswith("c"):
-        compile(source := _program(step).read_text(), "program", "exec")
+        compile(source := _graph(step).read_text(), "graph", "exec")
         assert '"entry": "batches.run"' in source, step.text
         return None
     ran = _runs(step)
@@ -211,17 +211,17 @@ def keeps(step):
 
 @first("ThenDoes", "for")
 def is_for(step):
-    """`the compiled program c1 is for the base revision b2`: named by it; main's later contract compiles to none."""
+    """`the compiled graph c1 is for the base revision b2`: named by it; main's later contract compiles to none."""
     if not mine(step):
         return False
-    assert _program(step).stem.split("-", 1)[1] == world(step)["base"][:12], (step.text, _program(step))
+    assert _graph(step).stem.split("-", 1)[1] == world(step)["base"][:12], (step.text, _graph(step))
     return None
 
 
 @first("ThenDoes", "pin")
 @first("ThenDoes", "has")
 def has(step):
-    """`the batch b1 has the base revision b2`; `the compiled program c1 has the program run p1`: the run names it;
+    """`the batch b1 has the base revision b2`; `the compiled graph c1 has the graph run p1`: the run names it;
     `langgraph has (this plugin pins) the version v1`: that of LangGraph's provider contract, the one named."""
     if not mine(step):
         return False
@@ -230,7 +230,7 @@ def has(step):
     elif step.names[0] == "b1":
         assert batch_plan.find(step.repo, BATCH).forked_from == world(step)["base"], step.text
     else:
-        assert [r["compiled program"] for r in _runs(step)] == [_program(step).name], (step.text, _runs(step))
+        assert [r["compiled graph"] for r in _runs(step)] == [_graph(step).name], (step.text, _runs(step))
     return None
 
 
@@ -245,7 +245,7 @@ def _version(step):
 
 @first("ThenPrints", "`work`")
 def returns(step):
-    """`the batches service returns the operation outcome o1`: the response's outcome the one the program run ended
+    """`the batches service returns the operation outcome o1`: the response's outcome the one the graph run ended
     with, its reason and names with it: done of a batch reviewed with no finding, else refused for the failed build."""
     if not mine(step):
         return False
@@ -289,12 +289,12 @@ def names(step):
 
 @first("ThenDoesNot", "write")
 def keeps_none(step):
-    """`the batches service does not keep the program run p1`: the run without the program driver ran the batch as it
+    """`the batches service does not keep the graph run p1`: the run without the graph runner ran the batch as it
     does today, with nothing compiled, run or logged beside the earlier run's."""
     if not mine(step):
         return False
     w = world(step)
     assert w["said"]["outcome"] == "returned" and w["said"]["content"]["instruction"], (step.text, w["ran"])
-    assert {k: v for k, v in _kept(step).items() if k.startswith("program-") or k.endswith(".jsonl")} == {
-        k: v for k, v in w["before"].items() if k.startswith("program-") or k.endswith(".jsonl")}, step.text
+    assert {k: v for k, v in _kept(step).items() if k.startswith("graph-") or k.endswith(".jsonl")} == {
+        k: v for k, v in w["before"].items() if k.startswith("graph-") or k.endswith(".jsonl")}, step.text
     return None

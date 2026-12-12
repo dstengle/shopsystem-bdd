@@ -54,15 +54,15 @@ def reserved(task):
 def run(attempt, ledger, folder):
     seeds = seeds_of(attempt.home, attempt.task.name)
     with prepare.opened(attempt) as place:
-        program = prepare.program(attempt, place)
+        graph = prepare.graph(attempt, place)
         settings = attempt.arm.nodes.get(NODE, {})
-        program.subprocess = calls = agent_call.Calls(ledger, attempt, place, settings.get("effort"))
-        node = next(n for n in program.PROGRAM["nodes"] if n["operation"] == NODE)
-        built, _ = attempt_node.requested(program, place)
+        graph.subprocess = calls = agent_call.Calls(ledger, attempt, place, settings.get("effort"))
+        node = next(n for n in graph.GRAPH["nodes"] if n["operation"] == NODE)
+        built, _ = attempt_node.requested(graph, place)
         worktree = attempt_node.worktree_of(place, built["branch"])
         change = laid(attempt, place, worktree, built["item"])
-        request, because = submitted(program, place, built["task"])
-        said = reviewed(program, node, settings, request, because, attempt.task.timeout)
+        request, because = submitted(graph, place, built["task"])
+        said = reviewed(graph, node, settings, request, because, attempt.task.timeout)
         call = calls.last
         attempt_node.kept(folder, attempt, call, change)
         trees = [attempt_node.worktree_of(place, place.batch), worktree, str(place.notes)]
@@ -92,14 +92,14 @@ def laid(attempt, place, worktree, item):
     return attempt_node.git(place, worktree, "show", "HEAD")
 
 
-def submitted(program, place, task):
+def submitted(graph, place, task):
     """(the request of the review node, the reply it follows): the graph's own nodes run from the finish of `task` to
     the review's brief, each next request the one its route returned."""
-    nodes = {n["operation"]: n for n in program.PROGRAM["nodes"]}
+    nodes = {n["operation"]: n for n in graph.GRAPH["nodes"]}
     request, because = {"operation": FINISH, "batch": place.batch, "task": task}, None
     for _ in range(STEPS):
-        last = program.once(nodes[request["operation"]], request, because, {"batch": place.batch})
-        because = program.followed(last)
+        last = graph.once(nodes[request["operation"]], request, because, {"batch": place.batch})
+        because = graph.followed(last)
         if last["refused"] or last["outcome"] != "done" or len(last["requests"]) != 1:
             break
         [request] = last["requests"]
@@ -111,13 +111,13 @@ def submitted(program, place, task):
         last["node"], last["outcome"], last["refused"] or last["errors"] or last["reason"] or last["requests"]))
 
 
-def reviewed(program, node, settings, request, because, timeout):
+def reviewed(graph, node, settings, request, because, timeout):
     """The reply of the node, run as the graph runs it, its findings kept where the brief names; None where its text is
     no reply the graph can read."""
-    prompt = program.prompt(node, request, because)
+    prompt = graph.prompt(node, request, because)
     try:
-        return program.run_agent(prompt=prompt, timeout=timeout, grants=node.get("grants"),
-                                 keep=program.findings(because), **attempt_node.choices(program, node, settings))
+        return graph.run_agent(prompt=prompt, timeout=timeout, grants=node.get("grants"),
+                                 keep=graph.findings(because), **attempt_node.choices(graph, node, settings))
     except ValueError:
         return None
 

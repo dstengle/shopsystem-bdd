@@ -1,6 +1,6 @@
-"""What runs one node of a program `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the
-program's source before langgraph_runtime's by langgraph_source, so that it imports no module of the plugin either
-and reads the constants the program sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`, `SETTINGS`).
+"""What runs one node of a graph `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the
+graph's source before langgraph_runtime's by langgraph_source, so that it imports no module of the plugin either
+and reads the constants the graph sets (`CONTEXT`, `PLUGIN`, `PROGRAMS`, `SETTINGS`).
 
 A script command is run as the CLI adapter runs it (`run_script`), its reply the envelope as printed, its outcome, its
 errors and its content kept, and a plugin agent headless as `claude -p` (`run_agent`), its reply the JSON its final
@@ -25,7 +25,7 @@ from langgraph_prompts import prompt_lookups, prompt_of, prompt_slices
 
 AGENT_TIMEOUT = 3600
 VENVS = (".venv", "venv")     # batch_command's: the context's virtual environment, the first of them it holds
-PROGRAMS, CONTEXT, PLUGIN, SETTINGS = {}, ".", ".", ""     # the program sets them after this source
+PROGRAMS, CONTEXT, PLUGIN, SETTINGS = {}, ".", ".", ""     # the graph sets them after this source
 
 
 def reply(outcome, reason=None, content=None, cost=0.0, errors=None, text=None):
@@ -200,7 +200,7 @@ DIRECTIVES = {}     # the person's live directives, read once a run
 
 def directives():
     """The person's live directives, a line each, as `work directives --hook` prints them; empty when it fails or the
-    program names no work script to ask (a runtime run outside a compiled program)."""
+    graph names no work script to ask (a runtime run outside a compiled graph)."""
     if "work" not in PROGRAMS:
         return ""
     if "text" not in DIRECTIVES:

@@ -1,7 +1,7 @@
 """`spec compile --target langgraph` (i1244, decision 0193): the graph declared for an operation as the LangGraph
 adapter runs it, written as a LangGraph state graph by langgraph_source, wiring only: a node per operation of the
 graph spec_graph compiles for it, each but the entry with what runs it, the route command of its service, which
-decides every next request, and the things its entry operation takes (`program`, graph-runner r18-r22, i1383). What
+decides every next request, and the things its entry operation takes (`compiled`, graph-runner r18-r22, i1383). What
 runs a node is the graph adapter contract's,
 `graph.toml` beside the CLI adapter's `cli.toml` (`contract`):
 
@@ -14,7 +14,7 @@ runs a node is the graph adapter contract's,
     role = "implementer"                   # the agent role whose settings it runs with, optional
 
 A node binding's script command runs that command, its plugin agent that agent with the permission mode and the
-allowed tools the binding grants (`grants`). The program names that agent and its agent role (`agent_role`) and no agent
+allowed tools the binding grants (`grants`). The graph names that agent and its agent role (`agent_role`) and no agent
 model nor agent effort (graphs r79, r80): each node run reads the three from the settings (langgraph_choices, decision
 0200). A node of an operation with no node binding is refused, naming every operation a member line that requests it
 requests (`unbound`). A contract with a line out of its form is refused before
@@ -200,10 +200,10 @@ def entered(model, operation):
 
 
 def written(root, operation, home=None):
-    """(the program of the graph declared for `operation` in the specification of the context folder `root`, with its
+    """(the compiled graph of the graph declared for `operation` in the specification of the context folder `root`, with its
     `source`; the gaps `wired` gives), refused where a member line and a routing decision do not meet (graphs r68,
-    r69). The program runs in the context folder `home`, by its settings, `root` when none is given: the base
-    checkout, for a program read from a batch's base revision (batches r405)."""
+    r69). The graph runs in the context folder `home`, by its settings, `root` when none is given: the base
+    checkout, for a graph read from a batch's base revision (batches r418)."""
     import domain_model
     import langgraph_source
     import spec_graph_routes
@@ -216,7 +216,7 @@ def written(root, operation, home=None):
     return found, unanswered
 
 
-def program(root, operation):
+def compiled(root, operation):
     """The graph declared for `operation` as a run is wired (decision 0193): {entry, nodes, route, takes},
     each node but the entry with what runs it, the grants of its agent and its parameters, the route command of its
     service and the things the entry operation takes; no transition and no condition, which the route decides."""
@@ -224,7 +224,7 @@ def program(root, operation):
 
 
 def wired(root, operation):
-    """(`program`'s wiring, the gaps of what its member lines request and do not answer): spec_graph_answers'
+    """(the wiring of `compiled`, the gaps of what its member lines request and do not answer): spec_graph_answers'
     unanswered outcomes and unreplied reasons (graphs r73, r74), which the langgraph target names as notices."""
     import domain_model
     import spec_graph_answers

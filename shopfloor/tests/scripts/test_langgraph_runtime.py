@@ -1,10 +1,10 @@
-"""The runtime of a program `spec compile --target langgraph` writes, wiring only (decision 0193, i1383): a node run's
+"""The runtime of a graph `spec compile --target langgraph` writes, wiring only (decision 0193, i1383): a node run's
 arguments the things of the next request it takes, its routing the route command called with the run's things, the
 node, its outcome, its reply's file and the things its request holds that the route takes; the edges out of a node a
 Send per next request naming a thing beyond the run's own, with the reply it follows, a plain edge for one naming
 only the run's things, a Send of the exit for the exit node; a route's refusal refusing the run with the node runs
 before it, a script's bad usage failing it as broken, a request lacking a thing of the entry operation refused, and a
-run ending with no exit refused naming its last node runs; and the program's source runs alone, its graph built on a
+run ending with no exit refused naming its last node runs; and the graph's source runs alone, its graph built on a
 stand-in of LangGraph's StateGraph that records its nodes and edges."""
 import importlib.util
 import json
@@ -25,9 +25,9 @@ NODE = {"operation": "implementers.build", "invokes": {"script command": "work b
                        {"name": "file", "positional": None, "option": "--file", "flag": False, "kind": None}]}
 
 
-def program(monkeypatch, tmp_path, said):
-    """The program as data with the route command, each script command run giving back `said` of its words."""
-    monkeypatch.setattr(rt, "PROGRAM", {"entry": "batches.run", "nodes": [NODE], "route": ROUTE,
+def graph(monkeypatch, tmp_path, said):
+    """The graph as data with the route command, each script command run giving back `said` of its words."""
+    monkeypatch.setattr(rt, "GRAPH", {"entry": "batches.run", "nodes": [NODE], "route": ROUTE,
                                         "takes": [{"name": "batch", "kind": "batch"}]})
     monkeypatch.setitem(rt.FOLDER, "run", str(tmp_path))
     calls = []
@@ -48,7 +48,7 @@ def test_a_node_run_takes_its_next_request_and_is_routed_with_its_reply(monkeypa
         if command == ROUTE["command"]:
             return rt.reply("returned", content={"requests": [], "ends": {"outcome": "done", "reason": None}})
         return rt.reply("refused", "open question", errors=replied["errors"], text=json.dumps(replied))
-    calls = program(monkeypatch, tmp_path, said)
+    calls = graph(monkeypatch, tmp_path, said)
     request = {"operation": NODE["operation"], "batch": "batch-1", "task": "t1", "file": ["a.py", "b.py"],
                "lines": ["batches#r293"]}
     out = rt.runner(NODE)({"inputs": {"batch": "batch-1"}, "request": request})
@@ -65,7 +65,7 @@ def test_a_node_run_takes_its_next_request_and_is_routed_with_its_reply(monkeypa
 def test_a_request_s_thing_is_spelled_as_the_option_the_route_data_gives_its_name(monkeypatch):
     """i1390: a correction's `review finding` routed as `--finding`, the option the contract spells it with, never
     `--review finding`; a thing the route data names no option for spelled `--<name>`."""
-    monkeypatch.setattr(rt, "PROGRAM", {"route": {**ROUTE, "spells": {"review finding": "--finding"}}})
+    monkeypatch.setattr(rt, "GRAPH", {"route": {**ROUTE, "spells": {"review finding": "--finding"}}})
     request = {"operation": "implementers.correct", "batch": "batch-1", "review finding": "f1", "task": "t1"}
     words = rt.spelled("implementers.correct", {"outcome": "done"}, request, {"batch": "batch-1"}, None)
     assert words == ["batch-1", "--from", "implementers.correct", "--outcome", "done", "--finding", "f1",
@@ -73,7 +73,7 @@ def test_a_request_s_thing_is_spelled_as_the_option_the_route_data_gives_its_nam
 
 
 def test_a_script_s_bad_usage_fails_the_run_as_broken_never_routed(monkeypatch, tmp_path):
-    calls = program(monkeypatch, tmp_path, lambda c, _w: rt.reply("refused", "bad usage",
+    calls = graph(monkeypatch, tmp_path, lambda c, _w: rt.reply("refused", "bad usage",
                                                                  errors=[{"reason": "bad usage", "names": ["x"]}]))
     out = rt.runner(NODE)({"inputs": {"batch": "batch-1"}})
     assert len(calls) == 1 and out["last"]["refused"]["outcome"] == "broken"
@@ -85,7 +85,7 @@ def test_a_script_s_bad_usage_fails_the_run_as_broken_never_routed(monkeypatch, 
 def test_a_route_refusal_refuses_the_run_with_the_node_runs_before_it(monkeypatch, tmp_path):
     """graph-runner r8: the route's reasons and names, and every node run already run with its outcome and cost."""
     untaken = [{"reason": "graph node outcome no graph transition takes", "names": ["graph node:x"]}]
-    program(monkeypatch, tmp_path, lambda c, _w: rt.reply("refused", errors=untaken) if c == ROUTE["command"]
+    graph(monkeypatch, tmp_path, lambda c, _w: rt.reply("refused", errors=untaken) if c == ROUTE["command"]
             else rt.reply("failed", cost=0.5, text="{}"))
     out = rt.runner(NODE)({"inputs": {"batch": "batch-1"}})
     earlier = {"node": "batches.resume", "outcome": "done", "cost": 0.25}
@@ -118,7 +118,7 @@ def test_the_edges_send_a_request_naming_a_thing_and_go_plainly_to_one_naming_on
 def test_a_run_lacking_a_thing_of_its_entry_operation_is_refused_and_one_with_no_exit_names_its_last_runs(
         monkeypatch):
     """graph-runner r20, r22."""
-    monkeypatch.setattr(rt, "PROGRAM", {"entry": "batches.run", "takes": [{"name": "batch", "kind": "batch"}]})
+    monkeypatch.setattr(rt, "GRAPH", {"entry": "batches.run", "takes": [{"name": "batch", "kind": "batch"}]})
     rt.requested({"batch": "batch-1"})
     with pytest.raises(rt.Refusal) as refused:
         rt.requested({})
@@ -149,7 +149,7 @@ class Graph:
 
 def test_the_source_runs_alone_and_builds_its_graph(monkeypatch, tmp_path):
     import langgraph_source
-    program = {"entry": "a", "nodes": [{"operation": "a", "invokes": None},
+    graph = {"entry": "a", "nodes": [{"operation": "a", "invokes": None},
                                        {"operation": "b", "invokes": {"script command": "notes file"}}],
                "route": ROUTE, "takes": []}
     langgraph = types.ModuleType("langgraph")
@@ -157,15 +157,15 @@ def test_the_source_runs_alone_and_builds_its_graph(monkeypatch, tmp_path):
     langgraph.graph.StateGraph = Graph
     monkeypatch.setitem(sys.modules, "langgraph", langgraph)
     monkeypatch.setitem(sys.modules, "langgraph.graph", langgraph.graph)
-    written = tmp_path / "program.py"
-    written.write_text(langgraph_source.source(tmp_path, program))
-    found = importlib.util.spec_from_file_location("program", written)
+    written = tmp_path / "graph.py"
+    written.write_text(langgraph_source.source(tmp_path, graph))
+    found = importlib.util.spec_from_file_location("graph", written)
     space = importlib.util.module_from_spec(found)
     found.loader.exec_module(space)
     built = space.build()
     assert [n for n, _ in built.nodes] == ["a", "b", "exit"] and all(callable(f) for _, f in built.nodes)
     assert built.edges[0] == ("__start__", "a") and ("exit", "__end__") in built.edges
-    assert space.PROGRAM == program and space.CONTEXT == str(tmp_path.resolve())
+    assert space.GRAPH == graph and space.CONTEXT == str(tmp_path.resolve())
     assert not hasattr(space, "holds")      # no condition evaluator: the route decides
 
 
@@ -227,8 +227,8 @@ def test_a_next_node_run_starts_while_another_runs(monkeypatch, tmp_path):
         if command == "work build" and task == "t2":
             seen["t2"] = started.wait(3)
         return rt.reply("done")
-    program(monkeypatch, tmp_path, said)
-    monkeypatch.setitem(rt.PROGRAM, "nodes", [{"operation": "batches.run", "invokes": None}, NODE, finish])
+    graph(monkeypatch, tmp_path, said)
+    monkeypatch.setitem(rt.GRAPH, "nodes", [{"operation": "batches.run", "invokes": None}, NODE, finish])
     final = rt.build().invoke({"inputs": {"batch": "batch-1"}, "cost": 0.0, "trace": [], "runs": []})
     assert seen == {"t2": True}
     assert final["outcome"] == "done" and len(final["runs"]) == 5

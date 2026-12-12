@@ -1,4 +1,4 @@
-"""A program's agent node prompted with its context's project instructions (the adapter's r24, i1452, adapter decision
+"""A graph's agent node prompted with its context's project instructions (the adapter's r24, i1452, adapter decision
 0012): `run_agent` passes the text of each CLAUDE.md from the context folder up to its repository's root, outermost
 first, as `--append-system-prompt`, keeping `--setting-sources ''` and only the grants its node gives; none where the
 context has no CLAUDE.md."""

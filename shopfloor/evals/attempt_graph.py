@@ -1,21 +1,21 @@
-"""One attempt of the unit `graph`: the arm's whole compiled program, batches.run's, run over a standard batch of the
+"""One attempt of the unit `graph`: the arm's whole compiled graph, batches.run's, run over a standard batch of the
 sample product from its entry to its end, then judged. A version of the graph is a git commit, the arm's `plugin`
-(prepare's `arm` compiles its program); a node's agent, agent model and effort are the evaluation's where it sets them.
+(prepare's `arm` compiles its graph); a node's agent, agent model and effort are the evaluation's where it sets them.
 
 `run` and `reserved` are what run.py calls of every unit (attempt_node says the ends). A standard batch is a task whose
 folder holds, beside `item.md`, its other items, each in a file of its id (`i4.md`), all ready: the shop opens one batch
 of them. `budget` of its task.toml is the dollars one agent may spend, the attempt being counted at AGENTS times that
 and no agent started past it (`Agents`); `timeout` the seconds the whole run may take.
 
-Its hidden check is attempt_node's, run once the program has ended, with these in its environment:
+Its hidden check is attempt_node's, run once the graph has ended, with these in its environment:
 
 - SHOP_EVAL_WORKTREE: the worktree of the batch's branch, every delivered item gathered there;
 - SHOP_EVAL_BASE: the commit the branch left `main` at;
 - SHOP_EVAL_REPLY: a JSON file of the run's `outcome` and `reason`, and the `question` its agents asked;
 - SHOP_EVAL_ITEMS: {item: {"status", "question"}} as JSON, the question the one an agent asked of it, else null.
 
-The attempt is `broken` where the run has no end to judge: its time or its dollars were reached, the program stopped,
-or it was refused with no question asked. An agent whose reply the program got over is no such end: what is judged is
+The attempt is `broken` where the run has no end to judge: its time or its dollars were reached, the graph stopped,
+or it was refused with no question asked. An agent whose reply the graph got over is no such end: what is judged is
 the graph. Its time is the whole run's, the shop's own steps included; `agents` tells each agent's."""
 import contextlib
 import dataclasses
@@ -39,13 +39,13 @@ from plumbing import layout
 
 AGENTS = 4     # the agents' budgets an attempt is counted at
 LEAST = 0.01   # dollars: an agent that could be given less is not started
-STEPS = 500    # the most steps a run takes, as the program's main has it
+STEPS = 500    # the most steps a run takes, as the graph's main has it
 FINISH, REVIEW = "batches.finish", "reviews.review"
 REPAIRS = ("implementers.repair", "implementers.correct", "implementers.look at")
 
 
 class Halted(Exception):
-    """The run is ended before the program's own end: its time, its dollars or the provider (`why`)."""
+    """The run is ended before the graph's own end: its time, its dollars or the provider (`why`)."""
 
     def __init__(self, why):
         super().__init__(why)
@@ -62,11 +62,11 @@ def run(attempt, ledger, folder):
         raise prepare.Refused("a whole graph runs on %s: python3 -m pip install %s==%s" % (
             graph_library.NAME, graph_library.NAME, graph_library.VERSION))
     with opened(attempt) as (place, items):
-        program = prepare.program(attempt, place)
+        graph = prepare.graph(attempt, place)
         agents = Agents(ledger, attempt, place)
-        agents.wired(program)
+        agents.wired(graph)
         began = time.monotonic()
-        state = ended(program, {"batch": place.batch})
+        state = ended(graph, {"batch": place.batch})
         seconds = round(time.monotonic() - began, 3)
         kept(folder, attempt, place, agents, state)
         end = judged(attempt, place, items, agents, state)
@@ -110,7 +110,7 @@ def item(place, name):
 
 
 class Agents:
-    """What stands for `subprocess` in the attempt's program. Each agent is an agent_call.Calls' of its own, as several
+    """What stands for `subprocess` in the attempt's graph. Each agent is an agent_call.Calls' of its own, as several
     run at once, with its node's effort and the budget that is left; nothing is started once the run is halted."""
 
     def __init__(self, ledger, attempt, place):
@@ -121,21 +121,21 @@ class Agents:
     def __getattr__(self, name):
         return getattr(subprocess, name)
 
-    def wired(self, program):
-        """The program given this in `subprocess`'s place, the arm's settings over its nodes and the time left to each
+    def wired(self, graph):
+        """The graph given this in `subprocess`'s place, the arm's settings over its nodes and the time left to each
         agent. A prompt is written in the thread that then starts its agent, so it tells whose the next one is."""
         nodes = self.attempt.arm.nodes
-        if hasattr(program, "chosen"):
-            chosen = program.chosen
-            program.chosen = lambda node: {**chosen(node), **attempt_node.given(nodes.get(node["operation"], {}))}
+        if hasattr(graph, "chosen"):
+            chosen = graph.chosen
+            graph.chosen = lambda node: {**chosen(node), **attempt_node.given(nodes.get(node["operation"], {}))}
         else:     # a version that compiles its models in
-            for node in program.PROGRAM["nodes"]:
+            for node in graph.GRAPH["nodes"]:
                 said = nodes.get(node["operation"], {})
                 if said.get("model"):
                     node["model"] = said["model"]
                 if said.get("agent"):
                     node["invokes"] = {**node["invokes"], "plugin agent": said["agent"]}
-        prompt, run_agent = program.prompt, program.run_agent
+        prompt, run_agent = graph.prompt, graph.run_agent
 
         def prompted(node, *more):
             self.node.operation = node["operation"]
@@ -143,7 +143,7 @@ class Agents:
 
         def timed(*words, **more):
             return run_agent(*words, **{**more, "timeout": self.left()})
-        program.subprocess, program.prompt, program.run_agent = self, prompted, timed
+        graph.subprocess, graph.prompt, graph.run_agent = self, prompted, timed
 
     def left(self):
         return max(0.0, self.until - time.monotonic())
@@ -197,19 +197,19 @@ class Agents:
                 "agents": [{k: e[k] for k in ("operation", "session", "seconds", "cost", "requests")} for e in each]}
 
 
-def ended(program, inputs):
-    """The state the program ends with, run as its main runs it: {outcome, reason, runs}, `halted` where it was ended
+def ended(graph, inputs):
+    """The state the graph ends with, run as its main runs it: {outcome, reason, runs}, `halted` where it was ended
     before its own end, by this harness or by a fault of the graph itself."""
     try:
-        program.requested(inputs)
-        return program.ended(program.build().invoke({"inputs": inputs, "cost": 0.0, "trace": [], "runs": []},
+        graph.requested(inputs)
+        return graph.ended(graph.build().invoke({"inputs": inputs, "cost": 0.0, "trace": [], "runs": []},
                                                     {"recursion_limit": STEPS}))
-    except program.Refusal as e:
+    except graph.Refusal as e:
         return {"outcome": e.outcome, "reason": str(e), "runs": e.spent.get("runs") or []}
     except Halted as e:
         return {"outcome": None, "reason": e.why, "runs": [], "halted": True}
-    except (ValueError, LookupError, RecursionError) as e:     # a reply or a graph the program cannot read
-        return {"outcome": None, "reason": "the program stopped: %s: %s" % (type(e).__name__, e), "runs": [],
+    except (ValueError, LookupError, RecursionError) as e:     # a reply or a state the graph cannot read
+        return {"outcome": None, "reason": "the graph stopped: %s: %s" % (type(e).__name__, e), "runs": [],
                 "halted": True}
 
 
@@ -267,7 +267,7 @@ def git(place, *words):
 
 
 def kept(folder, attempt, place, agents, state):
-    """Each agent's whole reply, the state the program ended with and the change on each branch of the batch, kept
+    """Each agent's whole reply, the state the graph ended with and the change on each branch of the batch, kept
     beside the attempt's end."""
     folder.mkdir(parents=True, exist_ok=True)
     for _, call in agents.held:
