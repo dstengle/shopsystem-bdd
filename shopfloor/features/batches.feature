@@ -3543,55 +3543,6 @@ Feature: Batches
     And the batch brief b2 holds the chore check c2
     And the chore check c2 holds the workspace w1
 
-  @g394 @r394
-  Scenario: A resumed batch whose every task of an item still in it is done and that has no open review finding to fix now is submitted
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is not `needs-input`
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
-    And the batch b1 has no proposed change
-    And the batches service resumes the batch b1
-    When the batches service completes the request to resume the batch b1
-    Then the driver submits the batch b1
-
-  @g395 @r395
-  Scenario: A resumed batch whose every task of an item still in it is done has every open review finding to fix now corrected
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And the status of the item i1 is not `needs-input`
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
-    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
-    And a proposed change p1
-    And the batch b1 has the proposed change p1
-    And a review finding r1
-    And the review finding r1 is on the proposed change p1
-    And the status of the review finding r1 is `open`
-    And the triage of the review finding r1 is `fix now`
-    And the batches service resumes the batch b1
-    And a review finding r3
-    And the review finding r3 is on the proposed change p1
-    And the triage of the review finding r3 is `fix now`
-    And the status of the review finding r3 is `open`
-    And a review finding r4
-    And the review finding r4 is on the proposed change p1
-    And the triage of the review finding r4 is `fix now`
-    And the status of the review finding r4 is `open`
-    And a review finding r5
-    And the review finding r5 is on the proposed change p1
-    And the triage of the review finding r5 is `fix now`
-    And the status of the review finding r5 is `corrected`
-    When the batches service completes the request to resume the batch b1
-    Then the driver corrects the review finding r3
-    And the driver corrects the review finding r4
-    And the driver does not correct the review finding r5
-
   @g396 @r396
   Scenario: A resumed batch has each running task whose only kept change citing its item is an amendment built with the batch brief (case 1)
     Given a batch b1
@@ -3889,3 +3840,39 @@ Feature: Batches
     And the batch b1 has the program run p1
     When the person runs the batch b1 without the program driver
     Then the batches service does not keep the program run p1
+
+  @g411 @r411
+  Scenario: A resumed batch whose every task of an item still in it is done, with no open review finding to fix now of such an item, is submitted
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is not `needs-input`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And no review of the batch b1 holds a review finding whose triage is `fix now` whose status is `open` that cites an item whose status is `in-batch`
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the driver submits the batch b1
+
+  @g412 @r412
+  Scenario: A resumed batch whose every task of an item still in it is done has each open review finding to fix now of such an item corrected
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `pending` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
+    And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
+    And a review r1
+    And the batch b1 has the review r1
+    And a review finding r2
+    And the review r1 holds the review finding r2
+    And the status of the review finding r2 is `open`
+    And the triage of the review finding r2 is `fix now`
+    And an item i1
+    And the batch b1 holds the item i1
+    And the review finding r2 cites the item i1
+    And the status of the item i1 is not `needs-input`
+    And the batches service resumes the batch b1
+    When the batches service completes the request to resume the batch b1
+    Then the driver corrects the review finding r2
