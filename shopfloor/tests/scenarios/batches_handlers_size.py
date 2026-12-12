@@ -1,5 +1,5 @@
 """Handlers of batches' scenario of a task whose kept change pushes a Python file over the size limit (r300, i1343),
-each taking only a step of a scenario of its group (`mine`), first in its key's chain.
+and whose scenario breaks too (r444, the scenario and its failure batches_handlers_failure_named's), each taking only a step of a scenario of its group (`mine`), first in its key's chain.
 
 Over batches_world's batch, the running task's branch is given one more commit after the world's, citing its item,
 that adds a Python file of the code (`layout.DEFAULT["code"]`) one line longer than the limit the Given names;
@@ -14,7 +14,7 @@ from plumbing import layout
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 four, parts = F.four, F.parts
 B = sys.modules["shop_backlog_world"]
-GROUPS = {"g300"}
+GROUPS = {"g300", "g444"}
 
 
 def mine(step):

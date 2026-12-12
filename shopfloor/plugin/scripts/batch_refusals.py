@@ -21,10 +21,14 @@ RAN = re.compile(r"the tests `[^`]*` failed in ")     # batch_tasks.tests_pass's
 
 
 def reason(refusal, failed=()):
-    """The reason of the refusal `refusal` (its text) of a run that failed the tests `failed`: one line."""
-    first = next((line.strip() for line in str(refusal).splitlines() if line.strip()), "")
-    first = RAN.sub("the tests failed in ", first)
-    return first.rstrip(":") + ("; failed: %s" % ", ".join(sorted(failed)) if failed else "")
+    """The reason of the refusal `refusal` (or its text) of a run that failed the tests `failed`: one line; of a refusal
+    of several checks (shop_refused's `RefusedAll`), the first line of each, so a repair of one of them is another
+    reason."""
+    def first(text):
+        line = next((line.strip() for line in str(text).splitlines() if line.strip()), "")
+        return RAN.sub("the tests failed in ", line).rstrip(":")
+    said = "; ".join(first(one) for one in getattr(refusal, "parts", None) or [refusal])
+    return said + ("; failed: %s" % ", ".join(sorted(failed)) if failed else "")
 
 
 def where(root, key):

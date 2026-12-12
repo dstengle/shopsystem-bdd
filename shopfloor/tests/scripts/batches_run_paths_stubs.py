@@ -22,6 +22,7 @@ import batch_advance
 import batch_brief
 import batch_broken
 import batch_close
+import batch_commits
 import batch_findings
 import batch_plan
 import batch_queries
@@ -127,11 +128,11 @@ class Stubs:
 
     def finish(self, batch, tid):
         """`work batch done`: a commit on the task's branch citing no item it may cite refused as the shop refuses it
-        (batch_tasks' `unmergeable`, r346), else the path's next queued refusal, each counted; else the task done."""
+        (batch_commits' `unmergeable`, r346), else the path's next queued refusal, each counted; else the task done."""
         key, held = "%s-%s" % (batch, tid), self.batch()
         task = batch_plan.task(held, tid)
         since = batch_tasks.lines_commit(self.root, held, task)
-        bare = batch_tasks.unmergeable(self.root, since, task.branch, batch_tasks.citable(self.root, held, task), held)
+        bare = batch_commits.unmergeable(self.root, since, task.branch, batch_tasks.citable(self.root, held, task), held)
         if bare:
             batch_refusals.count(self.root, key, batch_tasks.UNCITED)
             return refused(batch_tasks.UNCITED, ["kept change:%s" % bare[0].split()[0]])

@@ -36,7 +36,8 @@ const SAVED = {
 }
 
 const RULES = `Work from the base checkout ${ROOT} unless told a worktree. Run \`unset GH_TOKEN\` before any git push or gh call. Never use git stash or Claude Code's memory. Run only your own scenarios and the tests your change reaches, never the whole suite: work batch done runs the tests a change reaches and work batch review the whole suite, and several agents run at once on one machine. The person's live directives apply to you:\n${DIRECTIVES}`
-const LINT = `Before you reply, run your task's lint command as the brief gives it (\`shop tools check --root <your worktree> --base <the batch's base>\`), so it checks your own change against the batch's base, not the task's lay commit, and never the base checkout.`
+// Said to a correction alone: no finish follows it (batches r269), and a finish lints the task's change itself (i1464).
+const LINT = `Before you reply, where [code] rules of ${ROOT}/.shop/delivery.toml holds \`layout\`, lint your change: run \`${SHOP} tools check --root <the context folder in your worktree> --base <forked_from of ${ROOT}/.shop/batches/${N}/plan.md>\`, the batch's base, not the task's lay commit, and never the base checkout.`
 // Said where a fix task merges a branch: a merge that changes a feature file is refused again (batches r379, i1504).
 const FEATURES = `A feature file (a path under the features folder) is never part of the merge: do not settle, edit or generate one. Merge with \`git merge --no-commit\` and, before the merge commit, run \`git checkout HEAD -- <the feature file>\` for each one the merge changed or left in conflict, so it keeps your branch's version as it stood before the merge; one your branch does not hold stays as the merge brings it. The shop writes the features again from the specification when it submits the batch.`
 
@@ -100,7 +101,7 @@ async function advance(round, questions = [], command = '') {
 }
 
 function implementerBrief(step, t) {
-  return `You build task ${t.task} of ${B}: item ${t.item}, branch ${t.branch}. Your brief is the batch brief at ${step['batch brief']}: read it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore files and check, and its acceptance command are there; \`git worktree list\`, run from ${ROOT}, prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every commit ends with \`Item: ${t.item}\`. A mismatch your own change made (a contract test such as test_adapter_cli_check failing) you fix on your task's branch before you reply done. ${LINT}\n\n${RULES}\n\nReply with what you built and your commits, or with one question.`
+  return `You build task ${t.task} of ${B}: item ${t.item}, branch ${t.branch}. Your brief is the batch brief at ${step['batch brief']}: read it and build your task as its step 4 and your agent definition say (its worktree, its requirement ids or chore files and check, and its acceptance command are there; \`git worktree list\`, run from ${ROOT}, prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every commit ends with \`Item: ${t.item}\`. A mismatch your own change made (a contract test such as test_adapter_cli_check failing) you fix on your task's branch before you reply done.\n\n${RULES}\n\nReply with what you built and your commits, or with one question.`
 }
 
 // implementers.build of every running task with the batch brief (batches r263): its open questions returned.
@@ -114,7 +115,7 @@ async function build(step) {
 // question returned. At the third, advance parks the item itself, the reason its question (r290).
 async function repair(step) {
   const t = step.task
-  const reply = await agent(`Task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) was built, but \`work batch done\` refused it${step['refused finishes'] > 1 ? ` (${step['refused finishes']} times in a row for this reason; a third parks the item)` : ''}:\n\n${step.refused}\n\nFailed tests: ${JSON.stringify(step['failed tests'] || [])}\n\nFix what the refusal names on the task's branch, in its worktree (\`git worktree list\`, run from ${ROOT}, prints it), commits ending with \`Item: ${t.item}\`. The batch brief is ${step['batch brief'] || `.shop/worktrees/${B}-driver/brief.md under ${ROOT}`}. ${LINT}\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
+  const reply = await agent(`Task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) was built, but \`work batch done\` refused it${step['refused finishes'] > 1 ? ` (${step['refused finishes']} times in a row for this reason; a third parks the item)` : ''}:\n\n${step.refused}\n\nFailed tests: ${JSON.stringify(step['failed tests'] || [])}\n\nFix what the refusal names on the task's branch, in its worktree (\`git worktree list\`, run from ${ROOT}, prints it), commits ending with \`Item: ${t.item}\`. The batch brief is ${step['batch brief'] || `.shop/worktrees/${B}-driver/brief.md under ${ROOT}`}.\n\n${RULES}\n\nReply with what you fixed and your commits, or with one question.`,
     { label: `${B} ${t.task} ${t.item} fix done`, phase: 'Build', agentType: 'shopfloor:batch-implementer', schema: REPLY, model: step['agent model'] })
   return asked([reply], [t])
 }
@@ -172,7 +173,7 @@ async function settle(step) {
       : kept
       ? `The commit ${kept} on ${t.branch} cites no item of the batch: amend it (or reword it in a rebase of the task's own commits) so its message ends with the trailer \`Item: ${t.item}\` as its last paragraph.`
       : `The whole-suite run of work batch review failed on ${t.branch}: fix the failed tests ${JSON.stringify(step['failed tests'] || [])}, commits ending with \`Item: ${t.item}\`.`
-    return agent(`You fix task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) in its worktree (\`git worktree list\`, run from ${ROOT}, prints it). ${what} Run only the tests your change reaches; never work batch review, never the whole suite: advance submits the batch once you are done. ${LINT}\n\n${RULES}\n\nReply with what you did and your commits, or with one question.`,
+    return agent(`You fix task ${t.task} of ${B} (item ${t.item}, branch ${t.branch}) in its worktree (\`git worktree list\`, run from ${ROOT}, prints it). ${what} Run only the tests your change reaches; never work batch review, never the whole suite: advance submits the batch once you are done.\n\n${RULES}\n\nReply with what you did and your commits, or with one question.`,
       { label: `${B} ${t.task} ${t.item} fix task`, phase: 'Fix', agentType: 'shopfloor:batch-implementer', model: step['agent model'] })
   }))
 }

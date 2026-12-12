@@ -26,3 +26,16 @@ class Refused(Exception):
 
     def __str__(self):
         return self.spelled()
+
+
+class RefusedAll(Refused):
+    """One refusal of several checks that failed: `parts`, each check's own refusal, said one after another, its
+    reason and names those of every part (domain_envelope gives one error a part)."""
+
+    def __init__(self, parts):
+        self.parts = list(parts)
+        super().__init__(reason="; ".join(str(p.reason) for p in self.parts),
+                         names=[name for p in self.parts for name in p.names])
+
+    def spelled(self, spell=None):
+        return "\n\n".join(p.spelled(spell) for p in self.parts)

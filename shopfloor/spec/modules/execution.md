@@ -83,7 +83,7 @@ object shared workspace kind of workspace
 service batches
   operation open(batch)  outcomes: done → the batch | refused: no shared store, issue host denying access, shared store unreachable
   operation resume(batch)  outcomes: done
-  operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path, Python file exceeding the size limit, kept change citing no item, breaking scenario, kept change joining a requirement group, changelog entry mentioning a retired name
+  operation finish(task, batch)  outcomes: done | refused: chore breaking, file outside the chore, kept change touching a feature, Python file adding a layout path, Python file exceeding the size limit, kept change citing no item, breaking scenario, kept change joining a requirement group, changelog entry mentioning a retired name, Python file adding a finding, step with no handler
   operation park(item, batch, question)  outcomes: done
   operation submit(batch)  outcomes: done → the proposed change | refused: task not done, kept change citing no item, batch with no base merge, conflicting kept change, breaking scenario
   operation merge(proposed change)  outcomes: done
@@ -270,18 +270,12 @@ object batch brief kind of text
   relations: holds → batch rule (many)
   relations: holds → batch summary form (many)
   relations: holds → test invocation (many)
-  relations: holds → lint command (many)
-  relations: holds → audit command (many)
+  relations: holds → lint check (many)
+  relations: holds → audit check (many)
   relations: holds → chore check (many)
 
 object refused conclude
   relations: has → reason (one)
-
-object lint command kind of text
-  relations: holds → workspace | base revision (many)
-
-object audit command kind of text
-  relations: holds → workspace (many)
 
 object plugin tool
 
@@ -325,4 +319,8 @@ object test invocation kind of text
   relations: holds → workspace (many)
 
 object retired name
+
+object lint check kind of text
+
+object audit check kind of text
 ```

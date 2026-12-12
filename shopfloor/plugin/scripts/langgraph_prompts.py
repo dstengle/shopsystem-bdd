@@ -81,17 +81,17 @@ PROMPTS = {
         "files and check, and its acceptance command are there; `git worktree list`, run from {root}, "
         "prints each running task's worktree). Notes on the item may name an earlier branch to cherry-pick from. Every "
         "commit ends with `Item: {item}`. A mismatch your own change made (a contract test such as "
-        "test_adapter_cli_check failing) you fix on your task's branch before you reply done. {lint}\n\n{rules}\n\n"
+        "test_adapter_cli_check failing) you fix on your task's branch before you reply done.\n\n{rules}\n\n"
         "Reply with what you built and your commits, or with one question."),
     "repair": (
         "Task {task} of {batch} (item {item}, branch {branch}) was built, but `work batch done` refused it{times}:\n\n"
         "{refused}\n\nFailed tests: {failed}\n\nFix what the refusal names on the task's branch, in its worktree "
-        "(`git worktree list`, run from {root}, prints it), commits ending with `Item: {item}`.{brief} "
-        "{lint}\n\n{rules}\n\nReply with what you fixed and your commits, or with one question."),
+        "(`git worktree list`, run from {root}, prints it), commits ending with `Item: {item}`.{brief}"
+        "\n\n{rules}\n\nReply with what you fixed and your commits, or with one question."),
     "settle": (
         "You fix task {task} of {batch} (item {item}, branch {branch}) in its worktree (`git worktree list`, "
         "run from {root}, prints it). {what} Run only the tests your change reaches; never work batch review, never "
-        "the whole suite: advance submits the batch once you are done. {lint}\n\n{rules}\n\n"
+        "the whole suite: advance submits the batch once you are done.\n\n{rules}\n\n"
         "Reply with what you did and your commits, or with one question."),
     "merge": (
         "Its branch conflicts with {merge} in {files}: merge {merge} into {branch} and settle each file but a feature file "
@@ -123,9 +123,10 @@ PROMPTS = {
         "{step}\n\n{rules}"),
     "review": "{brief}",
 }
-PROMPT_LINT = ("Before you reply, run your task's lint command as the brief gives it (`shop tools check --root <your "
-               "worktree> --base <the batch's base>`), so it checks your own change against the batch's base, not "
-               "the task's lay commit, and never the base checkout.")    # build, repair, correct (i1432, i1438)
+PROMPT_LINT = ("Before you reply, where [code] rules of {root}/.shop/delivery.toml holds `layout`, lint your change: run "
+               "`{shop} tools check --root <the context folder in your worktree> --base <forked_from of "
+               "{root}/.shop/batches/{n}/plan.md>`, the batch's base, not the task's lay commit, and never the base "
+               "checkout.")    # correct's alone: no finish follows a correction (r269), and a finish lints itself (i1464)
 PROMPT_FEATURES = (     # merge's and remerge's: a merge that changes one is refused again (batches r379, i1504)
     "A feature file (a path under the features folder) is never part of the merge: do not settle, edit or generate "
     "one. Merge with `git merge --no-commit` and, before the merge commit, run `git checkout HEAD -- <the feature "
@@ -209,7 +210,8 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
     things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
-              "times": prompt_times(request), "step": prompt_step(request), "lint": PROMPT_LINT,
+              "times": prompt_times(request), "step": prompt_step(request),
+              "lint": PROMPT_LINT.format(root=root, shop=shop, n=str(batch).replace("batch-", "")),
               "features": PROMPT_FEATURES,
               "look": PROMPT_LOOK.format(root=root),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),

@@ -42,13 +42,11 @@ def test_the_acceptance_tests_run_by_the_checkouts_virtual_environment(tmp_path,
     assert "`%s %s features test --root " % (python, SCRIPTS / "shop") in _brief(tmp_path, monkeypatch)
 
 
-def test_a_context_with_no_step_vocabulary_is_told_there_is_nothing_to_audit(tmp_path, monkeypatch):
-    """i1502: the audit is refused there, so the brief says so; with the plugin's own step vocabulary it does not."""
+def test_a_context_with_no_step_vocabulary_is_told_of_no_audit_and_no_lint(tmp_path, monkeypatch):
+    """r442, i1502: a finish runs both itself and no audit there (test_batch_finish), so no brief speaks of either."""
     _built(tmp_path)
-    assert batch_driver.UNAUDITED not in _brief(tmp_path, monkeypatch)
-    monkeypatch.setattr(batch_driver.features_registry.plugin_home, "HOME", tmp_path / "installed")
     text = _brief(tmp_path, monkeypatch)
-    assert batch_driver.UNAUDITED in text and "- Audit command (in the worktree): " in text
+    assert "vocab --check" not in text and "Nothing to audit" not in text and "tools check" not in text
 
 
 def test_a_context_with_its_bindings_and_contract_gets_no_first_batch_section(tmp_path, monkeypatch):

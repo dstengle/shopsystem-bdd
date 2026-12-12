@@ -6,10 +6,7 @@ It names the batch and its base checkout, each task with its worktree, branch, i
 agent follows (building-a-batch) by its loop on `work batch advance` and what each step it returns asks (b1004), each
 task's acceptance tests run as `shop features test`, with the plugin's pytest plugin (`-p work_items`), by the base
 checkout's virtual environment's whole path where it holds one (b940), a command that holds no variable (i1341),
-where the settings file holds the layout code rule each task's lint command, `shop tools check` rooted at its worktree
-against the batch's base revision (i1432, r383, r384), each task's audit command, `shop features vocab --check`
-rooted at its worktree, so a step with no handler is found before its finish (i1437, r388), said to have
-nothing to audit where no step vocabulary exists (features_registry, i1502), and, for a context's first
+no lint and no audit, which `work batch done` runs itself (batch_lint, batch_audit, r442), and, for a context's first
 batch (a laid capability with no test module, or a domain model with no `spec/adapters/cli.toml`), how its first task
 makes the step bindings, the program and the adapter contract (b389), the command prefix every push and gh call takes
 when `[batch] push` of `.shop/delivery.toml` gives one, the rules every subagent is given (the plugin's own, then
@@ -24,8 +21,6 @@ import backlog_items
 import backlog_lines
 import batch_plan
 import batch_summary
-import delivery_settings
-import features_registry
 import spec_modules
 from batch_command import interpreter
 from batch_git import SCRIPTS, delivery, tree_path, trees_dir
@@ -33,8 +28,6 @@ from plumbing import layout, plugin_home
 from plumbing.shop_files import Refused
 
 SKILL = "shopfloor:building-a-batch"
-UNAUDITED = ("- Nothing to audit: this context holds no step vocabulary, so the audit command is refused; leave it out, "
-             "the acceptance tests run every step")
 
 RULES = (
     ("Read the repository's CLAUDE.md in its worktree and follow it, and its code map (docs/reference/code-map.md "
@@ -53,7 +46,9 @@ RULES = (
      "reworded line whose behaviour exists; its steps are confirmed against the line as now worded, its id taken out "
      "of `unbuilt:`, and the reply says so. Of a line that is no reword, a test step is too loose: tighten it."),
     ("There is no brief or result file: reply with what was built and its commits, or with one question, never a "
-     "guess. `shop work batch done` runs the whole suite in the worktree and refuses with its last lines."),
+     "guess. `shop work batch done` runs the tests the change reaches, a chore's check, the lint of what the change "
+     "adds and the audit of the item's steps in the worktree itself, and a refusal names each that failed with its "
+     "output: run none of those but your own scenarios or check."),
 )
 
 
@@ -81,8 +76,6 @@ def batch_rules(root):
 
 def _tasks(root, batch, picked):
     python = shlex.quote(str(interpreter(root) or "python3"))     # the checkout's: a worktree holds none (b940)
-    linted = "layout" in delivery_settings.code_rules(delivery(root))     # the layout rule held (r383, r384)
-    audited = features_registry.vocabulary(root) is not None     # else the audit is refused (scenarios r54, i1502)
     out = []
     for task, item in zip(batch.tasks, picked):
         tree = tree_path(root, "%s-%s" % (batch.name, task.task))
@@ -101,12 +94,6 @@ def _tasks(root, batch, picked):
                             "- Acceptance tests (in the worktree): %s" % tests,
                             *(["- Step bindings: none yet; this task writes %s (see `## A fresh context`)"
                                % ", ".join(unbound)] if unbound else [])]),
-                *(["- Lint command (in the worktree): `%s %s tools check --root %s --base %s`" % (    # i1432
-                    python, shlex.quote(str(SCRIPTS / "shop")), shlex.quote(str(tree)), batch.forked_from)]
-                  if linted else []),
-                "- Audit command (in the worktree): `%s %s features vocab --check --root %s`" % (     # r388, i1437
-                    python, shlex.quote(str(SCRIPTS / "shop")), shlex.quote(str(tree))),
-                *([] if audited else [UNAUDITED]),
                 "- Subagent description: `%s %s %s`" % (batch.name, task.task, item.name), ""]
     return out
 
