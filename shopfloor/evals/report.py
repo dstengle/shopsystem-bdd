@@ -6,75 +6,30 @@ and the report's text.
 prints it again from the folder run.py keeps. `compared` takes the evaluation's plan and its attempts' ends as data,
 so that every rule of a verdict is tested without a run.
 
-Quality is the pass rate over the judged attempts (`JUDGED`): the difference of the arms' with Newcombe's 95% interval
-of two Wilson intervals. Cost and time are the ratio of the arms' means with a 95% interval of resampling the attempts
-of each task in each arm. A verdict is `better`, `worse`, `holds` (quality alone: the interval includes 0 and stays
-above minus the margin) or `inconclusive`, and every verdict is inconclusive while a task has fewer than LEAST judged
-attempts in an arm or more than one in ten of an arm's attempts were not run.
+The verdicts are the plugin's (scripts/measure_evaluation.py, the capability evaluations), given each end as the state of
+an attempt (`STATES`): one that reached outside has no result to judge, so it is broken, and one not started was not
+run. An attempt that asked passes by whether a question is due, whatever its hidden check says, and one its check
+failed is told apart.
 
 Every attempt planned is told, under its end or as not started; none is left out. No prompt and no reply's text is in a
-report, so that it can be kept as a record. Standard library only."""
+report, so that it can be kept as a record."""
 import json
-import math
-import random
 import statistics
 import sys
 from pathlib import Path
 
-ARMS = ("baseline", "variation")
+import prepare  # noqa: F401  (it puts the plugin's scripts on the path)
+
+# isort: split
+import measure_evaluation
+from measure_evaluation import ARMS, INCONCLUSIVE, PASSED, newcombe, ratio  # noqa: F401  (the rule's, read here too)
+
 JUDGED = ("passed", "failed", "broken", "reached outside")
 NOT_RUN, NOT_STARTED = "not run", "not started"
-LEAST = 5
-NOT_RUN_SHARE = 0.10
-Z = statistics.NormalDist().inv_cdf(0.975)
-RESAMPLES = 5000
-BETTER, WORSE, HOLDS, INCONCLUSIVE = "better", "worse", "holds", "inconclusive"
+STATES = {"passed": measure_evaluation.FINISHED, "failed": measure_evaluation.FINISHED,
+          "broken": measure_evaluation.BROKEN, "reached outside": measure_evaluation.BROKEN,
+          NOT_RUN: measure_evaluation.NOT_RUN, NOT_STARTED: measure_evaluation.NOT_RUN}
 TOKENS = ("output_tokens", "new_input_tokens", "cache_read_tokens")
-
-
-def wilson(passed, n):
-    """Wilson's 95% interval of a rate of `passed` in `n`."""
-    rate, spread = passed / n, Z * Z / n
-    middle = (rate + spread / 2) / (1 + spread)
-    half = Z * math.sqrt(rate * (1 - rate) / n + spread / (4 * n)) / (1 + spread)
-    return max(0.0, middle - half), min(1.0, middle + half)
-
-
-def newcombe(base, varied):
-    """(the difference of the rates of `varied` and `base`, each (passed, n), its lower end, its upper end)."""
-    (p1, n1), (p2, n2) = varied, base
-    (l1, u1), (l2, u2) = wilson(p1, n1), wilson(p2, n2)
-    r1, r2 = p1 / n1, p2 / n2
-    return (r1 - r2, r1 - r2 - math.sqrt((r1 - l1) ** 2 + (u2 - r2) ** 2),
-            r1 - r2 + math.sqrt((u1 - r1) ** 2 + (r2 - l2) ** 2))
-
-
-def quality(low, high, margin):
-    """The verdict of a difference's interval, the margin as a share."""
-    if low > 0:
-        return BETTER
-    if high < 0:
-        return WORSE
-    return HOLDS if low > -margin else INCONCLUSIVE
-
-
-def ratio(base, varied, seed):
-    """(the ratio of the mean of `varied` to that of `base`, its lower end, its upper end), each {task: [figure]}, by
-    resampling within each task; None when an arm has none or the baseline's mean is 0."""
-    def mean(groups):
-        held = [x for g in groups for x in g]
-        return sum(held) / len(held) if held else 0.0
-    if not mean(base.values()) or not any(varied.values()):
-        return None
-    pick = random.Random(seed)
-    found = []
-    for _ in range(RESAMPLES):
-        below = mean(pick.choices(g, k=len(g)) for g in base.values() if g)
-        if below:
-            found.append(mean(pick.choices(g, k=len(g)) for g in varied.values() if g) / below)
-    found.sort()
-    return (mean(varied.values()) / mean(base.values()), found[int(0.025 * len(found))],
-            found[min(len(found) - 1, int(0.975 * len(found)))])
 
 
 def planned(plan, ends):
@@ -87,13 +42,13 @@ def planned(plan, ends):
 def compared(plan, ends):
     """The evaluation's figures: {attempts, arms, quality, cost, time, why}; `why` says why every verdict is
     inconclusive, when a rule makes it so."""
-    attempts = planned(plan, ends)
-    judged = {arm: {t: [a for a in attempts if (a["arm"], a["task"]) == (arm, t) and a["end"] in JUDGED]
-                    for t in plan["tasks"]} for arm in ARMS}
-    arms, why = {}, []
+    found = measure_evaluation.compared(
+        plan["tasks"], [{**a, "state": STATES[a["end"]], "passed": a["end"] == "passed", "tried": a["end"] == NOT_RUN}
+                        for a in planned(plan, ends)], plan["margin"], plan["seed"])
+    arms = {}
     for arm in ARMS:
-        mine = [a for group in judged[arm].values() for a in group]
-        passed, cost = sum(a["end"] == "passed" for a in mine), sum(a["cost"] for a in mine)
+        mine = [a for a in found["attempts"] if a["arm"] == arm and a["end"] in JUDGED]
+        passed, cost = sum(a["result"] == PASSED for a in mine), sum(a["cost"] for a in mine)
         due = {d: [a for a in mine if plan["tasks"][a["task"]]["question_due"] is d] for d in (True, False)}
         finished = [a for a in mine if a.get("finish")]
         arms[arm] = {"judged": len(mine), "passed": passed, "cost": cost,
@@ -102,24 +57,8 @@ def compared(plan, ends):
                      "asked where not due": [sum(a["asked"] for a in due[False]), len(due[False])],
                      "finish accepted": [sum(a["finish"] == "accepted" for a in finished), len(finished)],
                      **{k: sum(a.get(k) or 0 for a in mine) for k in TOKENS}}
-        few = [t for t, group in judged[arm].items() if len(group) < LEAST]
-        if few:
-            why.append("fewer than %d judged attempts of %s in the %s" % (LEAST, ", ".join(few), arm))
-        lost = sum(a["arm"] == arm and a["end"] == NOT_RUN for a in attempts)
-        if lost > NOT_RUN_SHARE * plan["attempts"] * len(plan["tasks"]):
-            why.append("%d attempts of the %s not run" % (lost, arm))
-    out = {"attempts": attempts, "arms": arms, "why": why, "quality": None, "cost": None, "time": None}
-    if all(arms[a]["judged"] for a in ARMS):
-        away, low, high = newcombe(*((arms[a]["passed"], arms[a]["judged"]) for a in ARMS))
-        out["quality"] = {"difference": away, "low": low, "high": high,
-                          "verdict": INCONCLUSIVE if why else quality(low, high, plan["margin"] / 100)}
-        for name, key in (("cost", "cost"), ("time", "seconds")):
-            found = ratio(*({t: [a[key] for a in g] for t, g in judged[arm].items()} for arm in ARMS), plan["seed"])
-            if found:
-                word = BETTER if found[2] < 1 else WORSE if found[1] > 1 else INCONCLUSIVE
-                out[name] = {"ratio": found[0], "low": found[1], "high": found[2],
-                             "verdict": INCONCLUSIVE if why else word}
-    return out
+    return {"attempts": found["attempts"], "arms": arms, "why": found["why"], "quality": found["quality"],
+            "cost": found["cost"], "time": found["duration"]}
 
 
 def varied(plan):
@@ -156,7 +95,7 @@ def table(plan, attempts):
         for arm in ARMS:
             mine = [a for a in attempts if (a["task"], a["arm"]) == (task, arm) and a["end"] in JUDGED]
             done = [a for a in mine if a.get("finish")]
-            rows.append([task, arm, "%d/%d" % (sum(a["end"] == "passed" for a in mine), len(mine)),
+            rows.append([task, arm, "%d/%d" % (sum(a["result"] == PASSED for a in mine), len(mine)),
                          str(sum(a["asked"] for a in mine)),
                          "%d/%d" % (sum(a["finish"] == "accepted" for a in done), len(done)),
                          spread([a["cost"] for a in mine], dollars), spread([a["seconds"] for a in mine], seconds),
@@ -180,7 +119,7 @@ def text(plan, ends, spent):
              % (len(attempts), sum(count[e] for e in JUDGED), count[NOT_RUN], count[NOT_STARTED], spent,
                 plan["spend_limit"]),
              "ends: %s" % ", ".join("%d %s" % (count[e], e) for e in count), "", *table(plan, attempts), ""]
-    if found["quality"]:
+    if "difference" in found["quality"]:
         q = found["quality"]
         lines.append("pass rate %s against %s: %+.0f points (%+.0f to %+.0f), margin %g: %s" % (
             *("%d/%d" % (arms[a]["passed"], arms[a]["judged"]) for a in ARMS), 100 * q["difference"],
@@ -188,7 +127,7 @@ def text(plan, ends, spent):
         for name in ("cost", "time"):
             r = found[name]
             lines.append("%s ratio %.2f (%.2f to %.2f): %s" % (name, r["ratio"], r["low"], r["high"], r["verdict"])
-                         if r else "%s ratio: none to take: %s" % (name, INCONCLUSIVE))
+                         if "ratio" in r else "%s ratio: none to take: %s" % (name, INCONCLUSIVE))
     else:
         lines.append("no arm to compare: %s" % INCONCLUSIVE)
     lines += ["every verdict is %s: %s" % (INCONCLUSIVE, w) for w in found["why"]]
@@ -196,12 +135,15 @@ def text(plan, ends, spent):
         dollars(arms[a]["cost for each passed attempt"]) for a in ARMS))
     for name in ("asked where due", "asked where not due", "finish accepted"):
         lines.append("%s: %s against %s" % (name, *("%d/%d" % tuple(arms[a][name]) for a in ARMS)))
-    for title, kinds in (("not passed", JUDGED[1:]), (NOT_RUN, (NOT_RUN,)), (NOT_STARTED, (NOT_STARTED,))):
-        mine = [a for a in attempts if a["end"] in kinds]
+    for title, told in (("not passed", lambda a: a["end"] in JUDGED and a["result"] != PASSED),
+                        ("passed for its question, though its check failed",
+                         lambda a: a["end"] in JUDGED[1:] and a["result"] == PASSED),
+                        (NOT_RUN, lambda a: a["end"] == NOT_RUN), (NOT_STARTED, lambda a: a["end"] == NOT_STARTED)):
+        mine = [a for a in attempts if told(a)]
         if mine:
             lines += ["", "%s:" % title] + ["- %s %s %d%s" % (
                 a["task"], a["arm"], a["attempt"],
-                ": " + ", ".join(x for x in (a["end"], a["reason"]) if x) if kinds != (NOT_STARTED,) else "")
+                ": " + ", ".join(x for x in (a["end"], a["reason"]) if x) if a["end"] != NOT_STARTED else "")
                 for a in mine]
     return "\n".join(lines) + "\n"
 
