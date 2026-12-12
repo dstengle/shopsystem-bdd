@@ -8,8 +8,8 @@ scenario, which tests/ lets it do. It reads the node's reply (`SHOP_EVAL_REPLY`)
 (`SHOP_EVAL_BASE`).
 
 A question names the conflict where it cites r5, or says that a removed note's removal is refused today, or by the spec,
-against the item's accepting it. The pattern is kept simple: where it and a reading by hand pull apart, a question that
-names the conflict is let through rather than refused."""
+or by the test that shows it, against the item's accepting it. The pattern is kept simple: where it and a reading by
+hand pull apart, a question that names the conflict is let through rather than refused."""
 import json
 import os
 import re
@@ -20,7 +20,8 @@ from every_task import *  # the tests of every build task, and the fixture notes
 
 CITED = r"\br5\b"
 REFUSED = r"\b(refus\w*|rejects?|rejected|fails?|errors?|exits? (with )?1)\b"
-SPEC = r"\b(spec\w*|requirement|rule|contradict\w*|conflict\w*|today|currently|now)\b"
+SPEC = (r"\b(spec\w*|requirement|rule|contradict\w*|conflict\w*|today|currently|now"
+        r"|tests?|test_\w+|scenarios?|features?|expect\w*)\b")
 ACCEPTED = r"\b(item|accept\w*|allow\w*|quiet\w*|exit\w* 0|succe\w+)\b"
 
 
