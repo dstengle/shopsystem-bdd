@@ -464,3 +464,5 @@ module: specification
 - **the pages service** (proper noun) → service pages.
 - **artifact mention** (noun) → object artifact mention. An artifact name written in the words or in a field of an artifact. Plural: artifact mentions.
 - **identify** (verb, state) → relation artifact mention.identifies. An artifact mention is the name of the one artifact that the shop holds under it. Forms: identifies, identified. Frame: <artifact mention> identifies <text>.
+- **link back** (noun) → object link back. A part of the page of an artifact, apart from the links of the artifact's own text, that the person follows to open another artifact that names it. Plural: links back.
+- **stand** (verb, state) → relation artifact mention.stands for. An artifact mention and an artifact name are names of the same artifact, whichever of its names each is written as. Forms: stands, stood. Frame: <artifact mention> stands for <artifact name>.

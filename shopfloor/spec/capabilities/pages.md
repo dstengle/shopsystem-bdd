@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r7, r8, r9]
 ---
 
 # Pages
@@ -34,4 +34,13 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g6] A name of nothing the shop holds is not opened
 - [r6] If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.
+
+### [g7] The page of an artifact links back to each other artifact that names it
+- [r7] While a text holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
+
+### [g8] The page of an item links each requirement it holds
+- [r8] While an item holds a requirement, when the person opens an artifact name that identifies the item, the pages service shall return a link for the requirement.
+
+### [g9] The page of a requirement links back to the item that holds it
+- [r9] While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link back for the item.
 
