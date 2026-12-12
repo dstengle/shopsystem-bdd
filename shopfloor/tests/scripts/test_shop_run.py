@@ -161,6 +161,7 @@ MEANT = {
     "scripts/test_claude_cli_contract.py::claude": "the installed claude, its auth status",
     "scripts/test_claude_cli_contract.py::prompt": "the installed claude, given a prompt",
     "scripts/test_langgraph_lookups.py::test_the_guard_denies_a_writing_call_and_runs_a_reading_one": "sed, through the guard",
+    "evals/test_attempt_review.py::notes": "the notes program of a task's change, not a shop program",
 }
 
 
