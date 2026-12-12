@@ -1,9 +1,11 @@
-"""Handlers of batches.run's resumed building batch (r369, r370, i1420, decision 0193), first in their keys' chains: a
-running task whose item holds a requirement or a chore built with the batch brief, one whose item holds only model
-lines or terms finished with no build asked, as `work batch advance` does (r368). The Given keeps the request the reply
-is on; the When runs `work batch route <batch> --from batches.resume --outcome done --json` over batches_world's batch
-as the resume leaves it: its items `in-batch`, its tasks `running`. The Thens read the route's requests: the build of
-the task holding the batch brief, of r369; or the finish of the task, of r370, and no build of it."""
+"""Handlers of batches.run's resumed building batch (r370, r396-r398, i1420, i1484, decision 0193), first in their
+keys' chains: a running task whose item holds a requirement or a chore finished where its branch holds a kept change
+citing the item (r397), built with the batch brief where it holds none (r398) or an amendment alone (r396), as the poll
+does (r144, r150); one whose item holds only model lines or terms finished with no build asked, as `work batch advance`
+does (r368). The Given keeps the request the reply is on; the When runs `work batch route <batch> --from batches.resume
+--outcome done --json` over batches_world's batch as the resume leaves it: its items `in-batch`, its tasks `running`,
+each branch holding the kept changes the Givens say. The Thens read the route's requests: the build of the task holding
+the batch brief, and no finish of it; or the finish of the task, and no build of it."""
 import json
 import sys
 from pathlib import Path
@@ -11,7 +13,7 @@ from pathlib import Path
 import batch_driver
 
 B, T, F = (sys.modules[n] for n in ("shop_backlog_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g369", "g370"}
+GROUPS = {"g370", "g396", "g397", "g398"}
 
 
 def _scenario(step):
@@ -96,20 +98,21 @@ def has_brief(step):
 
 @first("ThenDoes", "build")
 def builds(step):
-    """`the driver builds the task t1 with the batch brief b2`: the route requests the task's build, of r369, holding
-    the batch brief."""
+    """`the driver builds the task t1 with the batch brief b2`: the route requests the task's build, of its scenario's
+    line (r396, r398), holding the batch brief, and no finish of it."""
     if not mine(step):
         return False
     task = T.task_id(step, step.names[0])
     mine_ = [r for r in _requests(step, "implementers.build") if r["task"] == task]
     assert len(mine_) == 1 and mine_[0]["lines"] == [_line(step)] and mine_[0]["batch brief"], (step.text, mine_)
+    assert not [r for r in _requests(step, "batches.finish") if r["task"] == task], (step.text, world(step))
     return None
 
 
 @first("ThenDoes", "finish")
 def finishes(step):
-    """`the driver finishes the task t1 with the batch b1`: the route requests the task's finish, of r370, and asks no
-    build of it."""
+    """`the driver finishes the task t1 with the batch b1`: the route requests the task's finish, of its scenario's
+    line (r370, r397), and asks no build of it."""
     if not mine(step):
         return False
     task = T.task_id(step, step.names[0])

@@ -49,6 +49,7 @@ class State:
     parked: tuple = ()              # the items that are `needs-input`
     nothing: tuple = ()             # the items that hold no requirement and no chore
     built: tuple = ()               # the items a kept change on their task's branch cites
+    amended: tuple = ()             # the items an amendment on their task's branch cites
     findings: tuple = ()            # (finding, item): the open `fix now` findings
     corrected: tuple = ()           # the findings among them a kept change cites
     clash: tuple = ()               # (earlier branch, later branch) that conflict on src/a.py
@@ -100,9 +101,12 @@ LATER = ("batch-1-t1", "batch-1-t2")        # t2's branch conflicts with t1's
 
 ROWS = {
     "entry, tasks pending": Row("prepare task", RUN, None, "r325", State("pending pending")),
-    "resumed, tasks running": Row("build task", RESUME, "done", "r369", State("running done running")),
-    "resumed, the pending of a parked item left": Row("build task", RESUME, "done", "r369",
+    "resumed, tasks running": Row("build task", RESUME, "done", "r398", State("running done running")),
+    "resumed, the pending of a parked item left": Row("build task", RESUME, "done", "r398",
                                                       State("pending running", parked=("b1",))),
+    "resumed, a running task built": Row("finish task", RESUME, "done", "r397", State("running done", built=("b1",))),
+    "resumed, a running task amended alone": Row("build task", RESUME, "done", "r396",
+                                                 State("running done", amended=("b1",))),
     "built": Row("finish task", "implementers.build", "done", "r264", State("running done", built=("b1",)), task="t1"),
     "resumed, nothing to build": Row("finish task", RESUME, "done", "r370", State("running done", nothing=("b1",))),
     "resumed, all done": Row("submit batch", RESUME, "done", "r329", State("done done")),
@@ -174,6 +178,7 @@ def stand(monkeypatch, root, state):
             (batch_tasks, "citable", lambda *_: []),
             (batch_queries, "nothing_to_build", lambda _root, task: task.item in state.nothing),
             (batch_queries, "cites", lambda _root, _since, _branch, item: item in state.built),
+            (batch_queries, "amended", lambda _root, _batch, task: task.item in state.amended),
             (batch_queries, "merged_task", lambda _root, _batch, task, held: next(
                 (t for t in held if t.task == state.merged.get(task.task)), None)),
             (batch_findings, "reviews", lambda *_: []),

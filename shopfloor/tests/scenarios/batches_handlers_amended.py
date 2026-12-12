@@ -89,7 +89,8 @@ def amended(step, name):
             continue
         b = B.ident(item)
         fields = step.context["item_fields"][item]
-        lines = fields["sections"]["Requirements"] + "\n\n#### [g80] %s\n- [r80] %s" % (TITLE % item, T.R().PASSING)
+        held = fields["sections"].get("Requirements", "### work-queue")     # a chore's item holds no line before it
+        lines = held + "\n\n#### [g80] %s\n- [r80] %s" % (TITLE % item, T.R().PASSING)
         B.write_item(step, item, sections=dict(fields["sections"], Requirements=lines))
         T.git(step, "add", "-A")
         T.git(step, "commit", "-q", "-m", "work line: %s amended" % b)

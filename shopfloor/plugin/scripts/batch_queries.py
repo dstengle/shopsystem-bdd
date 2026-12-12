@@ -3,8 +3,8 @@ batch route`'s routing decisions (batch_route_build) read a batch through these 
 read one batch alike. Each reads the batch's tasks, branches and items as they stand and changes nothing: the tasks of
 an item still `in-batch` (`in_batch`, `tasks`), the open `fix now` findings no commit cites (`unfixed`), the running
 tasks whose branch holds a kept change citing their item, or whose item holds no requirement and no chore
-(`built`, `nothing_to_build`), the first two tasks whose branches conflict
-(`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), every task
+(`built`, `nothing_to_build`), whether a task's branch holds an amendment citing its item (`amended`),
+the first two tasks whose branches conflict (`conflict`), every task whose branch holds a kept change of its own citing no item it may cite (`uncited`), every task
 whose branch holds a kept change no task has of its own that cites no item of the batch (`held_uncited`), the task whose
 branch a merge on a task's own line merges (`merged_task`), whether every item of the batch is parked (`parked`) and
 whether every task is done (`all_done`)."""
@@ -43,14 +43,20 @@ def unfixed(root, batch):
     return [f for f in batch_findings.open_findings(root, batch.name) if not cited.get(f.fid)]
 
 
-def cites(root, since, branch, item):
-    """Whether a commit on `branch` after `since` has an `Item: <item>` trailer and no `Applied:` (or, before b874,
-    `Laid:`) one: an amendment `work batch amend` applies cites the item but builds nothing (b698)."""
+def _citing(root, since, branch, item):
+    """Of each commit on `branch` after `since` with an `Item: <item>` trailer, whether it is an amendment `work batch
+    amend` applied, by its `Applied:` (or, before b874, `Laid:`) trailer."""
     out = batch_git.git(root, "log", "--format=%(trailers:key=Applied,valueonly,separator=%x2c)"
                         "%(trailers:key=Laid,valueonly,separator=%x2c)%x09"
                         "%(trailers:key=Item,valueonly,separator=%x2c)", "%s..%s" % (since, branch)).stdout
     rows = (line.split("\t", 1) for line in out.splitlines() if "\t" in line)
-    return any(not laid.strip() and item in {c.strip() for c in cited.split(",")} for laid, cited in rows)
+    return [bool(laid.strip()) for laid, cited in rows if item in {c.strip() for c in cited.split(",")}]
+
+
+def cites(root, since, branch, item):
+    """Whether a commit on `branch` after `since` cites `item` and is no amendment, which cites the item but builds
+    nothing (b698)."""
+    return not all(_citing(root, since, branch, item))
 
 
 def nothing_to_build(root, task):
@@ -77,6 +83,14 @@ def built(root, batch, held):
         except Refused:          # no such branch yet: nothing built on it
             pass
     return found
+
+
+def amended(root, batch, task):
+    """Whether the task's branch holds an amendment citing its item since the batch's lines commit (r396)."""
+    try:
+        return any(_citing(root, batch_tasks.lines_commit(root, batch, task), task.branch, task.item))
+    except Refused:          # no such branch yet: nothing amended on it
+        return False
 
 
 def conflict(root, held):
