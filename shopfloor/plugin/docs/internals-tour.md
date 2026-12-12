@@ -675,6 +675,7 @@ job it needs.
 ```console
 $ shop work ready b1
 b1 "The notes serve the writer's jobs" ready
+work ready: warning: precedence notes#r4: the If line notes#r5 takes precedence over it on its trigger
 $ shop work batch start
 batch-1 building: t1 b1 "The notes serve the writer's jobs"
 batch brief: .../.shop/worktrees/batch-1-driver/brief.md

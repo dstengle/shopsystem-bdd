@@ -29,6 +29,7 @@ import model_decisions
 import readiness_before
 import readiness_bound
 import readiness_graphs
+import readiness_precedence
 import readiness_titles
 import request_moves
 import request_text
@@ -166,12 +167,11 @@ def _modelled(blocks, name, label, args):
 
 
 def _logic(copy, mine, conditions=(), unparsed=()):
-    """(reasons, warnings) of `model logic` on the copy: an L0, and an L1 naming one of `mine`, refuse (D6), and so
-    does each of `mine` and of the item's universal conditions `conditions` (`U<n>`) that it reads no translation of
-    (`spec_solve.unread`, r41), an unread requirement elsewhere not, nor one named in `unparsed` already (b305); an L3
-    naming one of them is a warning."""
-    reasons, warnings = [], []
-    for f in spec_solve.run(copy, entail=False):        # no L2 and no L8 (decision 0112)
+    """(reasons, warnings) of `model logic` on the copy: an L0, an L1 of `mine`, a covered line (readiness_precedence)
+    and each of `mine` and of the universal `conditions` not in `unparsed` it does not read refuse; an L3 warns."""
+    found = spec_solve.run(copy, entail=False)        # no L2 and no L8 (decision 0112)
+    reasons, warnings = readiness_precedence.read(copy, found, mine)
+    for f in found:
         said = "%s %s" % (f.code, f.text)
         if f.code == "L0" or (f.code == "L1" and set(f.ids) & mine):
             reasons.append(said)
