@@ -1,7 +1,7 @@
 """What an agent node run of a graph runs with (decision 0200, i1459): each of its plugin agent, agent model and agent
 effort its node setting's, else its agent role's, else the default, with no effort where neither gives one; a value out
 of form as one not given; the settings file read at each node run of a run, so a change between two is the later one's;
-and a program compiled whatever the settings say the same."""
+and a graph compiled whatever the settings say the same."""
 import json
 
 import agent_models
@@ -67,7 +67,7 @@ def test_the_settings_file_is_read_at_each_node_run(monkeypatch, tmp_path):
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
     monkeypatch.setattr(langgraph_nodes, "SETTINGS", str(settings))
     monkeypatch.setattr(langgraph_nodes, "PLUGIN", str(plugin_home.HOME))
-    monkeypatch.setattr(rt, "PROGRAM", {"nodes": [NODE]})
+    monkeypatch.setattr(rt, "GRAPH", {"nodes": [NODE]})
     kept = []
     for text in (None, '[agents]\nfixer = "haiku"\n',
                  '[nodes."notes.add"]\neffort = "low"\nagent = "pr-reviewer"\n', "[agents"):
@@ -82,18 +82,18 @@ def test_the_settings_file_is_read_at_each_node_run(monkeypatch, tmp_path):
 
 
 def test_a_script_command_s_node_run_keeps_none_of_the_three(monkeypatch):
-    monkeypatch.setattr(rt, "PROGRAM", {"nodes": []})
+    monkeypatch.setattr(rt, "GRAPH", {"nodes": []})
     monkeypatch.setattr(rt, "run_script", lambda _c, _w: rt.reply("done"))
     run = rt.once({"operation": "notes.add", "invokes": {"script command": "notes add"}}, None, None, {})
     assert [run[k] for k in ("agent", "model", "effort")] == [None] * 3
 
 
-def test_a_program_s_source_names_the_settings_file_and_is_the_same_whatever_it_says(tmp_path):
-    program = {"entry": "notes.run", "nodes": [{"operation": "notes.run", "invokes": None}, NODE], "route": None,
+def test_a_graph_s_source_names_the_settings_file_and_is_the_same_whatever_it_says(tmp_path):
+    graph = {"entry": "notes.run", "nodes": [{"operation": "notes.run", "invokes": None}, NODE], "route": None,
                "takes": []}
     delivery = layout.located(tmp_path).delivery
-    before = langgraph_source.source(tmp_path, program)
+    before = langgraph_source.source(tmp_path, graph)
     delivery.parent.mkdir(parents=True, exist_ok=True)
     delivery.write_text('[agents]\nfixer = { model = "haiku", effort = "max" }\n')
-    assert langgraph_source.source(tmp_path, program) == before
+    assert langgraph_source.source(tmp_path, graph) == before
     assert "\nSETTINGS = %r\n" % str(delivery.resolve()) in before

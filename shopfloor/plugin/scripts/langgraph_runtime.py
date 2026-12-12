@@ -1,9 +1,9 @@
-"""The runtime of a program `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the program's
-source by langgraph_source so that the program runs alone, with LangGraph and the standard library: it imports no
-module of the plugin and names no path of its own, taking the program as data from the constant the program sets
-after it (`PROGRAM`); what runs a node is langgraph_nodes' and the run's log langgraph_log's, embedded before it.
+"""The runtime of a graph `spec compile --target langgraph` writes (decision 0193, i1383), embedded in the graph's
+source by langgraph_source so that the graph runs alone, with LangGraph and the standard library: it imports no
+module of the plugin and names no path of its own, taking the graph as data from the constant the graph sets
+after it (`GRAPH`); what runs a node is langgraph_nodes' and the run's log langgraph_log's, embedded before it.
 
-The program is wiring only: it decides nothing a requirement line says. A node per operation runs what its binding
+The graph is wiring only: it decides nothing a requirement line says. A node per operation runs what its binding
 invokes with the things of the next request it takes (`runner`): a script command as the CLI adapter runs it, a plugin
 agent headless, the agent, agent model and agent effort the settings file gives its node as the node run starts, which
 its node run keeps (`chosen`, graph-runner r30-r38, i1459), the entry node nothing. A node run sent a next request runs its task's chain in the same LangGraph node
@@ -11,7 +11,7 @@ run, each next node run its routing returns naming a thing beyond the run's own 
 never at the end of LangGraph's step (`chained`, `joined`, r23, i1416). Each node run is then kept in the
 run's log (`log_node_run`, the adapter's r26-r32, i1471) and routed (graph-runner r19):
 its reply written to the run folder (`FOLDER`, `<run>.json`) and the route command of the graph's service
-(`PROGRAM["route"]`, `work batch route` of the batches service) called with the run's things, the node it ran, its
+(`GRAPH["route"]`, `work batch route` of the batches service) called with the run's things, the node it ran, its
 outcome, its reply and the things its request holds that the route takes (`routed`). One conditional edge per node reads
 what the routing returned (`router`): a next request naming a thing beyond the run's own a Send of its operation's node
 with the request and the reply it follows, which that node run takes (r18); one naming only the run's things a plain
@@ -39,8 +39,8 @@ from langgraph_nodes import (
 )
 
 START, END, EXIT = "__start__", "__end__", "exit"     # LangGraph's own names of a graph's start and end; the exit's
-PROGRAM = {}     # the program sets it, and langgraph_nodes' constants, after this source
-FOLDER = {"run": "."}     # the run folder the replies are written to, set by the program's main
+GRAPH = {}     # the graph sets it, and langgraph_nodes' constants, after this source
+FOLDER = {"run": "."}     # the run folder the replies are written to, set by the graph's main
 UNNAMED = "shared referent the request does not name"
 NO_EXIT = "run ending with no exit"
 BAD_USAGE = "bad usage"
@@ -67,9 +67,9 @@ class Broken(Refusal):
 def requested(inputs):
     """Refused naming the entry operation and each thing it takes that the run's request (`inputs`) does not name
     (graph-runner r20), before any node runs."""
-    missing = [p["name"] for p in PROGRAM.get("takes") or [] if inputs.get(p["name"]) in (None, "", [])]
+    missing = [p["name"] for p in GRAPH.get("takes") or [] if inputs.get(p["name"]) in (None, "", [])]
     if missing:
-        raise Refusal(UNNAMED, [PROGRAM["entry"]] + missing)
+        raise Refusal(UNNAMED, [GRAPH["entry"]] + missing)
 
 
 def own(request, inputs):
@@ -82,7 +82,7 @@ def spelled(operation, said, request, inputs, path):
     the node it ran, its outcome, its reply's file, and each thing its request holds that the route takes an option of
     (`--task`, `--item`, `--finding`), spelled with the option the route data gives the thing's name (`spells`, a
     `review finding` its `--finding`, i1390), else `--<name>`."""
-    route = PROGRAM["route"]
+    route = GRAPH["route"]
     words, by = [], "--from"
     for p in sorted((p for p in route.get("parameters") or [] if p.get("positional") is not None),
                     key=lambda p: p["positional"]):
@@ -105,14 +105,14 @@ def routed(operation, said, request, inputs, run):
     """{requests, ends} the route command returns for the node run `run` of `operation` (graph-runner r19), its reply
     written to `<run folder>/<run>.json`; {refused: {outcome, reason, names}} when the route refuses it, with its
     reasons and names, or does not answer."""
-    if not PROGRAM.get("route"):
+    if not GRAPH.get("route"):
         return {"refused": {"outcome": "broken", "reason": UNROUTED, "names": [operation]}}
     path = None
     if said.get("text") is not None:
         path = os.path.join(FOLDER["run"], "%s.json" % run)
         with open(path, "w", encoding="utf-8") as f:
             f.write(said["text"])
-    got = run_script(PROGRAM["route"]["command"], spelled(operation, said, request, inputs, path))
+    got = run_script(GRAPH["route"]["command"], spelled(operation, said, request, inputs, path))
     content = got.get("content") if isinstance(got.get("content"), dict) else {}
     if got["outcome"] == "returned":
         return {"requests": content.get("requests") or [], "ends": content.get("ends")}
@@ -168,7 +168,7 @@ def chained(node, request, because, inputs):
     after = [r for r in kept["requests"] if not own(r, inputs)]
     if kept.get("refused") or not after:
         return [kept]
-    nodes = {n["operation"]: n for n in PROGRAM["nodes"]}
+    nodes = {n["operation"]: n for n in GRAPH["nodes"]}
     with ThreadPoolExecutor(len(after)) as pool:
         tails = list(pool.map(lambda r: chained(nodes[r["operation"]], r, followed(kept), inputs), after))
     return [kept] + [k for tail in tails for k in tail]
@@ -240,7 +240,7 @@ def ended(final):
 
 
 def build():
-    """The LangGraph state graph of the program, compiled: entered at its entry node."""
+    """The LangGraph state graph of the graph, compiled: entered at its entry node."""
     import operator
     from typing import Annotated, TypedDict
 
@@ -260,11 +260,11 @@ def build():
         outcome: str
         reason: str
     graph = StateGraph(State)
-    for node in PROGRAM["nodes"]:
+    for node in GRAPH["nodes"]:
         graph.add_node(node["operation"], runner(node))
     graph.add_node(EXIT, exited)
-    graph.add_edge(START, PROGRAM["entry"])
+    graph.add_edge(START, GRAPH["entry"])
     graph.add_edge(EXIT, END)
-    for node in PROGRAM["nodes"]:
+    for node in GRAPH["nodes"]:
         graph.add_conditional_edges(node["operation"], router(node["operation"]))
     return graph.compile()

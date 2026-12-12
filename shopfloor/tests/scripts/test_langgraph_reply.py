@@ -1,4 +1,4 @@
-"""A program's agent node run after the node that wrote a review brief (review-guarantees r15, i1288): the reply of
+"""A graph's agent node run after the node that wrote a review brief (review-guarantees r15, i1288): the reply of
 the agent, `pr-reviewer` run headless as `claude -p`, kept byte for byte at the findings file the brief names, so
 that `work batch reviewed` reads it there, and returned as the node run's content; an agent run after any other
 node keeps nothing."""

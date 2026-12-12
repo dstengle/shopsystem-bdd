@@ -1,5 +1,5 @@
 """features/graphs.feature's run of a graph the person starts (graphs r61, r62, r70, i1295, i1383): the specification
-service's side of the graph runner, the `main` of a program langgraph_source writes, which runs the graph with the
+service's side of the graph runner, the `main` of a graph langgraph_source writes, which runs the graph with the
 things the person's request names (`--inputs`) and keeps the node runs of the run it gets back, finished or refused.
 
 A graph started with a shared referent (r70) is one for an operation that takes a note: its entry's routing, given the
@@ -17,7 +17,7 @@ W = sys.modules["shop_work_queue_world"]
 G = sys.modules[next(n for n, m in list(sys.modules.items())
                      if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("graphs_handlers.py"))]
 X = sys.modules["shop_graph_runner_world"]
-P = sys.modules["shop_graph_runner_programs"]
+P = sys.modules["shop_graph_runner_graphs"]
 LAST = "notes.archive"
 
 
@@ -34,18 +34,18 @@ def world(step):
 
 
 def started(w):
-    """(program, table, inputs) of a graph for an operation that takes a note, started with the note."""
+    """(graph, table, inputs) of a graph for an operation that takes a note, started with the note."""
     note = P.NOTE
     w["bound"].update({n: note for n, k in w["kinds"].items() if k == "shared referent"})
     request = {"operation": P.REACHED, "note": note}
     table = P.ending({"%s -" % X.ENTRY: {"requests": [request]}}, P.REACHED)
-    program = X.graph([X.script(P.REACHED, parameters=X.TAKES)], P.TAKES)
-    return program, table, {"note": note}
+    graph = X.graph([X.script(P.REACHED, parameters=X.TAKES)], P.TAKES)
+    return graph, table, {"note": note}
 
 
 @W.local("WhenRequests")
 def starts(step):
-    """The person starts the graph g1 with the shared referent s1: the program run as `python3 <program> --inputs
+    """The person starts the graph g1 with the shared referent s1: the graph run as `python3 <graph> --inputs
     {"note": ...}`."""
     if not mine(step):
         return False

@@ -1,6 +1,6 @@
 """batch_driving (batches r413-r417, i1472) where the scenarios, whose runs are the batch workflow's, do not reach: a
 run of the same session taking its batch over, a process whose id was used again, one of two runs started at once, the
-graph's entry routed for a compiled graph, whose process holds the batch, and the run with the program driver, which
+graph's entry routed for a compiled graph, whose process holds the batch, and the run with the graph runner, which
 ends its driving run whatever the graph ended with."""
 import json
 import os
@@ -11,8 +11,8 @@ from types import SimpleNamespace
 
 import batch_driving
 import batch_git
+import batch_graph_run
 import batch_plan
-import batch_program
 import batch_route
 import graph_library
 import pytest
@@ -131,39 +131,39 @@ print(json.dumps({"outcome": "done", "process": os.getpid(), "held": open(%r).re
 
 
 @pytest.fixture
-def program(root, monkeypatch):
+def graph(root, monkeypatch):
     """A batch whose compiled graph is a stand-in that prints what held the batch as it ran."""
     held = batch()
-    path = batch_driving.where(root, "batch-1").with_name("program-1.py")
+    path = batch_driving.where(root, "batch-1").with_name("graph-1.py")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(GRAPH % (str(batch_driving.where(root, "batch-1")), batch_driving.MARK))
     monkeypatch.setattr(graph_library, "installed", lambda: True)
     monkeypatch.setattr(batch_plan, "find", lambda _root, _name: held)
-    monkeypatch.setattr(batch_program, "compiled", lambda *_: path)
+    monkeypatch.setattr(batch_graph_run, "compiled", lambda *_: path)
     return path
 
 
-def test_the_program_drivers_run_ends_its_driving_run(root, program):
-    assert batch_program.driven(root, "batch-1").outcome == "done"
-    ran = json.loads(next(program.parent.glob("program-run-*.json")).read_text())
+def test_the_graph_runners_run_ends_its_driving_run(root, graph):
+    assert batch_graph_run.driven(root, "batch-1").outcome == "done"
+    ran = json.loads(next(graph.parent.glob("graph-run-*.json")).read_text())
     [kept] = batch_driving.kept(root, "batch-1")
     assert ran["run"] == kept["name"] and kept["status"] == "ended" and kept["process"]["id"] == ran["process"]
 
 
-def test_the_program_drivers_run_that_fails_ends_its_driving_run(root, program, monkeypatch):
-    monkeypatch.setattr(batch_program, "compiled", lambda *_: 1 / 0)
+def test_the_graph_runners_run_that_fails_ends_its_driving_run(root, graph, monkeypatch):
+    monkeypatch.setattr(batch_graph_run, "compiled", lambda *_: 1 / 0)
     with pytest.raises(ZeroDivisionError):
-        batch_program.driven(root, "batch-1")
+        batch_graph_run.driven(root, "batch-1")
     assert statuses(root) == ["ended"]
 
 
-def test_the_program_drivers_run_is_refused_before_a_compile(root, program, monkeypatch, other):
+def test_the_graph_runners_run_is_refused_before_a_compile(root, graph, monkeypatch, other):
     within(monkeypatch, "two", other.pid)
     batch_driving.take(root, batch(), WORKFLOW)
     within(monkeypatch, "one", os.getpid())
-    monkeypatch.setattr(batch_program, "compiled", lambda *_: pytest.fail("compiled"))
+    monkeypatch.setattr(batch_graph_run, "compiled", lambda *_: pytest.fail("compiled"))
     with pytest.raises(Refused) as refused:
-        batch_program.driven(root, "batch-1")
+        batch_graph_run.driven(root, "batch-1")
     assert refused.value.reason == HELD and statuses(root) == ["running"]
 
 

@@ -2,8 +2,8 @@
 (graphs r61, r62, r70) share, not a handler module itself, so the glob does not load it: the handler modules load it by
 path as `shop_graph_runner_world`.
 
-The graph runner is today's runtime of a program (langgraph_runtime*, embedded by langgraph_source): a graph is
-a program as data, wiring only, its graph nodes operations of the notes service, run as `python3 <program> --inputs
+The graph runner is today's runtime of a graph (langgraph_runtime*, embedded by langgraph_source): a graph is
+a graph as data, wiring only, its graph nodes operations of the notes service, run as `python3 <graph> --inputs
 <json>` in the scenario's repository, its final state or its refusal read back (`run`). A graph node's script command
 is a stand-in (`NODE`) whose words are the outcome and the reason it gives back; a plugin agent's is a stand-in
 `claude` on the run's PATH giving back each agent's outcome and cost, its name, and the `--model` and `--effort` it was run with, logging
@@ -23,7 +23,7 @@ import sys
 
 import langgraph_source
 
-PROGRAM, NODE, ROUTE, BIN = "program.py", "node.py", "route.py", "bin"
+GRAPH, NODE, ROUTE, BIN = "graph.py", "node.py", "route.py", "bin"
 TABLE, LOG, RUNS, ASKED = "routes.json", "routed.jsonl", "runs", "asked.jsonl"
 ENTRY = "notes.run"     # the graph's own operation: its entry node runs nothing
 EARLIER = ["notes.add", "notes.file", "notes.label", "notes.list", "notes.tag", "notes.link", "notes.sort"]
@@ -115,7 +115,7 @@ def script(operation, *said, parameters=None):
 
 
 def graph(nodes, takes=None):
-    """A program of the nodes, entered at the graph's own operation, which runs nothing, routed by the stand-in."""
+    """A graph of the nodes, entered at the graph's own operation, which runs nothing, routed by the stand-in."""
     route = {"command": ROUTE, "parameters": [{"name": "note", "positional": 1, "option": None, "flag": False,
                                                "kind": "note"},
                                               {"name": "node run", "positional": None, "option": "--from",
@@ -152,8 +152,8 @@ def linked(ran, last):
     return [{"operation": op, "invokes": {"plugin agent": op}} for op, _, _ in ran], table
 
 
-def run(step, program, table, inputs=None):
-    """The program written by langgraph_source and run as `python3 <program> --inputs <json>`, with its stand-ins
+def run(step, graph, table, inputs=None):
+    """The graph written by langgraph_source and run as `python3 <graph> --inputs <json>`, with its stand-ins
     and its routing table; its final state or its refusal kept as the world's `ran`, each route call as `routed`."""
     w, repo = world(step), step.repo
     (repo / NODE).write_text(STAND_IN)
@@ -164,8 +164,8 @@ def run(step, program, table, inputs=None):
     stand_in.write_text(CLAUDE % (sys.executable, json.dumps(w.get("agents", {})), json.dumps(w.get("calls", {})),
                                      str(repo / ASKED)))
     stand_in.chmod(0o755)
-    path = repo / PROGRAM
-    path.write_text(langgraph_source.source(repo, program))
+    path = repo / GRAPH
+    path.write_text(langgraph_source.source(repo, graph))
     env = {**os.environ, "PATH": os.pathsep.join([str(repo / BIN), os.environ.get("PATH", "")])}
     ran = subprocess.run([sys.executable, str(path), "--inputs", json.dumps(inputs or {}), "--run-folder",
                           str(repo / RUNS)], capture_output=True, text=True, cwd=repo, timeout=120, env=env)

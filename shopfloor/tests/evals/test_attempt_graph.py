@@ -1,5 +1,5 @@
 """evals/attempt_graph.py (i1479): a whole graph run by evals/run.py over the two standard batches of the sample product,
-its agents a scripted `claude` (`CLAUDE`) and everything else real: the compiled program, the shop's commands, the
+its agents a scripted `claude` (`CLAUDE`) and everything else real: the compiled graph, the shop's commands, the
 sample's tests and the hidden checks. Its implementers build by the reference solutions of evals/checks/."""
 import dataclasses
 import json
@@ -239,7 +239,7 @@ def test_two_items_that_conflict_are_settled_and_the_repair_is_counted(attempted
 
 @pytest.mark.parametrize(("said", "task", "reason"), [
     ({"build_i3": "sleep"}, {"timeout": 5}, "timed out"), ({}, {"budget": 0.1}, "budget reached"),
-    ({"build_i3": "garbled"}, {}, "the program stopped: JSONDecodeError"),
+    ({"build_i3": "garbled"}, {}, "the graph stopped: JSONDecodeError"),
     ({"build_i3": "dollars"}, {}, "the run ended refused"), ({"build_i3": "fails"}, {}, "the run ended refused")])
 def test_a_run_with_no_end_of_its_own_is_broken(attempted, said, task, reason):
     found, world, ledger = attempted(said=said, **task)
@@ -266,7 +266,7 @@ def test_no_file_of_its_task_is_left_where_an_agent_starts(attempted):
     _, world, _ = attempted()
     found = {Path(p).relative_to(world.tmp).parts for c in world.calls() for p in c["beside"]}
     assert len({p[0] for p in found if p[0].startswith(prepare.PREFIX)}) == 1     # the attempt's own folder
-    assert {p[-1] for p in found if not p[0].startswith(prepare.PREFIX)} == {"sed"}     # the program's guard of it
+    assert {p[-1] for p in found if not p[0].startswith(prepare.PREFIX)} == {"sed"}     # the graph's guard of it
     assert "task.toml" not in {p[-1] for p in found}
 
 

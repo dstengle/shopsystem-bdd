@@ -1,12 +1,12 @@
 """What test_batches_run_paths shares (i1385, decision 0193 design H): batches.run compiled by `spec compile --target
-langgraph` over a copy of this context's spec (`compiled`), its program loaded as a module and run by its own main
+langgraph` over a copy of this context's spec (`compiled`), its graph loaded as a module and run by its own main
 (`run`), and a fixture batch (`World`) the run is routed over.
 
-Only the program's process boundary is stood in for: its `subprocess`. A script command the program runs is the
+Only the graph's process boundary is stood in for: its `subprocess`. A script command the graph runs is the
 fixture's stub of that command (`World.command`), which advances the fixture batch as the command would (a task
 done, a refusal counted, an item parked, a review kept: batches_run_paths_stubs); `work batch route` alone runs for real, in the fixture's
 folder. A plugin agent's `claude -p` is a scripted agent (`World.agent`), which reads the task, the item and the
-finding off the prompt the program wrote, commits on the task's branch as an implementer would and replies with the
+finding off the prompt the graph wrote, commits on the task's branch as an implementer would and replies with the
 JSON the prompt asks for; the reviewer's reply is the path's review round."""
 import contextlib
 import dataclasses
@@ -44,7 +44,7 @@ def context(folder):
 
 
 def compiled(folder):
-    """The program `spec compile --target langgraph` writes for batches.run in a copy of this context, the plugin at
+    """The graph `spec compile --target langgraph` writes for batches.run in a copy of this context, the plugin at
     its place there and its graph adapter contract as the repository holds it (spec/adapters/graph.toml, i1413):
     its source."""
     lay = context(folder)
@@ -58,21 +58,21 @@ def compiled(folder):
 
 
 def run(source, world):
-    """The program run over the world's batch by its own main: its final state, or its refusal, as it prints it."""
-    path = world.root / "run" / "program.py"
+    """The graph run over the world's batch by its own main: its final state, or its refusal, as it prints it."""
+    path = world.root / "run" / "graph.py"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(source)
     spec = importlib.util.spec_from_file_location("batches_run_%s" % id(world), path)
-    program = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(program)
-    program.CONTEXT = str(world.root)
-    program.subprocess = types.SimpleNamespace(run=world.process, Popen=world.claude, PIPE=subprocess.PIPE,
+    graph = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(graph)
+    graph.CONTEXT = str(world.root)
+    graph.subprocess = types.SimpleNamespace(run=world.process, Popen=world.claude, PIPE=subprocess.PIPE,
                                                TimeoutExpired=subprocess.TimeoutExpired)
     argv, out = sys.argv, io.StringIO()
-    sys.argv = ["program", "--inputs", json.dumps({"batch": BATCH}), "--run-folder", str(path.parent)]
+    sys.argv = ["graph", "--inputs", json.dumps({"batch": BATCH}), "--run-folder", str(path.parent)]
     try:
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
-            program.main()
+            graph.main()
     finally:
         sys.argv = argv
     return json.loads(out.getvalue())
@@ -128,13 +128,13 @@ class World(Stubs):
         message = "%s's code\n\n%s" % (item, "\n".join(trailers)) if trailers else "%s's code" % item
         return commit_on(self.root, branch, "src/%s.txt" % item, text, message)
 
-    # the process boundary of the program: the route real, every other command the stub of its command
+    # the process boundary of the graph: the route real, every other command the stub of its command
     def process(self, argv, **kwargs):
         words = [w for w in argv[2:] if w != "--json"]
         if words[:2] == ["batch", "route"]:
-            python, program, *args = argv
+            python, graph, *args = argv
             passed = {k: v for k, v in kwargs.items() if k not in ("text", "capture_output")}
-            return shop_run.run(program, *args, python=python, **passed)
+            return shop_run.run(graph, *args, python=python, **passed)
         with self.lock:
             self.calls.append(" ".join(words))
             said = self.command(words)

@@ -194,7 +194,7 @@ def test_each_end_of_a_review_is_told(arm, tmp_path, monkeypatch, said, end, rea
     transcript.write_text(json.dumps({"type": "assistant", "message": {"content": [read]}}) + "\n")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude"))
     told = {"type": "result", "is_error": False, **said}
-    replied = prepare.module(arm.program).answered(told, str(tmp_path / "findings.md"))
+    replied = prepare.module(arm.graph).answered(told, str(tmp_path / "findings.md"))
     found = attempt_review.judged(SimpleNamespace(denied=(str(CONTEXT),)), SimpleNamespace(folder=tmp_path), replied,
                                   agent_call.Call("s", 1.5, 0.0, out=json.dumps(told)), SEEDS, [str(tmp_path)], "i3")
     assert (found["end"], found["reason"]) == (end, reason) and found["seeds"] == sorted(SEEDS)

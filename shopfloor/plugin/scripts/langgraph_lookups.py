@@ -1,10 +1,10 @@
-"""The read-only shell lookups of a program `spec compile --target langgraph` writes, kept read-only (graph-runner r28,
+"""The read-only shell lookups of a graph `spec compile --target langgraph` writes, kept read-only (graph-runner r28,
 decision 0199, i1461): a node whose grants allow `Bash(sed -n:*)` runs its plugin agent with a guard named `sed` first
 on its PATH (`guarded`), which denies a call that writes, moves or deletes a file or runs a command, sed's in-place
 option (-i, --in-place), a script file it cannot read (-f, --file), an option it does not know, and a script holding a
 w, W or e command or an s command's w or e flag (`sed_writes`, `sed_script_writes`), and runs the sed found on the
 PATH before it with the call's own words otherwise. The grant matches the words of a call, so it cannot tell a w
-command from a p; the guard reads the script. Embedded in the program's source before langgraph_nodes' by
+command from a p; the guard reads the script. Embedded in the graph's source before langgraph_nodes' by
 langgraph_source; the guard's own source is these two functions' and QUIET's (`GUARD`), so the check is written once.
 
 A grant gives an agent no tool its definition does not declare: one that declares no Bash, as pr-reviewer, which has no

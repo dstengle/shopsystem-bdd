@@ -27,7 +27,7 @@ building batch every item of which is parked (`abandon batch`, r271) needs no ju
 `work batch run <batch>` (batches.run, r337, r325, r326) is the advance whose response is the run's: returned with the batch
 step while the batch builds or is in review, done once it stops `awaiting-merge` (its review concluded with no finding
 to fix now), naming its proposed change (`proposed change:<pull request>`, r354), refused, `batch abandoned`, once it
-stops abandoned. With `--program-driver` the run is batch_program's, but for a batch it has nothing to do on. The run
+stops abandoned. With `--graph-runner` the run is batch_graph_run's, but for a batch it has nothing to do on. The run
 holds its batch by a driving run (batch_driving, r413-r417), which its content names (`driving run`) for the driver to
 end once it stops."""
 

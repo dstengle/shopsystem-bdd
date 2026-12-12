@@ -1,5 +1,5 @@
-"""features/graph-runner.feature (i1295, i1383): the graph the Givens describe built by graph_runner_programs as a
-program of today's runtime and a routing table its stand-in route command answers from, run by graph_runner_world, and
+"""features/graph-runner.feature (i1295, i1383): the graph the Givens describe built by graph_runner_graphs as a
+graph of today's runtime and a routing table its stand-in route command answers from, run by graph_runner_world, and
 the Thens read off its final state, its refusal or the route calls it made: the node runs it keeps and the agent
 model each runs on, the next request each takes with the reply it follows, the tool calls a node run denies, the node
 runs it routes, the outcome it returns and what its refusal names. A handler takes a step only in a scenario of the
@@ -24,7 +24,7 @@ def shared(name, file):
 
 
 X = shared("shop_graph_runner_world", "graph_runner_world.py")
-P = shared("shop_graph_runner_programs", "graph_runner_programs.py")
+P = shared("shop_graph_runner_graphs", "graph_runner_graphs.py")
 
 
 def mine(step):
@@ -63,13 +63,13 @@ def call_effect(step):
 
 @W.local("WhenRequests")
 def runs(step):
-    """The specification service runs the graph g1 (without a shared referent): the program run with its routing
+    """The specification service runs the graph g1 (without a shared referent): the graph run with its routing
     table, its request naming nothing."""
     if not mine(step):
         return False
     w = X.world(step)
-    program, table, inputs = P.program(step, w)
-    X.run(step, program, table, inputs)
+    graph, table, inputs = P.graph(step, w)
+    X.run(step, graph, table, inputs)
     return None
 
 

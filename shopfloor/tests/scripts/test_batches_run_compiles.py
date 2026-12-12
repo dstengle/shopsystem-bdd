@@ -1,6 +1,6 @@
 """batches.run compiles from this context's own spec (i1332): with the graph target, and with the langgraph target
 on a graph adapter contract fixture that binds every node of its graph, so a batches line that breaks the run's graph
-fails the batch that writes it. The langgraph target's program is wiring only (decision 0193, i1383): a node per
+fails the batch that writes it. The langgraph target's graph is wiring only (decision 0193, i1383): a node per
 operation, the route command of the batches service, the batch the run takes, and no transition nor condition."""
 import langgraph_source
 import langgraph_target
@@ -46,12 +46,12 @@ def test_batches_run_compiles_with_the_langgraph_target(tmp_path):
     graph = spec_graph.compiled(lay.folder, operation=OPERATION)
     lay.adapter_contracts.mkdir(parents=True, exist_ok=True)
     (lay.adapter_contracts / langgraph_target.CONTRACT).write_text(contract(graph))
-    program = langgraph_target.program(lay.folder, OPERATION)
-    assert program["entry"] == OPERATION and sorted(program) == ["entry", "nodes", "route", "takes"], program
-    assert {n["operation"] for n in program["nodes"]} == {n["operation"] for n in graph["nodes"]}
-    assert program["route"]["command"] == "work batch route" and "--task" in program["route"]["options"]
-    assert [p["name"] for p in program["takes"]] == ["batch"], program["takes"]
-    compile(langgraph_source.source(lay.folder, program), OPERATION, "exec")
+    wiring = langgraph_target.compiled(lay.folder, OPERATION)
+    assert wiring["entry"] == OPERATION and sorted(wiring) == ["entry", "nodes", "route", "takes"], wiring
+    assert {n["operation"] for n in wiring["nodes"]} == {n["operation"] for n in graph["nodes"]}
+    assert wiring["route"]["command"] == "work batch route" and "--task" in wiring["route"]["options"]
+    assert [p["name"] for p in wiring["takes"]] == ["batch"], wiring["takes"]
+    compile(langgraph_source.source(lay.folder, wiring), OPERATION, "exec")
 
 
 def test_batches_run_holds_its_repair_and_correct_transitions_with_their_fan_outs(tmp_path):

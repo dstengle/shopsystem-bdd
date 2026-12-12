@@ -1,7 +1,7 @@
-"""The `claude` call of an attempt, wrapped: what stands for `subprocess` in the arm's program (`Calls`), and what the
+"""The `claude` call of an attempt, wrapped: what stands for `subprocess` in the arm's graph (`Calls`), and what the
 agents of an evaluation spent (`Ledger`).
 
-The program writes its own call (its prompt, its grants, its model); the wrapper adds a session id chosen before the
+The graph writes its own call (its prompt, its grants, its model); the wrapper adds a session id chosen before the
 agent starts, so that its transcript is always found, the agent's budget, the folders it may not read and its effort,
 runs it in a process group of its own and keeps what it printed whole.
 
@@ -214,7 +214,7 @@ class Call:
 
 
 class Calls:
-    """What stands for `subprocess` in an attempt's program: a script command runs in the attempt's environment, the
+    """What stands for `subprocess` in an attempt's graph: a script command runs in the attempt's environment, the
     agent's `claude` is wrapped (`Agent`), its last call kept (`last`)."""
 
     def __init__(self, ledger, attempt, place, effort=None):
