@@ -734,12 +734,27 @@ report: shop work batch brief batch-34, a fresh pr-reviewer on it, then shop wor
 Runs a batch: the entry of the batch's own graph (`batches.run`), whose first request resumes the batch. It takes
 the steps `shop work batch advance` takes and prints the first step that needs a subagent or a judgement, as it does;
 the batch workflow begins its run with it, then advances the batch after each step.\
-Synopsis: `shop work batch run [--json] batch`
+Synopsis: `shop work batch run [--program-driver] [--json] batch`
 
 ```console
 $ shop work batch run batch-34
 taken: prepare task: shop work batch resume batch-34
 batch-34 building: build task
+```
+
+With `--program-driver` it runs the batch to its end instead, agents and all: batches.run's program is compiled from the
+specification at the batch's base revision, kept in the batch's driver folder as `program-<base revision>.py`, and run
+on the batch. It answers when the program ends, hours later on a large batch, with the program's outcome (`done`,
+`refused` with its reason, or `broken`) and the batch's pull request; `node-runs.jsonl` in the same folder says
+meanwhile what has run. It needs LangGraph at the version the plugin pins (`pip install langgraph==1.3.0`) and is
+refused without it. A batch awaiting its merge needs no program and is answered as above.
+
+```console
+$ shop work batch run batch-34 --program-driver
+batch-34 awaiting-merge: done
+compiled program: /repo/.shop/worktrees/batch-34-driver/program-6ff8a6be0385.py
+program run: /repo/.shop/worktrees/batch-34-driver/program-run-1.json
+named: proposed change:https://github.com/example/repo/pull/34
 ```
 
 #### `shop work batch route`

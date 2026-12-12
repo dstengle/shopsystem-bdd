@@ -56,6 +56,9 @@ def add_parsers(sub):
                                    "no judgement, then print the first step that does, as work batch advance does; done once "
                                    "the batch awaits its merge, refused once it is abandoned")
     s.add_argument("batch", help="the batch to run, as batch-<n>")
+    s.add_argument("--program-driver", action="store_true", help="take the batch to its end with batches.run's own "
+                   "program, compiled for the batch's base revision, and reply with the outcome the program ends with; "
+                   "it needs LangGraph installed")
     s = cmds.add_parser("reopen", help="take a batch awaiting its merge back to building with the person's findings "
                                        "file, kept as a review")
     s.add_argument("batch")
@@ -209,8 +212,14 @@ def advance(args):
 
 def run(args):
     """`work batch run <batch>`: the batch run's entry, whose first request resumes a building batch (batches r325) and briefs one in review (r326), done once
-    the batch awaits its merge and refused once it is abandoned (r282, r337)."""
+    the batch awaits its merge and refused once it is abandoned (r282, r337). With `--program-driver`, batches.run's
+    program takes the batch to its end (r405-r409, batch_program), but for a batch it has nothing to do on."""
     import batch_advance
+    if args.program_driver:
+        import batch_program
+        found = batch_program.cmd_run(args)
+        if found is not None:
+            return found
     return batch_advance.cmd_run(args)
 
 

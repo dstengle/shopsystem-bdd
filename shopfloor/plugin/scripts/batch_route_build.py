@@ -1,6 +1,6 @@
 """The routing decisions of batches.run's entry, build, repair, finish, park and abandon lines, and of a resumed
 batch whose every task is done (decision 0193, batches r261, r264, r271, r290, r325, r326, r330-r332, r337, r348,
-r354, r356-r358, r361-r366, r386, r394, r400, r401; a resumed batch's running tasks are batch_route_resume's): one function a transition
+r354, r356-r358, r361-r366, r386, r394, r400, r401, r409; a resumed batch's running tasks are batch_route_resume's): one function a transition
 line, registered with its requirement id (`decides`) on the graph node it leaves, the operation outcome it holds and
 the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch,
 the task or item it names and the node's reply. A function returns every next request its line makes, each
@@ -16,6 +16,7 @@ import batch_git
 import batch_queries
 import batch_refusals
 import batch_tasks
+import graph_library
 
 DECISIONS = []      # every Decision, in the order registered
 
@@ -118,6 +119,14 @@ def entry_awaiting_merge(run):
     if run.batch.status != "awaiting-merge" or not run.batch.pull_request:
         return None
     return ends("done", names=["proposed change:%s" % run.batch.pull_request])
+
+
+@decides("batches.run", None, "batches#r409", None, precondition=True, exit="refused")
+def entry_no_library(run):
+    """r409: a batch run by the program where LangGraph is missing ends the run refused, naming it and its pin."""
+    if run.batch.status == "awaiting-merge" or graph_library.installed():
+        return None
+    return ends("refused", graph_library.MISSING, graph_library.NAMES)
 
 
 @decides("batches.resume", "done", "batches#r394", "batches.submit", precondition=True)
