@@ -58,6 +58,18 @@ def test_compare_by_batch_name(backlog_repo):
     assert rows["cost"] == ["1.00", "2.50", "2.5"]
 
 
+def test_compare_prints_each_token_row_with_its_figures(backlog_repo):
+    """batch-372 f1: the token rows are taken by name, whatever other totals a batch has."""
+    for day, name, tokens in (("2026-11-01", "batch-2", (10, 200, 3000)), ("2026-11-02", "batch-3", (20, 600, 12000))):
+        write_measurement(backlog_repo, day, dict(batch(name, 1.0), tokens=dict(
+            zip(("output_tokens", "new_input_tokens", "cache_read_tokens"), tokens))))
+    rows = lines(ok_compare(backlog_repo))
+    assert rows.get("output tokens") == ["10", "20", "2"], rows
+    assert rows.get("new input tokens") == ["200", "600", "3"], rows
+    assert rows.get("cache-read tokens") == ["3000", "12000", "4"], rows
+    assert "waiting for merge" not in rows, rows
+
+
 def test_a_batch_name_takes_its_newest_measurement(backlog_repo):
     """Review Focus 5."""
     write_measurement(backlog_repo, "2026-11-01", batch("batch-2", 1.0))

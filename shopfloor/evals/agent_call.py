@@ -228,8 +228,10 @@ class Calls:
         return subprocess.run(args, **{**more, "env": prepare.environment(self.place.env, more.get("env"))})
 
     def Popen(self, args, **more):
-        session, budget = str(uuid.uuid4()), self.attempt.task.budget
-        args = [*args, "--session-id", session, "--max-budget-usd", "%.2f" % budget,
+        given = "--session-id" in args     # a graph's run gives its agent one
+        session = args[args.index("--session-id") + 1] if given else str(uuid.uuid4())
+        budget = self.attempt.task.budget
+        args = [*args, *([] if given else ["--session-id", session]), "--max-budget-usd", "%.2f" % budget,
                 *(["--effort", self.effort] if self.effort and "--effort" not in args else []),
                 "--disallowedTools", *("Read(/%s/**)" % d for d in self.attempt.denied)]
         more["env"] = prepare.environment(self.place.env, more.get("env"))

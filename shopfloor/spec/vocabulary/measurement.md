@@ -80,3 +80,12 @@ module: measurement
 - **hidden check** (noun) → object hidden check. The check of a standard task that judges what an attempt left, kept from the attempt and not met by one with no question where the standard task calls for a question.
 - **meet** (verb, state) → relation attempt.meets. What an attempt left is all that the hidden check of its standard task asks. Forms: meets, met. Frame: <attempt> meets <hidden check>.
 - **inconclusive** (adjective) → value verdict.standing inconclusive. The attempts settle no other standing, or an arm has fewer than five attempts of a standard task, or more than one in ten of the attempts of an arm were to start and are `not run`, those a limit left out not counted.
+- **run log** (noun) → object run log. The file in which the graph runner, as it runs the graph of a batch, keeps each node run of the batch, with its operation, its cost and its agent's session. Plural: run logs.
+- **activity** (attribute) → attribute role.activity. Which work of a batch a role sums.
+- **planning** (noun) → value role.activity planning. The work of the session that starts a batch and of an agent that runs the batch.
+- **implementing** (noun) → value role.activity implementing. The work of the agents that build, repair or look at what a batch's tasks make.
+- **review** (noun) → value role.activity review. The work of the agents that review a batch's proposed change.
+- **fixing** (noun) → value role.activity fixing. The work of the agents that correct a batch's review findings.
+- **batch driver** (attribute) → attribute measurement.batch driver. What ran the batch a measurement is of.
+- **graph runner** (noun) → value measurement.batch driver graph runner. The graph runner ran the graph of `batches.run` for the batch and kept its run log.
+- **workflow** (noun) → value measurement.batch driver workflow. The batch workflow ran the batch, or a session that takes the same steps by hand, with each agent a dispatch and no run log kept.

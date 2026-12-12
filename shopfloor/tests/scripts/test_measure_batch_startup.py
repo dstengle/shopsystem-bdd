@@ -1,15 +1,18 @@
 """A batch's start-up, digressions and review waits (b1003, measurement r14): only the starting session's work up to
 its dispatch of the driver is the batch's, every other main session's work in the window is a digression, as is a
 subagent whose description does not name the batch (b1156, r15), and a review's wait runs from its reviewer's last
-request to the commit of its record."""
+request to the commit of its record, its reviewer found by its dispatch, else among the review node runs of the run log
+(i1474)."""
 import datetime
 import os
 import subprocess
 
+import measure_batch_graph
 import measure_batch_read
 import measure_batch_show
 import measure_batch_startup as S
 from measure_batch_testing import FIGURES
+from plumbing import layout
 
 T0 = datetime.datetime(2026, 11, 5, 10, 0, tzinfo=datetime.UTC)
 WINDOW = (T0, T0 + datetime.timedelta(hours=1))
@@ -90,6 +93,55 @@ def test_a_review_waits_from_its_reviewers_last_request_to_its_record(tmp_path):
                            [at(500, agent="r"), at(560, agent="r"), at(590, agent="z")], DRIVER)
     assert [(w["review"], w["seconds"]) for w in waits] == [(1, 40), (2, None)]
     assert waits[0]["duration"]
+
+
+class Reviewed:
+    def __init__(self, number):
+        self.number = number
+
+
+def recorded(root, *seconds):
+    """A repository with the record of each review, review k committed at the k-th of `seconds` after T0."""
+    _git(root, "init", "-q", "-b", "main")
+    _git(root, "config", "user.email", "a@b.c")
+    _git(root, "config", "user.name", "a")
+    folder = layout.located(root).batches / "1"
+    folder.mkdir(parents=True)
+    for k, after in enumerate(seconds, 1):
+        (folder / ("review-%d.md" % k)).write_text("review %d\n" % k)
+        _git(root, "add", "-A")
+        _git(root, "commit", "-q", "-m", "reviewed", when=(T0 + datetime.timedelta(seconds=after)).isoformat())
+    return [Reviewed(k) for k in range(1, len(seconds) + 1)]
+
+
+def review_runs(*sessions):
+    return measure_batch_graph.Runs([{"operation": "reviews.review", "session": s, "start": T0.isoformat()}
+                                     for s in sessions])
+
+
+def waited(root, reviews, requests, types, runs):
+    return [w["seconds"] for w in S.review_waits(root, "batch-1", reviews, requests, types, runs)]
+
+
+def test_a_review_the_workflow_ran_after_the_graph_waits_from_its_dispatch(tmp_path):
+    types = {"r2": ("shopsystem-bdd:pr-reviewer", "batch-1 review 2")}
+    requests = [at(560, session="s1"), at(1170, agent="r2")]
+    assert waited(tmp_path, recorded(tmp_path, 600, 1200), requests, types, review_runs("s1")) == [40, 30]
+
+
+def test_a_review_the_graph_ran_after_the_workflow_waits_from_its_own_node_run(tmp_path):
+    requests = [at(560, agent="r"), at(1170, session="s2")]
+    assert waited(tmp_path, recorded(tmp_path, 600, 1200), requests, DRIVER, review_runs("s2")) == [40, 30]
+
+
+def test_a_review_run_again_waits_from_the_node_run_that_made_its_record(tmp_path):
+    requests = [at(300, session="broken"), at(560, session="again"), at(1170, session="s2")]
+    runs = review_runs("broken", "again", "s2")
+    assert waited(tmp_path, recorded(tmp_path, 600, 1200), requests, {}, runs) == [40, 30]
+
+
+def test_a_review_with_no_node_run_before_its_record_has_no_wait(tmp_path):
+    assert waited(tmp_path, recorded(tmp_path, 600), [at(700, session="s2")], {}, review_runs("s2")) == [None]
 
 
 def test_the_summary_shows_the_start_up_the_digressions_and_the_review_waits():

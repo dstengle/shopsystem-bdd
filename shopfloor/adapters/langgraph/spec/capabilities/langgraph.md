@@ -26,7 +26,7 @@ the run's own things are one node run, an exit node it returns sets the run's ou
 and a command's `bad usage` fails the run as broken, never routed. A run reads nothing and evaluates no condition
 (i1383, i1384).
 
-A run keeps a log of its node runs (adapter decision 0014): `node-runs.jsonl` in the run folder, the batch's driver
+A run keeps a log of its node runs (adapter decisions 0014 and 0015): `node-runs.jsonl` in the run folder, the batch's driver
 folder for a run of a batch, an entry for each node run as soon as its reply is read and before it is routed, so a run
 refused or stopped later keeps every node run that ended (r26-r32).
 

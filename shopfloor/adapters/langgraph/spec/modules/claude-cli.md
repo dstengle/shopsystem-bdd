@@ -10,7 +10,7 @@ imports: [graph-runner]
 
 The Claude CLI as the LangGraph adapter asks it, restated from its contract: a plugin agent prompted headless and the
 final result it replies with, the agent prompted with the project instructions of the context folder it runs in and
-without the session-start text the plugin's hooks would add.
+without the session-start text the plugin's hooks would add, in the session whose id it is given.
 
 ```model
 object plugin agent
@@ -36,5 +36,5 @@ object token usage
 object permission denials
 
 service claude-cli
-  operation print(plugin agent, template, next request, reply, project instructions, session-start text)  outcomes: returned → a final result
+  operation print(plugin agent, template, next request, reply, project instructions, session-start text, session id)  outcomes: returned → a final result
 ```

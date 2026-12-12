@@ -30,7 +30,7 @@ PROGRAMS, CONTEXT, PLUGIN, SETTINGS = {}, ".", ".", ""     # the graph sets them
 
 def reply(outcome, reason=None, content=None, cost=0.0, errors=None, text=None):
     """A node run's reply: its outcome, first reason, content and cost, every error it names, its text as given, and
-    an agent's figures, None until its final result gives them (`figures`)."""
+    an agent's figures, None until its final result gives them (`figures`), its session as `run_agent` says."""
     return {"outcome": outcome, "reason": reason, "content": content, "cost": cost, "errors": errors or [],
             "text": text, "tokens": None, "denials": None, "session": None}
 
@@ -99,7 +99,8 @@ def chosen(node):
     return chosen_of(node, settings_held(SETTINGS), PLUGIN)
 
 
-def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, model=None, effort=None):
+def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, model=None, effort=None,
+              session=None):
     """A plugin agent run headless: the outcome and reason of the JSON reply its final result ends with, that JSON its
     text, which the route reads, its outcome, reason and question kept (i1391); the run broken naming its result
     when the final result's `is_error` is true, whatever claude's exit (i1319). It runs with
@@ -113,13 +114,16 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     `keep`, a findings file, its reply is kept there (`kept`); with `model`, it runs on that agent model (`--model`,
     graph-runner r30, r38), else on its agent definition's, and with `effort` at that agent effort (`--effort`, r32,
     r34). The figures of its final result, an error's too, are the
-    reply's (`figures`, the adapter's r31, r32, i1471)."""
+    reply's (`figures`, the adapter's r31, r32, i1471); with `session`, a UUID, it runs in the session of that id, the
+    reply's when no final result names one, as of an agent timed out (adapter decision 0015)."""
     args = ["claude", "-p", prompt, "--output-format", "json", "--setting-sources", "", "--plugin-dir", PLUGIN,
             NO_HOOKS, "--agent", agent]
     if model:
         args += ["--model", model]
     if effort:
         args += ["--effort", effort]
+    if session:
+        args += ["--session-id", session]
     told = instructions()
     if told:
         args += ["--append-system-prompt", told]
@@ -136,12 +140,13 @@ def run_agent(agent, prompt, timeout=AGENT_TIMEOUT, grants=None, keep=None, mode
     except subprocess.TimeoutExpired:
         process.terminate()
         process.communicate()
-        return reply("broken", "timed out")
+        return {**reply("broken", "timed out"), "session": session}
     try:
         result = json.loads(out)
     except ValueError:
-        return reply("broken", (err or out).strip())
-    return {**answered(result, keep), **figures(result)}
+        return {**reply("broken", (err or out).strip()), "session": session}
+    said = figures(result)
+    return {**answered(result, keep), **said, "session": said["session"] or session}
 
 
 def answered(result, keep=None):

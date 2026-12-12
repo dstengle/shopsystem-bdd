@@ -7,8 +7,8 @@ base's history (else `git pull` first): every `in-batch` item `delivered`, the b
 and the merged item branches deleted. `abandon` closes the pull request when there is one, returns every `in-batch`
 item to `ready` and removes the worktrees; the branches are kept. It refuses while a task worktree has uncommitted
 changes, unless `--discard`; `merged` removes them as they are, their work merged. Both remove the batch brief's
-folder `batch-<n>-driver` (r14) and the batch's review folders, `batch-<n>-review-<k>` beside its worktrees, whose
-findings the review's record already holds (r15, r16).
+folder `batch-<n>-driver` (r14), but for its run log (r424, r425), and the batch's review folders,
+`batch-<n>-review-<k>` beside its worktrees, whose findings the review's record already holds (r15, r16).
 
 `merged` then resolves the request each delivered item was taken in from (r40, b6): an `accepted` request gets each
 line the item recorded (`request_lines`) as its requirement id at the batch's merge commit, `delivered` in the asker's
@@ -28,6 +28,7 @@ import backlog_lifecycle
 import backlog_report_news
 import batch_plan
 import batch_warm
+import langgraph_log
 import request_moves
 from batch_git import locked, remove_tree, trees_path
 from batch_tasks import refuse_loose
@@ -48,11 +49,23 @@ def _open(root, name, command, statuses):
     return batch
 
 
+def _remove_driver(folder):
+    """The batch brief's folder removed, but for the run log (batches r424, r425): the measurement of the batch reads
+    it after the close, and measuring does not remove it."""
+    log = folder / langgraph_log.LOG_FILE
+    if not log.is_file():
+        shutil.rmtree(folder, ignore_errors=True)
+        return
+    for each in folder.iterdir():
+        if each != log:
+            shutil.rmtree(each, ignore_errors=True) if each.is_dir() else each.unlink(missing_ok=True)
+
+
 def _remove_trees(root, batch):
     trees = trees_path(root)
     for tree in [trees / batch.name] + [trees / ("%s-%s" % (batch.name, t.task)) for t in batch.tasks]:
         remove_tree(root, tree)
-    shutil.rmtree(trees / ("%s-driver" % batch.name), ignore_errors=True)     # the batch brief's folder
+    _remove_driver(trees / ("%s-driver" % batch.name))
     for folder in trees.glob("%s-review-*" % batch.name):
         if re.fullmatch(r"%s-review-[1-9]\d*" % re.escape(batch.name), folder.name) and folder.is_dir():
             shutil.rmtree(folder)

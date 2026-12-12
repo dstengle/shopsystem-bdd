@@ -4985,3 +4985,32 @@ shall [x1: agent the person (constant), x3: service the batches service (constan
       of(x4, x2)
       keep(e2, subject: x3, object: x4)
 ```
+
+## r424
+From: i1474 r424.
+
+```reading
+While a batch has a run log, when the person merges the proposed change of the batch, the batches service shall keep the run log.
+shall [x3: agent the person (constant), x5: service the batches service (constant)]
+  while [x1: batch, x2: run log]
+    of(x2, x1)
+  when [x4: proposed change]
+    of(x4, x1)
+    request(e1, batches.merge, subject: x3, object: x4)
+  response
+    keep(e2, subject: x5, object: x2)
+```
+
+## r425
+From: i1474 r425.
+
+```reading
+While a batch has a run log, when the person abandons the batch, the batches service shall keep the run log.
+shall [x3: agent the person (constant), x4: service the batches service (constant)]
+  while [x1: batch, x2: run log]
+    of(x2, x1)
+  when
+    request(e1, batches.abandon, subject: x3, object: x1)
+  response
+    keep(e2, subject: x4, object: x2)
+```

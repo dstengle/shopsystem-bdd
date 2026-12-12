@@ -369,3 +369,121 @@ Feature: Measurement
     Then the measurement service keeps the measurement m1
     And the batch b1 has the measurement m1
     And the measurement service returns the agent model a3
+
+  @g18 @r18
+  Scenario: A batch measured counts a build of its run log as implementing
+    Given a node run n1
+    And the agent operation of the node run n1 is `build`
+    And a run log r1
+    And the run log r1 holds the node run n1
+    And a batch b1
+    And the batch b1 has the run log r1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the activity of the role r2 is `implementing`
+    And the role r2 holds the node run n1
+    And the measurement service keeps the node run n1
+    And the measurement service returns the cost c1
+    And the role r2 has the cost c1
+
+  @g19 @r19
+  Scenario: A batch measured counts a repair of its run log as implementing
+    Given a node run n1
+    And the agent operation of the node run n1 is `repair`
+    And a run log r1
+    And the run log r1 holds the node run n1
+    And a batch b1
+    And the batch b1 has the run log r1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the activity of the role r2 is `implementing`
+    And the role r2 holds the node run n1
+    And the measurement service keeps the node run n1
+    And the measurement service returns the cost c1
+    And the role r2 has the cost c1
+
+  @g20 @r20
+  Scenario: A batch measured counts a look at a failure of its run log as implementing
+    Given a node run n1
+    And the agent operation of the node run n1 is `look at`
+    And a run log r1
+    And the run log r1 holds the node run n1
+    And a batch b1
+    And the batch b1 has the run log r1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the activity of the role r2 is `implementing`
+    And the role r2 holds the node run n1
+    And the measurement service keeps the node run n1
+    And the measurement service returns the cost c1
+    And the role r2 has the cost c1
+
+  @g21 @r21
+  Scenario: A batch measured counts a correction of its run log as fixing
+    Given a node run n1
+    And the agent operation of the node run n1 is `correct`
+    And a run log r1
+    And the run log r1 holds the node run n1
+    And a batch b1
+    And the batch b1 has the run log r1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the activity of the role r2 is `fixing`
+    And the role r2 holds the node run n1
+    And the measurement service keeps the node run n1
+    And the measurement service returns the cost c1
+    And the role r2 has the cost c1
+
+  @g22 @r22
+  Scenario: A batch measured counts a review of its run log as review
+    Given a node run n1
+    And the agent operation of the node run n1 is `review`
+    And a run log r1
+    And the run log r1 holds the node run n1
+    And a batch b1
+    And the batch b1 has the run log r1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the activity of the role r2 is `review`
+    And the role r2 holds the node run n1
+    And the measurement service keeps the node run n1
+    And the measurement service returns the cost c1
+    And the role r2 has the cost c1
+
+  @g23 @r23
+  Scenario: A batch measured counts no node run of its run log as a digression
+    Given a node run n1
+    And a run log r1
+    And the run log r1 holds the node run n1
+    And a batch b1
+    And the batch b1 has the run log r1
+    And a digression d1
+    And the node run n1 has the digression d1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the measurement service does not return the digression d1
+
+  @g25 @r25
+  Scenario: A batch with no run log is measured as run by the workflow
+    Given a batch b1
+    And the batch b1 has no run log
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the batch driver of the measurement m1 is `workflow`
+
+  @g26 @r26
+  Scenario: A batch with a run log is measured as run by the graph runner
+    Given a run log r1
+    And a batch b1
+    And the batch b1 has the run log r1
+    When the person measures the batch b1
+    Then the measurement service keeps the measurement m1
+    And the batch b1 has the measurement m1
+    And the batch driver of the measurement m1 is `graph runner`

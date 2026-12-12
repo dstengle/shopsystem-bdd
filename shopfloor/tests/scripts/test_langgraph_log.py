@@ -1,12 +1,13 @@
 """A run's log of its node runs (the LangGraph adapter's r26-r32, i1471, adapter decision 0014): an entry of exactly
 its fields for each node run, kept when its reply is read and before it is routed, so also of one the route refuses;
-an agent's session, tokens and permission denials read off its final result, kept of one that is an error and null of
-one that gave none; appends side by side each a whole line; and the log of a run of a batch in the batch's driver
+an agent's session, tokens and permission denials read off its final result, kept of one that is an error; of one that
+gave none, the session id it was started with and the other two null (adapter decision 0015); appends side by side each a whole line; and the log of a run of a batch in the batch's driver
 folder, where a second run appends to it, else in the run folder the run is given."""
 import importlib.util
 import json
 import subprocess
 import types
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
@@ -46,10 +47,12 @@ def runs(monkeypatch, tmp_path):
 
 
 def claude(monkeypatch, said, stuck=False):
-    """`claude -p` stood in for: it prints `said`, or, `stuck`, outlasts its time."""
+    """`claude -p` stood in for: it prints `said`, or, `stuck`, outlasts its time; the arguments of each start."""
+    started = []
+
     class Process:
-        def __init__(self, *_args, **_kwargs):
-            self.waits = 0
+        def __init__(self, args, **_kwargs):
+            started.append(args)
 
         def communicate(self, timeout=None):
             if stuck and timeout:
@@ -59,6 +62,12 @@ def claude(monkeypatch, said, stuck=False):
         def terminate(self):
             pass
     monkeypatch.setattr(rt.subprocess, "Popen", Process)
+    return started
+
+
+def session_given(args):
+    """The session id a claude run is started with, a UUID."""
+    return str(uuid.UUID(args[args.index("--session-id") + 1]))
 
 
 def test_an_agent_s_node_run_is_an_entry_of_exactly_its_fields(monkeypatch, runs):
@@ -91,18 +100,21 @@ def test_the_entry_node_s_run_has_no_outcome(runs):
     assert list(entry) == FIELDS and entry["operation"] == "batches.run" and entry["outcome"] is None
 
 
-def test_an_agent_that_gave_no_final_result_has_no_figures_and_one_that_is_an_error_keeps_them(monkeypatch, runs):
+def test_an_agent_that_gave_no_final_result_has_its_session_alone_and_one_that_is_an_error_keeps_its_figures(
+        monkeypatch, runs):
     state = {"inputs": {"batch": "batch-1"}, "request": REQUEST}
-    claude(monkeypatch, "no JSON")
+    first = claude(monkeypatch, "no JSON")
     rt.runner(BUILD)(state)
-    claude(monkeypatch, "", stuck=True)
+    second = claude(monkeypatch, "", stuck=True)
     rt.runner(BUILD)(state)
     claude(monkeypatch, {**RESULT, "is_error": True, "result": "overloaded", "permission_denials": []})
     rt.runner(BUILD)(state)
     silent, late, wrong = entries(runs)
     assert [e["outcome"] for e in (silent, late, wrong)] == ["broken"] * 3 and late["reason"] == "timed out"
-    for entry in (silent, late):
-        assert [entry[k] for k in ("cost", "tokens", "permission denials", "session")] == [0, None, None, None]
+    for entry, [args] in ((silent, first), (late, second)):
+        assert [entry[k] for k in ("cost", "tokens", "permission denials")] == [0, None, None]
+        assert entry["session"] == session_given(args)
+    assert silent["session"] != late["session"]
     assert [wrong[k] for k in ("reason", "cost", "tokens", "permission denials", "session")] == [
         "overloaded", 0.5, TOKENS, [], "s-1"]
 

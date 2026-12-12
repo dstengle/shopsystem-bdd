@@ -743,3 +743,9 @@ graph: batches.run
 ### [g423] A batch run without the graph runner has no graph run
 - [r423] When the person runs a batch without the graph runner, the batches service shall not keep a graph run of the batch.
 
+### [g424] A batch merged keeps its run log for its measurement
+- [r424] While a batch has a run log, when the person merges the proposed change of the batch, the batches service shall keep the run log.
+
+### [g425] A batch abandoned keeps its run log for its measurement
+- [r425] While a batch has a run log, when the person abandons the batch, the batches service shall keep the run log.
+

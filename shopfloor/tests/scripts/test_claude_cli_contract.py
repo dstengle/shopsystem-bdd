@@ -3,11 +3,14 @@ hand-written scenarios kept beside its contract, the adapter spec's provider/<th
 contract.feature (contract_registry_folder's `held`), run against the installed claude, each prompting a
 plugin agent of a plugin made in the scenario's folder (one agent on the smallest model) as langgraph_nodes'
 `run_agent` prompts one, every hook disabled where a scenario says so (print#r5, i1457), its final result's session, tokens and denied calls read as a run's
-log keeps them (print#r6, i1471). Marked provider, so the default run, which leaves that marker out, spends no model call; run
+log keeps them (print#r6, i1471), its session the one it is given (print#r7, i1474). Marked provider, so the default run, which leaves that marker out, spends no model call; run
 with `-m provider`. Skipped where no claude is on the PATH or `claude auth status` says it is not logged in."""
 import json
+import os
+import pathlib
 import shutil
 import subprocess
+import uuid
 
 import contract_registry_folder
 import pytest
@@ -103,6 +106,12 @@ def prompts_unhooked(plugin, words):
     return {**run, "events": events, "out": json.dumps(ended[-1]) if ended else run["out"]}
 
 
+@when(parsers.re(r'the client prompts the plugin agent to "(?P<words>[^"]+)" with a session id'), target_fixture="run")
+def prompts_in_session(plugin, words):
+    session = str(uuid.uuid4())
+    return {**prompt(plugin, words, ["--session-id", session]), "session": session}
+
+
 @pytest.fixture
 def result(run):
     return json.loads(run["out"])
@@ -163,6 +172,17 @@ def none_denied(result):
 @then("the final result's session_id is a text")
 def sessioned(result):
     assert isinstance(result.get("session_id"), str) and result["session_id"], result
+
+
+@then("the final result's session_id is the session id given")
+def session_given(run, result):
+    assert result.get("session_id") == run["session"], result
+
+
+@then("the transcript of the session id given is kept")
+def transcript_kept(run):
+    home = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home() / ".claude")
+    assert list((home / "projects").glob("*/%s.jsonl" % run["session"])), run
 
 
 @then(parsers.parse('the final result\'s usage gives the number of its "{tokens}"'))

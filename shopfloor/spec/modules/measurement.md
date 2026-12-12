@@ -24,6 +24,7 @@ object measurement kind of record
   relations: has → opening phase (many)
   relations: has → review wait (many)
   relations: has → agent role (many)
+  attributes: batch driver: graph runner | workflow
 
 object trial
   relations: has → target | measurement (many)
@@ -54,6 +55,8 @@ object token
 object role kind of text
   relations: has → cost (many)
   relations: has → agent time (one)
+  attributes: activity: planning | implementing | review | fixing
+  relations: holds → node run (many)
 
 object cost
   relations: has → trend (one)
@@ -158,4 +161,7 @@ object verdict
   attributes: standing: better | worse | holds | inconclusive
 
 object hidden check
+
+object run log kind of file
+  relations: holds → node run (many)
 ```
