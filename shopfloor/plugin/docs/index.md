@@ -132,6 +132,7 @@ Claude picks these up from what you type. You never have to name one.
 | `shopfloor:handing-off` | Before you restart, or when you ask for a handoff, writes what the session was doing, what you settled, its next step and its open questions with `shop work handoff`, and tells you to restart; the next session starts from it. |
 | `shopfloor:reviewing-directives` | Goes through your live directives with you and proposes for each to promote it to a backlog item or a lasting rule, keep it, or drop it; acts only on your word. |
 | `shopfloor:reviewing-operations` | Reviews how the system performs across batches every few batches, and turns each trend or outlier that calls for work into a backlog item. |
+| `shopfloor:reviewing-an-interface` | Looks at the pages of an interface in a browser before each merge that changes them, and has personas, agents standing in for people, do the same tasks on it in rounds until nothing blocks them. |
 | `shopfloor:analyzing-a-batch` | Measures a closed batch: what it cost, how long it took, and what to change. |
 | `shopfloor:tutorial` | Walks you through [the tutorial](tutorial.md) one step at a time in an empty folder, checking each step; only when you type `/tutorial`. |
 
@@ -144,6 +145,7 @@ Claude picks these up from what you type. You never have to name one.
 | `shopfloor:pr-reviewer` | Reviews a batch's pull request once, and replies with graded findings; it changes nothing. |
 | `shopfloor:architecture-reviewer` | Reviews the shape of the code, only when you ask for it; it changes nothing. |
 | `shopfloor:trial-runner` | Runs one trial of a plugin command on a target and records what it measured. |
+| `shopfloor:interface-persona` | Stands in for one person using an interface, does their tasks with a browser alone and reports what stopped them; dispatched in a persona round, not for general use. |
 
 Next: [getting started](getting-started.md), or [working with the session](working-with-claude.md) if the plugin is already
 set up.
