@@ -221,3 +221,106 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service returns the page p1
     And the page p1 holds the job statement j2
+
+  @g18 @r18
+  Scenario: The front page links each started epic
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for the epic e1
+
+  @g19 @r19
+  Scenario: The front page links the batch that is open
+    Given a batch b1
+    And the status of the batch b1 is not `merged`
+    And the status of the batch b1 is not `abandoned`
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for the batch b1
+
+  @g20 @r20
+  Scenario: The front page links each ready item
+    Given an item i1
+    And the status of the item i1 is `ready`
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+
+  @g21 @r21
+  Scenario: The front page says what the product is for and who it is for
+    Given a product p1
+    And this shop has the product p1
+    And a purpose p2
+    And the product p1 has the purpose p2
+    And a product actor p4
+    And the product p1 holds the product actor p4
+    And a product actor p5
+    And the product p1 holds the product actor p5
+    And a product actor p6
+    And the product p1 does not hold the product actor p6
+    When the person opens this front page
+    Then the pages service returns the page p3
+    And the page p3 holds the product p1
+    And the pages service returns the purpose p2
+    And the pages service returns the product actor p4
+    And the pages service returns the product actor p5
+    And the pages service does not return the product actor p6
+
+  @g22 @r22
+  Scenario: The front page says each job of the product in its own statement
+    Given a product p1
+    And this shop has the product p1
+    And a job j1
+    And the product p1 holds the job j1
+    And a job statement j2
+    And a page p2
+    When the person opens this front page
+    Then the job j1 has the job statement j2
+    And the pages service returns the page p2
+    And the page p2 holds the job statement j2
+
+  @g23 @r23
+  Scenario: The front page links, beside each job, each capability that serves it
+    Given a product p1
+    And this shop has the product p1
+    And a job j1
+    And the product p1 holds the job j1
+    And a requirement group r1
+    And a capability c1
+    And the capability c1 has the requirement group r1
+    And the requirement group r1 serves the job j1
+    When the person opens this front page
+    Then the job j1 has the job statement j2
+    And the pages service returns the link l1
+    And the link l1 is for the capability c1
+    And the link l1 marks the job statement j2
+
+  @g24 @r24
+  Scenario: The front page links each capability with how many requirements it has and how many are not built
+    Given a capability c1
+    And the status of the capability c1 is `live`
+    And a requirement r1
+    And the capability c1 has the requirement r1
+    And a requirement r2
+    And the capability c1 has the requirement r2
+    And a requirement r3
+    And the capability c1 has the requirement r3
+    And the progress of the requirement r3 is `unbuilt`
+    And a requirement r4
+    And the capability c1 has the requirement r4
+    And the progress of the requirement r4 is `unbuilt`
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for the capability c1
+    And the pages service returns the number of requirements of the capability c1
+    And the pages service returns the number of requirements of the capability c1 whose progress is `unbuilt`
+
+  @g25 @r25
+  Scenario: The front page of a shop with no product links its capabilities
+    Given this shop has no product
+    And a capability c1
+    And the status of the capability c1 is `live`
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for the capability c1

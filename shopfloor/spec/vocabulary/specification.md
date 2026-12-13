@@ -465,9 +465,7 @@ module: specification
 - **artifact kind** (noun) → object artifact kind. The word for what an artifact is: item, batch, review, quote, epic, directive, handoff, design-decision, capability, requirement or Python file. Plural: artifact kinds.
 - **artifact title** (noun) → object artifact title. The words that title an artifact: the title of an item, an epic, a design-decision or a capability, the group title of a requirement, the first words of a quote or a directive, else its artifact name, as the path of a Python file. Plural: artifact titles.
 - **artifact mention** (noun) → object artifact mention. An artifact name written in the words or in a field of an artifact other than a Python file, whose text may name made-up artifacts as examples. Plural: artifact mentions.
-- **page** (noun) → object page. A readable view of one artifact of the shop, made from the files and the kept changes of this repository when the person opens it and kept nowhere. Plural: pages.
 - **passage** (noun) → object passage. Lines of a Python file one after another, as many as can be, whose last kept changes cite the same items, or cite none. Plural: passages.
-- **mark** (verb, state) → relation link.marks. The link is shown beside the passage. Forms: marks, marked. Frame: <link> marks <passage>.
 - **invariant** (noun) → object invariant. A requirement or a universal condition that uses `always-never`, which says what always or never holds of a thing.
 - **joint precondition** (noun) → object joint precondition. The preconditions of two requirements read as one, which holds in each state in which both hold, whatever an invariant says, and which two requirements whose preconditions contradict each other lack.
 - **rule out** (verb, state) → relation invariant.rules out. The precondition holds in no state that meets the invariant, or the joint precondition of two requirements holds in none though the precondition of each by itself does hold in one. Forms: rules out, ruled out. Frame: <invariant> rules out <precondition>. Frame: <invariant> rules out <joint precondition>.
@@ -479,3 +477,7 @@ module: specification
 - **built** (adjective) → value requirement.progress built. The progress of a requirement whose id the `unbuilt:` line of its capability does not hold.
 - **unbuilt** (adjective) → value requirement.progress unbuilt. The progress of a requirement whose id the `unbuilt:` line of its capability holds.
 - **unbuilt mark** (noun) → object unbuilt mark. The words on the page of a capability, beside a requirement, that tell the person that the requirement is not built. Plural: unbuilt marks.
+- **mark** (verb, state) → relation link.marks. The link is shown beside the passage or the job statement. Forms: marks, marked. Frame: <link> marks <passage>. Frame: <link> marks <job statement>.
+- **open** (verb, action) → operation pages.open front page. The person asks for the front page, with no artifact name. Forms: opens, opened. Frame: <actor> opens <front page>.
+- **page** (noun) → object page. A readable view of one artifact of the shop, or of the whole shop as the front page is, made from the files and the kept changes of this repository when the person opens it and kept nowhere. Plural: pages.
+- **front page** (noun) → object front page. The page of the whole shop, of no one artifact: the product, its jobs, the capabilities and the work in flight. Plural: front pages. This: the front page of the shop the request is made in.

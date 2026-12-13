@@ -299,3 +299,148 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
     in(x4, x8)
     return(e2, subject: x7, object: x8)
 ```
+
+## r18
+From: i1555 r18.
+
+```reading
+While an epic is `started`, when the person opens the front page, the pages service shall return a link for the epic.
+shall [x2: agent the person (constant), x3: front page "the front page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: epic]
+    status(x1) = `started`
+  when
+    request(e1, pages.open front page, subject: x2, object: x3)
+  response [x5: link]
+    for(x5, x1)
+    return(e2, subject: x4, object: x5)
+```
+
+## r19
+From: i1555 r19.
+
+```reading
+While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the front page, the pages service shall return a link for the batch.
+shall [x2: agent the person (constant), x3: front page "the front page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: batch]
+    not
+      status(x1) = `merged`
+    not
+      status(x1) = `abandoned`
+  when
+    request(e1, pages.open front page, subject: x2, object: x3)
+  response [x5: link]
+    for(x5, x1)
+    return(e2, subject: x4, object: x5)
+```
+
+## r20
+From: i1555 r20.
+
+```reading
+While an item is `ready`, when the person opens the front page, the pages service shall return a link for the item.
+shall [x2: agent the person (constant), x3: front page "the front page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: item]
+    status(x1) = `ready`
+  when
+    request(e1, pages.open front page, subject: x2, object: x3)
+  response [x5: link]
+    for(x5, x1)
+    return(e2, subject: x4, object: x5)
+```
+
+## r21
+From: i1555 r21.
+
+```reading
+While the shop has a product, when the person opens the front page, the pages service shall return a page that holds the product, the purpose of the product and every product actor in the product.
+shall [x1: shop "the shop the request is made in" (indexical), x3: agent the person (constant), x4: front page "the front page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x2: product]
+    of(x2, x1)
+  when
+    request(e1, pages.open front page, subject: x3, object: x4)
+  response [x6: page, x7: purpose]
+    in(x2, x6)
+    return(e2, subject: x5, object: x6)
+    of(x7, x2)
+    return(e3, subject: x5, object: x7)
+    every [x8: product actor]
+      in(x8, x2)
+      scope
+        return(e4, subject: x5, object: x8)
+```
+
+## r22
+From: i1555 r22.
+
+```reading
+While a job is in the product of the shop, when the person opens the front page, the pages service shall return a page that holds the job statement of the job.
+shall [x2: shop "the shop the request is made in" (indexical), x4: agent the person (constant), x5: front page "the front page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
+  while [x1: job, x3: product]
+    of(x3, x2)
+    in(x1, x3)
+  when
+    request(e1, pages.open front page, subject: x4, object: x5)
+  response [x7: page, x8: job statement]
+    of(x8, x1)
+    in(x8, x7)
+    return(e2, subject: x6, object: x7)
+```
+
+## r23
+From: i1555 r23.
+
+```reading
+While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
+shall [x2: shop "the shop the request is made in" (indexical), x6: agent the person (constant), x7: front page "the front page of the shop the request is made in" (indexical), x8: service the pages service (constant)]
+  while [x1: job, x3: product, x4: requirement group, x5: capability]
+    of(x3, x2)
+    in(x1, x3)
+    of(x4, x5)
+    serve(subject: x4, object: x1)
+  when
+    request(e1, pages.open front page, subject: x6, object: x7)
+  response [x9: link, x10: job statement]
+    for(x9, x5)
+    of(x10, x1)
+    mark(subject: x9, object: x10)
+    return(e2, subject: x8, object: x9)
+```
+
+## r24
+From: i1555 r24.
+
+```reading
+While the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
+shall [x2: agent the person (constant), x3: front page "the front page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: capability]
+    status(x1) = `live`
+  when
+    request(e1, pages.open front page, subject: x2, object: x3)
+  response [x5: link, x6: number, x8: number]
+    for(x5, x1)
+    return(e2, subject: x4, object: x5)
+    number x6 of [x7: requirement]
+      of(x7, x1)
+    return(e3, subject: x4, object: x6)
+    number x8 of [x9: requirement]
+      of(x9, x1)
+      progress(x9) = `unbuilt`
+    return(e4, subject: x4, object: x8)
+```
+
+## r25
+From: i1555 r25.
+
+```reading
+While the shop has no product and the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability.
+shall [x1: shop "the shop the request is made in" (indexical), x4: agent the person (constant), x5: front page "the front page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
+  while [x3: capability]
+    not [x2: product]
+      of(x2, x1)
+    status(x3) = `live`
+  when
+    request(e1, pages.open front page, subject: x4, object: x5)
+  response [x7: link]
+    for(x7, x3)
+    return(e2, subject: x6, object: x7)
+```
