@@ -1,16 +1,18 @@
 """Invariants in `spec logic` (b542; spec_lf_invariant, spec_solve_invariant, grammar/check.lp): the ways an always or
 never line is broken, a clash only a broken state gives ruled out, one a requirement says by itself kept, two
 invariants that cannot both hold, a construct with no reading named unread, and nothing written with no invariant."""
-import pathlib
 import sys
 
+import plugin_found
 import pytest
 import spec_context
 import spec_solve
 import spec_solve_invariant
+from plumbing import layout
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scenarios"))
+SCENARIOS = layout.located(plugin_found.CONTEXT).scenarios
+sys.path.insert(0, str(SCENARIOS.parent))
+sys.path.insert(0, str(SCENARIOS))
 import codified2_world
 import toolchain
 
