@@ -210,3 +210,92 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     for(x7, x2)
     return(e2, subject: x6, object: x7)
 ```
+
+## r13
+From: i1556 r13.
+
+```reading
+While a capability has a requirement, when the person opens an artifact name that identifies the capability, the pages service shall return a link for the requirement.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: link]
+    for(x6, x2)
+    return(e2, subject: x5, object: x6)
+```
+
+## r14
+From: i1556 r14.
+
+```reading
+While a capability has a requirement and the requirement is `unbuilt`, when the person opens an artifact name that identifies the capability, the pages service shall return a page that has an unbuilt mark for the requirement.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+    progress(x2) = `unbuilt`
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: page, x7: unbuilt mark]
+    for(x7, x2)
+    of(x7, x6)
+    return(e2, subject: x5, object: x6)
+```
+
+## r15
+From: i1556 r15.
+
+```reading
+While a capability has a requirement and the requirement is `built`, when the person opens an artifact name that identifies the capability, the pages service shall not return an unbuilt mark for the requirement.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: capability, x2: requirement]
+    of(x2, x1)
+    progress(x2) = `built`
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response
+    not [x6: unbuilt mark]
+      for(x6, x2)
+      return(e2, subject: x5, object: x6)
+```
+
+## r16
+From: i1556 r16.
+
+```reading
+When the person opens an artifact name that identifies a capability, the pages service shall return the number of requirements of the capability and the number of requirements of the capability whose progress is `built`.
+shall [x1: agent the person (constant), x4: service the pages service (constant)]
+  when [x2: artifact name, x3: capability]
+    identify#2(subject: x2, object: x3)
+    request(e1, pages.open, subject: x1, object: x2)
+  response [x5: number, x7: number]
+    number x5 of [x6: requirement]
+      of(x6, x3)
+    return(e2, subject: x4, object: x5)
+    number x7 of [x8: requirement]
+      of(x8, x3)
+      progress(x8) = `built`
+    return(e3, subject: x4, object: x7)
+```
+
+## r17
+From: i1556 r17.
+
+```reading
+While a capability has a requirement group and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: capability, x2: requirement group, x3: job, x4: job statement]
+    of(x2, x1)
+    serve(subject: x2, object: x3)
+    of(x4, x3)
+  when [x6: artifact name]
+    identify#2(subject: x6, object: x1)
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: page]
+    in(x4, x8)
+    return(e2, subject: x7, object: x8)
+```

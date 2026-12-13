@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r13, r14, r15, r16, r17]
 ---
 
 # Pages
@@ -52,4 +52,19 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g12] The page of an item links each Python file its commits changed
 - [r12] While a kept change that touches a Python file cites an item, when the person opens an artifact name that identifies the item, the pages service shall return a link for the Python file.
+
+### [g13] The page of a capability links each requirement it has
+- [r13] While a capability has a requirement, when the person opens an artifact name that identifies the capability, the pages service shall return a link for the requirement.
+
+### [g14] The page of a capability marks each requirement that is not built
+- [r14] While a capability has a requirement and the requirement is `unbuilt`, when the person opens an artifact name that identifies the capability, the pages service shall return a page that has an unbuilt mark for the requirement.
+
+### [g15] The page of a capability does not mark a requirement that is built
+- [r15] While a capability has a requirement and the requirement is `built`, when the person opens an artifact name that identifies the capability, the pages service shall not return an unbuilt mark for the requirement.
+
+### [g16] The page of a capability says how many requirements it has and how many are built
+- [r16] When the person opens an artifact name that identifies a capability, the pages service shall return the number of requirements of the capability and the number of requirements of the capability whose progress is `built`.
+
+### [g17] The page of a capability says the statement of each job it serves
+- [r17] While a capability has a requirement group and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
 
