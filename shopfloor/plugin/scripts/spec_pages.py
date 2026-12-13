@@ -11,6 +11,7 @@ nowhere, the capability that retires it, the id of any of them, `<kind>/<context
 and a Python file by its path (spec_code_files, i1538), whose own text holds no mention. In a text a capability's bare
 name is an ordinary word (`items`), so it is a mention only beside the word capability, in its id, and where the page
 says it stands alone (`alone`)."""
+import errno
 import re
 from dataclasses import dataclass, field
 
@@ -76,10 +77,13 @@ def heading(body):
 
 
 def stamp(path):
-    """What tells one state of the file `path` from another; None when there is no such file."""
+    """What tells one state of the file `path` from another; None when there is no such file, as where
+    its name is too long for the file system."""
     try:
         at = path.stat()
-    except (FileNotFoundError, NotADirectoryError):
+    except OSError as why:
+        if why.errno not in (errno.ENOENT, errno.ENOTDIR, errno.ENAMETOOLONG):
+            raise
         return None
     return at.st_mtime_ns, at.st_ctime_ns, at.st_size, at.st_ino
 
