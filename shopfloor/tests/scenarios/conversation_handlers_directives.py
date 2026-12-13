@@ -27,17 +27,20 @@ def held(step):
     return talk(step).setdefault("directives", {})
 
 
-KEPT = {}      # the name a scenario gives the directive a session gave and the service kept (the reword), as 1
+def given(step):
+    """The names the scenario gives the directive a session gave and the service kept (the reword), each directive 1:
+    kept with the scenario, so that no other scenario on the same worker reads them (i1567)."""
+    return talk(step).setdefault("given directives", set())
 
 
-def number(name):
-    return 1 if name in KEPT.values() else int(re.sub(r"^\D+", "", name))
+def number(name, step):
+    return 1 if name in given(step) else int(re.sub(r"^\D+", "", name))
 
 
-def rel(name, step=None):
+def rel(name, step):
     """The directive's file; in a scenario with a record context (conversation_handlers_record), in its folder."""
-    at = talk(step).get("record", {}).get("records") if step is not None else None
-    return (layout.default(at or "").directives / ("%d.md" % number(name))).as_posix()
+    at = talk(step).get("record", {}).get("records")
+    return (layout.default(at or "").directives / ("%d.md" % number(name, step))).as_posix()
 
 
 @local("GivenK", "directive")
@@ -97,7 +100,7 @@ def prepare(step):
     """Each directive the Givens name written with its quote, the quote's message the person's words of it."""
     import directive
     for name, status in held(step).items():
-        n = number(name)
+        n = number(name, step)
         message = "md%d" % n
         talk(step)["messages"][message] = "message-%s" % message
         talk(step).setdefault("texts", {})[message] = "Directive words of %s: merge when the checks pass." % name
@@ -105,12 +108,13 @@ def prepare(step):
         found = directive.Directive("directive-%d" % n, "directive/ex.com/prod/ctx/directive-%d" % n, status,
                                     dated(step, name), "quote-%d" % n, talk(step)["texts"][message],
                                     "b90" if status == "promoted" else None, WHY if status == "dropped" else None)
-        (step.repo / rel(name)).parent.mkdir(parents=True, exist_ok=True)
-        (step.repo / rel(name)).write_text(directive.render(found))
+        path = layout.default(step.repo).directives / ("%d.md" % n)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(directive.render(found))
         step.context.setdefault("says", {})[name] = found.name
     for text in W.scenario_texts(step):
         for d, q in re.findall(r"\bthe directive (d\d+) has the quote (q\d+)\b", text):
-            talk(step)["quotes"][q] = ".shop/quotes/%d.md" % number(d)
+            talk(step)["quotes"][q] = ".shop/quotes/%d.md" % number(d, step)
 
 
 def run(step, *args):
@@ -127,11 +131,10 @@ def when_directive(step):
         return False
     talk(step)
     if step.term == "`work directive`":
-        KEPT.clear()
         for name in [n for n in step.names if n.startswith("d")]:     # the directive given: the one it keeps
             held(step).pop(name, None)
             kept = [k for t in W.scenario_texts(step) for k in re.findall(r"\bkeeps the directive (d\d+)\b", t)]
-            KEPT[name] = kept[0] if kept else name
+            given(step).add(kept[0] if kept else name)
         C.transcript(step, step.names[0])
         B.run_work(step, "directive", C.queued().words(step), "--session", talk(step)["sessions"][step.names[0]],
                    env=C.env(step))
@@ -143,7 +146,7 @@ def when_directive(step):
         return None
     target = next(n for n in step.names if n.startswith("d"))
     if step.term == "`work drop`":
-        return run(step, "drop", "directive-%d" % number(target), "--why", WHY)
+        return run(step, "drop", "directive-%d" % number(target, step), "--why", WHY)
     assert step.term == "`work promote`", step.text
     items = [n for n in step.names if n.startswith("i")]
     item = items[0] if items else "i1"
@@ -151,7 +154,7 @@ def when_directive(step):
         B.write_item(step, item)
     step.context.setdefault("says", {})[item] = B.ident(item)
     talk(step)["promoted_to"] = B.ident(item)
-    return run(step, "promote", "directive-%d" % number(target), "--to", B.ident(item))
+    return run(step, "promote", "directive-%d" % number(target, step), "--to", B.ident(item))
 
 
 def read(step, name):
@@ -222,7 +225,7 @@ def review_printed(step):
         if not talk(step).get("outlasts"):
             assert any("more than ten" in x.lower() for x in reviews), (step.text, done.stdout)
     elif told.startswith("the directive d"):
-        name = "directive-%d" % number(step.names[0])
+        name = "directive-%d" % number(step.names[0], step)
         assert any(re.search(r"\b%s\b" % name, x) for x in reviews), (step.text, done.stdout)
     else:
         live = sum(1 for s in held(step).values() if s == "live")
