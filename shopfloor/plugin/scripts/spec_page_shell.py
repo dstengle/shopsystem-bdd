@@ -1,5 +1,5 @@
 """The HTML around what a page shows (capability pages, i1536): `address(name)`, the path of an artifact's page,
-`anchor(name, shown)`, a link to it, `searching(phrase)`, the path of the page of a search, and `shell(title, body)`, a
+`anchor(name, shown)`, a link to it, `around(name, markup)`, one around HTML, `searching(phrase)`, the path of the page of a search, and `shell(title, body)`, a
 whole HTML page with its style and its search box (i1558), a form that needs no script."""
 import html
 from urllib.parse import quote, urlencode
@@ -28,9 +28,14 @@ def address(name):
     return "/" + quote(name, safe="/")
 
 
+def around(name, markup):
+    """The HTML link to the page of the artifact `name` around the HTML `markup`, which holds no link."""
+    return '<a href="%s">%s</a>' % (html.escape(address(name)), markup)
+
+
 def anchor(name, shown):
     """The HTML link to the page of the artifact `name`, read as `shown`."""
-    return '<a href="%s">%s</a>' % (html.escape(address(name)), html.escape(shown))
+    return around(name, html.escape(shown))
 
 
 def searching(phrase):
