@@ -6,10 +6,11 @@ frontmatter, its title, its status and its whole text; nothing is written, and w
 The names: an item `i<n>` (`b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>` (`review <k> of batch-<n>`, `batch-<n>
 review <k>`), `quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>`
 (`decision <nnnn>`), a capability by its own name, a requirement `<capability>#r<n>` (`<capability> r<n>`), which for a
-retired id is the capability that retires it, the id of any of them, `<kind>/<context path>/<name>`, of this context,
-and a Python file by its path (spec_code_files, i1538), whose own text holds no mention. In a text a capability's bare name is an ordinary word (`items`), so it is a mention only beside the word
-capability, in its id, and where the page says it stands alone (`alone`). An item writes the requirements it holds by
-their ids alone, `- [r<n>]` under `### <capability>`: `held` gives them by their names (i1539)."""
+retired id is the retired requirement in its last words (spec_requirement_history, i1557) or, where they are found
+nowhere, the capability that retires it, the id of any of them, `<kind>/<context path>/<name>`, of this context,
+and a Python file by its path (spec_code_files, i1538), whose own text holds no mention. In a text a capability's bare
+name is an ordinary word (`items`), so it is a mention only beside the word capability, in its id, and where the page
+says it stands alone (`alone`)."""
 import re
 from dataclasses import dataclass, field
 
@@ -17,8 +18,9 @@ import spec_read
 import spec_unbuilt
 from plumbing import layout, shop_files
 from spec_code_files import FILE, Code
+from spec_requirement_history import SLUG, History, held, requirement_lines  # noqa: F401  (held: an item's lines)
 
-N, SLUG = r"[1-9]\d*", r"[a-z0-9]+(?:-[a-z0-9]+)*"
+N = r"[1-9]\d*"
 NUMBERED = {"quote": "quotes", "epic": "epics", "directive": "directives", "handoff": "handoffs"}
 KINDS = ("item", "batch", "review", *NUMBERED, "design-decision", "capability", "requirement")
 SPOKEN = ("quote", "directive")     # titled by their first words
@@ -40,7 +42,6 @@ MENTIONS += [re.compile(r"(?<![\w#-])%s(?:#|\s+)r%s(?![\w#]|-\w)" % (SLUG, N)),
              re.compile(r"(?<![\w#-])(?P<said>%s)\s+capability\b" % SLUG),
              re.compile(r"(?<![\w./#~-])(?:(?:[\w.-]+/)+[\w.-]*\w|[\w.-]+\.py)(?![\w/-]|\.\w)")]     # a path
 IDS = re.compile(r"(?<![\w/#-])%s" % ID)
-HELD = re.compile(r"- \[(r%s)\] " % N)
 
 
 @dataclass
@@ -83,24 +84,6 @@ def stamp(path):
     return at.st_mtime_ns, at.st_ctime_ns, at.st_size, at.st_ino
 
 
-def held(body):
-    """{the index of a line: the requirement it writes, `<capability>#r<n>`} of the lines of an item's body: under its
-    `## Requirements`, each `- [r<n>]` bullet of a `### <capability>` block, outside a fence."""
-    out, inside, capability, fence = {}, False, None, None
-    for at, line in enumerate(body):
-        if fence:
-            fence = None if line.startswith(fence) and not line.strip("` ") else fence
-        elif line.startswith("```"):
-            fence = re.match("`+", line).group()
-        elif re.match("##? ", line):
-            inside, capability = line.strip() == "## Requirements", None
-        elif line.startswith("### "):
-            capability = line[4:].strip() if re.fullmatch(SLUG, line[4:].strip()) else None
-        elif inside and capability and (written := HELD.match(line)):
-            out[at] = "%s#%s" % (capability, written.group(1))
-    return out
-
-
 class Shop:
     """The artifacts of the context of `root`, each file read once; `memory`, kept from one Shop to the next, holds what
     was read of each file, which is read again only when it changed."""
@@ -108,6 +91,7 @@ class Shop:
     def __init__(self, root, memory=None):
         self.root, self.layout, self.memory = root, layout.of(root), {} if memory is None else memory
         self.found, self.decided, self.code = {}, None, Code(self.layout.folder, self.memory)
+        self.history, self.gone = History(self), {}     # gone: {a capability: its retired requirements}
         try:
             self.context = shop_files.context_path(self.layout.folder)
         except shop_files.Refused:      # no index file: no id is of this context
@@ -124,13 +108,15 @@ class Shop:
                 *((p, p.stem) for p in lay.capabilities.glob("*.md"))]
 
     def every(self):
-        """Each artifact of the shop, the requirements of a capability after it; a file that cannot be read is none."""
+        """Each artifact of the shop, the requirements of a capability after it, the retired ones last; a file that
+        cannot be read is none."""
         for _, name in self.files():
             found = self.readable(name)
             if found:
                 yield found
                 if found.kind == "capability":
                     yield from self._requirements(found)[0].values()
+                    yield from self.retired(found).values()
 
     def readable(self, name):
         """The artifact `name` identifies, or None, also when its file cannot be read."""
@@ -139,7 +125,7 @@ class Shop:
         except shop_files.Refused:
             return None
 
-    def _kept(self, what, path, read):
+    def kept(self, what, path, read):
         """`read()`, what `what` is of the file `path`, kept until the file changes; None when there is no such file."""
         at, kept = stamp(path), self.memory.get((what, path))
         if at is None:
@@ -177,11 +163,11 @@ class Shop:
         """The Python file `name` is the path of, or None; a byte of it that is not UTF-8 is shown as one."""
         own = self.code.named(name)
         path = own and self.code.files()[own]
-        return self._kept("artifact", path, lambda: Artifact(
+        return self.kept("artifact", path, lambda: Artifact(
             own, FILE, own, path.read_text(encoding="utf-8", errors="replace"))) if own else None
 
     def _artifact(self, name, kind, path):
-        return self._kept("artifact", path, lambda: self._made(name, kind, path))
+        return self.kept("artifact", path, lambda: self._made(name, kind, path))
 
     def _made(self, name, kind, path):
         text = shop_files.read(path, self.layout.folder)
@@ -207,7 +193,7 @@ class Shop:
         if self.decided is None:        # each decision file by its number and by the slug of its id
             decided = {}
             for path in sorted(self.layout.decisions.glob("[0-9][0-9][0-9][0-9]-*.md")):
-                ident = self._kept("id", path, lambda at=path: str(
+                ident = self.kept("id", path, lambda at=path: str(
                     shop_files.frontmatter(shop_files.read(at, self.layout.folder))[0].get("id") or ""))
                 own = (ident or "").rsplit("/", 1)[-1] or path.stem[5:]
                 decided[own] = decided[path.stem[:4]] = (own, path)
@@ -219,11 +205,22 @@ class Shop:
         return self._artifact(capability, kind, self.layout.capability(capability))
 
     def _requirement(self, kind, name, capability, requirement):
-        held = self._capability("capability", capability, capability)
-        if held is None:
+        holder = self._capability("capability", capability, capability)
+        if holder is None:
             return None
-        live, retired, _ = self._requirements(held)
-        return live.get(requirement) or (held if requirement in retired else None)
+        live, gone, _ = self._requirements(holder)
+        return live.get(requirement) or (self.retired(holder).get(requirement, holder) if requirement in gone else None)
+
+    def retired(self, capability):
+        """{id: the requirement} of the requirements the capability `capability` retires whose last words are found."""
+        if capability.name not in self.gone:
+            ids = [ident for ident in self._requirements(capability)[1] if ident.startswith("r")]
+            self.gone[capability.name] = {
+                ident: Artifact("%s#%s" % (capability.name, ident), "requirement",
+                                title or "%s#%s" % (capability.name, ident), text, {"progress": "retired"},
+                                capability.name)
+                for ident, (title, text) in self.history.words(capability.name, ids).items()}
+        return self.gone[capability.name]
 
     def requirements(self, capability):
         """{id: the requirement} of the live requirements of the capability `capability`, in its file's order."""
@@ -233,26 +230,19 @@ class Shop:
         """The jobs the requirement groups of the capability `capability` serve, each as its `serves:` line names it."""
         return self._requirements(capability)[2]
 
-    def _requirements(self, held):
-        """({id: the requirement}, the retired ids, the jobs its groups serve) of the capability `held`."""
-        path = self.layout.capability(held.name)
+    def _requirements(self, capability):
+        """({id: the requirement}, the retired ids, the jobs its groups serve) of the capability `capability`."""
+        path = self.layout.capability(capability.name)
 
         def read():
             found = spec_read.capability(path)
             waiting = spec_unbuilt.listed(found.frontmatter)
-            return {line.id: Artifact("%s#%s" % (held.name, line.id), "requirement", group.title,
-                                      self._lines(held.text, line.line_no),
-                                      {"progress": "unbuilt" if line.id in waiting else "built"}, held.name)
+            return {line.id: Artifact("%s#%s" % (capability.name, line.id), "requirement", group.title,
+                                      requirement_lines(capability.text, line.line_no),
+                                      {"progress": "unbuilt" if line.id in waiting else "built"}, capability.name)
                     for group in found.groups for line in group.requirements}, found.retired, [
                         job for group in found.groups for job in group.serves]
-        return self._kept("requirements", path, read) or ({}, [], [])
-
-    @staticmethod
-    def _lines(text, at):
-        """The lines of a requirement in its capability file, from line `at` to the next requirement or heading."""
-        lines = text.splitlines()[at - 1:]
-        end = next((n for n, line in enumerate(lines) if n and line.startswith(("- ", "#"))), len(lines))
-        return "\n".join(lines[:end]).strip() + "\n"
+        return self.kept("requirements", path, read) or ({}, [], [])
 
     def mentions(self, text, alone=False):
         """[(start, end, artifact)] of each artifact mention of `text` that identifies an artifact, in order, the

@@ -1,6 +1,6 @@
 """What the pages show of the Python files (capability pages, i1538): `code(writer)`, the lines of a Python file with
-their numbers, beside each passage a link for each item its last commits cite, and `changed(writer)`, on the page of an
-item a link for each Python file its commits changed, folded when they are many. `writer` is the page's
+their numbers, beside each passage a link for each item its last commits cite, and `changed(writer, items, whose)`, on
+the page of an item or of a requirement it brought a link for each Python file its commits changed, folded when many. `writer` is the page's
 (spec_page_html), which notes each link it writes; what git says is spec_code_files'."""
 import html
 from itertools import groupby
@@ -39,13 +39,15 @@ def code(writer):
     return '<table class="code">\n%s\n</table>' % "\n".join(rows)
 
 
-def changed(writer):
-    """The HTML that links each Python file the commits of the page's item changed; nothing when there is none."""
-    names = writer.shop.code.changed(writer.page.artifact.name)
+def changed(writer, items, whose):
+    """The HTML that links each Python file the commits of `items` changed, `whose` commits said in its heading; nothing
+    when there is none."""
+    names = sorted({name for item in items for name in writer.shop.code.changed(item.name)})
     if not names:
         return ""
     shown = "<ul>\n%s\n</ul>" % "\n".join(
         "<li>%s</li>" % writer.link(name, Artifact(name, FILE, name, "")) for name in names)
     if len(names) > FOLD:
         shown = "<details><summary>%d Python files</summary>\n%s\n</details>" % (len(names), shown)
-    return '<section class="files">\n<h2>Python files its commits changed</h2>\n%s\n</section>' % shown
+    return '<section class="files">\n<h2>Python files %s commits changed</h2>\n%s\n</section>' % (
+        html.escape(whose), shown)

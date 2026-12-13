@@ -1,8 +1,8 @@
 """The page of an artifact (capability pages, i1536): `opened(root, name)` gives what it holds, the artifact name asked
 for, its kind, title, status and whole text, a link for each artifact its text names or, an item's, each requirement it
 holds and each Python file its commits changed, and apart from them a link back for each other artifact that names it (i1539), with its HTML; what it shows of
-Python files is spec_page_code's (i1538), and the page of a capability spec_page_capability's (i1556); the HTML around
-it is spec_page_shell's. Any other text is Markdown, rendered as far as the shop's files use it:
+Python files is spec_page_code's (i1538), the page of a capability spec_page_capability's (i1556), and what stands below
+the line of a requirement spec_page_requirement's (i1557); the HTML around it is spec_page_shell's. Any other text is Markdown, rendered as far as the shop's files use it:
 frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written. Every character of
 the text is escaped, so that a file's own HTML is read and never run."""
 import html
@@ -12,13 +12,13 @@ from itertools import groupby
 
 import spec_page_capability
 import spec_page_code
+import spec_page_requirement
 from plumbing.shop_refused import Refused
 from spec_page_names import Names
 from spec_page_shell import address, anchor, shell  # noqa: F401  (address: the server's)
 from spec_pages import candidates, held
+from spec_requirement_history import APPLIED
 
-# the states of an item whose lines are the specification's: the id of a line only proposed may since be another's
-APPLIED = ("in-batch", "delivered")
 PLURALS = {"capability": "capabilities"}        # the kinds whose plural is not the kind and an s
 FENCE = re.compile(r"^(`{3,})(.*)$")
 HEAD = re.compile(r"^(#{1,6}) +(.*)$")
@@ -266,7 +266,9 @@ def opened(root, name, names=None):
         ' <span class="status">%s</span>' % html.escape(artifact.status) if artifact.status else "")]
     out.append("<h1>%s</h1>" % writer.inline(artifact.title))
     if artifact.capability:
-        out.append("<p>In the capability %s</p>" % writer.link(artifact.capability, shop.find(artifact.capability)))
+        out.append("<p>%s the capability %s</p>" % (
+            "Retired from" if artifact.fields.get("progress") == "retired" else "In",
+            writer.link(artifact.capability, shop.find(artifact.capability))))
     out.append("</header>")
     if artifact.kind == "capability":
         shown = spec_page_capability.main(writer, head, body)
@@ -274,7 +276,8 @@ def opened(root, name, names=None):
         out += [writer.fields(head)] if head else []
         shown = spec_page_code.code(writer) if python else writer.blocks(body, holds)
     out.append("<main>\n%s\n</main>" % shown)
-    out += [spec_page_code.changed(writer)] if artifact.kind == "item" else []
+    out += spec_page_requirement.below(writer, name)
+    out += [spec_page_code.changed(writer, [artifact], "its")] if artifact.kind == "item" else []
     out += [back(made.back)] if made.back else []
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out))
     return made

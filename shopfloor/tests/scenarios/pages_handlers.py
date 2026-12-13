@@ -4,7 +4,9 @@ with a text of any kind every one of HELD, with an artifact status those that ha
 requirements, with an artifact mention the item `i2` that holds the mentions, with a mention that stands for the name
 opened every one of HELD, with a name of an item the item `i1` that holds a requirement or, with a kept change that
 touches a Python file, each item of CHANGED that cites one, with a name of a Python file each of PASSAGES the Givens are
-of, with a name of a capability the capability `kitchen`, and with a name of no text each of NOTHING. A Then is checked on every page so given."""
+of, with a name of a capability the capability `kitchen`, and with a name of no text each of NOTHING. With a name of a
+requirement, each requirement of `REQUIREMENTS` the Givens are of, and with a name that stands for the id a requirement
+retires, the requirement it replaced (i1557). A Then is checked on every page so given."""
 import json
 import re
 import sys
@@ -16,6 +18,13 @@ local = W.local
 four = sys.modules["shop_world_four"].four   # loaded before the handlers, by the glob of world_*.py
 
 
+# {a Given of a scenario that opens a requirement: the requirements it is true of}
+REQUIREMENTS = {"the capability c1 has the requirement r1": P.PROGRESS, "the item i1 holds the requirement r1": P.BROUGHT,
+                "the scenario s1 refers to the requirement id r2": ("kitchen#r2",),
+                "the requirement r1 retires the requirement id r2": P.REPLACED,
+                "the capability c1 withdraws the requirement id r2": P.RETIRED}
+
+
 def mine(step):
     return sys.modules["vocab"].vocab4.requested.capability(step.request.node) == "pages"
 
@@ -23,6 +32,11 @@ def mine(step):
 def asked(step):
     """The artifact names the scenario opens, each with what its page is to give (None: what is not asked)."""
     said = " / ".join(W.scenario_texts(step))
+    if "artifact name a1 stands for the requirement id" in said:
+        return {h.name: h for h in P.HELD if h.artifact in P.REPLACED.values()}
+    if "artifact name a1 identifies the requirement r1" in said:
+        of = next(names for words, names in REQUIREMENTS.items() if words in said)
+        return {h.name: h for h in P.HELD if h.artifact in of}
     if " touches the Python file " in said:
         return {item: None for item, files in P.CHANGED.items() if files}
     if "artifact name a1 identifies the Python file p1" in said:
@@ -36,8 +50,7 @@ def asked(step):
         return {"i2": None}
     if "artifact name a1 identifies no text" in said:
         return dict.fromkeys(P.NOTHING)
-    return {h.name: h for h in P.HELD if ("an artifact status" not in said or h.status)
-            and ("a requirement r1" not in said or h.kind == "requirement")}
+    return {h.name: h for h in P.HELD if "an artifact status" not in said or h.status}
 
 
 @local("GivenK")
@@ -131,9 +144,39 @@ def then_returns(step):
         elif " the link " in step.text:
             assert page["links"], (step.text, name)
         else:
-            assert " the page p1" in step.text, step.text
+            assert re.search(r" the page p[12]\b", step.text), step.text
             assert page["opens"] == (held.artifact if held else name), (step.text, name, page["opens"])
     return None
+
+
+def of_requirement(step, held, page):
+    """Whether the Then is of what the page of a requirement gives beside its capability and its links back (i1557), and
+    so it is on `page`: the words of the requirement, its one scenario and the test module that binds it, the item that
+    brought it, the batch that delivered the item and the Python files of its commits, the requirement it replaced, the
+    one in its place; of one the capability retires too, whose page links no other requirement of the capability."""
+    if held is None or held.kind != "requirement":
+        return False
+    opened, opens = page["opens"], [link["opens"] for link in page["links"]]
+    if " holds the requirement " in step.text:
+        got, want = held.words in page["text"], True
+    elif " holds the scenario " in step.text:
+        got, want = [[line.strip() for line in said.splitlines()][-3:] for said in page["scenarios"]], [P.SCENARIO]
+    elif " is for the test module " in step.text:
+        got, want = P.module(step.repo) in opens, True
+    elif "the link l1 is for the item " in step.text:
+        got, want = [name for name in opens if name in P.CHANGED], [P.BROUGHT[opened][0]]
+    elif " is for the batch " in step.text:
+        got, want = [name for name in opens if name.startswith("batch-")], [P.BROUGHT[opened][1]]
+    elif " is for the Python file " in step.text:
+        got, want = [n for n in opens if n.startswith(("utensils/", "drawer/"))], P.CHANGED[P.BROUGHT[opened][0]]
+    elif " is for the requirement id " in step.text:
+        got, want = [n for n in opens if "#" in n], [P.REPLACED[opened]]
+    elif " is for the requirement " in step.text:
+        got, want = [n for n in opens if "#" in n], [new for new, old in P.REPLACED.items() if old == opened]
+    else:
+        return False
+    assert got == want, (step.text, opened, got, want, page)
+    return True
 
 
 @local("ThenDoes")
@@ -151,6 +194,8 @@ def then_does(step):
                 assert name in done.stderr, (step.text, done.stderr)
         return None
     for name, held, page in pages(step):
+        if of_requirement(step, held, page):
+            continue
         if " holds the text " in step.text:
             assert held.words in page["text"], (step.text, name, page["text"])
             files = [*step.repo.rglob("*.md"), *(step.repo / name for name in P.PASSAGES)]
