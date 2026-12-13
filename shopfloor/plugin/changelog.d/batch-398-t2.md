@@ -1,0 +1,1 @@
+- Every page of `shop work open` links the front page: the shop's name at its top left, beside the search box, is the link; `--json` gives it as `home` (i1574).

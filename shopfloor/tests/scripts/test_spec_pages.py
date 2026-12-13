@@ -62,7 +62,7 @@ def words(text):
 
 def shown(page):
     """The words a page shows of its header, fields and text."""
-    return words(html.unescape(re.sub(r"<[^>]*>", " ", page.split("<body>")[1])))
+    return words(html.unescape(re.sub(r"<[^>]*>", " ", page.split("</nav>", 1)[1])))      # below every page's frame
 
 
 def test_the_links_alone_lead_from_a_review_to_the_person_s_words(shop):
