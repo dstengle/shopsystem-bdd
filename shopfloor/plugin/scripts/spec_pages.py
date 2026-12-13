@@ -205,11 +205,11 @@ class Shop:
         return self._artifact(capability, kind, self.layout.capability(capability))
 
     def _requirement(self, kind, name, capability, requirement):
-        held = self._capability("capability", capability, capability)
-        if held is None:
+        holder = self._capability("capability", capability, capability)
+        if holder is None:
             return None
-        live, retired, _ = self._requirements(held)
-        return live.get(requirement) or (self.retired(held).get(requirement, held) if requirement in retired else None)
+        live, gone, _ = self._requirements(holder)
+        return live.get(requirement) or (self.retired(holder).get(requirement, holder) if requirement in gone else None)
 
     def retired(self, capability):
         """{id: the requirement} of the requirements the capability `capability` retires whose last words are found."""
@@ -230,16 +230,16 @@ class Shop:
         """The jobs the requirement groups of the capability `capability` serve, each as its `serves:` line names it."""
         return self._requirements(capability)[2]
 
-    def _requirements(self, held):
-        """({id: the requirement}, the retired ids, the jobs its groups serve) of the capability `held`."""
-        path = self.layout.capability(held.name)
+    def _requirements(self, capability):
+        """({id: the requirement}, the retired ids, the jobs its groups serve) of the capability `capability`."""
+        path = self.layout.capability(capability.name)
 
         def read():
             found = spec_read.capability(path)
             waiting = spec_unbuilt.listed(found.frontmatter)
-            return {line.id: Artifact("%s#%s" % (held.name, line.id), "requirement", group.title,
-                                      requirement_lines(held.text, line.line_no),
-                                      {"progress": "unbuilt" if line.id in waiting else "built"}, held.name)
+            return {line.id: Artifact("%s#%s" % (capability.name, line.id), "requirement", group.title,
+                                      requirement_lines(capability.text, line.line_no),
+                                      {"progress": "unbuilt" if line.id in waiting else "built"}, capability.name)
                     for group in found.groups for line in group.requirements}, found.retired, [
                         job for group in found.groups for job in group.serves]
         return self.kept("requirements", path, read) or ({}, [], [])
