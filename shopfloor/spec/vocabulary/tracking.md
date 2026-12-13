@@ -302,3 +302,4 @@ module: tracking
 - **the file name limit** (proper noun) → object file name limit. The number of bytes a file system allows the name of one file, 255.
 - **the names listing** (proper noun) → object names listing. The listing of every item and every batch with its name beside its id, which `python3 <scripts>/shop work names` prints.
 - **chore** (noun) → object chore. What an item with no requirement line names in their place: the files its work changes and the check that shows the work done, when it exits 0 and no `shop` request it makes leaves the outcome refused, failed or broken unread.
+- **cite** (verb, state) → relation item.cites. An item names, in its notes or its lines, a quote or a design-decision that it stands on. Forms: cites, cited. Frame: <item> cites <quote>. Frame: <item> cites <design-decision>.
