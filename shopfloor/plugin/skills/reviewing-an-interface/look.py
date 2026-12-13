@@ -75,7 +75,7 @@ def report(page, status, errors):
 
 
 def main(base, png, actions):
-    from playwright.sync_api import sync_playwright     # only the docker image holds it
+    from playwright.sync_api import sync_playwright  # only the docker image holds it
     status, whole, errors = None, False, []
     with sync_playwright() as playwright:
         page = playwright.chromium.launch().new_page(viewport={"width": 1280, "height": 900})
