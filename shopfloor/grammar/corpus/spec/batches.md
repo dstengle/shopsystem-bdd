@@ -1806,7 +1806,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
       not [x13: epic]
         in(x12, x13)
       scope
-        precede#2(subject: x4, object: x12)
+        precede#3(subject: x4, object: x12)
     request(e2, backlog.allocate, subject: x11, object: x4)
 ```
 
@@ -1839,7 +1839,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
       status(x13) = `draft`
       in(x12, x13)
       scope
-        precede#2(subject: x4, object: x12)
+        precede#3(subject: x4, object: x12)
     request(e2, backlog.allocate, subject: x11, object: x4)
 ```
 
@@ -1874,7 +1874,7 @@ shall [x5: readiness bar "the readiness bar of the plugin that runs the command"
       outrank(subject: x3, object: x13)
       in(x12, x13)
       scope
-        precede#2(subject: x4, object: x12)
+        precede#3(subject: x4, object: x12)
     request(e2, backlog.allocate, subject: x11, object: x4)
 ```
 

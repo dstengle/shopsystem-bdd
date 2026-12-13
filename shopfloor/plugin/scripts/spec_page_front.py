@@ -1,22 +1,30 @@
 """The front page of the shop (capability pages, i1555), the page of no one artifact: `opened(root)` gives the product the
 shop has, its purpose, its actors and its jobs, each job in its own statement beside a link for each capability that
-serves it; each live capability with how many requirements it has and how many are not built; and what is in flight, the
-started epics, the open batches and the ready items, each a link, with its HTML. It is made from the files when it is
-asked for, as every page is. A product file that does not read is said so in its place (`unread`)."""
+serves it, or the words that no product is described; each live capability beside its purpose, with how many requirements
+it has and how many are not built; what is in flight, the started epics, the open batches and the ready items, each a
+link; and what changed recently, the batches merged last, each with its merge date and the items it delivered (i1573);
+with its HTML. It is made from the files when it is asked for, as every page is. A product file that does not read is
+said so in its place (`unread`)."""
 import html
 from dataclasses import dataclass, field
 
 import product_store
+import spec_batch_merges
 from model_product import name_of
 from plumbing.shop_refused import Refused
+from spec_page_html import Noting, Page, Writer, split
 from spec_page_names import order
 from spec_page_shell import HOME, anchor, box_of, shell, titled
 from spec_pages import Shop
+from spec_requirement_history import done
 
 ENDED = ("merged", "abandoned")     # the statuses of a batch that is open no more
+RECENT = 5      # how many of the batches merged last the page gives
+NONE = "no product"
 STYLE = """
 .purpose{font-size:1.3rem;line-height:1.5}.jobs,.shown{list-style:none;padding:0}.jobs li{margin:1rem 0}
-.jobs small{display:block;color:#555}.shown li{margin:.4rem 0}.count{color:#555;margin-left:.5rem}"""
+.jobs small{display:block;color:#555}.shown li{margin:.4rem 0}.count{color:#555;margin-left:.5rem}
+.what{color:#444;font-size:.95rem}.what p{margin:.1rem 0 .6rem}.date{color:#555;margin-left:.5rem}"""
 
 
 @dataclass
@@ -24,16 +32,23 @@ class Front:
     title: str
     product: dict | None = None         # its id, purpose and actors, and its jobs, each a name and a statement
     unread: str | None = None           # why the product file does not read
-    capabilities: list = field(default_factory=list)    # each a name, a title and its numbers of requirements
+    capabilities: list = field(default_factory=list)    # each a name, a title, a purpose and its numbers of requirements
+    merged: list = field(default_factory=list)      # the batches merged last: a name, a merge date, the items delivered
     links: list = field(default_factory=list)
     html: str = ""
 
     def as_dict(self):
         return {"kind": "front page", "title": self.title, "product": self.product, "product_unread": self.unread,
-                "home": HOME, "search_box": box_of(), "capabilities": self.capabilities, "links": self.links}
+                "no_product": self.no_product, "home": HOME, "search_box": box_of(), "capabilities": self.capabilities,
+                "merged": self.merged, "links": self.links}
+
+    @property
+    def no_product(self):
+        """Whether the shop has no product, which one that does not read is not."""
+        return self.product is None and self.unread is None
 
     def link(self, artifact, shown, **marks):
-        """The HTML link for `artifact`, read as `shown`, noted with the job statement it `marks`."""
+        """The HTML link for `artifact`, read as `shown`, noted with the job statement or the purpose it `marks`."""
         self.links.append({"for": artifact.name, "opens": artifact.name, "kind": artifact.kind,
                            "title": artifact.title, **marks})
         return anchor(artifact.name, shown)
@@ -69,6 +84,8 @@ def header(front):
         out.append("<p>For %s</p>" % html.escape(", ".join(product["actors"])))
     if front.unread:
         out.append("<p>The product is not shown: %s</p>" % html.escape(front.unread))
+    if front.no_product:
+        out.append("<p>In this shop %s is described yet.</p>" % NONE)
     return "\n".join([*out, "</header>"])
 
 
@@ -86,29 +103,59 @@ def jobs(front, shop, live):
     return section("What it is for", "jobs", out, "")
 
 
+def purpose_of(capability):
+    """The lines of the purpose of a capability: those of its `## Purpose`, up to the next section."""
+    _, body = split(capability.text)
+    heads = [at for at, level in Writer.headings(body) if level <= 2] + [len(body)]
+    start = next((n for n, at in enumerate(heads[:-1]) if body[at].strip() == "## Purpose"), None)
+    return [] if start is None else "\n".join(body[heads[start] + 1:heads[start + 1]]).strip().splitlines()
+
+
 def capabilities(front, shop, live):
-    """The HTML of the live capabilities, each with how many of its requirements are built and how many are not, those
-    that have none folded after the others."""
+    """The HTML of the live capabilities, each beside its purpose, in which nothing is a link, with how many of its
+    requirements are built and how many are not, those that have none folded after the others."""
     out, bare = [], []
     for capability in live:
         held = shop.requirements(capability).values()
         waiting = sum(r.fields["progress"] == "unbuilt" for r in held)
-        front.capabilities.append({"name": capability.name, "title": capability.title, "requirements": len(held),
-                                   "unbuilt": waiting})
+        lines = purpose_of(capability)
+        purpose = "\n".join(lines)
+        front.capabilities.append({"name": capability.name, "title": capability.title, "purpose": purpose,
+                                   "requirements": len(held), "unbuilt": waiting})
         count = "%d of %d built" % (len(held) - waiting, len(held)) if held else "no requirement"
-        (out if held else bare).append('%s <span class="count">%s</span>%s' % (
-            front.link(capability, capability.title), count,
-            ' <span class="unbuilt">%d not built yet</span>' % waiting if waiting else ""))
+        link = front.link(capability, capability.title, **({"marks": {"purpose": purpose}} if purpose else {}))
+        (out if held else bare).append('%s <span class="count">%s</span>%s%s' % (
+            link, count, ' <span class="unbuilt">%d not built yet</span>' % waiting if waiting else "",
+            '\n<div class="what">%s</div>' % Writer(Noting(), Page(capability.name, capability)).blocks(lines)
+            if lines else ""))
     if not out or not bare:
         return section("What it does", "shown", out or bare, "It has no capability yet.")
     return '%s\n<details class="details"><summary>%d more with no requirement</summary>\n%s\n</details>' % (
         section("What it does", "shown", out, ""), len(bare), listed("shown", bare))
 
 
+def named(front, artifact):
+    """The HTML of the name of an artifact, a link, beside its title."""
+    return front.link(artifact, artifact.name) + (
+        " " + html.escape(artifact.title) if artifact.title != artifact.name else "")
+
+
 def flying(front, title, some, none):
     """The HTML of the artifacts `some` in flight, each its name a link beside its title, or the words `none`."""
-    return section(title, "shown", [
-        front.link(a, a.name) + (" " + html.escape(a.title) if a.title != a.name else "") for a in some], none, "h3")
+    return section(title, "shown", [named(front, a) for a in some], none, "h3")
+
+
+def recent(front, shop, batches):
+    """The HTML of the batches merged last, the newest first, each with its merge date, where a commit holds its merge,
+    over the items it delivered."""
+    out = []
+    for batch, day in spec_batch_merges.last(shop, batches, RECENT):
+        items = [item for item in map(shop.readable, done(batch)) if item and item.status == "delivered"]
+        front.merged.append({"name": batch.name, "merge_date": day,
+                             "items": [{"name": item.name, "title": item.title} for item in items]})
+        out.append(named(front, batch) + (' <span class="date">merged on %s</span>' % day if day else "") + (
+            "\n" + listed("shown", [named(front, item) for item in items]) if items else ""))
+    return section("What changed recently", "shown", out, "No batch is merged yet.")
 
 
 def section(title, style, entries, none, tag="h2"):
@@ -134,10 +181,11 @@ def opened(root, names=None):
     shown += [capabilities(front, shop, live), "<h2>In flight</h2>"]
     shown.append(flying(front, "Started epics", [
         e for e in artifacts(shop, "epic", lay.epics) if e.status == "started"], "No epic is started."))
-    shown.append(flying(front, "Open batch", [
-        b for b in artifacts(shop, "batch", lay.batches) if b.status not in ENDED], "No batch is open."))
+    batches = artifacts(shop, "batch", lay.batches)
+    shown.append(flying(front, "Open batch", [b for b in batches if b.status not in ENDED], "No batch is open."))
     shown.append(flying(front, "Ready items", [
         i for i in artifacts(shop, "item", lay.backlog) if i.status == "ready"], "No item is ready."))
+    shown.append(recent(front, shop, batches))
     front.html = shell(front.title, "%s\n<main>\n%s\n</main>" % (header(front), "\n".join(filter(None, shown))), STYLE,
                        shop=shop)
     return front

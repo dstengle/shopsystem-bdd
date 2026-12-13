@@ -28,6 +28,7 @@ object capability kind of file
   attributes: status: live | retired
   relations: replaces → capability (many)
   relations: withdraws → requirement id (many)
+  relations: has → purpose (one)
 
 object requirement kind of text
   relations: has → precondition | trigger | logical form | consequence | parse | compiled grammar | translation | response | act | restriction | upper bound | requirement id (many); omits → requirement (many); allows → act (many); oblige → requirement (many); overrides → requirement (many); adds → consequence (many); permits → act (many); retires → requirement id (many); uses → construct | rule (many)
@@ -770,6 +771,7 @@ object link
   relations: for → requirement id (one)
   relations: for → front page (one)
   relations: for → old number (one)
+  relations: marks → purpose (one, optional)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
@@ -820,4 +822,6 @@ object search result
 
 object old number kind of text
   relations: stands for → artifact name (one)
+
+object no product kind of text
 ```

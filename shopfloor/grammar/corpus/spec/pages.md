@@ -391,28 +391,6 @@ shall [x2: shop "the shop the request is made in" (indexical), x6: agent the per
     return(e2, subject: x8, object: x9)
 ```
 
-## r24
-From: i1555 r24.
-
-```reading
-While the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
-shall [x2: agent the person (constant), x3: front page "the front page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
-  while [x1: capability]
-    status(x1) = `live`
-  when
-    request(e1, pages.open front page, subject: x2, object: x3)
-  response [x5: link, x6: number, x8: number]
-    for(x5, x1)
-    return(e2, subject: x4, object: x5)
-    number x6 of [x7: requirement]
-      of(x7, x1)
-    return(e3, subject: x4, object: x6)
-    number x8 of [x9: requirement]
-      of(x9, x1)
-      progress(x9) = `unbuilt`
-    return(e4, subject: x4, object: x8)
-```
-
 ## r25
 From: i1555 r25.
 
@@ -651,7 +629,7 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     request(e1, pages.open, subject: x4, object: x5)
   response
     status(x3) = `delivered`
-    precede#2(subject: x2, object: x3)
+    precede#3(subject: x2, object: x3)
     return(e2, subject: x6, object: x3)
 ```
 
@@ -679,7 +657,7 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
       not
         status(x6) = `refused`
       scope
-        precede#2(subject: x6, object: x2)
+        precede#3(subject: x6, object: x2)
     return(e2, subject: x5, object: x2)
 ```
 
@@ -757,4 +735,107 @@ shall [x7: agent the person (constant), x8: service the pages service (constant)
     not [x9: link back]
       for(x9, x2)
       return(e2, subject: x8, object: x9)
+```
+
+## r43
+Retires: r24. From: i1573 r43.
+
+```reading
+While the status of a capability is `live`, when the person opens the front page, the pages service shall return a page that holds the purpose of the capability, a link for the capability that marks the purpose, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
+shall [x2: agent the person (constant), x3: front page "the front page of the shop the request is made in" (indexical), x4: service the pages service (constant)]
+  while [x1: capability]
+    status(x1) = `live`
+  when
+    request(e1, pages.open front page, subject: x2, object: x3)
+  response [x5: page, x6: purpose, x7: link, x8: number, x10: number]
+    of(x6, x1)
+    in(x6, x5)
+    return(e2, subject: x4, object: x5)
+    for(x7, x1)
+    mark(subject: x7, object: x6)
+    return(e3, subject: x4, object: x7)
+    number x8 of [x9: requirement]
+      of(x9, x1)
+    return(e4, subject: x4, object: x8)
+    number x10 of [x11: requirement]
+      of(x11, x1)
+      progress(x11) = `unbuilt`
+    return(e5, subject: x4, object: x10)
+```
+
+## r44
+From: i1573 r44.
+
+```reading
+While a batch is `merged` and the batch precedes fewer than five batches, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the batch.
+shall [x3: agent the person (constant), x4: front page "the front page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: batch]
+    status(x1) = `merged`
+    count fewer than 5 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+  when
+    request(e1, pages.open front page, subject: x3, object: x4)
+  response [x6: link, x7: merge date]
+    for(x6, x1)
+    return(e2, subject: x5, object: x6)
+    of(x7, x1)
+    return(e3, subject: x5, object: x7)
+```
+
+## r45
+From: i1573 r45.
+
+```reading
+While a batch is `merged` and the batch precedes at least five batches, when the person opens the front page, the pages service shall not return a link for the batch.
+shall [x3: agent the person (constant), x4: front page "the front page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
+  while [x1: batch]
+    status(x1) = `merged`
+    count at least 5 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+  when
+    request(e1, pages.open front page, subject: x3, object: x4)
+  response
+    not [x6: link]
+      for(x6, x1)
+      return(e2, subject: x5, object: x6)
+```
+
+## r46
+From: i1573 r46.
+
+```reading
+While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered`, when the person opens the front page, the pages service shall return a link for the item and the title of the item.
+shall [x4: agent the person (constant), x5: front page "the front page of the shop the request is made in" (indexical), x6: service the pages service (constant)]
+  while [x1: batch, x3: item]
+    status(x1) = `merged`
+    count fewer than 5 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+    in(x3, x1)
+    status(x3) = `delivered`
+  when
+    request(e1, pages.open front page, subject: x4, object: x5)
+  response [x7: link, x8: title]
+    for(x7, x3)
+    return(e2, subject: x6, object: x7)
+    of(x8, x3)
+    return(e3, subject: x6, object: x8)
+```
+
+## r47
+From: i1573 r47.
+
+```reading
+While the shop has no product, when the person opens the front page, the pages service shall return a page that holds `no product`.
+shall [x1: shop "the shop the request is made in" (indexical), x3: agent the person (constant), x4: front page "the front page of the shop the request is made in" (indexical), x5: service the pages service (constant), x7: text `no product` (constant)]
+  while
+    not [x2: product]
+      of(x2, x1)
+  when
+    request(e1, pages.open front page, subject: x3, object: x4)
+  response [x6: page]
+    in(x7, x6)
+    return(e2, subject: x5, object: x6)
 ```

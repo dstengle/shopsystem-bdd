@@ -255,7 +255,7 @@ shall [x5: agent the person (constant), x6: service the epics service (constant)
   when
     request(e1, epics.show, subject: x5, object: x1)
   response
-    precede#2(subject: x2, object: x3)
+    precede#3(subject: x2, object: x3)
     return(e2, subject: x6, object: x2)
 ```
 
@@ -399,7 +399,7 @@ shall [x5: agent the person (constant), x6: service the epics service (constant)
   when
     request(e1, epics.show roadmap, subject: x5, the roadmap)
   response
-    precede#2(subject: x2, object: x3)
+    precede#3(subject: x2, object: x3)
     return(e2, subject: x6, object: x2)
 ```
 
@@ -423,7 +423,7 @@ shall [x5: agent the person (constant), x6: service the epics service (constant)
   response
     value(x4) = `low-value`
     value(x2) = `high-value`
-    precede#2(subject: x2, object: x4)
+    precede#3(subject: x2, object: x4)
     return(e2, subject: x6, object: x4)
 ```
 
@@ -443,7 +443,7 @@ shall [x5: agent the person (constant), x6: service the epics service (constant)
     request(e1, epics.show roadmap, subject: x5, the roadmap)
   response
     in(x2, x1)
-    precede#2(subject: x2, object: x3)
+    precede#3(subject: x2, object: x3)
     return(e2, subject: x6, object: x3)
 ```
 
@@ -513,7 +513,7 @@ shall [x6: agent the person (constant), x7: service the epics service (constant)
   when
     request(e1, epics.draft, subject: x6, object: x3)
   response
-    precede#3(subject: x1, object: x4)
+    precede#4(subject: x1, object: x4)
     return(e2, subject: x7, object: x1)
 ```
 
