@@ -3,7 +3,8 @@ own (b542), and the finding of two that cannot both hold.
 
 Each state the check asks of is a term W: `st(A,B,N)`, what the pair A, B says holds together at state N; `al(R)`, what R
 by itself says holds; `iv(I,K,J,L)`, where the While clauses of the invariants I and J hold, each in its way K, L, with
-what an "always" adds to it, and `iv(I,K)`, that of I alone. check.lp says what is known of W (`kisa`, `kcode`, `krel`,
+what an "always" adds to it, `wh(iv(I,K,J,L))`, the same without what an "always" adds, by which a state that cannot be
+is left out, and `iv(I,K)`, that of I alone. check.lp says what is known of W (`kisa`, `kcode`, `krel`,
 `knorel`, `kval` ...) and `program` writes one rule `brk(W,I)` for each way to break I: a pair is out of a state that
 breaks an invariant neither side breaks by itself, and two invariants contradict each other when each such state of
 theirs breaks one of them (`contra`). With no invariant it writes nothing, and check.lp's rules for them ground to
@@ -26,7 +27,7 @@ def program(invariants):
         lines += [fact for way in inv.broken for lit in way for fact in _wanted(lit)]
         lines += ["brk(W,%s) :- %s." % (name, ", ".join(_body(way, "kisa"))) for way in inv.broken]
         for k, (said, way) in enumerate(inv.base, 1):
-            lines += ["iway(%s,%d)." % (name, k)] + _base(name, "iside(W,%s,%d)" % (name, k), said, way)
+            lines += ["iway(%s,%d)." % (name, k)] + _base(name, "ibase(W,%s,%d)" % (name, k), said, way)
         for bound, before, then in inv.does:
             lines += _does(name, bound, before, then)
     lines += ["ipair(%s,%s)." % (const(a), const(b)) for a, b in _touching(found)]

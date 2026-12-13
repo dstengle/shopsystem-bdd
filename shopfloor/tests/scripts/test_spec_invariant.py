@@ -95,6 +95,12 @@ def test_two_invariants_contradict_only_where_both_apply_and_no_state_meets_both
     assert found(tmp_path / "e", done.replace("never", "always"), done.replace("done", "open")) == []
     assert found(tmp_path / "f", always, FOLLOWS + "another session never follows the stage.") == []
     assert found(tmp_path / "g", always, universal=[never]) == [("L1", ["thing#r1", "U1"])]
+    # While clauses that exclude each other: there is no state in which both apply
+    coded = "While the `x` stage is `%s`, a session %s the stage."
+    assert found(tmp_path / "h", coded % ("open", "always follows"), coded % ("done", "never follows")) == []
+    assert found(tmp_path / "i", coded % ("done", "always follows"), coded % ("done", "never follows")) == both
+    assert found(tmp_path / "j", "While no session follows a stage, a session always has a worktree.",
+                 "While a session follows a stage, the session never has a worktree.") == []
 
 
 def test_a_line_with_no_reading_is_named_unread(tmp_path):
