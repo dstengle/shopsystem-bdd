@@ -769,6 +769,7 @@ object link
   relations: for → test module (one)
   relations: for → requirement id (one)
   relations: for → front page (one)
+  relations: for → old number (one)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
@@ -816,4 +817,7 @@ object no matches kind of text
 
 object search result
   relations: for → text (one)
+
+object old number kind of text
+  relations: stands for → artifact name (one)
 ```

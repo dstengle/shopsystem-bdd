@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6]
-unbuilt: []
+unbuilt: [r41, r42]
 ---
 
 # Pages
@@ -118,4 +118,10 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g35] Every page has a search box
 - [r35] A page always has a search box.
+
+### [g41] An old number in a note of an item's renumbering is no link on the page of the item
+- [r41] While a shaping note of an item holds an old number, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
+
+### [g42] An old number in a note of an item's renumbering gives no link back on the page of the requirement that has the number now
+- [r42] While a shaping note of an item holds an old number that stands for an artifact name and the artifact name identifies no requirement in the item and the item holds no artifact mention that stands for the artifact name, when the person opens the artifact name, the pages service shall not return a link back for the item.
 

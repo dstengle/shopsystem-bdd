@@ -608,3 +608,45 @@ always []
   holds [x1: page, x2: search box]
     of(x2, x1)
 ```
+
+## r41
+From: i1577 r41.
+
+```reading
+While a shaping note of an item holds an old number, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: shaping note, x2: item, x3: old number]
+    of(x1, x2)
+    in(x3, x1)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x2)
+    request(e1, pages.open, subject: x4, object: x5)
+  response
+    not [x7: link]
+      for(x7, x3)
+      return(e2, subject: x6, object: x7)
+```
+
+## r42
+From: i1577 r42.
+
+```reading
+While a shaping note of an item holds an old number that stands for an artifact name and the artifact name identifies no requirement in the item and the item holds no artifact mention that stands for the artifact name, when the person opens the artifact name, the pages service shall not return a link back for the item.
+shall [x7: agent the person (constant), x8: service the pages service (constant)]
+  while [x1: shaping note, x2: item, x3: old number, x4: artifact name]
+    of(x1, x2)
+    stand#4(subject: x3, for: x4)
+    in(x3, x1)
+    not [x5: requirement]
+      in(x5, x2)
+      identify#2(subject: x4, object: x5)
+    not [x6: artifact mention]
+      stand#2(subject: x6, for: x4)
+      in(x6, x2)
+  when
+    request(e1, pages.open, subject: x7, object: x4)
+  response
+    not [x9: link back]
+      for(x9, x2)
+      return(e2, subject: x8, object: x9)
+```

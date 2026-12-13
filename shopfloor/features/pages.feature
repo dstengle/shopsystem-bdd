@@ -443,3 +443,33 @@ Feature: Pages
     And the search box s1 holds the artifact name a1
     And the pages service returns the link l1
     And the link l1 is for this front page
+
+  @g41 @r41
+  Scenario: An old number in a note of an item's renumbering is no link on the page of the item
+    Given a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And an old number o1
+    And the shaping note s1 holds the old number o1
+    And an artifact name a1
+    And the artifact name a1 identifies the item i1
+    And a link l1
+    And the link l1 is for the old number o1
+    When the person opens the artifact name a1
+    Then the pages service does not return the link l1
+
+  @g42 @r42
+  Scenario: An old number in a note of an item's renumbering gives no link back on the page of the requirement that has the number now
+    Given a shaping note s1
+    And an item i1
+    And the item i1 has the shaping note s1
+    And an old number o1
+    And an artifact name a1
+    And the old number o1 stands for the artifact name a1
+    And the shaping note s1 holds the old number o1
+    And the artifact name a1 identifies no requirement in the item i1
+    And no artifact mention in the item i1 stands for the artifact name a1
+    And a link back l1
+    And the link back l1 is for the item i1
+    When the person opens the artifact name a1
+    Then the pages service does not return the link back l1
