@@ -758,7 +758,9 @@ its session's), as does a new run of the session whose batch workflow held it.
 
 With `--graph-runner` it runs the batch to its end instead, agents and all: batches.run's graph is compiled from the
 specification at the batch's base revision, kept in the batch's driver folder as `graph-<base revision>.py`, and run
-on the batch. It answers when the graph ends, hours later on a large batch, with the graph's outcome (`done`,
+on the batch. Where that specification declares no such graph, which is every context but one that writes its own, the
+graph the plugin ships is run instead, kept as `graph-shipped.py` and named as the `shipped graph`: nothing is compiled,
+and it takes your context's folders, settings and `CLAUDE.md` as they are there. It answers when the graph ends, hours later on a large batch, with the graph's outcome (`done`,
 `refused` with its reason, or `broken`) and the batch's pull request; `node-runs.jsonl` in the same folder says
 meanwhile what has run. It needs LangGraph at the version the plugin pins (`pip install langgraph==1.3.0`) and is
 refused without it. A batch awaiting its merge needs no graph and is answered as above. The batch is held while the
@@ -2105,6 +2107,22 @@ Synopsis: `shop spec constructs [--write] [--check]`
 ```console
 $ shop spec constructs --check
 grammar/constructs.md is current
+```
+
+### `shop spec shipped graph`
+
+Writes or checks the graph the plugin ships for an operation, `graphs/<service>.<operation>.json`: the nodes, what runs
+each, and the routing of the graph the specification declares for it, which `shop work batch run --graph-runner` runs
+on a batch in a context whose own specification declares none. It is a command of the repository the plugin is
+developed in; a specification that declares no graph for the operation is refused.\
+Synopsis: `shop spec shipped graph (--write | --check) shipped-graph`
+
+- `--write`: write it again from the specification's graph declaration.
+- `--check`: write nothing and fail, naming the file, when it holds another graph than that declaration gives now.
+
+```console
+$ shop spec shipped graph batches.run --check
+plugin/graphs/batches.run.json is current
 ```
 
 ### `shop spec catalogue entry`
