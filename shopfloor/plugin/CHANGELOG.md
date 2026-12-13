@@ -95,6 +95,7 @@ been renamed or retired since.
 - The page of a capability, opened with `shop work open <capability>`, starts with its purpose and folds its details, links each of its requirements, marks each that is not built and says how many are built of how many, and says the job statement of each job it serves; `--json` gives them as `requirements`, `built`, `unbuilt_marks` and `jobs` (i1556).
 - **The graph the plugin ships always runs the plugin's own programs** (i1561). A batch run with `--graph-runner` in a context whose specification declares no graph of `batches.run` no longer takes a program your CLI adapter contract names: a product with a program of its own called `work` is never run in the plugin's place. A graph your specification declares still runs the programs your contract names.
 - On a Mac, `shop work batch done` no longer refuses a task for a lint finding its batch's base already held: the base's files are linted where the temporary folder is reached through a symbolic link, as macOS's is.
+- `shop work open` with no name opens the shop's front page, at the pages' address `/`: the product's purpose, whom it is for and its jobs, each with the capabilities that serve it, every live capability with how many of its requirements are built and how many are not, and the started epics, the open batch and the ready items, each a link; `--json` gives them as `product`, `capabilities` and `links` (i1555).
 
 ## 0.75.1: a read-only sed -n grant that cannot write
 
