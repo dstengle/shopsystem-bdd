@@ -161,12 +161,13 @@ parameters (`req(e_backlog__shape,())`, here none).
 `shop spec logic` puts the facts of every line in the context, and of `spec/universal.md`, together with one fixed
 program, [`grammar/check.lp`](../grammar/check.lp), and runs **one** solve, with a 20-second limit. Pairs of lines
 that could fire on the same trigger in the same state are unified there, so a clash between capabilities is found
-as readily as one inside a file. The findings:
+as readily as one inside a file. An always or never line is an invariant there: a state that breaks it makes no pair
+clash, unless one of the two lines by itself speaks of that state. The findings:
 
 | code | finding | kind |
 |---|---|---|
 | L0 | the solve did not finish, or has no model | error |
-| L1 | two lines fire on one trigger in one state and demand opposite things | error |
+| L1 | two lines fire on one trigger in one state and demand opposite things, or two invariants cannot both hold | error |
 | L2 | two lines that say the same thing | warning |
 | L3 | a set that no transition allows | error |
 | L4 | a value no transition path reaches | warning |

@@ -217,7 +217,36 @@ def necessity(st, tree):
     if st.names.kind(nps.fun(tree))[1] != "Nec":
         raise nps.unknown(tree)
     modal(st, MODALITY[a[0]])
-    return clause(st, nps.np(st, a[1]), a[2], False)
+    known = set(st.refs)
+    subject = nps.np(st, a[1])
+    imaged = set(st.images.values())
+    refs, conds = clause(st, subject, a[2], False)
+    st.given = given(st, subject, known, imaged, conds)
+    return refs, conds
+
+
+def given(st, subject, known, imaged, conds):
+    """The referents and the conditions of a necessity's clause that are of any K, not of some K, as a box `given`:
+    its subject's, and each functional image's made after the images `imaged` ("the file of the worktree"), of a thing
+    given or `known` before the clause (spec_lf_invariant, b542)."""
+    refs, own = introduced(subject)
+    later = [(x, r) for (_, x), r in st.images.items() if r not in imaged]
+    more = True
+    while more:
+        more = [r for x, r in later if r not in refs and (x in refs or x in known or x.origin not in core.ORIGINS[:3])]
+        refs = refs + more
+        own = own + [c for c in conds if isinstance(c, Atom) and c.pred == "rel" and c.args[1] in more]
+    return core.part("given", refs, own)
+
+
+def introduced(np):
+    """(the referents a noun phrase introduces, the conditions it puts on them), its members' and nested ones' too."""
+    many = isinstance(np, NPList)
+    refs, conds = ([], []) if many else (([np.ref] if np.new else []) + list(np.inner), list(np.restr))
+    for p in np.members if many else np.deps:
+        r, c = introduced(p)
+        refs, conds = refs + r, conds + c
+    return refs, conds
 
 
 def rule(st, tree):
@@ -244,4 +273,4 @@ def rule(st, tree):
             read(name.lower(), lambda s, t: clause(s, nps.np(s, nps.args(t)[0]), nps.args(t)[1], False), trig)
     read("holds" if name == "Necessary" else "response", necessity if name == "Necessary" else response, a[-1])
     fixed = tuple(r for r in st.refs if r.origin not in core.ORIGINS[:3])
-    return core.Form(st.modality, fixed, tuple(parts))
+    return core.Form(st.modality, fixed, tuple(parts), st.given)
