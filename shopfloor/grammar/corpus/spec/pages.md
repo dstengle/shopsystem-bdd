@@ -577,16 +577,6 @@ shall [x1: agent the person (constant), x4: service the pages service (constant)
     return(e5, subject: x4, object: x7)
 ```
 
-## r35
-From: i1558 r35.
-
-```reading
-A page always has a search box.
-always []
-  holds [x1: page, x2: search box]
-    of(x2, x1)
-```
-
 ## r36
 From: i1575 r36.
 
@@ -682,17 +672,6 @@ shall [x1: agent the person (constant), x4: service the pages service (constant)
       in(x8, x3)
       status(x8) = `delivered`
     return(e3, subject: x4, object: x7)
-```
-
-## r40
-From: i1574 r40.
-
-```reading
-A page always has a link for the front page.
-always [x3: front page "the front page of the shop the request is made in" (indexical)]
-  holds [x1: page, x2: link]
-    for(x2, x3)
-    of(x2, x1)
 ```
 
 ## r41
