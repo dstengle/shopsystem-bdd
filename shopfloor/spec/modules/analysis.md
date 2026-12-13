@@ -107,8 +107,8 @@ object toolchain
   relations: has → platform note (one)
 
 service toolchain
-  operation probe(toolchain, Python interpreter, log (flag))  outcomes: returned → the toolchain | failed → each missing analysis tool
-  operation install(toolchain)  outcomes: done | refused: analysis tool missing outside a virtualenv, analysis tool uninstallable
+  operation probe(toolchain, Python interpreter, log (flag))  outcomes: returned → the toolchain | failed → each missing analysis tool or graph library
+  operation install(toolchain)  outcomes: done | failed → the graph library | refused: analysis tool missing outside a virtualenv, analysis tool uninstallable
 
 service code analysis
   operation map(repository)  outcomes: done → the coverage map

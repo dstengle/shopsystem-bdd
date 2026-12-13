@@ -7,8 +7,8 @@ group: service
 module: analysis
 specifies: service toolchain
 language: codified-2
-retired: [g5, r5, g23, r23, g24, r24, g13, r13, g27, r27, g29, r29, g30, r30, g31, r31, g32, r32]
-unbuilt: []
+retired: [g5, r5, g23, r23, g24, r24, g13, r13, g27, r27, g29, r29, g30, r30, g31, r31, g32, r32, g7, r7]
+unbuilt: [r43, r44, r45, r46, r42]
 ---
 
 # Toolchain
@@ -45,11 +45,6 @@ Restates: analysis-tools#r1@0.29.
 - [r6] While the `.venv/bin/python` Python interpreter exists and the `venv/bin/python` Python interpreter exists, when
   the person probes the toolchain without a Python interpreter, the toolchain service shall not return the
   `venv/bin/python` Python interpreter.
-
-### [g7] A probe with no missing analysis tool gives every analysis tool
-Restates: analysis-tools#r3@0.29.
-- [r7] While no analysis tool is `missing`, when the person probes the toolchain, the toolchain service shall return
-  every analysis tool and complete the request.
 
 ### [g8] A probe with a missing analysis tool fails naming it
 Restates: analysis-tools#r3@0.29.
@@ -143,6 +138,21 @@ Restates: analysis-tools#r17@0.29.
 
 ### [g41] A session that starts with a missing grammar tool on a platform other than Linux x86_64 and macOS on Apple silicon is told the platforms the grammar tools need
 - [r41] While a grammar tool is `missing` and this repository holds an index file and the platform is `other-machine`, when a session starts, the toolchain service shall notify the session of the platform note of the toolchain and change no file.
+
+### [g43] An install installs the version of LangGraph the plugin pins
+- [r43] While `langgraph` is `missing`, when the person installs the toolchain, the toolchain service shall install the version of `langgraph` that the plugin pins.
+
+### [g44] An install that cannot install LangGraph installs every missing analysis tool and fails naming LangGraph and its version
+- [r44] While the platform is not `other-machine` and `langgraph` is `missing` and `langgraph` is `unavailable` and no analysis tool is `uninstallable` and the environment of the Python interpreter is `virtualenv` and the management of the Python interpreter is `unmanaged`, if the person installs the toolchain, then the toolchain service shall install every analysis tool whose presence is `missing`, fail the request and name `langgraph` and the version of `langgraph` that the plugin pins.
+
+### [g45] A probe gives LangGraph and its version
+- [r45] While `langgraph` is `installed`, when the person probes the toolchain, the toolchain service shall return `langgraph` and the version of `langgraph`.
+
+### [g46] A probe with LangGraph missing fails naming it
+- [r46] While `langgraph` is `missing`, when the person probes the toolchain, the toolchain service shall fail the check and name `langgraph`.
+
+### [g42] A probe with no missing analysis tool and LangGraph installed gives every analysis tool
+- [r42] While no analysis tool is `missing` and `langgraph` is `installed`, when the person probes the toolchain, the toolchain service shall return every analysis tool and complete the request.
 
 ## Dropped
 - analysis-tools#r7@0.29: retired with toolchain#r13 by i1511.
