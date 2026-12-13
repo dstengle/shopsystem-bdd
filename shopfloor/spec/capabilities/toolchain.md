@@ -7,8 +7,8 @@ group: service
 module: analysis
 specifies: service toolchain
 language: codified-2
-retired: [g5, r5, g23, r23, g24, r24, g13, r13, g27, r27, g29, r29, g30, r30, g31, r31]
-unbuilt: []
+retired: [g5, r5, g23, r23, g24, r24, g13, r13, g27, r27, g29, r29, g30, r30, g31, r31, g32, r32]
+unbuilt: [r38, r39, r40, r41]
 ---
 
 # Toolchain
@@ -117,9 +117,6 @@ Restates: analysis-tools#r17@0.29.
 ### [g28] An install unpacks GF without dpkg-deb
 - [r28] While `gf` is `missing` and `dpkg-deb` does not exist and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf` and complete the request.
 
-### [g32] A session that starts with a missing grammar tool on an unsupported platform is told the platform the grammar tools need, not the install command
-- [r32] While a grammar tool is `missing` and this repository holds an index file and the platform of the toolchain is `unsupported`, when a session starts, the toolchain service shall notify the session of the platform note of the toolchain and change no file.
-
 ### [g33] An install of an uninstallable analysis tool gives its pip installation and is refused
 - [r33] While an analysis tool is `uninstallable` and the environment of the Python interpreter is `virtualenv`, if the person installs the toolchain, then the toolchain service shall return the pip installation of the analysis tool, refuse the request and name the analysis tool.
 
@@ -134,6 +131,18 @@ Restates: analysis-tools#r17@0.29.
 
 ### [g37] A session that starts with a grammar tool off its pin on a supported platform is told to install the toolchain without asking the person
 - [r37] While a grammar tool has a version that the plugin does not pin and this repository holds an index file and the platform of the toolchain is `supported`, when a session starts, the toolchain service shall notify the session of the installation of the toolchain and `without asking the person` and change no file.
+
+### [g38] An install on macOS on Apple silicon installs GF
+- [r38] While `gf` is `missing` and the platform is `macos-arm64` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf` and complete the request.
+
+### [g39] An install on a platform other than Linux x86_64 and macOS on Apple silicon is refused naming the platform
+- [r39] While the platform is `other-machine` and no analysis tool is `uninstallable`, if the person installs the toolchain, then the toolchain service shall refuse the request and name the platform.
+
+### [g40] A session that starts with a missing grammar tool on macOS on Apple silicon is told to install the toolchain, not the platform note
+- [r40] While a grammar tool is `missing` and this repository holds an index file and the platform is `macos-arm64`, when a session starts, the toolchain service shall notify the session of the installation of the toolchain and `without asking the person`, not notify the session of the platform note of the toolchain and change no file.
+
+### [g41] A session that starts with a missing grammar tool on a platform other than Linux x86_64 and macOS on Apple silicon is told the platforms the grammar tools need
+- [r41] While a grammar tool is `missing` and this repository holds an index file and the platform is `other-machine`, when a session starts, the toolchain service shall notify the session of the platform note of the toolchain and change no file.
 
 ## Dropped
 - analysis-tools#r7@0.29: retired with toolchain#r13 by i1511.
