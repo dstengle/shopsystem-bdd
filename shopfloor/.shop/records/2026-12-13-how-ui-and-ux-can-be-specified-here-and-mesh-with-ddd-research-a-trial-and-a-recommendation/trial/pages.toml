@@ -1,0 +1,41 @@
+[tasks."trace"]
+job = "?"
+says = "From a requirement, the person finds why it is there and what proves it."
+uses = ["pages.open"]
+[tasks."find"]
+job = "?"
+says = "The person finds an artifact by words, with no id."
+uses = ["pages.search"]
+[tasks."state"]
+job = "?"
+says = "The person says what is built, what is not and what is in flight."
+uses = ["pages.open front page"]
+
+[interface]
+name = "web"
+entry = "front page"
+[places."front page"]
+job = "?"
+purpose = "where a newcomer learns what the shop is building"
+reads = ["pages.open front page"]
+shows = ["product.purpose", "capability.purpose", "epic.status", "batch.status", "item.status"]
+offers = ["pages.search"]
+leads = ["artifact", "results"]
+states.empty = "says no product is described yet"
+arrange = ["product.purpose before capability.purpose"]
+[places.artifact]
+job = "?"
+purpose = "where the person reads one artifact and follows what it names"
+reads = ["pages.open"]
+shows = ["item.status", "requirement.progress", "text.artifact title", "text.artifact kind"]
+offers = ["pages.search"]
+leads = ["artifact", "front page", "results"]
+states.refused."pages.open/artifact name that identifies no text" = "leads to results, with the name as the phrase"
+[places.results]
+job = "?"
+purpose = "where the person picks one of what a phrase matched"
+reads = ["pages.search"]
+shows = ["text.artifact title", "text.artifact kind"]
+offers = ["pages.search"]
+leads = ["artifact", "front page"]
+states.empty = "says no matches"

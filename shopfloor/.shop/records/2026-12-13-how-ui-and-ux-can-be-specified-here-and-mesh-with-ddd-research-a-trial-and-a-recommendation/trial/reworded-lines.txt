@@ -1,0 +1,14 @@
+While a capability has a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return the capability.
+While an item holds a requirement, when the person opens an artifact name that identifies the item, the pages service shall return the requirement.
+While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return the item.
+While a capability has a requirement and the requirement is `unbuilt`, when the person opens an artifact name that identifies the capability, the pages service shall return the requirement and the progress of the requirement.
+While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return the capability and the job statement of the job.
+While a search phrase matches a text, when the person searches the pages for the search phrase, the pages service shall return the text, the artifact kind of the text and the artifact title of the text.
+If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.
+While an item holds a requirement and a batch holds the item and the batch is `merged`, when the person opens an artifact name that identifies the requirement, the pages service shall return the item and the batch.
+While an epic is `started`, when the person opens the front page, the pages service shall return the epic.
+While an item holds a requirement and the item cites a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return the quote and the artifact title of the quote.
+While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return the artifact mention.
+While a search phrase matches no text, when the person searches the pages for the search phrase, the pages service shall return no text.
+While a Python file holds a passage and a kept change that writes the passage cites an item, when the person opens an artifact name that identifies the Python file, the pages service shall return the item and the passage.
+When the person opens an artifact name that identifies a text, the pages service shall change nothing and return the text, the artifact name, the artifact kind of the text and the artifact title of the text.

@@ -1,0 +1,27 @@
+# tasks belong to the product, under a job; the rest to one interface
+[tasks."jot-down"]
+job = "keep-notes"
+says = "The writer notes a thought down with a tag."
+uses = ["notes.add"]
+[tasks."pick-up"]
+job = "find-notes"
+says = "The writer sees every note kept and picks one."
+uses = ["notes.list"]
+[tasks."clear"]
+job = "clear-notes"
+says = "The writer removes a note that is done with."
+uses = ["notes.remove"]
+
+[interface]
+name = "web"
+entry = "notes"
+[places.notes]
+job = "find-notes"
+purpose = "where the writer finds every note kept"
+reads = ["notes.list"]
+shows = ["note.title", "note.tag", "note.status"]
+offers = ["notes.add", "notes.remove"]
+leads = []
+states.empty = "says no note is kept yet, and offers adding one"
+states.refused."notes.add/title" = "the title field says a title is needed; what was typed stays"
+arrange = ["note.title before note.tag", "notes.add in view at 320"]
