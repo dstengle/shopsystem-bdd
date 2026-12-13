@@ -1090,8 +1090,10 @@ leaving the pages. The page of a capability starts with its purpose, then says h
 and holds its other details folded; each requirement's id is a link to its page, one that is not built is marked so, and
 a job a group of requirements serves is said with its job statement where the product holds it. The page of an epic says below its goal how many of its items are
 delivered of how many, and links each item with its title and its status: those still to deliver first, then the
-delivered, folded when there are more than 30, and last the refused and the withdrawn, which are not counted. The page of a requirement says below its line which item brought it and in which merged batch, which
-requirement it replaced and which one is in its place, and shows its scenario with a link for the test module that runs
+delivered, folded when there are more than 30, and last the refused and the withdrawn, which are not counted. The page of a requirement says below its line which
+requirement it replaced and which one is in its place, then, under "Why it is here", the job statement of each job it
+serves, which item brought it and in which merged batch, each quote and each design-decision that item's notes or lines
+name, with its title, and each review of that batch; it shows its scenario with a link for the test module that runs
 it and a link for each Python file its item's commits changed. A tracked Python file opens by its path as its numbered lines, and beside each block of them stands a
 link for each item the last commit of those lines cites in its `Item:` line; a block whose commits cite no item, or that
 is not committed yet, has none. The page of an item links each Python file its commits changed, where the file is now.

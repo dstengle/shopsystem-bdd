@@ -77,9 +77,9 @@ def statements(root):
         return {}
 
 
-def job_said(writer, job):
-    """The HTML of a job: its name, with its job statement where the product holds one."""
-    statement = writer.statements.get(name_of(job))
+def job_said(statements, job):
+    """The HTML of a job: its name, with its job statement where `statements` holds one."""
+    statement = statements.get(name_of(job))
     return "<strong>%s</strong>%s" % (html.escape(name_of(job)), ": " + html.escape(statement) if statement else "")
 
 
@@ -92,7 +92,7 @@ def serving(writer, lines):
         if said not in writer.page.told["jobs"]:
             writer.page.told["jobs"].append(said)
         if writer.group is None:
-            out.append('<p class="serves">serves the job %s</p>' % job_said(writer, job))
+            out.append('<p class="serves">serves the job %s</p>' % job_said(writer.statements, job))
         elif said["name"] not in writer.group.jobs:
             writer.group.jobs.append(said["name"])
     return "\n".join(out + (["<p>%s</p>" % writer.inline("\n".join(rest))] if rest else []))
@@ -120,7 +120,7 @@ def arranged(writer, groups):
         return [made.drawn(3) for made in groups]
     out = []
     for job in jobs:
-        out.append('<h3 class="serves">%s</h3>' % job_said(writer, job))
+        out.append('<h3 class="serves">%s</h3>' % job_said(writer.statements, job))
         out += [made.drawn(4) for made in groups if made.jobs[:1] == [job]]
         out += ['<p class="also">Served too by %s, under %s</p>' % (made.title, html.escape(made.jobs[0]))
                 for made in groups if job in made.jobs[1:]]
