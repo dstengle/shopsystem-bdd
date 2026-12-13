@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6]
-unbuilt: []
+unbuilt: [r40]
 ---
 
 # Pages
@@ -118,4 +118,7 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g35] Every page has a search box
 - [r35] A page always has a search box.
+
+### [g40] Every page links the front page
+- [r40] A page always has a link for the front page.
 

@@ -608,3 +608,14 @@ always []
   holds [x1: page, x2: search box]
     of(x2, x1)
 ```
+
+## r40
+From: i1574 r40.
+
+```reading
+A page always has a link for the front page.
+always [x3: front page "the front page of the shop the request is made in" (indexical)]
+  holds [x1: page, x2: link]
+    for(x2, x3)
+    of(x2, x1)
+```
