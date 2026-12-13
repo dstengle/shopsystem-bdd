@@ -1,6 +1,7 @@
 """The batch agents (design-decision/the-batch-agents, 0113), checked by reading the agent definitions under agents/:
 `batch-implementer` (opus; builds one task of a batch), `pr-reviewer` (opus; no Edit, Write or shell),
-`architecture-reviewer` (opus; no Edit or Write), `item-shaper` (opus; shapes one item of a wave, b1160) and
+`architecture-reviewer` (opus; no Edit or Write), `item-shaper` (opus; shapes one item of a wave, b1160),
+`interface-persona` (opus; Bash and Read alone; stands in for one person using an interface, i1554) and
 `trial-runner` (sonnet), and no agent can start an agent.
 building-a-batch's step 4 dispatches each running task to `batch-implementer`. A reviewer's findings are its reply
 (plan-9 rulings Q2)."""
@@ -11,7 +12,8 @@ from plumbing import plugin_home
 
 AGENTS = plugin_home.AGENTS
 REVIEWERS = ("architecture-reviewer", "pr-reviewer")
-AGENTS_2_0 = ("architecture-reviewer", "batch-implementer", "item-shaper", "pr-reviewer", "trial-runner")
+AGENTS_2_0 = ("architecture-reviewer", "batch-implementer", "interface-persona", "item-shaper", "pr-reviewer",
+              "trial-runner")
 SKILLS = plugin_home.SKILLS
 FORMULATOR = "feature-" + "formulator"     # spelled so, the plan's grep for it finds no file
 SHELL = ("Bash",)
@@ -72,9 +74,17 @@ class RoleBoundaries(unittest.TestCase):
             with self.subTest(word=old):
                 self.assertNotIn(old, text)
 
+    def test_interface_persona_has_the_browser_alone(self):
+        """i1554: its shell runs the look commands its brief gives, and it reads no file but its own pictures."""
+        self.assertEqual(sorted(self.named("interface-persona")["tools"]), ["Bash", "Read"])
+        text = (AGENTS / "interface-persona.md").read_text()
+        for words in ("browser is your only way in", "no files but your own pictures", "no code", "You change nothing"):
+            with self.subTest(words=words):
+                self.assertIn(words, text)
+
     def test_each_agent_names_its_model(self):
-        expected = {"architecture-reviewer": "opus", "batch-implementer": "opus", "item-shaper": "opus",
-                    "pr-reviewer": "opus",
+        expected = {"architecture-reviewer": "opus", "batch-implementer": "opus", "interface-persona": "opus",
+                    "item-shaper": "opus", "pr-reviewer": "opus",
                     "trial-runner": "sonnet"}
         for name, model in expected.items():
             with self.subTest(agent=name):

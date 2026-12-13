@@ -345,6 +345,8 @@ quote; [the tour of the internals](internals-tour.md#a-quote-read-back) shows it
   `CLAUDE.md`, and runs only when you ask for one.
 - [`trial-runner`](../agents/trial-runner.md) runs one trial of a plugin command on a real repository or a fixture
   and records what it measured.
+- [`interface-persona`](../agents/interface-persona.md) stands in for one person using an interface and does that
+  person's tasks with a browser alone; a persona round dispatches it, and you don't start it yourself.
 
 ## Redirecting, or telling it to stop
 
