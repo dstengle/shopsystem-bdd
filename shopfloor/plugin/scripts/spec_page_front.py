@@ -8,11 +8,10 @@ from dataclasses import dataclass, field
 
 import product_store
 from model_product import name_of
-from plumbing import shop_files
 from plumbing.shop_refused import Refused
 from spec_page_names import order
-from spec_page_shell import anchor, box_of, shell
-from spec_pages import Shop, heading
+from spec_page_shell import HOME, anchor, box_of, shell, titled
+from spec_pages import Shop
 
 ENDED = ("merged", "abandoned")     # the statuses of a batch that is open no more
 STYLE = """
@@ -31,7 +30,7 @@ class Front:
 
     def as_dict(self):
         return {"kind": "front page", "title": self.title, "product": self.product, "product_unread": self.unread,
-                "search_box": box_of(), "capabilities": self.capabilities, "links": self.links}
+                "home": HOME, "search_box": box_of(), "capabilities": self.capabilities, "links": self.links}
 
     def link(self, artifact, shown, **marks):
         """The HTML link for `artifact`, read as `shown`, noted with the job statement it `marks`."""
@@ -44,14 +43,6 @@ def artifacts(shop, kind, folder):
     """The artifacts of `kind` of the shop whose files are in `folder`, in order; one that cannot be read is none."""
     names = [name for path, name in shop.files() if path.is_relative_to(folder) and "/" not in name]
     return sorted((found for found in map(shop.readable, names) if found and found.kind == kind), key=order)
-
-
-def titled(shop):
-    """What the shop calls itself: the title of its index file."""
-    try:
-        return heading(shop_files.read(shop.layout.index, shop.layout.folder)) or "This shop"
-    except (shop_files.Refused, FileNotFoundError):
-        return "This shop"
 
 
 def read_product(front, root):
@@ -147,5 +138,6 @@ def opened(root, names=None):
         b for b in artifacts(shop, "batch", lay.batches) if b.status not in ENDED], "No batch is open."))
     shown.append(flying(front, "Ready items", [
         i for i in artifacts(shop, "item", lay.backlog) if i.status == "ready"], "No item is ready."))
-    front.html = shell(front.title, "%s\n<main>\n%s\n</main>" % (header(front), "\n".join(filter(None, shown))), STYLE)
+    front.html = shell(front.title, "%s\n<main>\n%s\n</main>" % (header(front), "\n".join(filter(None, shown))), STYLE,
+                       shop=shop)
     return front

@@ -31,7 +31,7 @@ def handler(root):
             try:
                 return self.answer(200, self.page(name, parse_qs(asked.query, keep_blank_values=True)).html)
             except Refused as why:
-                return self.answer(404, spec_page_search.missing(name, why).html)
+                return self.answer(404, spec_page_search.missing(name, why, names.shop()).html)
 
         do_HEAD = do_GET
 

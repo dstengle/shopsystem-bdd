@@ -1098,7 +1098,8 @@ until you interrupt it; each page is made from the files when it is asked for, a
 nothing the shop holds is no link, and opening one is refused, naming it; in the browser the page then holds the name in
 its search box, with a link for the front page.
 
-Every page has a search box. Write the words you remember, or a name, and the page of the search links each artifact,
+The shop's name at the top left of every page is a link for the front page, and beside it every page has a search box.
+Write the words you remember, or a name, and the page of the search links each artifact,
 the Python files too, whose name, title and text hold between them all of those words, with its kind and its title. The
 words are whole ones, in any order, in capitals or not. The artifact whose name you wrote comes first, then those whose
 name and title hold the words, then those that hold them in their text; when nothing does, the page says `no matches`.
