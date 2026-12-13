@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [macos-15, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 120   # a Mac takes 45 to 60 minutes
     defaults:
       run:
         working-directory: shopfloor
@@ -45,4 +45,5 @@ jobs:
       - name: Tests
         run: |
           . .venv/bin/activate
-          PYTHONPATH=plugin/scripts python -m pytest -q -p work_items -p no:cacheprovider --maxfail=200 > tests.txt 2>&1 || code=$?; tail -260 tests.txt; exit ${code:-0}
+          set -o pipefail
+          PYTHONPATH=plugin/scripts python -m pytest -v -p work_items -p no:cacheprovider --maxfail=200 --durations=25 -o faulthandler_timeout=600 2>&1 | tee tests.txt
