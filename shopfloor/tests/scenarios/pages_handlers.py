@@ -168,7 +168,7 @@ def of_requirement(step, held, page):
     elif "the link l1 is for the item " in step.text:
         got, want = [name for name in opens if name in P.CHANGED], [P.BROUGHT[opened][0]]
     elif " is for the batch " in step.text:
-        got, want = [name for name in opens if name.startswith("batch-")], [P.BROUGHT[opened][1]]
+        got, want = [name for name in opens if re.fullmatch(r"batch-\d+", name)], [P.BROUGHT[opened][1]]
     elif " is for the Python file " in step.text:
         got, want = [n for n in opens if n.startswith(("utensils/", "drawer/"))], P.CHANGED[P.BROUGHT[opened][0]]
     elif " is for the requirement id " in step.text:
