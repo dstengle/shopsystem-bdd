@@ -5,6 +5,7 @@ those batches. An item cites what its notes or its lines name as an artifact men
 sections or its fields name. `writer` is the page's (spec_page_html), which notes each link it writes; the jobs and what
 is cited are noted in the page's `told`, for `--json`."""
 import html
+import itertools
 
 import spec_page_capability
 from model_product import name_of
@@ -36,7 +37,7 @@ def cited(writer, item):
     """The quotes and the design-decisions the notes and the lines of `item` name, in their order."""
     lines = item.text.splitlines()
     starts = [at for at, level in writer.headings(lines) if level <= 2] + [len(lines)]
-    text = "\n".join("\n".join(lines[start:end]) for start, end in zip(starts, starts[1:])
+    text = "\n".join("\n".join(lines[start:end]) for start, end in itertools.pairwise(starts)
                      if lines[start].strip() in CITING)
     return [found for _, _, found in writer.shop.mentions(text) if found.kind in CITED]
 
