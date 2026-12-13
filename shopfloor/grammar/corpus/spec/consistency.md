@@ -962,24 +962,6 @@ shall [x9: agent the person (constant), x10: specification "the specification of
     complete(e2, subject: x11, object: x12)
 ```
 
-## r51
-From: b196 r51.
-
-```reading
-While a requirement of a capability uses `always-never`, when the person examines this specification with the capability, the specification service shall return the requirement and not return `no findings`.
-shall [x3: thing `always-never` (parameter), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: text `no findings` (constant)]
-  while [x1: requirement, x2: capability]
-    of(x1, x2)
-    use(subject: x1, object: x3)
-  when
-    request(e1, specification.examine, subject: x4, object: x5)
-    param(e1, capability, x2)
-  response
-    return(e2, subject: x6, object: x1)
-    not
-      return(e3, subject: x6, object: x7)
-```
-
 ## r52
 From: b319 r52.
 
@@ -1152,4 +1134,124 @@ shall [x3: thing `fan-out-request` (parameter), x4: thing `rc-whose-and` (parame
   response [x8: translation]
     of(x8, x1)
     return(e2, subject: x7, object: x8)
+```
+
+## r61
+Retires: r51. From: b542 r61.
+
+```reading
+While a requirement of a capability uses `always-never`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
+shall [x3: thing `always-never` (parameter), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant)]
+  while [x1: requirement, x2: capability]
+    of(x1, x2)
+    use(subject: x1, object: x3)
+  when
+    request(e1, specification.examine, subject: x4, object: x5)
+    param(e1, capability, x2)
+  response [x7: translation]
+    of(x7, x1)
+    return(e2, subject: x6, object: x7)
+```
+
+## r62
+From: b542 r62.
+
+```reading
+While a universal condition uses `always-never`, when the person examines this specification, the specification service shall return a translation of the universal condition.
+shall [x2: thing `always-never` (parameter), x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant)]
+  while [x1: universal condition]
+    use(subject: x1, object: x2)
+  when
+    request(e1, specification.examine, subject: x3, object: x4)
+  response [x6: translation]
+    of(x6, x1)
+    return(e2, subject: x5, object: x6)
+```
+
+## r63
+From: b542 r63.
+
+```reading
+While a requirement has a trigger and the requirement has a joint precondition and the requirement obliges an act and another requirement that has the trigger forbids the act and the requirement has the joint precondition and an invariant rules out the joint precondition, when the person examines this specification, the specification service shall complete the request.
+shall [x7: agent the person (constant), x8: specification "the specification of this bounded context" (indexical), x9: service the specification service (constant), x10: request "the request the trigger makes" (indexical)]
+  while [x1: requirement, x2: trigger, x3: joint precondition, x4: act, x5: requirement, x6: invariant]
+    of(x2, x1)
+    of(x3, x1)
+    oblige(subject: x1, object: x4)
+    distinct(x5, x1)
+    of(x2, x5)
+    forbid(subject: x5, object: x4)
+    of(x3, x5)
+    rule out(subject: x6, object: x3)
+  when
+    request(e1, specification.examine, subject: x7, object: x8)
+  response
+    complete(e2, subject: x9, object: x10)
+```
+
+## r64
+From: b542 r64.
+
+```reading
+While this specification holds an invariant and a requirement has a trigger and the requirement has a joint precondition and the requirement obliges an act and another requirement that has the trigger forbids the act and the requirement has the joint precondition and no invariant rules out the joint precondition, when the person examines this specification, the specification service shall return `L1`.
+shall [x1: specification "the specification of this bounded context" (indexical), x9: agent the person (constant), x10: service the specification service (constant), x11: agent `L1` (constant)]
+  while [x2: invariant, x3: requirement, x4: trigger, x5: joint precondition, x6: act, x7: requirement]
+    in(x2, x1)
+    of(x4, x3)
+    of(x5, x3)
+    oblige(subject: x3, object: x6)
+    distinct(x7, x3)
+    of(x4, x7)
+    forbid(subject: x7, object: x6)
+    of(x5, x7)
+    not [x8: invariant]
+      rule out(subject: x8, object: x5)
+  when
+    request(e1, specification.examine, subject: x9, object: x1)
+  response
+    return(e2, subject: x10, object: x11)
+```
+
+## r65
+From: b542 r65.
+
+```reading
+While an invariant rules out the precondition of a requirement and the requirement has a trigger and the requirement has a joint precondition and the requirement obliges an act and another requirement that has the trigger forbids the act and the requirement has the joint precondition and no invariant rules out the joint precondition, when the person examines this specification, the specification service shall return `L1`.
+shall [x9: agent the person (constant), x10: specification "the specification of this bounded context" (indexical), x11: service the specification service (constant), x12: agent `L1` (constant)]
+  while [x1: invariant, x2: requirement, x3: precondition, x4: trigger, x5: joint precondition, x6: act, x7: requirement]
+    of(x3, x2)
+    rule out(subject: x1, object: x3)
+    of(x4, x2)
+    of(x5, x2)
+    oblige(subject: x2, object: x6)
+    distinct(x7, x2)
+    of(x4, x7)
+    forbid(subject: x7, object: x6)
+    of(x5, x7)
+    not [x8: invariant]
+      rule out(subject: x8, object: x5)
+  when
+    request(e1, specification.examine, subject: x9, object: x10)
+  response
+    return(e2, subject: x11, object: x12)
+```
+
+## r66
+From: b542 r66.
+
+```reading
+While an invariant contradicts another invariant, when the person examines this specification, the specification service shall return `L1` and return the invariant and every invariant that contradicts the invariant.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: agent `L1` (constant)]
+  while [x1: invariant, x2: invariant]
+    distinct(x2, x1)
+    contradict#2(subject: x1, object: x2)
+  when
+    request(e1, specification.examine, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x6)
+    return(e3, subject: x5, object: x2)
+    every [x7: invariant]
+      contradict#2(subject: x7, object: x2)
+      scope
+        return(e4, subject: x5, object: x7)
 ```

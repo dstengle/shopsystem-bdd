@@ -6,7 +6,9 @@ The shown atoms are the findings:
       (check.lp has no model of the facts), naming the capabilities checked. (error)
   L1  `clash(A,B,Why)`: A and B fire on one trigger in one consistent pre-state and demand opposite things, or
       `clash(A,A,self)`: A contradicts itself. Its text has the merged pre-state of one witness, from one normal
-      solve of check.lp's part `witness` for every pair (spec_solve_pairs). (error)
+      solve of check.lp's part `witness` for every pair (spec_solve_pairs). A pre-state that breaks an invariant, a
+      line of always or never, is none, unless one of the two says the broken state by itself; and two invariants that
+      cannot both hold, `contra(I,J)`, are an L1 (spec_solve_invariant, b542). (error)
   L2  two statements whose grammar 4 trees are equal: a tree is one meaning already (spec_meaning). (warning)
   L3  `bad_set`: a set no transition allows. (error)
   L4  `unreachable`: a value a pre-state needs that no transition path reaches. (warning)
@@ -23,8 +25,7 @@ The shown atoms are the findings:
 `run(root, capability=None, extra=None)` gives the findings (`capability` a capability's name, or a requirement's id
 `<capability>#r<n>`: the findings that name it), `unread` the requirements in the same scope that the check has no
 translation of (spec_context's `refused`, b272), `report(findings, as_json, unread)` their text and exit code: each
-unread requirement printed by its id with what it has no translation of (`model logic` a necessity too, which it
-reads no premise of), and never `no findings` while one is unread;
+unread requirement printed by its id with what it has no translation of, and never `no findings` while one is unread;
 the exit stays the findings'.
 """
 import json
@@ -34,7 +35,7 @@ import clingo
 import spec_context
 import spec_entail
 import spec_findings
-import spec_lf_modal
+import spec_solve_invariant
 import spec_solve_pairs
 import spec_solve_precedence
 from plumbing import plugin_home
@@ -105,7 +106,7 @@ def _findings(ctl, words, atoms):
     out = spec_solve_pairs.clashes(ctl, lambda c: _solve(c, LIMIT, brave=False)[0], words,
                                    [(a, b, str(w)) for a, b, w in args["clash"]],
                                    [(a, b, str(w), c) for a, b, w, c in args["maybe"]])
-    out += spec_solve_pairs.aside(args["coded"], args["fit"])
+    out += spec_solve_invariant.findings(args["contra"]) + spec_solve_pairs.aside(args["coded"], args["fit"])
     seen = set()
     for code, name, write in (("L3", "bad_set", words.bad_set), ("L4", "unreachable", words.unreachable)):
         for r, *rest in args[name]:
@@ -142,7 +143,7 @@ def run(root, capability=None, extra=None, entail=True):
     capability = capability.rpartition("#")[0] if requirement else capability
     ctx = spec_context.load(root, extra or ())
     facts = [f for s in ctx.statements for f in ctx.facts[s.id]]
-    program = "\n".join(ctx.domain + facts + [CHECK.read_text()])
+    program = "\n".join(ctx.domain + facts + [spec_solve_invariant.program(ctx.invariants), CHECK.read_text()])
     ctl = _ground(program)
     atoms, done, sat = _solve(ctl, LIMIT)
     found = _findings(ctl, spec_findings.Words(root, ctx), atoms)
@@ -163,10 +164,10 @@ def run(root, capability=None, extra=None, entail=True):
                                           spec_solve_precedence.taken(atoms, keep))
 
 
-def unread(root, capability=None, extra=None, necessities=False):
+def unread(root, capability=None, extra=None):
     """[(requirement id, what the check has no translation of)] of the requirements `run` reads in the same scope
     that spec_context could not translate: a capability's, a requirement's, or with neither every one, universal
-    conditions among them; with `necessities`, each necessity too, which the check reads no premise of (b196)."""
+    conditions among them."""
     ctx = spec_context.load(root, extra or ())
     if capability and "#" in capability:
         keep = lambda i: i == capability
@@ -175,7 +176,6 @@ def unread(root, capability=None, extra=None, necessities=False):
     else:
         keep = lambda i: True
     out = [(i, why.removeprefix("refused: ")) for i, why in ctx.refused.items() if keep(i)]
-    out += [(i, spec_lf_modal.UNREAD) for i in spec_lf_modal.necessities(ctx) if necessities and keep(i)]
     return sorted(out, key=lambda iw: _order(iw[0]))
 
 

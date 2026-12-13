@@ -4,6 +4,7 @@
 % trigger in one consistent pre-state and demand opposite things, found by one brave solve over every candidate pair.
 % Shown: clash(A,B,Why) (L1), maybe(A,B,Why,C) (L6: a clash that depends on the prose condition C),
 % forbid(A,B) (L7: a "shall not" line that forbids what a "may" line permits), takes(I,W) (the If line I over W, no finding), bad_set(R,A,From,To) (L3), unreachable(R,A,V) (L4), lint(R,E,T) (L5), coded(A,B) and fit(A,B) (a pair set aside);
+% contra(I,J), two invariants that cannot both hold (L1);
 % in the part `witness`, with focus(A,B), pre(A,B,X,Attr,Val,Pol), the merged pre-state of one witness.
 % THE RULE OF THIS FILE: never join two requirement-level facts on a vocabulary word (an event, a kind, a code, an
 % attribute); copy each to the pair, or join on a whole key, first. The grounder orders a body's literals by their
@@ -454,6 +455,76 @@ cadm(S,X,M) :- ccount(S,X,least,N), cnum(M), M >= N.    cadm(S,X,M) :- ccount(S,
 cadm(S,X,N) :- ccount(S,X,exactly,N).                    cadm(S,X,M) :- ccount(S,X,more,N), cnum(M), M > N.
 cadm(S,X,M) :- ccount(S,X,fewer,N), cnum(M), M < N.
 out(A,B) :- cz(A,B,A,Z1,(A,X)), cz(A,B,B,Z2,(B,Y)), not cdif(A,B,Z1,Z2), #count{ M : cadm(A,X,M), cadm(B,Y,M) } = 0.
+
+% ---- invariants (b542): a line of always or never, its ways to break as rules brk(W,I) that scripts/spec_solve_invariant
+% writes beside the facts. W is a state: `st(A,B,N)`, what the pair says holds together at state N (no set of a response
+% is in it: an act that would break an invariant is no reason to hide its clash); `al(R)`, what R says by itself;
+% `iv(...)`, what invariants say holds where they apply. A pair is out of a state that breaks an invariant, but where
+% one side by itself says the broken state: a line may speak of one (a job in a circle), and is checked there.
+% `irel(Q)`, `iattr(T)`, `ival(T,V)`, `ikind(K)`, `icode(C)`, `iapart(K)`, `inorel(Q,K)`, `inoany(Q,K,L)` and
+% `inoval(K,T,V)` are what the invariants speak of: nothing else of a pair is lifted, nothing at all with none (`ivs`).
+#defined ivs/0.    #defined irel/1.   #defined iattr/1.  #defined ival/2.   #defined ikind/1.  #defined icode/1.
+#defined iapart/1. #defined inorel/2. #defined inoany/3. #defined inoval/3. #defined iway/2.   #defined ipair/2.
+#defined brk/2.    #defined kthing/4.
+subeq(K,K) :- ikind(K).
+out(A,B) :- brk(st(A,B,_),I), not brk(al(A),I), not brk(al(B),I).
+% the kinds asked of a thing: those the invariants speak of, and those a "no K" of such a relation does
+iwant(K) :- ikind(K).  iwant(K) :- irel(Q), rnone(_,Q,kind(K),_).  iwant(K) :- irel(Q), rnone(_,Q,_,kind(K)).
+% what a pair says holds together at each of its states
+stn(A,B,N) :- ivs, state(A,B,_,N).
+kisa(st(A,B,N),Z,K) :- stn(A,B,N), kup(A,B,Z,K), iwant(K).
+kisa(st(A,B,N),X,K) :- stn(A,B,N), aterm(A,B,_,X,K2), subeq(K2,K), iwant(K).
+kcode(st(A,B,N),Z,C) :- stn(A,B,N), side(A,B,S), named(S,Y,C), icode(C), at(A,B,S,Y,Z).
+kval(st(A,B,0),Z,T,V,P) :- iattr(T), w0(A,B,Z,T,V,P).
+kval(st(A,B,1),Z,T,V,P) :- iattr(T), n1(A,B,Z,T,V,P).
+kval(st(A,B,1),Z,T,V,P) :- iattr(T), late(A,B,_), w0(A,B,Z,T,V,P), not moved(A,B,Z,T).
+krel(st(A,B,N),Q,X,Y,P) :- irel(Q), rw(A,B,Q,X,Y,P), stn(A,B,N).
+knr(st(A,B,N),Q,s,Z,K) :- irel(Q), side(A,B,S), rnone(S,Q,kind(K),Y), at(A,B,S,Y,Z), stn(A,B,N).
+knr(st(A,B,N),Q,o,Z,K) :- irel(Q), side(A,B,S), rnone(S,Q,X,kind(K)), at(A,B,S,X,Z), stn(A,B,N).
+kna(st(A,B,N),Q,K,L) :- irel(Q), side(A,B,S), rnone(S,Q,kind(K),kind(L)), stn(A,B,N).
+knv(st(A,B,N),K,T,V) :- iattr(T), state(A,B,S,N), none(S,K,T,V).
+% what one requirement says by itself
+sole(R,X,Z) :- ivs, canon(R,X,Z).  sole(R,X,X) :- ivs, term(R,X), not role(R,X,_).
+kisa(al(R),Z,K) :- sole(R,X,Z), role(R,X,K2), subeq(K2,K), iwant(K).
+kisa(al(R),X,K) :- sole(R,X,X), akind(X,K2), subeq(K2,K), iwant(K).
+kcode(al(R),Z,C) :- named(R,X,C), icode(C), sole(R,X,Z).
+kval(al(R),Z,T,V,P) :- iattr(T), cond(R,X,T,V,P), sole(R,X,Z).
+krel(al(R),Q,X,Y,P) :- irel(Q), crel(R,Q,X1,Y1,P), sole(R,X1,X), sole(R,Y1,Y).
+knr(al(R),Q,s,Z,K) :- irel(Q), rnone(R,Q,kind(K),Y), sole(R,Y,Z).
+knr(al(R),Q,o,Z,K) :- irel(Q), rnone(R,Q,X,kind(K)), sole(R,X,Z).
+kna(al(R),Q,K,L) :- irel(Q), rnone(R,Q,kind(K),kind(L)).
+knv(al(R),K,T,V) :- iattr(T), none(R,K,T,V).
+% what holds where two invariants apply, each in one way of its While clause, and where one does: things of each apart
+iside(iv(I,K,J,L),I,K) :- ipair(I,J), iway(I,K), iway(J,L).  iside(iv(I,K,J,L),J,L) :- ipair(I,J), iway(I,K), iway(J,L).
+iside(iv(I,K),I,K) :- ipair(I,_), iway(I,K).                 iside(iv(J,K),J,K) :- ipair(_,J), iway(J,K).
+% `iwh(S,W)`: S is the joint state W as the two While clauses say it by themselves, without what an "always" adds
+iwh(wh(iv(I,K,J,L)),iv(I,K,J,L)) :- iside(iv(I,K,J,L),_,_).
+ibase(W,I,K) :- iside(W,I,K).                                ibase(S,I,K) :- iwh(S,W), iside(W,I,K).
+kisa(W,X,K) :- kthing(W,X,K2,_), subeq(K2,K).                kbase(W,X,K) :- kthing(W,X,K2,b), subeq(K2,K).
+% what follows in any state: a value rules out every other, "no K" each K and each kind of it, and a relation of
+% cardinality one every other thing of the kind (not between invariants, whose things may be one)
+kval(W,X,T,V,neg) :- kval(W,X,T,U,pos), ival(T,V), U != V.
+iwant(K) :- iattr(T), none(_,K,T,_).                          kval(W,X,T,V,neg) :- knv(W,K,T,V), kisa(W,X,K).
+knr(W,Q,o,X,L) :- kna(W,Q,K,L), kisa(W,X,K).                knr(W,Q,s,Y,K) :- kna(W,Q,K,L), kisa(W,Y,L).
+krel(W,Q,X,Y,neg) :- knr(W,Q,o,X,K), kisa(W,Y,K).             krel(W,Q,X,Y,neg) :- knr(W,Q,s,Y,K), kisa(W,X,K).
+ifun(Q) :- irel(Q), fun(Q).
+krel(W,Q,X,Y,neg) :- ifun(Q), krel(W,Q,X,Z,pos), kisa(W,Z,K), kisa(W,Y,K), Y != Z, not ibase(W,_,_).
+knorel(W,Q,D,X,K) :- knr(W,Q,D,X,K2), inorel(Q,K), subeq(K,K2).
+knoany(W,Q,K,L) :- kna(W,Q,K2,L2), inoany(Q,K,L), subeq(K,K2), subeq(L,L2).
+knoval(W,K,T,V) :- knv(W,K2,T,V), inoval(K,T,V), subeq(K,K2).
+kapart(W,X,Y) :- iapart(K), kisa(W,X,K), kisa(W,Y,K), X != Y, not ibase(W,_,_).
+% a joint state that cannot be: the two While clauses by themselves have a value or a relation both hold and not hold of
+% the same things. A break that what an "always" adds brings about is a real one, so it is not judged here
+inot(W) :- iwh(S,W), kval(S,X,T,V,pos), kval(S,X,T,V,neg).
+inot(W) :- iwh(S,W), krel(S,Q,X,Y,pos), krel(S,Q,X,Y,neg).
+ijoint(I,J,iv(I,K,J,L)) :- iwh(_,iv(I,K,J,L)), not inot(iv(I,K,J,L)).
+% two invariants contradict each other when some state in which both apply can be, and every such state breaks one of
+% them (an L1), neither broken by its own While clause
+ibad(W) :- iside(W,I,_), brk(W,I).
+iopen(I,J) :- ijoint(I,J,W), not ibad(W).
+ivoid(I) :- iside(iv(I,K),_,_), ibad(iv(I,K)).
+contra(I,J) :- ijoint(I,J,_), not iopen(I,J), not ivoid(I), not ivoid(J).
+#show contra/2.
 
 % ---- L1: the clash of a pair, under one unification ---------------------------------------------------------------
 % A pair that cannot fire together under this unification is out, or unfit: soft, so that one pair never makes the

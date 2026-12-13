@@ -1,7 +1,8 @@
 """Modality in grammar 4 (the CNL 4 design, section 4.5, I17): "may" a permission, "always" and "never" a necessity
 of no trigger, each parsed, linearised back word for word and read into its form's modality; "may not" and a line of
 "shall" and "may" refused by the reading rules; in `model logic`, a "shall not" that forbids what a "may" permits an L7
-and a necessity no fact of the check, so it hides no finding (spec_lf_modal, grammar/check.lp)."""
+and a necessity no side of a pair, hiding no finding of a state a line says by itself (spec_lf_modal, grammar/check.lp;
+the invariant it says is test_spec_invariant's)."""
 import pathlib
 import sys
 

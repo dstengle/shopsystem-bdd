@@ -480,8 +480,15 @@ permits: it obliges nothing, so a "may" line with no trigger stands (R12 refuses
 logic` reports a "shall not" line that forbids what it permits, on one trigger or none, in a state both allow (L7).
 "may not" reads two ways and is refused; so is a line that says both "shall" and "may". "always" and "never" say a
 necessity: a line of no trigger over one state clause, its referents any K, as a While clause's are; a While clause
-may come before it. `spec logic` does not read a necessity yet: it is no premise of a pair and hides no finding,
-and the check neither refuses it nor reports it.
+may come before it.
+
+`spec logic` reads a necessity as an invariant (b542). Its subject and what its While clause names are any K; a new
+object of "always" is some K ("a session always follows a stage": each session, some stage). Two lines that apply
+together only in a state that breaks an invariant are no L1. Where one of the two by itself says the broken state, the
+invariant is left aside for that pair: a line may speak of a broken state, and its clashes there are found. Two
+invariants that no state meets where both apply are an L1. A state breaks an invariant only by what the lines say: what
+they leave unsaid breaks nothing, and a state only two invariants taken together rule out is still checked. A
+necessity with a count, a comparison or "never ... every" has no translation, and `spec logic` names it unread.
 
 ```reading
 A session may write a file.

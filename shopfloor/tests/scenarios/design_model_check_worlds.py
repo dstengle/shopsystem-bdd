@@ -42,6 +42,7 @@ REDEFINES = _sibling("design_model_check_worlds_redefines.py", "shop_design_mode
 CARDINALITY = _sibling("design_model_check_worlds_cardinality.py", "shop_design_model_check_worlds_cardinality")     # b187
 ZERO = _sibling("design_model_check_worlds_zero.py", "shop_design_model_check_worlds_zero")     # b192
 PRECEDENCE = _sibling("design_model_check_worlds_precedence.py", "shop_design_model_check_worlds_precedence")     # i1298
+INVARIANT = _sibling("design_model_check_worlds_invariant.py", "shop_design_model_check_worlds_invariant")     # b542
 UNREAD = _sibling("scenario_unread.py", "shop_scenario_unread")     # b880
 
 
@@ -172,7 +173,7 @@ AMBIGUOUS = "every session that follows a stage and the stage"     # the words r
 AT_MOST = "While at most one stage is `done`, when the person runs `work start`, `work` shall print a file."
 AT_LEAST = "While at least three stages are `done`, when the person runs `work start`, `work` shall not print a file."
 UNDONE = "While every stage is not `done`, when the person runs `work start`, `work` shall exit successfully."
-TABLE = PRECEDENCE.ROWS + ZERO.ROWS + CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
+TABLE = INVARIANT.ROWS + PRECEDENCE.ROWS + ZERO.ROWS + CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.ROWS + RESPONSE.ROWS + ELEMENT.ROWS + ITEM.ROWS + CATALOGUE.ROWS + ORDER.ROWS + [
     # the base world: nothing violates a rule, and it has facts
     (("no thing violate rule",), nothing, {}),
     (("this bounded context has fact",), nothing, {}, ("this bounded context not has fact",)),
@@ -258,8 +259,6 @@ TABLE = PRECEDENCE.ROWS + ZERO.ROWS + CARDINALITY.ROWS + REDEFINES.ROWS + CHAIN.
      ("capability has requirement", "requirement forbid act", "requirement has trigger", "requirement oblige act")),
     (("capability has requirement", "requirement override requirement"), capability("overriding"), {}),
     (("requirement override requirement",), requirement("overridden"), {"r3": "r2"}),
-    (("capability has requirement", "requirement use `always-never`"),     # b196: a necessity, read as no premise
-     MEMBER.line(C2.LINES["invariant"][0], capability="c1"), {"r1": "thing#r1"}),
     (("universal condition forbid act",), capability("contravening"), {},
      ("capability has requirement", "requirement oblige act")),
     (("requirement permit act",), capability("forbidding"), {},

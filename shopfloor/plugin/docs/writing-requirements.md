@@ -79,7 +79,8 @@ vocabulary). This spec has no such line yet; this one parses against it:
 A kept change always cites an item.
 ```
 
-`shop spec logic` does not reason with necessities yet
+`shop spec logic` reads such a line as an invariant: two lines that apply together only where it is broken do not
+clash, unless one of them by itself speaks of the broken state, and two invariants that cannot both hold are an L1
 ([Modality](../grammar/language.md#modality-shall-may-always-and-never)).
 
 ### Permission: may
