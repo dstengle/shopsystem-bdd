@@ -1,1 +1,0 @@
-- The pages `shop work open` serves read well where they broke: the page of an epic names each of its items once, no id of up to 32 characters and no status in a table is split over two lines, the heading of the batches says `batches`, and wide code and wide tables scroll in a box of their own (i1579).

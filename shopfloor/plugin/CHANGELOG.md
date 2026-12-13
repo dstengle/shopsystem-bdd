@@ -71,6 +71,7 @@ been renamed or retired since.
 - The front page of `shop work open` says what changed recently: the last five merged batches, newest first, each with the date it was merged and a link for each item it delivered with its title. Each capability stands beside its purpose, and a shop with no product is told that no product is described yet.
 - The front page of `shop work open` has one line of links under the product to the sections on the page: What it is for, What it does, In flight and What changed recently. Each capability takes less height, its purpose straight under its name and counts.
 - The page of a requirement in `shop work open` says in one place, under "Why it is here", why it exists: the job statement of each job it serves, the item and the merged batch that brought it, each quote and each design-decision that item names in its notes or its lines, with its title, and each review of that batch; `--json` gives them as `jobs`, `cites` and among the `links` (i1576).
+- The pages `shop work open` serves read well where they broke: the page of an epic names each of its items once, no id of up to 32 characters and no status in a table is split over two lines, the heading of the batches says `batches`, and wide code and wide tables scroll in a box of their own (i1579).
 
 ## 0.76.0: the graph runner drives a batch by default, the shop's pages open in a browser, and Macs with Apple silicon are supported
 
