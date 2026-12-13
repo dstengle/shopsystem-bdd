@@ -69,6 +69,7 @@ object task
   relations: has → refused finish (many)
   relations: has → changelog entry (one)
   relations: has → kept change (many)
+  relations: follows → task (many)
 
 object proposed change
   relations: holds → kept change (many); has → review (many)

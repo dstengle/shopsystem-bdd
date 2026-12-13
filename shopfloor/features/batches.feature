@@ -3010,32 +3010,6 @@ Feature: Batches
     When the batches service completes the request to resume the batch b1
     Then the driver finishes the task t1 with the batch b1
 
-  @g371 @r371
-  Scenario: A batch is submitted again once an implementer has looked at a scenario's failure in its workspace
-    Given a failure f1
-    And a workspace w1
-    And the driver looks at the failure f1 in the workspace w1
-    And a scenario s1
-    And the scenario s1 has the failure f1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    When the implementers service completes the request to look at the failure f1 in the workspace w1
-    Then the driver submits the batch b1
-
-  @g372 @r372
-  Scenario: A run whose look at a scenario's failure fails is refused, naming the scenario
-    Given a failure f1
-    And a workspace w1
-    And the driver looks at the failure f1 in the workspace w1
-    And a scenario s1
-    And the scenario s1 has the failure f1
-    And a batch b1
-    And the batch b1 has the workspace w1
-    And the person runs the batch b1
-    When the implementers service fails the request to look at the failure f1 in the workspace w1
-    Then the batches service refuses the request to run the batch b1
-    And the batches service names the scenario s1
-
   @g373 @r373
   Scenario: A run whose submit is refused a second time in a row for a scenario of no item in the batch is refused, naming the scenario
     Given a refused submit r2
@@ -3072,33 +3046,6 @@ Feature: Batches
     Then the batches service refuses this request
     And the batches service names the kept change k1
     And the batches service names `kept change joining a requirement group`
-
-  @g376 @r376
-  Scenario: A batch whose submit is refused the first time in a row for a scenario of no item in the batch keeps its workspace, holding every kept change the submit tested, and an implementer looks at the failure there with the batch brief
-    Given a refused submit r2
-    And a batch b1
-    And the batch b1 has the refused submit r2
-    And a workspace w1
-    And the batch b1 has the workspace w1
-    And a scenario s1
-    And the scenario s1 breaks in the workspace w1
-    And no scenario of an item in the batch b1 breaks in the workspace w1
-    And the batches service submits the batch b1
-    And a kept change k1
-    And the batch b1 has the kept change k1
-    And a kept change k2
-    And the batch b1 has the kept change k2
-    And a kept change k3
-    And the batch b1 does not have the kept change k3
-    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
-    Then the batch b1 has the workspace w1
-    And the workspace w1 holds the kept change k1
-    And the workspace w1 holds the kept change k2
-    And the workspace w1 does not hold the kept change k3
-    And the batches service keeps the workspace w1
-    And the scenario s1 has the failure f1
-    And the batch b1 has the batch brief b2
-    And the driver looks at the failure f1 in the workspace w1 with the scenario s1 and the batch brief b2
 
   @g377 @r377
   Scenario: An item holding a group that joins an operation with no graph declaration is reopened at batch opening, naming the group and the operation
@@ -4258,3 +4205,68 @@ Feature: Batches
     And the batches service names the version v1
     And `langgraph` has the version v1
     And this plugin pins the version v1
+
+  @g460 @r460
+  Scenario: A task whose own workspace breaks a scenario of no item in the batch is repaired with the scenario and its failure, when the batch's submit is refused for it the first time in a row
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a scenario s1
+    And the scenario s1 breaks in the workspace w1
+    And no scenario of an item in the batch b1 breaks in the workspace w1
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And a workspace w2
+    And the task t1 has the workspace w2
+    And the scenario s1 breaks in the workspace w2
+    And the batches service submits the batch b1
+    And a task t2
+    And a workspace w3
+    And the scenario s1 does not break in the workspace w3
+    And the task t2 has the workspace w3
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the scenario s1 has the failure f1
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the scenario s1 and the failure f1 and the batch brief b2
+    And the driver does not repair the task t2
+
+  @g461 @r461
+  Scenario: The last task of a batch is repaired, with the batch's branch, for a scenario of no item in the batch that breaks in the batch's workspace and in no task's own, a fault of the tasks together
+    Given a refused submit r2
+    And a batch b1
+    And the batch b1 has the refused submit r2
+    And a workspace w1
+    And the batch b1 has the workspace w1
+    And a scenario s1
+    And the scenario s1 breaks in the workspace w1
+    And no scenario of an item in the batch b1 breaks in the workspace w1
+    And the scenario s1 breaks in no workspace of a task of the batch b1
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `done`
+    And no task of the batch b1 follows no task of the batch b1
+    And the batches service submits the batch b1
+    And a kept change k1
+    And the batch b1 has the kept change k1
+    And a kept change k2
+    And the batch b1 has the kept change k2
+    And a kept change k3
+    And the batch b1 does not have the kept change k3
+    When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
+    Then the batch b1 has the workspace w1
+    And the workspace w1 holds the kept change k1
+    And the workspace w1 holds the kept change k2
+    And the workspace w1 does not hold the kept change k3
+    And the batches service keeps the workspace w1
+    And the scenario s1 has the failure f1
+    And the workspace w1 has the branch b2
+    And the batch b1 has the batch brief b3
+    And the driver repairs the task t1 with the scenario s1 and the failure f1 and the branch b2 and the batch brief b3

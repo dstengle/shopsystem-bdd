@@ -200,3 +200,4 @@ module: execution
 - **availability** (attribute) → attribute graph library.availability. Whether the version of the graph library that the plugin pins can be installed.
 - **available** (adjective) → value graph library.availability available. A graph library whose pinned version can be installed.
 - **unavailable** (adjective) → value graph library.availability unavailable. A graph library whose pinned version cannot be installed, as where the package index is not reached.
+- **follow** (verb, state) → relation task.follows. A task comes after another task of the same batch in the order the batch merges them, the tasks of a parked item left out. Forms: follows, followed. Frame: <task> follows <task>.
