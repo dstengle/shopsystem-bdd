@@ -11,9 +11,10 @@ H = sys.modules["shop_design_model_check_handlers"]     # loaded by design_model
 C2 = sys.modules["shop_codified2_world"]
 
 
-def lines(*texts, universal=()):
-    """A builder: the smallest codified-2 world, its r1, r2 ... `texts` and its U1, U2 ... `universal`."""
-    return lambda step: C2.context(step.repo, H.PATH, list(texts), universal=universal)
+def lines(*texts, name="thing", universal=()):
+    """A builder: the smallest codified-2 world, the r1, r2 ... of its capability `name` (the one the When names, where
+    it names one) `texts`, and its U1, U2 ... `universal`."""
+    return lambda step: C2.context(step.repo, H.PATH, list(texts), name=name, universal=universal)
 
 
 FOLLOWS = C2.LINES["invariant"][0]
@@ -29,7 +30,7 @@ CONTRADICTED = ["A session never follows a stage.", FOLLOWS,
                 "While a session has no worktree, the session never follows a stage.",
                 "A stage never covers a line."]
 ROWS = [
-    (("capability has requirement", "requirement use `always-never`"), lines(FOLLOWS), {"r1": "thing#r1"},
+    (("capability has requirement", "requirement use `always-never`"), lines(FOLLOWS, name="c1"), {"r1": "c1#r1"},
      ("requirement has translation",)),
     (("universal condition use `always-never`",), lines(PRINT, universal=[FOLLOWS]), {"u1": "U1"},
      ("universal condition has translation",)),
