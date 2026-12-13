@@ -60,7 +60,7 @@ class Browser:
 
     def __init__(self, pages):
         self.pages, self.url, self.pictures = pages, "about:blank", []
-        self.keyboard = SimpleNamespace(press=lambda key: self.open("/pressed"))
+        self.keyboard = SimpleNamespace(press=lambda _key: self.open("/pressed"))
 
     def open(self, path):
         self.url = BASE + path
@@ -75,7 +75,7 @@ class Browser:
         return None if same else SimpleNamespace(status=self.shown()[0])
 
     def get_by_role(self, _role, name):
-        return SimpleNamespace(first=SimpleNamespace(click=lambda timeout: self.open(name)))
+        return SimpleNamespace(first=SimpleNamespace(click=lambda **_options: self.open(name)))
 
     def locator(self, selector):
         elements = self.shown()[1]
