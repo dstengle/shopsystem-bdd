@@ -87,13 +87,14 @@ def body(module):
     return re.sub(r"^from langgraph_\w+ import (\([^)]*\)|.*)\n", "", text, flags=re.MULTILINE)
 
 
-def source(root, graph):
-    """The graph's source: its head, the runtime, its constants and its main."""
+def source(root, graph, own=None):
+    """The graph's source: its head, the runtime, its constants and its main. `own`, {program: its path}, gives each
+    program the CLI adapter contract of `root` names none of (the plugin's own, for a graph it ships, i1546)."""
     lay = layout.located(root)
     runtime = "".join(body(m) for m in (langgraph_prompts, langgraph_lookups, langgraph_log, langgraph_choices,
                                        langgraph_reply, langgraph_nodes, langgraph_runtime))
     constants = ("\n\nGRAPH = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\nSETTINGS = %r\n"
                  "WORKTREES = %r\n"
-                 % (json.dumps(graph), programs(root), str(lay.folder.resolve()), str(plugin_home.HOME),
+                 % (json.dumps(graph), {**(own or {}), **programs(root)}, str(lay.folder.resolve()), str(plugin_home.HOME),
                     str(lay.delivery.resolve()), str(batch_git.trees_path(root).resolve())))
     return HEAD % graph["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN
