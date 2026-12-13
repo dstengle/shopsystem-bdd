@@ -48,7 +48,7 @@ def bases(word):
 
 def made(base):
     """The forms of the word `base`, itself the first."""
-    stem = base[:-1] if base.endswith("e") else base
+    stem = base.removesuffix("e")
     out = [base, base + "s", stem + "ed", stem + "ing", base + "ing"]
     if HISSED.search(base):
         out.append(base + "es")

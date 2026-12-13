@@ -101,8 +101,7 @@ def test_the_results_stand_under_their_kinds_with_how_many(shop):
     assert kinds == ["Capabilities", "Requirements", "Items", "Epics", "Batches", "Design-decisions", "Directives",
                      "Quotes", "Reviews", "Handoffs", "Python files"]
     assert all(count == len(names) for _, count, names in listed)
-    items = dict((kind, names) for kind, _, names in listed)["Items"]
-    assert items == ["i1", "i21", "i2", "i20"]      # those titled by the word, then those whose text holds it
+    assert {kind: names for kind, _, names in listed}["Items"] == ["i1", "i21", "i2", "i20"]      # those titled by the word, then those whose text holds it
     assert [name for _, _, names in listed for name in names] == found(shop, "drawer")
 
 
