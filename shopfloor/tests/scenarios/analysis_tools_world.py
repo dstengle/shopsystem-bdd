@@ -1,6 +1,7 @@
 """analysis-tools' project and stand-in interpreter, for analysis_tools_handlers.py: the files a Given writes, the FAKE
 interpreter that answers as its config says and logs what it is asked to run, and how a handler runs `tools` in the
 project."""
+import hashlib
 import json
 import os
 import pathlib
@@ -8,6 +9,8 @@ import subprocess
 import sys
 
 from plumbing import plugin_home
+
+from scenarios import analysis_tools_macos
 
 MAP = ".shop/scratch/tools/coverage"
 UNCOMMITTED = "src/fresh.py"     # a Python file no commit holds (code-analysis r27)
@@ -174,31 +177,38 @@ def pip_calls(python):
 GF_SAYS = "#!/bin/sh\necho 'Grammatical Framework (GF) version 3.12.0'\n"
 
 
-# the download of GF a scenario's `tools install` makes: install_gf given the stand-in package's file URL and sha256
-DOWNLOAD = """import functools, sys
+# the platform `tools` runs on, and the packages of GF it downloads: the stand-in for the platform's own, by its file
+# URL and sha256, and for the other platform's a file that is not there
+PLATFORM = "import platform\nplatform.system = lambda: %r\nplatform.machine = lambda: %r\n"
+DOWNLOAD = """import sys
 sys.path.insert(0, %r)
-import tools_grammar
-tools_grammar.install_gf = functools.partial(tools_grammar.install_gf, url=%r, sha256=%r)
+import tools_grammar, tools_pkg
+tools_grammar.GF_URL, tools_grammar.GF_SHA256 = %r
+tools_pkg.URL, tools_pkg.SHA256 = %r
 """
 
 
-def gf_stub(data, missing, env):
+def gf_stub(data, missing, env, platform=None):
     """GF at its install path under the data directory <data>: a stand-in that says its version; with GF `missing`,
-    nothing there, and a Debian package of the stand-in (`gf_package`) that `tools install` downloads, from its file
-    URL and checked by its sha256, as a sitecustomize on PYTHONPATH tells it (DOWNLOAD)."""
-    gf = data / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf"
+    nothing there, and the release package of the platform that `tools install` downloads (DOWNLOAD): `gf_package`, or
+    on macOS analysis_tools_macos' with its `pkgutil` on PATH. A sitecustomize on PYTHONPATH tells `tools` of it, and
+    of the <platform>, a (system, machine), it runs on."""
+    gf, told = data / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf", PLATFORM % platform if platform else ""
     if missing:
-        import hashlib
-        deb = gf_package(data / "gf.deb")
-        site = data / "site"
-        site.mkdir()
-        digest = hashlib.sha256(deb.read_bytes()).hexdigest()
-        (site / "sitecustomize.py").write_text(DOWNLOAD % (str(plugin_home.SCRIPTS), deb.as_uri(), digest))
-        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(site), os.environ.get("PYTHONPATH")]))
-        return gf
-    gf.parent.mkdir(parents=True)
-    gf.write_text(GF_SAYS)
-    gf.chmod(0o755)
+        macos = bool(platform) and platform[0] == "Darwin"
+        made = analysis_tools_macos.package(data / "gf.pkg", GF_SAYS) if macos else gf_package(data / "gf.deb")
+        mine, gone = (made.as_uri(), hashlib.sha256(made.read_bytes()).hexdigest()), ((data / "gone").as_uri(), "")
+        told += DOWNLOAD % (str(plugin_home.SCRIPTS), gone if macos else mine, mine if macos else gone)
+        if macos:
+            env["PATH"] = os.pathsep.join([str(analysis_tools_macos.pkgutil(data / "macos")), os.environ["PATH"]])
+    else:
+        gf.parent.mkdir(parents=True)
+        gf.write_text(GF_SAYS)
+        gf.chmod(0o755)
+    if told:
+        (data / "site").mkdir()
+        (data / "site" / "sitecustomize.py").write_text(told)
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(data / "site"), os.environ.get("PYTHONPATH")]))
     return gf
 
 

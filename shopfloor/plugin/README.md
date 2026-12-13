@@ -7,8 +7,8 @@ It is for developers who build software with Claude Code and want what they aske
 tested, not left in a chat. Your first session ends with a small product built from an empty folder: its first
 requirement lines, their scenarios passing, and the code merged from a reviewed pull request.
 
-It runs on Linux x86_64; on macOS or Windows, run it in an x86_64 Linux devcontainer. In an empty folder, start
-Claude Code and type:
+It runs on Linux x86_64 and on macOS on Apple silicon; on an Intel Mac or Windows, run it in an x86_64 Linux
+devcontainer. In an empty folder, start Claude Code and type:
 
 ```text
 /plugin marketplace add dstengle/shopfloor
@@ -283,9 +283,9 @@ Restart the session, then type `/tutorial` to be guided through a first product,
 the plugin." to set up your own. Setting up, the session runs `shop tools install` for the grammar tools, founds the
 context (`spec/`, `.shop/`, `features/`) and commits it.
 
-You need Linux x86_64 (on macOS or Windows, an x86_64 Linux devcontainer), Python 3, git and GitHub's `gh`. The one
-command you type yourself is `gh auth login`, in a terminal, so a batch can open its pull request; the session runs
-the rest. [Getting started](docs/getting-started.md) walks through each thing to type.
+You need Linux x86_64 or macOS on Apple silicon (on an Intel Mac or Windows, an x86_64 Linux devcontainer), Python 3,
+git and GitHub's `gh`. The one command you type yourself is `gh auth login`, in a terminal, so a batch can open its
+pull request; the session runs the rest. [Getting started](docs/getting-started.md) walks through each thing to type.
 
 ## Where next
 

@@ -1,5 +1,5 @@
-"""The README and Getting started tell one story (b1138): one platform story, Linux x86_64 else a devcontainer, on the
-README, Getting started and troubleshooting, with `$SHOPSYSTEM_GF` left to the commands reference; the README's
+"""The README and Getting started tell one story (b1138): one platform story, Linux x86_64 or macOS on Apple
+silicon, else a devcontainer, on the README, Getting started and troubleshooting, with `$SHOPSYSTEM_GF` left to the commands reference; the README's
 requirement section leads with the notes example's r4 and its scenario, as Getting started does, and its domain-model
 paragraph is under Ports and adapters; one front door, `/tutorial` to be guided or set up your own, in the README's
 Install and in Getting started; `gh auth login` named once on each page as the one command the person types; and
@@ -33,9 +33,10 @@ def heading_of(page, prefix):
 def test_no_page_names_the_gf_variable_each_says_devcontainer():
     for name in PAGES:
         assert "SHOPSYSTEM_GF" not in text(name), name
-    assert "devcontainer" in section(text("README"), "## Install")
-    assert "devcontainer" in section(text("getting-started"), heading_of(text("getting-started"), "## 1. "))
-    assert "devcontainer" in section(text("troubleshooting"), "### `shop tools probe` says a grammar tool is missing")
+    for said in (section(text("README"), "## Install"),
+                 section(text("getting-started"), heading_of(text("getting-started"), "## 1. ")),
+                 section(text("troubleshooting"), "### `shop tools probe` says a grammar tool is missing")):
+        assert "devcontainer" in said and "macOS on Apple silicon" in said, said
 
 
 def test_the_requirement_section_leads_with_the_notes_example():

@@ -389,7 +389,8 @@ grammar:
 Start a new session: at its start it is told what is missing and mends it itself, without asking you. If a tool is
 still missing after that, ask the session to install the grammar tools. The session installs GF 3.12 and the resource grammar library under `~/.local/share/shopsystem-bdd/`,
 and the pinned `pgf` and `clingo` wheels into your project's interpreter. The tools it downloads are for Linux
-x86_64: on macOS or Windows, open your project in an x86_64 Linux devcontainer and start a session there.
+x86_64 and macOS on Apple silicon: on an Intel Mac or Windows, open your project in an x86_64 Linux devcontainer and
+start a session there.
 
 ### The first parse after a vocabulary change is slow
 
