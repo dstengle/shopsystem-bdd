@@ -1,0 +1,48 @@
+name: tests
+
+on:
+  workflow_dispatch:     # run before each release: gh workflow run tests.yml --ref main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: shopfloor
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Git identity
+        run: |
+          git config --global user.name tests
+          git config --global user.email tests@example.com
+          git config --global init.defaultBranch main
+      - name: The tests' packages, in the project's virtual environment
+        run: |
+          python3 -m venv .venv
+          .venv/bin/python -m pip install -q pytest==9.1.1 pytest-bdd==8.1.0 pytest-xdist langgraph==1.3.0
+      - name: Install the tools as a user's session does
+        run: |
+          .venv/bin/python plugin/scripts/shop tools install 2>&1 | tee install.txt
+          .venv/bin/python plugin/scripts/shop tools probe 2>&1 | tee probe.txt
+          grep -qx 'outcome: done' install.txt
+      - name: Tests
+        run: |
+          . .venv/bin/activate
+          PYTHONPATH=plugin/scripts python -m pytest -q -p work_items -p no:cacheprovider --maxfail=200 > tests.txt 2>&1 || code=$?; tail -260 tests.txt; exit ${code:-0}
