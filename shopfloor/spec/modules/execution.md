@@ -292,6 +292,7 @@ object correction
 object graph library
   attributes: presence: installed | missing
   relations: has → version (many)
+  attributes: availability: available | unavailable
 
 object langgraph kind of graph library
 

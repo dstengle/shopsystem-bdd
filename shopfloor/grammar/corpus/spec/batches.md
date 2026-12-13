@@ -4616,22 +4616,6 @@ shall [x3: agent the person (constant), x4: service the batches service (constan
     keep(e2, subject: x4, object: x2)
 ```
 
-## r426
-From: i1475 r426.
-
-```reading
-While no settings file holds a driver setting, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow`.
-shall [x3: agent the person (constant), x5: service the batches service (constant)]
-  while
-    not [x1: settings file, x2: driver setting]
-      in(x2, x1)
-  when [x4: batch]
-    request(e1, batches.open, subject: x3, object: x4)
-  response [x6: driving instruction]
-    chosen driver(x6) = `batch workflow`
-    return(e2, subject: x5, object: x6)
-```
-
 ## r427
 Retires: r208. From: i1510 r427.
 
@@ -5360,4 +5344,42 @@ shall [x2: graph library `langgraph` (constant), x3: specification "the specific
     keep(e2, subject: x8, object: x9)
     of(x11, x9)
     keep(e3, subject: x8, object: x11)
+```
+
+## r458
+Retires: r426. From: i1548 r458.
+
+```reading
+While no settings file holds a driver setting and `langgraph` is `installed`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `graph runner`.
+shall [x3: graph library `langgraph` (constant), x4: agent the person (constant), x6: service the batches service (constant)]
+  while
+    not [x1: settings file, x2: driver setting]
+      in(x2, x1)
+    presence(x3) = `installed`
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: driving instruction]
+    chosen driver(x7) = `graph runner`
+    return(e2, subject: x6, object: x7)
+```
+
+## r459
+From: i1548 r459.
+
+```reading
+While no settings file holds a driver setting and `langgraph` is `missing`, when the person opens a batch, the batches service shall return a driving instruction whose chosen driver is `batch workflow` and name `langgraph` and the version of `langgraph` that the plugin pins.
+shall [x3: graph library `langgraph` (constant), x4: agent the person (constant), x6: service the batches service (constant), x9: plugin "the plugin the request is made with" (indexical)]
+  while
+    not [x1: settings file, x2: driver setting]
+      in(x2, x1)
+    presence(x3) = `missing`
+  when [x5: batch]
+    request(e1, batches.open, subject: x4, object: x5)
+  response [x7: driving instruction, x8: version]
+    chosen driver(x7) = `batch workflow`
+    return(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x3)
+    of(x8, x3)
+    pin(subject: x9, object: x8)
+    name(e4, subject: x6, object: x8)
 ```

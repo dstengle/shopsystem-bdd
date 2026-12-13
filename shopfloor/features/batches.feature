@@ -3624,14 +3624,6 @@ Feature: Batches
     When the person abandons the batch b1
     Then the batches service keeps the run log r1
 
-  @g426 @r426
-  Scenario: A batch started where the settings choose no driver says to run it by the batch workflow, and how
-    Given no settings file holds a driver setting
-    And a batch b1
-    When the person opens the batch b1
-    Then the batches service returns the driving instruction d1
-    And the chosen driver of the driving instruction d1 is `batch workflow`
-
   @g427 @r427
   Scenario: A task finishes with a test invocation that begins with a variable
     Given a task t1
@@ -4244,3 +4236,25 @@ Feature: Batches
     And the compiled graph c1 is for the base revision b2
     And the batches service keeps the graph run g2
     And the compiled graph c1 has the graph run g2
+
+  @g458 @r458
+  Scenario: A batch started where the settings choose no driver and LangGraph is installed says to run it with the graph runner, and how
+    Given no settings file holds a driver setting
+    And the presence of `langgraph` is `installed`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service returns the driving instruction d1
+    And the chosen driver of the driving instruction d1 is `graph runner`
+
+  @g459 @r459
+  Scenario: A batch started where the settings choose no driver and LangGraph is missing says to run it by the batch workflow, and how, naming the package and the version the plugin pins
+    Given no settings file holds a driver setting
+    And the presence of `langgraph` is `missing`
+    And a batch b1
+    When the person opens the batch b1
+    Then the batches service returns the driving instruction d1
+    And the chosen driver of the driving instruction d1 is `batch workflow`
+    And the batches service names `langgraph`
+    And the batches service names the version v1
+    And `langgraph` has the version v1
+    And this plugin pins the version v1
