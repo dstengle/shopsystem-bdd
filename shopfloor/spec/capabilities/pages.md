@@ -119,3 +119,24 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g35] Every page has a search box
 - [r35] A page always has a search box.
 
+### [g36] The page of an epic links each of its items with its title and its status
+- [r36] While an epic holds an item, when the person opens an artifact name that identifies the epic, the pages service shall return a link for the item, the title of the item and the status of the item.
+
+### [g37] The page of an epic gives the items still to deliver before the delivered ones
+- [r37] While an epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the epic holds another item whose status is `delivered`, when the person opens an artifact name that identifies the epic, the pages service shall return the item whose status is `delivered` that the item precedes.
+
+### [g38] The page of an epic gives the withdrawn and the refused items last
+- [r38] While an epic holds an item and the item is one of `refused` or `withdrawn`, when the person opens an artifact name that identifies the epic, the pages service shall return the item that every item in the epic whose status is not `withdrawn` and whose status is not `refused` precedes.
+
+### [g39] The page of an epic says how many items it has and how many are delivered
+- [r39] When the person opens an artifact name that identifies an epic, the pages service shall return the number of items in the epic whose status is not `withdrawn` and whose status is not `refused` and the number of items in the epic whose status is `delivered`.
+
+### [g40] Every page links the front page
+- [r40] A page always has a link for the front page.
+
+### [g41] An old number in a note of an item's renumbering is no link on the page of the item
+- [r41] While a shaping note of an item holds an old number, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
+
+### [g42] An old number in a note of an item's renumbering gives no link back on the page of the requirement that has the number now
+- [r42] While a shaping note of an item holds an old number that stands for an artifact name and the artifact name identifies no requirement in the item and the item holds no artifact mention that stands for the artifact name, when the person opens the artifact name, the pages service shall not return a link back for the item.
+

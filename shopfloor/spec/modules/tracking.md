@@ -80,6 +80,7 @@ object workspace name kind of text
   relations: holds → item id (one)
 
 object shaping note kind of text
+  relations: holds → old number (many)
 
 object transcript kind of file
 
