@@ -8,7 +8,7 @@ module: specification
 specifies: service pages
 language: codified-2
 retired: [g6, r6]
-unbuilt: []
+unbuilt: [r36, r37, r38, r39]
 ---
 
 # Pages
@@ -118,4 +118,16 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g35] Every page has a search box
 - [r35] A page always has a search box.
+
+### [g36] The page of an epic links each of its items with its title and its status
+- [r36] While an epic holds an item, when the person opens an artifact name that identifies the epic, the pages service shall return a link for the item, the title of the item and the status of the item.
+
+### [g37] The page of an epic gives the items still to deliver before the delivered ones
+- [r37] While an epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the epic holds another item whose status is `delivered`, when the person opens an artifact name that identifies the epic, the pages service shall return the item whose status is `delivered` that the item precedes.
+
+### [g38] The page of an epic gives the withdrawn and the refused items last
+- [r38] While an epic holds an item and the item is one of `refused` or `withdrawn`, when the person opens an artifact name that identifies the epic, the pages service shall return the item that every item in the epic whose status is not `withdrawn` and whose status is not `refused` precedes.
+
+### [g39] The page of an epic says how many items it has and how many are delivered
+- [r39] When the person opens an artifact name that identifies an epic, the pages service shall return the number of items in the epic whose status is not `withdrawn` and whose status is not `refused` and the number of items in the epic whose status is `delivered`.
 

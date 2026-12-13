@@ -443,3 +443,111 @@ Feature: Pages
     And the search box s1 holds the artifact name a1
     And the pages service returns the link l1
     And the link l1 is for this front page
+
+  @g36 @r36
+  Scenario: The page of an epic links each of its items with its title and its status
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And an artifact name a1
+    And the artifact name a1 identifies the epic e1
+    And a title t1
+    And the item i1 has the title t1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+    And the pages service returns the status of the item i1
+
+  @g37 @r37
+  Scenario: The page of an epic gives the items still to deliver before the delivered ones
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And the status of the item i1 is not `delivered`
+    And the status of the item i1 is not `refused`
+    And the status of the item i1 is not `withdrawn`
+    And an item i2
+    And the status of the item i2 is `delivered`
+    And the epic e1 holds the item i2
+    And an artifact name a1
+    And the artifact name a1 identifies the epic e1
+    When the person opens the artifact name a1
+    Then the status of the item i2 is `delivered`
+    And the item i1 precedes the item i2
+    And the pages service returns the item i2
+
+  @g38 @r38
+  Scenario: The page of an epic gives the withdrawn and the refused items last (case 1)
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And the status of the item i1 is `refused`
+    And an artifact name a1
+    And the artifact name a1 identifies the epic e1
+    And an item i2
+    And the epic e1 holds the item i2
+    And the status of the item i2 is not `withdrawn`
+    And the status of the item i2 is not `refused`
+    And an item i3
+    And the epic e1 holds the item i3
+    And the status of the item i3 is not `withdrawn`
+    And the status of the item i3 is not `refused`
+    And an item i4
+    And the status of the item i4 is not `withdrawn`
+    And the status of the item i4 is not `refused`
+    And the epic e1 does not hold the item i4
+    When the person opens the artifact name a1
+    Then the item i2 precedes the item i1
+    And the item i3 precedes the item i1
+    And the item i4 does not precede the item i1
+    And the pages service returns the item i1
+
+  @g38 @r38
+  Scenario: The page of an epic gives the withdrawn and the refused items last (case 2)
+    Given an item i1
+    And an epic e1
+    And the epic e1 holds the item i1
+    And the status of the item i1 is `withdrawn`
+    And an artifact name a1
+    And the artifact name a1 identifies the epic e1
+    And an item i2
+    And the epic e1 holds the item i2
+    And the status of the item i2 is not `withdrawn`
+    And the status of the item i2 is not `refused`
+    And an item i3
+    And the epic e1 holds the item i3
+    And the status of the item i3 is not `withdrawn`
+    And the status of the item i3 is not `refused`
+    And an item i4
+    And the status of the item i4 is not `withdrawn`
+    And the status of the item i4 is not `refused`
+    And the epic e1 does not hold the item i4
+    When the person opens the artifact name a1
+    Then the item i2 precedes the item i1
+    And the item i3 precedes the item i1
+    And the item i4 does not precede the item i1
+    And the pages service returns the item i1
+
+  @g39 @r39
+  Scenario: The page of an epic says how many items it has and how many are delivered
+    Given an artifact name a1
+    And an epic e1
+    And the artifact name a1 identifies the epic e1
+    And an item i1
+    And the epic e1 holds the item i1
+    And the status of the item i1 is not `withdrawn`
+    And the status of the item i1 is not `refused`
+    And an item i2
+    And the epic e1 holds the item i2
+    And the status of the item i2 is not `withdrawn`
+    And the status of the item i2 is not `refused`
+    And an item i3
+    And the epic e1 holds the item i3
+    And the status of the item i3 is `delivered`
+    And an item i4
+    And the epic e1 holds the item i4
+    And the status of the item i4 is `delivered`
+    When the person opens the artifact name a1
+    Then the pages service returns the number of items in the epic e1 whose status is not `withdrawn` whose status is not `refused`
+    And the pages service returns the number of items in the epic e1 whose status is `delivered`

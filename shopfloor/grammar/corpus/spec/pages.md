@@ -608,3 +608,100 @@ always []
   holds [x1: page, x2: search box]
     of(x2, x1)
 ```
+
+## r36
+From: i1575 r36.
+
+```reading
+While an epic holds an item, when the person opens an artifact name that identifies the epic, the pages service shall return a link for the item, the title of the item and the status of the item.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: epic, x2: item]
+    in(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: link, x7: title, x8: status]
+    for(x6, x2)
+    return(e2, subject: x5, object: x6)
+    of(x7, x2)
+    return(e3, subject: x5, object: x7)
+    status(x2) = x8
+    return(e4, subject: x5, object: x8)
+```
+
+## r37
+From: i1575 r37.
+
+```reading
+While an epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the epic holds another item whose status is `delivered`, when the person opens an artifact name that identifies the epic, the pages service shall return the item whose status is `delivered` that the item precedes.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: epic, x2: item, x3: item]
+    in(x2, x1)
+    not
+      status(x2) = `delivered`
+    not
+      status(x2) = `refused`
+    not
+      status(x2) = `withdrawn`
+    distinct(x3, x2)
+    status(x3) = `delivered`
+    in(x3, x1)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x1)
+    request(e1, pages.open, subject: x4, object: x5)
+  response
+    status(x3) = `delivered`
+    precede#2(subject: x2, object: x3)
+    return(e2, subject: x6, object: x3)
+```
+
+## r38
+From: i1575 r38.
+
+```reading
+While an epic holds an item and the item is one of `refused` or `withdrawn`, when the person opens an artifact name that identifies the epic, the pages service shall return the item that every item in the epic whose status is not `withdrawn` and whose status is not `refused` precedes.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: epic, x2: item]
+    in(x2, x1)
+    or
+      case
+        status(x2) = `refused`
+      case
+        status(x2) = `withdrawn`
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response
+    every [x6: item]
+      in(x6, x1)
+      not
+        status(x6) = `withdrawn`
+      not
+        status(x6) = `refused`
+      scope
+        precede#2(subject: x6, object: x2)
+    return(e2, subject: x5, object: x2)
+```
+
+## r39
+From: i1575 r39.
+
+```reading
+When the person opens an artifact name that identifies an epic, the pages service shall return the number of items in the epic whose status is not `withdrawn` and whose status is not `refused` and the number of items in the epic whose status is `delivered`.
+shall [x1: agent the person (constant), x4: service the pages service (constant)]
+  when [x2: artifact name, x3: epic]
+    identify#2(subject: x2, object: x3)
+    request(e1, pages.open, subject: x1, object: x2)
+  response [x5: number, x7: number]
+    number x5 of [x6: item]
+      in(x6, x3)
+      not
+        status(x6) = `withdrawn`
+      not
+        status(x6) = `refused`
+    return(e2, subject: x4, object: x5)
+    number x7 of [x8: item]
+      in(x8, x3)
+      status(x8) = `delivered`
+    return(e3, subject: x4, object: x7)
+```
