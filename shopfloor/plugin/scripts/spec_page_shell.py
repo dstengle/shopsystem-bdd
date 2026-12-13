@@ -15,10 +15,9 @@ from spec_pages import heading
 SEARCH = "search"       # the name of the search phrase in the query of a search's address
 HOME = {"for": "front page"}        # the link for the front page every page has, as `--json` gives it
 UNNAMED = "This shop"       # in place of the name of a shop that has none
-WHOLE = 32      # the most characters of an id or a status that is kept on one line
 KEPT = '<span class="whole">%s</span>'
-SOLE = re.compile(r"\w[\w-]{1,%d}" % (WHOLE - 1))
-PIECE = re.compile(r"(?P<link><a [^>]*>[^<]{1,%d}</a>)|(?P<tag><[^>]*>)|[^\s<>]+" % WHOLE)
+SOLE = re.compile(r"\w[\w-]+")
+PIECE = re.compile(r"(?P<link><a [^>]*>[^<]+</a>)|(?P<tag><[^>]*>)|[^\s<>]+")
 STYLE = """body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif;color:#222;
 overflow-wrap:break-word}
 header{border-bottom:1px solid #ccc;margin-bottom:1.5rem}h1{font-size:1.5rem;line-height:1.3}
@@ -53,12 +52,12 @@ def anchor(name, shown):
 
 def whole(markup, alone=True):
     """The HTML `markup` of a table's cell, what reads as an id or a status in it never broken over two lines (i1579): a
-    link, a word that holds a digit or a hyphen, and, where `alone`, the one word the cell holds; none over WHOLE
-    characters, which a narrow page could not hold."""
+    link, a word that holds a digit, a hyphen or a slash, and, where `alone`, the one word the cell holds; each at any
+    length, for a table wider than the page scrolls in its own box."""
     def kept(found):
         said = html.unescape(found.group())
-        fits = 1 < len(said) <= WHOLE and re.search(r"\w", said) and re.search(r"[\d-]", said)
-        return KEPT % found.group() if found.group("link") or not found.group("tag") and fits else found.group()
+        reads = len(said) > 1 and re.search(r"\w", said) and re.search(r"[\d/-]", said)
+        return KEPT % found.group() if found.group("link") or not found.group("tag") and reads else found.group()
     return KEPT % markup if alone and SOLE.fullmatch(markup) else PIECE.sub(kept, markup)
 
 
