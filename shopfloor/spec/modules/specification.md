@@ -27,6 +27,7 @@ object capability kind of file
   relations: has → stem (one)
   attributes: status: live | retired
   relations: replaces → capability (many)
+  relations: withdraws → requirement id (many)
 
 object requirement kind of text
   relations: has → precondition | trigger | logical form | consequence | parse | compiled grammar | translation | response | act | restriction | upper bound | requirement id (many); omits → requirement (many); allows → act (many); oblige → requirement (many); overrides → requirement (many); adds → consequence (many); permits → act (many); retires → requirement id (many); uses → construct | rule (many)
@@ -750,6 +751,7 @@ object step vocabulary kind of file
 
 object artifact name
   relations: identifies → text (one, optional)
+  relations: stands for → requirement id (one, optional)
 
 object artifact kind
 
@@ -764,6 +766,8 @@ object link
   relations: marks → passage (one, optional)
   relations: for → epic | batch (one)
   relations: marks → job statement (one, optional)
+  relations: for → test module (one)
+  relations: for → requirement id (one)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
