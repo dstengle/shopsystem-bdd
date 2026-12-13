@@ -41,7 +41,7 @@ def test_the_opening_says_what_a_first_session_ends_with():
 
 def test_the_opening_names_the_platforms():
     text = opening()
-    assert "Linux x86_64" in text and "devcontainer" in text
+    assert "Linux x86_64" in text and "macOS on Apple silicon" in text and "devcontainer" in text
 
 
 def test_the_opening_reaches_the_install_lines_and_the_tutorial():

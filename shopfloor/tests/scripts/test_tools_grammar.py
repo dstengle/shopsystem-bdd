@@ -109,12 +109,13 @@ class GrammarTest(unittest.TestCase):
         self.assertEqual(tools_grammar.gf_version(target / "bin" / "gf"), "3.12.0")
 
     def test_an_unsupported_platform_is_refused_naming_shopsystem_gf(self):
-        for system, machine in (("Darwin", "arm64"), ("Linux", "aarch64"), ("Windows", "AMD64")):
+        for system, machine in (("Darwin", "x86_64"), ("Linux", "aarch64"), ("Windows", "AMD64")):
             with self.assertRaises(tools_grammar.Refused) as raised:
                 tools_grammar.check_platform(system, machine)
             self.assertIn("$SHOPSYSTEM_GF", str(raised.exception))
             self.assertIn("not supported", str(raised.exception))
         tools_grammar.check_platform("Linux", "x86_64")
+        tools_grammar.check_platform("Darwin", "arm64")
 
     def test_the_install_path_follows_xdg_data_home(self):
         self.assertEqual(tools_grammar.gf_home({"XDG_DATA_HOME": "/d"}), pathlib.Path("/d/shopsystem-bdd/gf-3.12"))

@@ -2245,9 +2245,9 @@ directory, `$VIRTUAL_ENV`, and in a git worktree `.venv` and `venv` of the main 
 ### `shop tools install`
 
 Installs any missing analysis tool into the project's virtualenv, then, every time, the grammar tools: GF 3.12, the
-pinned `pgf` and `clingo` wheels, and the resource grammar library `gf-rgl`. Linux x86_64 only; elsewhere, set
-`$SHOPSYSTEM_GF` to a GF you built. In a project with no Python file yet (a virtualenv's own files are not the
-project's) it installs no analysis tool and still installs the grammar tools.\
+pinned `pgf` and `clingo` wheels, and the resource grammar library `gf-rgl`. Linux x86_64 and
+macOS on Apple silicon only; elsewhere, set `$SHOPSYSTEM_GF` to a GF you built. In a project with no Python file yet (a
+virtualenv's own files are not the project's) it installs no analysis tool and still installs the grammar tools.\
 Synopsis: `shop tools install [--python PYTHON]`
 
 ```console
