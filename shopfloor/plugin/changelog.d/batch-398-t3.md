@@ -1,1 +1,0 @@
-- A page of `shop work open` no longer links a requirement number that a note of an item's renumbering gives as the old one (`product#r75` in `renumbered by work batch start: product#r75 -> product#r88`), nor lists the item under "Named by" of the requirement that has that number now, which is another; the number right of the arrow stays a link (i1577).

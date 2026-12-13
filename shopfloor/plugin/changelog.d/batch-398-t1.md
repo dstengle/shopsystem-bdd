@@ -1,1 +1,0 @@
-- The page of an epic in `shop work open` says how many of its items are delivered of how many and links each item with its title and its status, those still to deliver first, then the delivered, folded when there are more than 30, and last the refused and the withdrawn, which are not counted; `--json` gives them as `items`, `items_counted` and `delivered` (i1575).
