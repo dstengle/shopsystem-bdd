@@ -84,6 +84,10 @@ been renamed or retired since.
 - **`shop spec logic` reads an always or never line as an invariant** (b542). Two lines that apply together only where
   an invariant is broken are no L1, unless one of them by itself speaks of the broken state; two invariants that cannot
   both hold are an L1. Such a line is no longer named unread, but one with a count, a comparison or "never ... every".
+- **The grammar tools install on macOS on Apple silicon** (i1552), with no devcontainer: `shop tools install` unpacks GF's
+  own macOS release without installing it system-wide, and a session that starts there is told to run it. An Intel Mac,
+  Linux on arm64 and Windows still need an x86_64 Linux devcontainer. Contributed by Jonathan Stockdill (jstockdi), in
+  pull request 3.
 
 ## 0.75.1: a read-only sed -n grant that cannot write
 
