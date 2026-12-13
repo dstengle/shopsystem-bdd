@@ -3,6 +3,7 @@
 no step vocabulary (batch_audit), the findings of each analysis tool read and compared by file and text (batch_lint),
 and the one repair several reasons of one refusal lead to (batch_route)."""
 import shutil
+import tempfile
 
 import batch_audit
 import batch_finish
@@ -10,6 +11,7 @@ import batch_lint
 import batch_refusals
 import batch_route
 import pytest
+from batch_git import git
 from plumbing import domain_envelope, layout, plugin_home
 from plumbing.shop_files import Refused
 
@@ -100,6 +102,27 @@ def test_a_finding_a_moved_file_held_under_its_old_name_is_not_added(monkeypatch
         (name, 5, "F811 `f` redefined from line 2") for name in names])
     batch = type("Batch", (), {"forked_from": "0"})
     assert batch_lint.adding(".", batch, ".") == [("src/new.py", 2, "F401 `re` imported but unused")]
+
+
+def test_a_finding_the_base_held_is_not_added_where_the_temporary_folder_is_a_link(tmp_path, monkeypatch):
+    """macOS reaches its temporary folder through a symbolic link (i1563): the base's files are linted all the same."""
+    repo, real, link = tmp_path / "repo", tmp_path / "real", tmp_path / "link"
+    repo.mkdir()
+    real.mkdir()
+    link.symlink_to(real, target_is_directory=True)
+    monkeypatch.setattr(tempfile, "tempdir", str(link))
+    git(repo, "init", "-q")
+    git(repo, "config", "user.name", "t")
+    git(repo, "config", "user.email", "t@example.com")
+    shas = []
+    for text in ("import os\n", "import os\nimport re\n"):
+        (repo / "a.py").write_text(text)
+        git(repo, "add", "a.py")
+        git(repo, "commit", "-q", "-m", "a")
+        shas.append(git(repo, "rev-parse", "HEAD").stdout.strip())
+    batch = type("Batch", (), {"forked_from": shas[0]})
+    found = batch_lint.adding(repo, batch, repo)
+    assert found and all(line == 2 and "re" in text and "os" not in text for _, line, text in found), found
 
 
 def test_the_repairs_several_reasons_lead_to_are_one_holding_the_things_of_each():
