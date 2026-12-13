@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: [g50, r50, g29, r29, g30, r30, g34, r34, g39, r39, g44, r44, g51, r51, g54, r54, g57, r57, g58, r58, g59, r59, g43, r43, g27, r27, g28, r28, g31, r31, g32, r32, g33, r33, g35, r35, g40, r40, g45, r45, g48, r48, g49, r49, g52, r52, g53, r53, g55, r55, g56, r56, g63, r63, g60, r60, g64, r64, g38, r38, g22, r22]
-unbuilt: []
+unbuilt: [r81, r82]
 ---
 
 # Graphs
@@ -145,4 +145,10 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 
 ### [g80] A graph compiled with the langgraph target holds no agent effort, which each node run reads from the settings file
 - [r80] While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent effort and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds no agent effort.
+
+### [g81] A shipped graph renewed is the graph of the specification's graph declaration
+- [r81] While this specification holds a graph declaration for an operation, when the person renews a shipped graph for the operation, the specification service shall keep a shipped graph that does not differ from the graph declaration.
+
+### [g82] A shipped graph that has fallen behind the specification's graph declaration fails its audit
+- [r82] While this specification holds a graph declaration for an operation and a shipped graph for the operation differs from the graph declaration, if the person renews the shipped graph with the audit, then the specification service shall fail the check, name the shipped graph and change no file.
 

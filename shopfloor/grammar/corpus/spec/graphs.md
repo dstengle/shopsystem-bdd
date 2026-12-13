@@ -905,3 +905,42 @@ shall [x11: agent the person (constant), x12: compile target the langgraph targe
       in(x15, x14)
     return(e2, subject: x13, object: x14)
 ```
+
+## r81
+From: i1546 r81.
+
+```reading
+While this specification holds a graph declaration for an operation, when the person renews a shipped graph for the operation, the specification service shall keep a shipped graph that does not differ from the graph declaration.
+shall [x1: specification "the specification of this bounded context" (indexical), x4: agent the person (constant), x6: service the specification service (constant)]
+  while [x2: graph declaration, x3: operation]
+    for(x2, x3)
+    in(x2, x1)
+  when [x5: shipped graph]
+    for(x5, x3)
+    request(e1, specification.renew graph, subject: x4, object: x5)
+  response [x7: shipped graph]
+    not
+      differ#2(subject: x7, from: x2)
+    keep(e2, subject: x6, object: x7)
+```
+
+## r82
+From: i1546 r82.
+
+```reading
+While this specification holds a graph declaration for an operation and a shipped graph for the operation differs from the graph declaration, if the person renews the shipped graph with the audit, then the specification service shall fail the check, name the shipped graph and change no file.
+shall [x1: specification "the specification of this bounded context" (indexical), x5: agent the person (constant), x6: service the specification service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x2: graph declaration, x3: operation, x4: shipped graph]
+    for(x2, x3)
+    in(x2, x1)
+    for(x4, x3)
+    differ#2(subject: x4, from: x2)
+  if
+    request(e1, specification.renew graph, subject: x5, object: x4)
+    param(e1, audit, on)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x4)
+    not [x8: file]
+      change(e4, subject: x6, object: x8)
+```

@@ -711,7 +711,7 @@ From: b802 r46.
 While the branch differs from the base branch and this bounded context has no index file and this repository has no shop directory, when the person founds this bounded context with a context id, the upgrades service shall keep the context scaffold of this repository, name the branch and complete the request.
 shall [x1: branch "the branch checked out in the repository the request is made in" (indexical), x2: base branch "the base branch of the repository the request is made in" (indexical), x3: bounded context "the bounded context the request is made in" (indexical), x5: repository "the repository the request is made in" (indexical), x7: agent the person (constant), x9: service the upgrades service (constant), x11: request "the request the trigger makes" (indexical)]
   while
-    differ#2(subject: x1, from: x2)
+    differ#3(subject: x1, from: x2)
     not [x4: index file]
       of(x4, x3)
     not [x6: shop directory]
