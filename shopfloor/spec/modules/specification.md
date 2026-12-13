@@ -762,14 +762,18 @@ object link
   relations: for → requirement (one)
   relations: for → item | Python file (one)
   relations: marks → passage (one, optional)
+  relations: for → epic | batch (one)
+  relations: marks → job statement (one, optional)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
   relations: has → link back (many)
   relations: has → unbuilt mark (many)
+  relations: holds → product (one, optional)
 
 service pages
   operation open(artifact name)  outcomes: returned → the page | refused: artifact name that identifies no text
+  operation open front page(front page)  outcomes: returned → the page
 
 object artifact mention
   relations: identifies → text (one, optional)
@@ -792,4 +796,6 @@ object shipped graph kind of file
 
 object unbuilt mark
   relations: for → requirement (one)
+
+object front page kind of page
 ```

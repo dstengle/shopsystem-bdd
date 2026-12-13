@@ -68,3 +68,27 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g17] The page of a capability says the statement of each job it serves
 - [r17] While a capability has a requirement group and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the capability, the pages service shall return a page that holds the job statement.
 
+### [g21] The front page says what the product is for and who it is for
+- [r21] While the shop has a product, when the person opens the front page, the pages service shall return a page that holds the product, the purpose of the product and every product actor in the product.
+
+### [g22] The front page says each job of the product in its own statement
+- [r22] While a job is in the product of the shop, when the person opens the front page, the pages service shall return a page that holds the job statement of the job.
+
+### [g23] The front page links, beside each job, each capability that serves it
+- [r23] While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
+
+### [g24] The front page links each capability with how many requirements it has and how many are not built
+- [r24] While the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
+
+### [g25] The front page of a shop with no product links its capabilities
+- [r25] While the shop has no product and the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability.
+
+### [g18] The front page links each started epic
+- [r18] While an epic is `started`, when the person opens the front page, the pages service shall return a link for the epic.
+
+### [g19] The front page links the batch that is open
+- [r19] While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the front page, the pages service shall return a link for the batch.
+
+### [g20] The front page links each ready item
+- [r20] While an item is `ready`, when the person opens the front page, the pages service shall return a link for the item.
+

@@ -101,7 +101,7 @@ def test_the_server_answers_a_read_of_this_machine_and_nothing_else(served):
     assert served("/i1", "HEAD") == (200, "")
     assert served("/i1", host="elsewhere.example:80")[0] == 403
     assert served("/i1", host="localhost:9999")[0] == 200
-    for path in ("/", "/i99", "/../../etc/passwd", "/..%2F..%2Fetc%2Fpasswd", "/%3Cb%3E"):
+    for path in ("/%20", "/i99", "/../../etc/passwd", "/..%2F..%2Fetc%2Fpasswd", "/%3Cb%3E"):
         status, page = served(path)
         assert status == 404 and "<b>" not in page, path
 
