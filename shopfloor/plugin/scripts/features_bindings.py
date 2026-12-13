@@ -2,20 +2,23 @@
 import ast
 import json
 import os
+import re
 
 from features_gherkin import Refused
 
+_BINDS = re.compile(rb"\bscenarios?(?:\(|\s+as\s)")     # the source of a module that may bind a scenario
 _PARSED = {}  # path -> (source bytes, its entry): a module parsed once while its bytes stay the same (b457)
+
+
+def module_files(tests):
+    """The path of every *.py under tests, in order."""
+    return [os.path.join(root, name) for root, _, names in sorted(os.walk(tests))
+            for name in sorted(names) if name.endswith(".py")]
 
 
 def test_modules(tests):
     """Every *.py under tests, parsed: (path, source bytes, tree, the module's top-level string assignments)."""
-    found = []
-    for root, _, names in sorted(os.walk(tests)):
-        for name in sorted(names):
-            if name.endswith(".py"):
-                found.append(_parsed(os.path.join(root, name)))
-    return found
+    return [_parsed(path) for path in module_files(tests)]
 
 
 def _parsed(path):
@@ -58,10 +61,11 @@ def called_name(node, tree=None):
     return name
 
 
-def binding_calls(tests):
-    """Every scenario(<feature>, "<title>") call under tests: (path, source bytes, feature or None, title node)."""
+def binding_calls(tests, modules=None):
+    """Every scenario(<feature>, "<title>") call under tests, or of the parsed `modules`: (path, source bytes, feature or
+    None, title node)."""
     found = []
-    for path, source, tree, names_ in test_modules(tests):
+    for path, source, tree, names_ in test_modules(tests) if modules is None else modules:
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or len(node.args) < 2:
                 continue
@@ -74,15 +78,58 @@ def binding_calls(tests):
     return found
 
 
-def scenarios_calls(tests):
-    """Every scenarios(<path>, ...) call under tests: (path, line, the feature files or directories it names)."""
+def scenarios_calls(tests, modules=None):
+    """Every scenarios(<path>, ...) call under tests, or of the parsed `modules`: (path, line, the feature files or
+    directories it names)."""
     found = []
-    for path, _, tree, names_ in test_modules(tests):
+    for path, _, tree, names_ in test_modules(tests) if modules is None else modules:
         for node in ast.walk(tree):
             if isinstance(node, ast.Call) and called_name(node, tree) == "scenarios":
                 named = [a.value if isinstance(a, ast.Constant) else names_.get(getattr(a, "id", None)) for a in node.args]
                 found.append((path, node.lineno, [n for n in named if isinstance(n, str)]))
     return found
+
+
+def calls_of(directory, tests, files, modules=None):
+    """{(a feature file, a scenario's title): ["<module>:<line>", ...]} of each call under `tests`, or of the parsed
+    `modules`, that binds a scenario of `files`, the feature files of `directory`."""
+    calls = {}
+    every = scenarios_calls(tests, modules)
+    for path, f in files:
+        real = os.path.realpath(path)
+        for module, line, named in every:
+            for name in named:
+                folder = os.path.realpath(os.path.join(directory, name))
+                if os.path.isdir(folder):
+                    hit = real.startswith(folder + os.sep)
+                else:
+                    hit = os.path.basename(name) == os.path.basename(path)
+                if hit:
+                    for title in {sc.title for sc in f.scenarios}:
+                        calls.setdefault((real, title), []).append("%s:%d" % (module, line))
+    for module, _, feature, title in binding_calls(tests, modules):
+        for path, f in files:
+            if (feature is None or os.path.basename(feature) == os.path.basename(path)) \
+                    and any(sc.title == title.value for sc in f.scenarios):
+                calls.setdefault((os.path.realpath(path), title.value), []).append("%s:%d" % (module, title.lineno))
+    return calls
+
+
+def binding_modules(directory, tests, path, feature):
+    """{a scenario's title: the test modules that bind it} of the feature file `path` of `directory`, read as `feature`.
+    Only a module whose source holds a call or an alias of scenario or scenarios is parsed, and one that does not parse
+    binds nothing."""
+    modules = []
+    for module in module_files(tests):
+        with open(module, "rb") as handle:
+            if not _BINDS.search(handle.read()):
+                continue
+        try:
+            modules.append(_parsed(module))
+        except Refused:
+            continue
+    return {title: sorted({call.rpartition(":")[0] for call in calls})
+            for (_, title), calls in calls_of(directory, tests, [(path, feature)], modules).items()}
 
 
 def unbound_report(args, files):
@@ -94,25 +141,7 @@ def unbound_report(args, files):
                 raise Refused("%s is not a feature file under %s" % (p, args.dir))
     else:
         wanted = {os.path.realpath(path) for path, _ in files}
-    calls = {}  # (feature file, title) -> ["<module>:<line>", ...]
-    every = scenarios_calls(args.tests)
-    for path, f in files:
-        real = os.path.realpath(path)
-        for module, line, named in every:
-            for name in named:
-                folder = os.path.realpath(os.path.join(args.dir, name))
-                if os.path.isdir(folder):
-                    hit = real.startswith(folder + os.sep)
-                else:
-                    hit = os.path.basename(name) == os.path.basename(path)
-                if hit:
-                    for title in {sc.title for sc in f.scenarios}:
-                        calls.setdefault((real, title), []).append("%s:%d" % (module, line))
-    for module, _, feature, title in binding_calls(args.tests):
-        for path, f in files:
-            if (feature is None or os.path.basename(feature) == os.path.basename(path)) \
-                    and any(sc.title == title.value for sc in f.scenarios):
-                calls.setdefault((os.path.realpath(path), title.value), []).append("%s:%d" % (module, title.lineno))
+    calls = calls_of(args.dir, args.tests, files)
     out = []
     for path, f in files:
         real = os.path.realpath(path)

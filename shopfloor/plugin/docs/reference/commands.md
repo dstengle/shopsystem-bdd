@@ -1088,7 +1088,9 @@ title; the item that brought a requirement is there on the requirement's page. S
 its batch, its item and the words it came from, or from a requirement to the item that says why it exists, without
 leaving the pages. The page of a capability starts with its purpose, then says how many of its requirements are built
 and holds its other details folded; each requirement's id is a link to its page, one that is not built is marked so, and
-a job a group of requirements serves is said with its job statement where the product holds it. A tracked Python file opens by its path as its numbered lines, and beside each block of them stands a
+a job a group of requirements serves is said with its job statement where the product holds it. The page of a requirement says below its line which item brought it and in which merged batch, which
+requirement it replaced and which one is in its place, and shows its scenario with a link for the test module that runs
+it and a link for each Python file its item's commits changed. A tracked Python file opens by its path as its numbered lines, and beside each block of them stands a
 link for each item the last commit of those lines cites in its `Item:` line; a block whose commits cite no item, or that
 is not committed yet, has none. The page of an item links each Python file its commits changed, where the file is now.
 The first page takes a few seconds in a large shop, as every artifact is read once. The command starts a server on this machine (127.0.0.1) alone, prints the page's address and answers
@@ -1104,8 +1106,9 @@ Synopsis: `shop work open [--json] [name]`
 The name is an item `i<n>` (or `b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>` (or `"review <k> of batch-<n>"`),
 `quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>` or
 `"decision <nnnn>"`, a capability such as `batches`, a requirement `batches#r446` (or `"batches r446"`), or the path of
-a Python file from the context folder or from the top of the repository; a retired requirement's name opens the
-capability that retires it. With `--json` the page's parts are printed and no server starts.
+a Python file from the context folder or from the top of the repository; a retired requirement's name opens
+it in its last words, those of the item that wrote it or else those its capability's file last held in git, or, where
+they are found nowhere, the capability that retires it. With `--json` the page's parts are printed and no server starts.
 
 ```
 $ shop work open "review 1 of batch-34"
