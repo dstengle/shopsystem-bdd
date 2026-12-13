@@ -3,8 +3,9 @@ shop has, its purpose, its actors and its jobs, each job in its own statement be
 serves it, or the words that no product is described; each live capability beside its purpose, with how many requirements
 it has and how many are not built; what is in flight, the started epics, the open batches and the ready items, each a
 link; and what changed recently, the batches merged last, each with its merge date and the items it delivered (i1573);
-with its HTML. It is made from the files when it is asked for, as every page is. A product file that does not read is
-said so in its place (`unread`)."""
+with its HTML, which has under the product one line of links to the sections on the page (`contents`, i1581). It is made
+from the files when it is asked for, as every page is. A product file that does not read is said so in its place
+(`unread`)."""
 import html
 from dataclasses import dataclass, field
 
@@ -24,7 +25,8 @@ NONE = "no product"
 STYLE = """
 .purpose{font-size:1.3rem;line-height:1.5}.jobs,.shown{list-style:none;padding:0}.jobs li{margin:1rem 0}
 .jobs small{display:block;color:#555}.shown li{margin:.4rem 0}.count{color:#555;margin-left:.5rem}
-.what{color:#444;font-size:.95rem}.what p{margin:.1rem 0 .6rem}.date{color:#555;margin-left:.5rem}"""
+.what{color:#444;font-size:.95rem;line-height:1.4}.what>*{margin:0}.what>*+*{margin-top:.3rem}
+.contents{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;margin:1rem 0}.date{color:#555;margin-left:.5rem}"""
 
 
 @dataclass
@@ -35,6 +37,7 @@ class Front:
     capabilities: list = field(default_factory=list)    # each a name, a title, a purpose and its numbers of requirements
     merged: list = field(default_factory=list)      # the batches merged last: a name, a merge date, the items delivered
     links: list = field(default_factory=list)
+    sections: list = field(default_factory=list)    # the sections on the page, in order: each an id and a title
     html: str = ""
 
     def as_dict(self):
@@ -52,6 +55,12 @@ class Front:
         self.links.append({"for": artifact.name, "opens": artifact.name, "kind": artifact.kind,
                            "title": artifact.title, **marks})
         return anchor(artifact.name, shown)
+
+    def headed(self, title):
+        """The HTML heading of the section `title`, noted with the id the link to it names."""
+        ident = title.lower().replace(" ", "-")
+        self.sections.append((ident, title))
+        return '<h2 id="%s">%s</h2>' % (ident, title)
 
 
 def artifacts(shop, kind, folder):
@@ -86,7 +95,13 @@ def header(front):
         out.append("<p>The product is not shown: %s</p>" % html.escape(front.unread))
     if front.no_product:
         out.append("<p>In this shop %s is described yet.</p>" % NONE)
-    return "\n".join([*out, "</header>"])
+    return "\n".join([*out, contents(front), "</header>"])
+
+
+def contents(front):
+    """The HTML of the line of links to the sections on the page: links within it, so none of an artifact."""
+    return '<nav class="contents" aria-label="On this page">%s</nav>' % " ".join(
+        '<a href="#%s">%s</a>' % section for section in front.sections)
 
 
 def jobs(front, shop, live):
@@ -100,7 +115,7 @@ def jobs(front, shop, live):
         links = [front.link(c, c.title, marks=job) for c in serving.get(job["name"], [])]
         out.append(html.escape(job["statement"] or job["name"]) +
                    ("<small>Served by %s</small>" % ", ".join(links) if links else ""))
-    return section("What it is for", "jobs", out, "")
+    return section(front.headed("What it is for"), "jobs", out, "") if out else ""
 
 
 def purpose_of(capability):
@@ -128,10 +143,11 @@ def capabilities(front, shop, live):
             link, count, ' <span class="unbuilt">%d not built yet</span>' % waiting if waiting else "",
             '\n<div class="what">%s</div>' % Writer(Noting(), Page(capability.name, capability)).blocks(lines)
             if lines else ""))
+    heading = front.headed("What it does")
     if not out or not bare:
-        return section("What it does", "shown", out or bare, "It has no capability yet.")
+        return section(heading, "shown", out or bare, "It has no capability yet.")
     return '%s\n<details class="details"><summary>%d more with no requirement</summary>\n%s\n</details>' % (
-        section("What it does", "shown", out, ""), len(bare), listed("shown", bare))
+        section(heading, "shown", out, ""), len(bare), listed("shown", bare))
 
 
 def named(front, artifact):
@@ -142,7 +158,7 @@ def named(front, artifact):
 
 def flying(front, title, some, none):
     """The HTML of the artifacts `some` in flight, each its name a link beside its title, or the words `none`."""
-    return section(title, "shown", [named(front, a) for a in some], none, "h3")
+    return section("<h3>%s</h3>" % title, "shown", [named(front, a) for a in some], none)
 
 
 def recent(front, shop, batches):
@@ -155,14 +171,12 @@ def recent(front, shop, batches):
                              "items": [{"name": item.name, "title": item.title} for item in items]})
         out.append(named(front, batch) + (' <span class="date">merged on %s</span>' % day if day else "") + (
             "\n" + listed("shown", [named(front, item) for item in items]) if items else ""))
-    return section("What changed recently", "shown", out, "No batch is merged yet.")
+    return section(front.headed("What changed recently"), "shown", out, "No batch is merged yet.")
 
 
-def section(title, style, entries, none, tag="h2"):
-    """The HTML of a titled list; of no entry the words `none`, or nothing when there are none of these either."""
-    if not entries and not none:
-        return ""
-    return "<%s>%s</%s>\n%s" % (tag, title, tag, listed(style, entries) if entries else "<p>%s</p>" % none)
+def section(heading, style, entries, none):
+    """The HTML of a list under its `heading`, HTML already; of no entry the words `none`."""
+    return "%s\n%s" % (heading, listed(style, entries) if entries else "<p>%s</p>" % none)
 
 
 def listed(style, entries):
@@ -178,7 +192,7 @@ def opened(root, names=None):
     live = sorted((c for c in artifacts(shop, "capability", lay.capabilities) if (c.status or "live") == "live"),
                   key=lambda c: c.title.casefold())
     shown = [jobs(front, shop, live)] if front.product else []
-    shown += [capabilities(front, shop, live), "<h2>In flight</h2>"]
+    shown += [capabilities(front, shop, live), front.headed("In flight")]
     shown.append(flying(front, "Started epics", [
         e for e in artifacts(shop, "epic", lay.epics) if e.status == "started"], "No epic is started."))
     batches = artifacts(shop, "batch", lay.batches)
