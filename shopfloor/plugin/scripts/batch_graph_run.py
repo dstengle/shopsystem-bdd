@@ -1,12 +1,13 @@
-"""`work batch run <batch> --graph-runner` (batches r418-r422, i1470): the batch taken to its end by batches.run's own
-graph. The langgraph target writes the graph (langgraph_target's `written`) from the specification at the batch's
-base revision, read in a detached worktree of it that is removed again, while the graph runs in the base checkout,
-with this plugin. It is kept in the batch's driver folder as `graph-<base revision>.py` (`GRAPH`), then run on the
-batch by the interpreter that runs the plugin, its run folder that same folder, where its node runs' log is
-(langgraph_log, i1471).
+"""`work batch run <batch> --graph-runner` (batches r420-r422, r455-r457, i1470): the batch taken to its end by
+batches.run's own graph. The langgraph target writes the graph (langgraph_target's `written`) from the specification at
+the batch's base revision, read in a detached worktree of it that is removed again, while the graph runs in the base
+checkout, with this plugin. Where the specification there declares no graph of batches.run, as a user's, the graph is
+the one the plugin ships (shipped_graph, i1546). It is kept in the batch's driver folder as `graph-<base revision>.py`,
+the shipped one as `graph-shipped.py` (`GRAPH`), then run on the batch by the interpreter that runs the plugin, its
+run folder that same folder, where its node runs' log is (langgraph_log, i1471).
 
-A graph run is kept beside it when the graph ends, `graph-run-<k>.json` (`RUN`): the compiled graph's name
-and its final state, which it prints. The response is the run's: its outcome, a refusal's or a failure's reason and
+A graph run is kept beside it when the graph ends, `graph-run-<k>.json` (`RUN`): the compiled or the shipped graph's
+name and its final state, which it prints. The response is the run's: its outcome, a refusal's or a failure's reason and
 the names it names, and the batch's proposed change (`proposed change:<pull request>`, r421) where it has one. A
 graph that ends with no final state is broken, as is one ending with no outcome of the domain.
 
@@ -28,31 +29,44 @@ import batch_driver
 import batch_driving
 import batch_instruction
 import batch_plan
+import domain_model
 import graph_library
 import langgraph_log
 import langgraph_target
+import shipped_graph
 from batch_git import git, remove_tree, top_of, tree_path
 from plumbing.domain_envelope import DOMAIN, ERRING, Response, error
 
 OPERATION, COMMAND = "batches.run", "work batch run"
 DRIVEN = batch_driving.DRIVEN      # the statuses a run of the graph starts from (r325, r326)
 GRAPH, RUN = "graph-%s.py", "graph-run-%d.json"
+SHIPPED = "shipped"     # in place of the base revision in the name of the plugin's own graph
 ENDLESS = "graph run with no operation outcome"
 
 
 def compiled(root, batch):
-    """The path of the graph compiled for the base revision of the batch and kept in its driver folder (r418, r419)."""
+    """The path the program of the batch's graph is kept at in its driver folder: the graph compiled for its base
+    revision where the specification declares one there (r456, r457), else the one the plugin ships (r455)."""
     tree = tree_path(root, "%s-graph" % batch.name)
     remove_tree(root, top_of(root, tree))
     git(root, "worktree", "add", "-q", "--detach", str(top_of(root, tree)), batch.forked_from)
     try:
-        graph, _ = langgraph_target.written(tree.resolve(), OPERATION, home=root)
+        if OPERATION in domain_model.load(tree.resolve()).graphs:
+            graph, _ = langgraph_target.written(tree.resolve(), OPERATION, home=root)
+            named, source = batch.forked_from[:12], graph["source"]
+        else:
+            named, source = SHIPPED, shipped_graph.source(root, OPERATION)
     finally:
         remove_tree(root, tree)
-    path = batch_driver.path(root, batch.name).parent / (GRAPH % batch.forked_from[:12])
+    path = batch_driver.path(root, batch.name).parent / (GRAPH % named)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(graph["source"], encoding="utf-8")
+    path.write_text(source, encoding="utf-8")
     return path
+
+
+def kind(graph):
+    """What the graph kept at the path `graph` is: a `shipped graph` or a `compiled graph`."""
+    return "shipped graph" if graph.name == GRAPH % SHIPPED else "compiled graph"
 
 
 def run(root, batch, graph, held):
@@ -73,7 +87,7 @@ def run(root, batch, graph, held):
     final = read(subprocess.CompletedProcess(ran.args, ran.returncode, stdout, stderr))
     held = [int(found.group(1)) for p in folder.iterdir() if (found := re.fullmatch(r"graph-run-(\d+)\.json", p.name))]
     path = folder / (RUN % (max(held, default=0) + 1))
-    path.write_text(json.dumps({"compiled graph": graph.name, **final}, indent=2) + "\n", encoding="utf-8")
+    path.write_text(json.dumps({kind(graph): graph.name, **final}, indent=2) + "\n", encoding="utf-8")
     return path, final
 
 
@@ -115,7 +129,7 @@ def driven(root, name):
     finally:
         batch_driving.end(root, held)
     batch = batch_plan.find(root, name)
-    content = {"batch": batch.name, "status": batch.status, "compiled graph": str(graph), "graph run": str(kept)}
+    content = {"batch": batch.name, "status": batch.status, kind(graph): str(graph), "graph run": str(kept)}
     if batch.pull_request:
         content["names"] = ["proposed change:%s" % batch.pull_request]
     if final["outcome"] in ("refused", "broken") and batch.status in DRIVEN:
@@ -128,7 +142,7 @@ def text(response):
     lines = ["%s %s: %s" % (held["batch"], held["status"], response.outcome)]
     lines += ["%s: %s%s" % (response.outcome, e["reason"], " (%s)" % ", ".join(e["names"]) if e["names"] else "")
               for e in response.errors]
-    lines += ["%s: %s" % (k, held[k]) for k in ("compiled graph", "graph run")]
+    lines += ["%s: %s" % (k, held[k]) for k in ("compiled graph", "shipped graph", "graph run") if k in held]
     lines += ["named: %s" % n for n in held.get("names", [])]
     lines += [batch_instruction.said(held["driving instruction"])] if "driving instruction" in held else []
     return "".join(line + "\n" for line in lines)

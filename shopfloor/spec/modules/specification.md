@@ -347,6 +347,7 @@ service specification
   operation apply(item, specification)  outcomes: done → the specification | refused: feature generator unresponsive
   operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation the compile target does not read, Mermaid format the compile target does not read, requirement no routing decision takes, routing decision taking no member requirement, operation outcome no member requirement handles, replied reason no member requirement has
   operation start(graph, shared referent) by the person  outcomes: done
+  operation renew graph(shipped graph, audit (flag))  outcomes: done | failed → the stale shipped graph
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -781,4 +782,9 @@ object invariant kind of text
   relations: has → translation (many); rules out → precondition | joint precondition (many); contradicts → invariant (many)
 
 object joint precondition kind of text
+
+object shipped graph kind of file
+  relations: for → operation (one)
+  relations: has → graph run (many)
+  relations: differs from → graph declaration (many)
 ```

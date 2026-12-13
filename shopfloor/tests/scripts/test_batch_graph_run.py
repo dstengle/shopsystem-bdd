@@ -1,4 +1,4 @@
-"""batch_graph_run (batches r418-r422, i1470): what an ended graph's run is read as, its errors; the response of a batch
+"""batch_graph_run (batches r420-r422, r455-r457, i1470): what an ended graph's run is read as, its errors; the response of a batch
 the graph has nothing to do on, and of one where LangGraph is missing. graph_library: LangGraph looked for by its own
 graph module, and the version the plugin pins, the one the LangGraph adapter's provider contract is kept at. The agent
 models of a graph compiled for a base revision: the current settings' (decision 0200)."""

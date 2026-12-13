@@ -1,0 +1,334 @@
+{
+  "entry": "batches.run",
+  "nodes": [
+    {
+      "operation": "batches.run",
+      "invokes": null,
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        },
+        {
+          "name": "graph runner",
+          "positional": null,
+          "option": "--graph-runner",
+          "flag": true,
+          "kind": null
+        }
+      ]
+    },
+    {
+      "operation": "batches.finish",
+      "invokes": {
+        "script command": "work batch done"
+      },
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        },
+        {
+          "name": "task",
+          "positional": 2,
+          "option": null,
+          "flag": false,
+          "kind": "task"
+        }
+      ]
+    },
+    {
+      "operation": "implementers.repair",
+      "invokes": {
+        "plugin agent": "batch-implementer"
+      },
+      "grants": {
+        "permission mode": "dontAsk",
+        "allowed tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Edit",
+          "Write",
+          "Bash(python3:*)",
+          "Bash(git:*)",
+          "Bash(grep:*)",
+          "Bash(sed -n:*)",
+          "Bash(head:*)"
+        ]
+      },
+      "role": "fixer",
+      "parameters": []
+    },
+    {
+      "operation": "implementers.build",
+      "invokes": {
+        "plugin agent": "batch-implementer"
+      },
+      "grants": {
+        "permission mode": "dontAsk",
+        "allowed tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Edit",
+          "Write",
+          "Bash(python3:*)",
+          "Bash(git:*)",
+          "Bash(grep:*)",
+          "Bash(sed -n:*)",
+          "Bash(head:*)"
+        ]
+      },
+      "role": "implementer",
+      "parameters": []
+    },
+    {
+      "operation": "reviews.conclude",
+      "invokes": {
+        "script command": "work batch reviewed"
+      },
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        }
+      ]
+    },
+    {
+      "operation": "reviews.review",
+      "invokes": {
+        "plugin agent": "pr-reviewer"
+      },
+      "grants": {
+        "permission mode": "dontAsk",
+        "allowed tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Bash(grep:*)",
+          "Bash(sed -n:*)",
+          "Bash(head:*)"
+        ]
+      },
+      "role": "reviewer",
+      "parameters": []
+    },
+    {
+      "operation": "batches.submit",
+      "invokes": {
+        "script command": "work batch review"
+      },
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        }
+      ]
+    },
+    {
+      "operation": "implementers.correct",
+      "invokes": {
+        "plugin agent": "batch-implementer"
+      },
+      "grants": {
+        "permission mode": "dontAsk",
+        "allowed tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Edit",
+          "Write",
+          "Bash(python3:*)",
+          "Bash(git:*)",
+          "Bash(grep:*)",
+          "Bash(sed -n:*)",
+          "Bash(head:*)"
+        ]
+      },
+      "role": "fixer",
+      "parameters": []
+    },
+    {
+      "operation": "batches.abandon",
+      "invokes": {
+        "script command": "work batch abandon"
+      },
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        }
+      ]
+    },
+    {
+      "operation": "batches.park",
+      "invokes": {
+        "script command": "work batch park"
+      },
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        },
+        {
+          "name": "item",
+          "positional": 2,
+          "option": null,
+          "flag": false,
+          "kind": "item"
+        },
+        {
+          "name": "question",
+          "positional": null,
+          "option": "--question",
+          "flag": false,
+          "kind": "question"
+        }
+      ]
+    },
+    {
+      "operation": "batches.brief",
+      "invokes": {
+        "script command": "work batch brief"
+      },
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        }
+      ]
+    },
+    {
+      "operation": "batches.resume",
+      "invokes": {
+        "script command": "work batch resume"
+      },
+      "grants": null,
+      "role": null,
+      "parameters": [
+        {
+          "name": "batch",
+          "positional": 1,
+          "option": null,
+          "flag": false,
+          "kind": "batch"
+        }
+      ]
+    },
+    {
+      "operation": "implementers.look at",
+      "invokes": {
+        "plugin agent": "batch-implementer"
+      },
+      "grants": {
+        "permission mode": "dontAsk",
+        "allowed tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Edit",
+          "Write",
+          "Bash(python3:*)",
+          "Bash(git:*)",
+          "Bash(grep:*)",
+          "Bash(sed -n:*)",
+          "Bash(head:*)"
+        ]
+      },
+      "role": "judge",
+      "parameters": []
+    },
+    {
+      "operation": "reviews.mend",
+      "invokes": {
+        "plugin agent": "pr-reviewer"
+      },
+      "grants": {
+        "permission mode": "dontAsk",
+        "allowed tools": [
+          "Read",
+          "Glob",
+          "Grep",
+          "Bash(grep:*)",
+          "Bash(sed -n:*)",
+          "Bash(head:*)"
+        ]
+      },
+      "role": "reviewer",
+      "parameters": []
+    }
+  ],
+  "route": {
+    "command": "work batch route",
+    "parameters": [
+      {
+        "name": "batch",
+        "positional": 1,
+        "option": null,
+        "flag": false,
+        "kind": "batch"
+      },
+      {
+        "name": "node run",
+        "positional": null,
+        "option": "--from",
+        "flag": false,
+        "kind": "node run"
+      }
+    ],
+    "options": [
+      "--outcome",
+      "--reply",
+      "--task",
+      "--item",
+      "--finding",
+      "--lines"
+    ],
+    "spells": {
+      "item": "--item",
+      "review finding": "--finding"
+    }
+  },
+  "takes": [
+    {
+      "name": "batch",
+      "kind": "batch"
+    }
+  ]
+}

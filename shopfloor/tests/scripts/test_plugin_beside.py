@@ -12,8 +12,8 @@ import plugin_found
 from plumbing import layout
 
 # the parts of the plugin, each a folder or file of its home
-PARTS = ("scripts", "grammar", "docs", "skills", "agents", "hooks", ".claude-plugin", "CHANGELOG.md", "README.md",
-         "LICENSE", "THIRD_PARTY_NOTICES.md")
+PARTS = ("scripts", "grammar", "docs", "skills", "agents", "hooks", "graphs", ".claude-plugin", "CHANGELOG.md",
+         "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md")
 OWN = ("tests", "spec", "features")      # the context's own, beside the plugin
 CONFTEST = "conftest.py"     # the root conftest, where the suite finds the plugin
 IGNORED = shutil.ignore_patterns("__pycache__", ".pytest_cache")
@@ -32,7 +32,7 @@ assert plugin_found.PLUGIN == plugin, plugin_found.PLUGIN
 from plumbing import plugin_home
 assert plugin_home.HOME == plugin, plugin_home.HOME
 for part in (plugin_home.SCRIPTS, plugin_home.GRAMMAR, plugin_home.DOCS, plugin_home.SKILLS, plugin_home.AGENTS,
-             plugin_home.HOOKS, plugin_home.MANIFEST, plugin_home.CHANGELOG, plugin_home.README):
+             plugin_home.HOOKS, plugin_home.GRAPHS, plugin_home.MANIFEST, plugin_home.CHANGELOG, plugin_home.README):
     assert part.exists() and plugin in part.parents, part
 sys.path.insert(0, str(tests.joinpath(sys.argv[4])))
 import docs_testing
