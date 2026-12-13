@@ -54,7 +54,10 @@ class GrammarTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp)
 
     def deb(self):
-        """A .deb laid out as GF's is: usr/bin/gf and a ghc library directory under usr/lib."""
+        """A .deb laid out as GF's is: usr/bin/gf and a ghc library directory under usr/lib. Built with dpkg-deb: the
+        test is skipped where there is none, as on macOS."""
+        if not shutil.which("dpkg-deb"):
+            self.skipTest("no dpkg-deb to build a Debian package with")
         root = self.tmp / "pkg"
         stub_gf(root / "usr" / "bin" / "gf")
         (root / "usr" / "lib" / "x86_64-linux-ghc-9.6.7").mkdir(parents=True)
@@ -66,9 +69,10 @@ class GrammarTest(unittest.TestCase):
         return deb, hashlib.sha256(deb.read_bytes()).hexdigest()
 
     def install_gf(self, **kwargs):
+        """The install of GF's Debian package, Linux's, whatever machine the test runs on."""
         out = io.StringIO()
         with redirect_stdout(out):
-            tools_grammar.install_gf(**kwargs)
+            tools_grammar.install_gf(system="Linux", **kwargs)
         return out.getvalue()
 
     def test_gf_is_downloaded_checked_unpacked_and_wrapped(self):
@@ -91,7 +95,8 @@ class GrammarTest(unittest.TestCase):
         self.assertEqual(out, "gf 3.12 already installed\n")
 
     def test_a_wrong_digest_is_refused_and_nothing_is_installed(self):
-        deb, _digest = self.deb()
+        deb = self.tmp / "gf.deb"
+        deb.write_bytes(b"a download of another sha256")     # refused before it is read as a package
         target = self.tmp / "gf-3.12"
         with self.assertRaises(tools_grammar.Refused) as raised:
             self.install_gf(target=target, url=deb.as_uri(), sha256="0" * 64)

@@ -45,7 +45,10 @@ def test_the_guard_denies_a_writing_call_and_runs_a_reading_one(tmp_path):
         done = subprocess.run(["sed", *words], cwd=tmp_path, env=env, capture_output=True, text=True)
         assert done.returncode != 0 and "denied" in done.stderr, done
         assert not (tmp_path / "out.txt").exists() and (tmp_path / "a.txt").read_text() == "one\ntwo\n"
-    for words in (["-n", "2p", "a.txt"], ["-n", "--posix", "2p", "a.txt"]):
+    reading = [["-n", "2p", "a.txt"], ["-n", "-E", "2p", "a.txt"]]
+    if subprocess.run(["sed", "--version"], capture_output=True).returncode == 0:     # GNU's: macOS's has no long option
+        reading.append(["-n", "--regexp-extended", "2p", "a.txt"])
+    for words in reading:
         done = subprocess.run(["sed", *words], cwd=tmp_path, env=env, capture_output=True, text=True)
         assert done.returncode == 0 and done.stdout == "two\n", done
 

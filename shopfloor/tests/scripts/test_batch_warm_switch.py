@@ -3,7 +3,8 @@
 test that runs `work batch merged` leaves no warming compiling and prefetching into the cache; test_batch_opening
 unsets it."""
 import os
-from pathlib import Path
+import subprocess
+import sys
 
 import batch_warm
 from backlog_testing import work
@@ -13,19 +14,23 @@ from test_batch_tasks import started  # noqa: F401  (the fixture)
 
 
 def _warmings(root):
-    """The running processes of batch_warm.py warming `root`."""
+    """The running processes of batch_warm.py warming `root`, as `ps` lists them on Linux and macOS alike."""
+    listed = subprocess.run(["ps", "-A", "-ww", "-o", "pid=,args="], capture_output=True, check=True).stdout
     found = []
-    for proc in Path("/proc").iterdir():
-        if not proc.name.isdigit():
-            continue
-        try:
-            argv = (proc / "cmdline").read_bytes().split(b"\0")
-        except OSError:
-            continue
-        words = [a.decode(errors="replace") for a in argv]
+    for line in listed.decode(errors="replace").splitlines():
+        pid, *words = line.split()
         if any(w.endswith("batch_warm.py") for w in words) and str(root) in words:
-            found.append(int(proc.name))
+            found.append(int(pid))
     return found
+
+
+def test_a_running_warming_is_found(tmp_path):
+    """A stand-in with a warming's words, which waits for its stdin: the tests below that find none can find one."""
+    with subprocess.Popen([sys.executable, "-c", "input()", "batch_warm.py", str(tmp_path)],
+                          stdin=subprocess.PIPE) as process:
+        assert _warmings(tmp_path) == [process.pid]
+        process.communicate(b"\n")
+    assert _warmings(tmp_path) == []
 
 
 def test_the_conftest_switches_the_warming_off():

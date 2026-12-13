@@ -127,7 +127,7 @@ def test_a_shop_program_is_run_by_its_name():
 TESTS = pathlib.Path(__file__).resolve().parents[1]
 STARTS = {"subprocess": {"run", "Popen", "call", "check_call", "check_output", "getoutput", "getstatusoutput"},
           "os": {"system", "popen"}}
-OTHERS = {"git", "gh", "tar", "dpkg-deb"}     # the programs a test names that are no shop program
+OTHERS = {"git", "gh", "tar", "dpkg-deb", "ps"}     # the programs a test names that are no shop program
 HOOK = "a hook answers its host in the host's protocol, by its exit"
 # Each "<module>::<function>" that means to run a process the runner does not, by words that name no other program.
 MEANT = {
