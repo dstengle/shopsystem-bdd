@@ -39,7 +39,7 @@ VERBS = {"change": ("rewrite", "relocate", "rename", "commit", "change")}
 # a command whose flagged key is another capability's handler: this capability's runs it plain with the flag
 PLAIN = {("design-model-check", "`spec decisions --check`"): "`spec decisions`"}
 ALWAYS = ("--by-tag",)
-DEFAULT = {"specification.renew": "--write", "scenarios.audit": "--check"}     # a cli-only option argparse requires of its command (`features count --by-tag`)
+DEFAULT = {"specification.renew": "--write", "specification.renew graph": "--write", "scenarios.audit": "--check"}  # a cli-only option argparse requires of its command (`features count --by-tag`)
 MOST = max(len(c) for c in [*THENS.values(), *NEGATED.values(), *VERBS.values()])
 
 

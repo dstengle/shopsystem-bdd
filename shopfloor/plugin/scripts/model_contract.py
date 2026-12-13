@@ -182,6 +182,10 @@ contract:
     functions, the lines citing it, and an example with its reading, each
     example parsed in grammar/corpus/constructs/ first; constructs --check
     writes nothing and exits 1 when the file is not what --write would write.
+  - shipped graph <service>.<operation> --write writes the graph the plugin
+    ships for the operation, graphs/<service>.<operation>.json, from the
+    graph the specification under --root declares for it; --check writes
+    nothing and fails, naming the file, when it holds another graph.
   - parse <line> | --file F prints the line's tree in grammar 4 (spec_language)
     as a requirement and exits 0; a refused line prints the refusal (the
     token and its position, or the reading rule), the longest prefix that

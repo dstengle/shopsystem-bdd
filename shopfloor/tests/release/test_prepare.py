@@ -1,7 +1,7 @@
 """release/prepare.py (i1392, quote-258): a release prepared in a fixture context folder holding the files it writes,
 named by the module's own constants: ## Unreleased's content under the release's heading with its index link (a new
 line's row, or first in its line's row for a patch), the upgrading section of a new line and a patch's notes, the
-version moved in every file of MOVED; refused, changing nothing, on an empty ## Unreleased, a version not above the
+version moved in every file of MOVED; refused, changing nothing, on a shipped graph its audit fails, an empty ## Unreleased, a version not above the
 manifest's or a file without the old version; the command's outcome line."""
 import json
 import sys
@@ -135,6 +135,25 @@ def test_a_file_without_the_old_version_is_refused_naming_it(context):
     with pytest.raises(prepare.Refused, match=prepare.MOVED[2]):
         prepare.prepare(context, "0.65.0", TITLE)
     assert snapshot(context) == before
+
+
+@pytest.mark.parametrize("code", [0, 1, 2])
+def test_a_shipped_graph_its_audit_fails_is_refused_changing_nothing(context, code):
+    """The audit is the context's own shop-ci, here a stand-in that keeps what it is asked and exits as it would."""
+    (context / prepare.GRAPHS).mkdir(parents=True)
+    (context / prepare.GRAPHS / "batches.run.json").write_text("{}")
+    (context / prepare.SHOP_CI).parent.mkdir(parents=True, exist_ok=True)
+    (context / prepare.SHOP_CI).write_text(
+        "import sys\nopen('asked', 'w').write(' '.join(sys.argv[1:]))\n"
+        "sys.exit('failed: stale' if %d == 1 else %d)\n" % (code, code))
+    before = snapshot(context)
+    if code:
+        with pytest.raises(prepare.Refused, match="batches.run.json: %s" % ("failed: stale" if code == 1 else "exit 2")):
+            prepare.prepare(context, "0.65.0", TITLE)
+        assert snapshot(context) == before
+    else:
+        assert prepare.prepare(context, "0.65.0", TITLE)[1]
+    assert (context / "asked").read_text() == "spec shipped graph batches.run --check"
 
 
 def test_the_command_prints_its_outcome(context, monkeypatch, capsys):

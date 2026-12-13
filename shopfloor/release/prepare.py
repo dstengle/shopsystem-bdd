@@ -14,18 +14,22 @@ It writes, changing nothing when it refuses:
   line's section;
 - the version moved from plugin.json's in each file of MOVED.
 
-It refuses an empty `## Unreleased`, a version not above plugin.json's, and a file of MOVED where the old version is
+It refuses a graph the plugin ships (`plugin/graphs/`) that its audit, `shop spec shipped graph <operation> --check`,
+fails, an empty `## Unreleased`, a version not above plugin.json's, and a file of MOVED where the old version is
 missing. One `outcome:` line; it exits 1 on a refusal, else 0. This is the shop's own release tooling, kept outside
 plugin/ so it is never published (as release/publish.py is)."""
 import argparse
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 MANIFEST = "plugin/.claude-plugin/plugin.json"
 CHANGELOG = "plugin/CHANGELOG.md"
 UPGRADING = "plugin/docs/upgrading.md"
+GRAPHS = "plugin/graphs"
+SHOP_CI = "plugin/scripts/shop-ci"     # which exits by the outcome the command said
 MOVED = (MANIFEST, "plugin/docs/recipes.md", "plugin/docs/reference/commands.md",
          "plugin/docs/examples/notes-cli/.shop/plugin-version")
 NO_STEP = ('**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this '
@@ -107,9 +111,20 @@ def moved(text, old, new, path):
     return re.sub(pattern, new, text)
 
 
+def audited(context):
+    """Refused unless each graph the plugin ships is the one its specification declares now (graphs r82)."""
+    for path in sorted((context / GRAPHS).glob("*.json")):
+        done = subprocess.run([sys.executable, SHOP_CI, "spec", "shipped", "graph", path.stem, "--check"], cwd=context,
+                              capture_output=True, text=True)
+        if done.returncode:
+            said = (done.stderr or done.stdout).strip().splitlines() or ["exit %d" % done.returncode]
+            raise Refused("the audit of %s/%s: %s" % (GRAPHS, path.name, said[0]))
+
+
 def prepare(context, version, title, upgrade=None, notes=()):
     """Every file of the release written in `context`, or Refused with nothing written; the files written."""
     context = pathlib.Path(context)
+    audited(context)
     previous = json.loads((context / MANIFEST).read_text())["version"]
     if parsed(version) <= parsed(previous):
         raise Refused("version %s is not above plugin.json's %s" % (version, previous))

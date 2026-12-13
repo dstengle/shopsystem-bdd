@@ -1,9 +1,9 @@
-"""Handlers of a batch run with the graph runner (batches r418-r423, i1470), first in their keys' chains. The
-repository holds a copy of this context's own specification with the plugin at its place, so `work batch run
---graph-runner` compiles batches.run from the batch's base revision and runs the graph on the batch b1, batch-1 of
-one task: a building one, or one in review with its pull request, the proposed change. The graph runs the real
-`work batch` commands; its agents are a stand-in `claude` on the PATH: an implementer whose build fails, which ends the
-run refused naming the task, and a reviewer with no finding, which ends it done. LangGraph is the installed one, or
+"""Handlers of a batch run with the graph runner (batches r420-r423, r455-r457, i1470), first in their keys' chains. The
+repository holds a copy of this context's own specification with the plugin at its place (or another, the world's
+`spec`, batches_handlers_graph_shipped's), so `work batch run --graph-runner` compiles batches.run from the batch's base
+revision and runs the graph on the batch b1, batch-1 of one task: a building one, or one in review with its pull request.
+The graph runs the real `work batch` commands; its agents are a stand-in `claude` on the PATH: an implementer whose build
+fails, ending the run refused naming the task, and a reviewer with no finding, ending it done. LangGraph is installed, or
 `missing`: a module of its name that holds no graph, found before it. A change of the specification after the batch's
 base that no compile takes (a graph adapter contract out of its form) shows which revision a graph is compiled for.
 A run the graph ends refused has changed the batch's worktrees, which are the batches service's, so they are kept
@@ -19,7 +19,7 @@ import batch_plan
 from plumbing import layout, plugin_home
 
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
-GROUPS = {"g418", "g419", "g420", "g421", "g422", "g423", "g428", "g429"}
+GROUPS = {"g420", "g421", "g422", "g423", "g428", "g429", "g455", "g456", "g457"}
 BATCH, ITEM, URL = "batch-1", "i1", T.URL % 1
 LIBRARY = "langgraph"
 FAILURE = "the build cannot go on"
@@ -97,9 +97,10 @@ def _made(step):
     """The repository with the batch b1 on it: its base revision this context's specification, a contract out of its
     form on main after it."""
     w, repo = world(step), step.repo
-    layout.located(plugin_home.PLACE).copy_spec(repo)
+    w.get("spec", layout.located(plugin_home.PLACE)).copy_spec(repo)
     lay = layout.located(repo)
-    os.symlink(plugin_home.HOME, repo / Path(plugin_home.HOME).relative_to(plugin_home.PLACE))
+    if "spec" not in w:
+        os.symlink(plugin_home.HOME, repo / Path(plugin_home.HOME).relative_to(plugin_home.PLACE))
     lay.delivery.parent.mkdir(parents=True, exist_ok=True)
     trees = (T.outside(step) / "worktrees").as_posix()
     lay.delivery.write_text(T.DELIVERY + ("" if w["library"] == "`missing`" else "worktrees = '%s'\n" % trees))
@@ -134,8 +135,7 @@ def _made(step):
 
 def _env(step):
     """The run's environment: the stand-in `claude` first on the PATH, and LangGraph as the Given has it."""
-    where = T.outside(step)
-    stand_in = where / "bin" / "claude"
+    stand_in = (where := T.outside(step)) / "bin" / "claude"
     stand_in.parent.mkdir(exist_ok=True)
     stand_in.write_text(CLAUDE % (sys.executable, str(where / "asked.txt"), FAILURE))
     stand_in.chmod(0o755)

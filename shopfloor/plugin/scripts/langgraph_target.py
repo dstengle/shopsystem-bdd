@@ -201,19 +201,24 @@ def entered(model, operation):
 
 def written(root, operation, home=None):
     """(the compiled graph of the graph declared for `operation` in the specification of the context folder `root`, with its
-    `source`; the gaps `wired` gives), refused where a member line and a routing decision do not meet (graphs r68,
-    r69). The graph runs in the context folder `home`, by its settings, `root` when none is given: the base
-    checkout, for a graph read from a batch's base revision (batches r418)."""
-    import domain_model
+    `source`; the gaps `wired` gives), refused as `routed` is. The graph runs in the context folder `home`, by its
+    settings, `root` when none is given: the base checkout, for a graph read from a batch's base revision (batches
+    r456)."""
     import langgraph_source
+    found, unanswered = routed(root, operation)
+    found["source"] = langgraph_source.source(root if home is None else home, found)
+    return found, unanswered
+
+
+def routed(root, operation):
+    """What `wired` gives, refused where the specification declares no graph for `operation`, or a member line and a
+    routing decision do not meet (graphs r68, r69)."""
+    import domain_model
     import spec_graph_routes
     contract(root)
     spec_graph.declared(domain_model.load(root), operation or "")
     spec_graph_routes.refuse(root, operation, spec_graph.members(root, operation))    # r68, r69
-    home = root if home is None else home
-    found, unanswered = wired(root, operation)
-    found["source"] = langgraph_source.source(home, found)
-    return found, unanswered
+    return wired(root, operation)
 
 
 def compiled(root, operation):

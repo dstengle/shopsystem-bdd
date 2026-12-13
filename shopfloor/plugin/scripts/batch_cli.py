@@ -215,7 +215,7 @@ def advance(args):
 def run(args):
     """`work batch run <batch>`: the batch run's entry, whose first request resumes a building batch (batches r325) and briefs one in review (r326), done once
     the batch awaits its merge and refused once it is abandoned (r282, r337). With `--graph-runner`, batches.run's
-    graph takes the batch to its end (r418-r422, batch_graph_run), but for a batch it has nothing to do on."""
+    graph takes the batch to its end (r420-r422, r455-r457, batch_graph_run), but for a batch it has nothing to do on."""
     import batch_advance
     if args.graph_runner:
         import batch_graph_run
