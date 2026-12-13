@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.76 | [0.76.0](#0760-the-graph-runner-drives-a-batch-by-default-the-shops-pages-open-in-a-browser-and-macs-with-apple-silicon-are-supported) |
 | 0.75 | [0.75.1](#0751-a-read-only-sed--n-grant-that-cannot-write) · [0.75.0](#0750-shop---root-before-the-tool-program-agents-with-no-session-start-text-and-read-only-lookups-and-acceptance-tests-runnable-from-any-folder) |
 | 0.74 | [0.74.0](#0740-compiled-program-agents-that-run-with-the-project-instructions-and-their-roles-model) |
 | 0.73 | [0.73.0](#0730-a-short-form-refusal-that-keeps-the-lines-determiner-the-size-limit-in-the-lint-and-program-builders-that-read-in-slices-with-a-5-minute-cache) |
@@ -59,6 +60,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.76.0: the graph runner drives a batch by default, the shop's pages open in a browser, and Macs with Apple silicon are supported
 
 - A compiled graph's reviewer node is granted the read-only lookups grep, sed -n and head beside Read, Glob and Grep, and no tool that writes, and its prompt names them to combine in one call and tells it to read files in slices; the batch workflow's reviewer still has no shell (graph-runner r29)
 - **A run of a graph compiled with `spec compile --target langgraph` keeps a log of its node runs** (i1471, LangGraph adapter r26-r32, adapter decision 0014): `node-runs.jsonl` in the run folder, one JSON object a line for each node run as soon as its reply is read, with its operation, task, start, duration, outcome, reason, cost, tokens, permission denials and its agent's session; a run of a batch given no `--run-folder` uses the batch's driver folder in place of a temporary one.

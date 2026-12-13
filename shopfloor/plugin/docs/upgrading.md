@@ -60,6 +60,17 @@ request that starts the driver, and the session follows it.
 - **To stay with the batch workflow**, type "Keep the batch workflow as this repository's batch driver." The session
   sets `batch.driver` to `batch-workflow`. A driver your settings already name is followed as before.
 
+## From 0.75 to 0.76
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**The graph runner drives a batch by default (0.76.0).** Where no `[batch] driver` is set in `.shop/delivery.toml`, a batch is now driven by the graph runner, which needs LangGraph: run `shop tools install` once, and it is installed in a folder of its own, outside your project. Until then a batch runs by the batch workflow, as before, and `shop work batch start` says so. To stay with the batch workflow, set `batch.driver` to `batch-workflow`.
+
+**The shop opens in a browser (0.76.0).** `shop work open` serves the product, its capabilities and the work in flight as linked pages, on your machine alone.
+
+**Apple silicon (0.76.0).** The grammar tools install on a Mac with Apple silicon with no devcontainer: run `shop tools install`. An Intel Mac, Linux on arm64 and Windows still need an x86_64 Linux devcontainer.
+
 ## From 0.74 to 0.75
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
