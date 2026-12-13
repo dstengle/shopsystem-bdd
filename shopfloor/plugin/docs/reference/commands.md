@@ -1108,9 +1108,11 @@ name and title hold the words, then those that hold them in their text; when not
 `--search` opens the page of a search from the terminal.
 
 With no name it opens the front page, at the server's address `/`: what the product is for, who it is for and each of its
-jobs, beside each job a link for every capability that serves it; each live capability with how many of its
-requirements are built and how many are not, those with no requirement folded; and what is in flight, the started epics,
-the open batch and the ready items, each a link. A shop with no product has its capabilities and its work in flight there.\
+jobs, beside each job a link for every capability that serves it; each live capability beside its purpose, with how many of its
+requirements are built and how many are not, those with no requirement folded; what is in flight, the started epics,
+the open batch and the ready items, each a link; and what changed recently, the last five merged batches, newest first,
+each with the date it was merged, as git has it, and a link for each item it delivered with its title. A shop with no
+product is told that no product is described yet, and has the rest there.\
 Synopsis: `shop work open [--search SEARCH] [--json] [name]`
 
 - `--search`: the search phrase, the words or the name to look for in every artifact, in place of a name to open.

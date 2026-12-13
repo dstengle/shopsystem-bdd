@@ -1,0 +1,1 @@
+- The front page of `shop work open` says what changed recently: the last five merged batches, newest first, each with the date it was merged and a link for each item it delivered with its title. Each capability stands beside its purpose, and a shop with no product is told that no product is described yet.
