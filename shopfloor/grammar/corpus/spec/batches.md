@@ -4511,46 +4511,6 @@ shall [x3: agent the person (constant), x4: service the batches service (constan
     keep(e3, subject: x4, object: x5)
 ```
 
-## r418
-Retires: r405. From: i1492 r418.
-
-```reading
-While a batch is `building` and `langgraph` is `installed`, when the person runs the batch with the graph runner, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
-shall [x2: graph library `langgraph` (constant), x3: agent the person (constant), x4: service the batches service (constant)]
-  while [x1: batch]
-    status(x1) = `building`
-    presence(x2) = `installed`
-  when
-    request(e1, batches.run, subject: x3, object: x1)
-    param(e1, graph runner, on)
-  response [x5: compiled graph, x6: base revision, x7: graph run]
-    of(x6, x1)
-    for(x5, x6)
-    keep(e2, subject: x4, object: x5)
-    of(x7, x5)
-    keep(e3, subject: x4, object: x7)
-```
-
-## r419
-Retires: r406. From: i1492 r419.
-
-```reading
-While a batch is `in-review` and `langgraph` is `installed`, when the person runs the batch with the graph runner, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
-shall [x2: graph library `langgraph` (constant), x3: agent the person (constant), x4: service the batches service (constant)]
-  while [x1: batch]
-    status(x1) = `in-review`
-    presence(x2) = `installed`
-  when
-    request(e1, batches.run, subject: x3, object: x1)
-    param(e1, graph runner, on)
-  response [x5: compiled graph, x6: base revision, x7: graph run]
-    of(x6, x1)
-    for(x5, x6)
-    keep(e2, subject: x4, object: x5)
-    of(x7, x5)
-    keep(e3, subject: x4, object: x7)
-```
-
 ## r420
 Retires: r407. From: i1492 r420.
 
@@ -5326,4 +5286,78 @@ shall [x1: service the reviews service (constant), x5: agent the driver (constan
   response [x6: proposed change]
     of(x6, x4)
     request(e2, reviews.review, subject: x5, object: x6)
+```
+
+## r455
+From: i1546 r455.
+
+```reading
+While the status of a batch is one of `building` or `in-review` and `langgraph` is `installed` and a shipped graph for an operation exists and this specification holds no graph declaration for the operation, when the person runs the batch with the graph runner, the batches service shall keep a graph run of the shipped graph.
+shall [x2: graph library `langgraph` (constant), x5: specification "the specification of this bounded context" (indexical), x7: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: batch, x3: shipped graph, x4: operation]
+    or
+      case
+        status(x1) = `building`
+      case
+        status(x1) = `in-review`
+    presence(x2) = `installed`
+    for(x3, x4)
+    exists(x3)
+    not [x6: graph declaration]
+      for(x6, x4)
+      in(x6, x5)
+  when
+    request(e1, batches.run, subject: x7, object: x1)
+    param(e1, graph runner, on)
+  response [x9: graph run]
+    of(x9, x3)
+    keep(e2, subject: x8, object: x9)
+```
+
+## r456
+Retires: r418. From: i1546 r456.
+
+```reading
+While a batch is `building` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch with the graph runner, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
+shall [x2: graph library `langgraph` (constant), x3: specification "the specification of this bounded context" (indexical), x7: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: batch, x4: graph declaration, x5: operation, x6: shipped graph]
+    status(x1) = `building`
+    presence(x2) = `installed`
+    for(x4, x5)
+    in(x4, x3)
+    for(x6, x5)
+    exists(x6)
+  when
+    request(e1, batches.run, subject: x7, object: x1)
+    param(e1, graph runner, on)
+  response [x9: compiled graph, x10: base revision, x11: graph run]
+    of(x10, x1)
+    for(x9, x10)
+    keep(e2, subject: x8, object: x9)
+    of(x11, x9)
+    keep(e3, subject: x8, object: x11)
+```
+
+## r457
+Retires: r419. From: i1546 r457.
+
+```reading
+While a batch is `in-review` and `langgraph` is `installed` and this specification holds a graph declaration for an operation and a shipped graph for the operation exists, when the person runs the batch with the graph runner, the batches service shall keep a compiled graph for the base revision of the batch and keep a graph run of the compiled graph.
+shall [x2: graph library `langgraph` (constant), x3: specification "the specification of this bounded context" (indexical), x7: agent the person (constant), x8: service the batches service (constant)]
+  while [x1: batch, x4: graph declaration, x5: operation, x6: shipped graph]
+    status(x1) = `in-review`
+    presence(x2) = `installed`
+    for(x4, x5)
+    in(x4, x3)
+    for(x6, x5)
+    exists(x6)
+  when
+    request(e1, batches.run, subject: x7, object: x1)
+    param(e1, graph runner, on)
+  response [x9: compiled graph, x10: base revision, x11: graph run]
+    of(x10, x1)
+    for(x9, x10)
+    keep(e2, subject: x8, object: x9)
+    of(x11, x9)
+    keep(e3, subject: x8, object: x11)
 ```

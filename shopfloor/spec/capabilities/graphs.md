@@ -146,3 +146,9 @@ A specification's requirement lines, or one capability's, compiled into a graph 
 ### [g80] A graph compiled with the langgraph target holds no agent effort, which each node run reads from the settings file
 - [r80] While an adapter contract holds a node binding for an operation and the node binding has an agent role and a settings file holds the agent role and the agent role has an agent effort and a requirement in a specification requests the operation and a graph declaration of another operation holds the requirement, when the person compiles the specification with the langgraph target and the operation, the specification service shall return a graph that holds no agent effort.
 
+### [g81] A shipped graph renewed is the graph of the specification's graph declaration
+- [r81] While this specification holds a graph declaration for an operation, when the person renews a shipped graph for the operation, the specification service shall keep a shipped graph that does not differ from the graph declaration.
+
+### [g82] A shipped graph that has fallen behind the specification's graph declaration fails its audit
+- [r82] While this specification holds a graph declaration for an operation and a shipped graph for the operation differs from the graph declaration, if the person renews the shipped graph with the audit, then the specification service shall fail the check, name the shipped graph and change no file.
+

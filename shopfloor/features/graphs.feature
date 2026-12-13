@@ -739,3 +739,29 @@ Feature: Graphs
     When the person compiles the specification s2 with the langgraph target and the operation o2
     Then the specification service returns the graph g2
     And the graph g2 holds no agent effort
+
+  @g81 @r81
+  Scenario: A shipped graph renewed is the graph of the specification's graph declaration
+    Given a graph declaration g1
+    And an operation o1
+    And the graph declaration g1 is for the operation o1
+    And this specification holds the graph declaration g1
+    And a shipped graph s1
+    And the shipped graph s1 is for the operation o1
+    When the person renews the shipped graph s1
+    Then the specification service keeps the shipped graph s2
+    And the shipped graph s2 does not differ from the graph declaration g1
+
+  @g82 @r82
+  Scenario: A shipped graph that has fallen behind the specification's graph declaration fails its audit
+    Given a graph declaration g1
+    And an operation o1
+    And the graph declaration g1 is for the operation o1
+    And this specification holds the graph declaration g1
+    And a shipped graph s1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 differs from the graph declaration g1
+    When the person renews the shipped graph s1 with the audit
+    Then the specification service fails this check
+    And the specification service names the shipped graph s1
+    And the specification service does not change a file

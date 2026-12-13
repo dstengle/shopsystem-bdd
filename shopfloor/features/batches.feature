@@ -3559,30 +3559,6 @@ Feature: Batches
     And the batches service keeps the driving run d2
     And the driving run d2 holds the batch b1
 
-  @g418 @r418
-  Scenario: A building batch run with the graph runner has the graph of batches.run compiled for its base revision and run
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And the presence of `langgraph` is `installed`
-    When the person runs the batch b1 with the graph runner
-    Then the batch b1 has the base revision b2
-    And the batches service keeps the compiled graph c1
-    And the compiled graph c1 is for the base revision b2
-    And the batches service keeps the graph run g1
-    And the compiled graph c1 has the graph run g1
-
-  @g419 @r419
-  Scenario: A batch in review run with the graph runner has the graph of batches.run compiled for its base revision and run
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And the presence of `langgraph` is `installed`
-    When the person runs the batch b1 with the graph runner
-    Then the batch b1 has the base revision b2
-    And the batches service keeps the compiled graph c1
-    And the compiled graph c1 is for the base revision b2
-    And the batches service keeps the graph run g1
-    And the compiled graph c1 has the graph run g1
-
   @g420 @r420
   Scenario: A batch run with the graph runner replies with the outcome its graph run ended with
     Given a batch b1
@@ -4202,3 +4178,69 @@ Feature: Batches
     When the reviews service fails the request to mend the review r2
     Then the driver reviews the proposed change p1
     And the batch b1 has the proposed change p1
+
+  @g455 @r455
+  Scenario: A batch run with the graph runner where the specification holds no graph declaration of the operation runs the graph the plugin ships (case 1)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And the presence of `langgraph` is `installed`
+    And a shipped graph s1
+    And an operation o1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 exists
+    And no graph declaration in this specification is for the operation o1
+    When the person runs the batch b1 with the graph runner
+    Then the batches service keeps the graph run g1
+    And the shipped graph s1 has the graph run g1
+
+  @g455 @r455
+  Scenario: A batch run with the graph runner where the specification holds no graph declaration of the operation runs the graph the plugin ships (case 2)
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And the presence of `langgraph` is `installed`
+    And a shipped graph s1
+    And an operation o1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 exists
+    And no graph declaration in this specification is for the operation o1
+    When the person runs the batch b1 with the graph runner
+    Then the batches service keeps the graph run g1
+    And the shipped graph s1 has the graph run g1
+
+  @g456 @r456
+  Scenario: A building batch run with the graph runner where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And the presence of `langgraph` is `installed`
+    And a graph declaration g1
+    And an operation o1
+    And the graph declaration g1 is for the operation o1
+    And this specification holds the graph declaration g1
+    And a shipped graph s1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 exists
+    When the person runs the batch b1 with the graph runner
+    Then the batch b1 has the base revision b2
+    And the batches service keeps the compiled graph c1
+    And the compiled graph c1 is for the base revision b2
+    And the batches service keeps the graph run g2
+    And the compiled graph c1 has the graph run g2
+
+  @g457 @r457
+  Scenario: A batch in review run with the graph runner where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And the presence of `langgraph` is `installed`
+    And a graph declaration g1
+    And an operation o1
+    And the graph declaration g1 is for the operation o1
+    And this specification holds the graph declaration g1
+    And a shipped graph s1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 exists
+    When the person runs the batch b1 with the graph runner
+    Then the batch b1 has the base revision b2
+    And the batches service keeps the compiled graph c1
+    And the compiled graph c1 is for the base revision b2
+    And the batches service keeps the graph run g2
+    And the compiled graph c1 has the graph run g2
