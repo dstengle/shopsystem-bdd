@@ -34,12 +34,13 @@ class Page:
     links: list = field(default_factory=list)
     html: str = ""
     back: list = field(default_factory=list)        # the other artifacts that name it, a link back for each
+    told: dict = field(default_factory=dict)        # what a capability's page says of it besides (spec_page_capability)
 
     def as_dict(self):
         a = self.artifact
         return {"name": self.name, "opens": a.name, "kind": a.kind, "title": a.title, "status": a.status,
                 "text": a.text, "links": self.links,
-                "links_back": [{"for": b.name, "kind": b.kind, "title": b.title} for b in self.back]}
+                "links_back": [{"for": b.name, "kind": b.kind, "title": b.title} for b in self.back], **self.told}
 
 
 class Writer:
@@ -56,10 +57,13 @@ class Writer:
         return anchor(artifact.name, shown or mention)
 
     def holds(self, requirement, shown):
-        """The HTML `shown` of an item's own line or a capability's of `requirement`, `[r<n>] ...`, its id a link."""
-        ident = requirement.partition("#")[2]
+        """The HTML `shown` of an item's own line or a capability's of `requirement`, `[r<n>] ...`, its id a link, on a
+        capability's page with the unbuilt mark of one that is not built."""
+        ident, mark = requirement.partition("#")[2], ""
         for _, _, found in self.shop.mentions(requirement):
-            shown = shown.replace("[%s]" % ident, "[%s]" % self.link(requirement, found, ident), 1)
+            if self.page.artifact.kind == "capability":
+                mark = spec_page_capability.mark(self.page, found)
+            shown = shown.replace("[%s]" % ident, "[%s]%s" % (self.link(requirement, found, ident), mark), 1)
         return shown
 
     def said(self, text, alone=False):
