@@ -68,6 +68,7 @@ been renamed or retired since.
 - The page of an epic in `shop work open` says how many of its items are delivered of how many and links each item with its title and its status, those still to deliver first, then the delivered, folded when there are more than 30, and last the refused and the withdrawn, which are not counted; `--json` gives them as `items`, `items_counted` and `delivered` (i1575).
 - Every page of `shop work open` links the front page: the shop's name at its top left, beside the search box, is the link; `--json` gives it as `home` (i1574).
 - A page of `shop work open` no longer links a requirement number that a note of an item's renumbering gives as the old one (`product#r75` in `renumbered by work batch start: product#r75 -> product#r88`), nor lists the item under "Named by" of the requirement that has that number now, which is another; the number right of the arrow stays a link (i1577).
+- The front page of `shop work open` says what changed recently: the last five merged batches, newest first, each with the date it was merged and a link for each item it delivered with its title. Each capability stands beside its purpose, and a shop with no product is told that no product is described yet.
 
 ## 0.76.0: the graph runner drives a batch by default, the shop's pages open in a browser, and Macs with Apple silicon are supported
 
