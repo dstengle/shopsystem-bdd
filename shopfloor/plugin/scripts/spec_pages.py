@@ -14,6 +14,7 @@ import re
 from dataclasses import dataclass, field
 
 import spec_read
+import spec_unbuilt
 from plumbing import layout, shop_files
 from spec_code_files import FILE, Code
 
@@ -48,7 +49,7 @@ class Artifact:
     kind: str
     title: str
     text: str       # its whole text: its file's, a requirement's its lines of the capability file
-    fields: dict = field(default_factory=dict)
+    fields: dict = field(default_factory=dict)      # its frontmatter; of a requirement: its progress
     capability: str | None = None       # of a requirement: the capability it is in
 
     @property
@@ -224,14 +225,20 @@ class Shop:
         live, retired = self._requirements(held)
         return live.get(requirement) or (held if requirement in retired else None)
 
+    def requirements(self, capability):
+        """{id: the requirement} of the live requirements of the capability `capability`, in its file's order."""
+        return self._requirements(capability)[0]
+
     def _requirements(self, held):
         """({id: the requirement}, the retired ids) of the capability `held`."""
         path = self.layout.capability(held.name)
 
         def read():
             found = spec_read.capability(path)
+            waiting = spec_unbuilt.listed(found.frontmatter)
             return {line.id: Artifact("%s#%s" % (held.name, line.id), "requirement", group.title,
-                                      self._lines(held.text, line.line_no), {}, held.name)
+                                      self._lines(held.text, line.line_no),
+                                      {"progress": "unbuilt" if line.id in waiting else "built"}, held.name)
                     for group in found.groups for line in group.requirements}, found.retired
         return self._kept("requirements", path, read) or ({}, [])
 

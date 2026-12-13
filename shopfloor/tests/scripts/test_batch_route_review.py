@@ -122,7 +122,33 @@ def test_a_breaking_scenario_repairs_every_task_of_each_item_whose_scenario_brok
     found = decide("batches#r344", run)
     assert [(r["task"], r["item"], r["file"]) for r in found] == [
         ("t1", "b1", ["q/test_q.py"]), ("t2", "b2", ["q/test_q.py"])], found
-    assert decide("batches#r376", run) is None and decide("batches#r373", run) is None
+    assert [decide("batches#r%d" % n, run) for n in (460, 461, 373)] == [None] * 3
+
+
+def test_a_scenario_of_no_item_repairs_the_tasks_that_break_it_and_the_last_for_what_they_break_together(
+        monkeypatch, tmp_path):
+    """r460, r461 (i1560): each test to the tasks in whose own workspace it fails, with its own failure, one that fails
+    in none to the last task with the batch's branch; a last task both repair is repaired once, with that branch."""
+    b, (one, two) = batch("building", "b1", "b2", "b3"), ("a.py::one", "a.py::two")
+    count, own = {"reason": None, "count": 1}, {"t2": [one]}
+    monkeypatch.setattr(batch_queries, "in_batch", lambda root, task: True)
+    monkeypatch.setattr(batch_refusals, "kept", lambda root, _key: count)
+    monkeypatch.setattr(batch_route_review.batch_broken, "tasks_of", lambda *_: [])
+    monkeypatch.setattr(batch_route_review.batch_broken, "alone", lambda *_: own)
+    run = batch_route_build.Run(tmp_path, b, reasons=[batch_route_review.BREAKING], names=[
+        "scenario:" + one, "scenario:" + two, "failure:1 == 2", "failure:3 == 4", "alone:a.py::fine"])
+
+    def repairs():
+        made = [dict(r, lines=[line]) for line in ("batches#r461", "batches#r460") for r in decide(line, run) or []]
+        return [(r["task"], r["scenario"], r["failure"], r["branch"]) for r in batch_route.merged(made)]
+    assert repairs() == [("t3", [two], ["3 == 4"], "batch-1"), ("t2", [one], ["1 == 2"], "batch-1-b2")]
+    own["t1"] = [one, two]
+    assert repairs() == [("t1", [one, two], ["1 == 2", "3 == 4"], "batch-1-b1"), ("t2", [one], ["1 == 2"], "batch-1-b2")]
+    own.clear()
+    own["t3"] = [one]
+    assert repairs() == [("t3", [two, one], ["3 == 4", "1 == 2"], "batch-1")]
+    count["count"] = 2
+    assert repairs() == [] and decide("batches#r373", run)["ends"]["names"] == ["scenario:" + one, "scenario:" + two]
 
 
 def test_a_conclude_refused_outside_the_findings_form_is_mended_then_reviewed_again_once(monkeypatch, tmp_path):

@@ -12,7 +12,7 @@ import json
 EVENTS = ["--output-format", "stream-json", "--verbose"]     # every event a line; -p takes stream-json only with verbose
 STRUCTURED = "StructuredOutput"     # the tool the schema is held by: an agent whose tools leave it out is held to none
 OUTCOMES = {"implementers.build": ["done", "refused"], "implementers.repair": ["done", "refused"],
-            "implementers.correct": ["done", "refused"], "implementers.look at": ["done", "failed"]}
+            "implementers.correct": ["done", "refused"]}
 ANY_OUTCOME = ["done", "refused", "failed"]     # of an operation with no template, as langgraph_nodes' `prompt` asks
 UNSTRUCTURED = "no structured_output in the final result"
 

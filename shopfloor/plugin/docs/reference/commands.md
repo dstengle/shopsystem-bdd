@@ -1086,7 +1086,9 @@ capability it is in, and on the page of an item in a batch or delivered for each
 under "Named by", the page links back to every other artifact that names the one you opened, by kind, each with its
 title; the item that brought a requirement is there on the requirement's page. So you follow the work from a review to
 its batch, its item and the words it came from, or from a requirement to the item that says why it exists, without
-leaving the pages. A tracked Python file opens by its path as its numbered lines, and beside each block of them stands a
+leaving the pages. The page of a capability starts with its purpose, then says how many of its requirements are built
+and holds its other details folded; each requirement's id is a link to its page, one that is not built is marked so, and
+a job a group of requirements serves is said with its job statement where the product holds it. A tracked Python file opens by its path as its numbered lines, and beside each block of them stands a
 link for each item the last commit of those lines cites in its `Item:` line; a block whose commits cite no item, or that
 is not committed yet, has none. The page of an item links each Python file its commits changed, where the file is now.
 The first page takes a few seconds in a large shop, as every artifact is read once. The command starts a server on this machine (127.0.0.1) alone, prints the page's address and answers

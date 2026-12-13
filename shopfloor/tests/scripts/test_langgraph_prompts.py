@@ -131,8 +131,7 @@ def test_no_implementer_prompt_resumes_the_batch_to_find_its_worktree():
     finish = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking", "errors": []}
     submit = dict(finish, node="batches.submit", reason="breaking scenario")
     for operation, because in (("implementers.build", None), ("implementers.repair", finish),
-                               ("implementers.repair", submit), ("implementers.correct", None),
-                               ("implementers.look at", submit)):
+                               ("implementers.repair", submit), ("implementers.correct", None)):
         said = filled(operation, {"review finding": "f3", "batch brief": "/b/brief.md"}, because)
         assert "work batch resume" not in said, (operation, because)
         assert "`git worktree list`, run from /ctx, prints" in said, (operation, because)
@@ -153,8 +152,7 @@ def test_every_implementer_prompt_names_what_its_node_s_grants_allow():
     refused = {"node": "batches.finish", "outcome": "refused", "reason": "chore breaking", "errors": []}
     submit = dict(refused, node="batches.submit", reason="breaking scenario")
     for operation, because in (("implementers.build", None), ("implementers.repair", refused),
-                               ("implementers.repair", submit), ("implementers.correct", None),
-                               ("implementers.look at", submit)):
+                               ("implementers.repair", submit), ("implementers.correct", None)):
         said = filled(operation, {"review finding": "f3"}, because)
         assert lp.PROMPT_TOOLS in said, operation
     assert "one python3 or git command a call" in lp.PROMPT_TOOLS and "no cd" in lp.PROMPT_TOOLS
@@ -170,40 +168,33 @@ def test_an_implementer_prompt_says_an_argument_with_a_backtick_or_a_dollar_is_s
     assert lp.PROMPT_TOOLS in filled("implementers.build", {})
 
 
-def test_a_look_at_is_asked_as_the_workflow_s_judge_of_its_look_at_failure_step():
-    """r374 (i1417): the failed tests of no item, each one's failure, the batch's workspace and the batch brief, as
-    work batch advance's `look at failure` step gives them to batch.js's judge; its reply done or failed."""
-    submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
-    said = filled("implementers.look at", {"scenario": ["t.py::s"], "failure": ["E  assert 1 == 2"],
-                                           "workspace": "/w/batch-7", "batch brief": "/b/brief.md"}, submit)
-    assert said.startswith("You settle one step of batch-7 that needs a judgement: you fix the failed tests it names "
-                           "in the workspace it gives")
-    assert '"instruction": "look at failure"' in said and '"failed tests": [\n    "t.py::s"' in said
-    assert "E  assert 1 == 2" in said and '"workspace": "/w/batch-7"' in said and "/b/brief.md" in said
-    assert said.endswith(lp.PROMPT_LOOKED) and "give your outcome" in lp.PROMPT_LOOKED and "`failed`" in lp.PROMPT_LOOKED
+BROKE = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": [
+    {"reason": "breaking scenario", "names": ["scenario:t.py::s", "scenario:t.py::other", "failure:E  1", "failure:E  2"]}]}
 
 
-def test_a_look_at_never_submits_and_replies_done_or_failed():
-    """i1422: the look at fixes the failed tests in the workspace it is given and runs only those, never work batch
-    review nor the whole suite, never submits (the driver submits again, r371), and replies done or failed; it no
-    longer points at building-a-batch's steps 5-7, which lead to work batch review."""
-    submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
-    said = filled("implementers.look at", {"scenario": ["t.py::s"], "workspace": "/w/batch-7"}, submit)
-    assert "never work batch review, never the whole suite" in said and "never submit the batch" in said
-    assert "steps 5-7" not in said and "building-a-batch" not in said and "work batch park" not in said
-    assert "the driver submits it again" in said and said.endswith(lp.PROMPT_LOOKED)
+def test_a_task_that_breaks_a_test_of_no_item_alone_is_asked_for_its_own_tests_with_their_failure():
+    """r460 (i1560): the tests its own workspace breaks, not every one the submit named, each one's failure and the
+    batch brief, on its own branch, never submitting (i1422)."""
+    said = filled("implementers.repair", {"scenario": ["t.py::s"], "failure": ["E  assert {1} == 2"], "file": [],
+                                          "batch brief": "/b/brief.md"}, BROKE)
+    assert said.startswith("You fix task t2 of batch-7 (item i9, branch batch-7-i9) in its worktree")
+    assert 'failed on batch-7-i9: fix the failed tests ["t.py::s"]' in said and "t.py::other" not in said
+    assert "E  assert {1} == 2" in said and "The batch brief is /b/brief.md." in said
+    assert "never work batch review, never the whole suite" in said and said.endswith(lp.PROMPT_REPLY)
 
 
-def test_a_look_at_commits_its_fix_on_the_branch_of_a_task():
-    """i1433: the look at commits its fix on the branch of the task whose change it fixes (the first task's when
-    none), in that task's worktree, never only in the batch's workspace, over which the next submit rebuilds and merges
-    the tasks' branches; i1434: an edit left uncommitted there is discarded."""
-    submit = {"node": "batches.submit", "outcome": "refused", "reason": "breaking scenario", "errors": []}
-    said = filled("implementers.look at", {"scenario": ["t.py::s"], "workspace": "/w/batch-7"}, submit)
-    assert "commit your fix on the branch of the task whose change it fixes (the first task's when none)" in said
-    assert "in that task's worktree (`git worktree list`, run from /ctx, prints it)" in said
-    assert "never only in the batch's workspace" in said and "rebuilds over the batch's workspace and merges the tasks' branches into it" in said
-    assert "any edit you leave uncommitted in the batch's workspace is discarded" in said      # i1434
+def test_the_last_task_is_told_the_tasks_break_a_test_together_and_where_its_fix_goes():
+    """r461 (i1560): the batch's branch, which holds every task's change, named as where the test fails, the fix
+    committed on the task's own branch in its worktree (i1433), an edit left in the batch's discarded (i1434)."""
+    said = filled("implementers.repair", {"scenario": ["t.py::s"], "failure": ["E  assert 1 == 2"], "file": [],
+                                          "branch": "batch-7", "batch brief": "/b/brief.md"}, BROKE)
+    assert said.startswith("You fix task t2 of batch-7 (item i9, branch batch-7-i9) in its worktree")
+    assert "failed on batch-7, the batch's branch with every task's branch merged" in said
+    assert "the tasks' changes break it together, and its repair is yours, the last task's" in said
+    assert "Commit your fix on batch-7-i9, in your task's worktree" in said
+    assert "never only in the batch's worktree" in said and "an edit left there is discarded" in said
+    assert "E  assert 1 == 2" in said and "/b/brief.md" in said and "ends with `Item: i9`" in said
+    assert "A feature file (a path under the features folder) is never part of the merge" in said       # i1504
 
 
 def test_a_build_fixes_a_mismatch_its_change_made_on_its_branch_before_done():

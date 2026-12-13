@@ -55,8 +55,7 @@ def schema(args):
 
 @pytest.mark.parametrize(("operation", "outcomes"), [
     ("implementers.build", ["done", "refused"]), ("implementers.repair", ["done", "refused"]),
-    ("implementers.correct", ["done", "refused"]), ("implementers.look at", ["done", "failed"]),
-    ("notes.sort", ["done", "refused", "failed"])])
+    ("implementers.correct", ["done", "refused"]), ("notes.sort", ["done", "refused", "failed"])])
 def test_an_agent_is_prompted_with_the_reply_schema_of_its_operation(claude, operation, outcomes):
     started = claude(final(structured_output=DONE))
     nodes.run_agent("a", "go", operation=operation)
@@ -70,8 +69,8 @@ def test_an_agent_is_prompted_with_the_reply_schema_of_its_operation(claude, ope
 def test_the_runtime_gives_an_agent_the_schema_of_its_node_s_operation(claude, monkeypatch):
     monkeypatch.setattr(rt, "GRAPH", {"nodes": []})
     started = claude(final(structured_output=DONE))
-    rt.once({"operation": "implementers.look at", "invokes": {"plugin agent": "batch-implementer"}}, None, None, {})
-    assert schema(started[0])["properties"]["outcome"]["enum"] == ["done", "failed"]
+    rt.once({"operation": "implementers.repair", "invokes": {"plugin agent": "batch-implementer"}}, None, None, {})
+    assert schema(started[0])["properties"]["outcome"]["enum"] == ["done", "refused"]
 
 
 def test_every_agent_prints_its_events_and_a_reviewer_kept_at_a_findings_file_has_no_schema(claude, tmp_path):
@@ -151,9 +150,9 @@ def test_the_reply_file_the_route_reads_holds_the_report(claude, monkeypatch, tm
 def test_the_prompts_ask_for_the_prose_and_the_outcome_and_for_no_json_in_the_text():
     run = {"batch": "batch-7", "task": "t2", "item": "i9"}
     asked = [nodes.prompt({"operation": o, "grants": None}, run, None) for o in (
-        "implementers.build", "implementers.repair", "implementers.correct", "implementers.look at", "notes.sort")]
-    assert asked[0].endswith(lp.PROMPT_REPLY) and asked[3].endswith(lp.PROMPT_LOOKED)
+        "implementers.build", "implementers.repair", "implementers.correct", "notes.sort")]
+    assert all(words.endswith(lp.PROMPT_REPLY) for words in asked[:3])
     for words in asked:
         end = words[-400:]
         assert "JSON" not in end and "outcome" in end and "reason" in end and "`done`" in end, end
-    assert "`open question`" in lp.PROMPT_REPLY and "question" in lp.PROMPT_REPLY and "`failed`" in lp.PROMPT_LOOKED
+    assert "`open question`" in lp.PROMPT_REPLY and "question" in lp.PROMPT_REPLY

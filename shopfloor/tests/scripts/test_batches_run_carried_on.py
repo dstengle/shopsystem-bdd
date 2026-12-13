@@ -12,7 +12,7 @@ on by the real commands from the worktree a killed implementer leaves.
 
 Every node can stop in every way; how, where it is not plain:
 - An agent is refused with a reason other than `open question`, which parks its item and stops nothing; an implementer
-  can also reply failed (batches r356-r358, r372).
+  can also reply failed (batches r356-r358).
 - finish and submit are refused for a reason no repair takes; submit also for a scenario of no item's that breaks
   twice in a row (r373), and conclude for a third reply outside the findings form (r452).
 - A broken node ends its run refused, the route taking no `broken` outcome; a command's `bad usage` ends it broken.
@@ -73,8 +73,9 @@ CASES = [
           task="t2", shared=True),
     *case("batches.submit", (*COMMAND, "bad usage"), TO_REVIEW, "review change"),
     *case("batches.submit", DONE, ["review change"], "review change", after=True),
-    *case("implementers.look at", AGENT, [], "look at failure", breaks=1),
-    *case("implementers.look at", AGENT, TO_REVIEW, "review change", after=True, breaks=1),
+    *case("implementers.repair", AGENT, [], "look at failure", name="repair of a scenario of no item", task="t2", breaks=1),
+    *case("implementers.repair", AGENT, TO_REVIEW, "review change", name="repair of a scenario of no item after",
+          after=True, task="t2", breaks=1),
     *case("batches.brief", COMMAND, ["review change"], "review change"),
     *case("batches.brief", DONE, [], "review change", after=True),
     *case("reviews.review", ("broken", "killed"), [], "review change"),

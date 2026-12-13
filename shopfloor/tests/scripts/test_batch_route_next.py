@@ -2,10 +2,8 @@
 `work batch next`'s poll (batch_next) and `work batch route`'s decisions (batch_route's `taken`, each one's `decide`)
 for the node run that leaves the batch in that state ask for the same: the operation that answers the instruction, and
 every thing the step names (tasks, batch brief, files, branch, kept change, scenarios, review findings).
-
-A row with `instead` is a difference the lines make on purpose, its `lines` the ones that make it; those are the only
-ones allowed. A state where the routers differ and no line says why is a defect to report: it gets no row, and no
-`instead`, here."""
+A row with `instead` is a difference the lines make on purpose, its `lines` the ones that make it; no other is allowed.
+A state where the routers differ and no line says why is a defect to report: it gets no row, and no `instead`, here."""
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 
@@ -34,7 +32,7 @@ from batch_plan import Batch, Task
 ANSWERS = {"prepare task": "batches.resume", "build task": "implementers.build", "finish task": "batches.finish",
            "submit batch": "batches.submit", "review change": "batches.brief",
            "fix finding": "implementers.correct", "fix task": "implementers.repair",
-           "look at failure": "implementers.look at", "park item": "batches.park",
+           "look at failure": "implementers.repair", "park item": "batches.park",
            "abandon batch": "batches.abandon", "stop": None}
 CHANGE = "https://x/pull/1"
 SIDE = 'def5678 "from a side branch"'
@@ -60,6 +58,7 @@ class State:
     merged: dict = field(default_factory=dict)      # task -> the task whose branch its line merges
     failed: tuple = ()              # the tests the last submit's run failed
     broke: tuple = ()               # the items whose scenarios they are
+    alone: tuple = ()               # the tasks in whose own workspaces they fail, of no item's
     fixed: bool = False             # whether a fix came after that submit
     submits: int = 0                # the batch's refused submits in a row
 
@@ -84,8 +83,7 @@ class Row:
     instead: object = None          # on purpose: the route's own answer, its requests or its end
 
 
-def own_change(branch):
-    """The kept change that cites no item on the branch's own line, as git names it."""
+def own_change(branch):      # the kept change that cites no item on the branch's own line, as git names it
     return 'abc000%s "its own"' % branch[-1]
 
 
@@ -129,8 +127,7 @@ ROWS = {
         "done done pending", parked=("b3",), findings=(("f1", "b1"), ("f2", "b2")), corrected=("f1",))),
     "corrected": Row("submit batch", "implementers.correct", "done", "r269",
                      State("done done", findings=(("f1", "b1"),), corrected=("f1",))),
-    "looked at and fixed": Row("submit batch", "implementers.look at", "done", "r371",
-                               State("done done", failed=BROKE, fixed=True, submits=1)),
+    "resumed, fixed": Row("submit batch", RESUME, "done", "r411", State("done done", failed=BROKE, fixed=True, submits=1)),
     "entry, in review": Row("review change", RUN, None, "r326", State("done", "in-review")),
     "submitted": Row("review change", SUBMIT, "done", "r284", State("done", "in-review")),
     "concluded, findings to fix": Row("fix finding", "reviews.conclude", "done", "r312",
@@ -150,8 +147,10 @@ ROWS = {
                                                    merged={"t2": "t1"}, submits=2), BARE),
     "an item's scenario broke": Row("fix task", SUBMIT, "refused", "r344",
                                     State("done done", failed=BROKE, broke=("b2",), submits=1), BREAKING),
-    "a scenario of no item broke": Row("look at failure", SUBMIT, "refused", "r376",
-                                       State("done done", failed=BROKE, submits=1), BREAKING),
+    "of no item, one task's": Row("look at failure", SUBMIT, "refused", "r460",
+                                  State("done done", failed=BROKE, alone=("t1",), submits=1), BREAKING),
+    "of no item, no task's own": Row("look at failure", SUBMIT, "refused", "r461",
+                                     State("done done", failed=BROKE, submits=1), BREAKING),
 
     # On purpose: a correction under way is not asked for again (r402, r403), the poll knows of none.
     "parked, a correction under way": Row("fix finding", "batches.park", "done", "", State(
@@ -213,6 +212,7 @@ def stand(monkeypatch, root, state):
             (batch_broken, "failed", lambda *_: list(state.failed)),
             (batch_broken, "fixed", lambda *_: state.fixed),
             (batch_broken, "tasks_of", lambda _root, _batch, held: [t for t in held if t.item in state.broke]),
+            (batch_broken, "alone", lambda *_: dict.fromkeys(state.alone, state.failed)),
             (batch_refusals, "kept", lambda *_: {"reason": "why" if state.submits else None,
                                                  "count": state.submits})):
         monkeypatch.setattr(module, name, stood)

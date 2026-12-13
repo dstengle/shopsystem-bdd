@@ -1,11 +1,11 @@
-"""Handlers of batches' submit lines of a breaking scenario routed (r344, r345, i1367, decision 0193), first in their
+"""Handlers of batches' submit lines of a breaking scenario routed (r344, r373, i1367, decision 0193), first in their
 keys' chains: over batches_world's batch, the scenario of an item that breaks (batches_handlers4's `failing`, the
 suite batches_handlers_next's `failing_suite` fails naming the item's scenario test) or the scenario of no item
 (batches_handlers_reach's failing test of the fixture's `review` capability); `the item i1 does not have the task t3`
 a task of the world's own in-batch item. The When leaves the batch as the reply does, `work batch review --json`
 refused with the `breaking scenario` reason, then routes the refused submit, `work batch route <batch> --from
 batches.submit --outcome refused --reply <file> --json`, the reply the refusal's envelope; the Thens read the route's
-repairs of r344, one of each task of the item and none of another item's task, or its end of r345, the run refused
+repairs of r344, one of each task of the item and none of another item's task, or its end of r373, the run refused
 naming the scenario's test."""
 import json
 import sys
@@ -15,7 +15,7 @@ from plumbing import layout
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g344", "g373", "g376"}
+GROUPS = {"g344", "g373", "g460", "g461"}      # of g460 and g461 the When alone: batches_handlers_route_tasks
 BREAKING = "breaking scenario"
 
 
@@ -90,7 +90,7 @@ def submit_refused(step):
     _shape(step)
     batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
     before = step.context.get("submit refused", {}).get("before", [])
-    for _ in before[1:]:     # the batch's earlier refused submits in a row (r373, r376)
+    for _ in before[1:]:     # the batch's earlier refused submits in a row (r373, r460)
         earlier = T.run_batch(step, "review", batch, "--json")
         assert earlier.returncode != 0, (earlier.stdout, earlier.stderr)
     done = T.run_batch(step, "review", batch, "--json")

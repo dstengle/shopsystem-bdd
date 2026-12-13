@@ -252,29 +252,6 @@
       ]
     },
     {
-      "operation": "implementers.look at",
-      "invokes": {
-        "plugin agent": "batch-implementer"
-      },
-      "grants": {
-        "permission mode": "dontAsk",
-        "allowed tools": [
-          "Read",
-          "Glob",
-          "Grep",
-          "Edit",
-          "Write",
-          "Bash(python3:*)",
-          "Bash(git:*)",
-          "Bash(grep:*)",
-          "Bash(sed -n:*)",
-          "Bash(head:*)"
-        ]
-      },
-      "role": "judge",
-      "parameters": []
-    },
-    {
       "operation": "reviews.mend",
       "invokes": {
         "plugin agent": "pr-reviewer"
