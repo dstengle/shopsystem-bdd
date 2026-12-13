@@ -15,7 +15,7 @@ import spec_page_code
 import spec_page_requirement
 from plumbing.shop_refused import Refused
 from spec_page_names import Names
-from spec_page_shell import address, anchor, box_of, shell  # noqa: F401  (address: the tests')
+from spec_page_shell import address, anchor, around, box_of, shell  # noqa: F401  (address: the tests')
 from spec_pages import candidates, held
 from spec_requirement_history import APPLIED
 
@@ -48,24 +48,40 @@ class Writer:
 
     def __init__(self, shop, page):
         self.shop, self.page = shop, page
-        self.statements = None      # the job statements of the product, on a capability's page (spec_page_capability)
+        self.statements = self.group = None     # of a capability's page (spec_page_capability): the job statements of
+        self.around = around                    # the product, and the requirement group being written
 
-    def link(self, mention, artifact, shown=None, **marks):
-        """The link for `mention`, read as `shown` where the text writes it shorter, with the passage it `marks`."""
+    def link(self, mention, artifact, shown=None, at=None, **marks):
+        """The link for `mention`, read as `shown` where the text writes it shorter, with the passage it `marks`; `at`,
+        the name whose address it is, where that is not the artifact's own."""
         entry = {"for": " ".join(mention.split()), "opens": artifact.name, **marks}
         if entry not in self.page.links:
             self.page.links.append(entry)
-        return anchor(artifact.name, shown or mention)
+        return anchor(at or artifact.name, shown or mention)
 
     def holds(self, requirement, shown):
         """The HTML `shown` of an item's own line or a capability's of `requirement`, `[r<n>] ...`, its id a link, on a
-        capability's page with the unbuilt mark of one that is not built."""
-        ident, mark = requirement.partition("#")[2], ""
+        capability's page as spec_page_capability writes it."""
+        ident = requirement.partition("#")[2]
         for _, _, found in self.shop.mentions(requirement):
-            if self.page.artifact.kind == "capability":
-                mark = spec_page_capability.mark(self.page, found)
-            shown = shown.replace("[%s]" % ident, "[%s]%s" % (self.link(requirement, found, ident), mark), 1)
+            link = self.link(requirement, found, ident)
+            shown = (spec_page_capability.line(self, found, shown, link) if self.page.artifact.kind == "capability" else
+                     shown.replace("[%s]" % ident, "[%s]" % link, 1))
         return shown
+
+    @staticmethod
+    def headings(lines):
+        """[(the index of a line, its level)] of the headings of a Markdown text, none of them in a fence."""
+        out, fence = [], None
+        for at, line in enumerate(lines):
+            found = FENCE.match(line)
+            if fence:
+                fence = None if line.startswith(fence) and not line.strip("` ") else fence
+            elif found:
+                fence = found.group(1)
+            elif HEAD.match(line):
+                out.append((at, len(HEAD.match(line).group(1))))
+        return out
 
     def said(self, text, alone=False):
         """`text` escaped, each mention of another artifact a link."""

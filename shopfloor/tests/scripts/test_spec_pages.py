@@ -86,6 +86,8 @@ def test_a_page_shows_every_word_of_its_artifact(held, shop, served):
     status, page = served(spec_page_html.address(held.name))
     assert status == 200 and "%s</strong>" % held.name in page
     text = spec_pages.Shop(shop).find(held.name).text.replace("```text", "```")     # a fence's language is markup
+    if "\nkind: capability\n" in text:      # so is the number of a group, and a job is a heading of its own (i1565)
+        text = re.sub(r"(?m)^### \[g\d+\] |^serves:", "", text)
     assert not set(words(text)) - set(shown(page))
     assert not set(words("%s %s %s" % (held.kind, held.title, held.status or ""))) - set(shown(page))
 
@@ -133,9 +135,10 @@ def test_the_links_alone_lead_from_a_requirement_to_the_person_s_words(served):
 def test_the_page_of_a_capability_leads_into_its_requirements(shop, served):
     page = served("/kitchen")[1]
     assert links(page)["r3"] == "/kitchen%23r3" and "Built: 2 of 3 requirements" in page
-    assert re.findall(r"<li>\[<a [^>]*>(r\d+)</a>\] <span class=\"unbuilt\">not built yet</span> When", page) == ["r3"]
+    assert re.findall(r"<li><small class=\"id\"><a [^>]*>(r\d+)</a></small> <span class=\"unbuilt\">not built yet</span> When",
+                      page) == ["r3"]
     assert "<strong>stir-soup</strong>: When the soup is hot" in page and "stir &lt;it&gt; in time" in page
-    assert page.index("What the kitchen does.") < page.index("<details") < page.index("retired") < page.index("g2]")
+    assert page.index("What the kitchen does.") < page.index("<details") < page.index("retired") < page.index(">A drawer opened")
     assert "unbuilt\"" not in served("/i1")[1] and back(served("/kitchen%23r3")[1]) == {}
 
 
@@ -145,7 +148,8 @@ def test_a_capability_opens_whatever_its_product_and_its_requirements(shop, serv
     path = lay.capability("kitchen")
     path.write_text(path.read_text().replace("serves: stir-soup", "serves: job/ex.com/prod/stir-soup, rest\ngraph: a.b"))
     page = served("/kitchen")[1]
-    assert '<strong>rest</strong></p>\n<p>graph: a.b</p>' in page and "job/ex.com/prod/stir-soup</strong></p>" in page
+    assert '<strong>rest</strong></p>' in page and "<p>graph: a.b</p>" in page
+    assert [">%s</strong></h3>" % job in page for job in ("stir-soup", "rest")] == [True, True]
     lay.product.unlink()
     path.write_text(path.read_text().partition("## Behaviour")[0].replace("unbuilt: [r3]", "unbuilt: []"))
     page = served("/kitchen")[1]

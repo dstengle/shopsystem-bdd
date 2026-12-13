@@ -16,9 +16,10 @@ NAMED = re.compile(r"(?:.*/)?([a-z0-9-]+)[# ](r[1-9]\d*)")
 
 
 def others(writer, names):
-    """The HTML of a link for each requirement of `names` the shop knows, with its title."""
+    """The HTML of a link for each requirement of `names` the shop knows, with its title; of one whose words are lost, to
+    its own address all the same, where its capability says that it is retired."""
     found = [(name, writer.shop.readable(name)) for name in names]
-    return ", ".join("%s %s" % (writer.link(name, to), html.escape(to.title) if to.name == name else "")
+    return ", ".join("%s %s" % (writer.link(name, to, at=name),html.escape(to.title) if to.name == name else "")
                      for name, to in found if to).strip()
 
 
