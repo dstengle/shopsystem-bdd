@@ -1,18 +1,20 @@
 """The page of an artifact (capability pages, i1536): `opened(root, name)` gives what it holds, the artifact name asked
 for, its kind, title, status and whole text, a link for each artifact its text names or, an item's, each requirement it
 holds and each Python file its commits changed, and apart from them a link back for each other artifact that names it (i1539), with its HTML; what it shows of
-Python files is spec_page_code's (i1538). Any other text is Markdown, rendered as far as the shop's files use it:
+Python files is spec_page_code's (i1538), and the page of a capability spec_page_capability's (i1556); the HTML around
+it is spec_page_shell's. Any other text is Markdown, rendered as far as the shop's files use it:
 frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written. Every character of
 the text is escaped, so that a file's own HTML is read and never run."""
 import html
 import re
 from dataclasses import dataclass, field
 from itertools import groupby
-from urllib.parse import quote
 
+import spec_page_capability
 import spec_page_code
 from plumbing.shop_refused import Refused
 from spec_page_names import Names
+from spec_page_shell import address, anchor, shell  # noqa: F401  (address: the server's)
 from spec_pages import candidates, held
 
 # the states of an item whose lines are the specification's: the id of a line only proposed may since be another's
@@ -23,17 +25,6 @@ HEAD = re.compile(r"^(#{1,6}) +(.*)$")
 BULLET = re.compile(r"^(?:[-*]|\d+[.)]) +")
 RULE = re.compile(r"^\|[ :|-]+$")
 INLINE = re.compile(r"(?P<tick>`+)(?P<code>.+?)(?P=tick)(?!`)|\*\*(?P<bold>.+?)\*\*", re.DOTALL)
-STYLE = """body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif;color:#222}
-header{border-bottom:1px solid #ccc;margin-bottom:1.5rem}h1{font-size:1.5rem;line-height:1.3}
-.kind{color:#666}.status{background:#e8eef7;border-radius:1rem;padding:.1rem .7rem}
-table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ddd;padding:.25rem .6rem;text-align:left;
-vertical-align:top;overflow-wrap:anywhere}.fields{font-size:.85rem;color:#555}
-pre{background:#f6f6f6;padding:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}code{background:#f6f6f6}
-blockquote{border-left:4px solid #bbb;margin-left:0;padding-left:1rem}a{color:#0b57d0}
-.back,.files{border-top:1px solid #ccc;margin-top:2rem}""" + spec_page_code.STYLE
-SHELL = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
-         '<meta name="viewport" content="width=device-width"><title>%s</title><style>%s</style></head>\n'
-         "<body>\n%s\n</body></html>\n")
 
 
 @dataclass
@@ -51,21 +42,6 @@ class Page:
                 "links_back": [{"for": b.name, "kind": b.kind, "title": b.title} for b in self.back]}
 
 
-def address(name):
-    """The path of the page of the artifact `name`."""
-    return "/" + quote(name, safe="/")
-
-
-def anchor(name, shown):
-    """The HTML link to the page of the artifact `name`, read as `shown`."""
-    return '<a href="%s">%s</a>' % (html.escape(address(name)), html.escape(shown))
-
-
-def shell(title, body):
-    """A whole HTML page of `body`."""
-    return SHELL % (html.escape(title), STYLE, body)
-
-
 class Writer:
     """The HTML of one page's text, each link it writes noted in the page's `links`, once for each mention."""
 
@@ -80,7 +56,7 @@ class Writer:
         return anchor(artifact.name, shown or mention)
 
     def holds(self, requirement, shown):
-        """The HTML `shown` of an item's own line of `requirement`, `[r<n>] ...`, its id a link."""
+        """The HTML `shown` of an item's own line or a capability's of `requirement`, `[r<n>] ...`, its id a link."""
         ident = requirement.partition("#")[2]
         for _, _, found in self.shop.mentions(requirement):
             shown = shown.replace("[%s]" % ident, "[%s]" % self.link(requirement, found, ident), 1)
@@ -116,7 +92,7 @@ class Writer:
         return '<table class="fields">\n%s\n</table>' % "\n".join(rows)
 
     def blocks(self, lines, held=None):
-        """The HTML of the lines of a Markdown text; `held`, the requirement each line of an item's own writes."""
+        """The HTML of the lines of a Markdown text; `held`, the requirement each line of an item's own or of a capability writes."""
         out, at = [], 0
         while at < len(lines):
             line = lines[at]
@@ -284,8 +260,12 @@ def opened(root, name, names=None):
     if artifact.capability:
         out.append("<p>In the capability %s</p>" % writer.link(artifact.capability, shop.find(artifact.capability)))
     out.append("</header>")
-    out += [writer.fields(head)] if head else []
-    out.append("<main>\n%s\n</main>" % (spec_page_code.code(writer) if python else writer.blocks(body, holds)))
+    if artifact.kind == "capability":
+        shown = spec_page_capability.main(writer, head, body)
+    else:
+        out += [writer.fields(head)] if head else []
+        shown = spec_page_code.code(writer) if python else writer.blocks(body, holds)
+    out.append("<main>\n%s\n</main>" % shown)
     out += [spec_page_code.changed(writer)] if artifact.kind == "item" else []
     out += [back(made.back)] if made.back else []
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out))

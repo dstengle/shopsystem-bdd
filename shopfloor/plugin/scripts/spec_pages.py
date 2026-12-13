@@ -224,6 +224,10 @@ class Shop:
         live, retired = self._requirements(held)
         return live.get(requirement) or (held if requirement in retired else None)
 
+    def requirements(self, capability):
+        """{id: the requirement} of the live requirements of the capability `capability`, in its file's order."""
+        return self._requirements(capability)[0]
+
     def _requirements(self, held):
         """({id: the requirement}, the retired ids) of the capability `held`."""
         path = self.layout.capability(held.name)
