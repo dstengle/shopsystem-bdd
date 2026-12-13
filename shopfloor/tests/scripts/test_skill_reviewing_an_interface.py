@@ -73,6 +73,8 @@ def test_a_round_is_prepared_by_title_and_sample():
 def test_a_persona_has_the_browser_alone_and_reports_by_task():
     step = step_holding("**Run the round.**")
     for words in ("fresh `shopfloor:interface-persona` agent", "no files and no code",
+                  "the list of actions from \"The browser\"", "each call starts from a fresh browser",
+                  "repeats the steps before it",
                   "neither what changed nor the earlier findings", "succeeded", "partly", "failed", "BLOCKS", "HURTS", "POLISH", "what to keep", "the one change"):
         assert words in step, words
 
