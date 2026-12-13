@@ -56,7 +56,8 @@ def test_every_link_of_the_front_page_opens_and_it_is_of_the_files_as_they_stand
     with ThreadingHTTPServer((spec_page_server.HOST, 0), spec_page_server.handler(shop)) as serving:
         threading.Thread(target=serving.serve_forever, daemon=True).start()
         try:
-            links = set(re.findall(r'<a href="([^"]*)">', asked(serving.server_port, "/")[1]))
+            found = set(re.findall(r'<a href="([^"]*)">', asked(serving.server_port, "/")[1]))
+            links = {link for link in found if not link.startswith("#")}       # the others stay on the page (i1581)
             assert links == {"/" + name for names in (
                 F.CAPABILITIES, *F.IN_FLIGHT.values(), *([batch, *items] for batch, _, items in F.RECENT)) for name in names}
             assert {asked(serving.server_port, link)[0] for link in links} == {200}
@@ -72,9 +73,9 @@ def test_the_newcomer_s_part_comes_first_and_every_word_is_escaped(shop):
     places = [page.index(words) for words in (
         "<h1>prod</h1>", '<p class="purpose">A meal on &lt;time&gt;.</p>', "For the cook, the guest", "stir &lt;it&gt;",
         "Served by", '<a href="/kitchen">Kitchen</a> <span class="count">2 of 3 built</span>',
-        "What the kitchen does.", "In flight",
+        "What the kitchen does.", "In flight</h2>",
         "Started epics", '<a href="/epic-12">epic-12</a> The started &lt;epic&gt;', "Open batch", "Ready items",
-        '<a href="/i8">i8</a> An item that is ready &amp; waits', "What changed recently",
+        '<a href="/i8">i8</a> An item that is ready &amp; waits', "What changed recently</h2>",
         '<a href="/batch-11">batch-11</a> <span class="date">merged on 2026-02-06</span>',
         '<a href="/i12">i12</a> What i12 &lt;brought&gt;', '<a href="/batch-10">batch-10</a>')]
     assert places == sorted(places)
