@@ -1,12 +1,14 @@
-"""shipped_graph (batches r455, graphs r81, r82, i1546): the graph the plugin ships for batches.run is the one this
-context's specification declares, its audit; it holds nothing of the checkout that wrote it; the program written from
-it runs in the context's folders, with the context's program where its CLI adapter contract names one and else the
-plugin's; a specification that declares no graph for the operation is refused."""
+"""shipped_graph (batches r455, graphs r81, r82, i1546, i1561): the graph the plugin ships for batches.run is the one
+this context's specification declares, its audit; it holds nothing of the checkout that wrote it; the program written
+from it runs in the context's folders, always with the plugin's own programs, where a graph the context declares itself
+is run with those its CLI adapter contract names; a specification that declares no graph for the operation is
+refused."""
 import ast
 import json
 import re
 
 import domain_model
+import langgraph_target
 import plugin_found
 import pytest
 import shipped_graph
@@ -37,11 +39,25 @@ def test_its_program_takes_the_context_s_folders_and_the_plugin_s_programs(tmp_p
     assert programs(source) == {"work": str(plugin_home.script("work"))}
 
 
-def test_a_program_the_context_s_contract_names_is_the_context_s(tmp_path):
+@pytest.fixture
+def product(tmp_path):
+    """A context whose CLI adapter contract names programs of its own, one of them `work`."""
     contract = layout.located(tmp_path).adapter_contracts / "cli.toml"
     contract.parent.mkdir(parents=True)
-    contract.write_text('[programs]\nwork = "bin/work"\n')
-    assert programs(shipped_graph.source(tmp_path, OPERATION)) == {"work": str(tmp_path.resolve() / "bin" / "work")}
+    contract.write_text('[programs]\nwork = "bin/work"\nnotes = "bin/notes"\n')
+    return tmp_path
+
+
+def test_a_program_the_context_s_contract_names_is_still_the_plugin_s(product):
+    assert programs(shipped_graph.source(product, OPERATION)) == {"work": str(plugin_home.script("work"))}
+
+
+def test_a_graph_the_context_declares_keeps_its_contract_s_programs(product, monkeypatch):
+    graph = json.loads(plugin_home.graph(OPERATION).read_text())
+    monkeypatch.setattr(langgraph_target, "routed", lambda root, operation: (graph, []))
+    found, _ = langgraph_target.written(product, OPERATION)
+    own = product.resolve() / "bin"
+    assert programs(found["source"]) == {"work": str(own / "work"), "notes": str(own / "notes")}
 
 
 @pytest.mark.parametrize("how", ["--write", "--check"])
