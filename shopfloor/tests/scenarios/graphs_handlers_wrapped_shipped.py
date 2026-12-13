@@ -106,6 +106,9 @@ def differs_not(step):
     return None
 
 
+sys.modules["vocab"].handler("ThenDoesNot", "differ")(P.untaken)     # `features vocab --check`
+
+
 @W.local("ThenExitsErr")
 def fails(step):
     if not mine(step):
