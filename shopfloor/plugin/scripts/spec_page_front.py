@@ -11,7 +11,7 @@ from model_product import name_of
 from plumbing import shop_files
 from plumbing.shop_refused import Refused
 from spec_page_names import order
-from spec_page_shell import anchor, shell
+from spec_page_shell import anchor, box_of, shell
 from spec_pages import Shop, heading
 
 ENDED = ("merged", "abandoned")     # the statuses of a batch that is open no more
@@ -31,7 +31,7 @@ class Front:
 
     def as_dict(self):
         return {"kind": "front page", "title": self.title, "product": self.product, "product_unread": self.unread,
-                "capabilities": self.capabilities, "links": self.links}
+                "search_box": box_of(), "capabilities": self.capabilities, "links": self.links}
 
     def link(self, artifact, shown, **marks):
         """The HTML link for `artifact`, read as `shown`, noted with the job statement it `marks`."""

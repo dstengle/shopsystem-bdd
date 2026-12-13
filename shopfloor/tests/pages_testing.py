@@ -6,7 +6,8 @@ of the shop and that identify none; `NAMED_BY` says which other artifacts name e
 makes, in the git repository `root` is in, the commits that change its Python files (i1538): `PASSAGES` says which items
 each passage of one is to be marked with, and `CHANGED` which Python files the commits of an item changed; before
 them, `kitchen#r1` taken out of the file of its capability, which retires it. `BROUGHT`, `REPLACED`, `SCENARIO` and
-`module` say what the page of a requirement is to give besides its own line (i1557)."""
+`module` say what the page of a requirement is to give besides its own line (i1557), `SEARCHES` what a search phrase
+matches and `UNMATCHED` the phrases that match nothing (i1558)."""
 import subprocess
 from collections import namedtuple
 
@@ -76,6 +77,19 @@ BROUGHT = {"kitchen#r2": ("i1", "batch-4"), "kitchen#r5": ("i1", "batch-4")}
 REPLACED = {"kitchen#r2": "kitchen#r1"}
 RETIRED = ("kitchen#r1", "kitchen#r5")
 SCENARIO = ["Given a drawer d1 that says <open>", "When the person opens the drawer d1", "Then the spoon is returned"]
+
+# {a search phrase: the artifacts it matches (i1558)}: the one it names first, then those whose name and title hold its
+# words, then those that hold them in their text; and the phrases that match none, a part of a word among them
+SEARCHES = {"i1": ["i1", "i2", "epic-6", "batch-4"], "oiled DRAWERS": ["design-decision/drawers-are-oiled", "i2"],
+            "kitchen#r2": ["kitchen#r2", "i2"], "review 1 of batch-4": ["batch-4/review-1", "i2"],
+            "<loudly>, slams": ["i1", "kitchen#r5"], "Tuesday opens": ["i1"], "WHISKED": ["utensils/whisk"]}
+UNMATCHED = ["cupboards", "draw", "drawer zebra", "i99999", "<b>\"nothing\"</b>"]
+
+
+def known(artifact):
+    """What HELD says of the artifact, or of the item i2, which it leaves out."""
+    return next((held for held in HELD if held.artifact == artifact),
+                Held("i2", "item", "An item that mentions the others", "idea", "", "i2"))
 
 
 def _file(path, kind, name, fields, body):

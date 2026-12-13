@@ -15,7 +15,7 @@ import spec_page_code
 import spec_page_requirement
 from plumbing.shop_refused import Refused
 from spec_page_names import Names
-from spec_page_shell import address, anchor, shell  # noqa: F401  (address: the server's)
+from spec_page_shell import address, anchor, box_of, shell  # noqa: F401  (address: the tests')
 from spec_pages import candidates, held
 from spec_requirement_history import APPLIED
 
@@ -39,7 +39,7 @@ class Page:
     def as_dict(self):
         a = self.artifact
         return {"name": self.name, "opens": a.name, "kind": a.kind, "title": a.title, "status": a.status,
-                "text": a.text, "links": self.links,
+                "text": a.text, "search_box": box_of(), "links": self.links,
                 "links_back": [{"for": b.name, "kind": b.kind, "title": b.title} for b in self.back], **self.told}
 
 

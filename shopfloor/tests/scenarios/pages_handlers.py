@@ -82,6 +82,7 @@ def pages(step):
     for name, held, done in step.context["pages"]:
         assert done.gave("returned"), (step.text, name, done.stderr)
         out.append((name, held, json.loads(done.stdout)["content"]))
+        assert out[-1][2]["search_box"] == {"holds": None}, (step.text, name)     # every page has one (pages#r35)
     assert out, step.text
     return out
 

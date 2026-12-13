@@ -1095,13 +1095,22 @@ link for each item the last commit of those lines cites in its `Item:` line; a b
 is not committed yet, has none. The page of an item links each Python file its commits changed, where the file is now.
 The first page takes a few seconds in a large shop, as every artifact is read once. The command starts a server on this machine (127.0.0.1) alone, prints the page's address and answers
 until you interrupt it; each page is made from the files when it is asked for, and nothing is written. A name of
-nothing the shop holds is no link, and opening one is refused, naming it.
+nothing the shop holds is no link, and opening one is refused, naming it; in the browser the page then holds the name in
+its search box, with a link for the front page.
+
+Every page has a search box. Write the words you remember, or a name, and the page of the search links each artifact,
+the Python files too, whose name, title and text hold between them all of those words, with its kind and its title. The
+words are whole ones, in any order, in capitals or not. The artifact whose name you wrote comes first, then those whose
+name and title hold the words, then those that hold them in their text; when nothing does, the page says `no matches`.
+`--search` opens the page of a search from the terminal.
 
 With no name it opens the front page, at the server's address `/`: what the product is for, who it is for and each of its
 jobs, beside each job a link for every capability that serves it; each live capability with how many of its
 requirements are built and how many are not, those with no requirement folded; and what is in flight, the started epics,
 the open batch and the ready items, each a link. A shop with no product has its capabilities and its work in flight there.\
-Synopsis: `shop work open [--json] [name]`
+Synopsis: `shop work open [--search SEARCH] [--json] [name]`
+
+- `--search`: the search phrase, the words or the name to look for in every artifact, in place of a name to open.
 
 The name is an item `i<n>` (or `b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>` (or `"review <k> of batch-<n>"`),
 `quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>` or
