@@ -57,9 +57,11 @@ def doc_less_old_examples(path):
 
 
 def texts():
+    """Each file's path and text, less what Python compiled into a `__pycache__` folder (a test that imports a skill's
+    script leaves one there)."""
     paths = sorted(plugin_home.SKILLS.rglob("*")) + sorted(plugin_home.AGENTS.rglob("*"))
     for path in paths + sorted(plugin_home.MANIFEST.parent.glob("*")):
-        if path.is_file():
+        if path.is_file() and "__pycache__" not in path.relative_to(plugin_home.HOME).parts:
             yield path.relative_to(plugin_home.HOME).as_posix(), path.read_text(encoding="utf-8")
     yield "README.md", readme_less_history()
     yield "CHANGELOG.md", readme_less_history("CHANGELOG.md")
