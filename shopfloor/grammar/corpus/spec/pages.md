@@ -90,21 +90,6 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
       return(e2, subject: x6, object: x7)
 ```
 
-## r6
-From: i1536 r6.
-
-```reading
-If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.
-shall [x1: agent the person (constant), x4: service the pages service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: artifact name]
-    not [x3: text]
-      identify#2(subject: x2, object: x3)
-    request(e1, pages.open, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
 ## r7
 From: i1539 r7.
 
@@ -555,4 +540,71 @@ shall [x4: agent the person (constant), x6: service the pages service (constant)
     return(e2, subject: x6, object: x7)
     in(x2, x8)
     return(e3, subject: x6, object: x8)
+```
+
+## r32
+From: i1558 r32.
+
+```reading
+While a search phrase matches a text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase, a search result for the text, the artifact kind of the text and the artifact title of the text.
+shall [x3: agent the person (constant), x4: service the pages service (constant)]
+  while [x1: search phrase, x2: text]
+    match#2(subject: x1, object: x2)
+  when
+    request(e1, pages.search, subject: x3, the pages for: x1)
+  response [x5: search box, x6: search result, x7: artifact kind, x8: artifact title]
+    in(x1, x5)
+    return(e2, subject: x4, object: x5)
+    for(x6, x2)
+    return(e3, subject: x4, object: x6)
+    of(x7, x2)
+    return(e4, subject: x4, object: x7)
+    of(x8, x2)
+    return(e5, subject: x4, object: x8)
+```
+
+## r33
+From: i1558 r33.
+
+```reading
+While a search phrase matches no text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase and `no matches`.
+shall [x3: agent the person (constant), x4: service the pages service (constant), x6: text `no matches` (constant)]
+  while [x1: search phrase]
+    not [x2: text]
+      match#2(subject: x1, object: x2)
+  when
+    request(e1, pages.search, subject: x3, the pages for: x1)
+  response [x5: search box]
+    in(x1, x5)
+    return(e2, subject: x4, object: x5)
+    return(e3, subject: x4, object: x6)
+```
+
+## r34
+Retires: r6. From: i1558 r34.
+
+```reading
+If the person opens an artifact name that identifies no text, then the pages service shall refuse the request, name the artifact name and return a search box that holds the artifact name and a link for the front page.
+shall [x1: agent the person (constant), x4: service the pages service (constant), x5: request "the request the trigger makes" (indexical), x8: front page "the front page of the shop the request is made in" (indexical)]
+  if [x2: artifact name]
+    not [x3: text]
+      identify#2(subject: x2, object: x3)
+    request(e1, pages.open, subject: x1, object: x2)
+  response [x6: search box, x7: link]
+    refuse(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x2)
+    in(x2, x6)
+    return(e4, subject: x4, object: x6)
+    for(x7, x8)
+    return(e5, subject: x4, object: x7)
+```
+
+## r35
+From: i1558 r35.
+
+```reading
+A page always has a search box.
+always []
+  holds [x1: page, x2: search box]
+    of(x2, x1)
 ```

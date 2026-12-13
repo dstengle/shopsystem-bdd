@@ -768,16 +768,19 @@ object link
   relations: marks → job statement (one, optional)
   relations: for → test module (one)
   relations: for → requirement id (one)
+  relations: for → front page (one)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
   relations: has → link back (many)
   relations: has → unbuilt mark (many)
   relations: holds → product (one, optional)
+  relations: has → search box (one)
 
 service pages
   operation open(artifact name)  outcomes: returned → the page | refused: artifact name that identifies no text
   operation open front page(front page)  outcomes: returned → the page
+  operation search(search phrase)  outcomes: returned → the page
 
 object artifact mention
   relations: identifies → text (one, optional)
@@ -802,4 +805,15 @@ object unbuilt mark
   relations: for → requirement (one)
 
 object front page kind of page
+
+object search phrase kind of text
+  relations: matches → text (many)
+
+object search box
+  relations: holds → search phrase | artifact name (one, optional)
+
+object no matches kind of text
+
+object search result
+  relations: for → text (one)
 ```

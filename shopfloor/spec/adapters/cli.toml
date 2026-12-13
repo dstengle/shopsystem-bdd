@@ -2705,7 +2705,6 @@ requirements = [
   "pages#r3: While a capability has a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability.",
   "pages#r4: While an artifact mention identifies a text and another text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall return a link for the artifact mention.",
   "pages#r5: While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return a link for the artifact mention.",
-  "pages#r6: If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.",
   "pages#r7: While a text holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.",
   "pages#r8: While an item holds a requirement, when the person opens an artifact name that identifies the item, the pages service shall return a link for the requirement.",
   "pages#r9: While an item holds a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link back for the item.",
@@ -2723,6 +2722,7 @@ requirements = [
   "pages#r29: While a requirement retires a requirement id, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the requirement id.",
   "pages#r30: While a requirement retires a requirement id, when the person opens an artifact name that stands for the requirement id, the pages service shall return a link for the requirement.",
   "pages#r31: While a capability withdraws the requirement id of a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability and a page that holds the requirement.",
+  "pages#r34: If the person opens an artifact name that identifies no text, then the pages service shall refuse the request, name the artifact name and return a search box that holds the artifact name and a link for the front page.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }
@@ -2750,3 +2750,12 @@ requirements = [
   "pages#r24: While the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.",
   "pages#r25: While the shop has no product and the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability.",
 ]
+
+[operations."pages.search"]
+command = "work open"
+requirements = [
+  "pages#r32: While a search phrase matches a text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase, a search result for the text, the artifact kind of the text and the artifact title of the text.",
+  "pages#r33: While a search phrase matches no text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase and `no matches`.",
+]
+[operations."pages.search".parameters]
+"search phrase" = { option = "--search", example = "open batch" }
