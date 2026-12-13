@@ -6,6 +6,8 @@ hold is said so after them all. `writer` is the page's (spec_page_html), which n
 says of the items is noted in its `told`, for `--json`, in the order it gives them."""
 import html
 
+from spec_page_shell import whole
+
 FOLD = 30       # the most delivered items the page shows unfolded
 LEFT, DELIVERED, DROPPED, LOST = GROUPS = ("Still to deliver", "Delivered", "Refused or withdrawn", "Not found")
 
@@ -37,9 +39,9 @@ def without_items(head):
 
 
 def row(writer, name, item):
-    cells = (writer.link(name, item), html.escape(item.title),
+    cells = (whole(writer.link(name, item)), whole(html.escape(item.title), False),
              '<span class="status">%s</span>' % html.escape(item.status or "")) if item else (
-                 html.escape(name), "no item of this name can be read", "")
+                 whole(html.escape(name)), "no item of this name can be read", "")
     return "<tr>%s</tr>" % "".join("<td>%s</td>" % cell for cell in cells)
 
 
@@ -49,6 +51,16 @@ def part(writer, title, items):
     if title == DELIVERED and len(items) > FOLD:
         shown = '<details class="details"><summary>%d items</summary>\n%s\n</details>' % (len(items), shown)
     return "<h3>%s</h3>\n%s" % (title, shown)
+
+
+def unlisted(page):
+    """The artifacts the HTML of `page` names below as naming it: on an epic's, not the items it lists already (i1579);
+    `--json` gives them all."""
+    if page.artifact.kind != "epic":
+        return page.back
+    names = {item["name"] for item in page.told["items"]}
+    listed = {link["opens"] for link in page.links if link["for"] in names}
+    return [artifact for artifact in page.back if artifact.name not in listed]
 
 
 def counted(told):
