@@ -222,15 +222,19 @@ class Shop:
         held = self._capability("capability", capability, capability)
         if held is None:
             return None
-        live, retired = self._requirements(held)
+        live, retired, _ = self._requirements(held)
         return live.get(requirement) or (held if requirement in retired else None)
 
     def requirements(self, capability):
         """{id: the requirement} of the live requirements of the capability `capability`, in its file's order."""
         return self._requirements(capability)[0]
 
+    def serves(self, capability):
+        """The jobs the requirement groups of the capability `capability` serve, each as its `serves:` line names it."""
+        return self._requirements(capability)[2]
+
     def _requirements(self, held):
-        """({id: the requirement}, the retired ids) of the capability `held`."""
+        """({id: the requirement}, the retired ids, the jobs its groups serve) of the capability `held`."""
         path = self.layout.capability(held.name)
 
         def read():
@@ -239,8 +243,9 @@ class Shop:
             return {line.id: Artifact("%s#%s" % (held.name, line.id), "requirement", group.title,
                                       self._lines(held.text, line.line_no),
                                       {"progress": "unbuilt" if line.id in waiting else "built"}, held.name)
-                    for group in found.groups for line in group.requirements}, found.retired
-        return self._kept("requirements", path, read) or ({}, [])
+                    for group in found.groups for line in group.requirements}, found.retired, [
+                        job for group in found.groups for job in group.serves]
+        return self._kept("requirements", path, read) or ({}, [], [])
 
     @staticmethod
     def _lines(text, at):
