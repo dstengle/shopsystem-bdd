@@ -740,16 +740,6 @@ Feature: Consistency
     When the person examines this specification
     Then the specification service completes this request
 
-  @g51 @r51
-  Scenario: `model logic` names a necessity, which it reads no premise of
-    Given a requirement r1
-    And a capability c1
-    And the capability c1 has the requirement r1
-    And the requirement r1 uses `always-never`
-    When the person examines this specification with the capability c1
-    Then the specification service returns the requirement r1
-    And the specification service does not return `no findings`
-
   @g52 @r52
   Scenario: `model logic` translates every over a comparison of two things' values in a precondition
     Given a requirement r1
@@ -885,3 +875,99 @@ Feature: Consistency
     And the requirement r1 has the translation t1
     When the person examines this specification with the capability c1
     Then the specification service returns the translation t1
+
+  @g61 @r61
+  Scenario: spec logic translates a requirement that says what always or never holds
+    Given a requirement r1
+    And a capability c1
+    And the capability c1 has the requirement r1
+    And the requirement r1 uses `always-never`
+    And a translation t1
+    And the requirement r1 has the translation t1
+    When the person examines this specification with the capability c1
+    Then the specification service returns the translation t1
+
+  @g62 @r62
+  Scenario: spec logic translates a universal condition that says what always or never holds
+    Given a universal condition u1
+    And the universal condition u1 uses `always-never`
+    And a translation t1
+    And the universal condition u1 has the translation t1
+    When the person examines this specification
+    Then the specification service returns the translation t1
+
+  @g63 @r63
+  Scenario: spec logic finds no clash between two lines that apply together only where an invariant is broken
+    Given a trigger t1
+    And a requirement r1
+    And the requirement r1 has the trigger t1
+    And a joint precondition j1
+    And the requirement r1 has the joint precondition j1
+    And an act a1
+    And the requirement r1 obliges the act a1
+    And a requirement r2
+    And the requirement r2 has the trigger t1
+    And the requirement r2 forbids the act a1
+    And the requirement r2 has the joint precondition j1
+    And an invariant i1
+    And the invariant i1 rules out the joint precondition j1
+    When the person examines this specification
+    Then the specification service completes this request
+
+  @g64 @r64
+  Scenario: spec logic finds the clash of two lines that apply together in a state every invariant allows
+    Given an invariant i1
+    And this specification holds the invariant i1
+    And a trigger t1
+    And a requirement r1
+    And the requirement r1 has the trigger t1
+    And a joint precondition j1
+    And the requirement r1 has the joint precondition j1
+    And an act a1
+    And the requirement r1 obliges the act a1
+    And a requirement r2
+    And the requirement r2 has the trigger t1
+    And the requirement r2 forbids the act a1
+    And the requirement r2 has the joint precondition j1
+    And no invariant rules out the joint precondition j1
+    When the person examines this specification
+    Then the specification service returns `L1`
+
+  @g65 @r65
+  Scenario: spec logic finds the clash of two lines about a state that breaks an invariant
+    Given a precondition p1
+    And a requirement r1
+    And the requirement r1 has the precondition p1
+    And an invariant i1
+    And the invariant i1 rules out the precondition p1
+    And a trigger t1
+    And the requirement r1 has the trigger t1
+    And a joint precondition j1
+    And the requirement r1 has the joint precondition j1
+    And an act a1
+    And the requirement r1 obliges the act a1
+    And a requirement r2
+    And the requirement r2 has the trigger t1
+    And the requirement r2 forbids the act a1
+    And the requirement r2 has the joint precondition j1
+    And no invariant rules out the joint precondition j1
+    When the person examines this specification
+    Then the specification service returns `L1`
+
+  @g66 @r66
+  Scenario: spec logic names two invariants that cannot both hold
+    Given an invariant i1
+    And an invariant i2
+    And the invariant i1 contradicts the invariant i2
+    And an invariant i3
+    And the invariant i3 contradicts the invariant i2
+    And an invariant i4
+    And the invariant i4 contradicts the invariant i2
+    And an invariant i5
+    And the invariant i5 does not contradict the invariant i2
+    When the person examines this specification
+    Then the specification service returns `L1`
+    And the specification service returns the invariant i2
+    And the specification service returns the invariant i3
+    And the specification service returns the invariant i4
+    And the specification service does not return the invariant i5

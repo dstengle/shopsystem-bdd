@@ -75,7 +75,7 @@ a line that holds at every moment
 - Since: b240
 - Form: <subject> always|never <verb> <object>.
 - Functions: `Necessary|MAlways|MNever|k_\w+_Nec`
-- Cited by: consistency#r51
+- Cited by: consistency#r61, consistency#r62
 - Example and its reading:
 
 ```construct

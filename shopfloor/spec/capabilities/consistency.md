@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service specification: examine; service language: explain
 language: codified-2
-retired: [g5, r5]
-unbuilt: []
+retired: [g5, r5, g51, r51]
+unbuilt: [r61, r62, r63, r64, r65, r66]
 ---
 
 # Consistency
@@ -214,9 +214,6 @@ The requirements examined together: contradictions, what a line adds over the ot
 ### [g50] spec logic finds no clash between two lines whose While counts contradict, as at most one and at least three
 - [r50] While a requirement of a capability obliges an act and a count in the precondition of the requirement contradicts a count in the precondition of another requirement of the capability and the requirement forbids the act, when the person examines this specification, the specification service shall complete the request.
 
-### [g51] `model logic` names a necessity, which it reads no premise of
-- [r51] While a requirement of a capability uses `always-never`, when the person examines this specification with the capability, the specification service shall return the requirement and not return `no findings`.
-
 ### [g52] `model logic` translates every over a comparison of two things' values in a precondition
 - [r52] While the precondition of a requirement of a capability uses `every` and `value-compare`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
 
@@ -243,4 +240,22 @@ The requirements examined together: contradictions, what a line adds over the ot
 
 ### [g60] model logic translates a fan-out whose things two whose clauses pick out
 - [r60] While a requirement of a capability uses `fan-out-request` and `rc-whose-and`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
+
+### [g61] spec logic translates a requirement that says what always or never holds
+- [r61] While a requirement of a capability uses `always-never`, when the person examines this specification with the capability, the specification service shall return a translation of the requirement.
+
+### [g62] spec logic translates a universal condition that says what always or never holds
+- [r62] While a universal condition uses `always-never`, when the person examines this specification, the specification service shall return a translation of the universal condition.
+
+### [g63] spec logic finds no clash between two lines that apply together only where an invariant is broken
+- [r63] While a requirement has a trigger and the requirement has a joint precondition and the requirement obliges an act and another requirement that has the trigger forbids the act and the requirement has the joint precondition and an invariant rules out the joint precondition, when the person examines this specification, the specification service shall complete the request.
+
+### [g64] spec logic finds the clash of two lines that apply together in a state every invariant allows
+- [r64] While this specification holds an invariant and a requirement has a trigger and the requirement has a joint precondition and the requirement obliges an act and another requirement that has the trigger forbids the act and the requirement has the joint precondition and no invariant rules out the joint precondition, when the person examines this specification, the specification service shall return `L1`.
+
+### [g65] spec logic finds the clash of two lines about a state that breaks an invariant
+- [r65] While an invariant rules out the precondition of a requirement and the requirement has a trigger and the requirement has a joint precondition and the requirement obliges an act and another requirement that has the trigger forbids the act and the requirement has the joint precondition and no invariant rules out the joint precondition, when the person examines this specification, the specification service shall return `L1`.
+
+### [g66] spec logic names two invariants that cannot both hold
+- [r66] While an invariant contradicts another invariant, when the person examines this specification, the specification service shall return `L1` and return the invariant and every invariant that contradicts the invariant.
 
