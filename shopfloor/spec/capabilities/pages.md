@@ -92,3 +92,21 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g20] The front page links each ready item
 - [r20] While an item is `ready`, when the person opens the front page, the pages service shall return a link for the item.
 
+### [g26] The page of a requirement gives its scenario and links the test module that runs it
+- [r26] While a scenario refers to the requirement id of a requirement and a test module has a binding and the binding binds the scenario, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the scenario and a link for the test module.
+
+### [g27] The page of a requirement links the item and the batch that brought it, apart from what only names it
+- [r27] While an item holds a requirement and a batch holds the item and the batch is `merged`, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the item and a link for the batch.
+
+### [g28] The page of a requirement links each Python file the commits of its item changed
+- [r28] While an item holds a requirement and a kept change that touches a Python file cites the item, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the requirement and a link for the Python file.
+
+### [g29] The page of a requirement links the requirement it replaced
+- [r29] While a requirement retires a requirement id, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the requirement id.
+
+### [g30] The page of a replaced requirement links the requirement in its place
+- [r30] While a requirement retires a requirement id, when the person opens an artifact name that stands for the requirement id, the pages service shall return a link for the requirement.
+
+### [g31] The page of a retired requirement gives its own words and links the capability that retires it
+- [r31] While a capability withdraws the requirement id of a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability and a page that holds the requirement.
+

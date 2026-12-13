@@ -444,3 +444,115 @@ shall [x1: shop "the shop the request is made in" (indexical), x4: agent the per
     for(x7, x3)
     return(e2, subject: x6, object: x7)
 ```
+
+## r26
+From: i1557 r26.
+
+```reading
+While a scenario refers to the requirement id of a requirement and a test module has a binding and the binding binds the scenario, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the scenario and a link for the test module.
+shall [x6: agent the person (constant), x8: service the pages service (constant)]
+  while [x1: scenario, x2: requirement, x3: requirement id, x4: test module, x5: binding]
+    of(x3, x2)
+    refer(subject: x1, to: x3)
+    of(x5, x4)
+    bind(subject: x5, object: x1)
+  when [x7: artifact name]
+    identify#2(subject: x7, object: x2)
+    request(e1, pages.open, subject: x6, object: x7)
+  response [x9: page, x10: link]
+    in(x1, x9)
+    return(e2, subject: x8, object: x9)
+    for(x10, x4)
+    return(e3, subject: x8, object: x10)
+```
+
+## r27
+From: i1557 r27.
+
+```reading
+While an item holds a requirement and a batch holds the item and the batch is `merged`, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the item and a link for the batch.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: item, x2: requirement, x3: batch]
+    in(x2, x1)
+    in(x1, x3)
+    status(x3) = `merged`
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x2)
+    request(e1, pages.open, subject: x4, object: x5)
+  response [x7: link, x8: link]
+    for(x7, x1)
+    return(e2, subject: x6, object: x7)
+    for(x8, x3)
+    return(e3, subject: x6, object: x8)
+```
+
+## r28
+From: i1557 r28.
+
+```reading
+While an item holds a requirement and a kept change that touches a Python file cites the item, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the requirement and a link for the Python file.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: item, x2: requirement, x3: kept change, x4: Python file]
+    in(x2, x1)
+    touch(subject: x3, object: x4)
+    cite(subject: x3, object: x1)
+  when [x6: artifact name]
+    identify#2(subject: x6, object: x2)
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: page, x9: link]
+    in(x2, x8)
+    return(e2, subject: x7, object: x8)
+    for(x9, x4)
+    return(e3, subject: x7, object: x9)
+```
+
+## r29
+From: i1557 r29.
+
+```reading
+While a requirement retires a requirement id, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the requirement id.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: requirement, x2: requirement id]
+    retire(subject: x1, object: x2)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: link]
+    for(x6, x2)
+    return(e2, subject: x5, object: x6)
+```
+
+## r30
+From: i1557 r30.
+
+```reading
+While a requirement retires a requirement id, when the person opens an artifact name that stands for the requirement id, the pages service shall return a link for the requirement.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: requirement, x2: requirement id]
+    retire(subject: x1, object: x2)
+  when [x4: artifact name]
+    stand#3(subject: x4, for: x2)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: link]
+    for(x6, x1)
+    return(e2, subject: x5, object: x6)
+```
+
+## r31
+From: i1557 r31.
+
+```reading
+While a capability withdraws the requirement id of a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability and a page that holds the requirement.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: capability, x2: requirement, x3: requirement id]
+    of(x3, x2)
+    withdraw(subject: x1, object: x3)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x2)
+    request(e1, pages.open, subject: x4, object: x5)
+  response [x7: link, x8: page]
+    for(x7, x1)
+    return(e2, subject: x6, object: x7)
+    in(x2, x8)
+    return(e3, subject: x6, object: x8)
+```

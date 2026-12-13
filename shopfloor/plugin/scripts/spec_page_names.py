@@ -39,6 +39,7 @@ class Names:
         shop = self.shop()
         stamps = {path: stamp(path) for path in [shop.layout.index, *(p for p, _ in shop.files())]}
         stamps["Python files"] = set(shop.code.files())     # what a path names; their own text names nothing
+        stamps["last commit"] = shop.history.commit()       # git holds the words of the retired requirements
         if stamps == self.stamps:
             return
         read, named = {}, {}
