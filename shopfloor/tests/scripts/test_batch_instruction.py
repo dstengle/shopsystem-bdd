@@ -4,6 +4,7 @@ set by its bare name, the instruction's command as a shell reads it, and no inst
 no longer one to drive."""
 import json
 import shlex
+import sys
 import tomllib
 
 import batch_graph_run
@@ -72,6 +73,17 @@ def test_the_graph_runner_s_request_is_one_command_a_shell_reads_whole(tmp_path)
     words = shlex.split(request.split("`")[1])
     assert words[1:] == [str(plugin_home.script("shop")), "--root", str(root.resolve()), "work", "batch", "run",
                          "batch-7", "--graph-runner"]
+
+
+def test_the_graph_runner_s_request_names_the_interpreter_the_graph_library_was_looked_for_in(tmp_path, monkeypatch):
+    looked_in = []
+    monkeypatch.setattr(graph_library, "installed", lambda: looked_in.append(sys.executable) or True)
+    git(tmp_path, "init", "-q")
+    python = tmp_path / ".venv" / "bin" / "python"      # the project's own, which is not asked
+    python.parent.mkdir(parents=True)
+    python.touch()
+    [told] = batch_instruction.opened(tmp_path, "batch-7")
+    assert [shlex.split(told.split("`")[1])[0]] == looked_in
 
 
 def test_the_batch_workflow_s_request_leaves_the_directives_and_the_tag_to_the_session(tmp_path):
