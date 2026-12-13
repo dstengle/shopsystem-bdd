@@ -11,6 +11,12 @@ from spec_pages import Shop, identified, stamp
 
 KINDS = ("item", "requirement", "capability", "design-decision", "epic", "directive", "quote", "batch", "review",
          "handoff", FILE)       # the order a page gives them in: the item first, which leads to the person's words
+PLURALS = {"batch": "batches", "capability": "capabilities"}        # the kinds whose plural is not the kind and an s
+
+
+def plural(kind):
+    """The plural of a kind, as a heading says it."""
+    return PLURALS.get(kind, kind + "s")
 
 
 def order(artifact, kinds=KINDS):

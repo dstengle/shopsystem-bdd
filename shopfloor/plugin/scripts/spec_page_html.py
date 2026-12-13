@@ -15,12 +15,11 @@ import spec_page_code
 import spec_page_epic
 import spec_page_requirement
 from plumbing.shop_refused import Refused
-from spec_page_names import Names
-from spec_page_shell import HOME, address, anchor, around, box_of, shell  # noqa: F401  (address: the tests')
+from spec_page_names import Names, plural
+from spec_page_shell import HOME, address, anchor, around, box_of, shell, whole  # noqa: F401  (address: the tests')
 from spec_pages import candidates, held
 from spec_requirement_history import APPLIED
 
-PLURALS = {"capability": "capabilities"}        # the kinds whose plural is not the kind and an s
 FENCE = re.compile(r"^(`{3,})(.*)$")
 HEAD = re.compile(r"^(#{1,6}) +(.*)$")
 BULLET = re.compile(r"^(?:[-*]|\d+[.)]) +")
@@ -111,8 +110,8 @@ class Writer:
                 key, value = "", line
             if value.strip() == "[]" and self.page.artifact.kind == "capability":
                 value = "none"
-            rows.append("<tr><th>%s</th><td>%s</td></tr>" % (html.escape(key),
-                                                             self.said(value.strip(), key == "capability")))
+            rows.append("<tr><th>%s</th><td>%s</td></tr>" % (
+                html.escape(key), whole(self.said(value.strip(), key == "capability"), key == "status")))
         return '<table class="fields">\n%s\n</table>' % "\n".join(rows)
 
     def blocks(self, lines, held=None):
@@ -138,7 +137,7 @@ class Writer:
                 end = run(lines, at, lambda x: x.startswith("|"))
                 rows = [cells(row) for row in lines[at:end]]
                 out.append("<table>\n%s\n</table>" % "\n".join(
-                    "<tr>%s</tr>" % "".join("<%s>%s</%s>" % (tag, self.inline(c), tag) for c in row)
+                    "<tr>%s</tr>" % "".join("<%s>%s</%s>" % (tag, whole(self.inline(c)), tag) for c in row)
                     for tag, row in [("th", rows[0])] + [("td", r) for r in rows[2:]]))
                 at = end
             elif kind == "quoted":
@@ -258,7 +257,7 @@ def back(artifacts):
     """The HTML of a page's links back, by kind, each with the artifact's title."""
     out = ['<section class="back">', "<h2>Named by</h2>"]
     for kind, some in groupby(artifacts, key=lambda a: a.kind):
-        out.append("<h3>%s</h3>\n<ul>" % html.escape(PLURALS.get(kind, kind + "s")))
+        out.append("<h3>%s</h3>\n<ul>" % html.escape(plural(kind)))
         out += ["<li>%s%s</li>" % (anchor(a.name, a.name), " " + html.escape(a.title) if a.title != a.name else "")
                 for a in some]
         out.append("</ul>")
@@ -294,6 +293,7 @@ def opened(root, name, names=None):
     out.append("<main>\n%s\n</main>" % shown)
     out += spec_page_requirement.below(writer, name)
     out += [spec_page_code.changed(writer, [artifact], "its")] if artifact.kind == "item" else []
-    out += [back(made.back)] if made.back else []
+    below = spec_page_epic.unlisted(made)
+    out += [back(below)] if below else []
     made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out), shop=shop)
     return made

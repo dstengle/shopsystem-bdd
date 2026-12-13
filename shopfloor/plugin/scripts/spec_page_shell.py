@@ -1,8 +1,10 @@
 """The HTML around what a page shows (capability pages, i1536): `address(name)`, the path of an artifact's page,
-`anchor(name, shown)`, a link to it, `around(name, markup)`, one around HTML, `searching(phrase)`, the path of the page of a search, and `shell(title, body)`, a
+`anchor(name, shown)`, a link to it, `whole(markup)`, the HTML of a table's cell with each id and status in it kept on one
+line (i1579), `around(name, markup)`, one around HTML, `searching(phrase)`, the path of the page of a search, and `shell(title, body)`, a
 whole HTML page with its style, the shop's name (`titled`) as a link for the front page (i1574) and its search box
 (i1558), a form that needs no script."""
 import html
+import re
 from urllib.parse import quote, urlencode
 
 import spec_page_capability
@@ -13,11 +15,15 @@ from spec_pages import heading
 SEARCH = "search"       # the name of the search phrase in the query of a search's address
 HOME = {"for": "front page"}        # the link for the front page every page has, as `--json` gives it
 UNNAMED = "This shop"       # in place of the name of a shop that has none
+KEPT = '<span class="whole">%s</span>'
+SOLE = re.compile(r"\w[\w-]+")
+PIECE = re.compile(r"(?P<link><a [^>]*>[^<]+</a>)|(?P<tag><[^>]*>)|[^\s<>]+")
 STYLE = """body{max-width:52rem;margin:2rem auto;padding:0 1rem;font:1rem/1.6 system-ui,sans-serif;color:#222;
 overflow-wrap:break-word}
 header{border-bottom:1px solid #ccc;margin-bottom:1.5rem}h1{font-size:1.5rem;line-height:1.3}
-.kind{color:#666}.status{background:#e8eef7;border-radius:1rem;padding:.1rem .7rem}
-table{border-collapse:collapse;margin:1rem 0}td,th{border:1px solid #ddd;padding:.25rem .6rem;text-align:left;
+.kind{color:#666}.status{background:#e8eef7;border-radius:1rem;padding:.1rem .7rem}.whole,.status{white-space:nowrap}
+table{border-collapse:collapse;margin:1rem 0;display:block;overflow-x:auto}
+td,th{border:1px solid #ddd;padding:.25rem .6rem;text-align:left;
 vertical-align:top;overflow-wrap:anywhere}.fields{font-size:.85rem;color:#555}.fields th{white-space:nowrap}
 pre{background:#f6f6f6;padding:.8rem;white-space:pre-wrap;overflow-wrap:anywhere}code{background:#f6f6f6}
 blockquote{border-left:4px solid #bbb;margin-left:0;padding-left:1rem}a{color:#0b57d0}
@@ -42,6 +48,17 @@ def around(name, markup):
 def anchor(name, shown):
     """The HTML link to the page of the artifact `name`, read as `shown`."""
     return around(name, html.escape(shown))
+
+
+def whole(markup, alone=True):
+    """The HTML `markup` of a table's cell, what reads as an id or a status in it never broken over two lines (i1579): a
+    link, a word that holds a digit, a hyphen or a slash, and, where `alone`, the one word the cell holds; each at any
+    length, for a table wider than the page scrolls in its own box."""
+    def kept(found):
+        said = html.unescape(found.group())
+        reads = len(said) > 1 and re.search(r"\w", said) and re.search(r"[\d/-]", said)
+        return KEPT % found.group() if found.group("link") or not found.group("tag") and reads else found.group()
+    return KEPT % markup if alone and SOLE.fullmatch(markup) else PIECE.sub(kept, markup)
 
 
 def searching(phrase):
