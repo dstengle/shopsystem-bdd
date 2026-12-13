@@ -1,0 +1,80 @@
+"""Which words of a text a word of a search phrase matches (capability pages, i1571): `words_of(phrase)` gives the words
+of a phrase, `forms(word)` what a text may hold for one of them, and `holding(words)` whether a text holds them all.
+
+A word matches whole, in capitals or not: `graph` matches neither `paragraph` nor `graphic`. A word of letters alone,
+four or more, matches its other forms too, those English makes with -s, -ed and -ing: `remove`, `removes`, `removed` and
+`removing` each match all four, `note` and `notes` each other, `entry` and `entries`, `stop` and `stopped`. Its forms are
+those of each word it may itself be a form of, by its spelling alone; a guess that is no word (`remov`) finds nothing, and
+one that would be another word is not made (`noted` is not of `not`, whose own form would double its t). Any other word, an
+artifact name with a number or a mark in it, a number, a word of three letters or fewer, matches only as it is written."""
+import os.path
+import re
+
+LEAST = 4       # the letters of a word that has other forms
+BASE = 3        # the letters of a word another may be a form of
+HISSED = re.compile(r"(?:[sxzo]|[cs]h)$")       # a word that takes -es
+SHUT = re.compile(r"[^aeiouy]*[aeiouy][^aeiouwxy]")     # a word of one short vowel and a last consonant: its -ed doubles it
+DOUBLING = re.compile(r"(?:^|[^aeiou])[aeiouy][^aeiouwxy]$")
+
+
+def words_of(phrase):
+    """The words of a search phrase, each once, without the punctuation around it: an artifact name is one word."""
+    stripped = (re.sub(r"^\W+|\W+$", "", word) for word in phrase.casefold().split())
+    return list(dict.fromkeys(filter(None, stripped)))
+
+
+def bases(word):
+    """The words `word` may be a form of, itself the first."""
+    out = [word]
+    if word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        out.append(word[:-1])
+        if word.endswith("ies"):
+            out.append(word[:-3] + "y")
+        elif word.endswith("es") and HISSED.search(word[:-2]):
+            out.append(word[:-2])
+    for ending in ("ed", "ing"):
+        stem = word.removesuffix(ending)
+        if stem == word or not re.search("[aeiouy]", stem):      # no word: the str of string
+            continue
+        out.append(stem + "e")
+        if not SHUT.fullmatch(stem):
+            out.append(stem)
+        if stem[-1] == stem[-2:-1]:
+            out.append(stem[:-1])
+        if ending == "ed" and stem.endswith("i"):
+            out.append(stem[:-1] + "y")
+    return [word, *(base for base in out[1:] if len(base) >= BASE)]
+
+
+def made(base):
+    """The forms of the word `base`, itself the first."""
+    stem = base.removesuffix("e")
+    out = [base, base + "s", stem + "ed", stem + "ing", base + "ing"]
+    if HISSED.search(base):
+        out.append(base + "es")
+    if re.search("[^aeiou]y$", base):
+        out += [base[:-1] + "ies", base[:-1] + "ied"]
+    if DOUBLING.search(base):
+        out += [base + base[-1] + "ed", base + base[-1] + "ing"]
+    return out
+
+
+def forms(word):
+    """What a text may hold for `word`, itself the first: its other forms when it is of letters alone, LEAST or more."""
+    if not word.isalpha() or len(word) < LEAST:
+        return [word]
+    return list(dict.fromkeys(form for base in bases(word) for form in made(base)))
+
+
+def holding(words):
+    """Whether a text holds each of `words`, in one of its forms, as a function of the text."""
+    sought = []
+    for word in words:
+        ways = forms(word)
+        sought.append((os.path.commonprefix(ways),      # looked for first, for speed: most texts do not hold it
+                       re.compile(r"(?<!\w)(?:%s)(?!\w)" % "|".join(map(re.escape, ways)))))
+
+    def holds(text):
+        text = text.casefold()
+        return all(begins in text and form.search(text) for begins, form in sought)
+    return holds

@@ -78,12 +78,13 @@ REPLACED = {"kitchen#r2": "kitchen#r1"}
 RETIRED = ("kitchen#r1", "kitchen#r5")
 SCENARIO = ["Given a drawer d1 that says <open>", "When the person opens the drawer d1", "Then the spoon is returned"]
 
-# {a search phrase: the artifacts it matches (i1558)}: the one it names first, then those whose name and title hold its
-# words, then those that hold them in their text; and the phrases that match none, a part of a word among them
-SEARCHES = {"i1": ["i1", "i2", "epic-6", "batch-4"], "oiled DRAWERS": ["design-decision/drawers-are-oiled", "i2"],
+# {a search phrase: the artifacts it matches (i1558, i1571)}: the one it names or titles first, then by kind, what the
+# shop does now before its history and its Python files last, a word of four letters or more found in its other forms;
+# and the phrases that match none, a part of a word among them
+SEARCHES = {"i1": ["i1", "i2", "epic-6", "batch-4"], "oiled DRAWERS": ["i2", "design-decision/drawers-are-oiled"],
             "kitchen#r2": ["kitchen#r2", "i2"], "review 1 of batch-4": ["batch-4/review-1", "i2"],
-            "<loudly>, slams": ["i1", "kitchen#r5"], "Tuesday opens": ["i1"], "WHISKED": ["utensils/whisk"]}
-UNMATCHED = ["cupboards", "draw", "drawer zebra", "i99999", "<b>\"nothing\"</b>"]
+            "<loudly>, slams": ["kitchen#r5", "i1"], "Tuesday opens": ["i1"], "WHISKED": ["i2", "utensils/whisk"]}
+UNMATCHED = ["cup","draw", "drawer zebra", "i99999", "<b>\"nothing\"</b>"]
 
 
 def known(artifact):
