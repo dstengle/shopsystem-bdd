@@ -419,8 +419,8 @@ review was 0.87 of 8.45 dollars.
 repository, with or without a remote. A batch ends in a pull request and a request is an issue, both through `gh`
 (or whatever `$SHOPSYSTEM_WORK_GH` names).
 
-**What does the plugin keep outside my repository?** The grammar tools in `~/.local/share/shopsystem-bdd/` (or
-`$XDG_DATA_HOME`) and its wheels in your interpreter; compiled grammars and parses in `~/.cache/shopsystem-bdd/`;
+**What does the plugin keep outside my repository?** The grammar tools and LangGraph in `~/.local/share/shopsystem-bdd/` (or
+`$XDG_DATA_HOME`) and the grammar wheels in your interpreter; compiled grammars and parses in `~/.cache/shopsystem-bdd/`;
 and, in your git directory, the hooks' small state (the session `shop work quote` reads, what `shop work watch` printed)
 and the batch lock. Batch worktrees sit in `.shop/worktrees/`, which is ignored.
 

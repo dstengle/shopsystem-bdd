@@ -61,6 +61,7 @@ def run(attempt, ledger, folder):
     if not graph_library.installed():
         raise prepare.Refused("a whole graph runs on %s: python3 -m pip install %s==%s" % (
             graph_library.NAME, graph_library.NAME, graph_library.VERSION))
+    graph_library.reach()
     with opened(attempt) as (place, items):
         graph = prepare.graph(attempt, place)
         agents = Agents(ledger, attempt, place)
