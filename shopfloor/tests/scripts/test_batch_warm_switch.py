@@ -26,8 +26,8 @@ def _warmings(root):
 
 def test_a_running_warming_is_found(tmp_path):
     """A stand-in with a warming's words, which waits for its stdin: the tests below that find none can find one."""
-    words = [sys.executable, "-c", "input()", "batch_warm.py", str(tmp_path)]
-    with subprocess.Popen(words, stdin=subprocess.PIPE) as process:
+    with subprocess.Popen([sys.executable, "-c", "input()", "batch_warm.py", str(tmp_path)],
+                          stdin=subprocess.PIPE) as process:
         assert _warmings(tmp_path) == [process.pid]
         process.communicate(b"\n")
     assert _warmings(tmp_path) == []
