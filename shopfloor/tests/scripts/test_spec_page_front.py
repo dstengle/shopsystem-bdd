@@ -46,7 +46,7 @@ def test_every_link_of_the_front_page_opens_and_it_is_of_the_files_as_they_stand
         threading.Thread(target=serving.serve_forever, daemon=True).start()
         try:
             links = set(re.findall(r'<a href="([^"]*)">', asked(serving.server_port, "/")[1]))
-            assert links == {"/" + name for name in [*F.CAPABILITIES, *sum(F.IN_FLIGHT.values(), [])]}
+            assert links == {"/" + name for names in (F.CAPABILITIES, *F.IN_FLIGHT.values()) for name in names}
             assert {asked(serving.server_port, link)[0] for link in links} == {200}
             path = layout.default(shop).backlog / "i8.md"
             path.write_text(path.read_text().replace("status: ready", "status: in-batch"))
