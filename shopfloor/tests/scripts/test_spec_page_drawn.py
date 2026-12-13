@@ -15,7 +15,7 @@ import spec_page_html
 import spec_page_names
 import spec_page_server
 from plumbing import layout
-from spec_page_shell import STYLE, WHOLE, whole
+from spec_page_shell import STYLE, whole
 
 
 @pytest.fixture
@@ -72,14 +72,29 @@ def test_the_ids_and_statuses_of_any_other_table_are_kept_whole(shop):
     assert "quote-5" in " ".join(kept(opened(shop, "epic-6")))
 
 
-def test_only_short_words_are_kept_whole():
-    long = "design-decision/" + "a-" * WHOLE
+@pytest.mark.parametrize("name", ["i1", "design-decision/drawers-are-oiled", "kitchen"])
+def test_the_id_among_the_fields_of_a_page_is_kept_whole(shop, name):
+    page = opened(shop, name)
+    ident = re.search(r"^id: (.+)$", page.artifact.text, re.MULTILINE).group(1)
+    assert ident in kept(page)
+
+
+@pytest.mark.parametrize("ident", ["item/missingmass.io/shopsystem/shopsystem-bdd/i1579", "capability/a.org/" + "b" * 60,
+                                   "design-decision/requests-only-propose", "design-decision/" + "a-" * 60 + "a"])
+def test_an_id_is_kept_whole_at_any_length(ident):
+    link = '<a href="/%s">%s</a>' % (ident, ident)
+    for shown in (ident, link):
+        assert whole(shown) == '<span class="whole">%s</span>' % shown
+        assert whole("see %s too" % shown) == 'see <span class="whole">%s</span> too' % shown
+
+
+def test_only_ids_and_statuses_are_kept_whole():
     assert whole("see <b>batch-4</b>, in-batch") == (
         'see <b><span class="whole">batch-4</span></b>, <span class="whole">in-batch</span>')
     assert whole("done") == '<span class="whole">done</span>' and whole("it is done") == "it is done"
     assert whole('<a href="/r-1">r-1</a>') == '<span class="whole"><a href="/r-1">r-1</a></span>'
     assert whole('<a href="/q">review 1 of batch-4</a>') == '<span class="whole"><a href="/q">review 1 of batch-4</a></span>'
-    for markup in (long, '<a href="/%s">%s</a>' % (long, long), "x", ""):
+    for markup in ("it is %s" % ("o" * 60), "x", ""):
         assert whole(markup) == markup
 
 
