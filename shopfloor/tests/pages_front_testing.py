@@ -55,7 +55,7 @@ def merges(root):
     batch merged by a commit of its own; a commit after them changes a plan whose batch stays merged."""
     if subprocess.run(["git", "rev-parse"], cwd=root, capture_output=True).returncode:
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=root, check=True)
-    lay = layout.default(root)
+    lay = layout.located(root)
     plans = {}
     for number, _, items in MERGES:
         plans[number] = lay.batches / str(number) / "plan.md"
