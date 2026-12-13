@@ -651,16 +651,23 @@ item whose estimated change (from its size rating, its requirement lines and its
 it after the items picked before is left out and stays `ready`; the first item is picked whatever its estimate.
 
 Its driving instruction says how the session runs the batch: the driver `[batch] driver` of `.shop/delivery.toml`
-chooses, `batch-workflow` where it chooses none, and the whole request that starts it. Of `batch-workflow` that is the
-Workflow tool's script and arguments, with the directives and the tag to fill in; of `graph-runner`, the `shop work
-batch run <batch> --graph-runner` to run in the background and the path of its node runs' log. A driver setting of any
-other value is refused before the batch is laid.
+chooses, and the whole request that starts it. Where it chooses none, the driver is `graph-runner`, or `batch-workflow`
+while LangGraph is not installed. Of `graph-runner` the request is the `shop work batch run <batch> --graph-runner` to
+run in the background and the path of its node runs' log; of `batch-workflow`, the Workflow tool's script and arguments,
+with the directives and the tag to fill in. A driver setting of any other value is refused before the batch is laid.
 
 ```console
 $ shop work batch start
 batch-34 building: t1 b250 "work show prints the status of an item"
 batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
+driving instruction: graph-runner: run `... work batch run batch-34 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../repo/.shop/worktrees/batch-34-driver/node-runs.jsonl
+```
+
+With no driver chosen and LangGraph missing, the last line is these two, the second naming the version to install:
+
+```text
 driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
+langgraph 1.3.0 is not installed, so the batch workflow drives this batch, not the graph runner: `shop tools install` installs it
 ```
 
 #### `shop work batch status`

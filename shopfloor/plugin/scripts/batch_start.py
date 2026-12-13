@@ -12,7 +12,7 @@ on it, directly or not (batches r203, b889); no other item is applied again. The
 gets one commit: `plan.md` with a `pending` task for each kept item, the kept items `in-batch`, and the items given
 back `shaped`. The base checkout's own `spec/` and `features/` are never written, and its branch never switched; a
 failure once the branch is made removes the worktrees and branches made before it is raised again. What it prints says
-how the batch is to be driven, by the driver setting (batch_instruction; r426, r430, r431)."""
+how the batch is to be driven, by its chosen driver (batch_instruction; r430, r431, r458, r459)."""
 import time
 from pathlib import Path
 
@@ -53,7 +53,7 @@ def _build(root, base, pick):
     an item is kept. A failure removes every worktree and branch made before it is raised again."""
     batch_driver.push_prefix(root)      # a malformed `[batch] push` refused before anything is written
     batch_driver.batch_rules(root)      # and a malformed `[batch] rules`
-    driver_setting.chosen(root)         # and a malformed `[batch] driver`
+    driver_setting.held(root)           # and a malformed `[batch] driver`
     name = next_name(root)
     forked = git(root, "rev-parse", "HEAD").stdout.strip()
     made = []
@@ -176,7 +176,7 @@ def said(root, batch, pick):
         out.append("%s building: %s" % (batch.name, ", ".join(
             "%s %s" % (t.task, backlog_items.label(i)) for t, i in zip(batch.tasks, pick.picked))))
         out.append("batch brief: %s" % batch_driver.path(root, batch.name))
-        out.append(batch_instruction.said(batch_instruction.of(root, batch.name, driver_setting.chosen(root))))
+        out += batch_instruction.opened(root, batch.name)
         out += list(pick.superseded)
         out += list(pick.unrun)          # a kept item whose laid scenarios' run stopped before any (batches r231)
     else:

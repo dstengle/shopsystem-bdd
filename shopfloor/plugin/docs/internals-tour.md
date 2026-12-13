@@ -255,7 +255,7 @@ blocks it. When you type "build what's ready", this table is what Claude picks f
 $ shop work batch start
 batch-34 building: t1 b250 "work show prints the status of an item"
 batch brief: .../repo/.shop/worktrees/batch-34-driver/brief.md
-driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
+driving instruction: graph-runner: run `... work batch run batch-34 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../repo/.shop/worktrees/batch-34-driver/node-runs.jsonl
 ```
 
 **What happened.** A *batch* is ready items built together on one branch and closed by one pull request.
@@ -679,7 +679,7 @@ work ready: warning: precedence notes#r4: the If line notes#r5 takes precedence 
 $ shop work batch start
 batch-1 building: t1 b1 "The notes serve the writer's jobs"
 batch brief: .../.shop/worktrees/batch-1-driver/brief.md
-driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
+driving instruction: graph-runner: run `... work batch run batch-1 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-1-driver/node-runs.jsonl
 ```
 
 The batch writes each pair as its group's `serves:` line in `spec/capabilities/notes.md`, and r5 with its scenario.
