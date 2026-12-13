@@ -1781,7 +1781,7 @@ shall [x5: service the backlog service (constant)]
     return(e2, subject: x5, object: x2)
     count exactly 1 [x6: short title]
       of(x6, x1)
-      follow#3(subject: x6, object: x3)
+      follow#4(subject: x6, object: x3)
       scope
         return(e3, subject: x5, object: x6)
 ```
@@ -1901,7 +1901,7 @@ shall [x3: agent the person (constant), x4: backlog "the backlog of this bounded
     every [x6: item]
       provenance(x6) = `own`
       scope
-        follow#4(subject: x6, object: x2)
+        follow#5(subject: x6, object: x2)
     return(e2, subject: x5, object: x2)
 ```
 
@@ -1961,7 +1961,7 @@ shall [x5: service the backlog service (constant)]
     return(e2, subject: x5, object: x2)
     count exactly 1 [x6: short title]
       of(x6, x1)
-      follow#3(subject: x6, object: x3)
+      follow#4(subject: x6, object: x3)
       scope
         return(e3, subject: x5, object: x6)
 ```

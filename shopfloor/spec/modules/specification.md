@@ -48,6 +48,7 @@ object requirement kind of text
   relations: precludes → requirement (many)
   relations: covers → requirement (many)
   relations: has → joint precondition (many)
+  attributes: progress: built | unbuilt
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -765,6 +766,7 @@ object link
 object page
   relations: holds → text | artifact status (many); has → link (many)
   relations: has → link back (many)
+  relations: has → unbuilt mark (many)
 
 service pages
   operation open(artifact name)  outcomes: returned → the page | refused: artifact name that identifies no text
@@ -787,4 +789,7 @@ object shipped graph kind of file
   relations: for → operation (one)
   relations: has → graph run (many)
   relations: differs from → graph declaration (many)
+
+object unbuilt mark
+  relations: for → requirement (one)
 ```
