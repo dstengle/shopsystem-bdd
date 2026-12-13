@@ -225,15 +225,10 @@ class World(Stops, Stubs):
         return types.SimpleNamespace(communicate=lambda **_wait: (out, ""), terminate=lambda: None)
 
     def kind(self, agent, prompt):
-        return ("review" if agent == "pr-reviewer" else "look at" if prompt.startswith("You settle one step")
-                else "correct" if re.search(r"\bfinding f\d+ open\b", prompt)
+        return ("review" if agent == "pr-reviewer" else "correct" if re.search(r"\bfinding f\d+ open\b", prompt)
                 else "build" if prompt.startswith("You build") else "repair")
 
     def agent(self, agent, prompt):
-        if self.kind(agent, prompt) == "look at":      # its fix on a task's branch, as its prompt asks (i1433)
-            task = self.held()[0]
-            self.commit(task.branch, task.item, "looked at %d\n" % len(self.calls), "Item: %s" % task.item)
-            return json.dumps({"outcome": "done"})
         if agent == "pr-reviewer" and self.unformed:
             self.unformed -= 1
             return 'It is fine.\n\n{"outcome": "done"}'

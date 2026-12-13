@@ -16,8 +16,9 @@ batch has one already (plan 5's fix loop pushes only, once each commit since the
 and each open finding has a commit: `batch_fix.check`). Last, the batch is `in-review` with its pull request,
 committed on the base. A refusal while merging, testing, pushing or creating puts `batch-<n>` (and the remote's) back
 where it was and commits nothing, but for the first refusal in a row for a breaking scenario of no item in the batch:
-its workspace is kept as it was tested, every task's branch merged, for the implementer's look at the failure there
-(batches r376, i1423)."""
+the tests that broke are run alone in each task's own workspace, to tell whose change breaks them (batch_broken's
+`try_alone`, batches r460, i1560), and the batch's workspace is kept as it was tested, every task's branch merged, for
+the repair of one the tasks break together (r461, i1423)."""
 import shutil
 import subprocess
 
@@ -194,7 +195,7 @@ def _review(root, name):
             if fresh:
                 shutil.rmtree(trees_path(root), ignore_errors=True)
             raise
-        discard(tree)       # a change a look-at left in a kept workspace is never submitted (reviews r34, i1434)
+        discard(tree)       # a change left in a kept workspace is never submitted (reviews r34, i1434)
         before = git(tree, "rev-parse", "HEAD").stdout.strip()
         where = remote(root, batch.base)
         remote_before, pushed = remote_head(root, where, batch.branch), False
@@ -211,7 +212,10 @@ def _review(root, name):
             url = batch.pull_request or batch_gh.create(
                 root, batch.base, batch.branch, title(batch, [i for _, i in mine]), body(root, batch), COMMAND)
         except Refused as refused:
-            if not _kept_for_look(root, batch, refused):
+            if _kept_as_tested(root, batch, refused):
+                batch_broken.try_alone(root, batch, [t for t, _ in mine], [
+                    n.split(":", 1)[1] for n in refused.names if n.startswith("scenario:")], COMMAND)
+            else:
                 _put_back(root, tree, before, where, batch.branch, remote_before, pushed)
                 _drop(root, tree, made, fresh)
             raise
@@ -224,10 +228,10 @@ def _review(root, name):
         return url, passed
 
 
-def _kept_for_look(root, batch, refused):
-    """Whether the refused submit's workspace is kept as it tested the batch, every task's branch merged (batches r376,
-    i1423): a breaking scenario of no item in the batch, the first such refusal in a row, so the implementer looks at
-    its failure there; else (an item's scenario broke, or a look at it already failed) the batch is put back."""
+def _kept_as_tested(root, batch, refused):
+    """Whether the refused submit's workspace is kept as it tested the batch, every task's branch merged (batches r461,
+    i1423): a breaking scenario of no item in the batch, the first such refusal in a row, so its failure is seen there;
+    else (an item's scenario broke, or a repair did not mend it, r373) the batch is put back."""
     if refused.reason != BREAKING:
         return False
     if batch_broken.task_of(root, batch, batch_queries.tasks(root, batch)) is not None:

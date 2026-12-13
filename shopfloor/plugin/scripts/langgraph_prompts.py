@@ -5,10 +5,10 @@ source before langgraph_nodes' by langgraph_source, so that it imports no module
 
 implementers.build is asked as batch.js's `implementerBrief`; implementers.repair as its `repair` after a refused
 finish and as its `settle` after a refused submit (a branch to merge and its files, a kept change citing no item, held
-through a merge of another task's branch to merge again, or failed tests, by the refusal's reason);
-implementers.correct as its `fix` of the finding, which says how a lost worktree is made again; implementers.look at
-as its `judge` of work batch advance's `look at failure` step (r374, i1417), its reply done or failed; each finding
-its worktree with git, for a batch resumed forgets the corrections under way (r399); reviews.review with the review
+through a merge of another task's branch to merge again, or failed tests, by the refusal's reason), failed tests of no
+item with each one's failure and the batch brief (batches r460), those the tasks break together in words of its own
+(`PROMPT_TOGETHER`, r461, i1560); implementers.correct as its `fix` of the finding, which says how a lost worktree is
+made again; each finding its worktree with git, for a batch resumed forgets the corrections under way (r399); reviews.review with the review
 brief's path, the read-only tools its node grants and, its role the reviewer's, the slice rule (`prompt_slices`,
 graph-runner r29), where a reviewer is asked again, with the brief its next request names; reviews.mend with the slips
 of the reply it mends alone. Each is filled with the things of its next request (the batch, the task, the item, the branch, the
@@ -119,9 +119,6 @@ PROMPTS = {
         "{root}/.shop/batches/{n}/plan.md. End each commit with the two trailers as its last paragraph: git commit -m "
         "\"<subject>\" --trailer \"Item: {item}\" --trailer \"Finding: {finding}\". {lint}\n\n{rules}\n\n"
         "Reply with what you fixed and your commits, or with one question."),
-    "look at": (
-        "You settle one step of {batch} that needs a judgement{look} The step, as work batch advance returned it:\n\n"
-        "{step}\n\n{rules}"),
     "review": "{brief}",
 }
 PROMPT_MEND = (     # the slips alone, in the session that gave the reply: no batch.js text (review-guarantees r22, i1494)
@@ -143,15 +140,16 @@ PROMPT_BRIEF = " The batch brief is {brief}."     # repair's, where the request 
 PROMPT_TIMES = " ({count} times in a row for this reason; a third parks the item)"     # repair's `refused finish`
 PROMPT_REPLY = ("\n\nWrite that reply as text, for the person to read, then give your outcome: `done` when you are "
                 "done, or `refused` with the reason `open question` and your one open question as its question.")
-PROMPT_LOOK = (": you fix the failed tests it names in the workspace it gives (the merged change the refused submit "
-               "tested), running only those tests; never work batch review, never the whole suite, and never submit "
-               "the batch: reply done or failed, and the driver submits it again (r371). You commit your fix on the "
-               "branch of the task whose change it fixes (the first task's when none), in that task's worktree "
-               "(`git worktree list`, run from {root}, prints it), never only in the batch's "
-               "workspace: the next submit rebuilds over the batch's workspace and merges the tasks' branches into "
-               "it (i1433), and any edit you leave uncommitted in the batch's workspace is discarded (i1434).")    # a look at's own words (i1422)
-PROMPT_LOOKED = ("\n\nWrite what you did as text, for the person to read, then give your outcome: `done` once the "
-                 "failed tests are fixed, or `failed` with the reason they cannot be.")    # a look at's: no batch.js text
+PROMPT_TOGETHER = (     # a repair's, of tests the tasks break together (batches r461, i1560): no batch.js text
+    "The whole-suite run of work batch review failed on {merge}, the batch's branch with every task's branch merged: "
+    "fix the failed tests {failed}. Run alone on each task's own branch, one of them or more failed on none, so the "
+    "tasks' changes break it together, and its repair is yours, the last task's: run each on {branch} first, where one "
+    "that fails is your own change's. See the others fail in the batch's worktree, kept as the submit tested it "
+    "(`git worktree list` prints it on {merge}), running only those tests. Commit your fix on {branch}, in your task's "
+    "worktree, merging another task's branch into it where the fix needs that task's change, never only in the batch's "
+    "worktree: the next submit rebuilds it from the tasks' branches, and an edit left there is discarded. Each commit "
+    "ends with `Item: {item}`. {features}")
+PROMPT_FAILURES = "\n\nEach one's failure:\n\n{failures}\n\n"     # a settle's, where the request holds any (r460, r461)
 PROMPT_SETTLED = {"conflicting kept change": "merge", "kept change citing no item": "kept",
                   "breaking scenario": "failed"}     # a refused submit's reason: what settles it (batch_route_review's)
 
@@ -187,19 +185,30 @@ def prompt_kind(operation, because):
         return "settle" if (because or {}).get("node") == "batches.submit" else "repair"
     if operation == "implementers.correct":
         return "correct"
-    if operation == "implementers.look at":
-        return "look at"
     if operation in ("reviews.review", "reviews.mend"):
         return operation.split(".")[1]
     return None
 
 
-def prompt_step(request):
-    """A look at's step (r374), as work batch advance's `look at failure` returns it to batch.js's judge: the failed
-    tests, each one's failure, the batch's workspace they broke in and the batch brief."""
-    return json.dumps({"instruction": "look at failure", "failed tests": list(request.get("scenario") or []),
-                       "failures": list(request.get("failure") or []), "workspace": request.get("workspace", ""),
-                       "batch brief": request.get("batch brief", "")}, indent=2)
+def prompt_settled(things, request, reason):
+    """(the branch a settle's task is fixed on, what settles it) of a submit refused with `reason`: its template filled
+    with `things`, the branch the request names the one to merge, or the batch's, where it is not the task's own; of
+    failed tests, with each one's failure and the batch brief, where the request holds them (r460, r461)."""
+    settled, own, named = PROMPT_SETTLED.get(reason, "failed"), "%s-%s" % (things["batch"], things["item"]), things["branch"]
+    if settled == "kept" and named and named != own:     # another task's branch (r359)
+        settled = "remerge"
+    together = settled == "failed" and named and named == things["batch"]     # the batch's branch, its name (r461)
+    branch = own if settled in ("merge", "remerge") or together else named
+    if settled == "failed":     # the request's own tests: its task is asked for no other task's
+        things = dict(things, failed=json.dumps(list(request.get("scenario") or [])) if request.get("scenario")
+                      else things["failed"])
+    what = (PROMPT_TOGETHER if together else PROMPTS[settled]).format(**dict(
+        things, merge=named, branch=branch, files=", ".join(request.get("file") or []),
+        kept=request.get("kept change", "")))
+    if settled == "failed" and request.get("failure"):
+        what += PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
+        what += PROMPT_FAILURES.format(failures="\n\n".join(request["failure"]))
+    return branch, what
 
 
 def prompt_of(operation, request, because, root=".", shop="shop", directives="", brief=None, grants=None,
@@ -218,26 +227,17 @@ def prompt_of(operation, request, because, root=".", shop="shop", directives="",
     things = {"batch": batch, "task": request.get("task", ""), "item": item, "branch": request.get("branch", ""),
               "root": root, "shop": shop, "brief": brief or request.get("batch brief", ""),
               "finding": request.get("review finding", ""), "n": str(batch).replace("batch-", ""), "about": "",
-              "times": prompt_times(request), "step": prompt_step(request),
+              "times": prompt_times(request),
               "lint": PROMPT_LINT.format(root=root, shop=shop, n=str(batch).replace("batch-", "")),
               "features": PROMPT_FEATURES,
-              "look": PROMPT_LOOK.format(root=root),
               "refused": prompt_refusal(because), "failed": json.dumps(prompt_failed(because, request)),
               "rules": PROMPT_RULES.format(root=root, directives=directives or "(none given)") + PROMPT_TOOLS
               + prompt_lookups(grants)}
     if kind == "repair":
         things["brief"] = PROMPT_BRIEF.format(brief=request["batch brief"]) if request.get("batch brief") else ""
     if kind == "settle":
-        settled = PROMPT_SETTLED.get((because or {}).get("reason"), "failed")
-        own = "%s-%s" % (batch, item)
-        if settled == "kept" and things["branch"] and things["branch"] != own:     # another task's branch (r359)
-            settled = "remerge"
-        own = own if settled in ("merge", "remerge") else things["branch"]
-        things["what"] = PROMPTS[settled].format(**dict(things, merge=things["branch"], branch=own,
-                                                        files=", ".join(request.get("file") or []),
-                                                        kept=request.get("kept change", "")))
-        things["branch"] = own
+        things["branch"], things["what"] = prompt_settled(things, request, (because or {}).get("reason"))
     said = PROMPTS[kind].format(**things)
     if kind == "review":     # the brief's path, the read-only tools its node grants (r27, f1), the slice rule (r29)
         return said + prompt_lookups(grants) + prompt_slices(role)
-    return said + (PROMPT_LOOKED if kind == "look at" else PROMPT_REPLY)
+    return said + PROMPT_REPLY

@@ -1,6 +1,6 @@
-"""The routing decisions of batches.run's submit, brief, review, conclude, correct and look at lines (decision 0193,
-i1381, batches r267, r269, r284, r285, r287, r312, r339, r341-r344, r351, r359, r360, r371-r373, r376, r402-r404, r412,
-i1361, i1397, i1403, i1417, i1483, i1486, i1490): one function a transition line, registered with batch_route_build's
+"""The routing decisions of batches.run's submit, brief, review, conclude and correct lines (decision 0193,
+i1381, batches r267, r269, r284, r285, r287, r312, r339, r341-r344, r351, r359, r360, r373, r402-r404, r412, r460,
+r461, i1361, i1397, i1403, i1417, i1483, i1486, i1490, i1560): one function a transition line, registered with batch_route_build's
 `decides` beside the entry, build, repair, finish and park lines. A refused submit's repairs are the ones `work batch next`'s `fix task` names, through
 the queries it shares (batch_queries): every task of the later of two conflicting tasks' item, with the files and the
 earlier task's branch (r341), and only the task whose own kept change cites no item, with that kept change and its
@@ -9,25 +9,24 @@ another task's branch with that branch, to merge it again as it now stands (r359
 its own (r360), while the batch's submit is refused at most twice in a row for one reason (`work batch review` keeps
 the count, r340); at the third the item they name is parked, naming the reason (r343, r339, r351). A submit refused
 for a breaking scenario repairs every task of each item whose scenario broke (batch_broken's `tasks_of`, r344); when
-no item's scenario broke, an implementer looks at the failure in the batch's workspace while the submit is refused at
-most once in a row (r376), the batch submitted again once it has (r371), and the run ends refused, naming each
-scenario, at the second refusal in a row (r373) or when the look fails (r372). A concluded review's open `fix now`
+no item's scenario broke, it repairs, while the submit is refused at most once in a row, each task in whose own workspace
+the scenario breaks, as `work batch review` ran it there (batch_broken's `alone`, r460), or, for one that breaks in no
+task's own, the last task, with the batch's branch (r461), and the run ends refused, naming each scenario, at the second
+refusal in a row (r373). A concluded review's open `fix now`
 findings no commit cites are corrected (r312), as a resumed batch's are once its every task is done (r412); so are they once the last task is finished (r402) or an item parked (r403), but the ones
 whose correction is under way: every correction requested is kept (batch_corrections, r404), the one thing routing
 writes, and the end of one under way submits the batch (r269). A concluded review that leaves none open ends
 the run done, its exit node (r287)."""
 import batch_broken
 import batch_corrections
-import batch_driver
 import batch_findings
-import batch_git
 import batch_queries
 import batch_refusals
 from batch_route_build import decides, ends, repair, request
 
 CONFLICTING, UNCITED = "conflicting kept change", "kept change citing no item"     # batch_review's refusals
 BREAKING = "breaking scenario"
-LOOKED_AT = 2      # a breaking scenario of no item's refused submits in a row at which the run is refused (r373)
+AGAIN = 2     # a breaking scenario of no item's refused submits in a row at which the run is refused (r373)
 
 
 @decides("batches.submit", "done", "batches#r284", "batches.brief")
@@ -237,29 +236,48 @@ def repair_breaking(run):
 
 
 def _no_item_broke(run):
-    """Whether a scenario broke and no scenario of an item in the batch did (r373, r376): the scenarios that broke."""
+    """Whether a scenario broke and no scenario of an item in the batch did (r373, r460, r461): the scenarios that broke."""
     if batch_broken.task_of(run.root, run.batch, batch_queries.tasks(run.root, run.batch)) is not None:
         return []
     return _broken(run)
 
 
 def _breaking_again(run):
-    """Whether the batch's submit is refused at least twice in a row (r373): a look at its failure did not fix it."""
-    return _refusals(run)["count"] >= LOOKED_AT
+    """Whether the batch's submit is refused at least twice in a row (r373): the repair of its failure did not fix it."""
+    return _refusals(run)["count"] >= AGAIN
 
 
-@decides("batches.submit", "refused", "batches#r376", "implementers.look at", reason=BREAKING, precondition=True)
-def look_at_breaking(run):
-    """r376: while the batch's submit is refused at most once in a row and no scenario of an item in the batch breaks,
-    an implementer looks at the failure of each scenario that broke in the batch's workspace, with the scenarios, their
-    failures as the refusal names them and the batch brief."""
+def _repair_for(run, task, broke, branch):
+    """A repair of `task` for the scenarios `broke`, each with its failure as the refusal names it, with `branch`."""
+    failures = [n.split(":", 1)[1].strip() for n in run.names if n.startswith("failure:")]
+    said = dict(zip(_broken(run), failures, strict=False))
+    return repair(run, task, file=[], scenario=broke, failure=[said[i] for i in broke if i in said], branch=branch,
+                  kept_change=run.kept_change(task.branch))
+
+
+@decides("batches.submit", "refused", "batches#r461", "implementers.repair", reason=BREAKING, precondition=True)
+def repair_together(run):
+    """r461: while the batch's submit is refused at most once in a row and no scenario of an item in the batch breaks,
+    the batch's last task is repaired for the scenarios that break in no task's own workspace, with the batch's branch.
+    Registered before r460's, so that a last task both repair keeps the batch's branch (batch_route's `merged`)."""
+    held, broke = batch_queries.tasks(run.root, run.batch), _no_item_broke(run)
+    if not held or not broke or _breaking_again(run):
+        return None
+    own = {i for tests in batch_broken.alone(run.root, run.batch).values() for i in tests}
+    together = [i for i in broke if i not in own]
+    return [_repair_for(run, held[-1], together, run.batch.branch)] if together else None
+
+
+@decides("batches.submit", "refused", "batches#r460", "implementers.repair", reason=BREAKING, precondition=True)
+def repair_alone(run):
+    """r460: while the batch's submit is refused at most once in a row and no scenario of an item in the batch breaks,
+    each task in whose own workspace a scenario breaks, and no other, is repaired for it, with its own branch."""
     broke = _no_item_broke(run)
     if not broke or _breaking_again(run):
         return None
-    failures = [n.split(":", 1)[1].strip() for n in run.names if n.startswith("failure:")]
-    return [request("implementers.look at", batch=run.batch.name, failure=failures, scenario=broke,
-                    workspace=str(batch_git.tree_path(run.root, run.batch.name).resolve()),
-                    batch_brief=str(batch_driver.path(run.root, run.batch.name)))]
+    own = batch_broken.alone(run.root, run.batch)
+    mine = [(t, [i for i in broke if i in own.get(t.task, ())]) for t in batch_queries.tasks(run.root, run.batch)]
+    return [_repair_for(run, t, tests, t.branch) for t, tests in mine if tests] or None
 
 
 @decides("batches.submit", "refused", "batches#r373", None, reason=BREAKING, precondition=True, exit="refused")
@@ -270,16 +288,3 @@ def refuse_breaking(run):
     if not broke or not _breaking_again(run):
         return None
     return ends("refused", BREAKING, ["scenario:%s" % i for i in broke])
-
-
-@decides("implementers.look at", "done", "batches#r371", "batches.submit")
-def submit_looked_at(run):
-    """r371: a batch whose scenario's failure an implementer looked at is submitted again."""
-    return [request("batches.submit", batch=run.batch.name)]
-
-
-@decides("implementers.look at", "failed", "batches#r372", None, exit="refused")
-def failed_look(run):
-    """r372: a look at a scenario's failure that fails ends the run refused, with the agent's own reason, naming each
-    scenario that broke, as the batch's last refused submit kept them."""
-    return ends("refused", "; ".join(run.reasons) or None, ["scenario:%s" % i for i in _broken(run)])

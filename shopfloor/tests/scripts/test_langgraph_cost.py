@@ -11,7 +11,7 @@ from plumbing import plugin_home
 RUN = {"batch": "batch-7", "task": "t2", "item": "i9", "branch": "batch-7-i9"}
 IMPLEMENTERS = (("implementers.build", None), ("implementers.repair", {"node": "batches.finish"}),
                 ("implementers.repair", {"node": "batches.submit", "reason": "breaking scenario"}),
-                ("implementers.correct", None), ("implementers.look at", None))
+                ("implementers.correct", None))
 
 
 def test_the_tools_text_teaches_reading_in_slices():
@@ -38,10 +38,10 @@ def test_an_environment_s_own_cache_rate_is_kept(monkeypatch):
 
 
 def test_implementer_nodes_are_granted_the_read_only_lookups_and_nothing_that_writes():
-    """graph-runner r26, decision 0199: the build, repair, correct and look-at nodes of this context's graph adapter
+    """graph-runner r26, decision 0199: the build, repair and correct nodes of this context's graph adapter
     contract grant grep, sed -n and head, the reviewer node its reading tools and those alone (i1469)."""
     nodes = langgraph_target.contract(plugin_home.PLACE)["nodes"]
-    for operation in ("implementers.build", "implementers.repair", "implementers.correct", "implementers.look at"):
+    for operation in ("implementers.build", "implementers.repair", "implementers.correct"):
         tools = langgraph_target.grants(nodes[operation])["allowed tools"]
         assert set(lp.READ_ONLY) <= set(tools), operation
         assert not [t for t in tools if t.startswith("Bash(") and t not in lp.READ_ONLY

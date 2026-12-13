@@ -1,4 +1,4 @@
-"""Handlers of batches' r376 (i1423), first in their keys' chains: the batch's workspace a refused submit of a breaking
+"""Handlers of batches' r461 (i1423, i1560), first in their keys' chains: the batch's workspace a refused submit of a breaking
 scenario of no item keeps, holding every kept change it tested. Of the Givens, `the batch b1 has the kept change k1`
 is the build commit of an in-batch item of the batch, the world's own for the first and an item of this module's for
 each other, and `the batch b1 does not have the kept change k3` a commit on a branch of no task, made from the batch's
@@ -12,7 +12,7 @@ import batch_git
 
 W, B, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_backlog_world", "shop_batches_world",
                                        "shop_world_four"))
-GROUPS = {"g376"}
+GROUPS = {"g461"}
 OTHERS = ("i94", "i95")        # the batch's other in-batch items, one for each kept change after the first
 
 
