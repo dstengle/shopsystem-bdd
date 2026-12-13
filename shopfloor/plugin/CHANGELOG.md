@@ -62,6 +62,7 @@ been renamed or retired since.
 ## Unreleased
 
 - `shop work open` on a requirement shows its scenario with a link for the test module that runs it, the item and the merged batch that brought it, the Python files that item's commits changed, and the requirement it replaced or the one in its place; a retired requirement's name opens that requirement in its last words, from its item or from git, and no longer its capability, unless the words are found nowhere; `--json` gives the scenarios as `scenarios` (i1557).
+- Every page of `shop work open` has a search box, and `shop work open --search "<words>"` opens the same search from the terminal: each artifact whose name, title and text hold all the words you give, in any order, with its kind and its title (an artifact whose name you give comes first, then those whose name or title holds the words), or `no matches`; an address or a name of nothing the shop holds gives that name back as a search with a link for the front page; `--json` gives them as `search_box`, `results` and `no_matches`, also on a refusal (i1558).
 
 ## 0.76.0: the graph runner drives a batch by default, the shop's pages open in a browser, and Macs with Apple silicon are supported
 

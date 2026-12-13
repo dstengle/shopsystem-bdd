@@ -29,7 +29,9 @@ def front(step):
     """The front page the run returned."""
     done = step.context["front"]
     assert done.gave("returned"), (step.text, done.stderr)
-    return json.loads(done.stdout)["content"]
+    page = json.loads(done.stdout)["content"]
+    assert page["search_box"] == {"holds": None}, step.text      # every page has one (pages#r35)
+    return page
 
 
 def linked(page, kind):

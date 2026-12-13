@@ -6,14 +6,15 @@ is settled again whenever any file did, for a new file may be what an old mentio
 import re
 import threading
 
+from spec_code_files import FILE
 from spec_pages import Shop, identified, stamp
 
 KINDS = ("item", "requirement", "capability", "design-decision", "epic", "directive", "quote", "batch", "review",
-         "handoff")     # the order a page gives its links back in: the item first, which leads to the person's words
+         "handoff", FILE)       # the order a page gives them in: the item first, which leads to the person's words
 
 
 def order(artifact):
-    """An artifact's place among links back: by its kind, then by its name, a number in it as a number."""
+    """An artifact's place among links back or what a search found: by its kind, then by its name, a number in it as a number."""
     return KINDS.index(artifact.kind), [int(part) if part.isdigit() else part
                                         for part in re.split(r"(\d+)", artifact.name)]
 

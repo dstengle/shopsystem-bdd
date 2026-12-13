@@ -67,14 +67,6 @@ Feature: Pages
     When the person opens the artifact name a2
     Then the pages service does not return the link l1
 
-  @g6 @r6
-  Scenario: A name of nothing the shop holds is not opened
-    Given an artifact name a1
-    And the artifact name a1 identifies no text
-    When the person opens the artifact name a1
-    Then the pages service refuses this request
-    And the pages service names the artifact name a1
-
   @g7 @r7
   Scenario: The page of an artifact links back to each other artifact that names it
     Given an artifact mention a1
@@ -413,3 +405,41 @@ Feature: Pages
     And the link l1 is for the capability c1
     And the pages service returns the page p1
     And the page p1 holds the requirement r1
+
+  @g32 @r32
+  Scenario: A search links each artifact the search phrase matches with its kind and its title
+    Given a search phrase s1
+    And a text t1
+    And the search phrase s1 matches the text t1
+    And an artifact kind a1
+    And the text t1 has the artifact kind a1
+    And an artifact title a2
+    And the text t1 has the artifact title a2
+    When the person searches the pages for the search phrase s1
+    Then the pages service returns the search box s2
+    And the search box s2 holds the search phrase s1
+    And the pages service returns the search result s3
+    And the search result s3 is for the text t1
+    And the pages service returns the artifact kind a1
+    And the pages service returns the artifact title a2
+
+  @g33 @r33
+  Scenario: A search that matches nothing says so
+    Given a search phrase s1
+    And the search phrase s1 matches no text
+    When the person searches the pages for the search phrase s1
+    Then the pages service returns the search box s2
+    And the search box s2 holds the search phrase s1
+    And the pages service returns `no matches`
+
+  @g34 @r34
+  Scenario: A name of nothing the shop holds is not opened and is offered as a search
+    Given an artifact name a1
+    And the artifact name a1 identifies no text
+    When the person opens the artifact name a1
+    Then the pages service refuses this request
+    And the pages service names the artifact name a1
+    And the pages service returns the search box s1
+    And the search box s1 holds the artifact name a1
+    And the pages service returns the link l1
+    And the link l1 is for this front page
