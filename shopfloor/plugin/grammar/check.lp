@@ -497,6 +497,9 @@ knv(al(R),K,T,V) :- iattr(T), none(R,K,T,V).
 % what holds where two invariants apply, each in one way of its While clause, and where one does: things of each apart
 iside(iv(I,K,J,L),I,K) :- ipair(I,J), iway(I,K), iway(J,L).  iside(iv(I,K,J,L),J,L) :- ipair(I,J), iway(I,K), iway(J,L).
 iside(iv(I,K),I,K) :- ipair(I,_), iway(I,K).                 iside(iv(J,K),J,K) :- ipair(_,J), iway(J,K).
+% `iwh(S,W)`: S is the joint state W as the two While clauses say it by themselves, without what an "always" adds
+iwh(wh(iv(I,K,J,L)),iv(I,K,J,L)) :- iside(iv(I,K,J,L),_,_).
+ibase(W,I,K) :- iside(W,I,K).                                ibase(S,I,K) :- iwh(S,W), iside(W,I,K).
 kisa(W,X,K) :- kthing(W,X,K2,_), subeq(K2,K).                kbase(W,X,K) :- kthing(W,X,K2,b), subeq(K2,K).
 % what follows in any state: a value rules out every other, "no K" each K and each kind of it, and a relation of
 % cardinality one every other thing of the kind (not between invariants, whose things may be one)
@@ -505,17 +508,22 @@ iwant(K) :- iattr(T), none(_,K,T,_).                          kval(W,X,T,V,neg) 
 knr(W,Q,o,X,L) :- kna(W,Q,K,L), kisa(W,X,K).                knr(W,Q,s,Y,K) :- kna(W,Q,K,L), kisa(W,Y,L).
 krel(W,Q,X,Y,neg) :- knr(W,Q,o,X,K), kisa(W,Y,K).             krel(W,Q,X,Y,neg) :- knr(W,Q,s,Y,K), kisa(W,X,K).
 ifun(Q) :- irel(Q), fun(Q).
-krel(W,Q,X,Y,neg) :- ifun(Q), krel(W,Q,X,Z,pos), kisa(W,Z,K), kisa(W,Y,K), Y != Z, not iside(W,_,_).
+krel(W,Q,X,Y,neg) :- ifun(Q), krel(W,Q,X,Z,pos), kisa(W,Z,K), kisa(W,Y,K), Y != Z, not ibase(W,_,_).
 knorel(W,Q,D,X,K) :- knr(W,Q,D,X,K2), inorel(Q,K), subeq(K,K2).
 knoany(W,Q,K,L) :- kna(W,Q,K2,L2), inoany(Q,K,L), subeq(K,K2), subeq(L,L2).
 knoval(W,K,T,V) :- knv(W,K2,T,V), inoval(K,T,V), subeq(K,K2).
-kapart(W,X,Y) :- iapart(K), kisa(W,X,K), kisa(W,Y,K), X != Y, not iside(W,_,_).
-% two invariants contradict each other when each state in which both apply breaks one of them (an L1), neither broken
-% by its own While clause
+kapart(W,X,Y) :- iapart(K), kisa(W,X,K), kisa(W,Y,K), X != Y, not ibase(W,_,_).
+% a joint state that cannot be: the two While clauses by themselves have a value or a relation both hold and not hold of
+% the same things. A break that what an "always" adds brings about is a real one, so it is not judged here
+inot(W) :- iwh(S,W), kval(S,X,T,V,pos), kval(S,X,T,V,neg).
+inot(W) :- iwh(S,W), krel(S,Q,X,Y,pos), krel(S,Q,X,Y,neg).
+ijoint(I,J,iv(I,K,J,L)) :- iwh(_,iv(I,K,J,L)), not inot(iv(I,K,J,L)).
+% two invariants contradict each other when some state in which both apply can be, and every such state breaks one of
+% them (an L1), neither broken by its own While clause
 ibad(W) :- iside(W,I,_), brk(W,I).
-iopen(I,J) :- iside(iv(I,K,J,L),_,_), not ibad(iv(I,K,J,L)).
+iopen(I,J) :- ijoint(I,J,W), not ibad(W).
 ivoid(I) :- iside(iv(I,K),_,_), ibad(iv(I,K)).
-contra(I,J) :- ipair(I,J), not iopen(I,J), not ivoid(I), not ivoid(J).
+contra(I,J) :- ijoint(I,J,_), not iopen(I,J), not ivoid(I), not ivoid(J).
 #show contra/2.
 
 % ---- L1: the clash of a pair, under one unification ---------------------------------------------------------------
