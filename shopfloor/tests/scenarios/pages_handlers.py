@@ -22,7 +22,7 @@ four = sys.modules["shop_world_four"].four   # loaded before the handlers, by th
 REQUIREMENTS = {"the capability c1 has the requirement r1": P.PROGRESS, "the item i1 holds the requirement r1": P.BROUGHT,
                 "the scenario s1 refers to the requirement id r2": ("kitchen#r2",),
                 "the requirement r1 retires the requirement id r2": P.REPLACED,
-                "the capability c1 retires the requirement id r2": P.RETIRED}
+                "the capability c1 withdraws the requirement id r2": P.RETIRED}
 
 
 def mine(step):
