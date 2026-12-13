@@ -1,1 +1,0 @@
-- The front page of `shop work open` has one line of links under the product to the sections on the page: What it is for, What it does, In flight and What changed recently. Each capability takes less height, its purpose straight under its name and counts.
