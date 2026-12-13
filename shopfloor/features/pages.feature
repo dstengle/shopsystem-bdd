@@ -324,3 +324,92 @@ Feature: Pages
     When the person opens this front page
     Then the pages service returns the link l1
     And the link l1 is for the capability c1
+
+  @g26 @r26
+  Scenario: The page of a requirement gives its scenario and links the test module that runs it
+    Given a requirement id r2
+    And a requirement r1
+    And the requirement r1 has the requirement id r2
+    And a scenario s1
+    And the scenario s1 refers to the requirement id r2
+    And a binding b1
+    And a test module t1
+    And the test module t1 has the binding b1
+    And the binding b1 binds the scenario s1
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    When the person opens the artifact name a1
+    Then the pages service returns the page p1
+    And the page p1 holds the scenario s1
+    And the pages service returns the link l1
+    And the link l1 is for the test module t1
+
+  @g27 @r27
+  Scenario: The page of a requirement links the item and the batch that brought it, apart from what only names it
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the batch b1 is `merged`
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the link l2
+    And the link l2 is for the batch b1
+
+  @g28 @r28
+  Scenario: The page of a requirement links each Python file the commits of its item changed
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a kept change k1
+    And a Python file p1
+    And the kept change k1 touches the Python file p1
+    And the kept change k1 cites the item i1
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    When the person opens the artifact name a1
+    Then the pages service returns the page p2
+    And the page p2 holds the requirement r1
+    And the pages service returns the link l1
+    And the link l1 is for the Python file p1
+
+  @g29 @r29
+  Scenario: The page of a requirement links the requirement it replaced
+    Given a requirement r1
+    And a requirement id r2
+    And the requirement r1 retires the requirement id r2
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the requirement id r2
+
+  @g30 @r30
+  Scenario: The page of a replaced requirement links the requirement in its place
+    Given a requirement r1
+    And a requirement id r2
+    And the requirement r1 retires the requirement id r2
+    And an artifact name a1
+    And the artifact name a1 stands for the requirement id r2
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the requirement r1
+
+  @g31 @r31
+  Scenario: The page of a retired requirement gives its own words and links the capability that retires it
+    Given a requirement id r2
+    And a requirement r1
+    And the requirement r1 has the requirement id r2
+    And a capability c1
+    And the capability c1 withdraws the requirement id r2
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the capability c1
+    And the pages service returns the page p1
+    And the page p1 holds the requirement r1
