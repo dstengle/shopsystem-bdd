@@ -61,6 +61,8 @@ been renamed or retired since.
 
 ## Unreleased
 
+- `shop work open` on a requirement shows its scenario with a link for the test module that runs it, the item and the merged batch that brought it, the Python files that item's commits changed, and the requirement it replaced or the one in its place; a retired requirement's name opens that requirement in its last words, from its item or from git, and no longer its capability, unless the words are found nowhere; `--json` gives the scenarios as `scenarios` (i1557).
+
 ## 0.76.0: the graph runner drives a batch by default, the shop's pages open in a browser, and Macs with Apple silicon are supported
 
 - A compiled graph's reviewer node is granted the read-only lookups grep, sed -n and head beside Read, Glob and Grep, and no tool that writes, and its prompt names them to combine in one call and tells it to read files in slices; the batch workflow's reviewer still has no shell (graph-runner r29)
