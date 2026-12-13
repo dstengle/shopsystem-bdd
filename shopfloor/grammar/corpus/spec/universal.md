@@ -55,3 +55,24 @@ shall [x1: repository "the repository the request is made in" (indexical), x6: r
     refuse(e2, subject: x4, object: x6)
     name(e3, subject: x4, object: x2)
 ```
+
+## U21
+From: i1590 U21.
+
+```reading
+A page always has a search box.
+always []
+  holds [x1: page, x2: search box]
+    of(x2, x1)
+```
+
+## U22
+From: i1590 U22.
+
+```reading
+A page always has a link for the front page.
+always [x3: front page "the front page of the shop the request is made in" (indexical)]
+  holds [x1: page, x2: link]
+    for(x2, x3)
+    of(x2, x1)
+```

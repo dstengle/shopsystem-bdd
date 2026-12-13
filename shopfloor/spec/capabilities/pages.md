@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service pages
 language: codified-2
-retired: [g6, r6, g24, r24]
+retired: [g6, r6, g24, r24, g35, r35, g40, r40]
 unbuilt: []
 ---
 
@@ -113,9 +113,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g34] A name of nothing the shop holds is not opened and is offered as a search
 - [r34] If the person opens an artifact name that identifies no text, then the pages service shall refuse the request, name the artifact name and return a search box that holds the artifact name and a link for the front page.
 
-### [g35] Every page has a search box
-- [r35] A page always has a search box.
-
 ### [g36] The page of an epic links each of its items with its title and its status
 - [r36] While an epic holds an item, when the person opens an artifact name that identifies the epic, the pages service shall return a link for the item, the title of the item and the status of the item.
 
@@ -127,9 +124,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g39] The page of an epic says how many items it has and how many are delivered
 - [r39] When the person opens an artifact name that identifies an epic, the pages service shall return the number of items in the epic whose status is not `withdrawn` and whose status is not `refused` and the number of items in the epic whose status is `delivered`.
-
-### [g40] Every page links the front page
-- [r40] A page always has a link for the front page.
 
 ### [g41] An old number in a note of an item's renumbering is no link on the page of the item
 - [r41] While a shaping note of an item holds an old number, when the person opens an artifact name that identifies the item, the pages service shall not return a link for the old number.
