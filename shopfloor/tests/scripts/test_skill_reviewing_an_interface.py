@@ -102,6 +102,22 @@ def test_it_gives_the_docker_commands_and_what_to_do_without():
     assert "No docker: ask the person" in text and "never claim a look that was not made" in text
 
 
+def test_it_gives_the_network_of_a_machine_and_of_a_container():
+    browser = SKILL.read_text().partition("## The browser")[2].partition("## Process")[0]
+    on_machine, in_container = [line for line in browser.splitlines() if line.startswith("docker run ")]
+    assert "--network host " in on_machine, on_machine
+    assert "--network container:<the output of hostname> " in in_container and IMAGE in in_container, in_container
+    before_machine, between = browser.partition(on_machine)[0], browser.partition(on_machine)[2].partition(in_container)[0]
+    assert "on the machine itself" in before_machine, before_machine
+    assert "inside a container" in between and "/.dockerenv" in between, between
+
+
+def test_it_says_where_a_field_s_selector_is_printed():
+    browser = SKILL.read_text().partition("## The browser")[2].partition("## Process")[0]
+    for words in ("each field", "the selector `type` takes", "status of the page shown", "what it cut"):
+        assert words in browser, words
+
+
 def test_every_command_it_names_is_one_its_script_has():
     named = set(re.findall(r"shop work ([a-z][a-z-]*)", SKILL.read_text()))
     assert named and named <= choices("work"), named
