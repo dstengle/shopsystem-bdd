@@ -1,0 +1,1 @@
+- On a Mac, `shop work batch done` no longer refuses a task for a lint finding its batch's base already held: the base's files are linted where the temporary folder is reached through a symbolic link, as macOS's is.
