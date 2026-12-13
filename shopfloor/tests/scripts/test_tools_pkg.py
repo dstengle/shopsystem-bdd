@@ -5,7 +5,6 @@ import os
 import subprocess
 
 import pytest
-
 import tools_grammar
 import tools_pkg
 from scenarios import analysis_tools_macos as macos
