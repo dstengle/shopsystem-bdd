@@ -10,6 +10,7 @@ been renamed or retired since.
 
 | Line | Releases |
 |---|---|
+| 0.77 | [0.77.0](#0770-the-shops-pages-are-searched-a-requirements-page-says-why-it-is-here-and-what-tests-it-and-a-skill-reviews-an-interface-in-a-browser) |
 | 0.76 | [0.76.0](#0760-the-graph-runner-drives-a-batch-by-default-the-shops-pages-open-in-a-browser-and-macs-with-apple-silicon-are-supported) |
 | 0.75 | [0.75.1](#0751-a-read-only-sed--n-grant-that-cannot-write) · [0.75.0](#0750-shop---root-before-the-tool-program-agents-with-no-session-start-text-and-read-only-lookups-and-acceptance-tests-runnable-from-any-folder) |
 | 0.74 | [0.74.0](#0740-compiled-program-agents-that-run-with-the-project-instructions-and-their-roles-model) |
@@ -60,6 +61,8 @@ been renamed or retired since.
 | 0.29 and before | [0.29.0](#0290-glossary-proposals-delegations-given-late-and-fewer-stops-from-outside-a-work-item) · [0.28.3](#0283-a-branch-review-that-runs-nothing) · [0.28.2](#0282-answers-a-round-cannot-hold-go-back-to-integration) · [0.28.1](#0281-work-run-stops-visibly-on-questions-and-spends-less-agent-time) · [0.28.0](#0280-one-set-of-request-commands-work-list-and-work-show-and-answers-that-redraft) · [0.27.0](#0270-transitions-from-how-a-session-ended-and-the-turn-of-an-accepted-request) · [0.26.0](#0260-requests-and-the-context-loop) · [0.25.0](#0250-work-items-side-by-side-answers-and-guarantees) · [0.24.0](#0240-work-items-named-by-ids-and-upgrades-between-plugin-releases) · [0.23.1](#0231---work-item-keeps-tests-that-are-not-scenarios) · [0.23.0](#0230-faults-settled-query-output-as-json-the-session-keeps-the-gate-measurement-on-v3) · [0.22.0](#0220-one-requirement-per-scenario-faults-and-the-lessons-of-a-blind-formulation) · [0.21.0](#0210-the-final-layout-and-delivery-by-work-run) |
 
 ## Unreleased
+
+## 0.77.0: the shop's pages are searched, a requirement's page says why it is here and what tests it, and a skill reviews an interface in a browser
 
 - `shop work open` on a requirement shows its scenario with a link for the test module that runs it, the item and the merged batch that brought it, the Python files that item's commits changed, and the requirement it replaced or the one in its place; a retired requirement's name opens that requirement in its last words, from its item or from git, and no longer its capability, unless the words are found nowhere; `--json` gives the scenarios as `scenarios` (i1557).
 - Every page of `shop work open` has a search box, and `shop work open --search "<words>"` opens the same search from the terminal: each artifact whose name, title and text hold all the words you give, in any order, with its kind and its title (an artifact whose name you give comes first, then those whose name or title holds the words), or `no matches`; an address or a name of nothing the shop holds gives that name back as a search with a link for the front page; `--json` gives them as `search_box`, `results` and `no_matches`, also on a refusal (i1558).

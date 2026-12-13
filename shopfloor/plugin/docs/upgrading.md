@@ -60,6 +60,15 @@ request that starts the driver, and the session follows it.
 - **To stay with the batch workflow**, type "Keep the batch workflow as this repository's batch driver." The session
   sets `batch.driver` to `batch-workflow`. A driver your settings already name is followed as before.
 
+## From 0.76 to 0.77
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**The shop's pages answer more (0.77.0).** `shop work open` has a search box on every page (`shop work open --search "<words>"` from the terminal), the front page says what changed recently and what each capability is for, and the page of a requirement gives its scenario, its test module, the job it serves and the item, quotes, decisions and review behind it.
+
+**A skill for interfaces (0.77.0).** `shopfloor:reviewing-an-interface` looks at each changed page in a real browser, which needs docker, and has agents standing in for people try the same tasks in rounds.
+
 ## From 0.75 to 0.76
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
