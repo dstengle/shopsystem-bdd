@@ -191,22 +191,6 @@ Feature: Toolchain
     Then the toolchain service installs `gf`
     And the toolchain service completes this request
 
-  @g32 @r32
-  Scenario: A session that starts with a missing grammar tool on an unsupported platform is told the platform the grammar tools need, not the install command
-    Given a grammar tool g1
-    And the presence of the grammar tool g1 is `missing`
-    And an index file i1
-    And this repository holds the index file i1
-    And a platform p1
-    And this toolchain has the platform p1
-    And the support of the platform p1 is `unsupported`
-    And a session s1
-    And a platform note p2
-    And this toolchain has the platform note p2
-    When the session s1 starts
-    Then the toolchain service notifies the session s1 of the platform note p2
-    And the toolchain service does not change a file
-
   @g33 @r33
   Scenario: An install of an uninstallable analysis tool gives its pip installation and is refused
     Given an analysis tool a1
@@ -276,4 +260,52 @@ Feature: Toolchain
     When the session s1 starts
     Then the toolchain service notifies the session s1 of the installation i2
     And the toolchain service notifies the session s1 of `without asking the person`
+    And the toolchain service does not change a file
+
+  @g38 @r38
+  Scenario: An install on macOS on Apple silicon installs GF
+    Given the presence of `gf` is `missing`
+    And the machine of this platform is `macos-arm64`
+    And the environment of this Python interpreter is `virtualenv`
+    When the person installs this toolchain
+    Then the toolchain service installs `gf`
+    And the toolchain service completes this request
+
+  @g39 @r39
+  Scenario: An install on a platform other than Linux x86_64 and macOS on Apple silicon is refused naming the platform
+    Given the machine of this platform is `other-machine`
+    And no analysis tool whose presence is `uninstallable` exists
+    When the person installs this toolchain
+    Then the toolchain service refuses this request
+    And the toolchain service names this platform
+
+  @g40 @r40
+  Scenario: A session that starts with a missing grammar tool on macOS on Apple silicon is told to install the toolchain, not the platform note
+    Given a grammar tool g1
+    And the presence of the grammar tool g1 is `missing`
+    And an index file i1
+    And this repository holds the index file i1
+    And the machine of this platform is `macos-arm64`
+    And a session s1
+    And an installation i2
+    And this toolchain has the installation i2
+    When the session s1 starts
+    Then the toolchain service notifies the session s1 of the installation i2
+    And the toolchain service notifies the session s1 of `without asking the person`
+    And the toolchain service does not notify the session s1 of the platform note p1
+    And this toolchain has the platform note p1
+    And the toolchain service does not change a file
+
+  @g41 @r41
+  Scenario: A session that starts with a missing grammar tool on a platform other than Linux x86_64 and macOS on Apple silicon is told the platforms the grammar tools need
+    Given a grammar tool g1
+    And the presence of the grammar tool g1 is `missing`
+    And an index file i1
+    And this repository holds the index file i1
+    And the machine of this platform is `other-machine`
+    And a session s1
+    And a platform note p1
+    And this toolchain has the platform note p1
+    When the session s1 starts
+    Then the toolchain service notifies the session s1 of the platform note p1
     And the toolchain service does not change a file

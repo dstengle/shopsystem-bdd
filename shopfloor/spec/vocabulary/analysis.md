@@ -83,15 +83,19 @@ module: analysis
 - **externally-managed** (noun) → value Python interpreter.management externally-managed. An interpreter that pip refuses to install into, as PEP 668 marks it.
 - **management** (attribute) → attribute Python interpreter.management. Whether pip may install into the Python interpreter or it is marked as managed by the system.
 - **unmanaged** (noun) → value Python interpreter.management unmanaged. An interpreter that pip may install into.
-- **platform** (noun) → object platform. The operating system and machine the plugin's scripts run on, which decides whether the grammar tools can be installed.
 - **support** (attribute) → attribute platform.support. Whether the install of the toolchain installs the grammar tools on the platform.
-- **supported** (adjective) → value platform.support supported. A platform the grammar tools are installed for: Linux x86_64.
-- **unsupported** (adjective) → value platform.support unsupported. A platform the grammar tools are not installed for, where the install of the toolchain is refused.
 - **revision file** (noun) → object revision file. The file `coverage.at` that `tools map` writes beside a coverage map, holding the revision the coverage map was made at.
 - **base revision** (noun) → object base revision. A commit a lint request names, the Python files that differ from it being the ones linted.
 - **line count** (noun) → object line count. The number of lines a Python file holds, as `tools size` counts them.
 - **pip installation** (noun) → object pip installation. How one analysis tool is installed with pip, as `tools install` runs it: `<interpreter> -m pip install <package>`. Plural: pip installations.
 - **installation** (noun) → object installation. How a session installs the toolchain, by the scripts directory of the plugin: `python3 <scripts>/shop tools install`, which resolves in any repository, never `python3 scripts/shop tools install`. Plural: installations.
 - **virtualenv creation** (noun) → object virtualenv creation. How the virtualenv `.venv` of the repository is made, after which a session installs the toolchain again with the Python interpreter of that virtualenv. Plural: virtualenv creations.
-- **platform note** (noun) → object platform note. The note of the SessionStart hook that the grammar tools are installed on Linux x86_64 only, and that a devcontainer or a GF built by hand and named by `$SHOPSYSTEM_GF` stands in for it, in place of the installation of the toolchain.
 - **add** (verb, state) → relation Python file.adds. An analysis tool reports a finding of the Python file as the kept changes of a task leave it, and reports no such finding of the Python file at the base revision of the batch, whatever line either is on. Forms: adds, added. Frame: <Python file> adds <finding>.
+- **platform** (noun) → object platform. The operating system and machine the plugin's scripts run on, which decides whether the grammar tools can be installed. This: the platform the plugin's scripts run on.
+- **supported** (adjective) → value platform.support supported. A platform the grammar tools are installed for: Linux x86_64, and macOS on Apple silicon.
+- **unsupported** (adjective) → value platform.support unsupported. A platform the grammar tools are not installed for, any but Linux x86_64 and macOS on Apple silicon, where the install of the toolchain is refused.
+- **platform note** (noun) → object platform note. The note of the SessionStart hook that the grammar tools are installed on Linux x86_64 and on macOS on Apple silicon only, and that a devcontainer or a GF built by hand and named by `$SHOPSYSTEM_GF` stands in for them, in place of the installation of the toolchain.
+- **machine** (attribute) → attribute platform.machine. The operating system and processor of the platform, which its support follows from.
+- **linux-x86_64** (adjective) → value platform.machine linux-x86_64. Linux on an x86_64 processor, where the grammar tools are installed.
+- **macos-arm64** (adjective) → value platform.machine macos-arm64. macOS on Apple silicon, where the grammar tools are installed natively.
+- **other-machine** (adjective) → value platform.machine other-machine. Any other operating system or processor, where the grammar tools are not installed.

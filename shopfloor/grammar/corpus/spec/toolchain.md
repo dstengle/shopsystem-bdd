@@ -379,26 +379,6 @@ shall [x1: grammar tool `gf` (constant), x2: file `dpkg-deb` (constant), x3: Pyt
     complete(e3, subject: x6, object: x7)
 ```
 
-## r32
-From: b1122 r32.
-
-```reading
-While a grammar tool is `missing` and this repository holds an index file and the platform of the toolchain is `unsupported`, when a session starts, the toolchain service shall notify the session of the platform note of the toolchain and change no file.
-shall [x2: repository "the repository the request is made in" (indexical), x4: toolchain "the toolchain of this repository" (indexical), x7: service the toolchain service (constant)]
-  while [x1: grammar tool, x3: index file, x5: platform]
-    presence(x1) = `missing`
-    in(x3, x2)
-    of(x5, x4)
-    support(x5) = `unsupported`
-  when [x6: session]
-    start(e1, subject: x6)
-  response [x8: platform note]
-    of(x8, x4)
-    notify(e2, subject: x7, object: x6, of: x8)
-    not [x9: file]
-      change(e3, subject: x7, object: x9)
-```
-
 ## r33
 Retires: r13. From: i1511 r33.
 
@@ -497,4 +477,80 @@ shall [x3: plugin "the plugin the request is made with" (indexical), x4: reposit
     notify(e3, subject: x9, object: x8, of: x11)
     not [x12: file]
       change(e4, subject: x9, object: x12)
+```
+
+## r38
+From: i1552 r38.
+
+```reading
+While `gf` is `missing` and the platform is `macos-arm64` and the environment of the Python interpreter is `virtualenv`, when the person installs the toolchain, the toolchain service shall install `gf` and complete the request.
+shall [x1: grammar tool `gf` (constant), x2: platform "the platform the plugin's scripts run on" (indexical), x3: Python interpreter "the Python interpreter `tools` runs the analysis tools with" (indexical), x4: agent the person (constant), x5: toolchain "the toolchain of this repository" (indexical), x6: service the toolchain service (constant), x7: request "the request the trigger makes" (indexical)]
+  while
+    presence(x1) = `missing`
+    machine(x2) = `macos-arm64`
+    environment(x3) = `virtualenv`
+  when
+    request(e1, toolchain.install, subject: x4, object: x5)
+  response
+    request(e2, toolchain.install, subject: x6, object: x1)
+    complete(e3, subject: x6, object: x7)
+```
+
+## r39
+From: i1552 r39.
+
+```reading
+While the platform is `other-machine` and no analysis tool is `uninstallable`, if the person installs the toolchain, then the toolchain service shall refuse the request and name the platform.
+shall [x1: platform "the platform the plugin's scripts run on" (indexical), x3: agent the person (constant), x4: toolchain "the toolchain of this repository" (indexical), x5: service the toolchain service (constant), x6: request "the request the trigger makes" (indexical)]
+  while
+    machine(x1) = `other-machine`
+    not [x2: analysis tool]
+      presence(x2) = `uninstallable`
+  if
+    request(e1, toolchain.install, subject: x3, object: x4)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
+
+## r40
+From: i1552 r40.
+
+```reading
+While a grammar tool is `missing` and this repository holds an index file and the platform is `macos-arm64`, when a session starts, the toolchain service shall notify the session of the installation of the toolchain and `without asking the person`, not notify the session of the platform note of the toolchain and change no file.
+shall [x2: repository "the repository the request is made in" (indexical), x4: platform "the platform the plugin's scripts run on" (indexical), x6: service the toolchain service (constant), x7: toolchain "the toolchain of this repository" (indexical), x9: text `without asking the person` (constant)]
+  while [x1: grammar tool, x3: index file]
+    presence(x1) = `missing`
+    in(x3, x2)
+    machine(x4) = `macos-arm64`
+  when [x5: session]
+    start(e1, subject: x5)
+  response [x8: installation, x10: platform note]
+    of(x8, x7)
+    notify(e2, subject: x6, object: x5, of: x8)
+    notify(e3, subject: x6, object: x5, of: x9)
+    of(x10, x7)
+    not
+      notify(e4, subject: x6, object: x5, of: x10)
+    not [x11: file]
+      change(e5, subject: x6, object: x11)
+```
+
+## r41
+Retires: r32. From: i1552 r41.
+
+```reading
+While a grammar tool is `missing` and this repository holds an index file and the platform is `other-machine`, when a session starts, the toolchain service shall notify the session of the platform note of the toolchain and change no file.
+shall [x2: repository "the repository the request is made in" (indexical), x4: platform "the platform the plugin's scripts run on" (indexical), x6: service the toolchain service (constant), x7: toolchain "the toolchain of this repository" (indexical)]
+  while [x1: grammar tool, x3: index file]
+    presence(x1) = `missing`
+    in(x3, x2)
+    machine(x4) = `other-machine`
+  when [x5: session]
+    start(e1, subject: x5)
+  response [x8: platform note]
+    of(x8, x7)
+    notify(e2, subject: x6, object: x5, of: x8)
+    not [x9: file]
+      change(e3, subject: x6, object: x9)
 ```

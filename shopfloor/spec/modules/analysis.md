@@ -143,6 +143,7 @@ object without asking the person kind of text
 
 object platform
   attributes: support: supported | unsupported
+  attributes: machine: linux-x86_64 | macos-arm64 | other-machine
 
 object platform note kind of text
 
