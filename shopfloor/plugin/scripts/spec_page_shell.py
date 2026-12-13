@@ -30,6 +30,6 @@ def anchor(name, shown):
     return '<a href="%s">%s</a>' % (html.escape(address(name)), html.escape(shown))
 
 
-def shell(title, body):
-    """A whole HTML page of `body`."""
-    return SHELL % (html.escape(title), STYLE, body)
+def shell(title, body, style=""):
+    """A whole HTML page of `body`, with the `style` of its own it has beside every page's."""
+    return SHELL % (html.escape(title), STYLE + style, body)

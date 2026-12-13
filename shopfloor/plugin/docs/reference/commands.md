@@ -1093,8 +1093,13 @@ link for each item the last commit of those lines cites in its `Item:` line; a b
 is not committed yet, has none. The page of an item links each Python file its commits changed, where the file is now.
 The first page takes a few seconds in a large shop, as every artifact is read once. The command starts a server on this machine (127.0.0.1) alone, prints the page's address and answers
 until you interrupt it; each page is made from the files when it is asked for, and nothing is written. A name of
-nothing the shop holds is no link, and opening one is refused, naming it.\
-Synopsis: `shop work open [--json] name`
+nothing the shop holds is no link, and opening one is refused, naming it.
+
+With no name it opens the front page, at the server's address `/`: what the product is for, who it is for and each of its
+jobs, beside each job a link for every capability that serves it; each live capability with how many of its
+requirements are built and how many are not, those with no requirement folded; and what is in flight, the started epics,
+the open batch and the ready items, each a link. A shop with no product has its capabilities and its work in flight there.\
+Synopsis: `shop work open [--json] [name]`
 
 The name is an item `i<n>` (or `b<n>`), `batch-<n>`, a review `batch-<n>/review-<k>` (or `"review <k> of batch-<n>"`),
 `quote-<n>`, `epic-<n>`, `directive-<n>`, `handoff-<n>`, a design-decision `design-decision/<slug>` or
