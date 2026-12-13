@@ -135,8 +135,9 @@ def test_each_session_has_its_role(agent, kind, minutes, review, role):
 def test_only_the_windows_requests_count(merged):
     """Review Focus 1."""
     moments = times(merged)
-    start, end = at(moments[0]), at(moments[-2])
-    write_session(project(merged), "m", store_rows("m", [iso(start - DAY), moments[0], moments[-2], iso(end + DAY)]))
+    start = at(moments[0])     # the end at most IDLE after it, however long a slow machine took to make the batch
+    end = min(at(moments[-2]), start + datetime.timedelta(seconds=S.IDLE))
+    write_session(project(merged), "m", store_rows("m", [iso(start - DAY), moments[0], iso(end), iso(end + DAY)]))
     write_agent(project(merged), "m", "a1", store_rows("m", [moments[1], iso(end + DAY)], agent="a1"))
     write_agent(project(merged), "m", "a2", store_rows("m", [iso(start - DAY), moments[1]], agent="a2"))
     ok(measure(merged, "batch", "batch-1"))

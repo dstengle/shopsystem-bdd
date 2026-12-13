@@ -60,8 +60,8 @@ def test_an_unknown_row_is_refused_naming_it(tmp_path):
 
 def test_the_project_directory_of_a_root(monkeypatch):
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/s")
-    found = measure_batch_read.project_dir("/home/x/re.po/.claude/w")
-    assert str(found) == "/s/projects/-home-x-re-po--claude-w"
+    found = measure_batch_read.project_dir("/nowhere/x/re.po/.claude/w")     # /home is a link on macOS
+    assert str(found) == "/s/projects/-nowhere-x-re-po--claude-w"
 
 
 def test_a_missing_directory_has_no_requests(tmp_path):

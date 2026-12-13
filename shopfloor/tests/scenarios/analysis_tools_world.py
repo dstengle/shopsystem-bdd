@@ -198,10 +198,12 @@ def gf_stub(data, missing, env, platform=None):
     """GF at its install path under the data directory <data>: a stand-in that says its version; with GF `missing`,
     nothing there, and the release package of the platform that `tools install` downloads (DOWNLOAD): `gf_package`, or
     on macOS analysis_tools_macos' with its `pkgutil` on PATH. A sitecustomize on PYTHONPATH tells `tools` of it, and
-    of the <platform>, a (system, machine), it runs on."""
+    of the <platform>, a (system, machine), it runs on: Linux x86_64 with GF missing and none given, as the package is
+    that one's, whatever machine the test runs on."""
+    platform = platform or (("Linux", "x86_64") if missing else None)
     gf, told = data / "shopsystem-bdd" / "gf-3.12" / "bin" / "gf", PLATFORM % platform if platform else ""
     if missing:
-        macos = bool(platform) and platform[0] == "Darwin"
+        macos = platform[0] == "Darwin"
         made = analysis_tools_macos.package(data / "gf.pkg", GF_SAYS) if macos else gf_package(data / "gf.deb")
         mine, gone = (made.as_uri(), hashlib.sha256(made.read_bytes()).hexdigest()), ((data / "gone").as_uri(), "")
         told += DOWNLOAD % (str(plugin_home.SCRIPTS), gone if macos else mine, mine if macos else gone)
