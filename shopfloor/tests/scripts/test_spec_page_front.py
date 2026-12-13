@@ -126,6 +126,17 @@ def test_the_merge_dates_stay_when_the_shop_s_folder_is_moved(tmp_path):
     assert dict(merged(tmp_path / "rooms"))["batch-13"] == "2026-02-05"
 
 
+def test_the_merge_dates_are_given_where_the_shop_folder_is_outside_the_context_folder(tmp_path):
+    git(tmp_path, "init", "-q")
+    root = tmp_path / "ctx"
+    root.mkdir()
+    F.write(root)
+    (root / layout.FILE).write_text('shop = "../x"\n')
+    layout.default(root).shop.rename(layout.located(root).shop)
+    F.merges(root)
+    assert merged(root) == [(batch, day) for batch, day, _ in F.RECENT]
+
+
 def test_a_shop_that_holds_nothing_says_so(tmp_path):
     words = html.unescape(spec_page_front.opened(tmp_path).html)
     for said in ("This shop", "It has no capability yet.", "No epic is started.", "No batch is open.",
