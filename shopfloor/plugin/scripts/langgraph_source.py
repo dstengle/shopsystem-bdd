@@ -12,7 +12,8 @@ decides every next request. Then the constants it reads: the graph as data (`GRA
 plugin's home its agents are applied from (`PLUGIN`), the settings file each agent node run reads its agent, agent
 model and effort from (`SETTINGS`, decision 0200), the folder a batch's driver folder is in (`WORKTREES`) and each
 program the CLI adapter contract names, as a path from the context folder
-(`PROGRAMS`), so a script command and the route command run as the CLI adapter runs them. Each node run's reply is
+(`PROGRAMS`), so a script command and the route command run as the CLI adapter runs them; a graph the plugin ships holds
+the plugin's own programs there and none of the contract's (shipped_graph, i1561). Each node run's reply is
 written to the run folder, with the run's log of them (langgraph_log, i1471): `--run-folder`, else the driver folder of
 the batch the run's things name, else a new temporary folder."""
 import inspect
@@ -88,13 +89,14 @@ def body(module):
 
 
 def source(root, graph, own=None):
-    """The graph's source: its head, the runtime, its constants and its main. `own`, {program: its path}, gives each
-    program the CLI adapter contract of `root` names none of (the plugin's own, for a graph it ships, i1546)."""
+    """The graph's source: its head, the runtime, its constants and its main. `own`, {program: its path}, is the
+    programs it runs in place of those the CLI adapter contract of `root` names (the plugin's, for a graph it ships,
+    i1561)."""
     lay = layout.located(root)
     runtime = "".join(body(m) for m in (langgraph_prompts, langgraph_lookups, langgraph_log, langgraph_choices,
                                        langgraph_reply, langgraph_nodes, langgraph_runtime))
     constants = ("\n\nGRAPH = json.loads(%r)\nPROGRAMS = %r\nCONTEXT = %r\nPLUGIN = %r\nSETTINGS = %r\n"
                  "WORKTREES = %r\n"
-                 % (json.dumps(graph), {**(own or {}), **programs(root)}, str(lay.folder.resolve()), str(plugin_home.HOME),
-                    str(lay.delivery.resolve()), str(batch_git.trees_path(root).resolve())))
+                 % (json.dumps(graph), programs(root) if own is None else own, str(lay.folder.resolve()),
+                    str(plugin_home.HOME), str(lay.delivery.resolve()), str(batch_git.trees_path(root).resolve())))
     return HEAD % graph["entry"] + runtime.rstrip("\n") + "\n" + constants + MAIN

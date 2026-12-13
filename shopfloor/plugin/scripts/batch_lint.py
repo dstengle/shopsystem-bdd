@@ -84,7 +84,7 @@ def _at_base(root, batch, names):
     if not names:
         return []
     with tempfile.TemporaryDirectory(prefix="lint-") as folder:
-        top = Path(folder) / "base"
+        top = Path(folder).resolve() / "base"      # macOS reaches it through a symbolic link; `linted` resolves its tree
         git(root, "worktree", "add", "-q", "--detach", str(top), batch.forked_from)
         try:
             tree = top / offset(root)
