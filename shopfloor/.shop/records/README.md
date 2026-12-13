@@ -205,3 +205,4 @@ A record file is a node for `scripts/model` only when its frontmatter has an `id
 | `2026-12-13-a-first-devcontainer-image-tried.md` | everything a user needs installs unaided in a clean x86_64 image, 2.14 GB; the plugin's install, sign-in and arm64 are open | analysis |
 | `2026-12-13-the-product-as-an-aggregate-its-first-slice-shaped.md` | four invariants about jobs and one refusal replace two requirements now and four more on one answer; the check after every scenario should come first | analysis |
 | `2026-12-13-the-graph-runner-as-every-user-s-default-tried-before-0-76-0.md` | Fresh-repository trials, an upgrade and the Mac and Linux test runs that 0.76.0 was published on, and what was not tried | analysis |
+| `2026-12-13-the-shop-s-pages-reviewed-by-two-personas-round-two.md` | The newcomer can say what the product is and does; the power user fails no task but cannot see what changed recently; a mistake in the run is told | analysis |
