@@ -10,7 +10,8 @@ from spec_pages import Artifact
 
 FOLD = 12       # the most Python files an item's page shows unfolded
 STYLE = """
-body:has(.code){max-width:none}.code{font:.85rem/1.5 ui-monospace,monospace}.code td{white-space:pre;border-width:1px 0}
+body:has(.code){max-width:none}.scrolled{overflow:auto;max-height:85vh}
+.code{display:table;margin:0;font:.85rem/1.5 ui-monospace,monospace}.code td{white-space:pre;border-width:1px 0}
 .code .at{color:#888;text-align:right;user-select:none}.code .by span{position:sticky;top:.25rem}"""
 
 
@@ -26,7 +27,8 @@ def passages(shop, name, count):
 
 
 def code(writer):
-    """The HTML of a Python file's lines, a row for each passage."""
+    """The HTML of a Python file's lines, a row for each passage, in a box of its own that scrolls both ways (i1579):
+    wide lines do not widen the page, and the links beside a passage stay in sight."""
     name, lines = writer.page.artifact.name, writer.page.artifact.text.split("\n")
     lines = lines if lines[-1] else lines[:-1]
     rows = []
@@ -36,7 +38,7 @@ def code(writer):
             for item in items]
         rows.append('<tr><td class="by">%s</td><td class="at">%s</td><td>%s</td></tr>' % (
             " ".join(links), "\n".join(map(str, range(first, last + 1))), html.escape("\n".join(lines[first - 1:last]))))
-    return '<table class="code">\n%s\n</table>' % "\n".join(rows)
+    return '<div class="scrolled">\n<table class="code">\n%s\n</table>\n</div>' % "\n".join(rows)
 
 
 def changed(writer, items, whose):

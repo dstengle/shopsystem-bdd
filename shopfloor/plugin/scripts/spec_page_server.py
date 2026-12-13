@@ -53,7 +53,7 @@ def handler(root):
             if self.command != "HEAD":
                 self.wfile.write(data)
 
-        def log_message(self, *args):
+        def log_message(self, *_args):
             """Nothing said of each read."""
 
     return Pages

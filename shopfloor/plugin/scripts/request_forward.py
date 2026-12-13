@@ -95,7 +95,7 @@ def listener(events):
             self.send_response(200)
             self.end_headers()
 
-        def log_message(self, *args):
+        def log_message(self, *_args):
             pass
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Events)
     threading.Thread(target=server.serve_forever, daemon=True).start()
