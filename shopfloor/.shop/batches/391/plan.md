@@ -16,7 +16,7 @@ pull_request:
 |---|---|---|---|
 | t1 | i1551 | running | batch-391-i1551 |
 | t2 | i1561 | running | batch-391-i1561 |
-| t3 | i1563 | running | batch-391-i1563 |
+| t3 | i1563 | done | batch-391-i1563 |
 
 ## Plan
 
