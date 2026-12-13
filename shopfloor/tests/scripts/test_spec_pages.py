@@ -130,6 +130,28 @@ def test_the_links_alone_lead_from_a_requirement_to_the_person_s_words(served):
     assert "the drawer should" in served(links(item)["quote-5"])[1]
 
 
+def test_the_page_of_a_capability_leads_into_its_requirements(shop, served):
+    page = served("/kitchen")[1]
+    assert links(page)["r3"] == "/kitchen%23r3" and "Built: 2 of 3 requirements" in page
+    assert re.findall(r"<li>\[<a [^>]*>(r\d+)</a>\] <span class=\"unbuilt\">not built yet</span> When", page) == ["r3"]
+    assert "<strong>stir-soup</strong>: When the soup is hot" in page and "stir &lt;it&gt; in time" in page
+    assert page.index("What the kitchen does.") < page.index("<details") < page.index("retired") < page.index("g2]")
+    assert "unbuilt\"" not in served("/i1")[1] and back(served("/kitchen%23r3")[1]) == {}
+
+
+def test_a_capability_opens_whatever_its_product_and_its_requirements(shop, served):
+    lay = layout.default(shop)
+    lay.product.write_text("jobs = 1\n")       # not of the product form
+    path = lay.capability("kitchen")
+    path.write_text(path.read_text().replace("serves: stir-soup", "serves: job/ex.com/prod/stir-soup, rest\ngraph: a.b"))
+    page = served("/kitchen")[1]
+    assert '<strong>rest</strong></p>\n<p>graph: a.b</p>' in page and "job/ex.com/prod/stir-soup</strong></p>" in page
+    lay.product.unlink()
+    path.write_text(path.read_text().partition("## Behaviour")[0].replace("unbuilt: [r3]", "unbuilt: []"))
+    page = served("/kitchen")[1]
+    assert "It has no requirement." in page and "<th>unbuilt</th><td>none</td>" in page
+
+
 def test_the_links_back_are_by_kind_apart_from_the_text(served):
     assert back(served("/quote-5")[1]) == {"items": ["i1", "i2"], "epics": ["epic-6"], "directives": ["directive-7"]}
     assert "Named by" not in served("/i2")[1]

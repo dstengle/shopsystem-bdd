@@ -48,6 +48,7 @@ class Writer:
 
     def __init__(self, shop, page):
         self.shop, self.page = shop, page
+        self.statements = None      # the job statements of the product, on a capability's page (spec_page_capability)
 
     def link(self, mention, artifact, shown=None, **marks):
         """The link for `mention`, read as `shown` where the text writes it shorter, with the passage it `marks`."""
@@ -91,6 +92,8 @@ class Writer:
             key, colon, value = line.partition(":")
             if not colon or line[:1] in " \t-":
                 key, value = "", line
+            if value.strip() == "[]" and self.page.artifact.kind == "capability":
+                value = "none"
             rows.append("<tr><th>%s</th><td>%s</td></tr>" % (html.escape(key),
                                                              self.said(value.strip(), key == "capability")))
         return '<table class="fields">\n%s\n</table>' % "\n".join(rows)
@@ -132,7 +135,8 @@ class Writer:
                 end = at + 1
                 while end < len(lines) and lines[end].strip() and starts(lines, end) is None:
                     end += 1
-                out.append("<p>%s</p>" % self.inline("\n".join(lines[at:end])))
+                out.append(spec_page_capability.serving(self, lines[at:end]) if self.statements is not None else
+                           "<p>%s</p>" % self.inline("\n".join(lines[at:end])))
                 at = end
         return "\n".join(out)
 
