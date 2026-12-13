@@ -114,7 +114,7 @@ def prepare(step):
         step.context.setdefault("says", {})[name] = found.name
     for text in W.scenario_texts(step):
         for d, q in re.findall(r"\bthe directive (d\d+) has the quote (q\d+)\b", text):
-            talk(step)["quotes"][q] = ".shop/quotes/%d.md" % number(d, step)
+            talk(step)["quotes"][q] = (layout.default().quotes / ("%d.md" % number(d, step))).as_posix()
 
 
 def run(step, *args):
