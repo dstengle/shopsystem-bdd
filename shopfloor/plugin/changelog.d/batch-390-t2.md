@@ -1,1 +1,0 @@
-- The page of a capability, opened with `shop work open <capability>`, starts with its purpose and folds its details, links each of its requirements, marks each that is not built and says how many are built of how many, and says the job statement of each job it serves; `--json` gives them as `requirements`, `built`, `unbuilt_marks` and `jobs` (i1556).
