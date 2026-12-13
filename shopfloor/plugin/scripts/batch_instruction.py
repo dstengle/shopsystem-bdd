@@ -5,17 +5,18 @@ is the batch workflow where only the missing graph library makes it so (`opened`
 batch workflow's once its graph run ended refused or broken (batch_graph_run).
 
 The graph runner's is `work batch run <batch> --graph-runner` run in the background, its end waited on and never
-polled, with the path of its node runs' log (langgraph_log); the batch workflow's is the Workflow tool with the path of
-the plugin's workflow and its args, the person's directives and the run's tag left for the session to fill."""
+polled, by the interpreter running this, the one the graph library was looked for in (graph_library), never the
+project's own, with the path of its node runs' log (langgraph_log); the batch workflow's is the Workflow tool with the
+path of the plugin's workflow and its args, the person's directives and the run's tag left for the session to fill."""
 import json
 import shlex
+import sys
 from pathlib import Path
 
 import batch_driver
 import driver_setting
 import graph_library
 import langgraph_log
-from batch_command import interpreter
 from plumbing import plugin_home
 
 WORKFLOW_SCRIPT = plugin_home.HOME / "workflows" / "batch.js"
@@ -27,7 +28,7 @@ LACKING = ("%s %s is not installed, so the batch workflow drives this batch, not
 
 def _graph_runner(root, batch):
     command = "%s %s --root %s work batch run %s --graph-runner" % (
-        shlex.quote(str(interpreter(root) or "python3")), shlex.quote(str(plugin_home.script("shop"))),
+        shlex.quote(sys.executable), shlex.quote(str(plugin_home.script("shop"))),
         shlex.quote(str(root)), batch)
     return ("run `%s` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; "
             "its node runs' log: %s" % (command, batch_driver.path(root, batch).with_name(langgraph_log.LOG_FILE)))
