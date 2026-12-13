@@ -143,8 +143,9 @@ def _nowhere(node, outcome, reasons):
 
 
 def merged(requests):
-    """`requests` with the repairs of one task that the several reasons of one refused finish lead to made one,
-    holding what each holds and the lines of each, so the task is repaired once (i1464)."""
+    """`requests` with the repairs of one task that one refusal leads to made one, holding what each holds and the
+    lines of each, so the task is repaired once: the several reasons of a refused finish (i1464), or the scenarios the
+    last task breaks alone and those the tasks break together, of a refused submit (r460, r461)."""
     out = {}
     for k, made in enumerate(requests):
         key = made["task"] if made["operation"] == "implementers.repair" else k
@@ -182,7 +183,7 @@ def route(root, args):
             end = found["ends"]
         for made in (found if isinstance(found, list) else []):
             requests.append(dict(made, lines=[decision.line]))
-    if args.node == "batches.finish":      # one repair for every reason of one refusal (i1464)
+    if args.node in ("batches.finish", "batches.submit"):      # one repair of a task for one refusal (i1464, i1560)
         requests = merged(requests)
     if reasons and not requests and end is None:
         _nowhere(args.node, args.outcome, reasons)

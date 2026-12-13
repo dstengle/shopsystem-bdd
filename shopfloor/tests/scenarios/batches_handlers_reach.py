@@ -28,7 +28,7 @@ def breaks(step):
 
 def delivery(step, tests=TESTS):
     """`tests` (TESTS); where the scenario breaks in the batch's workspace, the batch's worktrees outside the repository
-    (`[batch] worktrees`, D19): the workspace a submit refused for it keeps (batches r376) is the batches service's,
+    (`[batch] worktrees`, D19): the workspace a submit refused for it keeps (batches r461) is the batches service's,
     not a change of the repository's files U17 reads. A task's workspace stays where the world makes it."""
     if not re.search(r"\bthe batch b\d+ has the workspace\b", " ".join(W.scenario_texts(step))):
         return tests
