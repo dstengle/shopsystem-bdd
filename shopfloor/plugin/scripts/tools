@@ -32,9 +32,13 @@ contract:
     are those of the interpreter running this script, gf is $SHOPSYSTEM_GF,
     the install path, or a gf on PATH that says it is Grammatical Framework,
     and gf-rgl is the RGL built at its install path, its version the pinned
-    release. --json prints one object: python, source, tools and grammar
+    release. Then 'graph library:' and LangGraph, '<tool> <version>' or
+    '<tool> missing: ...', looked for at the version the plugin pins in the
+    interpreter running this script, then in the folder install puts it in.
+    --json prints one object: python, source, tools, grammar
     ({"gf": "3.12.0" or null, "pgf", "clingo", "gf-rgl": "20250812" or
-    null}). Exit 1 when any is missing. --hook is the SessionStart hook's:
+    null}) and graph library ({"langgraph": "1.3.0" or null}). The outcome is
+    failed when any is missing. --hook is the SessionStart hook's:
     in a repository that holds an index file (spec/index.md), when gf, pgf
     or gf-rgl is missing or off its pin, one line telling the session to run
     the install command (python3 <the plugin's scripts>/shop tools install)
@@ -62,8 +66,13 @@ contract:
     already installed'. Linux x86_64 only: elsewhere it exits 1 naming
     $SHOPSYSTEM_GF, for a GF built by hand. Where pip refuses an externally
     managed interpreter it exits 1 naming the virtualenv to make and the
-    install command to run again with its python. Exit 1 when any is still
-    missing.
+    install command to run again with its python. Last, whatever became of
+    the others, it installs the graph library, LangGraph at the version the
+    plugin pins, with its packages into a folder of its own,
+    ${XDG_DATA_HOME:-~/.local/share}/shopsystem-bdd/langgraph-<version>-<the
+    interpreter's version>, and into no environment; only a graph's run has
+    it on its path. Refused when an analysis or a grammar tool is still
+    missing, failed when the graph library alone is.
   - map runs the suite once under coverage with a context per test and keeps
     the data in .shop/scratch/tools/coverage. It is its own command, never
     part of the fast suite; arguments after -- go to pytest. Every tests-of

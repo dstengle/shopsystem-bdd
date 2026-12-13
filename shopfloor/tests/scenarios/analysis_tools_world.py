@@ -64,6 +64,12 @@ if args[:3] == ["-m", "pip", "install"]:
     if config["pip_fails"]:
         sys.stderr.write(config["pip_error"])
         sys.exit(1)
+    if args[3].split("==")[0] in config["unavailable"]:
+        sys.exit("ERROR: No matching distribution found for " + args[3])
+    if "--target" in args:     # a package with a graph module, as LangGraph's, in the folder given (i1547)
+        made = os.path.join(args[args.index("--target") + 1], args[3].split("==")[0], "graph")
+        os.makedirs(made)
+        open(os.path.join(made, "__init__.py"), "w").close()
     sys.exit(0)
 if args[:1] == ["-m"] and args[1] in ("ruff", "vulture"):
     note(*args[1:])
@@ -150,7 +156,7 @@ def fake(where, log=None, **config):
     logs what it is asked to run in `log` (default <where>/calls.log), and runs the rest as the real one."""
     (where / "bin").mkdir(parents=True)
     config = {"missing": [], "venv": True, "pip_fails": False, "pip_error": "", "pytest": "run",
-              "pytest_out": "", "block": [], **config, "log": str(log or where / "calls.log")}
+              "pytest_out": "", "block": [], "unavailable": [], **config, "log": str(log or where / "calls.log")}
     (where / "bin" / "fake.json").write_text(json.dumps(config))
     for name in ("python", "lint-imports"):
         (where / "bin" / name).write_text("#!%s\n%s" % (sys.executable, FAKE))
@@ -208,7 +214,8 @@ def gf_stub(data, missing, env, platform=None):
     if told:
         (data / "site").mkdir()
         (data / "site" / "sitecustomize.py").write_text(told)
-        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(data / "site"), os.environ.get("PYTHONPATH")]))
+        held = env.get("PYTHONPATH") or os.environ.get("PYTHONPATH")
+        env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(data / "site"), held]))
     return gf
 
 

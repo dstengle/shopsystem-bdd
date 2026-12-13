@@ -143,7 +143,7 @@ def _env(step):
     if world(step)["library"] == "`missing`":
         (where / "lacking").mkdir(exist_ok=True)
         (where / "lacking" / ("%s.py" % LIBRARY)).write_text("")
-        env["PYTHONPATH"] = str(where / "lacking")
+        env.update(PYTHONPATH=str(where / "lacking"), XDG_DATA_HOME=str(where / "lacking"))     # nor `tools install`'s
     return env
 
 

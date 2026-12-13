@@ -7,6 +7,7 @@ from pathlib import Path
 
 import batch_git
 from plumbing import shop_refused
+from plumbing.domain_envelope import Response, error
 
 # name, pip package, what it is for, what the workflow does without it
 TOOLS = (
@@ -107,7 +108,9 @@ def probed(args):
 
 
 def cmd_probe(args):
-    """The analysis tools, of a project with a Python file, and the grammar tools; exit 1 when one is missing."""
+    """The analysis tools, of a project with a Python file, the grammar tools and the graph library; the check failed,
+    naming each that is missing."""
+    import graph_library
     import tools_grammar
     if is_python_project():
         python, why, found = probed(args)
@@ -117,31 +120,42 @@ def cmd_probe(args):
     grammar, binary = tools_grammar.probed()
     missing = [name for name, package, _, _ in tools if not found[package]]
     missing += [name for name, version in grammar.items() if version is None]
+    library = graph_library.VERSION if graph_library.installed() else None
+    missing += [] if library else [graph_library.NAME]
     if getattr(args, "json", False):
         print(json.dumps({"python": python, "source": why, "grammar": grammar,
+                          "graph library": {graph_library.NAME: library},
                           "tools": {name: found[package] for name, package, _, _ in tools}}))
     elif args.log:
-        print("Probe: tools -> " + (", ".join(
-            "%s %s" % (name, found[package] or "missing") for name, package, _, _ in tools) or NONE_OF_ITS_OWN))
+        print("Probe: tools -> %s; graph library: %s %s" % (", ".join(
+            "%s %s" % (name, found[package] or "missing") for name, package, _, _ in tools) or NONE_OF_ITS_OWN,
+            graph_library.NAME, library or "missing"))
     else:
         for name, package, what, _ in tools:
             print("%s %s" % (name, found[package]) if found[package] else "%s missing: %s" % (name, what))
         print("python: %s (%s)" % (python, why) if python else NONE_OF_ITS_OWN)
-        print("\n".join(tools_grammar.probe_lines(grammar, binary)))
-    return 1 if missing else 0
+        print("\n".join(tools_grammar.probe_lines(grammar, binary) + graph_library.probe_lines()))
+    return Response("failed", None, [error("missing tool", missing)]) if missing else 0
 
 
 def cmd_install(args):
-    """The analysis tools into the project's interpreter (none in a project with no Python file), then the grammar
-    tools; exit 1 when either fails."""
+    """The analysis tools into the project's interpreter (none in a project with no Python file), the grammar tools,
+    then the graph library into its own folder, each whatever became of the others; refused when one of the first two
+    is not installed, failed when the library alone is not."""
+    import graph_library
     import tools_grammar
-    analysis = install_analysis(args)
+    refused = install_analysis(args)
     try:
         tools_grammar.install()
     except tools_grammar.Refused as why:
         print("the grammar tools are not installed: %s" % why)
-        return 1
-    return analysis
+        refused = 1
+    try:
+        graph_library.install()
+    except shop_refused.Refused as why:
+        print("the graph library is not installed: %s\n  Without it: %s." % (why, graph_library.WITHOUT))
+        return refused or Response("failed", None, [error(graph_library.MISSING, graph_library.NAMES)])
+    return refused
 
 
 def install_analysis(args):

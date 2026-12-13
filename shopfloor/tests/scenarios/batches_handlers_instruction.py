@@ -12,6 +12,7 @@ from pathlib import Path
 import batch_driver
 import batch_driving
 import graph_library
+import tools_grammar
 from plumbing import plugin_home
 
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
@@ -61,10 +62,14 @@ def given_chosen(step):
 @first("GivenK_A", "graph library", OPENED)
 def given_library(step):
     """`the presence of `langgraph` is `missing`` or `installed`: what batches_handlers_graph_run's environment has over
-    the world's."""
+    the world's. The data directory that holds no LangGraph holds the grammar tools, which a batch's start needs."""
     G.world(step)["library"] = step.values[0]
     world = T.env(step)
-    step.context["env"] = {k: v for k, v in G._env(step).items() if world.get(k) != v}
+    env = step.context["env"] = {k: v for k, v in G._env(step).items() if world.get(k) != v}
+    if step.values[0] == "`missing`":
+        for home in (tools_grammar.gf_home, tools_grammar.rgl_home):
+            home(env).parent.mkdir(parents=True, exist_ok=True)
+            home(env).symlink_to(home(world))
 
 
 @first("GivenK_A", "graph run", RUN)

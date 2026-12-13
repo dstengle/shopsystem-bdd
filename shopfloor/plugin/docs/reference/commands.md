@@ -769,7 +769,7 @@ on the batch. Where that specification declares no such graph, which is every co
 graph the plugin ships is run instead, kept as `graph-shipped.py` and named as the `shipped graph`: nothing is compiled,
 and it takes your context's folders, settings and `CLAUDE.md` as they are there. It answers when the graph ends, hours later on a large batch, with the graph's outcome (`done`,
 `refused` with its reason, or `broken`) and the batch's pull request; `node-runs.jsonl` in the same folder says
-meanwhile what has run. It needs LangGraph at the version the plugin pins (`pip install langgraph==1.3.0`) and is
+meanwhile what has run. It needs LangGraph at the version the plugin pins, which `shop tools install` installs, and is
 refused without it. A batch awaiting its merge needs no graph and is answered as above. The batch is held while the
 graph runs, and let go when it ends.
 
@@ -2272,7 +2272,13 @@ directory, `$VIRTUAL_ENV`, and in a git worktree `.venv` and `venv` of the main 
 Installs any missing analysis tool into the project's virtualenv, then, every time, the grammar tools: GF 3.12, the
 pinned `pgf` and `clingo` wheels, and the resource grammar library `gf-rgl`. Linux x86_64 and
 macOS on Apple silicon only; elsewhere, set `$SHOPSYSTEM_GF` to a GF you built. In a project with no Python file yet (a
-virtualenv's own files are not the project's) it installs no analysis tool and still installs the grammar tools.\
+virtualenv's own files are not the project's) it installs no analysis tool and still installs the grammar tools.
+
+Last it installs the graph library, LangGraph at the version the plugin pins, which
+`shop work batch run <batch> --graph-runner` needs. LangGraph and the packages it brings go into a folder of their own
+under `~/.local/share/shopsystem-bdd/` (or `$XDG_DATA_HOME`), never into your project's environment; an interpreter
+that has that version already is left as it is. When LangGraph alone cannot be installed, everything else is, and the
+outcome is `failed`, naming it and its version.\
 Synopsis: `shop tools install [--python PYTHON]`
 
 ```console
@@ -2282,12 +2288,13 @@ pgf 1.1 already installed
 clingo 5.8.2 already installed
 gf 3.12 already installed
 gf-rgl 20250812 already installed
+langgraph 1.3.0 already installed
 ```
 
 ### `shop tools probe`
 
-Prints one line a tool, its version or what is missing, then the grammar block. Its outcome is `failed` when any is missing. In a
-project with no Python file yet it probes the grammar tools alone.\
+Prints one line a tool, its version or what is missing, then the grammar block and the graph library. Its outcome is
+`failed` when any is missing. In a project with no Python file yet it probes the grammar tools and the graph library alone.\
 Synopsis: `shop tools probe [--python PYTHON] [--log] [--json]`
 
 ```console
@@ -2299,6 +2306,8 @@ grammar:
   pgf 1.1
   clingo 5.8.2
   gf-rgl 20250812 (/home/vscode/.local/share/shopsystem-bdd/gf-rgl-20250812)
+graph library:
+  langgraph 1.3.0
 ```
 
 ### `shop tools check`

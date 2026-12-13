@@ -65,9 +65,8 @@ def given_management(step):
     if "management" not in step.text:
         return False
     config = h.stand_in(step)
-    config["venv"] = False
     if h.bare(step.values[0]) == "externally-managed":
-        config.update(pip_fails=True, pip_error=PEP668)
+        config.update(venv=False, pip_fails=True, pip_error=PEP668)
     step.context["runner"] = "stand-in"
 
 
