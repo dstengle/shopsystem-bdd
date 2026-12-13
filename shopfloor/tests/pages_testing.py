@@ -1,7 +1,8 @@
 """A small shop that holds one artifact of each kind the pages service opens, for the tests of `shop work open`
 (features/pages.feature's world and tests/scripts/test_spec_pages.py): `write(root)` writes it, `HELD` says what each
 page is to give, and `MENTIONS` and `NOTHING` are the artifact mentions the item `i2` holds that identify an artifact
-of the shop and that identify none; `NAMED_BY` says which other artifacts name each one or hold it. `history(root)`
+of the shop and that identify none; `NAMED_BY` says which other artifacts name each one or hold it; `PROGRESS` and
+`JOBS` what the page of the capability `kitchen` is to say of its requirements and its jobs (i1556). `history(root)`
 makes, in the git repository `root` is in, the commits that change its Python files (i1538): `PASSAGES` says which items
 each passage of one is to be marked with, and `CHANGED` which Python files the commits of an item changed."""
 import subprocess
@@ -59,6 +60,10 @@ NAMED_BY = {"i1": ["i2", "epic-6", "batch-4"], "b3": ["i2", "epic-6"], "i2": [],
             "kitchen": ["i1", "i2"],"kitchen#r2": ["i1", "i2"], "kitchen#r3": [],
             "utensils/spoon.py": ["i2"], "utensils/whisk": ["i2"]}
 
+# the live requirements of the capability kitchen, each with its progress, and {a job it serves: its job statement}
+PROGRESS = {"kitchen#r2": "built", "kitchen#r3": "unbuilt", "kitchen#r4": "built"}
+JOBS = {"stir-soup": "When the soup is hot, the cook wants a spoon at hand, so they can stir <it> in time."}
+
 
 def _file(path, kind, name, fields, body):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -101,10 +106,14 @@ def write(root):
           (("summary", '"Drawers are oiled."'), ("status", "accepted"), ("tier", "judgement")),
           "# 0009. Drawers are oiled\n\n## Decision\n\nOil, never grease.\n")
     _file(lay.capability("kitchen"), "capability", "kitchen",
-          (("title", "Kitchen"), ("language", "codified-2"), ("retired", "[g1, r1]"), ("unbuilt", "[]")),
+          (("title", "Kitchen"), ("language", "codified-2"), ("retired", "[g1, r1]"), ("unbuilt", "[r3]")),
           "# Kitchen\n\n## Purpose\nWhat the kitchen does.\n\n## Behaviour\n### [g2] A drawer opened gives its spoon\n"
-          "- [r2] %s\n\n### [g3] A drawer is closed\n- [r3] When the person closes a drawer, the kitchen service "
-          "shall keep the drawer.\n" % LINE)
+          "serves: stir-soup\n- [r2] %s\n\n### [g3] A drawer is closed\n- [r3] When the person closes a drawer, the "
+          "kitchen service shall keep the drawer.\n- [r4] When the person locks a drawer, the kitchen service shall keep "
+          "the key.\n" % LINE)
+    lay.product.parent.mkdir(parents=True, exist_ok=True)
+    lay.product.write_text('id = "ex.com/prod"\npurpose = "A meal."\nactors = ["the cook"]\n\n[jobs."stir-soup"]\n'
+                           'actors = ["the cook"]\nstatement = "%s"\nneeds = []\n' % JOBS["stir-soup"])
     code(root, "utensils/spoon.py", *SPOON)
     code(root, "utensils/spoon.txt", "no Python")
     code(root, "utensils/whisk", "#!/usr/bin/env python3", "print('whisked')")

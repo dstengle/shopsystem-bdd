@@ -4,7 +4,7 @@ with a text of any kind every one of HELD, with an artifact status those that ha
 requirements, with an artifact mention the item `i2` that holds the mentions, with a mention that stands for the name
 opened every one of HELD, with a name of an item the item `i1` that holds a requirement or, with a kept change that
 touches a Python file, each item of CHANGED that cites one, with a name of a Python file each of PASSAGES the Givens are
-of, and with a name of no text each of NOTHING. A Then is checked on every page so given."""
+of, with a name of a capability the capability `kitchen`, and with a name of no text each of NOTHING. A Then is checked on every page so given."""
 import json
 import re
 import sys
@@ -30,6 +30,8 @@ def asked(step):
         return {name: None for name, passages in P.PASSAGES.items() if any(bool(by) == cites for _, _, by in passages)}
     if "artifact name a1 identifies the item i1" in said:
         return {"i1": None}
+    if "artifact name a1 identifies the capability c1" in said:
+        return {h.name: h for h in P.HELD if h.kind == "capability"}
     if "an artifact mention a1" in said and " stands for " not in said:
         return {"i2": None}
     if "artifact name a1 identifies no text" in said:
@@ -39,6 +41,7 @@ def asked(step):
 
 
 @local("GivenK")
+@local("GivenK_A")
 @local("GivenDoes")
 @local("GivenDoesNot")
 @local("GivenIs")
@@ -73,6 +76,13 @@ def pages(step):
 def linked(page):
     """{the mention: the artifact its link opens} of a page's links."""
     return {link["for"]: link["opens"] for link in page["links"]}
+
+
+def marked(page):
+    """{each requirement a capability's page links: its progress, as the page's unbuilt marks tell it}."""
+    marks = [mark["for"] for mark in page["unbuilt_marks"]]
+    assert set(marks) <= set(linked(page)), page
+    return {name: "unbuilt" if name in marks else "built" for name in linked(page) if "#" in name}
 
 
 def marking(page):
@@ -111,6 +121,11 @@ def then_returns(step):
             assert page["kind"] == held.kind, (step.text, name, page["kind"])
         elif " the artifact title " in step.text:
             assert page["title"] == held.title, (step.text, name, page["title"])
+        elif " the number of requirements " in step.text:
+            progress = list(P.PROGRESS.values())
+            count, want = ("built", progress.count("built")) if "`built`" in step.text else (
+                "requirements", len(progress))
+            assert page[count] == want, (step.text, name, page)
         elif " the link back " in step.text:
             assert page["links_back"], (step.text, name)
         elif " the link " in step.text:
@@ -151,6 +166,15 @@ def then_does(step):
         elif re.search(r" for the Python file ", step.text):
             files = [link["opens"] for link in page["links"] if link["opens"].startswith(("utensils/", "drawer/"))]
             assert files == P.CHANGED[name], (step.text, name, page["links"])
+        elif re.search(r"the unbuilt mark u1 is for the requirement ", step.text):
+            assert marked(page) == P.PROGRESS, (step.text, name, page)
+        elif " has the unbuilt mark " in step.text:
+            assert page["unbuilt_marks"], (step.text, name, page)
+        elif " holds the job statement " in step.text:
+            assert {job["name"]: job["statement"] for job in page["jobs"]} == P.JOBS, (step.text, name, page)
+        elif re.search(r" for the requirement ", step.text) and page["kind"] == "capability":
+            assert {m: to for m, to in linked(page).items() if "#" in m} == {r: r for r in P.PROGRESS}, (
+                step.text, name, page["links"])
         elif re.search(r" for the requirement ", step.text):
             assert linked(page).get("kitchen#r2") == "kitchen#r2", (step.text, name, page["links"])
         elif re.search(r" for the capability ", step.text):
@@ -175,13 +199,17 @@ def then_marks(step):
 @local("ThenPrintsNot")
 def then_returns_no_link(step):
     """No link for a mention of nothing, on a page that has links for the others; no link that marks a passage no
-    commit of an item wrote last, on a page that has every line of it."""
+    commit of an item wrote last, on a page that has every line of it; no unbuilt mark for a requirement that is built,
+    on a page that links it and marks the one that is not."""
     if not mine(step):
         return False
     for name, _, page in pages(step):
         if page["kind"] == "Python file":
             assert len(page["text"].splitlines()) == P.PASSAGES[name][-1][1], (step.text, name, page["text"])
             assert marking(page) == [p for p in P.PASSAGES[name] if p[2]], (step.text, name, page["links"])
+            continue
+        if page["kind"] == "capability":
+            assert marked(page) == P.PROGRESS, (step.text, name, page)
             continue
         assert all(m in page["text"] for m in P.NOTHING) and linked(page), step.text
         assert not set(P.NOTHING) & set(linked(page)), (step.text, page["links"])

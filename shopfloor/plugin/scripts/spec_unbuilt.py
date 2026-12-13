@@ -18,18 +18,22 @@ from spec_read import MARKERS, capability
 NONSTRICT = "SHOPSYSTEM_UNBUILT_NONSTRICT"
 
 
+def listed(data):
+    """The ids the `unbuilt:` line of a capability's frontmatter `data` holds."""
+    held = data.get("unbuilt") or []
+    return [str(one).strip() for one in held] if isinstance(held, list) else [str(held)]
+
+
 def _listed(root):
     """(capability name, its listed ids, its requirement ids or None when it is not codified) of each capability under
     `root`."""
     for path in sorted(layout.located(root).capabilities.glob("*.md")):
         data, _ = frontmatter(path.read_text())
-        listed = data.get("unbuilt") or []
-        listed = [str(one).strip() for one in listed] if isinstance(listed, list) else [str(listed)]
         if str(data.get("language", "")).strip() not in MARKERS:   # codified-1 or codified-2
-            yield path.stem, listed, None
+            yield path.stem, listed(data), None
             continue
         have = {r.id for g in capability(path).groups for r in g.requirements}
-        yield path.stem, listed, have
+        yield path.stem, listed(data), have
 
 
 def unbuilt(root):
