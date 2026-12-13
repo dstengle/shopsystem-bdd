@@ -47,6 +47,7 @@ object requirement kind of text
   relations: has → forwarded referent (many)
   relations: precludes → requirement (many)
   relations: covers → requirement (many)
+  relations: has → joint precondition (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -316,6 +317,7 @@ object specification
   relations: holds → requirement | capability | feature | corpus | index file | adapter contract (many)
   relations: has → old modules folder (one)
   relations: holds → graph declaration (many)
+  relations: holds → invariant (many)
 service language
   operation parse(text, logical form (flag))
     outcomes: returned → the reading | refused: requirement not in the language, requirement of more than one logical form, reading rule broken, construct with no catalogue entry, fragment
@@ -774,4 +776,9 @@ object link back
   relations: for → text (one)
 
 object passage
+
+object invariant kind of text
+  relations: has → translation (many); rules out → precondition | joint precondition (many); contradicts → invariant (many)
+
+object joint precondition kind of text
 ```
