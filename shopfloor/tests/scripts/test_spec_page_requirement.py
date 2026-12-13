@@ -45,12 +45,22 @@ def test_the_links_lead_from_a_retired_requirement_to_the_one_in_its_place_and_i
     assert "from pytest_bdd" in opened(shop, next(name for name in opens(page) if "test_" in name)).html
 
 
+def without_reasons(shop):
+    """The shop whose item cites no quote and whose batch has no review, which spec_page_why would link (i1576)."""
+    lay = layout.default(shop)
+    item = lay.backlog / "i1.md"
+    item.write_text(item.read_text().replace(" The person said so in quote-5.", ""))
+    (lay.batches / "4" / "review-1.md").unlink()
+
+
 def test_a_requirement_retired_with_none_in_its_place_links_no_other(shop):
+    without_reasons(shop)
     page = opened(shop, "kitchen#r5")
     assert opens(page) == ["kitchen", "i1", "batch-4", "utensils/spoon.py"] and "In its place" not in page.html
 
 
 def test_a_batch_the_item_was_put_back_from_did_not_bring_it(shop):
+    without_reasons(shop)
     batches = layout.default(shop).batches
     plan = (batches / "4" / "plan.md").read_text()
     for number, old, new in (("3", "| done |", "| pending |"), ("5", "status: merged", "status: abandoned"),

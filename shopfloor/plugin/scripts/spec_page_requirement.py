@@ -1,5 +1,5 @@
 """What the page of a requirement shows below its line (capability pages, i1557): `below(writer, name)`, the requirement it
-replaced and the one in its place, the item that brought it with the merged batch that delivered the item, its scenario
+replaced and the one in its place, why it is there, with the item that brought it (spec_page_why, i1576), its scenario
 with a link for the test module that binds it, and the Python files the commits of its item changed. `writer` is the
 page's (spec_page_html), which notes each link it writes; the scenarios are noted in the page's `told`, for `--json`.
 Where its requirements came from is spec_requirement_history's."""
@@ -9,6 +9,7 @@ import textwrap
 
 import features_bindings
 import spec_page_code
+import spec_page_why
 from features_gherkin import Feature
 from plumbing.shop_refused import Refused
 
@@ -29,16 +30,6 @@ def standing(writer, requirement):
     return ["<p>%s %s</p>" % (said, shown) for said, names in (
         ("In its place:", history.replacing(requirement)), ("It replaced", history.replaced(requirement)))
         if (shown := others(writer, names))]
-
-
-def origin(writer, items):
-    """The HTML of each item of `items` that brought the requirement, with the batch that delivered it."""
-    out = []
-    for item in items:
-        brought = "Brought by %s %s" % (writer.link(item.name, item), html.escape(item.title))
-        batches = [writer.link(batch.name, batch) for batch in writer.shop.history.delivered(item.name)]
-        out.append("<p>%s%s</p>" % (brought, ", in " + ", ".join(batches) if batches else ""))
-    return out
 
 
 def scenarios(writer):
@@ -73,9 +64,9 @@ def below(writer, name):
     artifact = writer.page.artifact
     if artifact.kind == "requirement":
         items = writer.shop.history.brought(artifact.name)
-        came = standing(writer, artifact.name) + origin(writer, items)
-        return (['<section class="origin">\n%s\n</section>' % "\n".join(came)] if came else []) + scenarios(writer) + [
-            spec_page_code.changed(writer, items, "its item's")]
+        came = standing(writer, artifact.name)
+        return (['<section class="origin">\n%s\n</section>' % "\n".join(came)] if came else []) + [
+            *spec_page_why.why(writer, items), *scenarios(writer), spec_page_code.changed(writer, items, "its item's")]
     asked = NAMED.fullmatch(" ".join(name.split())) if artifact.kind == "capability" else None
     if not asked:
         return []

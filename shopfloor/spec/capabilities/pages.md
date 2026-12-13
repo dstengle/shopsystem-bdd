@@ -152,3 +152,15 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g47] The front page of a shop with no product says that no product is described
 - [r47] While the shop has no product, when the person opens the front page, the pages service shall return a page that holds `no product`.
 
+### [g48] The page of a requirement says the statement of each job its group serves
+- [r48] While a requirement group has a requirement and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
+
+### [g49] The page of a requirement links each quote its item cites, with the first words of the quote
+- [r49] While an item holds a requirement and the item cites a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
+
+### [g50] The page of a requirement links each design-decision its item cites, with its title
+- [r50] While an item holds a requirement and the item cites a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
+
+### [g51] The page of a requirement links each review of the batch that built it
+- [r51] While an item holds a requirement and a batch holds the item and the batch is `merged` and the batch has a review, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the review.
+

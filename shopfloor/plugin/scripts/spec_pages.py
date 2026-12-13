@@ -53,7 +53,7 @@ class Artifact:
     kind: str
     title: str
     text: str       # its whole text: its file's, a requirement's its lines of the capability file
-    fields: dict = field(default_factory=dict)      # its frontmatter; of a requirement: its progress
+    fields: dict = field(default_factory=dict)      # its frontmatter; of a requirement: its progress, its jobs
     capability: str | None = None       # of a requirement: the capability it is in
 
     @property
@@ -195,6 +195,13 @@ class Shop:
         return self._artifact("batch-%s/review-%s" % (batch, number), kind,
                               self.layout.batches / batch / ("review-%s.md" % number))
 
+    def reviews(self, batch):
+        """The reviews of the batch `batch`, in the order of their numbers."""
+        numbers = [path.stem.partition("-")[2] for path in self.layout.batches.glob(
+            "%s/review-*.md" % batch.name.partition("-")[2])]
+        found = [self.readable("%s/review-%s" % (batch.name, n)) for n in sorted(filter(str.isdigit, numbers), key=int)]
+        return [review for review in found if review]
+
     def _design_decision(self, kind, name, number=None, slug=None):
         if self.decided is None:        # each decision file by its number and by the slug of its id
             decided = {}
@@ -245,7 +252,8 @@ class Shop:
             waiting = spec_unbuilt.listed(found.frontmatter)
             return {line.id: Artifact("%s#%s" % (capability.name, line.id), "requirement", group.title,
                                       requirement_lines(capability.text, line.line_no),
-                                      {"progress": "unbuilt" if line.id in waiting else "built"}, capability.name)
+                                      {"progress": "unbuilt" if line.id in waiting else "built",
+                                       "serves": group.serves}, capability.name)
                     for group in found.groups for line in group.requirements}, found.retired, [
                         job for group in found.groups for job in group.serves]
         return self.kept("requirements", path, read) or ({}, [], [])

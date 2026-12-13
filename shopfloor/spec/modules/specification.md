@@ -772,6 +772,7 @@ object link
   relations: for → front page (one)
   relations: for → old number (one)
   relations: marks → purpose (one, optional)
+  relations: for → quote | design-decision | review (one)
 
 object page
   relations: holds → text | artifact status (many); has → link (many)
