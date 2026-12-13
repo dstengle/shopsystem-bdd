@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service pages
 language: codified-2
-retired: []
-unbuilt: []
+retired: [g6, r6]
+unbuilt: [r32, r33, r34, r35]
 ---
 
 # Pages
@@ -31,9 +31,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g5] A name of nothing the shop holds is no link on a page
 - [r5] While an artifact mention identifies no text and a text holds the artifact mention, when the person opens an artifact name that identifies the text, the pages service shall not return a link for the artifact mention.
-
-### [g6] A name of nothing the shop holds is not opened
-- [r6] If the person opens an artifact name that identifies no text, then the pages service shall refuse the request and name the artifact name.
 
 ### [g7] The page of an artifact links back to each other artifact that names it
 - [r7] While a text holds an artifact mention that stands for an artifact name and the artifact name does not identify the text, when the person opens the artifact name, the pages service shall return a link back for the text.
@@ -109,4 +106,16 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g31] The page of a retired requirement gives its own words and links the capability that retires it
 - [r31] While a capability withdraws the requirement id of a requirement, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the capability and a page that holds the requirement.
+
+### [g32] A search links each artifact the search phrase matches with its kind and its title
+- [r32] While a search phrase matches a text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase, a search result for the text, the artifact kind of the text and the artifact title of the text.
+
+### [g33] A search that matches nothing says so
+- [r33] While a search phrase matches no text, when the person searches the pages for the search phrase, the pages service shall return a search box that holds the search phrase and `no matches`.
+
+### [g34] A name of nothing the shop holds is not opened and is offered as a search
+- [r34] If the person opens an artifact name that identifies no text, then the pages service shall refuse the request, name the artifact name and return a search box that holds the artifact name and a link for the front page.
+
+### [g35] Every page has a search box
+- [r35] A page always has a search box.
 
