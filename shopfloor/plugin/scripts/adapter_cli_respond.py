@@ -156,11 +156,14 @@ def _content(text, own):
 
 
 def _read(result, code, out, err, args, checks):
-    """The response of a handler that returned `result` (a Response, or an exit) having printed `out` and `err`."""
-    if isinstance(result, Response):
-        return result
+    """The response of a handler that returned `result` (a Response, or an exit) having printed `out` and `err`; what it
+    printed is the content of a Response that holds none."""
     own = getattr(args, "own_json", False)
     content = _content(out, own)
+    if isinstance(result, Response):
+        if result.content is None:
+            result.content = content
+        return result
     reasons = [line.strip() for line in err.splitlines() if line.strip()]
     if code != 2 and (getattr(args, "check", False) is True or checks):
         if code == 0:

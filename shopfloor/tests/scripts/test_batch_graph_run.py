@@ -74,6 +74,7 @@ def test_a_missing_library_refuses_every_batch_but_one_awaiting_its_merge(batch,
 def test_a_package_that_only_shares_langgraph_s_name_is_not_it(tmp_path, monkeypatch):
     """LangGraph's checkpoints and prebuilt agents put modules under `langgraph` with no graph of their own."""
     (tmp_path / "langgraph" / "checkpoint").mkdir(parents=True)
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))     # where `tools install` may have put it
     monkeypatch.setattr(sys, "path", [str(tmp_path)])
     for name in [n for n in sys.modules if n.split(".")[0] == "langgraph"]:
         monkeypatch.delitem(sys.modules, name)
