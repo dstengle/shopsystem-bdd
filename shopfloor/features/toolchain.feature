@@ -36,16 +36,6 @@ Feature: Toolchain
     When the person probes this toolchain without a Python interpreter
     Then the toolchain service does not return `venv/bin/python`
 
-  @g7 @r7
-  Scenario: A probe with no missing analysis tool gives every analysis tool
-    Given no analysis tool whose presence is `missing` exists
-    And an analysis tool a1
-    And an analysis tool a2
-    When the person probes this toolchain
-    Then the toolchain service returns the analysis tool a1
-    And the toolchain service returns the analysis tool a2
-    And the toolchain service completes this request
-
   @g8 @r8
   Scenario: A probe with a missing analysis tool fails naming it
     Given an analysis tool a1
@@ -309,3 +299,61 @@ Feature: Toolchain
     When the session s1 starts
     Then the toolchain service notifies the session s1 of the platform note p1
     And the toolchain service does not change a file
+
+  @g42 @r42
+  Scenario: A probe with no missing analysis tool and LangGraph installed gives every analysis tool
+    Given no analysis tool whose presence is `missing` exists
+    And the presence of `langgraph` is `installed`
+    And an analysis tool a1
+    And an analysis tool a2
+    When the person probes this toolchain
+    Then the toolchain service returns the analysis tool a1
+    And the toolchain service returns the analysis tool a2
+    And the toolchain service completes this request
+
+  @g43 @r43
+  Scenario: An install installs the version of LangGraph the plugin pins
+    Given the presence of `langgraph` is `missing`
+    When the person installs this toolchain
+    Then the toolchain service installs the version v1
+    And `langgraph` has the version v1
+    And this plugin pins the version v1
+
+  @g44 @r44
+  Scenario: An install that cannot install LangGraph installs every missing analysis tool and fails naming LangGraph and its version
+    Given the machine of this platform is not `other-machine`
+    And the presence of `langgraph` is `missing`
+    And the availability of `langgraph` is `unavailable`
+    And no analysis tool whose presence is `uninstallable` exists
+    And the environment of this Python interpreter is `virtualenv`
+    And the management of this Python interpreter is `unmanaged`
+    And an analysis tool a1
+    And the presence of the analysis tool a1 is `missing`
+    And an analysis tool a2
+    And the presence of the analysis tool a2 is `missing`
+    And an analysis tool a3
+    And the presence of the analysis tool a3 is `installed`
+    When the person installs this toolchain
+    Then the toolchain service installs the analysis tool a1
+    And the toolchain service installs the analysis tool a2
+    And the toolchain service does not install the analysis tool a3
+    And the toolchain service fails this request
+    And the toolchain service names `langgraph`
+    And the toolchain service names the version v1
+    And `langgraph` has the version v1
+    And this plugin pins the version v1
+
+  @g45 @r45
+  Scenario: A probe gives LangGraph and its version
+    Given the presence of `langgraph` is `installed`
+    When the person probes this toolchain
+    Then the toolchain service returns `langgraph`
+    And the toolchain service returns the version v1
+    And `langgraph` has the version v1
+
+  @g46 @r46
+  Scenario: A probe with LangGraph missing fails naming it
+    Given the presence of `langgraph` is `missing`
+    When the person probes this toolchain
+    Then the toolchain service fails this check
+    And the toolchain service names `langgraph`

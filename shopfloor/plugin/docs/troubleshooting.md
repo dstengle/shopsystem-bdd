@@ -245,7 +245,7 @@ This one isn't a refusal: the batch opens, and among its lines the session repor
 ```text
 batch-34 building: t1 b251 "work show prints the status"
 batch brief: .../.shop/worktrees/batch-34-driver/brief.md
-driving instruction: batch-workflow: run the Workflow tool with {...}, its directives and tag filled in
+driving instruction: graph-runner: run `... work batch run batch-34 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-34-driver/node-runs.jsonl
 b251 "work show prints the status": its laid scenarios could not be run, so they neither passed nor failed (`.../python3 -m pytest -q -p work_items` exited 2: E   ModuleNotFoundError: No module named 'notes'): "An item shown gives its status"
 ```
 
@@ -419,8 +419,8 @@ review was 0.87 of 8.45 dollars.
 repository, with or without a remote. A batch ends in a pull request and a request is an issue, both through `gh`
 (or whatever `$SHOPSYSTEM_WORK_GH` names).
 
-**What does the plugin keep outside my repository?** The grammar tools in `~/.local/share/shopsystem-bdd/` (or
-`$XDG_DATA_HOME`) and its wheels in your interpreter; compiled grammars and parses in `~/.cache/shopsystem-bdd/`;
+**What does the plugin keep outside my repository?** The grammar tools and LangGraph in `~/.local/share/shopsystem-bdd/` (or
+`$XDG_DATA_HOME`) and the grammar wheels in your interpreter; compiled grammars and parses in `~/.cache/shopsystem-bdd/`;
 and, in your git directory, the hooks' small state (the session `shop work quote` reads, what `shop work watch` printed)
 and the batch lock. Batch worktrees sit in `.shop/worktrees/`, which is ignored.
 

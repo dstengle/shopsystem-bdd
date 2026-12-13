@@ -22,8 +22,8 @@ for _kind in ("platform", "platform note"):
 @four("GivenK_A", "platform", "analysis-tools")
 def given_platform(step):
     """`the support of the platform p1 is `supported``, `the machine of this platform is `macos-arm64``: the platform
-    `tools` runs on, which a refusal names by its system and machine."""
-    step.context["platform"] = PLATFORMS[h.bare(step.values[0])]
+    `tools` runs on, which a refusal names by its system and machine; one that `is not` a machine is the supported."""
+    step.context["platform"] = PLATFORMS["supported" if " is not " in step.text else h.bare(step.values[0])]
     h.named(step)["platform"] = "%s %s" % step.context["platform"]
 
 

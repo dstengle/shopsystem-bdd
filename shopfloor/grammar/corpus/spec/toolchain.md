@@ -81,24 +81,6 @@ shall [x1: Python interpreter `.venv/bin/python` (parameter), x2: Python interpr
       return(e2, subject: x5, object: x2)
 ```
 
-## r7
-From: analysis-tools#r7, reworded in request words (0.38.0).
-
-```reading
-While no analysis tool is `missing`, when the person probes the toolchain, the toolchain service shall return every analysis tool and complete the request.
-shall [x2: agent the person (constant), x3: toolchain "the toolchain of this repository" (indexical), x4: service the toolchain service (constant), x6: request "the request the trigger makes" (indexical)]
-  while
-    not [x1: analysis tool]
-      presence(x1) = `missing`
-  when
-    request(e1, toolchain.probe, subject: x2, object: x3)
-  response
-    every [x5: analysis tool]
-      scope
-        return(e2, subject: x4, object: x5)
-    complete(e3, subject: x4, object: x6)
-```
-
 ## r8
 From: analysis-tools#r8, reworded in request words (0.38.0).
 
@@ -553,4 +535,99 @@ shall [x2: repository "the repository the request is made in" (indexical), x4: p
     notify(e2, subject: x6, object: x5, of: x8)
     not [x9: file]
       change(e3, subject: x6, object: x9)
+```
+
+## r42
+Retires: r7. From: i1547 r42.
+
+```reading
+While no analysis tool is `missing` and `langgraph` is `installed`, when the person probes the toolchain, the toolchain service shall return every analysis tool and complete the request.
+shall [x2: graph library `langgraph` (constant), x3: agent the person (constant), x4: toolchain "the toolchain of this repository" (indexical), x5: service the toolchain service (constant), x7: request "the request the trigger makes" (indexical)]
+  while
+    not [x1: analysis tool]
+      presence(x1) = `missing`
+    presence(x2) = `installed`
+  when
+    request(e1, toolchain.probe, subject: x3, object: x4)
+  response
+    every [x6: analysis tool]
+      scope
+        return(e2, subject: x5, object: x6)
+    complete(e3, subject: x5, object: x7)
+```
+
+## r43
+From: i1547 r43.
+
+```reading
+While `langgraph` is `missing`, when the person installs the toolchain, the toolchain service shall install the version of `langgraph` that the plugin pins.
+shall [x1: graph library `langgraph` (constant), x2: agent the person (constant), x3: toolchain "the toolchain of this repository" (indexical), x4: service the toolchain service (constant), x6: plugin "the plugin the request is made with" (indexical)]
+  while
+    presence(x1) = `missing`
+  when
+    request(e1, toolchain.install, subject: x2, object: x3)
+  response [x5: version]
+    of(x5, x1)
+    pin(subject: x6, object: x5)
+    request(e2, toolchain.install, subject: x4, object: x5)
+```
+
+## r44
+From: i1547 r44.
+
+```reading
+While the platform is not `other-machine` and `langgraph` is `missing` and `langgraph` is `unavailable` and no analysis tool is `uninstallable` and the environment of the Python interpreter is `virtualenv` and the management of the Python interpreter is `unmanaged`, if the person installs the toolchain, then the toolchain service shall install every analysis tool whose presence is `missing`, fail the request and name `langgraph` and the version of `langgraph` that the plugin pins.
+shall [x1: platform "the platform the plugin's scripts run on" (indexical), x2: graph library `langgraph` (constant), x4: Python interpreter "the Python interpreter `tools` runs the analysis tools with" (indexical), x5: agent the person (constant), x6: toolchain "the toolchain of this repository" (indexical), x7: service the toolchain service (constant), x9: request "the request the trigger makes" (indexical), x11: plugin "the plugin the request is made with" (indexical)]
+  while
+    not
+      machine(x1) = `other-machine`
+    presence(x2) = `missing`
+    availability(x2) = `unavailable`
+    not [x3: analysis tool]
+      presence(x3) = `uninstallable`
+    environment(x4) = `virtualenv`
+    management(x4) = `unmanaged`
+  if
+    request(e1, toolchain.install, subject: x5, object: x6)
+  response [x10: version]
+    every [x8: analysis tool]
+      presence(x8) = `missing`
+      scope
+        request(e2, toolchain.install, subject: x7, object: x8)
+    fail(e3, subject: x7, object: x9)
+    name(e4, subject: x7, object: x2)
+    of(x10, x2)
+    pin(subject: x11, object: x10)
+    name(e5, subject: x7, object: x10)
+```
+
+## r45
+From: i1547 r45.
+
+```reading
+While `langgraph` is `installed`, when the person probes the toolchain, the toolchain service shall return `langgraph` and the version of `langgraph`.
+shall [x1: graph library `langgraph` (constant), x2: agent the person (constant), x3: toolchain "the toolchain of this repository" (indexical), x4: service the toolchain service (constant)]
+  while
+    presence(x1) = `installed`
+  when
+    request(e1, toolchain.probe, subject: x2, object: x3)
+  response [x5: version]
+    return(e2, subject: x4, object: x1)
+    of(x5, x1)
+    return(e3, subject: x4, object: x5)
+```
+
+## r46
+From: i1547 r46.
+
+```reading
+While `langgraph` is `missing`, when the person probes the toolchain, the toolchain service shall fail the check and name `langgraph`.
+shall [x1: graph library `langgraph` (constant), x2: agent the person (constant), x3: toolchain "the toolchain of this repository" (indexical), x4: service the toolchain service (constant), x5: check "the check the trigger makes" (indexical)]
+  while
+    presence(x1) = `missing`
+  when
+    request(e1, toolchain.probe, subject: x2, object: x3)
+  response
+    fail(e2, subject: x4, object: x5)
+    name(e3, subject: x4, object: x1)
 ```

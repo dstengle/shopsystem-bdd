@@ -193,7 +193,7 @@ class GrammarTest(unittest.TestCase):
         done = self.tools("probe", env={"XDG_DATA_HOME": str(self.tmp / "nothing"), "PATH": "/usr/bin:/bin"})
         lines = done.stdout.splitlines()
         block = lines[lines.index("grammar:") + 1:]
-        self.assertEqual([line.split()[0] for line in block], ["gf", "pgf", "clingo", "gf-rgl"])
+        self.assertEqual([line.split()[0] for line in block], ["gf", "pgf", "clingo", "gf-rgl", "graph", "langgraph"])
         self.assertIn("  gf missing: requirements cannot be parsed: `shop work request` and `shop spec check` refuse", block)
         self.assertEqual(done.returncode, 1)
 

@@ -75,7 +75,7 @@ def run(root, batch, graph, held):
     folder = graph.parent
     print("%s: %s runs %s; its node runs' log: %s" % (COMMAND, graph.name, batch.name,
                                                      folder / langgraph_log.LOG_FILE), file=sys.stderr, flush=True)
-    with subprocess.Popen([sys.executable, str(graph), "--inputs", json.dumps({"batch": batch.name}), "--run-folder",
+    with subprocess.Popen([*graph_library.command(graph), "--inputs", json.dumps({"batch": batch.name}), "--run-folder",
                            str(folder)], cwd=root, env=dict(os.environ, **{batch_driving.MARK: held}),
                           stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as ran:
         try:

@@ -1,6 +1,7 @@
-"""Handlers of the driving instruction of a batch (batches r426, r428-r431, i1475), first in their keys' chains. Of a
-batch opened, the settings file batches_world writes holds the `[batch] driver` a Given names, or none, and the
-instruction is read from what `work batch start` prints. Of a batch run with the graph runner, the run is
+"""Handlers of the driving instruction of a batch (batches r428-r431, r458, r459, i1475, i1548), first in their keys' chains. Of a
+batch opened, the settings file batches_world writes holds the `[batch] driver` a Given names, or none, LangGraph
+is installed or missing as batches_handlers_graph_run has it, and the instruction, and the package and the version named
+beside it, are read from what `work batch start` prints. Of a batch run with the graph runner, the run is
 batches_handlers_graph_run's, whose graph ends refused on its failed build, or broken: its stand-in `claude` kills the
 graph that asked it. The instruction is then read from the run's response, and the driving run from what
 batch_driving keeps. An instruction holds the whole request: each path it names exists, or is the run's own log."""
@@ -10,12 +11,14 @@ from pathlib import Path
 
 import batch_driver
 import batch_driving
+import graph_library
+import tools_grammar
 from plumbing import plugin_home
 
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
 G = next(m for m in list(sys.modules.values())
          if getattr(m, "__file__", None) and m.__file__.endswith("/batches_handlers_graph_run.py"))
-OPENED, RUN = {"g426", "g430", "g431"}, {"g428", "g429"}
+OPENED, RUN = {"g430", "g431", "g458", "g459"}, {"g428", "g429"}
 BATCH, SAID = "batch-1", "driving instruction: "
 DRIVER = {"`graph runner`": "graph-runner", "`batch workflow`": "batch-workflow"}
 KILLING = """#!%s
@@ -54,6 +57,19 @@ def given_setting(step):
 @first("GivenK_A", "driver setting", OPENED)
 def given_chosen(step):
     step.context["delivery"] = T.DELIVERY + 'driver = "%s"\n' % DRIVER[step.values[0]]
+
+
+@first("GivenK_A", "graph library", OPENED)
+def given_library(step):
+    """`the presence of `langgraph` is `missing`` or `installed`: what batches_handlers_graph_run's environment has over
+    the world's. The data directory that holds no LangGraph holds the grammar tools, which a batch's start needs."""
+    G.world(step)["library"] = step.values[0]
+    world = T.env(step)
+    env = step.context["env"] = {k: v for k, v in G._env(step).items() if world.get(k) != v}
+    if step.values[0] == "`missing`":
+        for home in (tools_grammar.gf_home, tools_grammar.rgl_home):
+            home(env).parent.mkdir(parents=True, exist_ok=True)
+            home(env).symlink_to(home(world))
 
 
 @first("GivenK_A", "graph run", RUN)
@@ -106,6 +122,19 @@ def chosen(step):
     assert asked["scriptPath"] == str(script) and script.is_file(), asked
     assert set(asked["args"]) == {"batch", "root", "scripts", "directives", "tag"}, (step.text, asked)
     assert asked["args"]["batch"] == BATCH and asked["args"]["scripts"] == str(plugin_home.SCRIPTS), asked
+
+
+@first("ThenDoes", "name", OPENED)
+@first("ThenDoes", "has", OPENED)
+@first("ThenDoes", "pin", OPENED)
+def names(step):
+    """`the batches service names `langgraph``, `... names the version v1`, the one the plugin pins: one line beside the
+    driving instruction says both."""
+    done = step.context["result"]
+    beside = [line for line in done.stdout.splitlines() if graph_library.NAME in line and not line.startswith(SAID)]
+    assert len(beside) == 1, (step.text, done.stdout, done.stderr)
+    if step.names:
+        assert "%s %s " % (graph_library.NAME, graph_library.VERSION) in beside[0], (step.text, beside)
 
 
 def keeps(step):

@@ -1,9 +1,10 @@
-"""The driver setting and the driving instruction (batches r426, r428-r431, shop r28, i1475) where the scenarios do not
+"""The driver setting and the driving instruction (batches r428-r431, r458, r459, shop r28, i1475, i1548) where the scenarios do not
 reach: a driver setting out of the form refused before a batch is laid and never read as the batch workflow, the setting
 set by its bare name, the instruction's command as a shell reads it, and no instruction from a graph run whose batch is
 no longer one to drive."""
 import json
 import shlex
+import sys
 import tomllib
 
 import batch_graph_run
@@ -26,12 +27,20 @@ def settings(root, text):
     path.write_text(text, encoding="utf-8")
 
 
-@pytest.mark.parametrize("text, driver", [("", WORKFLOW), ('[batch]\npush = ""\n', WORKFLOW),
+@pytest.mark.parametrize("installed", [True, False])
+@pytest.mark.parametrize("text, driver", [("", None), ('[batch]\npush = ""\n', None),
                                           ('[batch]\ndriver = "batch-workflow"\n', WORKFLOW),
                                           ('[batch]\ndriver = "graph-runner"\n', GRAPH_RUNNER)])
-def test_the_chosen_driver_is_the_settings_else_the_batch_workflow(tmp_path, text, driver):
+def test_the_chosen_driver_is_the_settings_else_by_whether_the_graph_library_is_installed(
+        tmp_path, monkeypatch, text, driver, installed):
+    monkeypatch.setattr(graph_library, "installed", lambda: installed)
+    git(tmp_path, "init", "-q")
     settings(tmp_path, text)
-    assert driver_setting.chosen(tmp_path) == driver
+    expected = driver or (GRAPH_RUNNER if installed else WORKFLOW)
+    assert driver_setting.chosen(tmp_path) == expected
+    told = batch_instruction.opened(tmp_path, "batch-7")
+    assert told[0].startswith("driving instruction: %s: " % expected)
+    assert told[1:] == ([] if driver or installed else [batch_instruction.LACKING])
     assert driver_setting.problem(tomllib.loads(text)) is None and delivery_settings.problems(text) == []
 
 
@@ -64,6 +73,17 @@ def test_the_graph_runner_s_request_is_one_command_a_shell_reads_whole(tmp_path)
     words = shlex.split(request.split("`")[1])
     assert words[1:] == [str(plugin_home.script("shop")), "--root", str(root.resolve()), "work", "batch", "run",
                          "batch-7", "--graph-runner"]
+
+
+def test_the_graph_runner_s_request_names_the_interpreter_the_graph_library_was_looked_for_in(tmp_path, monkeypatch):
+    looked_in = []
+    monkeypatch.setattr(graph_library, "installed", lambda: looked_in.append(sys.executable) or True)
+    git(tmp_path, "init", "-q")
+    python = tmp_path / ".venv" / "bin" / "python"      # the project's own, which is not asked
+    python.parent.mkdir(parents=True)
+    python.touch()
+    [told] = batch_instruction.opened(tmp_path, "batch-7")
+    assert [shlex.split(told.split("`")[1])[0]] == looked_in
 
 
 def test_the_batch_workflow_s_request_leaves_the_directives_and_the_tag_to_the_session(tmp_path):

@@ -158,7 +158,9 @@ MEANT = {
     "scripts/test_tutorial_steps.py::hook": HOOK,
     "scenarios/migration_tools_handlers.py::hook": HOOK,
     "scenarios/graph_runner_world.py::run": "a program langgraph_source wrote, not a shop program",
-    "scripts/test_claude_cli_contract.py::claude": "the installed claude, its auth status",
+    "scripts/test_graph_library.py::test_a_graph_runs_on_the_folder_s_library_and_what_it_starts_is_given_none_of_it":
+        "a graph the test wrote, not a shop program",
+    "scripts/test_claude_cli_contract.py::claude":"the installed claude, its auth status",
     "scripts/test_claude_cli_contract.py::prompt": "the installed claude, given a prompt",
     "scripts/test_langgraph_lookups.py::test_the_guard_denies_a_writing_call_and_runs_a_reading_one": "sed, through the guard",
     "scripts/test_tools_pkg.py::test_gf_is_unpacked_and_run_with_its_libraries": "the wrapper of a stand-in gf",
