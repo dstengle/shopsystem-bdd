@@ -13,7 +13,11 @@ import tarfile
 import tempfile
 
 import tools_deb
+import tools_pkg
 from plumbing import plugin_home
+
+# what platform.system() and platform.machine() say where GF 3.12 and the pinned wheels are installed
+PLATFORMS = (("Linux", "x86_64"), ("Linux", "AMD64"), ("Darwin", "arm64"))
 
 GF_VERSION = "3.12"
 GF_URL = ("https://github.com/GrammaticalFramework/gf-core/releases/download/release-3.12/"
@@ -106,9 +110,9 @@ def gf_binary(environ=None):
 def check_platform(system=None, machine=None):
     system = system or platform.system()
     machine = machine or platform.machine()
-    if system != "Linux" or machine not in ("x86_64", "AMD64"):
-        raise Refused("the grammar tools are not supported on %s %s: GF 3.12 and pgf 1.1 are installed for "
-                      "Linux x86_64 only; %s" % (system, machine, BY_HAND))
+    if (system, machine) not in PLATFORMS:
+        raise Refused("the grammar tools are not supported on %s %s: GF 3.12 and pgf 1.1 are installed for Linux "
+                      "x86_64 and macOS on Apple silicon only; %s" % (system, machine, BY_HAND))
 
 
 def versions(python):
@@ -177,9 +181,12 @@ def download(url, into, what="GF", by_hand=BY_HAND):
         raise Refused("%s could not be downloaded from %s: %s; or %s" % (what, url, why, by_hand))
 
 
-def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which):
-    """GF at <target> (the install path): downloaded and its sha256 checked; unpacked by tools_deb, without
-    dpkg-deb; wrapped."""
+def install_gf(target=None, url=None, sha256=None, which=shutil.which, system=None):
+    """GF at <target> (the install path): the release's package for <system> downloaded and its sha256 checked; unpacked
+    by tools_deb, without dpkg-deb, or on macOS by tools_pkg; wrapped."""
+    macos = (system or platform.system()) == "Darwin"
+    release = (tools_pkg.URL, tools_pkg.SHA256) if macos else (GF_URL, GF_SHA256)
+    url, sha256 = url or release[0], sha256 or release[1]
     target = pathlib.Path(target or gf_home())
     version = gf_version(target / "bin" / "gf")
     if version and version.startswith(GF_VERSION):
@@ -188,17 +195,20 @@ def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which):
     target.parent.mkdir(parents=True, exist_ok=True)
     work = pathlib.Path(tempfile.mkdtemp(prefix=".gf-", dir=target.parent))
     try:
-        deb = work / "gf.deb"
-        download(url, deb)
-        digest = hashlib.sha256(deb.read_bytes()).hexdigest()
+        package = work / ("gf.pkg" if macos else "gf.deb")
+        download(url, package)
+        digest = hashlib.sha256(package.read_bytes()).hexdigest()
         if digest != sha256:
             raise Refused("the download from %s has sha256 %s, not %s: nothing is installed" % (url, digest, sha256))
         root = work / "gf"
         try:
-            tools_deb.unpack(deb, root, install_wheel, which)
+            if macos:
+                tools_pkg.unpack(package, root)
+            else:
+                tools_deb.unpack(package, root, install_wheel, which)
         except (OSError, tarfile.TarError, ValueError) as why:
             raise Refused("GF's package %s could not be unpacked: %s" % (url, why)) from None
-        write_wrapper(root, target)
+        write_wrapper(root, tools_pkg.wrapper(target) if macos else linux_wrapper(root, target))
         if target.exists():
             shutil.rmtree(target)
         os.rename(root, target)
@@ -209,14 +219,17 @@ def install_gf(target=None, url=GF_URL, sha256=GF_SHA256, which=shutil.which):
     print("gf %s downloaded" % GF_VERSION)
 
 
-def write_wrapper(root, target):
-    """bin/gf: runs <target>/usr/bin/gf with its libraries on LD_LIBRARY_PATH (paths as they are once moved)."""
+def linux_wrapper(root, target):
+    """<target>/usr/bin/gf run with its libraries on LD_LIBRARY_PATH (paths as they are once <root> is moved)."""
     libs = [target / "usr" / "lib"] + sorted(target / "usr" / "lib" / path.name
                                              for path in (root / "usr" / "lib").glob("*-ghc-*") if path.is_dir())
+    return WRAPPER % (":".join(map(str, libs)), target / "usr" / "bin" / "gf")
+
+
+def write_wrapper(root, text):
     (root / "bin").mkdir(exist_ok=True)
-    wrapper = root / "bin" / "gf"
-    wrapper.write_text(WRAPPER % (":".join(map(str, libs)), target / "usr" / "bin" / "gf"))
-    wrapper.chmod(0o755)
+    (root / "bin" / "gf").write_text(text)
+    (root / "bin" / "gf").chmod(0o755)
 
 
 def install():

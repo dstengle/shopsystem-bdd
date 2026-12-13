@@ -1,15 +1,16 @@
 """The SessionStart hook's word on the grammar tools (`shop tools probe --hook`, b1085): in a repository that holds an
 index file, a grammar tool (`gf`, `pgf`, `gf-rgl`) missing or at a version the plugin does not pin is said with the
 install command, for the session to run itself, without asking the person; on a platform the install refuses (anything
-but Linux x86_64, tools_grammar's `check_platform`), with the platform note in its place (b1122); nothing is said
-otherwise, and nothing is changed: the probe reads versions alone, with no download and no compile."""
+but Linux x86_64 and macOS on Apple silicon, tools_grammar's `check_platform`), with the platform note in its place
+(b1122); nothing is said otherwise, and nothing is changed: the probe reads versions alone, with no download and no
+compile."""
 import tools_grammar
 from plumbing import layout, shop_layout
 from plumbing.shop_refused import Refused
 
 GRAMMAR = ("gf", "pgf", "gf-rgl")
 WITHOUT_ASKING = "without asking the person"
-PLATFORM_NOTE = ("they are installed on Linux x86_64 only: work in a devcontainer, or %s"
+PLATFORM_NOTE = ("they are installed on Linux x86_64 and on macOS on Apple silicon only: work in a devcontainer, or %s"
                  % tools_grammar.BY_HAND)
 
 

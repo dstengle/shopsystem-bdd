@@ -233,7 +233,7 @@ def grammar_stub(step):
     w.rgl_source with the real GF."""
     data, missing = outside(step), step.context.get("fake", {}).get("missing", [])
     step.context.setdefault("env", {})["XDG_DATA_HOME"] = str(data)
-    gf = w.gf_stub(data, "gf" in missing, step.context["env"])
+    gf = w.gf_stub(data, "gf" in missing, step.context["env"], step.context.get("platform"))
     if "gf-rgl" in missing:
         w.rgl_source(gf, outside(step), step.context["env"])
     else:

@@ -41,8 +41,8 @@ Feature: Notes
 
 ## 1. What you need
 
-- **Linux on x86_64**, where the session can download the grammar tools. On macOS or Windows, work in an x86_64
-  Linux devcontainer.
+- **Linux on x86_64, or macOS on Apple silicon**, where the session can download the grammar tools. On an Intel Mac or
+  Windows, work in an x86_64 Linux devcontainer.
 - **Python 3.**
 - **git, and GitHub's `gh` logged in**, for a batch's pull request and a request's issue. The one command you type
   yourself is `gh auth login`, in a terminal: it asks for your browser or a token, which the session can't answer.
