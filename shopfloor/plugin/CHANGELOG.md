@@ -81,6 +81,9 @@ been renamed or retired since.
 - `shop work open <artifact name>` opens an item, batch, review, quote, epic, directive, handoff, design-decision, capability or requirement as a readable page in the browser, served on this machine alone, with a link for every artifact its text names (i1536).
 - A page of `shop work open` links back, under "Named by", to every other artifact that names the one opened, by kind and with its title, and an item's page links each requirement it brought, so a requirement leads back through its item to the person's words; `--json` gives them as `links_back` (i1539).
 - `shop work open <path of a Python file>` opens the file as a page that links, beside each block of its lines, the items the last commit of those lines cites, and an item's page links each Python file its commits changed; a path written in an artifact's text is a link too, and `--json` gives the lines a link stands beside as `marks` (i1538).
+- **`shop spec logic` reads an always or never line as an invariant** (b542). Two lines that apply together only where
+  an invariant is broken are no L1, unless one of them by itself speaks of the broken state; two invariants that cannot
+  both hold are an L1. Such a line is no longer named unread, but one with a count, a comparison or "never ... every".
 
 ## 0.75.1: a read-only sed -n grant that cannot write
 
