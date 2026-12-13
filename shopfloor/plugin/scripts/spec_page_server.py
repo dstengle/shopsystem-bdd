@@ -2,17 +2,20 @@
 (spec_page_cli): a server of the standard library on 127.0.0.1 alone, at a port that is free. Each page is made from
 the files when it is asked for (spec_page_html), so it is as they stand then, what did not change held in memory from
 one page to the next, and a link is the address of the other
-artifact's page here; the address `/` is the front page's (spec_page_front, i1555). The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
+artifact's page here; the address `/` is the front page's (spec_page_front, i1555), with a search phrase in its query
+the page of that search (spec_page_search, i1558), which the search box of every page asks for. The server answers a read (GET, HEAD) and nothing else, and only one that asks this machine by
 name, so that no site the browser has open reads the shop through it."""
-import html
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import spec_page_front
 import spec_page_html
+import spec_page_search
 from plumbing.shop_refused import Refused
+from spec_page_shell import SEARCH, shell
 
 HOST = "127.0.0.1"
+POLICY = "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'"      # no script; the search box asks here
 
 
 def handler(root):
@@ -22,22 +25,29 @@ def handler(root):
         def do_GET(self):
             host = self.headers.get("Host", "").rsplit(":", 1)[0]
             if host not in (HOST, "localhost"):
-                return self.answer(403, spec_page_html.shell("Not answered", "<p>Asked of another host.</p>"))
+                return self.answer(403, shell("Not answered", "<p>Asked of another host.</p>"))
+            asked = urlsplit(self.path)
+            name = unquote(asked.path)[1:]
             try:
-                name = unquote(urlsplit(self.path).path)[1:]
-                page = spec_page_html.opened(root, name, names) if name else spec_page_front.opened(root, names)
-                return self.answer(200, page.html)
+                return self.answer(200, self.page(name, parse_qs(asked.query, keep_blank_values=True)).html)
             except Refused as why:
-                return self.answer(404, spec_page_html.shell("No page", "<p>%s</p>" % html.escape(str(why))))
+                return self.answer(404, spec_page_search.missing(name, why).html)
 
         do_HEAD = do_GET
 
+        def page(self, name, query):
+            if name:
+                return spec_page_html.opened(root, name, names)
+            if SEARCH in query:
+                return spec_page_search.opened(root, query[SEARCH][0], names)
+            return spec_page_front.opened(root, names)
+
         def answer(self, status, text):
-            data = text.encode("utf-8")
+            data = text.encode("utf-8", "replace")
             self.send_response(status)
             for key, value in (("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(data))),
                                ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"),
-                               ("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")):
+                               ("Content-Security-Policy", POLICY)):
                 self.send_header(key, value)
             self.end_headers()
             if self.command != "HEAD":
@@ -49,10 +59,10 @@ def handler(root):
     return Pages
 
 
-def serve(root, name):
-    """The address of the page of the artifact `name`, or with "" of the front page, printed, then the pages of `root` served until interrupted."""
+def serve(root, address):
+    """The address `address` of a page printed, then the pages of `root` served until interrupted."""
     with ThreadingHTTPServer((HOST, 0), handler(root)) as serving:
-        print("http://%s:%d%s" % (HOST, serving.server_port, spec_page_html.address(name)))
+        print("http://%s:%d%s" % (HOST, serving.server_port, address))
         print("Open it in a browser; interrupt (Ctrl-C) to stop.", flush=True)
         try:
             serving.serve_forever()
