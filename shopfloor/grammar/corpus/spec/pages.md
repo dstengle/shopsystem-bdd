@@ -839,3 +839,78 @@ shall [x1: shop "the shop the request is made in" (indexical), x3: agent the per
     in(x7, x6)
     return(e2, subject: x5, object: x6)
 ```
+
+## r48
+From: i1576 r48.
+
+```reading
+While a requirement group has a requirement and the requirement group serves a job and the job has a job statement, when the person opens an artifact name that identifies the requirement, the pages service shall return a page that holds the job statement.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: requirement group, x2: requirement, x3: job, x4: job statement]
+    of(x2, x1)
+    serve(subject: x1, object: x3)
+    of(x4, x3)
+  when [x6: artifact name]
+    identify#2(subject: x6, object: x2)
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: page]
+    in(x4, x8)
+    return(e2, subject: x7, object: x8)
+```
+
+## r49
+From: i1576 r49.
+
+```reading
+While an item holds a requirement and the item cites a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: item, x2: requirement, x3: quote]
+    in(x2, x1)
+    cite#3(subject: x1, object: x3)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x2)
+    request(e1, pages.open, subject: x4, object: x5)
+  response [x7: link, x8: artifact title]
+    for(x7, x3)
+    return(e2, subject: x6, object: x7)
+    of(x8, x3)
+    return(e3, subject: x6, object: x8)
+```
+
+## r50
+From: i1576 r50.
+
+```reading
+While an item holds a requirement and the item cites a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: item, x2: requirement, x3: design-decision]
+    in(x2, x1)
+    cite#3(subject: x1, object: x3)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x2)
+    request(e1, pages.open, subject: x4, object: x5)
+  response [x7: link, x8: artifact title]
+    for(x7, x3)
+    return(e2, subject: x6, object: x7)
+    of(x8, x3)
+    return(e3, subject: x6, object: x8)
+```
+
+## r51
+From: i1576 r51.
+
+```reading
+While an item holds a requirement and a batch holds the item and the batch is `merged` and the batch has a review, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the review.
+shall [x5: agent the person (constant), x7: service the pages service (constant)]
+  while [x1: item, x2: requirement, x3: batch, x4: review]
+    in(x2, x1)
+    in(x1, x3)
+    status(x3) = `merged`
+    of(x4, x3)
+  when [x6: artifact name]
+    identify#2(subject: x6, object: x2)
+    request(e1, pages.open, subject: x5, object: x6)
+  response [x8: link]
+    for(x8, x4)
+    return(e2, subject: x7, object: x8)
+```

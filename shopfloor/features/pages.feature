@@ -654,3 +654,66 @@ Feature: Pages
     When the person opens this front page
     Then the pages service returns the page p1
     And the page p1 holds `no product`
+
+  @g48 @r48
+  Scenario: The page of a requirement says the statement of each job its group serves
+    Given a requirement r2
+    And a requirement group r1
+    And the requirement group r1 has the requirement r2
+    And a job j1
+    And the requirement group r1 serves the job j1
+    And a job statement j2
+    And the job j1 has the job statement j2
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r2
+    When the person opens the artifact name a1
+    Then the pages service returns the page p1
+    And the page p1 holds the job statement j2
+
+  @g49 @r49
+  Scenario: The page of a requirement links each quote its item cites, with the first words of the quote
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a quote q1
+    And the item i1 cites the quote q1
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    And an artifact title a2
+    And the quote q1 has the artifact title a2
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the quote q1
+    And the pages service returns the artifact title a2
+
+  @g50 @r50
+  Scenario: The page of a requirement links each design-decision its item cites, with its title
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a design-decision d1
+    And the item i1 cites the design-decision d1
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    And an artifact title a2
+    And the design-decision d1 has the artifact title a2
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the design-decision d1
+    And the pages service returns the artifact title a2
+
+  @g51 @r51
+  Scenario: The page of a requirement links each review of the batch that built it
+    Given a requirement r1
+    And an item i1
+    And the item i1 holds the requirement r1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the batch b1 is `merged`
+    And a review r2
+    And the batch b1 has the review r2
+    And an artifact name a1
+    And the artifact name a1 identifies the requirement r1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the review r2

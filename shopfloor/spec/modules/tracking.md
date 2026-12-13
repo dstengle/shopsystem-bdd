@@ -57,6 +57,7 @@ object item kind of file
   relations: precedes → item (many)
   relations: belongs to → capability (one)
   relations: holds → graph line (many)
+  relations: cites → quote | design-decision (many)
 
 object backlog
 
