@@ -49,7 +49,7 @@ def given_back(step):
     for asked, done in runs:
         assert done.gave(outcome), (step.text, asked, done.stderr)
         page = json.loads(done.stdout)["content"]
-        assert page["home"] == {"for": "front page"}, (step.text, asked)      # every page has this link (pages#r40)
+        assert page["home"] == {"for": "front page"}, (step.text, asked)      # every page has this link (U22)
         yield asked, page
 
 
