@@ -189,7 +189,6 @@ def cmd_logic(args):
         print("model logic needs scripts/spec_solve.py (the logic check), which this plugin lacks")
         return 2
     findings = spec_solve.run(args.root, capability=args.capability)
-    text, code = spec_solve.report(findings, args.json, spec_solve.unread(args.root, args.capability,
-                                                                             necessities=True))
+    text, code = spec_solve.report(findings, args.json, spec_solve.unread(args.root, args.capability))
     print(text, end="" if text.endswith("\n") else "\n")
     return code

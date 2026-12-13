@@ -61,10 +61,12 @@ class Box:
 @dataclass(frozen=True)
 class Form:
     """A requirement's logical form: its modality, the referents no part introduces (constants, parameters,
-    indexicals), and its parts in order (Where, While, the trigger, the response), each a Box."""
+    indexicals), and its parts in order (Where, While, the trigger, the response), each a Box; of a necessity, what
+    of its clause is its subject's, a Box `given` (spec_lf_clause.given, b542)."""
     modality: str
     fixed: tuple
     parts: tuple
+    given: object = None
 
 
 @dataclass
@@ -106,6 +108,7 @@ class State:
         self.boxed = {}         # each referent made inside a box already read (a no, not, every, only or count box, a
         #                         case of an or) and that box: R2 passes over it
         self.modality = None    # shall, may, always, never: the first a response or a necessity says (I17)
+        self.given = None       # a necessity's subject's referents and conditions (spec_lf_clause.given, b542)
         self.pairs = {}         # each referent of "two Ks" and its pair (spec_lf_distinct, b240)
         self.without = set()    # the parameters a request is said without ("without a summary"): "the summary" after
         #                         names the parameter when no referent gives one (spec_lf_read.the, b1191)
