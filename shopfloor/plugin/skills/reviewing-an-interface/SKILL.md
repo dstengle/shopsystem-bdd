@@ -13,10 +13,23 @@ Scripts (`<scripts>`): `<this skill's base directory>/../../scripts/`, run with 
 
 ## The browser
 
-The helper `look.py`, beside this skill, runs Chromium in a docker image on the host's network, so it reaches an interface served on 127.0.0.1. Start it once, one command a call:
+The helper `look.py`, beside this skill, runs Chromium in a docker image that shares your session's network, so it reaches an interface you serve on 127.0.0.1. Start it once, one command a call. Which start depends on where your session runs.
+
+Your session runs on the machine itself:
 
 ```
 docker run -d --name interface-look --network host --ipc host mcr.microsoft.com/playwright/python:v1.49.0-noble sleep infinity
+```
+
+Your session runs inside a container, such as a devcontainer (the file `/.dockerenv` is there). There `host` is the network of docker's machine, and 127.0.0.1 is refused; share your own container's network, named by what the command `hostname` prints:
+
+```
+docker run -d --name interface-look --network container:<the output of hostname> --ipc host mcr.microsoft.com/playwright/python:v1.49.0-noble sleep infinity
+```
+
+Then, in both:
+
+```
 docker exec interface-look python3 -m pip install --break-system-packages playwright==1.49.0
 docker cp <skill>/look.py interface-look:/tmp/look.py
 ```
@@ -28,7 +41,7 @@ docker exec interface-look python3 /tmp/look.py http://127.0.0.1:<port> /tmp/<wh
 docker cp interface-look:/tmp/<who>.png <a scratch folder>/<who>.png
 ```
 
-It prints the address, the title, the page's text and its numbered links. The actions are `goto:/path`, `click:<link text>`, `nth:<link number>`, `type:<selector>=<text>`, `press:<key>`, `back`, `scroll:<px>`, `size:<width>x<height>` and `full` (the whole page in the picture). Each `<who>` has a picture of its own, so two never overwrite each other. At the end: `docker rm -f interface-look`.
+It prints the address, the status of the page shown, the title, the page's text, its numbered links, and each field a person can fill, with the selector `type` takes and its label, placeholder or name. It says what it cut and how much there is in all: what is missing after such a line may still be on the page. Put an action in single quotes when it holds a space, a bracket or a parenthesis. The actions are `goto:/path`, `click:<link text>`, `nth:<link number>`, `type:<selector>=<text>`, `press:<key>`, `back`, `scroll:<px>`, `size:<width>x<height>` and `full` (the whole page in the picture). Each `<who>` has a picture of its own, so two never overwrite each other. At the end: `docker rm -f interface-look`.
 
 **No docker: ask the person** to start it, or to look at the pages themselves and say what they see. Say in the report which pages nobody looked at; never claim a look that was not made.
 
