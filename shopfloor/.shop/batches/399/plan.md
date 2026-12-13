@@ -14,7 +14,7 @@ pull_request:
 
 | task | item | status | branch |
 |---|---|---|---|
-| t1 | i1573 | pending | batch-399-i1573 |
+| t1 | i1573 | running | batch-399-i1573 |
 
 ## Plan
 
