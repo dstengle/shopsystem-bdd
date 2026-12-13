@@ -59,6 +59,8 @@ object batch kind of file
   relations: has → base revision (one)
   relations: has → graph run (many)
   relations: has → run log (one, optional)
+  relations: has → merge date (one, optional)
+  relations: precedes → batch (many)
 
 object batch plan kind of file
 
@@ -333,4 +335,6 @@ object audit check kind of text
 object slip kind of text
 
 object place kind of text
+
+object merge date kind of text
 ```

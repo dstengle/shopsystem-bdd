@@ -288,26 +288,6 @@ Feature: Pages
     And the link l1 is for the capability c1
     And the link l1 marks the job statement j2
 
-  @g24 @r24
-  Scenario: The front page links each capability with how many requirements it has and how many are not built
-    Given a capability c1
-    And the status of the capability c1 is `live`
-    And a requirement r1
-    And the capability c1 has the requirement r1
-    And a requirement r2
-    And the capability c1 has the requirement r2
-    And a requirement r3
-    And the capability c1 has the requirement r3
-    And the progress of the requirement r3 is `unbuilt`
-    And a requirement r4
-    And the capability c1 has the requirement r4
-    And the progress of the requirement r4 is `unbuilt`
-    When the person opens this front page
-    Then the pages service returns the link l1
-    And the link l1 is for the capability c1
-    And the pages service returns the number of requirements of the capability c1
-    And the pages service returns the number of requirements of the capability c1 whose progress is `unbuilt`
-
   @g25 @r25
   Scenario: The front page of a shop with no product links its capabilities
     Given this shop has no product
@@ -581,3 +561,96 @@ Feature: Pages
     And the link back l1 is for the item i1
     When the person opens the artifact name a1
     Then the pages service does not return the link back l1
+
+  @g43 @r43
+  Scenario: The front page links each capability beside its purpose, with how many requirements it has and how many are not built
+    Given a capability c1
+    And the status of the capability c1 is `live`
+    And a purpose p1
+    And a page p2
+    And a requirement r1
+    And the capability c1 has the requirement r1
+    And a requirement r2
+    And the capability c1 has the requirement r2
+    And a requirement r3
+    And the capability c1 has the requirement r3
+    And the progress of the requirement r3 is `unbuilt`
+    And a requirement r4
+    And the capability c1 has the requirement r4
+    And the progress of the requirement r4 is `unbuilt`
+    When the person opens this front page
+    Then the capability c1 has the purpose p1
+    And the pages service returns the page p2
+    And the page p2 holds the purpose p1
+    And the pages service returns the link l1
+    And the link l1 is for the capability c1
+    And the link l1 marks the purpose p1
+    And the pages service returns the number of requirements of the capability c1
+    And the pages service returns the number of requirements of the capability c1 whose progress is `unbuilt`
+
+  @g44 @r44
+  Scenario: The front page links each of the last five merged batches with its merge date
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b2
+    And the batch b1 precedes the batch b2
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    And a batch b4
+    And the batch b1 precedes the batch b4
+    And a batch b5
+    And the batch b1 precedes the batch b5
+    And a merge date m1
+    And the batch b1 has the merge date m1
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for the batch b1
+    And the pages service returns the merge date m1
+
+  @g45 @r45
+  Scenario: The front page does not link a batch merged before the last five
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b2
+    And the batch b1 precedes the batch b2
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    And a batch b4
+    And the batch b1 precedes the batch b4
+    And a batch b5
+    And the batch b1 precedes the batch b5
+    And a batch b6
+    And the batch b1 precedes the batch b6
+    And a link l1
+    And the link l1 is for the batch b1
+    When the person opens this front page
+    Then the pages service does not return the link l1
+
+  @g46 @r46
+  Scenario: The front page links each item the last five merged batches delivered, with its title
+    Given a batch b1
+    And the status of the batch b1 is `merged`
+    And a batch b2
+    And the batch b1 precedes the batch b2
+    And a batch b3
+    And the batch b1 precedes the batch b3
+    And a batch b4
+    And the batch b1 precedes the batch b4
+    And a batch b5
+    And the batch b1 precedes the batch b5
+    And an item i1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `delivered`
+    And a title t1
+    And the item i1 has the title t1
+    When the person opens this front page
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+
+  @g47 @r47
+  Scenario: The front page of a shop with no product says that no product is described
+    Given this shop has no product
+    When the person opens this front page
+    Then the pages service returns the page p1
+    And the page p1 holds `no product`

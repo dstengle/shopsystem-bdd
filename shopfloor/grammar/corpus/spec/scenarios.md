@@ -101,7 +101,7 @@ shall [x5: agent the person (constant), x7: service the scenarios service (const
     keep(e2, subject: x7, object: x8)
     not [x9: description]
       of(x9, x4)
-      precede(subject: x9, object: x1)
+      precede#2(subject: x9, object: x1)
       keep(e3, subject: x7, object: x9)
 ```
 

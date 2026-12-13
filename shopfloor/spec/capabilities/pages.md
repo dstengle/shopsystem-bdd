@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service pages
 language: codified-2
-retired: [g6, r6]
-unbuilt: []
+retired: [g6, r6, g24, r24]
+unbuilt: [r43, r44, r45, r46, r47]
 ---
 
 # Pages
@@ -74,9 +74,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g23] The front page links, beside each job, each capability that serves it
 - [r23] While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.
 
-### [g24] The front page links each capability with how many requirements it has and how many are not built
-- [r24] While the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
-
 ### [g25] The front page of a shop with no product links its capabilities
 - [r25] While the shop has no product and the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability.
 
@@ -139,4 +136,19 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g42] An old number in a note of an item's renumbering gives no link back on the page of the requirement that has the number now
 - [r42] While a shaping note of an item holds an old number that stands for an artifact name and the artifact name identifies no requirement in the item and the item holds no artifact mention that stands for the artifact name, when the person opens the artifact name, the pages service shall not return a link back for the item.
+
+### [g43] The front page links each capability beside its purpose, with how many requirements it has and how many are not built
+- [r43] While the status of a capability is `live`, when the person opens the front page, the pages service shall return a page that holds the purpose of the capability, a link for the capability that marks the purpose, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
+
+### [g44] The front page links each of the last five merged batches with its merge date
+- [r44] While a batch is `merged` and the batch precedes fewer than five batches, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the batch.
+
+### [g45] The front page does not link a batch merged before the last five
+- [r45] While a batch is `merged` and the batch precedes at least five batches, when the person opens the front page, the pages service shall not return a link for the batch.
+
+### [g46] The front page links each item the last five merged batches delivered, with its title
+- [r46] While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered`, when the person opens the front page, the pages service shall return a link for the item and the title of the item.
+
+### [g47] The front page of a shop with no product says that no product is described
+- [r47] While the shop has no product, when the person opens the front page, the pages service shall return a page that holds `no product`.
 
