@@ -13,9 +13,10 @@ KINDS = ("item", "requirement", "capability", "design-decision", "epic", "direct
          "handoff", FILE)       # the order a page gives them in: the item first, which leads to the person's words
 
 
-def order(artifact):
-    """An artifact's place among links back or what a search found: by its kind, then by its name, a number in it as a number."""
-    return KINDS.index(artifact.kind), [int(part) if part.isdigit() else part
+def order(artifact, kinds=KINDS):
+    """An artifact's place among links back, or with the `kinds` of a search among what it found: by its kind, then by its
+    name, a number in it as a number."""
+    return kinds.index(artifact.kind), [int(part) if part.isdigit() else part
                                         for part in re.split(r"(\d+)", artifact.name)]
 
 
