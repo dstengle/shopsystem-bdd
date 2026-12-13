@@ -2753,8 +2753,12 @@ requirements = [
   "pages#r21: While the shop has a product, when the person opens the front page, the pages service shall return a page that holds the product, the purpose of the product and every product actor in the product.",
   "pages#r22: While a job is in the product of the shop, when the person opens the front page, the pages service shall return a page that holds the job statement of the job.",
   "pages#r23: While a job is in the product of the shop and a requirement group of a capability serves the job, when the person opens the front page, the pages service shall return a link for the capability that marks the job statement of the job.",
-  "pages#r24: While the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.",
   "pages#r25: While the shop has no product and the status of a capability is `live`, when the person opens the front page, the pages service shall return a link for the capability.",
+  "pages#r43: While the status of a capability is `live`, when the person opens the front page, the pages service shall return a page that holds the purpose of the capability, a link for the capability that marks the purpose, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.",
+  "pages#r44: While a batch is `merged` and the batch precedes fewer than five batches, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the batch.",
+  "pages#r45: While a batch is `merged` and the batch precedes at least five batches, when the person opens the front page, the pages service shall not return a link for the batch.",
+  "pages#r46: While a batch is `merged` and the batch precedes fewer than five batches and the batch holds an item and the item is `delivered`, when the person opens the front page, the pages service shall return a link for the item and the title of the item.",
+  "pages#r47: While the shop has no product, when the person opens the front page, the pages service shall return a page that holds `no product`.",
 ]
 
 [operations."pages.search"]
