@@ -43,6 +43,8 @@ MENTIONS += [re.compile(r"(?<![\w#-])%s(?:#|\s+)r%s(?![\w#]|-\w)" % (SLUG, N)),
              re.compile(r"(?<![\w#-])(?P<said>%s)\s+capability\b" % SLUG),
              re.compile(r"(?<![\w./#~-])(?:(?:[\w.-]+/)+[\w.-]*\w|[\w.-]+\.py)(?![\w/-]|\.\w)")]     # a path
 IDS = re.compile(r"(?<![\w/#-])%s" % ID)
+PAIR = r"%s#[a-z]%s\s*->\s*(?=%s#)" % (SLUG, N, SLUG)     # of a renumbering: the old number and its arrow
+RENUMBERED = re.compile(r"\brenumbered\b[^:\n]*:\s*((?:%s%s#[a-z]%s(?:,\s*)?)+)" % (PAIR, SLUG, N))
 
 
 @dataclass
@@ -257,7 +259,8 @@ class Shop:
 
 def candidates(text, alone=False):
     """[(start, end, name, whether it is an id)] of each place of `text` that is in the form of an artifact mention,
-    whatever the shop holds, in order, the longest first of those that start at one place."""
+    whatever the shop holds, in order, the longest first of those that start at one place; an old number, left of an
+    arrow in a note of a renumbering (`renumbered by ...: a#r1 -> a#r4, ...`), is none (i1577)."""
     said = text.strip()
     if alone and re.fullmatch(SLUG, said):
         at = text.index(said)
@@ -267,7 +270,8 @@ def candidates(text, alone=False):
         for m in form.finditer(text):
             start, end = m.span("said") if "said" in form.groupindex else m.span()
             spans.append((start, end, text[start:end], False))
-    return sorted(spans, key=lambda s: (s[0], -s[1]))
+    old = {note.start(1) + pair.start() for note in RENUMBERED.finditer(text) for pair in re.finditer(PAIR, note[1])}
+    return sorted((s for s in spans if s[0] not in old), key=lambda s: (s[0], -s[1]))
 
 
 def identified(spans, find):

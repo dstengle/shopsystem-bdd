@@ -1088,7 +1088,9 @@ title; the item that brought a requirement is there on the requirement's page. S
 its batch, its item and the words it came from, or from a requirement to the item that says why it exists, without
 leaving the pages. The page of a capability starts with its purpose, then says how many of its requirements are built
 and holds its other details folded; each requirement's id is a link to its page, one that is not built is marked so, and
-a job a group of requirements serves is said with its job statement where the product holds it. The page of a requirement says below its line which item brought it and in which merged batch, which
+a job a group of requirements serves is said with its job statement where the product holds it. The page of an epic says below its goal how many of its items are
+delivered of how many, and links each item with its title and its status: those still to deliver first, then the
+delivered, folded when there are more than 30, and last the refused and the withdrawn, which are not counted. The page of a requirement says below its line which item brought it and in which merged batch, which
 requirement it replaced and which one is in its place, and shows its scenario with a link for the test module that runs
 it and a link for each Python file its item's commits changed. A tracked Python file opens by its path as its numbered lines, and beside each block of them stands a
 link for each item the last commit of those lines cites in its `Item:` line; a block whose commits cite no item, or that
@@ -1098,7 +1100,8 @@ until you interrupt it; each page is made from the files when it is asked for, a
 nothing the shop holds is no link, and opening one is refused, naming it; in the browser the page then holds the name in
 its search box, with a link for the front page.
 
-Every page has a search box. Write the words you remember, or a name, and the page of the search links each artifact,
+The shop's name at the top left of every page is a link for the front page, and beside it every page has a search box.
+Write the words you remember, or a name, and the page of the search links each artifact,
 the Python files too, whose name, title and text hold between them all of those words, with its kind and its title. The
 words are whole ones, in any order, in capitals or not. The artifact whose name you wrote comes first, then those whose
 name and title hold the words, then those that hold them in their text; when nothing does, the page says `no matches`.

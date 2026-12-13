@@ -20,6 +20,7 @@ from plumbing import layout
 
 BOX = re.compile(r'<form class="search" role="search" action="(/)" method="get"><input type="search" name="(\w+)" '
                  r'value="([^"]*)"')
+HOME = re.compile(r'<a class="home" href="([^"]*)">([^<]*)</a>')       # the link for the front page every page has
 
 
 @pytest.fixture
@@ -64,6 +65,20 @@ def test_every_page_has_one_search_box_that_the_policy_lets_ask(served):
     assert holds(served("/i1", "elsewhere.example")[1]) == [""]
 
 
+def test_every_page_links_the_front_page_by_the_shop_s_name_before_its_search_box(served, shop):
+    for path in ["/", "/i1", "/kitchen", "/kitchen%23r2", "/quote-5", "/batch-4/review-1", "/epic-12",
+                 "/utensils/spoon.py", "/?search=", "/?search=drawer", "/?search=zebra", "/no/such/page"]:
+        page = served(path)[1]
+        assert HOME.findall(page) == [("/", "Kitchen")], path
+        content = page.index("<h1>" if "<h1>" in page else "<p>")
+        assert HOME.search(page).start() < BOX.search(page).start() < content, path
+    assert "<h1>prod</h1>" in served(HOME.search(served("/i1")[1]).group(1))[1]
+    assert HOME.findall(served("/i1", "elsewhere.example")[1]) == [("/", "This shop")]     # another host is told no name
+    index = layout.default(shop).index
+    index.write_text(index.read_text().replace("# Kitchen", "# Pots & <pans>"))
+    assert HOME.findall(served("/i1")[1]) == [("/", "Pots &amp; &lt;pans&gt;")]
+
+
 def test_a_few_words_lead_from_any_page_to_the_requirement_and_its_item(served):
     for path in ("/", "/quote-5", "/no-such-page"):
         status, page, _ = served(search(served(path)[1], "spoon gives"))
@@ -89,7 +104,7 @@ def test_what_is_searched_is_shown_and_never_run(served):
 
 def test_a_search_of_no_words_gives_the_search_box_alone(served, shop):
     for phrase in ("", "  ", "?!"):
-        page = served("/?" + urlencode({"search": phrase}))[1]
+        page = HOME.sub("", served("/?" + urlencode({"search": phrase}))[1], count=1)
         assert holds(page) == [phrase] and "no matches" not in page and "<a " not in page
         assert spec_page_search.opened(shop, phrase).as_dict()["no_matches"] is False
 

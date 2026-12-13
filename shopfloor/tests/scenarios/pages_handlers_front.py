@@ -31,6 +31,7 @@ def front(step):
     assert done.gave("returned"), (step.text, done.stderr)
     page = json.loads(done.stdout)["content"]
     assert page["search_box"] == {"holds": None}, step.text      # every page has one (pages#r35)
+    assert page["home"] == {"for": "front page"}, step.text      # and this link (pages#r40)
     return page
 
 

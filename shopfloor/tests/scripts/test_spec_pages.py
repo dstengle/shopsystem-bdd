@@ -62,7 +62,7 @@ def words(text):
 
 def shown(page):
     """The words a page shows of its header, fields and text."""
-    return words(html.unescape(re.sub(r"<[^>]*>", " ", page.split("<body>")[1])))
+    return words(html.unescape(re.sub(r"<[^>]*>", " ", page.split("</nav>", 1)[1])))      # below every page's frame
 
 
 def test_the_links_alone_lead_from_a_review_to_the_person_s_words(shop):
@@ -216,6 +216,10 @@ def test_the_mentions_of_a_text(shop):
         ("quote/ex.com/prod/ctx/quote-5", "quote-5")]
     assert said("the kitchen, the capability kitchen, the kitchen capability") == [("kitchen", "kitchen")] * 2
     assert (said("kitchen"), said("kitchen", alone=True)) == ([], [("kitchen", "kitchen")])
+    old = "renumbered by work batch start: kitchen#g2 -> kitchen#g3, kitchen#r2 -> kitchen#r3,\nkitchen#r3 -> kitchen#r4"
+    assert said(old) == [("kitchen#r3", "kitchen#r3"), ("kitchen#r4", "kitchen#r4")]        # each right of its arrow
+    assert said(old + "\nkitchen#r2 -> i1") == [*said(old), ("kitchen#r2", "kitchen#r2"), ("i1", "i1")]
+    assert said("kitchen#r2 -> kitchen#r3") == [("kitchen#r2", "kitchen#r2"), ("kitchen#r3", "kitchen#r3")]
 
 
 def test_the_markdown_the_files_use_is_rendered():

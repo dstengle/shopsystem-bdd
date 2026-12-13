@@ -1,7 +1,7 @@
 """The page of an artifact (capability pages, i1536): `opened(root, name)` gives what it holds, the artifact name asked
 for, its kind, title, status and whole text, a link for each artifact its text names or, an item's, each requirement it
 holds and each Python file its commits changed, and apart from them a link back for each other artifact that names it (i1539), with its HTML; what it shows of
-Python files is spec_page_code's (i1538), the page of a capability spec_page_capability's (i1556), and what stands below
+Python files is spec_page_code's (i1538), the page of a capability spec_page_capability's (i1556), of an epic spec_page_epic's (i1575), and what stands below
 the line of a requirement spec_page_requirement's (i1557); the HTML around it is spec_page_shell's. Any other text is Markdown, rendered as far as the shop's files use it:
 frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written. Every character of
 the text is escaped, so that a file's own HTML is read and never run."""
@@ -12,10 +12,11 @@ from itertools import groupby
 
 import spec_page_capability
 import spec_page_code
+import spec_page_epic
 import spec_page_requirement
 from plumbing.shop_refused import Refused
 from spec_page_names import Names
-from spec_page_shell import address, anchor, around, box_of, shell  # noqa: F401  (address: the tests')
+from spec_page_shell import HOME, address, anchor, around, box_of, shell  # noqa: F401  (address: the tests')
 from spec_pages import candidates, held
 from spec_requirement_history import APPLIED
 
@@ -34,12 +35,12 @@ class Page:
     links: list = field(default_factory=list)
     html: str = ""
     back: list = field(default_factory=list)        # the other artifacts that name it, a link back for each
-    told: dict = field(default_factory=dict)        # what a capability's page says of it besides (spec_page_capability)
+    told: dict = field(default_factory=dict)        # what a capability's page or an epic's says of it besides
 
     def as_dict(self):
         a = self.artifact
         return {"name": self.name, "opens": a.name, "kind": a.kind, "title": a.title, "status": a.status,
-                "text": a.text, "search_box": box_of(), "links": self.links,
+                "text": a.text, "home": HOME, "search_box": box_of(), "links": self.links,
                 "links_back": [{"for": b.name, "kind": b.kind, "title": b.title} for b in self.back], **self.told}
 
 
@@ -273,8 +274,7 @@ def opened(root, name, names=None):
     if artifact is None:
         raise Refused("{names} is the name of no artifact this shop holds", reason="no artifact of that name",
                       names=["artifact name:%s" % name])
-    made = Page(name, artifact, back=names.back(artifact))
-    writer = Writer(shop, made)
+    writer = Writer(shop, made := Page(name, artifact, back=names.back(artifact)))
     python = artifact.kind == spec_page_code.FILE
     head, body, _, holds = ([], [], False, {}) if python else parts(artifact)
     out = ['<header><p class="kind">%s <strong>%s</strong>%s</p>' % (
@@ -286,8 +286,8 @@ def opened(root, name, names=None):
             "Retired from" if artifact.fields.get("progress") == "retired" else "In",
             writer.link(artifact.capability, shop.find(artifact.capability))))
     out.append("</header>")
-    if artifact.kind == "capability":
-        shown = spec_page_capability.main(writer, head, body)
+    if artifact.kind in ("capability", "epic"):
+        shown = (spec_page_epic if artifact.kind == "epic" else spec_page_capability).main(writer, head, body)
     else:
         out += [writer.fields(head)] if head else []
         shown = spec_page_code.code(writer) if python else writer.blocks(body, holds)
@@ -295,5 +295,5 @@ def opened(root, name, names=None):
     out += spec_page_requirement.below(writer, name)
     out += [spec_page_code.changed(writer, [artifact], "its")] if artifact.kind == "item" else []
     out += [back(made.back)] if made.back else []
-    made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out))
+    made.html = shell("%s: %s" % (artifact.name, artifact.title), "\n".join(out), shop=shop)
     return made

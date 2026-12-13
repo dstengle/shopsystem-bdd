@@ -15,7 +15,7 @@ from itertools import groupby
 from spec_code_files import FILE
 from spec_page_names import order
 from spec_page_search_words import holding, words_of
-from spec_page_shell import address, anchor, box_of, shell
+from spec_page_shell import HOME, address, anchor, box_of, shell
 from spec_pages import Shop
 
 NONE = "no matches"
@@ -35,7 +35,8 @@ class Search:
     html: str = ""
 
     def as_dict(self):
-        return {"kind": "search", "search_box": box_of(self.phrase), "no_matches": bool(self.words) and not self.found,
+        return {"kind": "search", "home": HOME, "search_box": box_of(self.phrase),
+                "no_matches": bool(self.words) and not self.found,
                 "results": [{"for": a.name, "kind": a.kind, "title": a.title} for a in self.found]}
 
 
@@ -46,7 +47,7 @@ class Missing:
     html: str
 
     def as_dict(self):
-        return {"search_box": box_of(self.name), "links": [{"for": "front page"}]}
+        return {"home": HOME, "search_box": box_of(self.name), "links": [HOME]}
 
 
 def artifacts(shop):
@@ -108,8 +109,9 @@ def opened(root, phrase, names=None):
     """The page of a search for `phrase` in the shop of `root`; `names`, its `reading` kept from one page to the next
     (spec_page_html)."""
     made, first, every = Search(phrase, words_of(phrase)), [], []
+    shop = names.shop() if names else Shop(root)
     if made.words:
-        first, every = matched(names.shop() if names else Shop(root), phrase, made.words)
+        first, every = matched(shop, phrase, made.words)
         made.found = list({artifact.name: artifact for artifact in first + every}.values())
     out = ["<header><h1>Search</h1></header>\n<main>"]
     if every:
@@ -118,11 +120,12 @@ def opened(root, phrase, names=None):
         out += [section(kind, list(found)) for kind, found in groupby(every, key=lambda a: a.kind)]
     elif made.words:
         out.append("<p>%s</p>" % NONE)
-    made.html = shell("Search: %s" % phrase if made.words else "Search", "\n".join([*out, "</main>"]), STYLE, phrase)
+    made.html = shell("Search: %s" % phrase if made.words else "Search", "\n".join([*out, "</main>"]), STYLE, phrase,
+                      shop)
     return made
 
 
-def missing(name, why):
-    """What is offered in place of the page of `name`, refused as `why` says."""
+def missing(name, why, shop=None):
+    """What is offered in place of the page of `name` in the `shop`, refused as `why` says."""
     return Missing(name, shell("No page", '<p>%s</p>\n<p>Search for it above, or go to <a href="%s">the front page</a>.'
-                                          "</p>" % (html.escape(str(why)), address("")), holds=name))
+                                          "</p>" % (html.escape(str(why)), address("")), holds=name, shop=shop))
