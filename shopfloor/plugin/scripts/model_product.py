@@ -3,7 +3,7 @@ model.lp's v_job_elsewhere, v_need_cycle, w_unheld_job, w_untriggered_actor, w_u
 w_unaddressing_ctx (b681), w_core_provider (b682),
 w_unreached_sub, w_unserved_job and w_unserved_cap read, off the shop's product file (product_store's `.shop/product/product.toml`) and
 the trace of each job this bounded context serves or holds (product_trace's `joined`, derived as `spec trace` derives
-it). A job is named by its name (`name_of`), a bounded context by its id less `bounded-context/`.
+it). A job is named by its name (product_layer's `name_of`), a bounded context by its id less `bounded-context/`.
 
 Of the product: `pjob(J)`, `pjob_actor(J, P)` and `pneeds(J, N)` of each job; `held_by(J, B)` of each job a bounded
 context's `jobs` hold and `here(B)` of this one (a job held here also a `job` node, which w_unserved_job reads);
@@ -22,13 +22,9 @@ import product_store
 from model_parse import as_list, frontmatter
 from plumbing import layout
 from plumbing.shop_refused import Refused
+from product_layer import name_of
 
 PROVIDER = re.compile(r"^(?:bounded-context/)?(?P<id>[^@\s]+)")
-
-
-def name_of(job):
-    """A job's name: the last part of its id, as product_trace's `name_of` reads it."""
-    return str(job).strip().rpartition("/")[2]
 
 
 def bare(context):

@@ -11,8 +11,8 @@ from dataclasses import dataclass, field
 
 import product_store
 import spec_read
-from model_product import name_of
 from plumbing.shop_refused import Refused
+from product_layer import name_of
 
 REQUIREMENT = re.compile(r"- \[(r[1-9]\d*)\] ")
 ANCHOR = re.compile(r"<a [^>]*>.*?</a>", re.DOTALL)
