@@ -28,6 +28,7 @@ reworded in grammar 4 (b155, b240) as U12, U16 and U13 to U15. Retired ids are i
 - [U20] While this repository is in the workspace of a task, if a service keeps a kept change, then the service shall refuse the request and name the task.
 - [U21] A page always has a search box.
 - [U22] A page always has a link for the front page.
+- [U23] A job never depends on the job.
 
 ## Reading
 

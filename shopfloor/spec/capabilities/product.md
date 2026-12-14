@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77]
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103]
 unbuilt: []
 ---
 
@@ -25,15 +25,6 @@ The product a bounded context belongs to: its id and purpose, its actors and the
 
 ### [g3] A job to be done is declared with its actors and statement
 - [r3] When the person declares a job with an id and a product actor and a job statement, the product service shall keep the job in the product and complete the request.
-
-### [g4] A job whose statement is not of the job statement form is refused
-- [r4] If the person declares a job with a job statement that does not conform to the job statement form, then the product service shall refuse the request and name the job statement.
-
-### [g5] A job whose actor is not the product's is refused
-- [r5] If the person declares a job with a product actor that is not in the product, then the product service shall refuse the request and name the product actor.
-
-### [g6] A job that needs a job the product does not hold is refused
-- [r6] If the person declares a job with a need that is not in the product, then the product service shall refuse the request and name the need.
 
 ### [g7] A job whose needs close a cycle is refused
 - [r7] If the person declares a job with a need that depends on the job, then the product service shall refuse the request and name the need.
@@ -135,9 +126,6 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 ### [g52] A job is dropped from the product
 - [r52] When the person drops a job, the product service shall not keep the job in the product and complete the request.
 
-### [g53] A job another job needs is not dropped
-- [r53] If the person drops a need that a job needs, then the product service shall refuse the request and name the job.
-
 ### [g54] A job a bounded context holds is not dropped
 - [r54] While a bounded context holds a job, if the person drops the job, then the product service shall refuse the request and name the bounded context.
 
@@ -146,9 +134,6 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 
 ### [g56] A product actor is dropped from the product
 - [r56] When the person drops a product actor, the product service shall not keep the product actor in the product and complete the request.
-
-### [g57] A product actor a job has is not dropped
-- [r57] While a job has a product actor, if the person drops the product actor, then the product service shall refuse the request and name the job.
 
 ### [g45] A product actor a bounded context maps is not dropped
 - [r45] While a bounded context holds a product actor, if the person drops the product actor, then the product service shall refuse the request and name the bounded context.
@@ -165,20 +150,11 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 ### [g59] A job the product does not hold is not assigned
 - [r59] If the person assigns a job that is not in the product to a bounded context, then the product service shall refuse the request and name the job.
 
-### [g62] A job declared without a product actor is refused
-- [r62] If the person declares a job with a job statement and without a product actor, then the product service shall refuse the request.
-
 ### [g60] A job whose statement mentions another actor of the product than the job's is refused
 - [r60] If the person declares a job with a product actor that is in the product and a job statement that mentions a different product actor that is in the product, then the product service shall refuse the request and name the job statement.
 
 ### [g61] A product actor of the product is not mapped to an actor the domain model does not hold
 - [r61] If the person maps a product actor that is in the product with this bounded context and an actor that the domain model does not hold, then the product service shall refuse the request and name the actor.
-
-### [g64] A job the product does not hold is not dropped
-- [r64] If the person drops a job that is not in the product, then the product service shall refuse the request and name the job.
-
-### [g65] A product actor the product does not hold is not dropped
-- [r65] If the person drops a product actor that is not in the product, then the product service shall refuse the request and name the product actor.
 
 ### [g66] A subdomain the product does not hold is not dropped
 - [r66] If the person drops a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
@@ -274,9 +250,6 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g97] A job outside the product that the bounded context does not hold is not unassigned
 - [r97] If the person unassigns a job that is not in the product from a bounded context that does not hold the job, then the product service shall refuse the request and name the job and the `job outside the product` reason.
-
-### [g103] While the product has an id, a product actor out of the product actor form is refused
-- [r103] While this product has an id, if the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.
 
 ### [g104] While the product has an id, a subdomain whose id is out of the subdomain id form is refused
 - [r104] While this product has an id, if the person declares a subdomain with another id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.
