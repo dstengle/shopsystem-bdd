@@ -511,3 +511,4 @@ module: specification
 - **cardinality** (noun) → value derived requirement.basis cardinality. Adding a thing without another that it requires is refused.
 - **give** (verb, state) → relation derived requirement.gives. A derived requirement states a refusal reason that its operation declares. Forms: gives, gave, given. Frame: <derived requirement> gives <reason>.
 - **reach** (verb, state) → relation element.reaches. An object of the domain model has a relation to another object that is worked out from other relations and kept nowhere, its model line marked `derived`: such a relation neither links nor requires. Forms: reaches, reached. Frame: <element> reaches <element>.
+- **accept** (verb, state) → relation operation.accepts. An operation has a parameter of the element, or of a kind of it. Forms: accepts, accepted. Frame: <operation> accepts <element>.
