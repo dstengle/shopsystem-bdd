@@ -50,6 +50,14 @@ def test_without_the_option_the_suite_runs_whole(tmp_path):
     assert done.returncode == 0 and "2 passed" in done.stdout, done.stdout + done.stderr
 
 
+def test_a_derived_requirement_s_tag_is_a_mark_a_run_selects_by(tmp_path):
+    repo, name = consumer(tmp_path, "thing#r1"), "shelf/presence/books.drop"
+    feature = next(repo.glob("*/thing.feature"))
+    feature.write_text(feature.read_text().replace("@r2", "@" + name))
+    done = pytest(repo, "--strict-markers", "-m", name)
+    assert done.returncode == 0 and "1 passed, 1 deselected" in done.stdout, done.stdout + done.stderr
+
+
 TREE_CONFTEST = """import pathlib, sys
 SCRIPTS = str(pathlib.Path(__file__).parent / "scripts")
 if SCRIPTS in sys.path:

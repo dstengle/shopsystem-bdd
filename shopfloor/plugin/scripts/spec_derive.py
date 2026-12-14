@@ -10,8 +10,10 @@ a use case adds or removes, by the requirement's `basis`:
 - `dependent`: another part of the aggregate has a relation to E, removed: refused while it does;
 - `presence`: E, removed, is not in the aggregate: refused.
 
-A relation to the element itself gives none, nor does one to an element outside the aggregate but by `cardinality`
-and `form`; a relation to one of several objects requires none of them alone. A derived requirement is named by its
+A relation of E to itself gives `reference` and `dependent` alone, the linked one said by the kind of E a parameter of a
+use case of E takes (a need, a kind of job: "a job with a need that is not in the product", "a need that a job needs"),
+else by its own noun (`Words.kin`, i1600). A relation to an element outside the aggregate gives none but by `cardinality`
+and `form`; one to one of several objects requires none of them alone. A derived requirement is named by its
 aggregate, its basis, the operation and what it is derived from (`product/reference/product.declare-job/product-actor`),
 never by an `r<n>`, as no capability holds it. Its words are the vocabulary's (`Words`): the operation's verb by its
 frame, the actor its `by` allows, the nouns. `by_form` keys them by their logical form, which a requirement that
@@ -23,6 +25,7 @@ from dataclasses import dataclass
 import domain_model
 import spec_frames
 import spec_grammar4
+import spec_held
 import spec_language
 import spec_lf
 import spec_vocabulary
@@ -82,6 +85,17 @@ class Words:
         actors = self.model.actors
         return self.noun(PERSON if PERSON in actors or not actors else next(iter(actors)))
 
+    def kin(self, part, op):
+        """The kind of `part` a parameter of `op`, else of another use case of the part, takes; None with none."""
+        for ident in [op] + [c.operation for c in self.model.use_cases if c.element == part]:
+            service, _, name = ident.rpartition(".")
+            found = self.model.services[service].operation(name) if service in self.model.services else None
+            for p in found.parameters if found else ():
+                for t in p.targets:
+                    if t in self.model.objects and self.model.objects[t].kind_of == part:
+                        return t
+        return None
+
     def frames(self, kind, ident, default):
         """The frames of the verb of the operation or the relation `ident`, `default` of its third person with none."""
         found = self.entries.get((kind, ident))
@@ -92,7 +106,8 @@ class Words:
     def asks(self, ident, part, said=None, clause="", other=None, misfit="", without=None):
         """`<actor> <verb> <part>` of the operation `ident`: its frame, the part said as `said` (a part by default) with
         `clause` after it, the element `other` it is asked with, `misfit` after it, and the one `without` it is asked
-        without. The part and `other` are said in the frame's place for each, else as a parameter ("with a tag").
+        without. The part and `other` are said in the frame's place for each, else as a parameter ("with a tag"); of
+        several frames one with a place for both is taken first.
         `without` is never said in the frame: the first frame with no place for it, else its place and the preposition
         before it left out. Without the verb's own object ("labels with a tag and without a note") the grammar reads
         no such request, and the requirement has no form."""
@@ -104,14 +119,15 @@ class Words:
 
         def place(frame, element):
             return next((slot for slot in SLOT.findall(frame) if slot in (element, self.noun(element))), None)
-        frame = max(frames, key=lambda f: (bool(place(f, part)), not (without and place(f, without))))
+        frame = max(frames, key=lambda f: (bool(place(f, part)), not (without and place(f, without)),
+                                           bool(other and place(f, other))))
         if without and place(frame, without):
             frame = re.sub(r"(?: (?:%s))? <%s>" % ("|".join(spec_frames.PREPOSITIONS), re.escape(place(frame, without))),
                            "", frame)
         given, places = [], {"actor": self.actor(op), "agent": self.actor(op)}
         for element, words in ((part, (said or _a(self.noun(part))) + clause),
                                (other, _a(self.noun(other)) + misfit if other else "")):
-            if element and place(frame, element):
+            if element and place(frame, element) and place(frame, element) not in places:
                 places[place(frame, element)] = words
             elif element:
                 given.append(words)
@@ -129,10 +145,17 @@ class Words:
             return "%s %s %s" % (a, rel.phrase, b)
         if rel.phrase in PREPOSITIONS:
             return "%s %s %s exists" % (a, rel.phrase, b)
+        return "%s %s %s" % (a, self.verb(obj, rel, target), b)
+
+    def verb(self, obj, rel, target):
+        """The words between the two sides of a relation: "has", "cites"; None of one a preposition says."""
+        if rel.phrase in ("has", "holds"):
+            return rel.phrase
+        if rel.phrase in PREPOSITIONS or rel.phrase == "of":
+            return None
         frames = self.frames("relation", "%s.%s" % (obj, rel.phrase), "<from> %s <to>")
-        frame = next((f for f in frames if target in SLOT.findall(f)), frames[0])
-        parts = SLOT.split(frame)
-        return "%s%s%s" % (a, parts[2], b) if len(parts) >= 4 else "%s %s %s" % (a, rel.phrase, b)
+        parts = SLOT.split(next((f for f in frames if target in SLOT.findall(f)), frames[0]))
+        return parts[2].strip() if len(parts) >= 4 else rel.phrase
 
     def outside(self, aggregate):
         """What follows a part the aggregate does not hold: of one the context has its own of (its noun's `This:`), "that
@@ -148,9 +171,9 @@ class Words:
 
 
 def _links(model, name):
-    """(relation, target) of each relation of the object `name` to a different element."""
+    """(relation, target) of each relation of the object `name`."""
     obj = model.objects.get(name)
-    return [(rel, t) for rel in (obj.relations if obj else ()) for t in rel.targets if t != name]
+    return [(rel, t) for rel in (obj.relations if obj else ()) for t in rel.targets]
 
 
 def _form(model, name):
@@ -162,8 +185,11 @@ def _added(words, aggregate, held, case):
     model, part, op, outside = words.model, case.element, case.operation, words.outside(aggregate)
     for rel, target in _links(model, part):
         if target in held:
-            yield "reference", _slug(target), "If %s, %s" % (words.asks(op, part, other=target, misfit=outside),
-                                                              words.refuses(op, target))
+            other = words.kin(part, op) or part if target == part else target
+            yield "reference", _slug(target), "If %s, %s" % (words.asks(op, part, other=other, misfit=outside),
+                                                              words.refuses(op, other))
+        if target == part:      # one that requires another of its kind would leave no first
+            continue
         if rel.card in REQUIRED and len(rel.targets) == 1:
             yield "cardinality", _slug(target), "If %s, %s" % (words.asks(op, part, without=target), words.refuses(op))
         if target not in held and _form(model, target):
@@ -175,12 +201,26 @@ def _added(words, aggregate, held, case):
         yield "form", _slug(part), "If %s, %s" % (words.asks(op, part, clause=misfit), words.refuses(op, part))
 
 
+def _linked(words, rel, part, op):
+    """The refusal of removing a part while another of its kind is linked to it: "a need that a job needs", the one that
+    links named where the removed one has a word of its own, as nothing else tells the two apart."""
+    kin = words.kin(part, op)
+    verb, said = words.verb(part, rel, part), words.noun(kin or part)
+    if verb:
+        clause = " that %s %s" % (_a(words.noun(part)), verb)
+        return "If %s, %s" % (words.asks(op, part, said=_a(said), clause=clause), words.refuses(op, part if kin else None))
+    return "While %s, if %s, %s" % (words.relates(part, rel, kin or part), words.asks(op, part, said=_the(said)),
+                                    words.refuses(op))
+
+
 def _removed(words, aggregate, held, case):
     """(basis, what it is derived from, text) of what removing the part gives."""
     part, op = case.element, case.operation
     for other in held:
         for rel, target in _links(words.model, other):
-            if target == part:
+            if target == part and other == part:
+                yield "dependent", _slug(other, rel.phrase), _linked(words, rel, part, op)
+            elif target == part:
                 asked = words.asks(op, part, said=_the(words.noun(part)))
                 yield "dependent", _slug(other, rel.phrase), "While %s, if %s, %s" % (
                     words.relates(other, rel, part), asked, words.refuses(op, other))
@@ -207,14 +247,27 @@ def derive(root, aggregate):
     return list(out.values())
 
 
+def every(root):
+    """The derived requirements of every aggregate the domain model declares, once a held state."""
+    return spec_held.memo(root, ("spec_derive.every",), lambda: [
+        d for name in dict.fromkeys(a.name for a in domain_model.load(root).aggregates) for d in derive(root, name)])
+
+
+def forms(root):
+    """(derived requirement, logical form, refusal) of each of `every`: a form and None, or None and why it has none."""
+    out = []
+    for d in every(root):
+        parsed = spec_language.parse(root, d.text)
+        form = spec_lf.form(spec_grammar4.load(root)[0], parsed.tree) if parsed.tree is not None else None
+        out.append((d, form, None if form is not None else parsed.refusal))
+    return out
+
+
 def by_form(root):
     """{logical form, as `spec parse --form` writes it: [the name of each derived requirement of it]} of every
     aggregate the domain model declares; one whose words the vocabulary does not say yet has no form."""
     out = {}
-    for name in dict.fromkeys(a.name for a in domain_model.load(root).aggregates):
-        for d in derive(root, name):
-            tree = spec_language.parse(root, d.text).tree
-            if tree is not None:
-                form = spec_lf.show(spec_lf.form(spec_grammar4.load(root)[0], tree))
-                out.setdefault(form, []).append(d.name)
+    for d, form, _ in forms(root):
+        if form is not None:
+            out.setdefault(spec_lf.show(form), []).append(d.name)
     return out

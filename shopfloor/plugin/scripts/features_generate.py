@@ -2,6 +2,9 @@
 of its `or` boxes, read off its requirements' logical forms by features_generate4, with no solver; this module only
 writes the file.
 
+A requirement an aggregate's structure gives (spec_derive) has its scenario after the groups', in the feature of the
+capability that specifies its operation (spec_derive_scenarios, i1600), by the same steps.
+
 A scenario is its group's example data first, then the steps of its requirements; a comment line is written as
 `# <text>`. A requirement that does not parse is refused. A capability file in `codified-1`, or with no marker, is
 refused naming `migrate upgrade`; a lexicon with a term that names no part of speech is
@@ -11,6 +14,7 @@ from pathlib import Path
 
 import features_generate4
 import spec_context
+import spec_derive_scenarios
 import spec_grammar4
 import spec_lexicon
 import spec_read
@@ -34,11 +38,11 @@ def refused(ctx, cap, group):
             raise GenerateError("%s: %s" % (ident, ctx.refused[ident]))
 
 
-def written(group, lines, case=None):
+def written(tags, title, lines, case=None):
     """A scenario's text: its tags, its title (with its case, of a group of several) and its (keyword, text, block)
     lines, a comment's keyword "#"."""
-    out = ["  " + " ".join("@" + x for x in [group.id] + [r.id for r in group.requirements]),
-           "  Scenario: " + group.title + ("" if case is None else " (case %d)" % case)]
+    out = ["  " + " ".join("@" + x for x in tags),
+           "  Scenario: " + title + ("" if case is None else " (case %d)" % case)]
     previous = None
     for keyword, text, block in lines:
         if keyword == "#":
@@ -73,6 +77,9 @@ def generate(root, path, skipped=None):
     for group in groups:
         text = scenario_four(root, ctx, cap, group, skipped)
         out += ["", text] if text else []
+    for derived in spec_derive_scenarios.of(root, cap.name):
+        text = scenario_derived(root, ctx, derived, skipped)
+        out += ["", text] if text else []
     return "\n".join(out) + "\n"
 
 
@@ -83,9 +90,22 @@ def scenario_four(root, ctx, cap, group, skipped=None):
         found = features_generate4.lines(root, ctx, cap, group, skipped)
     except features_generate4.GenerateError as err:
         raise GenerateError(str(err))
+    return _cases([group.id] + [r.id for r in group.requirements], group.title, found)
+
+
+def scenario_derived(root, ctx, derived, skipped=None):
+    """The scenario of a derived requirement, tagged with its name, or None; one that does not parse refused."""
+    try:
+        found = features_generate4.derived(root, ctx, derived, skipped)
+    except features_generate4.GenerateError as err:
+        raise GenerateError(str(err))
+    return _cases([derived.name], spec_derive_scenarios.title(derived), found)
+
+
+def _cases(tags, title, found):
     if not found:
         return None
-    return "\n\n".join(written(group, lines, k if len(found) > 1 else None) for k, lines in enumerate(found, 1))
+    return "\n\n".join(written(tags, title, lines, k if len(found) > 1 else None) for k, lines in enumerate(found, 1))
 
 
 def uncodified(root, paths):

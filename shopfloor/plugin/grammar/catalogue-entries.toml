@@ -1042,3 +1042,8 @@ changed = []
 purpose = "A structural rule is said once, by the domain model: a requirement of the same logical form as one derived from an aggregate is a second statement of it."
 since = "i1599"
 changed = []
+
+[rules.v_derived_unparsed]
+purpose = "A requirement derived from an aggregate is tested only once it reads in the grammar, so one that does not is named and no structural rule goes untested in silence."
+since = "i1600"
+changed = []

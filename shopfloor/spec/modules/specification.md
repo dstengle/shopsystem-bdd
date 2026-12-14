@@ -29,6 +29,7 @@ object capability kind of file
   relations: replaces → capability (many)
   relations: withdraws → requirement id (many)
   relations: has → purpose (one)
+  relations: has → derived requirement (many)
 
 object requirement kind of text
   relations: has → precondition | trigger | logical form | consequence | parse | compiled grammar | translation | response | act | restriction | upper bound | requirement id (many); omits → requirement (many); allows → act (many); oblige → requirement (many); overrides → requirement (many); adds → consequence (many); permits → act (many); retires → requirement id (many); uses → construct | rule (many)
@@ -844,6 +845,9 @@ object use case
 object derived requirement kind of text
   attributes: basis: reference | dependent | cardinality | form | presence
   relations: for → operation (one)
+  relations: has → scenario (one)
+  relations: gives → reason (many)
+  relations: has → parse (one, optional)
 
 object element form kind of artifact
 

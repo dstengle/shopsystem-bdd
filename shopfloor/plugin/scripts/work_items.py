@@ -36,6 +36,7 @@ _WORKER = False
 _UNREACHED_SET = pytest.StashKey()     # the unreached set, kept on a session's config
 
 TAG = re.compile(r"(?<![\w@])@([rg][1-9]\d*)(?![\w-])")
+DERIVED = re.compile(r"(?<!\S)@([\w-]+/[a-z]+/\S+)")     # a derived requirement's name (spec_derive, i1600)
 
 
 def _laid(folder):
@@ -65,14 +66,16 @@ def spec_root(config):
 
 
 def tags(root):
-    """Every g<n> and r<n> a tag of a feature under `root`/features/ names, in order; none for no root."""
-    found = set()
+    """Every g<n> and r<n> a tag of a feature under `root`/features/ names, in order, then every derived requirement one
+    names; none for no root."""
+    found, derived = set(), set()
     laid = _laid(root) if root is not None else None
     for path in sorted(laid.features.glob("*.feature") if laid else ()):
         for line in path.read_text().splitlines():
             if line.strip().startswith("@"):
                 found |= set(TAG.findall(line))
-    return sorted(found, key=lambda m: (m[0], int(m[1:])))
+                derived |= set(DERIVED.findall(line))
+    return sorted(found, key=lambda m: (m[0], int(m[1:]))) + sorted(derived)
 
 
 def pytest_configure(config):

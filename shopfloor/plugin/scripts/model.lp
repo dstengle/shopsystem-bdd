@@ -63,6 +63,8 @@
 #defined aggregate_holds/2.  #defined use_case/2.  #defined use_case_adds/2.  #defined use_case_removes/2.  #defined model_element/1.
 % aggregate_root(A, R): A is named after R; says_derived(Q, D): Q has the logical form of the derived requirement D (spec_derive, i1599)
 #defined aggregate_root/2.  #defined says_derived/2.
+% derived_for(D, O): the derived requirement D is of the operation O; derived_unparsed(D, Why): D has no parse (i1600)
+#defined derived_for/2.  #defined derived_unparsed/2.
 #defined port_op/1.  #defined outcome/3.  #defined outcome_reason/2.  #defined port_line/1.  #defined core_line/1.
 #defined on_outcome/3.  #defined denies/3.  #defined supports/2.  #defined on_reply/3.  #defined on_reason/3.
 % the product check (model_product, b643): the product file's jobs, actors, subdomains and contexts, and each job's trace
@@ -479,10 +481,11 @@ label("v_a5", "an operation of an adapter contract does not hold a requirement t
 % fail v_a5: contract_op("spec/adapters/cli.toml","notes.add"). requester("c#r1","notes.add","the person").
 % pass v_a5: contract_op("spec/adapters/cli.toml","notes.add"). requester("c#r1","notes.add","the person"). op_holds("spec/adapters/cli.toml","notes.add","c#r1").
 v_a5(O, Q)    :- contract_op(C, O), requester(Q, O, _), not op_holds(C, O, Q).
+v_a5(O, D)    :- contract_op(C, O), derived_for(D, O), not op_holds(C, O, D).   % by its own name (i1600)
 label("v_a6", "an operation of an adapter contract holds a requirement that does not govern it: run spec annotate").
 % fail v_a6: op_holds("spec/adapters/cli.toml","notes.add","c#r1"). requester("c#r1","notes.list","the person").
 % pass v_a6: op_holds("spec/adapters/cli.toml","notes.add","c#r1"). requester("c#r1","notes.add","the person").
-v_a6(O, Q)    :- op_holds(_, O, Q), not requester(Q, O, _).
+v_a6(O, Q)    :- op_holds(_, O, Q), not requester(Q, O, _), not derived_for(Q, O).
 % the catalogues as specification artifacts (scripts/model_catalogue.py, b370): a requirement names a rule by an
 % entry of the rule catalogue, and each entry of the rule and the construct catalogues says what it is for and the
 % delivered items it came by and was changed by
@@ -621,6 +624,10 @@ label("v_restates_derived", "a requirement restates one the structure of an aggr
 % fail v_restates_derived: says_derived("c#r1","queue/presence/queue.drop").
 % pass v_restates_derived: aggregate_root("m.md:3: aggregate queue","queue").
 v_restates_derived(Q, D) :- says_derived(Q, D).
+label("v_derived_unparsed", "a requirement the structure of an aggregate gives does not parse").
+% fail v_derived_unparsed: derived_unparsed("queue/presence/queue.drop","does not parse at entry").
+% pass v_derived_unparsed: derived_for("queue/presence/queue.drop","queue.drop").
+v_derived_unparsed(D, W) :- derived_unparsed(D, W).
 label("v_pb1", "a driven port holds an operation that no core line requests in its response").
 % fail v_pb1: port_op("stock.reserve").
 % pass v_pb1: port_op("stock.reserve"). asks("c#r1","stock.reserve","the notes service"). core_line("c#r1").
@@ -776,7 +783,7 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v17/1. #show v18d/1.
 #show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
 #show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2. #show w_unnamed_relation/2.
-#show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_graph_undeclared/2. #show v_graph_twice/1. #show v_graph_no_operation/2. #show v_graph_unbound/1. #show v_graph_binding_no_operation/2. #show v_graph_binding_unrequested/1. #show v_aggregate_undeclared/2. #show v_aggregate_rootless/1. #show v_aggregate_shared/1. #show v_use_case_no_operation/2. #show v_use_case_twice/1. #show v_use_case_adds_unheld/2. #show v_use_case_removes_unheld/2. #show v_restates_derived/2. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
+#show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_graph_undeclared/2. #show v_graph_twice/1. #show v_graph_no_operation/2. #show v_graph_unbound/1. #show v_graph_binding_no_operation/2. #show v_graph_binding_unrequested/1. #show v_aggregate_undeclared/2. #show v_aggregate_rootless/1. #show v_aggregate_shared/1. #show v_use_case_no_operation/2. #show v_use_case_twice/1. #show v_use_case_adds_unheld/2. #show v_use_case_removes_unheld/2. #show v_restates_derived/2. #show v_derived_unparsed/2. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
 #show v_p0/1. #show v_p1/2. #show v_p2/1. #show v_p3/2.
 #show v_job_elsewhere/2. #show v_need_cycle/2. #show w_unheld_job/1. #show w_unformed_product/2. #show w_untriggered_actor/2. #show w_unplayed_actor/2.
 #show w_unaddressed_sub/1. #show w_unaddressing_ctx/1. #show w_core_provider/2. #show w_unreached_sub/2.

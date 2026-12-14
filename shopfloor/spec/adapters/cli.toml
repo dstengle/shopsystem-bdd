@@ -340,6 +340,7 @@ requirements = [
   "scenarios#r50: While a requirement of a requirement group of a capability uses `no-noun`, `rc-object`, `named` and a code and another requirement of the requirement group uses `named` and the code, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group.",
   "scenarios#r51: While the precondition of a requirement of a requirement group of a capability uses `every` and `value-compare`, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the requirement group that satisfies the precondition.",
   "scenarios#r52: While a term has no part of speech, if the person generates the feature of a capability, then the scenarios service shall refuse the request and name the term, `(verb, state)` and `(verb, action)`.",
+  "scenarios#r56: While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.",
 ]
 [operations."scenarios.generate".parameters]
 capability = { positional = 1 }
@@ -2050,6 +2051,8 @@ requirements = [
   "checking#r210: While a use case adds an element and an aggregate holds the element, when the person validates this specification, the specification service shall complete the request.",
   "checking#r211: While an aggregate has a root and no domain model holds the root, if the person validates this specification, then the specification service shall fail the check and name the aggregate.",
   "checking#r212: While a requirement restates a derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.",
+  "checking#r213: While a derived requirement has no parse, if the person validates this specification, then the specification service shall fail the check and name the derived requirement.",
+  "checking#r214: While a derived requirement gives a reason, when the person validates this specification, the specification service shall complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",
@@ -2793,6 +2796,8 @@ requirements = [
   "aggregates#r5: While a use case adds an element and an aggregate holds the element and the element has an element form, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `form`.",
   "aggregates#r6: While a use case removes an element and an aggregate holds the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `presence`.",
   "aggregates#r8: If the person derives the requirements of an aggregate that this specification does not hold, then the specification service shall refuse the request and name the aggregate.",
+  "aggregates#r9: While a use case adds an element and an aggregate holds the element and the element links to the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `reference`.",
+  "aggregates#r10: While a use case removes an element and an aggregate holds the element and the element links to the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `dependent`.",
 ]
 [operations."specification.derive".parameters]
 aggregate = { positional = 1, example = "product" }

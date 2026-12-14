@@ -5,7 +5,8 @@ A requirement governs an operation when its trigger is a request of the operatio
 of the requirement's logical form): its lines say what the operation does, its refusals among them, which are so
 the operation's outcomes. The CLI adapter's contract (`spec/adapters/cli.toml`, adapter_cli) holds them under each
 `[operations."<service>.<operation>"]` table as `requirements = ["<capability>#r<n>: <line>", ...]`, in the order of
-the capabilities' names and the requirements' numbers; an operation no requirement governs holds no such key. The
+the capabilities' names and the requirements' numbers; an operation no requirement governs holds no such key. After them
+come the operation's derived requirements (spec_derive), each by its own name (`with_derived`, i1600). The
 HTTP adapter's OpenAPI document will hold the same lines under each operation's `x-requirements` (b366).
 
 `governing(root)` gives {operation: [(id, line)]}; `annotated(text, governing)` the contract's text with each
@@ -65,6 +66,18 @@ def governing(root):
     return out
 
 
+def with_derived(root, governs):
+    """`governs` with each operation's derived requirements (spec_derive) after its lines, each by its own name (i1600)."""
+    import domain_model
+    if not domain_model.exists(root) or not domain_model.load(root).aggregates:
+        return governs
+    import spec_derive
+    out = {operation: list(entries) for operation, entries in governs.items()}
+    for derived in spec_derive.every(root):
+        out.setdefault(derived.operation, []).append((derived.name, derived.text))
+    return out
+
+
 def held(contract):
     """{operation id: [requirement id]} of what each operation of a read contract holds."""
     return {ident: list(op.requirements) for ident, op in contract.operations.items()}
@@ -108,7 +121,7 @@ def stale(root, governs=None, named=()):
     for name in named:
         if str(Path(name)) not in known:
             raise Refused("%s is no adapter contract of this bounded context (%s)" % (name, ", ".join(known) or "none"))
-    governs = governing(root) if governs is None else governs
+    governs = with_derived(root, governing(root) if governs is None else governs)
     out = []
     for rel in [Path(n) for n in named] or contracts(root):
         text = (Path(root) / rel).read_text(encoding="utf-8")

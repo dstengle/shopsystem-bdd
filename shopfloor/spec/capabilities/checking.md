@@ -583,6 +583,12 @@ the domain model `spec/modules/specification.md` holds:
 ### [g211] An aggregate named after no object of the domain model fails the check
 - [r211] While an aggregate has a root and no domain model holds the root, if the person validates this specification, then the specification service shall fail the check and name the aggregate.
 
+### [g213] A derived requirement that does not parse fails the check
+- [r213] While a derived requirement has no parse, if the person validates this specification, then the specification service shall fail the check and name the derived requirement.
+
+### [g214] A refusal reason a derived requirement gives needs no requirement of its own
+- [r214] While a derived requirement gives a reason, when the person validates this specification, the specification service shall complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

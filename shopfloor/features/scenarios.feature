@@ -941,3 +941,14 @@ Feature: Scenarios
     And the scenarios service names the step s1
     And the scenarios service names the feature f1
     And the scenarios service does not change a file
+
+  @g56 @r56
+  Scenario: A requirement an aggregate's structure gives has a scenario
+    Given a derived requirement d1
+    And a capability c1
+    And the capability c1 has the derived requirement d1
+    And a feature f1
+    And the capability c1 has the feature f1
+    When the person generates the feature f1
+    Then the scenarios service keeps the scenario s1
+    And the derived requirement d1 has the scenario s1

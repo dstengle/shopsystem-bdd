@@ -92,6 +92,7 @@ def cmd_generate(args):
     """`features generate`: write, check or preview the features of codified service capabilities (§13.4)."""
     import features_generate
     import features_vocab4
+    import spec_derive_scenarios
     import spec_held
     import spec_read
     root = args.root
@@ -99,9 +100,9 @@ def cmd_generate(args):
     out_dir = args.dir if os.path.isabs(args.dir) else os.path.join(root, args.dir)
     def service(path):
         return frontmatter(read(path))[0].get("group") == "service"
-    def retired(path):
+    def retired(path):     # with no group and no requirement an aggregate gives (i1600)
         cap = spec_read.capability(path)
-        return not cap.groups and bool(cap.retired)
+        return not cap.groups and bool(cap.retired) and not spec_derive_scenarios.of(root, cap.name)
     try:
         if args.preview:
             sys.stdout.write(features_generate.generate(root, args.preview))
