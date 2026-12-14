@@ -51,6 +51,7 @@ object requirement kind of text
   relations: covers → requirement (many)
   relations: has → joint precondition (many)
   attributes: progress: built | unbuilt
+  relations: restates → derived requirement (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -322,6 +323,7 @@ object specification
   relations: holds → graph declaration (many)
   relations: holds → invariant (many)
   relations: holds → use case (many)
+  relations: holds → aggregate (many)
 service language
   operation parse(text, logical form (flag))
     outcomes: returned → the reading | refused: requirement not in the language, requirement of more than one logical form, reading rule broken, construct with no catalogue entry, fragment
@@ -352,6 +354,7 @@ service specification
   operation compile(specification, capability, compile target, operation, Mermaid format (flag))  outcomes: returned → the graph | done → each feature | refused: compile target the compiler does not have, operation with no graph declaration, operation the compile target does not read, Mermaid format the compile target does not read, requirement no routing decision takes, routing decision taking no member requirement, operation outcome no member requirement handles, replied reason no member requirement has
   operation start(graph, shared referent) by the person  outcomes: done
   operation renew graph(shipped graph, audit (flag))  outcomes: done | failed → the stale shipped graph
+  operation derive(aggregate)  outcomes: returned → every derived requirement | refused: aggregate outside the domain model
 
 service decisions
   operation enter(design-decision, title, summary, tier, wording, route, supersedes, foundation, item)
@@ -426,6 +429,9 @@ object element
   relations: refers to → term (many)
   relations: holds → member line (many)
   relations: belongs to → element (many)
+  relations: has → element form (one, optional)
+  relations: requires → element (many)
+  relations: links to → element (many)
 
 object contract kind of artifact
   relations: holds → operation | property | requirement (many)
@@ -829,7 +835,17 @@ object no product kind of text
 
 object aggregate
   relations: holds → element (many)
+  relations: has → derived requirement (many)
+  relations: has → root (one)
 
 object use case
   relations: for → operation (one); adds → element (one, optional); removes → element (one, optional)
+
+object derived requirement kind of text
+  attributes: basis: reference | dependent | cardinality | form | presence
+  relations: for → operation (one)
+
+object element form kind of artifact
+
+object root kind of element
 ```

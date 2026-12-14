@@ -2048,6 +2048,8 @@ requirements = [
   "checking#r208: While a use case adds an element that no aggregate holds, if the person validates this specification, then the specification service shall fail the check and name the use case and the element.",
   "checking#r209: While a use case removes an element that no aggregate holds, if the person validates this specification, then the specification service shall fail the check and name the use case and the element.",
   "checking#r210: While a use case adds an element and an aggregate holds the element, when the person validates this specification, the specification service shall complete the request.",
+  "checking#r211: While an aggregate has a root and no domain model holds the root, if the person validates this specification, then the specification service shall fail the check and name the aggregate.",
+  "checking#r212: While a requirement restates a derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",
@@ -2780,3 +2782,17 @@ requirements = [
 ]
 [operations."pages.search".parameters]
 "search phrase" = { option = "--search", example = "open batch" }
+
+[operations."specification.derive"]
+command = "spec derive"
+requirements = [
+  "aggregates#r1: When the person derives the requirements of an aggregate, the specification service shall return every derived requirement of the aggregate.",
+  "aggregates#r2: While a use case adds an element and an aggregate holds the element and the aggregate holds a different element that the element links to, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `reference`.",
+  "aggregates#r3: While a use case removes an element and an aggregate holds the element and the aggregate holds a different element that links to the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `dependent`.",
+  "aggregates#r4: While a use case adds an element and an aggregate holds the element and the element requires a different element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `cardinality`.",
+  "aggregates#r5: While a use case adds an element and an aggregate holds the element and the element has an element form, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `form`.",
+  "aggregates#r6: While a use case removes an element and an aggregate holds the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `presence`.",
+  "aggregates#r8: If the person derives the requirements of an aggregate that this specification does not hold, then the specification service shall refuse the request and name the aggregate.",
+]
+[operations."specification.derive".parameters]
+aggregate = { positional = 1, example = "product" }

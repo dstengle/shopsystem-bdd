@@ -1907,3 +1907,23 @@ Feature: Checking
     And the aggregate a1 holds the element e1
     When the person validates this specification
     Then the specification service completes this request
+
+  @g211 @r211
+  Scenario: An aggregate named after no object of the domain model fails the check
+    Given a root r1
+    And an aggregate a1
+    And the aggregate a1 has the root r1
+    And no domain model holds the root r1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the aggregate a1
+
+  @g212 @r212
+  Scenario: A requirement that restates one an aggregate's structure gives fails the check
+    Given a requirement r1
+    And a derived requirement d1
+    And the requirement r1 restates the derived requirement d1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the requirement r1
+    And the specification service names the derived requirement d1

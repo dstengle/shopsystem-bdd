@@ -2985,3 +2985,36 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
   response
     complete(e2, subject: x6, object: x7)
 ```
+
+## r211
+From: i1599 r211.
+
+```reading
+While an aggregate has a root and no domain model holds the root, if the person validates this specification, then the specification service shall fail the check and name the aggregate.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: check "the check the trigger makes" (indexical)]
+  while [x1: aggregate, x2: root]
+    of(x2, x1)
+    not [x3: domain model]
+      in(x2, x3)
+  if
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    fail(e2, subject: x6, object: x7)
+    name(e3, subject: x6, object: x1)
+```
+
+## r212
+From: i1599 r212.
+
+```reading
+While a requirement restates a derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: requirement, x2: derived requirement]
+    restate#2(subject: x1, object: x2)
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+    name(e4, subject: x5, object: x2)
+```
