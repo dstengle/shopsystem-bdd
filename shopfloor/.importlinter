@@ -145,6 +145,7 @@ forbidden_modules =
     model_forms
     model_parse
     model_product
+    model_refs
     model_report
     model_requests
     model_restates

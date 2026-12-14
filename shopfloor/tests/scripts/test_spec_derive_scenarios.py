@@ -2,11 +2,10 @@
 r56; and a capability left with no other requirement keeping its feature."""
 import re
 import shutil
-import subprocess
-import sys
 
 import features_generate
 import pytest
+import shop_run
 import spec_derive_scenarios
 import spec_modules
 from plumbing import layout, plugin_home
@@ -50,8 +49,7 @@ def test_a_capability_of_derived_requirements_alone_keeps_its_feature(tmp_path):
     root, path = _context(tmp_path)
     text = path.read_text()
     path.write_text(re.sub(r"(?s)(## Behaviour\n).*", r"\1", text).replace("retired: []", "retired: [g1, r1]"))
-    done = subprocess.run([sys.executable, str(plugin_home.script("features")), "generate", "--root", str(root), "notebook"],
-                          capture_output=True, text=True, check=False)
-    assert done.returncode == 0, (done.stdout, done.stderr)
+    done = shop_run.run("features", "generate", "--root", root, "notebook")
+    assert done.gave("done"), (done.stdout, done.stderr)
     held = layout.located(root).feature("notebook").read_text()
     assert held.count("Scenario: ") == 1 and "  @%s\n" % NAME in held
