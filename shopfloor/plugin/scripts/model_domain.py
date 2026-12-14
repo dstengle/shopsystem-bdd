@@ -6,7 +6,8 @@ vocabulary's problems (spec_vocabulary) as `elementless(T, Why)` (v_t18), `unres
 spec_relation_phrases) and `retired_import(C, P)` (v_t21), and
 `foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with a `module:` uses (a kind, a verb, an attribute or an actor of its logical form)
 whose entries are all in vocabulary layers its module does not read; the facts of model_domain_lines of the model and of
-each parsed requirement (v_m2-v_m7); `graph_decl(D, O)` of each graph declaration and `node_binding(B, O)` of each node binding (model_graphs); the facts of the aggregates and the use cases (domain_model_aggregates); the bound check's facts of model_bound (v_pb1-v_pb4);
+each parsed requirement (v_m2-v_m7); `graph_decl(D, O)` of each graph declaration and `node_binding(B, O)` of each node binding (model_graphs); the facts of the aggregates and the use cases (domain_model_aggregates) and
+`says_derived(Q, D)` of each requirement whose logical form is that of a requirement D an aggregate's structure gives (spec_derive); the bound check's facts of model_bound (v_pb1-v_pb4);
 `adapter_problem(Code, S, Why)` of adapter_cli_check's v_a1-v_a4,
 `contract_op(C, O)` and `op_holds(C, O, Q)` of what each operation of an adapter contract holds (adapter_annotate;
 v_a5, v_a6 against `requester`). In any context: `cites_record(I, R)` of each
@@ -127,6 +128,9 @@ class DomainReading:
             import spec_lexicon
             self._lines = model_domain_lines.Lines(domain_model.load(self.root), spec_lexicon.read(self.root),
                                                    vocab.verbs)
+        derived = self._derived()
+        for d in derived.get(spec_lf.show(form), ()) if derived else ():     # v_restates_derived
+            self.fact("says_derived", ident, d)
         for name, *args in self._lines.facts(ident, form):
             self.fact(name, *args)
         module = module_of(frontmatter(path.read_text())[0])
@@ -142,6 +146,13 @@ class DomainReading:
             if layers and None not in layers and not layers & readable:
                 self.fact("foreign_term", ident, word, "%s is a word of %s, which the module %s does not read" % (
                     word, ", ".join(sorted(layers)), module))
+
+    def _derived(self):
+        """The derived requirements of every aggregate by their logical form (spec_derive), read once."""
+        if getattr(self, "_by_form", None) is None:
+            import spec_derive
+            self._by_form = spec_derive.by_form(self.root) if domain_model.load(self.root).aggregates else {}
+        return self._by_form
 
     def lexicon_terms(self):
         if getattr(self, "_terms", None) is None:

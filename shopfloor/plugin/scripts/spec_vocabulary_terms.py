@@ -190,8 +190,13 @@ def rows(model, kinds):
                 elif rel.phrase == "holds":
                     out.append(spec_relations.Row(k, "in", o, "", where))
                 elif rel.phrase in PREPOSITIONS:
-                    out.append(spec_relations.Row(o, rel.phrase, k, "one" if rel.card.startswith("one") else "",
+                    out.append(spec_relations.Row(o, rel.phrase, k, "one" if rel.card in ("one", "one, optional") else "",
                                                   where))
+    for a in model.aggregates:      # a part is in the aggregate that holds it (i1599)
+        o, where = kinds.get(a.name), a.where.rpartition(":")[0]
+        parts = [kinds[part] for part in a.holds if o and part in kinds]
+        out += [spec_relations.Row(k, "in", o, "", where) for k in parts
+                if not any((r.k1, r.word, r.k2) == (k, "in", o) for r in out)]
     return out
 
 

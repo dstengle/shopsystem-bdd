@@ -1944,6 +1944,23 @@ then a line of its words, its elements (`object note`), its requirement ids and 
 content is `{"couplings": [{"module", "by", "words", "elements", "requirements", "imports", "homonyms"}]}`; a context with no domain model
 has no coupling.
 
+### `shop spec derive`
+
+Prints the requirements the structure of an aggregate gives, writing nothing: for each use case that adds or removes a
+part of the aggregate, what the domain model says of the part, as a requirement in the grammar (a part refers only to
+what the aggregate holds, has as many as its relation says, has its form, and is there to be removed). [The domain
+model](domain-model.md#the-syntax) has the model line each comes from. An aggregate no domain model declares is refused,
+naming it.\
+Synopsis: `shop spec derive <aggregate>`
+
+```console
+$ shop spec derive product
+```
+
+Each is printed on a line as `<name> (<basis>): <requirement>`, its name `<aggregate>/<basis>/<service>.<operation>` and
+what it is derived from (`product/reference/product.declare-job/product-actor`); an aggregate whose structure gives none
+says so. Under `--json` the content is `{"aggregate", "derived requirements": [{"name", "basis", "operation", "text"}]}`.
+
 ### `shop spec compile`
 
 Compiles the requirement lines of the specification, or of one capability's with `--capability <capability>`, into a

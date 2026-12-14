@@ -76,6 +76,7 @@ def merged(body, lines):
         elif at is not None and backlog_model_elements.restates(header, members, body, at, _end(body, at)):
             backlog_model_elements.restate(body, at, _end(body, at), header, members)
         elif at is not None:
+            body[at] = backlog_model_elements.formed(body[at], header)
             members, end = backlog_model_ops.restate(body, at, _end(body, at), members)
             body[end:end] = members
         else:

@@ -1,6 +1,6 @@
 """The domain model's own rules (the domain contract design, §5.5), read with no line: v_m8, a relation or an
-attribute to an undeclared object (a kind of an imported pack declared, b609), a transition over a value its attribute does not declare, two operations of one
-name in a service, an event raised by no operation, an object, service or actor declared twice, and a property
+attribute to an undeclared object (a kind of an imported pack declared, b609), an object in a form the model does not
+declare, a transition over a value its attribute does not declare, two operations of one name in a service, an event raised by no operation, an object, service or actor declared twice, and a property
 that refers to a parameter, an operation or an event the model does not declare (domain_model_props); each as
 (code, subject, message), which `model check` reports among its violations (model_spec's facts).
 """
@@ -22,6 +22,9 @@ def _objects(model, kinds=()):
             for t in (t for t in rel.targets if t not in known):
                 yield ("v_m8", "%s.%s" % (obj.name, rel.phrase), "%s: the relation %s of %s names %s, which the model "
                        "does not declare" % (obj.where, rel.phrase, obj.name, t))
+        if obj.form and obj.form not in known:
+            yield ("v_m8", obj.name, "%s: the object %s is in the %s, which the model does not declare" % (
+                obj.where, obj.name, obj.form))
         for attr in (a for a in obj.attributes if a.type == "object"):
             for t in (t for t in attr.targets if t not in known):
                 yield ("v_m8", "%s.%s" % (obj.name, attr.name), "%s: the attribute %s of %s names %s, which the "

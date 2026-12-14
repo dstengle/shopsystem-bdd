@@ -16,6 +16,12 @@ def restate(body, at, end, header, members):
     body[at:end] = [header if " kind of " in header else body[at]] + list(members)
 
 
+def formed(declared, header):
+    """The header of an element `header` adds members to: the line's when it says the object's form (`kind of text in
+    the <form>`, i1599), else the `declared` one."""
+    return header if " in the " in header.partition(" kind of ")[2] else declared
+
+
 def lone(line):
     """Whether a model line declares an event, an actor, a graph (i1256) or a use case (i1598), an element of one line
     and no members (b647)."""

@@ -279,6 +279,9 @@ contract:
     {"couplings": [{"module", "by", "words", "elements", "requirements",
     "imports", "homonyms"}]}, a homonym a word both define for an element of
     their own, counted in none (spec_coupling, spec_coupling_imports).
+  - derive <aggregate> prints each requirement the structure of the aggregate
+    gives, by name, basis and text; one the domain model does not declare is
+    refused, naming it (spec_derive, spec_derive_cli).
   - restates [--json] [<capability>] exits 0 when every 0.29 id (of the
     capability, or of every one) is restated by a group, dropped, or moved
     (a move into a codified capability must be restated there; one into an
