@@ -1828,3 +1828,82 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the node binding n1
+
+  @g204 @r204
+  Scenario: An aggregate that holds an element no domain model holds fails the check
+    Given an element e1
+    And no domain model holds the element e1
+    And an aggregate a1
+    And the aggregate a1 holds the element e1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the aggregate a1
+    And the specification service names the element e1
+
+  @g205 @r205
+  Scenario: An element two aggregates hold fails the check
+    Given an element e1
+    And an aggregate a1
+    And the aggregate a1 holds the element e1
+    And an aggregate a2
+    And the aggregate a2 holds the element e1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the element e1
+
+  @g206 @r206
+  Scenario: A use case of an operation no domain model holds fails the check
+    Given a use case u1
+    And an operation o1
+    And the use case u1 is for the operation o1
+    And this specification holds the use case u1
+    And no domain model holds the operation o1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the use case u1
+    And the specification service names the operation o1
+
+  @g207 @r207
+  Scenario: Two use cases of one operation fail the check
+    Given a use case u1
+    And an operation o1
+    And the use case u1 is for the operation o1
+    And this specification holds the use case u1
+    And a use case u2
+    And the use case u2 is for the operation o1
+    And this specification holds the use case u2
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the operation o1
+
+  @g208 @r208
+  Scenario: A use case that adds an element no aggregate holds fails the check
+    Given an element e1
+    And no aggregate holds the element e1
+    And a use case u1
+    And the use case u1 adds the element e1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the use case u1
+    And the specification service names the element e1
+
+  @g209 @r209
+  Scenario: A use case that removes an element no aggregate holds fails the check
+    Given an element e1
+    And no aggregate holds the element e1
+    And a use case u1
+    And the use case u1 removes the element e1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the use case u1
+    And the specification service names the element e1
+
+  @g210 @r210
+  Scenario: A use case that adds a part of an aggregate passes the check
+    Given a use case u1
+    And an element e1
+    And the use case u1 adds the element e1
+    And an aggregate a1
+    And the aggregate a1 holds the element e1
+    When the person validates this specification
+    Then the specification service completes this request

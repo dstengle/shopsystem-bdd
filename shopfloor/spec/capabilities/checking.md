@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r204, r205, r206, r207, r208, r209, r210]
 ---
 
 # Checking
@@ -555,6 +555,27 @@ the domain model `spec/modules/specification.md` holds:
 
 ### [g203] A node binding of an operation no graph declaration's requirement requests fails the check
 - [r203] While an adapter contract holds a node binding for an operation and no graph declaration holds a requirement that requests the operation, if the person validates this specification, then the specification service shall fail the check and name the node binding.
+
+### [g204] An aggregate that holds an element no domain model holds fails the check
+- [r204] While an aggregate holds an element that no domain model holds, if the person validates this specification, then the specification service shall fail the check and name the aggregate and the element.
+
+### [g205] An element two aggregates hold fails the check
+- [r205] While two aggregates hold an element, if the person validates this specification, then the specification service shall fail the check and name the element.
+
+### [g206] A use case of an operation no domain model holds fails the check
+- [r206] While this specification holds a use case for an operation and no domain model holds the operation, if the person validates this specification, then the specification service shall fail the check and name the use case and the operation.
+
+### [g207] Two use cases of one operation fail the check
+- [r207] While this specification holds two use cases for an operation, if the person validates this specification, then the specification service shall fail the check and name the operation.
+
+### [g208] A use case that adds an element no aggregate holds fails the check
+- [r208] While a use case adds an element that no aggregate holds, if the person validates this specification, then the specification service shall fail the check and name the use case and the element.
+
+### [g209] A use case that removes an element no aggregate holds fails the check
+- [r209] While a use case removes an element that no aggregate holds, if the person validates this specification, then the specification service shall fail the check and name the use case and the element.
+
+### [g210] A use case that adds a part of an aggregate passes the check
+- [r210] While a use case adds an element and an aggregate holds the element, when the person validates this specification, the specification service shall complete the request.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.

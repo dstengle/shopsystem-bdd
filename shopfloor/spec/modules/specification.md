@@ -321,6 +321,7 @@ object specification
   relations: has → old modules folder (one)
   relations: holds → graph declaration (many)
   relations: holds → invariant (many)
+  relations: holds → use case (many)
 service language
   operation parse(text, logical form (flag))
     outcomes: returned → the reading | refused: requirement not in the language, requirement of more than one logical form, reading rule broken, construct with no catalogue entry, fragment
@@ -825,4 +826,10 @@ object old number kind of text
   relations: stands for → artifact name (one)
 
 object no product kind of text
+
+object aggregate
+  relations: holds → element (many)
+
+object use case
+  relations: for → operation (one); adds → element (one, optional); removes → element (one, optional)
 ```
