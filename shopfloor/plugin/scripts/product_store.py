@@ -16,7 +16,7 @@ import tomllib
 from plumbing import layout, shop_files
 from plumbing.shop_refused import Refused
 from plumbing.toml_edit import literal, name
-from product_layer import empty
+from product_layer import REL, empty  # noqa: F401  REL is product_store.REL to its callers
 
 HEADER = ("# The product this bounded context belongs to; written by `spec product`, `actor`, `job`, `subdomain`, "
           "`context`, `assign`, `reassign`, `plays`, `unassign` and `drop`.\n")
@@ -24,10 +24,6 @@ FORM = ("id", "purpose", "actors", "jobs", "subdomains", "contexts")
 # each table of tables of the form: its fields in order, and those that are lists of texts
 TABLES = {"jobs": (("actors", "statement", "needs", "earlier"), ("actors", "needs", "earlier")),
           "subdomains": (("type", "serves"), ("serves",)), "contexts": (("addresses", "shop", "jobs"), ("addresses", "jobs"))}
-
-
-# as the product file form names it: only the refusal of a product with no id (product_layer), which reads no folder
-REL = layout.default().product.as_posix()
 
 
 def _literal(value):

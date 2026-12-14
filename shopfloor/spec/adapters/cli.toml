@@ -1663,7 +1663,7 @@ requirements = [
   "product#r9: While this product holds a product detail, when the person declares a product actor, the product service shall keep the product detail in the product and complete the request.",
   "product#r12: While this product does not conform to the product form, if the person declares a product actor, then the product service shall refuse the request and name this product.",
   "product#r74: While this product has no id, if the person declares a product actor, then the product service shall refuse the request and name this product.",
-  "product#r103: While this product has an id, if the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.",
+  "product/form/product.declare-actor/product-actor: If the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.",
 ]
 [operations."product.declare actor".parameters]
 "product actor" = { positional = 1, example = "the developer" }
@@ -1672,17 +1672,19 @@ requirements = [
 command = "spec job"
 requirements = [
   "product#r3: When the person declares a job with an id and a product actor and a job statement, the product service shall keep the job in the product and complete the request.",
-  "product#r4: If the person declares a job with a job statement that does not conform to the job statement form, then the product service shall refuse the request and name the job statement.",
-  "product#r5: If the person declares a job with a product actor that is not in the product, then the product service shall refuse the request and name the product actor.",
-  "product#r6: If the person declares a job with a need that is not in the product, then the product service shall refuse the request and name the need.",
   "product#r7: If the person declares a job with a need that depends on the job, then the product service shall refuse the request and name the need.",
   "product#r10: While this product holds a product detail, when the person declares a job with an id and a product actor and a job statement, the product service shall keep the product detail in the product and complete the request.",
   "product#r13: While this product does not conform to the product form, if the person declares a job with an id and a product actor and a job statement, then the product service shall refuse the request and name this product.",
   "product#r42: If the person declares a job with a job statement that mentions a product actor that is not in the product, then the product service shall refuse the request and name the product actor.",
   "product#r44: When the person declares a job with a product actor and a job statement that conforms to the job statement form, the product service shall keep the job in the product and complete the request.",
   "product#r60: If the person declares a job with a product actor that is in the product and a job statement that mentions a different product actor that is in the product, then the product service shall refuse the request and name the job statement.",
-  "product#r62: If the person declares a job with a job statement and without a product actor, then the product service shall refuse the request.",
   "product#r89: If the person declares a job with an id that does not conform to the job id form, then the product service shall refuse the request and name the id.",
+  "product/cardinality/product.declare-job/id: If the person declares a job without an id, then the product service shall refuse the request.",
+  "product/cardinality/product.declare-job/job-statement: If the person declares a job without a job statement, then the product service shall refuse the request.",
+  "product/form/product.declare-job/job-statement: If the person declares a job with a job statement that does not conform to the job statement form, then the product service shall refuse the request and name the job statement.",
+  "product/reference/product.declare-job/product-actor: If the person declares a job with a product actor that is not in the product, then the product service shall refuse the request and name the product actor.",
+  "product/cardinality/product.declare-job/product-actor: If the person declares a job without a product actor, then the product service shall refuse the request.",
+  "product/reference/product.declare-job/job: If the person declares a job with a need that is not in the product, then the product service shall refuse the request and name the need.",
 ]
 [operations."product.declare job".parameters]
 id = { positional = 1, example = "j1" }
@@ -1886,11 +1888,11 @@ job = { positional = 1, example = "j1" }
 command = "spec drop job"
 requirements = [
   "product#r52: When the person drops a job, the product service shall not keep the job in the product and complete the request.",
-  "product#r53: If the person drops a need that a job needs, then the product service shall refuse the request and name the job.",
   "product#r54: While a bounded context holds a job, if the person drops the job, then the product service shall refuse the request and name the bounded context.",
   "product#r55: While a subdomain serves a job, if the person drops the job, then the product service shall refuse the request and name the subdomain.",
-  "product#r64: If the person drops a job that is not in the product, then the product service shall refuse the request and name the job.",
   "product#r92: While a job needs a need and a bounded context holds the need and a subdomain serves the need, if the person drops the need, then the product service shall refuse the request, name every job that needs the need, name the bounded context and name every subdomain that serves the need.",
+  "product/dependent/product.drop-job/job-needs: If the person drops a need that a job needs, then the product service shall refuse the request and name the job.",
+  "product/presence/product.drop-job: If the person drops a job that is not in the product, then the product service shall refuse the request and name the job.",
 ]
 [operations."product.drop job".parameters]
 job = { positional = 1, example = "j1" }
@@ -1900,9 +1902,9 @@ command = "spec drop actor"
 requirements = [
   "product#r45: While a bounded context holds a product actor, if the person drops the product actor, then the product service shall refuse the request and name the bounded context.",
   "product#r56: When the person drops a product actor, the product service shall not keep the product actor in the product and complete the request.",
-  "product#r57: While a job has a product actor, if the person drops the product actor, then the product service shall refuse the request and name the job.",
-  "product#r65: If the person drops a product actor that is not in the product, then the product service shall refuse the request and name the product actor.",
   "product#r93: While a job has a product actor and a bounded context holds the product actor, if the person drops the product actor, then the product service shall refuse the request and name every job that has the product actor and every bounded context that holds the product actor.",
+  "product/dependent/product.drop-actor/job-has: While a job has a product actor, if the person drops the product actor, then the product service shall refuse the request and name the job.",
+  "product/presence/product.drop-actor: If the person drops a product actor that is not in the product, then the product service shall refuse the request and name the product actor.",
 ]
 [operations."product.drop actor".parameters]
 "product actor" = { positional = 1, example = "the developer" }

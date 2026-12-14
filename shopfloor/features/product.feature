@@ -30,33 +30,6 @@ Feature: Product
     And the product service keeps the job j1
     And the product service completes this request
 
-  @g4 @r4
-  Scenario: A job whose statement is not of the job statement form is refused
-    Given a job statement j2
-    And the job statement j2 does not conform to the job statement form
-    And a job j1
-    When the person declares the job j1 with the job statement j2
-    Then the product service refuses this request
-    And the product service names the job statement j2
-
-  @g5 @r5
-  Scenario: A job whose actor is not the product's is refused
-    Given a product actor p1
-    And this product does not hold the product actor p1
-    And a job j1
-    When the person declares the job j1 with the product actor p1
-    Then the product service refuses this request
-    And the product service names the product actor p1
-
-  @g6 @r6
-  Scenario: A job that needs a job the product does not hold is refused
-    Given a need n1
-    And this product does not hold the need n1
-    And a job j1
-    When the person declares the job j1 with the need n1
-    Then the product service refuses this request
-    And the product service names the need n1
-
   @g7 @r7
   Scenario: A job whose needs close a cycle is refused
     Given a need n1
@@ -483,15 +456,6 @@ Feature: Product
     And the product service does not keep the job j1
     And the product service completes this request
 
-  @g53 @r53
-  Scenario: A job another job needs is not dropped
-    Given a job j1
-    And a need n1
-    And the job j1 needs the need n1
-    When the person drops the need n1
-    Then the product service refuses this request
-    And the product service names the job j1
-
   @g54 @r54
   Scenario: A job a bounded context holds is not dropped
     Given a job j1
@@ -517,15 +481,6 @@ Feature: Product
     Then this product does not hold the product actor p1
     And the product service does not keep the product actor p1
     And the product service completes this request
-
-  @g57 @r57
-  Scenario: A product actor a job has is not dropped
-    Given a product actor p1
-    And a job j1
-    And the job j1 has the product actor p1
-    When the person drops the product actor p1
-    Then the product service refuses this request
-    And the product service names the job j1
 
   @g58 @r58
   Scenario: A job's trace for an item holds the requirements of the item's groups that serve it
@@ -571,13 +526,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the actor a1
 
-  @g62 @r62
-  Scenario: A job declared without a product actor is refused
-    Given a job j1
-    And a job statement j2
-    When the person declares the job j1 with the job statement j2 and without a product actor
-    Then the product service refuses this request
-
   @g63 @r63
   Scenario: A bounded context whose id is out of the context id form is not dropped
     Given an id i1
@@ -587,22 +535,6 @@ Feature: Product
     When the person drops the bounded context b1
     Then the product service refuses this request
     And the product service names the id i1
-
-  @g64 @r64
-  Scenario: A job the product does not hold is not dropped
-    Given a job j1
-    And this product does not hold the job j1
-    When the person drops the job j1
-    Then the product service refuses this request
-    And the product service names the job j1
-
-  @g65 @r65
-  Scenario: A product actor the product does not hold is not dropped
-    Given a product actor p1
-    And this product does not hold the product actor p1
-    When the person drops the product actor p1
-    Then the product service refuses this request
-    And the product service names the product actor p1
 
   @g66 @r66
   Scenario: A subdomain the product does not hold is not dropped
@@ -996,16 +928,6 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the bounded context b1
 
-  @g103 @r103
-  Scenario: While the product has an id, a product actor out of the product actor form is refused
-    Given an id i1
-    And this product has the id i1
-    And a product actor p1
-    And the product actor p1 does not conform to the product actor form
-    When the person declares the product actor p1
-    Then the product service refuses this request
-    And the product service names the product actor p1
-
   @g104 @r104
   Scenario: While the product has an id, a subdomain whose id is out of the subdomain id form is refused
     Given an id i1
@@ -1016,3 +938,90 @@ Feature: Product
     When the person declares the subdomain s1 with the id i2
     Then the product service refuses this request
     And the product service names the id i2
+
+  @product/form/product.declare-actor/product-actor
+  Scenario: Refused when the person declares a product actor that does not conform to the product actor form
+    Given a product actor p1
+    And the product actor p1 does not conform to the product actor form
+    When the person declares the product actor p1
+    Then the product service refuses this request
+    And the product service names the product actor p1
+
+  @product/cardinality/product.declare-job/id
+  Scenario: Refused when the person declares a job without an id
+    Given a job j1
+    When the person declares the job j1 without an id
+    Then the product service refuses this request
+
+  @product/cardinality/product.declare-job/job-statement
+  Scenario: Refused when the person declares a job without a job statement
+    Given a job j1
+    When the person declares the job j1 without a job statement
+    Then the product service refuses this request
+
+  @product/form/product.declare-job/job-statement
+  Scenario: Refused when the person declares a job with a job statement that does not conform to the job statement form
+    Given a job statement j2
+    And the job statement j2 does not conform to the job statement form
+    And a job j1
+    When the person declares the job j1 with the job statement j2
+    Then the product service refuses this request
+    And the product service names the job statement j2
+
+  @product/reference/product.declare-job/product-actor
+  Scenario: Refused when the person declares a job with a product actor that is not in the product
+    Given a product actor p1
+    And this product does not hold the product actor p1
+    And a job j1
+    When the person declares the job j1 with the product actor p1
+    Then the product service refuses this request
+    And the product service names the product actor p1
+
+  @product/cardinality/product.declare-job/product-actor
+  Scenario: Refused when the person declares a job without a product actor
+    Given a job j1
+    When the person declares the job j1 without a product actor
+    Then the product service refuses this request
+
+  @product/reference/product.declare-job/job
+  Scenario: Refused when the person declares a job with a need that is not in the product
+    Given a need n1
+    And this product does not hold the need n1
+    And a job j1
+    When the person declares the job j1 with the need n1
+    Then the product service refuses this request
+    And the product service names the need n1
+
+  @product/dependent/product.drop-actor/job-has
+  Scenario: Refused while a job has a product actor, if the person drops the product actor
+    Given a product actor p1
+    And a job j1
+    And the job j1 has the product actor p1
+    When the person drops the product actor p1
+    Then the product service refuses this request
+    And the product service names the job j1
+
+  @product/presence/product.drop-actor
+  Scenario: Refused when the person drops a product actor that is not in the product
+    Given a product actor p1
+    And this product does not hold the product actor p1
+    When the person drops the product actor p1
+    Then the product service refuses this request
+    And the product service names the product actor p1
+
+  @product/dependent/product.drop-job/job-needs
+  Scenario: Refused when the person drops a need that a job needs
+    Given a job j1
+    And a need n1
+    And the job j1 needs the need n1
+    When the person drops the need n1
+    Then the product service refuses this request
+    And the product service names the job j1
+
+  @product/presence/product.drop-job
+  Scenario: Refused when the person drops a job that is not in the product
+    Given a job j1
+    And this product does not hold the job j1
+    When the person drops the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
