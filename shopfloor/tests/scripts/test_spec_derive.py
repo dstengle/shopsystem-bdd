@@ -1,6 +1,6 @@
 """spec_derive: the requirements an aggregate's structure gives (i1599), beyond aggregates' scenarios: each reads in the
 grammar, and its words are the vocabulary's, whatever the relation's phrase and the operation's frame; and the model
-lines it reads, a relation of `one or more` and an object's form."""
+lines it reads, a relation of `one or more`, one marked `derived` (i1604) and an object's form."""
 import shutil
 
 import backlog_model
@@ -186,6 +186,34 @@ def test_a_part_linked_to_its_own_kind_by_a_preposition(tmp_path):
     assert "dependent" in read
 
 
+KEPT = """aggregate note
+  holds: link; tag
+object link
+  relations: cites → tag (one); on → board (one)%s
+object link form kind of artifact
+object board kind of text in the link form
+use case notes.pin: adds link
+use case notes.cut: removes link
+use case notes.peel: removes tag
+"""
+
+
+def _named(tmp_path, model):
+    return {d.name: d.text for d in spec_derive.derive(_context(tmp_path, model), "note")}
+
+
+def test_a_relation_marked_derived_gives_none_of_the_bases(tmp_path):
+    derived = KEPT.replace("(one)", "(one, derived)") % "; follows → link (many, derived)"
+    assert set(_named(tmp_path, derived)) == {"note/presence/notes.cut", "note/presence/notes.peel"}
+
+
+def test_a_relation_beside_one_marked_derived_gives_its_own(tmp_path):
+    kept = _named(tmp_path / "kept", KEPT % "")
+    assert {name.split("/")[1] for name in kept} == set(spec_derive.BASES)
+    beside = "; follows → link (many, derived); under → tag (one or more, derived)"
+    assert _named(tmp_path / "beside", KEPT % beside) == kept
+
+
 def test_by_form_keys_the_derived_requirements_that_read(tmp_path):
     held = spec_derive.by_form(_context(tmp_path))
     names = [name for found in held.values() for name in found]
@@ -202,6 +230,19 @@ def test_an_object_says_its_form_and_a_relation_one_or_more():
     link = next(o for o in read.objects if o.name == "link")
     assert (link.kind_of, link.form, link.relations[0].card) == ("text", "link form", "one or more")
     assert next(o for o in read.objects if o.name == "link form").form == ""
+
+
+@pytest.mark.parametrize("card", domain_model_parse.CARDS)
+def test_a_relation_says_after_its_cardinality_that_it_is_derived(card):
+    lines = ["object link", "  relations: cites → tag (%s); reaches → link (%s, derived)" % (card, card)]
+    link, = domain_model_parse.Reader("a.md", "notes").read(lines, 1).objects
+    assert [(r.card, r.derived) for r in link.relations] == [(card, False), (card, True)]
+
+
+@pytest.mark.parametrize("card", ("derived", "derived, many", "many derived", "many, derive"))
+def test_a_mark_that_follows_no_cardinality_is_refused(card):
+    with pytest.raises(Refused, match="derived"):
+        domain_model_parse.Reader("a.md", "notes").read(["object link", "  relations: cites → tag (%s)" % card], 1)
 
 
 def test_a_form_the_model_does_not_declare_is_a_problem(tmp_path):

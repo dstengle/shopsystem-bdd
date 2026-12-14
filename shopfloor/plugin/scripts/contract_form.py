@@ -59,7 +59,8 @@ def _object(obj):
         ("attributes", [_attribute(a) for a in obj.attributes]),
         ("lifecycles", ["%s: %s" % (lc.attribute, "; ".join("%s → %s" % t for t in lc.transitions))
                         for lc in obj.lifecycles]),
-        ("relations", ["%s → %s (%s)" % (r.phrase, " | ".join(r.targets), r.card) for r in obj.relations])])
+        ("relations", ["%s → %s (%s%s)" % (r.phrase, " | ".join(r.targets), r.card, ", derived" if r.derived else "")
+                       for r in obj.relations])])
 
 
 def _parameter(p):

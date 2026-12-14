@@ -32,6 +32,15 @@ def test_the_contract_conforms_and_holds_requirements_and_properties(tmp_path):
     assert data["objects"]["note"]["relations"] == ["carries → tag (many)"]
 
 
+def test_a_relation_marked_derived_keeps_its_mark(tmp_path):
+    root = _context(tmp_path)
+    path = root / "spec" / "modules" / "notes.md"
+    path.write_text(path.read_text().replace("carries → tag (many)", "carries → tag (many, derived)"))
+    text = contract_form.render(root, "1.0.0")
+    assert contract_form.problems(text) == []
+    assert tomllib.loads(text)["objects"]["note"]["relations"] == ["carries → tag (many, derived)"]
+
+
 def test_a_text_out_of_the_form_is_named():
     assert contract_form.problems('version = "1"\nextra = 1\n[operations."a.b"]\noutcomes = "done"\n') == [
         "the contract has no context", "the contract: extra is no key of the contract form",
