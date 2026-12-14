@@ -84,6 +84,10 @@ been renamed or retired since.
 - **A relation of the domain model that is worked out from others is marked `derived`** (i1604), in the brackets of its
   cardinality: `depends on → job (many, derived)`. A line may still say it; the structure of an aggregate gives no
   requirement for it, so `shop spec derive` prints none.
+- **`shop spec check` passes the scenario of a derived requirement** (i1607). A scenario tagged with the name of a
+  requirement an aggregate's structure gives, in the feature of the capability that specifies its operation, no longer
+  fails `v_s1`, so a context that declares an aggregate passes the check; one tagged with a name no derived requirement
+  has still fails it.
 
 ## 0.77.0: the shop's pages are searched, a requirement's page says why it is here and what tests it, and a skill reviews an interface in a browser
 
