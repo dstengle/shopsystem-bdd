@@ -63,6 +63,10 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The structure of an aggregate gives a requirement about another element only for an operation that takes it**
+  (i1609): `shop spec derive` prints a `reference`, `cardinality` or `form` requirement of another element only where the
+  operation has a parameter of that element or of a kind of it. An operation that takes none is no longer given one.
+
 ## 0.78.0: the domain model declares aggregates and use cases, and an aggregate's structural rules are read, tested and checked with no requirement written for them
 
 - **The domain model declares aggregates and use cases** (i1598). In a module's model block, `aggregate <object>` with a
