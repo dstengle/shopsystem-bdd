@@ -1,7 +1,7 @@
 """The domain model's block read (the domain contract design, §4.1): the ` ```model ` block of a `spec/modules/<module>.md`
 file parsed line by line into its elements (objects with attributes, lifecycles and relations; services with
-operations, parameters and outcomes; events; actors; graph declarations, `graph <service>.<operation>`, i1256), each a
-frozen record; a line that does not read refused through
+operations, parameters and outcomes; events; actors; graph declarations, `graph <service>.<operation>`, i1256; the
+aggregates and use cases domain_model_aggregates reads), each a frozen record; a line that does not read refused through
 `shop_refused.Refused` naming the file and the line. A logical line is an element's header (no indentation), a member
 (two spaces: `attributes:`, `lifecycle`, `relations:`, `operation`) or `outcomes:` (four); a line indented deeper
 continues the one before; `#` to the end of a line is a comment. domain_model gathers the files into a Model and gives
@@ -10,6 +10,7 @@ a parameter its type.
 import re
 from dataclasses import dataclass, field
 
+import domain_model_aggregates
 import domain_model_props
 from plumbing.shop_refused import Refused
 
@@ -141,7 +142,7 @@ class Reader:
     def __init__(self, path, module):
         self.path, self.module = path, module
         self.objects, self.services, self.events, self.actors, self.graphs = [], [], [], [], []
-        self.current = None
+        self.current, self.aggregates, self.use_cases = None, [], []
 
     def refuse(self, n, why):
         raise Refused("%s:%d: %s" % (self.path, n, why))
@@ -151,6 +152,8 @@ class Reader:
             self.where = "%s:%d" % (self.path, n)
             if indent == 0:
                 self.header(n, body)
+            elif isinstance(self.current, domain_model_aggregates.Aggregate):
+                domain_model_aggregates.member(self, n, indent, body)
             elif indent == 2 and isinstance(self.current, list) and body.startswith(MEMBERS[:3]):
                 self.member(n, body)
             elif indent == 2 and isinstance(self.current, Service) and body.startswith("operation "):
@@ -183,7 +186,7 @@ class Reader:
             self.graphs.append((rest, self.module, self.where))
             self.current = None
         else:
-            self.refuse(n, "not an object, a service, an event, an actor or a graph: %s" % body)
+            self.current = domain_model_aggregates.element(self, n, body)
 
     def event(self, n, rest):
         rest, props, stray = domain_model_props.event(rest)

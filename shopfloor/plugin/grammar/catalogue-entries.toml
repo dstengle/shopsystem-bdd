@@ -1002,3 +1002,33 @@ changed = []
 purpose = "A node binding of the graph adapter contract is for an operation some graph's member requirement requests, so the contract binds no node no graph has."
 since = "i1413"
 changed = []
+
+[rules.v_aggregate_undeclared]
+purpose = "Each part an aggregate holds is an element the domain model declares, so the aggregate holds nothing the model does not say."
+since = "i1598"
+changed = []
+
+[rules.v_aggregate_shared]
+purpose = "An element is a part of at most one aggregate, so the one changed and saved for it is never in doubt."
+since = "i1598"
+changed = []
+
+[rules.v_use_case_no_operation]
+purpose = "A use case carries out an operation the domain model declares, so each is one a driving port offers."
+since = "i1598"
+changed = []
+
+[rules.v_use_case_twice]
+purpose = "An operation has one use case, so what carries it out is said once."
+since = "i1598"
+changed = []
+
+[rules.v_use_case_adds_unheld]
+purpose = "A use case adds only a part of an aggregate, so there is an aggregate it loads, asks for the change and saves."
+since = "i1598"
+changed = []
+
+[rules.v_use_case_removes_unheld]
+purpose = "A use case removes only a part of an aggregate, so there is an aggregate it loads, asks for the change and saves."
+since = "i1598"
+changed = []
