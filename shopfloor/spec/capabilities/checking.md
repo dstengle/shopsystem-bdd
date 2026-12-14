@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r216, r217]
 ---
 
 # Checking
@@ -591,6 +591,12 @@ the domain model `spec/modules/specification.md` holds:
 
 ### [g215] A relation marked derived passes the check
 - [r215] While a use case removes an element and an aggregate holds the element and the element reaches the element, when the person validates this specification, the specification service shall complete the request.
+
+### [g216] A scenario of a derived requirement passes the check
+- [r216] While a feature has a scenario and a derived requirement has the scenario, when the person validates this specification, the specification service shall complete the request.
+
+### [g217] A scenario of neither a requirement group nor a derived requirement fails the check
+- [r217] While a feature has a scenario that no requirement group has and no derived requirement has the scenario, if the person validates this specification, then the specification service shall fail the check and name the scenario.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
