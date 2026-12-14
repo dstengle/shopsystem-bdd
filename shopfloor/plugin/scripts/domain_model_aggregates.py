@@ -5,8 +5,8 @@ load the aggregate that holds the element, ask it for the change, save it. Read 
 (`element`, `member`), and given as facts of where each is declared (checking r204-r210; `model_facts`):
 `aggregate_holds(A, E)`, `use_case(U, O)`, `use_case_adds(U, E)`, `use_case_removes(U, E)`, A and U each naming its
 declaration by where it is (`<file>:<line>: use case <service>.<operation>`), so that one declared twice is two, and
-`model_element(E)` of each object, actor and service the model declares. model.lp reads them: v_aggregate_undeclared,
-v_aggregate_shared, v_use_case_no_operation, v_use_case_twice, v_use_case_adds_unheld and v_use_case_removes_unheld.
+`model_element(E)` of each object, actor and service the model declares; `aggregate_root(A, R)` of the name R each
+aggregate has (checking r211). model.lp reads them: v_aggregate_undeclared, v_aggregate_rootless, v_aggregate_shared, v_use_case_no_operation, v_use_case_twice, v_use_case_adds_unheld and v_use_case_removes_unheld.
 """
 import re
 from dataclasses import dataclass, field
@@ -63,7 +63,8 @@ def model_facts(model):
     """(name, *args) of each fact of the model's aggregates and use cases, and of the elements they may name."""
     out = [("model_element", name) for name in sorted({*model.objects, *model.actors, *model.services})]
     for a in model.aggregates:
-        out += [("aggregate_holds", "%s: aggregate %s" % (a.where, a.name), part) for part in a.holds]
+        name = "%s: aggregate %s" % (a.where, a.name)
+        out += [("aggregate_root", name, a.name)] + [("aggregate_holds", name, part) for part in a.holds]
     for u in model.use_cases:
         name = "%s: use case %s" % (u.where, u.operation)
         out += [("use_case", name, u.operation), ("use_case_%s" % u.change, name, u.element)]

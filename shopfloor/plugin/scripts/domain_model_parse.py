@@ -15,7 +15,7 @@ import domain_model_props
 from plumbing.shop_refused import Refused
 
 TYPES = ("text", "number", "time", "version")
-CARDS = ("one", "many", "one, optional")
+CARDS = ("one", "many", "one, optional", "one or more")
 OUTCOMES = ("done", "returned", "passed", "failed", "notifies")
 MEMBERS = ("attributes:", "lifecycle ", "relations:", "operation ")
 ARROW = re.compile(r"\s*(?:→|->)\s*")
@@ -52,6 +52,7 @@ class Object:
     attributes: list = field(default_factory=list)
     lifecycles: list = field(default_factory=list)
     relations: list = field(default_factory=list)
+    form: str = ""          # the form its text conforms to (`kind of text in the <form>`, i1599)
 
     def attribute(self, name):
         return next((a for a in self.attributes if a.name == name), None)
@@ -119,8 +120,7 @@ class Actor:
 
 
 def logical(lines, first):
-    """(line number, indent, text) of each logical line of a block whose first line is `first`, continuations
-    joined; a member line at two spaces that names no member refused by the caller."""
+    """(line number, indent, text) of each logical line of a block whose first line is `first`, continuations joined."""
     out = []
     for n, raw in enumerate(lines, first):
         text = raw.split("#", 1)[0].rstrip()
@@ -171,7 +171,9 @@ class Reader:
         rest = rest.strip()
         if word == "object" and rest:
             names, _, kind = rest.partition(" kind of ")
-            self.current = [Object(name.strip(), self.module, self.where, kind.strip()) for name in names.split(",")]
+            kind, _, form = kind.partition(" in the ")
+            self.current = [Object(name.strip(), self.module, self.where, kind.strip(), form=form.strip())
+                            for name in names.split(",")]
             self.objects += self.current
         elif word == "service" and rest:
             self.current = Service(rest, self.module, self.where)
@@ -240,7 +242,7 @@ class Reader:
     def relation(self, n, segment):
         found = re.match(r"^(.+?)\s*(?:→|->)\s*(.+?)\s*\(([^)]*)\)$", segment.strip())
         if not found or " ".join(found.group(3).split()) not in CARDS:
-            self.refuse(n, "a relation is `<phrase> → <object> (one | many | one, optional)`: %s" % segment.strip())
+            self.refuse(n, "a relation is `<phrase> → <object> (one | many | one, optional | one or more)`: %s" % segment.strip())
         targets = tuple(t.strip() for t in found.group(2).split("|"))
         return Relation(found.group(1).strip(), targets, " ".join(found.group(3).split()))
 

@@ -1,0 +1,212 @@
+"""The requirements an aggregate's structure gives (i1599, the aggregates capability; decision 0207): each structural rule
+the domain model declares of a part an aggregate holds, as a requirement in the grammar for each use case whose
+operation could break it, derived when asked for (`shop spec derive <aggregate>`) and kept nowhere. Of the part E
+a use case adds or removes, by the requirement's `basis`:
+
+- `reference`: E, added, has a relation to another part of the aggregate: one the aggregate does not hold is refused;
+- `cardinality`: E, added, has a relation of `one` or `one or more` to another element: none is refused;
+- `form`: E, added, or an element it has a relation to that the aggregate does not hold, is `in the <form>`: a text
+  outside the form is refused;
+- `dependent`: another part of the aggregate has a relation to E, removed: refused while it does;
+- `presence`: E, removed, is not in the aggregate: refused.
+
+A relation to the element itself gives none, nor does one to an element outside the aggregate but by `cardinality`
+and `form`; a relation to one of several objects requires none of them alone. A derived requirement is named by its
+aggregate, its basis, the operation and what it is derived from (`product/reference/product.declare-job/product-actor`),
+never by an `r<n>`, as no capability holds it. Its words are the vocabulary's (`Words`): the operation's verb by its
+frame, the actor its `by` allows, the nouns. `by_form` keys them by their logical form, which a requirement that
+restates one has too (checking r212, model_domain).
+"""
+import re
+from dataclasses import dataclass
+
+import domain_model
+import spec_frames
+import spec_grammar4
+import spec_language
+import spec_lf
+import spec_vocabulary
+from plumbing.shop_refused import Refused
+from spec_rgl_ops import article
+from spec_vocabulary_terms import PREPOSITIONS
+
+BASES = ("reference", "cardinality", "form", "dependent", "presence")
+REQUIRED = ("one", "one or more")
+PERSON = "the person"
+SLOT = re.compile(r"<([^>]+)>")
+
+
+@dataclass(frozen=True)
+class Derived:
+    name: str       # <aggregate>/<basis>/<service>.<operation>[/<what it is derived from>]
+    basis: str      # one of BASES
+    operation: str  # `<service>.<operation>`
+    text: str       # the requirement, in the grammar
+
+
+def _a(word):
+    """A thing of the kind `word`; an actor or a service named "the ..." as it is."""
+    return word if word.startswith("the ") else article(word)
+
+
+def _the(word):
+    return word if word.startswith("the ") else "the " + word
+
+
+def _slug(*words):
+    return "-".join("-".join(words).split())
+
+
+class Words:
+    """How the context's vocabulary says the elements of its model."""
+
+    def __init__(self, root, model):
+        self.model, self.entries = model, {}
+        for e in spec_vocabulary.entries(root):
+            if e.element:
+                self.entries.setdefault((e.element.kind, e.element.id), e)
+
+    def noun(self, name):
+        """The word of an object, an actor or a service; its own name when no entry says one."""
+        found = next((self.entries[k, name] for k in ("object", "actor", "service") if (k, name) in self.entries), None)
+        return found.term if found else name
+
+    def service(self, name):
+        found = self.entries.get(("service", name))
+        return found.term if found else "the %s service" % name
+
+    def actor(self, op):
+        """Who requests `op`: the first its `by` allows, else the person, else the first actor the model declares."""
+        if op and op.by:
+            return _a(self.noun(op.by[0]))
+        actors = self.model.actors
+        return self.noun(PERSON if PERSON in actors or not actors else next(iter(actors)))
+
+    def frames(self, kind, ident, default):
+        """The frames of the verb of the operation or the relation `ident`, `default` of its third person with none."""
+        found = self.entries.get((kind, ident))
+        if not found:
+            return [default % ident.rpartition(".")[2]]
+        return list(found.fields.frames) or [default % spec_frames.s3(found.fields)]
+
+    def asks(self, ident, part, said=None, clause="", extra="", without=""):
+        """`<actor> <verb> <part>` of the operation `ident`: its frame, the part said as `said` (a part by default)
+        with `clause` after it, then the parameter `extra` it is asked with and the one `without` it is asked
+        without. A part the frame has no place for is a parameter itself."""
+        service, _, name = ident.rpartition(".")
+        found = self.model.services.get(service)
+        op = found.operation(name) if found else None
+        subject = op.object if op and op.object else part
+        said = (said or _a(self.noun(part))) + clause
+        frames = self.frames("operation", ident, "<actor> %%s <%s>" % subject)
+        own = (part, self.noun(part))
+        frame = next((f for f in frames if any(slot in own for slot in SLOT.findall(f))), frames[0])
+        slots = SLOT.findall(frame)
+
+        def word(slot):
+            slot = slot.group(1)
+            return self.actor(op) if slot in ("actor", "agent") else said if slot in own else _a(self.noun(slot))
+        text = SLOT.sub(word, frame).rstrip(".")
+        given = [] if any(slot in own for slot in slots) else [said]
+        given += [extra] if extra else []
+        phrases = (["with " + " and ".join(given)] if given else []) + (["without " + without] if without else [])
+        return " ".join([text] + [" and ".join(phrases)] * bool(phrases))
+
+    def relates(self, obj, rel, target):
+        """`<obj> <relation> <target>` with both introduced: "a job has a product actor"."""
+        a, b = _a(self.noun(obj)), _a(self.noun(target))
+        if rel.phrase == "of":      # the K of x is what x has
+            return "%s has %s" % (b, a)
+        if rel.phrase in ("has", "holds"):
+            return "%s %s %s" % (a, rel.phrase, b)
+        if rel.phrase in PREPOSITIONS:
+            return "%s %s %s exists" % (a, rel.phrase, b)
+        frames = self.frames("relation", "%s.%s" % (obj, rel.phrase), "<from> %s <to>")
+        frame = next((f for f in frames if target in SLOT.findall(f)), frames[0])
+        parts = SLOT.split(frame)
+        return "%s%s%s" % (a, parts[2], b) if len(parts) >= 4 else "%s %s %s" % (a, rel.phrase, b)
+
+    def outside(self, aggregate):
+        """What follows a part the aggregate does not hold: of one the context has its own of (its noun's `This:`), "that
+        is not in the product"; of another, which no word before it gives, "that no note holds"."""
+        found = self.entries.get(("object", aggregate))
+        if found and found.fields.this:
+            return " that is not in %s" % _the(found.term)
+        return " that no %s holds" % self.noun(aggregate)
+
+    def refuses(self, ident, named=None):
+        return "then %s shall refuse the request%s." % (self.service(ident.rpartition(".")[0]),
+                                                       " and name %s" % _the(self.noun(named)) if named else "")
+
+
+def _links(model, name):
+    """(relation, target) of each relation of the object `name` to a different element."""
+    obj = model.objects.get(name)
+    return [(rel, t) for rel in (obj.relations if obj else ()) for t in rel.targets if t != name]
+
+
+def _form(model, name):
+    return model.objects[name].form if name in model.objects else ""
+
+
+def _added(words, aggregate, held, case):
+    """(basis, what it is derived from, text) of what adding the part gives."""
+    model, part, op, outside = words.model, case.element, case.operation, words.outside(aggregate)
+    for rel, target in _links(model, part):
+        noun = _a(words.noun(target))
+        if target in held:
+            yield "reference", _slug(target), "If %s, %s" % (words.asks(op, part, extra=noun + outside),
+                                                              words.refuses(op, target))
+        if rel.card in REQUIRED and len(rel.targets) == 1:
+            yield "cardinality",_slug(target), "If %s, %s" % (words.asks(op, part, without=noun), words.refuses(op))
+        if target not in held and _form(model, target):
+            misfit = "%s that does not conform to %s" % (noun, _the(words.noun(_form(model, target))))
+            yield "form", _slug(target), "If %s, %s" % (words.asks(op, part, extra=misfit), words.refuses(op, target))
+    if _form(model, part):
+        misfit = " that does not conform to %s" % _the(words.noun(_form(model, part)))
+        yield "form", _slug(part), "If %s, %s" % (words.asks(op, part, clause=misfit), words.refuses(op, part))
+
+
+def _removed(words, aggregate, held, case):
+    """(basis, what it is derived from, text) of what removing the part gives."""
+    part, op = case.element, case.operation
+    for other in held:
+        for rel, target in _links(words.model, other):
+            if target == part:
+                asked = words.asks(op, part, said=_the(words.noun(part)))
+                yield "dependent", _slug(other, rel.phrase), "While %s, if %s, %s" % (
+                    words.relates(other, rel, part), asked, words.refuses(op, other))
+    yield "presence", "", "If %s, %s" % (words.asks(op, part, clause=words.outside(aggregate)), words.refuses(op, part))
+
+
+def derive(root, aggregate):
+    """Every derived requirement of `aggregate`, use case by use case in the model's order; an aggregate the domain model
+    does not declare refused, naming it."""
+    model = domain_model.load(root)
+    found = [a for a in model.aggregates if a.name == aggregate]
+    if not found:
+        raise Refused("no domain model declares the {names} %s" % aggregate, reason="aggregate outside the domain model",
+                      names=["parameter:aggregate"])
+    words, out = Words(root, model), {}
+    held = list(dict.fromkeys(part for a in found for part in a.holds))
+    for case in model.use_cases:
+        if case.element not in held:
+            continue
+        rules = _added if case.change == "adds" else _removed
+        for basis, source, text in rules(words, aggregate, held, case):
+            name = "/".join([_slug(aggregate), basis, _slug(case.operation)] + ([source] if source else []))
+            out.setdefault(name, Derived(name, basis, case.operation, text))
+    return list(out.values())
+
+
+def by_form(root):
+    """{logical form, as `spec parse --form` writes it: [the name of each derived requirement of it]} of every
+    aggregate the domain model declares; one whose words the vocabulary does not say yet has no form."""
+    out = {}
+    for name in dict.fromkeys(a.name for a in domain_model.load(root).aggregates):
+        for d in derive(root, name):
+            tree = spec_language.parse(root, d.text).tree
+            if tree is not None:
+                form = spec_lf.show(spec_lf.form(spec_grammar4.load(root)[0], tree))
+                out.setdefault(form, []).append(d.name)
+    return out

@@ -85,7 +85,7 @@ service note-storage
 ```text
 block      = { element } ;
 element    = object | aggregate | service | use case | event | actor | graph ;
-object     = "object" name [ "kind of" name ] NL { "  " ( attrs | lifecycle | relations ) NL } ;
+object     = "object" name [ "kind of" name [ "in the" name ] ] NL { "  " ( attrs | lifecycle | relations ) NL } ;
 attrs      = "attributes:" attr { (";" | ",") attr } ;
 attr       = name [ ":" values | "(" type ")" | "→" name ] ;
 type       = "text" | "number" | "time" | "version" ;
@@ -94,7 +94,7 @@ lifecycle  = "lifecycle" name ":" trans { ";" trans } ;
 trans      = value "→" value ;
 relations  = "relations:" rel { ";" rel } ;
 rel        = phrase "→" name { "|" name } "(" card ")" ;
-card       = "one" | "many" | "one, optional" ;
+card       = "one" | "many" | "one, optional" | "one or more" ;
 aggregate  = "aggregate" name NL { "  holds:" name { ";" name } NL } ;
 service    = "service" name NL { "  operation" op [ "by" actor { "," actor } ] [ "outcomes:" outcomes ] NL
                                  [ "    outcomes:" outcomes NL ] } ;
@@ -110,11 +110,13 @@ graph      = "graph" service "." operation ;
 ```
 
 - **An object** is a thing of the domain. `kind of` places it under another object or a pack's kind (`object
-  session kind of agent`).
+  session kind of agent`). `in the <form>` after the kind is the **element form** its text conforms to, an object of
+  the model (`object job statement kind of text in the job statement form`).
 - **An attribute** is text, a number, a time or a version (`title (text)`), one of a list of values (`status: kept
   | removed`; written `a < b < c`, the values are ordered as listed) or a reference to an object (`owner → person`).
 - **A lifecycle** names a status attribute and its allowed transitions. Its states are the attribute's values.
-- **A relation** is a phrase, its target objects and a cardinality. `has → K` reads "the K of x" and "its K";
+- **A relation** is a phrase, its target objects and a cardinality: `one`, `one or more`, `many` (none among them) or
+  `one, optional`. `has → K` reads "the K of x" and "its K";
   `holds → K` reads "x holds a K"; a single preposition (`under → tag`) reads "a note under a tag"; any other phrase
   is a state verb's, named in the vocabulary.
 - **An aggregate** is a thing changed and saved as one with its parts. It is named after the object that is its root,
@@ -142,6 +144,23 @@ graph      = "graph" service "." operation ;
   Its line names the operation and the element it adds or removes (`use case product.drop job: removes job`). It names
   no aggregate: the one that holds the element is the one changed. An operation has at most one use case, and one that
   needs none (a query) has no line.
+- **A derived requirement** is what the structure of an aggregate gives for the operation of a use case, in the
+  requirement grammar. `shop spec derive <aggregate>` prints each; no file holds one, and none is written as a line. Of
+  the part a use case adds or removes, by its basis:
+
+  | basis | the model says | the requirement |
+  |---|---|---|
+  | `reference` | the part added has a relation to another part of the aggregate | If the person declares a job with a product actor that is not in the product, then ... refuse the request and name the product actor. |
+  | `cardinality` | the part added has a relation of `one` or `one or more` to another element | If the person declares a job without a product actor, then ... refuse the request. |
+  | `form` | the part added, or an element outside the aggregate it has a relation to, is in a form | If the person declares a job with a job statement that does not conform to the job statement form, then ... refuse the request and name the job statement. |
+  | `dependent` | another part has a relation to the part removed | While a job has a product actor, if the person drops the product actor, then ... refuse the request and name the job. |
+  | `presence` | the part is removed | If the person drops a job that is not in the product, then ... refuse the request and name the job. |
+
+  A relation of an element to itself gives none, and one to several objects (`→ subdomain | bounded context`) requires
+  none of them alone. The words are the vocabulary's; an aggregate whose noun has no `This:` is said "a tag that no note
+  holds". Each is given for what the model says, whether or not the operation has a parameter for it: where one is not
+  true of the operation (`If the person declares a job without a holder`), the relation's cardinality is wrong, and is
+  `one, optional`.
 - **An event** is something that happened, raised by an operation; **an actor** is someone who makes requests.
 - **A graph declaration** (`graph batches.start`) puts a graph behind a port: its entry is the operation it names
   and its exits are that operation's outcomes. It holds the requirements of each group whose `graph:` line, under
@@ -161,12 +180,14 @@ graph      = "graph" service "." operation ;
 | `v_m6` | a line sets a status by a transition the lifecycle does not allow |
 | `v_m7` | an operation no line requests |
 | `v_m9` | a lifecycle transition an operation of another module performs (a line requesting it sets the status) |
-| `v_m8` | the model's own: a relation to an undeclared object, a transition over an undeclared value, two operations of one name in a service, an event raised by no operation |
+| `v_m8` | the model's own: a relation to an undeclared object, a transition over an undeclared value, two operations of one name in a service, an event raised by no operation, an object in a form the model does not declare |
 | `v_aggregate_undeclared` | an aggregate holds an element no model declares (an object, an actor or a service) |
+| `v_aggregate_rootless` | an aggregate is named after no object of the model |
 | `v_aggregate_shared` | two aggregates hold one element |
 | `v_use_case_no_operation` | a use case of an operation no service declares |
 | `v_use_case_twice` | two use cases of one operation |
 | `v_use_case_adds_unheld`, `v_use_case_removes_unheld` | a use case adds, or removes, an element no aggregate holds |
+| `v_restates_derived` | a requirement says what a derived requirement says (one logical form): retire it, as the model says it |
 
 `shop spec rules` prints every rule with its label; [`grammar/rules.md`](../../grammar/rules.md) has each with the
 examples it fails and passes.
