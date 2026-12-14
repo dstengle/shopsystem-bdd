@@ -29,8 +29,8 @@ The words below come in the order [the tutorial](tutorial.md) first uses them, b
   [product, job and trace](concepts.md#product-job-and-trace).
 - **Capability**: one part of the behaviour of a context, kept as one file of requirement lines in
   `spec/capabilities/`. See [capability](concepts.md#capability).
-- **Model**: the domain model, the shape of a context with no rules in it: its objects, their attributes and
-  lifecycles, its services and operations, its actors. See [domain model](concepts.md#domain-model).
+- **Model**: the domain model, the shape of a context: its objects, their attributes and lifecycles, its aggregates,
+  its services and operations, its use cases, its actors. See [domain model](concepts.md#domain-model).
 - **Service**: what answers an actor's requests in one module of the model, with the operations it offers. See
   [service and operation](concepts.md#service-and-operation).
 - **Spec**: a context's specification, its `spec/` folder: the model, the vocabulary, the capabilities and the

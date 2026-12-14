@@ -1981,6 +1981,140 @@ a node binding of the graph adapter contract is for an operation no graph declar
   asks("c#r1","queue.claim","the queue service").
   ```
 
+## v_aggregate_undeclared
+
+an aggregate holds an element that no domain model holds
+
+- Purpose: Each part an aggregate holds is an element the domain model declares, so the aggregate holds nothing the model does not say.
+- Since: i1598
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  aggregate_holds("m.md:3: aggregate queue","entry").
+  ```
+
+- Passes on:
+
+  ```prolog
+  aggregate_holds("m.md:3: aggregate queue","entry").
+  model_element("entry").
+  ```
+
+## v_aggregate_shared
+
+two aggregates hold one element
+
+- Purpose: An element is a part of at most one aggregate, so the one changed and saved for it is never in doubt.
+- Since: i1598
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  aggregate_holds("m.md:3: aggregate queue","entry").
+  aggregate_holds("m.md:5: aggregate shelf","entry").
+  model_element("entry").
+  ```
+
+- Passes on:
+
+  ```prolog
+  aggregate_holds("m.md:3: aggregate queue","entry").
+  model_element("entry").
+  ```
+
+## v_use_case_no_operation
+
+a use case of an operation no service of the domain model declares
+
+- Purpose: A use case carries out an operation the domain model declares, so each is one a driving port offers.
+- Since: i1598
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  use_case("m.md:3: use case queue.start","queue.start").
+  ```
+
+- Passes on:
+
+  ```prolog
+  use_case("m.md:3: use case queue.start","queue.start").
+  operation("queue.start").
+  ```
+
+## v_use_case_twice
+
+two use cases of one operation
+
+- Purpose: An operation has one use case, so what carries it out is said once.
+- Since: i1598
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  use_case("m.md:3: use case queue.start","queue.start").
+  use_case("m.md:4: use case queue.start","queue.start").
+  ```
+
+- Passes on:
+
+  ```prolog
+  use_case("m.md:3: use case queue.start","queue.start").
+  ```
+
+## v_use_case_adds_unheld
+
+a use case adds an element that no aggregate holds
+
+- Purpose: A use case adds only a part of an aggregate, so there is an aggregate it loads, asks for the change and saves.
+- Since: i1598
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  use_case_adds("m.md:3: use case queue.start","entry").
+  ```
+
+- Passes on:
+
+  ```prolog
+  use_case_adds("m.md:3: use case queue.start","entry").
+  aggregate_holds("m.md:4: aggregate queue","entry").
+  ```
+
+## v_use_case_removes_unheld
+
+a use case removes an element that no aggregate holds
+
+- Purpose: A use case removes only a part of an aggregate, so there is an aggregate it loads, asks for the change and saves.
+- Since: i1598
+- Severity: error
+- Implemented in: `scripts/model.lp`
+- Cited by: no line
+- Fails on:
+
+  ```prolog
+  use_case_removes("m.md:3: use case queue.drop","entry").
+  ```
+
+- Passes on:
+
+  ```prolog
+  use_case_removes("m.md:3: use case queue.drop","entry").
+  aggregate_holds("m.md:4: aggregate queue","entry").
+  ```
+
 ## v_pb1
 
 a driven port holds an operation that no core line requests in its response

@@ -9,10 +9,12 @@ module. An adapter spec (`adapters/<name>/`, [adapter contracts](adapters.md#an-
 its own in the same forms: the example's file store restates the port it answers and its provider's operations as
 modules of its own.
 
-The model says what there is and what can be asked: objects, their attributes and lifecycles, relations, services
-with their operations, events and actors. It holds **no rules**. Every rule (what an operation does, when it
-refuses, what follows) is a requirement line, and `shop spec check` holds each line to what the model declares. The
-vocabulary gives each element of the model its word, so a line can say it.
+The model says what there is and what can be asked: objects, their attributes and lifecycles, relations, aggregates,
+services with their operations, use cases, events and actors. It holds the **structural rules**: what a thing refers
+to, how many, of what form, which status may follow which, and which parts are changed and saved as one. A **domain
+rule**, one that needs a sentence (what an operation does, when it refuses, what follows), is a requirement line, and
+`shop spec check` holds each line to what the model declares. The vocabulary gives each element of the model its
+word, so a line can say it.
 
 ## `spec/modules/<module>.md`
 
@@ -82,7 +84,7 @@ service note-storage
 
 ```text
 block      = { element } ;
-element    = object | service | event | actor | graph ;
+element    = object | aggregate | service | use case | event | actor | graph ;
 object     = "object" name [ "kind of" name ] NL { "  " ( attrs | lifecycle | relations ) NL } ;
 attrs      = "attributes:" attr { (";" | ",") attr } ;
 attr       = name [ ":" values | "(" type ")" | "→" name ] ;
@@ -93,6 +95,7 @@ trans      = value "→" value ;
 relations  = "relations:" rel { ";" rel } ;
 rel        = phrase "→" name { "|" name } "(" card ")" ;
 card       = "one" | "many" | "one, optional" ;
+aggregate  = "aggregate" name NL { "  holds:" name { ";" name } NL } ;
 service    = "service" name NL { "  operation" op [ "by" actor { "," actor } ] [ "outcomes:" outcomes ] NL
                                  [ "    outcomes:" outcomes NL ] } ;
 op         = name "(" [ param { "," param } ] ")" ;
@@ -100,6 +103,7 @@ param      = name [ ":" values | "(flag)" ] ;
 outcomes   = outcome { "|" outcome } ;
 outcome    = ( "done" | "returned" | "passed" | "failed" | "notifies" ) [ "→" phrase ]
            | "refused" [ ":" reason { "," reason } ] ;
+use case   = "use case" service "." operation ":" ( "adds" | "removes" ) name ;
 event      = "event" phrase ":" "raised by" service "." operation ;
 actor      = "actor" name [ "kind of" name ] ;
 graph      = "graph" service "." operation ;
@@ -113,6 +117,15 @@ graph      = "graph" service "." operation ;
 - **A relation** is a phrase, its target objects and a cardinality. `has → K` reads "the K of x" and "its K";
   `holds → K` reads "x holds a K"; a single preposition (`under → tag`) reads "a note under a tag"; any other phrase
   is a state verb's, named in the vocabulary.
+- **An aggregate** is a thing changed and saved as one with its parts. It is named after the object that is its root,
+  and its `holds:` line names the elements that are its parts; an element is a part of at most one aggregate. It names
+  no operation, port or caller.
+
+  ```text
+  aggregate product
+    holds: product actor; job
+  ```
+
 - **A service** answers requests; **an operation** is what an actor may ask of it, with its parameters and the
   kinds of outcome it has. A parameter named as an attribute of the operation's object takes that attribute's
   values; one named as an object (`note`) is that object; `(flag)` is a boolean ("with the reminder", "without the
@@ -125,6 +138,10 @@ graph      = "graph" service "." operation ;
   the notes service shall refuse the request and name the title" (the example below), and a reason such as
   `no such note` by a line that names the note; a reason such as `not requested` names no parameter or kind, so no
   line can state it: word each reason after what a refusing line will name.
+- **A use case** carries out one operation of a service: it loads an aggregate, asks it for one change and saves it.
+  Its line names the operation and the element it adds or removes (`use case product.drop job: removes job`). It names
+  no aggregate: the one that holds the element is the one changed. An operation has at most one use case, and one that
+  needs none (a query) has no line.
 - **An event** is something that happened, raised by an operation; **an actor** is someone who makes requests.
 - **A graph declaration** (`graph batches.start`) puts a graph behind a port: its entry is the operation it names
   and its exits are that operation's outcomes. It holds the requirements of each group whose `graph:` line, under
@@ -145,6 +162,11 @@ graph      = "graph" service "." operation ;
 | `v_m7` | an operation no line requests |
 | `v_m9` | a lifecycle transition an operation of another module performs (a line requesting it sets the status) |
 | `v_m8` | the model's own: a relation to an undeclared object, a transition over an undeclared value, two operations of one name in a service, an event raised by no operation |
+| `v_aggregate_undeclared` | an aggregate holds an element no model declares (an object, an actor or a service) |
+| `v_aggregate_shared` | two aggregates hold one element |
+| `v_use_case_no_operation` | a use case of an operation no service declares |
+| `v_use_case_twice` | two use cases of one operation |
+| `v_use_case_adds_unheld`, `v_use_case_removes_unheld` | a use case adds, or removes, an element no aggregate holds |
 
 `shop spec rules` prints every rule with its label; [`grammar/rules.md`](../../grammar/rules.md) has each with the
 examples it fails and passes.
