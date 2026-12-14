@@ -7,12 +7,12 @@ from pathlib import Path
 
 import model_adapter
 import model_frontmatter
-import shop_ids
 import spec_read
 from model_catalogue import CatalogueReading
 from model_domain import DomainReading
 from model_parse import as_list, frontmatter, mention, scenarios
 from model_product import ProductReading
+from model_refs import ReferenceReading
 from model_requests import RequestReading
 from model_spec import SpecReading
 from model_work import FROZEN_KINDS, WorkReading
@@ -27,7 +27,7 @@ NOT_PROSE = re.compile(r'`[^`]*`|"[^"]*"|(?<!\w)@[\w-]+')
 OLD_FILE, OLD_FOLDERS = "decisions.md", ("decisions", "work", "records")    # what scripts/migrate moves (r61)
 
 
-class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueReading, ProductReading):
+class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueReading, ProductReading, ReferenceReading):
     def __init__(self, root, today=None):
         self.root, self.layout = Path(root), layout.located(root)
         self.today = today or datetime.date.today()
@@ -139,6 +139,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         self.read_restated()
         self.read_universal()
         self.read_capabilities()
+        self.read_derived()      # i1600
         self.read_features()
         self.read_decisions()
         self.read_records()
@@ -248,45 +249,6 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
                 self.sc_text[s] = "\n".join([title] + steps)
                 if cap is not None and self.caps[cap]["codified"]:
                     self.codified_scenario(cap, key, title, tags, s)
-
-    def want(self, ident, kind, where):
-        self._wanted = getattr(self, "_wanted", [])
-        self._wanted.append((ident, kind, where))
-
-    def frozen_request(self, ident):
-        """Whether `ident` is a request of this context kept only in the frozen .shop/work/requests/."""
-        head, _, rest = str(ident).partition("/")
-        if head != "request" or not self.path or not rest.startswith(self.path + "/") or ident in self.nodes:
-            return False
-        return (self.layout.work / "requests" / (rest.rsplit("/", 1)[-1] + ".md")).is_file()
-
-    def moved(self, ident):
-        """Whether `ident` is a requirement or group id that spec/moves.json maps (spec_moves)."""
-        import spec_moves
-        short = str(ident).rpartition("/")[2]
-        return short in spec_moves.load(self.root)
-
-    def check_refs(self):
-        for ident, kind, where in getattr(self, "_wanted", []):
-            if str(ident).partition("/")[0] in FROZEN_KINDS:
-                continue        # a reference into the frozen .shop/work/ is history, never resolved (D5)
-            if ident in self.history:
-                continue        # a retired universal condition a decision still rests on (b240 phase 14)
-            if self.frozen_request(ident):
-                continue        # a request of the frozen queue is history too (D7): its file is still there
-            if shop_ids.held(self.root, ident, self.path):
-                continue        # an item or a batch a record is about, by the file that holds it (b49)
-            if self.moved(ident):
-                continue        # a requirement moved by the domain contract (0.38.0): spec/moves.json resolves it
-            if re.fullmatch(r"quote-(\d+)", str(ident)) and (self.layout.quotes /
-                                                             ("%s.md" % str(ident)[6:])).is_file():
-                continue        # a quote of the person's words, kept as .shop/quotes/<n>.md (b435)
-            if str(ident).endswith("@0.29") and kind is None:
-                self.resolve_req(ident, where)      # a 0.29 id is history, looked up by its form alone
-            if kind is None and ident not in self.nodes:
-                self.dangling.append(f"{where}: {ident} names nothing in this repository")
-            elif kind is not None and self.nodes.get(ident) != kind:
-                self.dangling.append(f"{where}: {ident} is not a {kind} in this repository")
 
     def unread(self, data, path):
         for key in data.get("__unread__", []):

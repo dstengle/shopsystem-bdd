@@ -16,6 +16,7 @@ before the command (`prepare`) and read by its Thens:
   with another requirement of its group that uses `named` and its code: feature_file_tools_ambiguous's (b733, b737);
 - a capability whose requirement uses a construct (b274): its catalogue example (feature_file_tools_uses), of
   `no-noun`, `of-relation` and a code a no box of two atoms (b716);
+- a capability that has a derived requirement: feature_file_tools_derived's (i1600);
 - else the capability of the example data, run on by no name.
 
 `has` (`the requirement group r3 has the scenario s1`: every group of the capability has its scenario in the feature;
@@ -51,6 +52,7 @@ USES = shared("shop_feature_file_tools_uses", "feature_file_tools_uses.py")
 COL = shared("shop_feature_file_tools_collections", "feature_file_tools_collections.py")
 REQ = shared("shop_feature_file_tools_request", "feature_file_tools_request.py")     # b418
 AMB = shared("shop_feature_file_tools_ambiguous", "feature_file_tools_ambiguous.py")     # b733
+DERIVED = shared("shop_feature_file_tools_derived", "feature_file_tools_derived.py")     # i1600
 
 
 def _codified2():
@@ -116,6 +118,8 @@ def prepare(step):
         for c in [n for n, k in w["kinds"].items() if k == "capability"]:
             w["values"][c] = held.NAME
         return [held.NAME]
+    if DERIVED.mine(w):     # a requirement an aggregate's structure gives (i1600)
+        return DERIVED.prepare(step, w)
     if w.get("unlabelled"):     # a term of no part of speech in the capability's context (b171)
         unlabelled(step.repo, w["unlabelled"])
         w["groups"] = 1
@@ -169,6 +173,8 @@ def has(step, w):
     if W.kind(w, a) == "capability" or step.subject.startswith("the capability"):
         w["values"][b] = "features/%s.feature" % W.value(w, a)
         assert (step.repo / w["values"][b]).is_file(), w["values"][b]
+    elif step.subject.startswith("the derived requirement"):
+        DERIVED.has(step)
     elif step.subject.startswith("the requirement group"):
         text = (step.repo / "features" / ("%s.feature" % NAME)).read_text()
         missing = [g for g in range(1, w["groups"] + 1) if not re.search(r"^  @g%d @" % g, text, re.MULTILINE)]

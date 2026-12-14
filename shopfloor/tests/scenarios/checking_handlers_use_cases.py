@@ -1,4 +1,4 @@
-"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r212; i1598, i1599),
+"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r214; i1598-i1600),
 each a `work_queue_world.local` that takes only a step of a scenario of one of their groups (`group`). The world is the
 domain-model fixture's spec (tests/scripts/fixtures/domain-model/: the notes service, its objects note and tag), the
 notes module holding the group's model lines too (`WORLDS`), written at the When: an aggregate a1 (the note) that holds
@@ -7,7 +7,9 @@ in g205; a use case u1 of an operation o1, `notes.shelve`, which the notes servi
 `notes.label` elsewhere, with a second one of it in g207; in g208 and g209 no aggregate at all; in g211 an
 aggregate named after a shelf (the root) no model declares; and in g212 the aggregate's use case `notes.archive`, which
 removes the tag, and the requirement r1 the When writes into the notebook (`RESTATING`), which says what its
-derived requirement d1 says. The file's name
+derived requirement d1 says; in g213 a link the operation `notes.label` takes none of, which the vocabulary has no word
+for, so that its derived requirement d1 has no parse; and in g214 a reason r1 of `notes.archive`, "note outside the tag",
+which the derived requirement d1 alone gives. The file's name
 comes after checking_handlers_annotate's, which takes a Given of an operation and is tried after it.
 
 The Givens say only what the world is; the When runs `spec check`; the Thens read its exit and the rows it printed
@@ -28,16 +30,21 @@ WORLDS = {"g204": "aggregate note\n  holds: tag; shelf\n",
           "g207": HOLDS + "use case notes.label: adds tag\nuse case notes.label: removes tag\n",
           "g208": "use case notes.label: adds tag\n",
           "g209": "use case notes.label: removes tag\n",
-          "g210": HOLDS + "use case notes.label: adds tag\n",
+          "g210": "aggregate tag\n  holds: note\nuse case notes.add: adds note\n",
           "g211": "aggregate shelf\n  holds: tag\n",
-          "g212": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
+          "g212": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
+          "g213": "object link\n" + HOLDS.replace("tag", "link") + "use case notes.label: removes link\n",
+          "g214": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
+ARCHIVE = "  operation archive(note)  outcomes: done\n"
+REASON = ARCHIVE.replace("done", "done | refused: note outside the tag")      # g214's r1
 # a requirement of the same logical form as the derived `tag/presence/notes.archive`, in the notebook's last group
 RESTATING = """- [r10] If the person archives a note that no tag holds, then the notes service shall refuse the request and name the
   note.
 """
 RULES = {"g204": "v_aggregate_undeclared", "g205": "v_aggregate_shared", "g206": "v_use_case_no_operation",
          "g207": "v_use_case_twice", "g208": "v_use_case_adds_unheld", "g209": "v_use_case_removes_unheld",
-         "g211": "v_aggregate_rootless", "g212": "v_restates_derived"}
+         "g211": "v_aggregate_rootless", "g212": "v_restates_derived",
+         "g213": "v_derived_unparsed"}
 NAMES = {"g204": {"a1": "aggregate note", "e1": "shelf"},
          "g205": {"e1": "tag"},
          "g206": {"u1": "use case notes.shelve", "o1": ", notes.shelve"},
@@ -45,7 +52,8 @@ NAMES = {"g204": {"a1": "aggregate note", "e1": "shelf"},
          "g208": {"u1": "use case notes.label", "e1": "tag"},
          "g209": {"u1": "use case notes.label", "e1": "tag"},
          "g211": {"a1": "aggregate shelf"},
-         "g212": {"r1": "notebook#r10", "d1": "tag/presence/notes.archive"}}
+         "g212": {"r1": "notebook#r10", "d1": "tag/presence/notes.archive"},
+         "g213": {"d1": "note/presence/notes.label"}}
 
 
 def group(step):
@@ -75,6 +83,9 @@ def runs(step):
     model = next(p for p in spec_modules.files(step.repo) if p.stem == "notes")
     assert FENCE in model.read_text(), model.read_text()
     model.write_text(model.read_text().replace(FENCE, FENCE + WORLDS[group(step)], 1))
+    if group(step) == "g214":
+        assert ARCHIVE in model.read_text(), model.read_text()
+        model.write_text(model.read_text().replace(ARCHIVE, REASON, 1))
     if group(step) == "g212":
         notebook = lay.capability("notebook")
         notebook.write_text(notebook.read_text().rstrip("\n") + "\n" + RESTATING)

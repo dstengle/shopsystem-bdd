@@ -7,7 +7,9 @@ spec_relation_phrases) and `retired_import(C, P)` (v_t21), and
 `foreign_term(Q, W, Why)` (v_m1) of each word a parsed requirement of a capability with a `module:` uses (a kind, a verb, an attribute or an actor of its logical form)
 whose entries are all in vocabulary layers its module does not read; the facts of model_domain_lines of the model and of
 each parsed requirement (v_m2-v_m7); `graph_decl(D, O)` of each graph declaration and `node_binding(B, O)` of each node binding (model_graphs); the facts of the aggregates and the use cases (domain_model_aggregates) and
-`says_derived(Q, D)` of each requirement whose logical form is that of a requirement D an aggregate's structure gives (spec_derive); the bound check's facts of model_bound (v_pb1-v_pb4);
+`says_derived(Q, D)` of each requirement whose logical form is that of a requirement D an aggregate's structure gives (spec_derive);
+of each such D (`read_derived`, i1600) `derived_for(D, O)`, O its operation (v_a5, v_a6), `states_reason(D, O, R)` of each
+reason it states (v_m4), and `derived_unparsed(D, Why)` of one with no parse (v_derived_unparsed); the bound check's facts of model_bound (v_pb1-v_pb4);
 `adapter_problem(Code, S, Why)` of adapter_cli_check's v_a1-v_a4,
 `contract_op(C, O)` and `op_holds(C, O, Q)` of what each operation of an adapter contract holds (adapter_annotate;
 v_a5, v_a6 against `requester`). In any context: `cites_record(I, R)` of each
@@ -98,8 +100,11 @@ class DomainReading:
                     self.fact("op_holds", str(rel), ident, self.requirement_id(q))
 
     def requirement_id(self, short):
-        """`<capability>#r<n>` as the facts name a requirement: its capability's `id:` before `#r<n>`."""
+        """`<capability>#r<n>` as the facts name a requirement: its capability's `id:` before `#r<n>`; a derived
+        requirement's name as it is."""
         name, _, n = short.partition("#")
+        if not n:
+            return short
         ids = self.__dict__.setdefault("_capability_ids", {})
         if name not in ids:
             path = layout.located(self.root).capability(name)
@@ -124,11 +129,8 @@ class DomainReading:
             return
         vocab = spec_grammar4.load(self.root)[0]
         form = spec_lf.form(vocab, parsed.tree)
-        if getattr(self, "_lines", None) is None:
-            import spec_lexicon
-            self._lines = model_domain_lines.Lines(domain_model.load(self.root), spec_lexicon.read(self.root),
-                                                   vocab.verbs)
-        derived = self._derived()
+        self._reader(vocab)
+        derived =self._derived()
         for d in derived.get(spec_lf.show(form), ()) if derived else ():     # v_restates_derived
             self.fact("says_derived", ident, d)
         for name, *args in self._lines.facts(ident, form):
@@ -146,6 +148,31 @@ class DomainReading:
             if layers and None not in layers and not layers & readable:
                 self.fact("foreign_term", ident, word, "%s is a word of %s, which the module %s does not read" % (
                     word, ", ".join(sorted(layers)), module))
+
+    def _reader(self, vocab):
+        """The reader of a line's facts against the model (model_domain_lines), made once."""
+        if getattr(self, "_lines", None) is None:
+            import spec_lexicon
+            self._lines = model_domain_lines.Lines(domain_model.load(self.root), spec_lexicon.read(self.root),
+                                                   vocab.verbs)
+        return self._lines
+
+    def read_derived(self):
+        """derived_for, states_reason and derived_unparsed of each requirement an aggregate's structure gives (i1600);
+        none once the grammar is found missing (model_spec's `parsed`)."""
+        if self._grammar is not None or not domain_model.exists(self.root) \
+                or not domain_model.load(self.root).aggregates:
+            return
+        import spec_derive
+        import spec_grammar4
+        for derived, form, why in spec_derive.forms(self.root):
+            self.fact("derived_for", derived.name, derived.operation)
+            if form is None:
+                self.fact("derived_unparsed", derived.name, "%s: %s" % (derived.text, why.strip().splitlines()[0]))
+                continue
+            for name, *args in self._reader(spec_grammar4.load(self.root)[0]).facts(derived.name, form):
+                if name == "states_reason":
+                    self.fact(name, *args)
 
     def _derived(self):
         """The derived requirements of every aggregate by their logical form (spec_derive), read once."""

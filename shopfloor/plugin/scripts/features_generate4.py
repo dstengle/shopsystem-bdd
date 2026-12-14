@@ -12,6 +12,7 @@ one of codified-1.
 import sys
 
 import spec_entail
+import spec_language
 import spec_lf
 import spec_read_given
 import spec_rgl_steps
@@ -24,7 +25,8 @@ _entailed, _asks = {}, {}
 
 
 class GenerateError(Exception):
-    """A codified-2 group that cannot be written: an example line that is no Given of the step grammar 4."""
+    """A codified-2 group that cannot be written: an example line that is no Given of the step grammar 4; or a derived
+    requirement that does not parse."""
 
 
 def entailed(root, ctx):
@@ -86,9 +88,28 @@ def lines(root, ctx, cap, group, skipped=None):
     mine = [s for s in ctx.statements if s.group == gid]
     if not mine:
         return None
+    found = _worded(root, ctx, gid, [(s.id, s.tree) for s in mine], skipped)
+    if not found:
+        return None
+    example = _example(root, gid, group)
+    return [example + [(k, t, None) for k, t in steps] for steps in found]
+
+
+def derived(root, ctx, requirement, skipped=None):
+    """`lines` of a requirement an aggregate's structure gives (spec_derive's Derived, i1600), which has no example data."""
+    parsed = spec_language.parse(root, requirement.text)
+    if parsed.tree is None:
+        raise GenerateError("%s: %s" % (requirement.name, parsed.refusal))
+    found = _worded(root, ctx, requirement.name, [(requirement.name, parsed.tree)], skipped)
+    return found and [[(k, t, None) for k, t in steps] for steps in found]
+
+
+def _worded(root, ctx, gid, trees, skipped):
+    """The (keyword, text) steps of each scenario of the parsed requirements `trees`, (id, tree) each, of the group or
+    the derived requirement `gid`; None where none is worded (`lines`)."""
     vocab, gram = spec_rgl_steps.load(root)
     try:
-        forms = [(s.id, spec_lf.form(vocab, s.tree)) for s in mine]
+        forms = [(i, spec_lf.form(vocab, tree)) for i, tree in trees]
         # a permission obliges nothing, and a necessity's scenario waits on its decision's route (I17): neither has a
         # step, and a group of only such lines has no scenario, as a logic-only group of codified-1 (D9)
         forms = [(i, f) for i, f in forms if f.modality == "shall"]
@@ -96,12 +117,10 @@ def lines(root, ctx, cap, group, skipped=None):
             return None
         found = spec_steps4.cases(vocab, forms, entailed(root, ctx), asks(vocab, ctx))
         codes = spec_steps4_code.kinds(forms)     # a step of one reading, its codes named where need be (b733)
-        found = [[(k, t if k == "#" else spec_steps4_code.one(root, vocab, gram, k, t, codes)) for k, t in steps]
-                 for steps in found]
+        return [[(k, t if k == "#" else spec_steps4_code.one(root, vocab, gram, k, t, codes)) for k, t in steps]
+                for steps in found]
     except (spec_steps4.TraceError, ValueError) as err:
         print("features generate: %s: no scenario: %s" % (gid, err), file=sys.stderr)
         if skipped is not None:
             skipped[gid] = str(err)
         return None
-    example = _example(root, gid, group)
-    return [example + [(k, t, None) for k, t in steps] for steps in found]

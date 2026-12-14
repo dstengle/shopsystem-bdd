@@ -26,7 +26,7 @@ if __name__ in sys.modules:   # a loader by path puts the module in sys.modules 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import shop_run
 import store_git
-from plumbing import plugin_home, shop_files
+from plumbing import layout, plugin_home, shop_files
 
 SCRIPTS = plugin_home.SCRIPTS
 
@@ -96,16 +96,19 @@ def duplicates():
 
 
 def marks(root):
-    """Every r<n> and g<n> a capability file of the spec names: the marks of the scenarios' tags."""
+    """Every r<n> and g<n> a capability file of the spec names, and every derived requirement a feature's tag names
+    (i1600): the marks of the scenarios' tags."""
     found = set()
     for path in sorted((Path(root) / "spec" / "capabilities").glob("*.md")):
         found |= set(re.findall(r"(?<![\w#])([rg][1-9]\d*)(?!\w)", path.read_text()))
-    return sorted(found, key=lambda m: (m[0], int(m[1:])))
+    derived = {tag for path in sorted(layout.located(root).features.glob("*.feature"))
+               for tag in re.findall(r"(?m)^\s*@(\S+/\S+)\s*$", path.read_text())}
+    return sorted(found, key=lambda m: (m[0], int(m[1:]))) + sorted(derived)
 
 
 def generated(node):
-    """True for a scenario of a generated feature: its tags carry a group mark g<n>."""
-    return any(re.fullmatch(r"g[1-9]\d*", m.name) for m in node.iter_markers())
+    """True for a scenario of a generated feature: its tags carry a group mark g<n> or a derived requirement's name."""
+    return any(re.fullmatch(r"g[1-9]\d*|\S+/\S+", m.name) for m in node.iter_markers())
 
 
 def snapshot(repo):
