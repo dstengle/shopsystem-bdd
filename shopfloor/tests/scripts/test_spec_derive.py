@@ -214,6 +214,34 @@ def test_a_relation_beside_one_marked_derived_gives_its_own(tmp_path):
     assert _named(tmp_path / "beside", KEPT % beside) == kept
 
 
+def _taking(tmp_path, *parameters):
+    """{name: text} of what pinning a link gives, its operation taking `parameters` (i1609), each of which reads."""
+    root = _context(tmp_path, KEPT % "" + "object badge kind of tag\nobject seal kind of badge\n")
+    path = next(p for p in spec_modules.files(root) if p.stem == "notes")
+    path.write_text(path.read_text().replace("pin(link, tag, board)", "pin(%s)" % ", ".join(parameters)))
+    words = layout.located(root).vocabulary / "notes.md"
+    words.write_text(words.read_text() + "- **seal** (noun) → object seal. A badge of wax. Plural: seals.\n"
+                                         "- **badge** (noun) → object badge. A tag that shows. Plural: badges.\n")
+    found = {d.name: d.text for d in spec_derive.derive(root, "note") if d.operation == "notes.pin"}
+    assert [name for name, text in found.items() if spec_language.parse(root, text).tree is None] == []
+    return found
+
+
+@pytest.mark.parametrize("parameters, given", [
+    (("link",), set()),
+    (("link", "tag"), {"reference/notes.pin/tag", "cardinality/notes.pin/tag"}),
+    (("link", "board"), {"cardinality/notes.pin/board", "form/notes.pin/board"})])
+def test_another_element_gives_its_bases_only_where_the_operation_takes_it(tmp_path, parameters, given):
+    assert set(_taking(tmp_path, *parameters)) == {"note/" + name for name in given}
+
+
+def test_another_element_is_said_by_the_kind_of_it_the_operation_takes(tmp_path):
+    assert _taking(tmp_path, "link", "seal") == {       # a seal is a kind of badge, a badge a kind of tag
+        "note/reference/notes.pin/tag":
+            "If the person pins a link with a seal that no note holds, %s and name the seal." % REFUSES,
+        "note/cardinality/notes.pin/tag": "If the person pins a link without a seal, %s." % REFUSES}
+
+
 def test_by_form_keys_the_derived_requirements_that_read(tmp_path):
     held = spec_derive.by_form(_context(tmp_path))
     names = [name for found in held.values() for name in found]

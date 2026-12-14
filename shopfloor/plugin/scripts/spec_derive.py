@@ -10,9 +10,12 @@ a use case adds or removes, by the requirement's `basis`:
 - `dependent`: another part of the aggregate has a relation to E, removed: refused while it does;
 - `presence`: E, removed, is not in the aggregate: refused.
 
-A relation of E to itself gives `reference` and `dependent` alone, the linked one said by the kind of E a parameter of a
-use case of E takes (a need, a kind of job: "a job with a need that is not in the product", "a need that a job needs"),
-else by its own noun (`Words.kin`, i1600). A relation to an element outside the aggregate gives none but by `cardinality`
+Of another element, the first three are given only where a parameter of the operation takes it or a kind of it, said by
+the one it takes (`Words.accepted`, i1609): declaring a context takes no product actor, so nothing is said of one.
+
+A relation of E to itself gives `reference` and `dependent` alone, the linked one said by the kind of E a parameter of
+the operation takes (a need, a kind of job: "a job with a need that is not in the product"), of `dependent` that of any
+use case of E ("a need that a job needs"), else by its own noun (`Words.kin`, i1600). A relation to an element outside the aggregate gives none but by `cardinality`
 and `form`; one to one of several objects requires none of them alone; one marked `derived`, worked out from others and
 kept nowhere, gives none (i1604). A derived requirement is named by its
 aggregate, its basis, the operation and what it is derived from (`product/reference/product.declare-job/product-actor`),
@@ -86,16 +89,22 @@ class Words:
         actors = self.model.actors
         return self.noun(PERSON if PERSON in actors or not actors else next(iter(actors)))
 
-    def kin(self, part, op):
-        """The kind of `part` a parameter of `op`, else of another use case of the part, takes; None with none."""
-        for ident in [op] + [c.operation for c in self.model.use_cases if c.element == part]:
-            service, _, name = ident.rpartition(".")
-            found = self.model.services[service].operation(name) if service in self.model.services else None
-            for p in found.parameters if found else ():
-                for t in p.targets:
-                    if t in self.model.objects and self.model.objects[t].kind_of == part:
-                        return t
-        return None
+    def accepted(self, ident, element):
+        """What the parameters of the operation `ident` take of `element`: itself, or a kind of it at any depth (i1609)."""
+        service, _, name = ident.rpartition(".")
+        found = self.model.services[service].operation(name) if service in self.model.services else None
+        return [t for p in (found.parameters if found else ()) for t in p.targets if self._of_kind(t, element)]
+
+    def _of_kind(self, name, element):
+        seen = set()
+        while name != element and name in self.model.objects and name not in seen:
+            seen.add(name)
+            name = self.model.objects[name].kind_of
+        return name == element
+
+    def kin(self, part, *operations):
+        """The kind of `part` the first of the operations that takes one takes; None with none."""
+        return next((t for ident in operations for t in self.accepted(ident, part) if t != part), None)
 
     def frames(self, kind, ident, default):
         """The frames of the verb of the operation or the relation `ident`, `default` of its third person with none."""
@@ -185,18 +194,21 @@ def _added(words, aggregate, held, case):
     """(basis, what it is derived from, text) of what adding the part gives."""
     model, part, op, outside = words.model, case.element, case.operation, words.outside(aggregate)
     for rel, target in _links(model, part):
+        taken = words.accepted(op, target)
+        if not taken:       # a request of the operation cannot say the other one (i1609)
+            continue
+        other = words.kin(part, op) or part if target == part else target if target in taken else taken[0]
         if target in held:
-            other = words.kin(part, op) or part if target == part else target
             yield "reference", _slug(target), "If %s, %s" % (words.asks(op, part, other=other, misfit=outside),
                                                               words.refuses(op, other))
         if target == part:      # one that requires another of its kind would leave no first
             continue
         if rel.card in REQUIRED and len(rel.targets) == 1:
-            yield "cardinality", _slug(target), "If %s, %s" % (words.asks(op, part, without=target), words.refuses(op))
+            yield "cardinality", _slug(target), "If %s, %s" % (words.asks(op, part, without=other), words.refuses(op))
         if target not in held and _form(model, target):
             misfit = " that does not conform to %s" % _the(words.noun(_form(model, target)))
-            yield "form", _slug(target), "If %s, %s" % (words.asks(op, part, other=target, misfit=misfit),
-                                                        words.refuses(op, target))
+            yield "form", _slug(target), "If %s, %s" % (words.asks(op, part, other=other, misfit=misfit),
+                                                        words.refuses(op, other))
     if _form(model, part):
         misfit = " that does not conform to %s" % _the(words.noun(_form(model, part)))
         yield "form", _slug(part), "If %s, %s" % (words.asks(op, part, clause=misfit), words.refuses(op, part))
@@ -205,7 +217,7 @@ def _added(words, aggregate, held, case):
 def _linked(words, rel, part, op):
     """The refusal of removing a part while another of its kind is linked to it: "a need that a job needs", the one that
     links named where the removed one has a word of its own, as nothing else tells the two apart."""
-    kin = words.kin(part, op)
+    kin = words.kin(part, op, *(c.operation for c in words.model.use_cases if c.element == part))
     verb, said = words.verb(part, rel, part), words.noun(kin or part)
     if verb:
         clause = " that %s %s" % (_a(words.noun(part)), verb)
