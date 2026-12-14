@@ -2158,27 +2158,6 @@ a requirement restates one the structure of an aggregate gives
   aggregate_root("m.md:3: aggregate queue","queue").
   ```
 
-## v_derived_unparsed
-
-a requirement the structure of an aggregate gives does not parse
-
-- Purpose: A requirement derived from an aggregate is tested only once it reads in the grammar, so one that does not is named and no structural rule goes untested in silence.
-- Since: i1600
-- Severity: error
-- Implemented in: `scripts/model.lp`
-- Cited by: no line
-- Fails on:
-
-  ```prolog
-  derived_unparsed("queue/presence/queue.drop","does not parse at entry").
-  ```
-
-- Passes on:
-
-  ```prolog
-  derived_for("queue/presence/queue.drop","queue.drop").
-  ```
-
 ## v_pb1
 
 a driven port holds an operation that no core line requests in its response
