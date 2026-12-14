@@ -3,8 +3,8 @@ the operations of the service it specifies, by its frontmatter's `specifies:`.
 
 An operation is of one capability (`owner`): one that names it (`service specification: check, consult`), else one that
 specifies the whole of its service (`service product`), else one that names any part of the service; of several such,
-the first by name. A scenario's tag is the derived requirement's name, never an `r<n>`
-(`@product/reference/product.declare-job/product-actor`), its title what is refused (`title`)."""
+the first by name; never a retired one (`status: retired`). A scenario's tag is the derived requirement's name,
+never an `r<n>` (`@product/reference/product.declare-job/product-actor`), its title what is refused (`title`)."""
 import re
 
 import domain_model
@@ -26,10 +26,10 @@ def services(specifies):
 
 
 def _specified(root):
-    """[(capability, its `services`)] of each service capability of the context, by name."""
+    """[(capability, its `services`)] of each service capability of the context that is not retired, by name."""
     read = [spec_read.capability(path) for path in sorted(layout.located(root).capabilities.glob("*.md"))]
     return [(cap.name, services(cap.frontmatter.get("specifies"))) for cap in read
-            if cap.frontmatter.get("group") == "service"]
+            if cap.frontmatter.get("group") == "service" and cap.frontmatter.get("status") != "retired"]
 
 
 def owner(specified, operation):
