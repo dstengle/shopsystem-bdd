@@ -3018,3 +3018,33 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
     name(e3, subject: x5, object: x1)
     name(e4, subject: x5, object: x2)
 ```
+
+## r213
+From: i1600 r213.
+
+```reading
+While a derived requirement has no parse, if the person validates this specification, then the specification service shall fail the check and name the derived requirement.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: check "the check the trigger makes" (indexical)]
+  while [x1: derived requirement]
+    not [x2: parse]
+      of(x2, x1)
+  if
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    fail(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
+
+## r214
+From: i1600 r214.
+
+```reading
+While a derived requirement gives a reason, when the person validates this specification, the specification service shall complete the request.
+shall [x3: agent the person (constant), x4: specification "the specification of this bounded context" (indexical), x5: service the specification service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: derived requirement, x2: reason]
+    give(subject: x1, object: x2)
+  when
+    request(e1, specification.check, subject: x3, object: x4)
+  response
+    complete(e2, subject: x5, object: x6)
+```

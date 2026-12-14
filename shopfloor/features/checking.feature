@@ -1927,3 +1927,19 @@ Feature: Checking
     Then the specification service fails this check
     And the specification service names the requirement r1
     And the specification service names the derived requirement d1
+
+  @g213 @r213
+  Scenario: A derived requirement that does not parse fails the check
+    Given a derived requirement d1
+    And the derived requirement d1 has no parse
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the derived requirement d1
+
+  @g214 @r214
+  Scenario: A refusal reason a derived requirement gives needs no requirement of its own
+    Given a derived requirement d1
+    And a reason r1
+    And the derived requirement d1 gives the reason r1
+    When the person validates this specification
+    Then the specification service completes this request

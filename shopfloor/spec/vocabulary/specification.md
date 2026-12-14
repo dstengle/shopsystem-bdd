@@ -509,3 +509,4 @@ module: specification
 - **derive** (verb, action) → operation specification.derive. The person reads the requirements that the structure of an aggregate gives. Forms: derives, derived. Frame: <actor> derives the requirements of <aggregate>.
 - **root** (noun) → object root. The object an aggregate is named after, through which the things it holds are reached. Plural: roots.
 - **cardinality** (noun) → value derived requirement.basis cardinality. Adding a thing without another that it requires is refused.
+- **give** (verb, state) → relation derived requirement.gives. A derived requirement states a refusal reason that its operation declares. Forms: gives, gave, given. Frame: <derived requirement> gives <reason>.

@@ -88,3 +88,27 @@ Feature: Aggregates
     When the person derives the requirements of the aggregate a1
     Then the specification service refuses this request
     And the specification service names the aggregate a1
+
+  @g9 @r9
+  Scenario: Adding a part that links to its own kind gives the refusal of one the aggregate does not hold
+    Given a use case u1
+    And an element e1
+    And the use case u1 adds the element e1
+    And an aggregate a1
+    And the aggregate a1 holds the element e1
+    And the element e1 links to the element e1
+    When the person derives the requirements of the aggregate a1
+    Then the specification service returns the derived requirement d1
+    And the basis of the derived requirement d1 is `reference`
+
+  @g10 @r10
+  Scenario: Removing a part that its own kind links to gives the refusal while one does
+    Given a use case u1
+    And an element e1
+    And the use case u1 removes the element e1
+    And an aggregate a1
+    And the aggregate a1 holds the element e1
+    And the element e1 links to the element e1
+    When the person derives the requirements of the aggregate a1
+    Then the specification service returns the derived requirement d1
+    And the basis of the derived requirement d1 is `dependent`

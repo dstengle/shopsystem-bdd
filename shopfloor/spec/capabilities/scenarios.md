@@ -330,3 +330,6 @@ the feature file `features/shelf.feature` holds:
       When the person lends a book
 ```
 
+### [g56] A requirement an aggregate's structure gives has a scenario
+- [r56] While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.
+
