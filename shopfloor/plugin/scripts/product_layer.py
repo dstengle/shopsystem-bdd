@@ -11,11 +11,14 @@ it needs (`depends`), so that needs never close a cycle. The product is refused,
 the product id form (`IDENT`: a dotted domain, then a path, as `example.org/notes`) or it has an id and is declared
 with another (b827, r70, r71); an actor when the product has no id yet, naming the product file (`identified`, which
 product_map's subdomains and bounded contexts call too; r74), or when it is not of the product actor form (`ACTOR`: `the`
-and a noun, as `the writer`), naming it (r103)."""
+and a noun, as `the writer`), naming it. It reads and writes no file: product_use_case loads the product and keeps it."""
 import re
 
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
+# the product as the product file form names it, a name alone: no folder is read for it (i1545, decision 0208)
+REL = layout.default().product.as_posix()
 # the job statement form: When <situation>, <actor> wants <motivation>, so they can <outcome>. The situation may hold
 # commas (b674): the statement splits at the last ", <actor> wants" before ", so they can", an actor of no comma; a
 # situation of one character is one too (b798).
@@ -67,14 +70,13 @@ def declare(product, ident, purpose):
 def identified(product):
     """Refused naming the product file while the product has no id (r74, r87, r88)."""
     if not product.get("id"):
-        from product_store import REL
         raise Refused("{names} holds a product with no id: declare it first with spec product <id>",
                       reason="product with no id", names=["file:%s" % REL])
 
 
 def declare_actor(product, actor):
     """The product with the actor among its actors (kept once); refused naming the product file while the product has
-    no id (r74), and naming the actor when it is not of the product actor form (r103)."""
+    no id (r74), and naming the actor when it is not of the product actor form."""
     identified(product)
     if not ACTOR.fullmatch(actor):
         raise Refused("{names} %r is not of the product actor form: the and a noun, as 'the writer'" % actor,

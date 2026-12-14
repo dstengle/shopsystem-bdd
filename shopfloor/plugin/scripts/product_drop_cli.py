@@ -1,10 +1,11 @@
 """`spec unassign <job> --from <bounded context>` and `spec drop job|actor|subdomain|context <it>` (b795, product
 r45-r57): the product service's operations unassign, drop job, drop actor, drop subdomain and drop context requested
-on the command line, product_drop's over the product product_store keeps, committed, and what was taken back printed.
+on the command line, product_drop's, which product_use_case's `change` loads the product for and keeps, and what was
+taken back printed.
 A refusal names the parameter, which the CLI adapter spells as its option or positional (the dests are the
 parameters' names), or the job, the subdomain or the bounded context that still refers to what is dropped."""
 import product_drop
-import product_store
+from product_use_case import change
 
 # `spec drop <what>`: the operation, its parameter's dest, and the words of what it drops
 DROPS = {"job": (product_drop.drop_job, "job", "the job"),
@@ -14,8 +15,8 @@ DROPS = {"job": (product_drop.drop_job, "job", "the job"),
 
 
 def cmd_unassign(args):
-    product = product_drop.unassign(product_store.read(args.root), args.job, args.bounded_context)
-    product_store.kept(args.root, product, "spec unassign: %s from %s" % (args.job, args.bounded_context))
+    change(args.root, "spec unassign: %s from %s" % (args.job, args.bounded_context), product_drop.unassign, args.job,
+           args.bounded_context)
     print("unassigned the job %s from the bounded context %s" % (args.job, args.bounded_context))
     return 0
 
@@ -23,10 +24,7 @@ def cmd_unassign(args):
 def cmd_drop(args):
     drop, dest, words = DROPS[args.what]
     ident = getattr(args, dest)
-    product = product_store.read(args.root)
-    dropped = drop(product, ident)
-    if dropped != product:
-        product_store.kept(args.root, dropped, "spec drop %s: %s" % (args.what, ident))
+    change(args.root, "spec drop %s: %s" % (args.what, ident), drop, ident)
     print("dropped %s %s" % (words, ident))
     return 0
 
