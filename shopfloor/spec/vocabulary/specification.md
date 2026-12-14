@@ -496,3 +496,16 @@ module: specification
 - **use case** (noun) → object use case. What carries out one operation of a driving port: it loads the aggregate, asks it for the change and saves it, its `use case <service>.<operation>:` line naming the element it adds to or removes from the aggregate that holds it. Plural: use cases.
 - **add** (verb, state) → relation use case.adds. A use case brings a thing of the element's kind into the aggregate that holds the element. Forms: adds, added. Frame: <use case> adds <element>.
 - **remove** (verb, state) → relation use case.removes. A use case takes a thing of the element's kind out of the aggregate that holds the element. Forms: removes, removed. Frame: <use case> removes <element>.
+- **derived requirement** (noun) → object derived requirement. A requirement that the structure of an aggregate gives for the operation of a use case, in the requirement grammar, read from the domain model and written in no capability. Plural: derived requirements.
+- **basis** (attribute) → attribute derived requirement.basis. Which structural rule a derived requirement says.
+- **reference** (noun) → value derived requirement.basis reference. Adding a thing that links to another the aggregate does not hold is refused, the missing thing named.
+- **dependent** (noun) → value derived requirement.basis dependent. Removing a thing that another thing of the aggregate links to is refused, the thing that links to it named.
+- **form** (noun) → value derived requirement.basis form. Adding a thing with a text that does not conform to its form is refused, the text named.
+- **presence** (noun) → value derived requirement.basis presence. Removing a thing the aggregate does not hold is refused, the thing named.
+- **element form** (noun) → object element form. The form that the model line of an element says its text conforms to. Plural: element forms.
+- **link** (verb, state) → relation element.links to. An object of the domain model has a relation to another object. Forms: links, linked. Frame: <element> links to <element>.
+- **require** (verb, state) → relation element.requires. An object of the domain model has a relation to another object whose cardinality is `one` or `one or more`. Forms: requires, required. Frame: <element> requires <element>.
+- **restate** (verb, state) → relation requirement.restates. A requirement of a capability says what a derived requirement says. Forms: restates, restated. Frame: <requirement> restates <derived requirement>.
+- **derive** (verb, action) → operation specification.derive. The person reads the requirements that the structure of an aggregate gives. Forms: derives, derived. Frame: <actor> derives the requirements of <aggregate>.
+- **root** (noun) → object root. The object an aggregate is named after, through which the things it holds are reached. Plural: roots.
+- **cardinality** (noun) → value derived requirement.basis cardinality. Adding a thing without another that it requires is refused.

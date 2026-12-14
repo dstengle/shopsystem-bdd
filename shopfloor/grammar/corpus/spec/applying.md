@@ -195,7 +195,7 @@ From: b872 r14.
 While an item holds a model line that restates an operation, when the batches service applies the item to a specification, the specification service shall keep the model line in the domain model and keep a domain model that does not hold the operation.
 shall [x4: service the batches service (constant), x6: service the specification service (constant), x7: domain model "the domain model of this bounded context" (indexical)]
   while [x1: item, x2: model line, x3: operation]
-    restate#2(subject: x2, object: x3)
+    restate#3(subject: x2, object: x3)
     in(x2, x1)
   when [x5: specification]
     request(e1, specification.apply, subject: x4, object: x1, to: x5)

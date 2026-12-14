@@ -8,7 +8,7 @@ module: specification
 specifies: service specification: check, consult, renew, inventory, translate
 language: codified-2
 retired: [g4, r4, g5, r5, g6, r6, g7, r7, g8, r8, g9, r9, g10, r10, g11, r11, g12, r12, g13, r13, g14, r14, g15, r15, g16, r16, g17, r17, g25, r25, g31, r31, g34, r34, g37, r37, g40, r40, g42, r42, g43, r43, g45, r45, g56, r56, g94, r94, g91, r91, g100, r100, g144, r144, g69, r69, g101, r101, g145, r145, g146, r146, g147, r147, g149, r149, g148, r148, g166, r166, g28, r28]
-unbuilt: []
+unbuilt: [r212, r211]
 ---
 
 # Checking
@@ -576,6 +576,12 @@ the domain model `spec/modules/specification.md` holds:
 
 ### [g210] A use case that adds a part of an aggregate passes the check
 - [r210] While a use case adds an element and an aggregate holds the element, when the person validates this specification, the specification service shall complete the request.
+
+### [g212] A requirement that restates one an aggregate's structure gives fails the check
+- [r212] While a requirement restates a derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.
+
+### [g211] An aggregate named after no object of the domain model fails the check
+- [r211] While an aggregate has a root and no domain model holds the root, if the person validates this specification, then the specification service shall fail the check and name the aggregate.
 
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
