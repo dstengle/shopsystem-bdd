@@ -163,6 +163,12 @@ graph      = "graph" service "." operation ;
   holds". Each is given for what the model says, whether or not the operation has a parameter for it: where one is not
   true of the operation (`If the person declares a job without a holder`), the relation's cardinality is wrong, and is
   `one, optional`.
+
+  `shop features generate` writes a scenario of each into the feature of the capability that specifies the operation's
+  service (its `specifies:`, one that names the operation first), after its groups', tagged with the derived
+  requirement's name (`@product/presence/product.drop-job`). The steps are those a requirement of the same words has, so
+  the same handlers run them. A refusal reason that only a derived requirement states is stated (`v_m4`), and
+  `shop spec annotate` lists each in the adapter contract under its operation.
 - **An event** is something that happened, raised by an operation; **an actor** is someone who makes requests.
 - **A graph declaration** (`graph batches.start`) puts a graph behind a port: its entry is the operation it names
   and its exits are that operation's outcomes. It holds the requirements of each group whose `graph:` line, under
@@ -177,7 +183,7 @@ graph      = "graph" service "." operation ;
 | `v_m1` | a line's word names no element of the model (through the vocabulary of its capability's module) |
 | `v_m2` | a request names a parameter its operation does not declare, or a value outside the parameter's values |
 | `v_m3` | a requester the operation's `by` does not include |
-| `v_m4` | a refusal reason no line states |
+| `v_m4` | a refusal reason that no line and no derived requirement states |
 | `w_m5` | a lifecycle transition no line causes (a warning) |
 | `v_m6` | a line sets a status by a transition the lifecycle does not allow |
 | `v_m7` | an operation no line requests |
@@ -190,6 +196,7 @@ graph      = "graph" service "." operation ;
 | `v_use_case_twice` | two use cases of one operation |
 | `v_use_case_adds_unheld`, `v_use_case_removes_unheld` | a use case adds, or removes, an element no aggregate holds |
 | `v_restates_derived` | a requirement says what a derived requirement says (one logical form): retire it, as the model says it |
+| `v_derived_unparsed` | a derived requirement does not parse, so nothing tests it: the vocabulary has no word for what it says, the operation takes no such parameter, or the relation's cardinality is wrong |
 
 `shop spec rules` prints every rule with its label; [`grammar/rules.md`](../../grammar/rules.md) has each with the
 examples it fails and passes.

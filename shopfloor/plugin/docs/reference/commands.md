@@ -1728,7 +1728,8 @@ capability                       spec/capabilities/<name>.md                    
 Writes, under each operation of each adapter contract (`spec/adapters/cli.toml`), the requirements that govern it:
 each requirement whose trigger requests the operation, its refusals among them, as
 `requirements = ["<capability>#r<n>: <line>", ...]`
-([adapter contracts](adapters.md)). It prints each contract it wrote (`annotated`) or found
+([adapter contracts](adapters.md)), then each requirement the structure of an aggregate gives for it, by its own name
+(`shop spec derive`). It prints each contract it wrote (`annotated`) or found
 current (`current`) and exits 0.\
 Synopsis: `shop spec annotate [<adapter contract> ...] [--check]`
 
@@ -2208,7 +2209,8 @@ reads `features/` (or `--dir`).
 ### `shop features generate`
 
 Writes `features/<capability>.feature` from each codified capability (all of them when none is named): one scenario a
-group, tagged `@g<n> @r<n>`. Feature files are never edited by hand.\
+group, tagged `@g<n> @r<n>`, then one for each requirement the structure of an aggregate gives for an operation the
+capability specifies, tagged with its name ([the domain model](domain-model.md#the-syntax)). Feature files are never edited by hand.\
 Synopsis: `shop features generate [--check] [--preview FILE] [--root ROOT] [CAPABILITY ...]`
 
 - `--check`: write nothing; fail naming each file that differs from what it would write.

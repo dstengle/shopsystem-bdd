@@ -139,6 +139,7 @@ class Model(SpecReading, WorkReading, RequestReading, DomainReading, CatalogueRe
         self.read_restated()
         self.read_universal()
         self.read_capabilities()
+        self.read_derived()      # i1600
         self.read_features()
         self.read_decisions()
         self.read_records()
