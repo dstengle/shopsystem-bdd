@@ -93,7 +93,7 @@ values     = value { "|" value } ;                     (ordered: value { "<" val
 lifecycle  = "lifecycle" name ":" trans { ";" trans } ;
 trans      = value "→" value ;
 relations  = "relations:" rel { ";" rel } ;
-rel        = phrase "→" name { "|" name } "(" card ")" ;
+rel        = phrase "→" name { "|" name } "(" card [ "," "derived" ] ")" ;
 card       = "one" | "many" | "one, optional" | "one or more" ;
 aggregate  = "aggregate" name NL { "  holds:" name { ";" name } NL } ;
 service    = "service" name NL { "  operation" op [ "by" actor { "," actor } ] [ "outcomes:" outcomes ] NL
@@ -118,7 +118,9 @@ graph      = "graph" service "." operation ;
 - **A relation** is a phrase, its target objects and a cardinality: `one`, `one or more`, `many` (none among them) or
   `one, optional`. `has → K` reads "the K of x" and "its K";
   `holds → K` reads "x holds a K"; a single preposition (`under → tag`) reads "a note under a tag"; any other phrase
-  is a state verb's, named in the vocabulary.
+  is a state verb's, named in the vocabulary. `derived` after the cardinality (`depends on → job (many, derived)`) marks
+  a relation that is worked out from others and kept nowhere: a job depends on every job reached through its needs. A
+  line may say it as any other; the structure of an aggregate gives no requirement for it.
 - **An aggregate** is a thing changed and saved as one with its parts. It is named after the object that is its root,
   and its `holds:` line names the elements that are its parts; an element is a part of at most one aggregate. It names
   no operation, port or caller.
@@ -159,8 +161,8 @@ graph      = "graph" service "." operation ;
   A relation of a part to its own kind (`job needs → job`) gives `reference` and `dependent` too. The other one is said by
   the kind of the part that a use case of it takes as a parameter (`need`, a kind of job): "a job with a need that is not
   in the product", "a need that a job needs". A relation to several objects (`→ subdomain | bounded context`) requires
-  none of them alone. The words are the vocabulary's; an aggregate whose noun has no `This:` is said "a tag that no note
-  holds". Each is given for what the model says, whether or not the operation has a parameter for it: where one is not
+  none of them alone, and one marked `derived` gives none of the five. The words are the vocabulary's; an
+  aggregate whose noun has no `This:` is said "a tag that no note holds". Each is given for what the model says, whether or not the operation has a parameter for it: where one is not
   true of the operation (`If the person declares a job without a holder`), the relation's cardinality is wrong, and is
   `one, optional`.
 

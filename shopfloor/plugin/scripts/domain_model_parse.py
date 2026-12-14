@@ -41,6 +41,7 @@ class Relation:
     phrase: str
     targets: tuple
     card: str
+    derived: bool = False   # worked out from other relations and kept nowhere (`(many, derived)`, i1604)
 
 
 @dataclass
@@ -240,11 +241,11 @@ class Reader:
         return out
 
     def relation(self, n, segment):
-        found = re.match(r"^(.+?)\s*(?:→|->)\s*(.+?)\s*\(([^)]*)\)$", segment.strip())
+        found = re.match(r"^(.+?)\s*(?:→|->)\s*(.+?)\s*\(([^)]*?)\s*(,\s*derived\s*)?\)$", segment.strip())
         if not found or " ".join(found.group(3).split()) not in CARDS:
-            self.refuse(n, "a relation is `<phrase> → <object> (one | many | one, optional | one or more)`: %s" % segment.strip())
+            self.refuse(n, "a relation is `<phrase> → <object> (%s[, derived])`: %s" % (" | ".join(CARDS), segment.strip()))
         targets = tuple(t.strip() for t in found.group(2).split("|"))
-        return Relation(found.group(1).strip(), targets, " ".join(found.group(3).split()))
+        return Relation(found.group(1).strip(), targets, " ".join(found.group(3).split()), bool(found.group(4)))
 
     def lifecycle(self, n, obj, text):
         name, sep, rest = text.partition(":")
@@ -263,8 +264,7 @@ class Reader:
         found = re.match(r"^([^(]+)\((.*?)\)\s*(?:by\s+(.*?))?\s*(?:outcomes:(.*))?$", text)
         if not found:
             self.refuse(n, "an operation is `operation <name>(<parameter>, ...)`: %s" % text)
-        raw = []
-        flags = []
+        raw, flags = [], []
         for p in (p.strip() for p in found.group(2).split(",") if p.strip()):
             flag = re.match(r"^(.+?)\s*\(flag\)$", p)     # a boolean parameter: "with the X", "without the X"
             if flag:

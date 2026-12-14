@@ -1,5 +1,5 @@
-"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r214; i1598-i1600),
-each a `work_queue_world.local` that takes only a step of a scenario of one of their groups (`group`). The world is the
+"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r215;
+i1598-i1600, i1604), each a `work_queue_world.local` that takes only a step of a scenario of one of their groups (`group`). The world is the
 domain-model fixture's spec (tests/scripts/fixtures/domain-model/: the notes service, its objects note and tag), the
 notes module holding the group's model lines too (`WORLDS`), written at the When: an aggregate a1 (the note) that holds
 the element e1, a shelf no model declares in g204 and the tag elsewhere; a second one, a2 (a shelf), that holds the tag
@@ -8,8 +8,9 @@ in g205; a use case u1 of an operation o1, `notes.shelve`, which the notes servi
 aggregate named after a shelf (the root) no model declares; and in g212 the aggregate's use case `notes.archive`, which
 removes the tag, and the requirement r1 the When writes into the notebook (`RESTATING`), which says what its
 derived requirement d1 says; in g213 a link the operation `notes.label` takes none of, which the vocabulary has no word
-for, so that its derived requirement d1 has no parse; and in g214 a reason r1 of `notes.archive`, "note outside the tag",
-which the derived requirement d1 alone gives. The file's name
+for, so that its derived requirement d1 has no parse; in g214 a reason r1 of `notes.archive`, "note outside the tag",
+which the derived requirement d1 alone gives; and in g215 a relation of the note to the note, marked derived, that the
+vocabulary has no word for, so that a requirement it gave would have no parse. The file's name
 comes after checking_handlers_annotate's, which takes a Given of an operation and is tried after it.
 
 The Givens say only what the world is; the When runs `spec check`; the Thens read its exit and the rows it printed
@@ -34,9 +35,12 @@ WORLDS = {"g204": "aggregate note\n  holds: tag; shelf\n",
           "g211": "aggregate shelf\n  holds: tag\n",
           "g212": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
           "g213": "object link\n" + HOLDS.replace("tag", "link") + "use case notes.label: removes link\n",
-          "g214": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
+          "g214": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n",
+          "g215": "aggregate tag\n  holds: note\nuse case notes.archive: removes note\n"}
 ARCHIVE = "  operation archive(note)  outcomes: done\n"
-REASON = ARCHIVE.replace("done", "done | refused: note outside the tag")      # g214's r1
+CARRIES = "  relations: carries → tag (many)\n"
+REWRITTEN = {"g214": (ARCHIVE, ARCHIVE.replace("done", "done | refused: note outside the tag")),      # r1
+             "g215": (CARRIES, CARRIES.replace("\n", "; follows → note (many, derived)\n"))}
 # a requirement of the same logical form as the derived `tag/presence/notes.archive`, in the notebook's last group
 RESTATING = """- [r10] If the person archives a note that no tag holds, then the notes service shall refuse the request and name the
   note.
@@ -83,9 +87,10 @@ def runs(step):
     model = next(p for p in spec_modules.files(step.repo) if p.stem == "notes")
     assert FENCE in model.read_text(), model.read_text()
     model.write_text(model.read_text().replace(FENCE, FENCE + WORLDS[group(step)], 1))
-    if group(step) == "g214":
-        assert ARCHIVE in model.read_text(), model.read_text()
-        model.write_text(model.read_text().replace(ARCHIVE, REASON, 1))
+    if group(step) in REWRITTEN:
+        written, rewritten = REWRITTEN[group(step)]
+        assert written in model.read_text(), model.read_text()
+        model.write_text(model.read_text().replace(written, rewritten, 1))
     if group(step) == "g212":
         notebook = lay.capability("notebook")
         notebook.write_text(notebook.read_text().rstrip("\n") + "\n" + RESTATING)

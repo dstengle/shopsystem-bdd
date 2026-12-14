@@ -13,7 +13,8 @@ a use case adds or removes, by the requirement's `basis`:
 A relation of E to itself gives `reference` and `dependent` alone, the linked one said by the kind of E a parameter of a
 use case of E takes (a need, a kind of job: "a job with a need that is not in the product", "a need that a job needs"),
 else by its own noun (`Words.kin`, i1600). A relation to an element outside the aggregate gives none but by `cardinality`
-and `form`; one to one of several objects requires none of them alone. A derived requirement is named by its
+and `form`; one to one of several objects requires none of them alone; one marked `derived`, worked out from others and
+kept nowhere, gives none (i1604). A derived requirement is named by its
 aggregate, its basis, the operation and what it is derived from (`product/reference/product.declare-job/product-actor`),
 never by an `r<n>`, as no capability holds it. Its words are the vocabulary's (`Words`): the operation's verb by its
 frame, the actor its `by` allows, the nouns. `by_form` keys them by their logical form, which a requirement that
@@ -171,9 +172,9 @@ class Words:
 
 
 def _links(model, name):
-    """(relation, target) of each relation of the object `name`."""
+    """(relation, target) of each relation of the object `name` that is kept: none marked `derived` (i1604)."""
     obj = model.objects.get(name)
-    return [(rel, t) for rel in (obj.relations if obj else ()) for t in rel.targets]
+    return [(rel, t) for rel in (obj.relations if obj else ()) if not rel.derived for t in rel.targets]
 
 
 def _form(model, name):
