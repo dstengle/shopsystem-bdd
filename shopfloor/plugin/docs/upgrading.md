@@ -60,6 +60,15 @@ request that starts the driver, and the session follows it.
 - **To stay with the batch workflow**, type "Keep the batch workflow as this repository's batch driver." The session
   sets `batch.driver` to `batch-workflow`. A driver your settings already name is followed as before.
 
+## From 0.77 to 0.78
+
+**No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
+to the new plugin." The upgrade records the release; your repository is read as it is.
+
+**The domain model can hold structural rules (0.78.0).** Declare `aggregate <object>` with the parts it holds and a `use case` line for each operation that adds or removes one, and `shop spec derive <aggregate>` prints the requirements that structure gives: what a part refers to, what it must have, its form, and that it is there to be removed. `shop features generate` writes their scenarios. Nothing changes in a specification that declares no aggregate.
+
+**When you declare an aggregate (0.78.0).** A requirement you wrote that says the same as a derived one now fails `shop spec check` (`v_restates_derived`): retire it. Read what `shop spec derive` prints first, as a relation marked `one` now means one is required: write `(one, optional)` for a thing that may have none, and `(many, derived)` for a relation worked out from others.
+
 ## From 0.76 to 0.77
 
 **No upgrade step of its own.** Update the plugin (`/plugin`), restart the session and type "Upgrade this repository
