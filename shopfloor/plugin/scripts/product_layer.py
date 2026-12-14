@@ -37,6 +37,11 @@ def empty():
     return {"id": None, "purpose": None, "actors": [], "jobs": {}}
 
 
+def name_of(job):
+    """A job's name: the last part of its id, as product_trace's `name_of` reads it."""
+    return str(job).strip().rpartition("/")[2]
+
+
 def conforms(statement):
     """Whether a job statement is of the job statement form."""
     return FORM.fullmatch(statement.strip()) is not None

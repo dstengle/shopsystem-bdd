@@ -9,9 +9,8 @@ a bounded context, each job it holds. A job a bounded context holds is unassigne
 product, by the text it is held under (b988, r96); one it does not hold is refused naming it, as a job outside the
 product when no job of the product has its name (`outside`, r97, which product_trace calls too); a drop of what the
 product does not hold is refused naming it (b812, product r64-r67), the reason `<what> outside the product`, and a bounded context whose id is not of the context id form naming the id (r63)."""
-from model_product import name_of
 from plumbing.shop_refused import Refused
-from product_layer import FORM
+from product_layer import FORM, name_of
 from product_map import conformed
 
 

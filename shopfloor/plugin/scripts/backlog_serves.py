@@ -17,7 +17,7 @@ from pathlib import Path
 import product_store
 import spec_read
 from backlog_items import Refused, commit, find, items, label
-from model_product import name_of
+from product_layer import name_of
 
 GROUP = re.compile(r"^(?P<cap>[a-z0-9]+(?:-[a-z0-9]+)*)#(?P<g>g[1-9]\d*)$")
 
@@ -37,7 +37,7 @@ def _job(root, job):
     """The job and what is said of the product, refused when it is not a job's name or id, and, while the product
     exists (its product file is kept), when the product does not hold it (drafting r92): the reason `job outside the
     product`, naming the job. A job is held when the product holds a job of its name, by its name or its id, as `spec
-    check` reads it (model_product's `name_of`, drafting r97); a product file not of the product form, which `spec
+    check` reads it (product_layer's `name_of`, drafting r97); a product file not of the product form, which `spec
     check` only warns of, checks nothing and is said, naming the file (drafting r96, b803)."""
     if not spec_read.JOB.match(job):
         raise Refused("work line: --serves: %r is not a job's name or id" % job)
