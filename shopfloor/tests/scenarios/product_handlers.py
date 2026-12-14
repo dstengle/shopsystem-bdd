@@ -164,7 +164,7 @@ def runs(step):
         if said and said not in w["before"]["actors"] and mentioned(w, statement or kinds["job"]) not in w["outside"]:
             w["before"]["actors"].append(said)
         w["supplied"] = None if "product actor" in kinds or "product actor" in step.context.get("absent", []) else (
-            said or "the %s user" % mentioned(w, statement or kinds["job"]))    # a job is declared with an actor (r62)
+            said or "the %s user" % mentioned(w, statement or kinds["job"]))    # a job is declared with an actor
         if w["supplied"] and w["supplied"] not in w["before"]["actors"] and mentioned(
                 w, statement or kinds["job"]) not in w["outside"]:
             w["before"]["actors"].append(w["supplied"])
@@ -180,10 +180,11 @@ def runs(step):
     elif step.term == "`spec actor`":
         args = ["actor", value(w, kinds["product actor"])]
     else:
-        args = ["job", value(w, kinds["job"])]
+        absent = step.context.get("absent", [])      # what the When says the job is declared without (i1545)
+        args = ["job"] + ([] if "id" in absent else [value(w, kinds["job"])])
         args += ["--actor", value(w, kinds["product actor"])] if "product actor" in kinds else []
         args += ["--actor", w["supplied"]] if w.get("supplied") else []
-        args += ["--statement", w["statement"]]
+        args += [] if "job statement" in absent else ["--statement", w["statement"]]
         args += ["--needs", value(w, kinds["need"])] if "need" in kinds else []
     step.context["product_when"] = list(step.names)
     step.context["result"] = step.run("spec", *args)
