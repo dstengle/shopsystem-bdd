@@ -2,46 +2,43 @@
 <text> [--needs <j> ...]` (b602, product r1-r7), `spec subdomain <id> --type <t> [--serves <j> ...]` and `spec context
 <id> --addresses <s> ... [--shop <shop>]` (b642, product r15, r19, r98-r102): the product service's operations declare,
 declare actor, declare job, declare subdomain and declare context requested on the command line, each product_layer's
-or product_map's over the product product_store keeps, committed, and what is kept printed. A refusal names the parameter, which the CLI adapter spells as its option (`--statement`, `--actor`,
-`--needs`, `--type`, `--serves`, `--addresses`: their dests are the parameters' names)."""
+or product_map's, which product_use_case's `change` loads the product for and keeps, and what is kept printed. A
+refusal names the parameter, which the CLI adapter spells as its option (`--statement`, `--actor`, `--needs`,
+`--type`, `--serves`, `--addresses`: their dests are the parameters' names)."""
 import product_layer
 import product_map
-import product_store
+from product_use_case import change
 
 
 def cmd_product(args):
-    product = product_layer.declare(product_store.read(args.root), args.id, args.purpose)
-    product_store.kept(args.root, product, "spec product: %s" % args.id)
+    change(args.root, "spec product: %s" % args.id, product_layer.declare, args.id, args.purpose)
     print("declared the product %s" % args.id)
     return 0
 
 
 def cmd_actor(args):
-    product = product_layer.declare_actor(product_store.read(args.root), args.product_actor)
-    product_store.kept(args.root, product, "spec actor: %s" % args.product_actor)
+    change(args.root, "spec actor: %s" % args.product_actor, product_layer.declare_actor, args.product_actor)
     print("declared the product actor %s" % args.product_actor)
     return 0
 
 
 def cmd_job(args):
-    product = product_layer.declare_job(product_store.read(args.root), args.id, args.product_actor or [],
-                                        args.job_statement, args.need or [])
-    product_store.kept(args.root, product, "spec job: %s" % args.id)
+    change(args.root, "spec job: %s" % args.id, product_layer.declare_job, args.id, args.product_actor or [],
+           args.job_statement, args.need or [])
     print("declared the job %s" % args.id)
     return 0
 
 
 def cmd_subdomain(args):
-    product = product_map.declare_subdomain(product_store.read(args.root), args.id, args.subdomain_type,
-                                            args.job or [])
-    product_store.kept(args.root, product, "spec subdomain: %s" % args.id)
+    change(args.root, "spec subdomain: %s" % args.id, product_map.declare_subdomain, args.id, args.subdomain_type,
+           args.job or [])
     print("declared the subdomain %s" % args.id)
     return 0
 
 
 def cmd_context(args):
-    product = product_map.declare_context(product_store.read(args.root), args.id, args.subdomain or [], args.shop)
-    product_store.kept(args.root, product, "spec context: %s" % args.id)
+    change(args.root, "spec context: %s" % args.id, product_map.declare_context, args.id, args.subdomain or [],
+           args.shop)
     print("declared the bounded context %s%s" % (args.id, " kept by %s" % args.shop if args.shop else
                                                  ", a third-party provider"))
     return 0

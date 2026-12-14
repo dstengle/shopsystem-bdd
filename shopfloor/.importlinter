@@ -164,6 +164,7 @@ forbidden_modules =
     product_store
     product_trace
     product_trace_cli
+    product_use_case
     readiness_bar
     readiness_before
     readiness_bound
