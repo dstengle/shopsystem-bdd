@@ -2003,28 +2003,6 @@ an aggregate holds an element that no domain model holds
   model_element("entry").
   ```
 
-## v_aggregate_rootless
-
-an aggregate is named after no object of the domain model
-
-- Purpose: An aggregate is named after the object that is its root, so a misspelt root is seen.
-- Since: i1599
-- Severity: error
-- Implemented in: `scripts/model.lp`
-- Cited by: no line
-- Fails on:
-
-  ```prolog
-  aggregate_root("m.md:3: aggregate quue","quue").
-  ```
-
-- Passes on:
-
-  ```prolog
-  aggregate_root("m.md:3: aggregate queue","queue").
-  obj_module("queue","tracking").
-  ```
-
 ## v_aggregate_shared
 
 two aggregates hold one element
@@ -2135,27 +2113,6 @@ a use case removes an element that no aggregate holds
   ```prolog
   use_case_removes("m.md:3: use case queue.drop","entry").
   aggregate_holds("m.md:4: aggregate queue","entry").
-  ```
-
-## v_restates_derived
-
-a requirement restates one the structure of an aggregate gives
-
-- Purpose: A structural rule is said once, by the domain model: a requirement of the same logical form as one derived from an aggregate is a second statement of it.
-- Since: i1599
-- Severity: error
-- Implemented in: `scripts/model.lp`
-- Cited by: no line
-- Fails on:
-
-  ```prolog
-  says_derived("c#r1","queue/presence/queue.drop").
-  ```
-
-- Passes on:
-
-  ```prolog
-  aggregate_root("m.md:3: aggregate queue","queue").
   ```
 
 ## v_pb1
