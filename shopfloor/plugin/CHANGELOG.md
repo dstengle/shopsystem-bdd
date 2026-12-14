@@ -81,6 +81,9 @@ been renamed or retired since.
   the operation, tagged with its name (`@product/presence/product.drop-job`), and `shop spec annotate` lists it under its
   operation. `shop spec check` fails one that does not parse (`v_derived_unparsed`), and a refusal reason one states needs
   no line of its own. A part linked to its own kind (`job needs → job`) now gives requirements too.
+- **A relation of the domain model that is worked out from others is marked `derived`** (i1604), in the brackets of its
+  cardinality: `depends on → job (many, derived)`. A line may still say it; the structure of an aggregate gives no
+  requirement for it, so `shop spec derive` prints none.
 
 ## 0.77.0: the shop's pages are searched, a requirement's page says why it is here and what tests it, and a skill reviews an interface in a browser
 

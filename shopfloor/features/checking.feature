@@ -1943,3 +1943,14 @@ Feature: Checking
     And the derived requirement d1 gives the reason r1
     When the person validates this specification
     Then the specification service completes this request
+
+  @g215 @r215
+  Scenario: A relation marked derived passes the check
+    Given a use case u1
+    And an element e1
+    And the use case u1 removes the element e1
+    And an aggregate a1
+    And the aggregate a1 holds the element e1
+    And the element e1 reaches the element e1
+    When the person validates this specification
+    Then the specification service completes this request

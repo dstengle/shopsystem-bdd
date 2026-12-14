@@ -2053,6 +2053,7 @@ requirements = [
   "checking#r212: While a requirement restates a derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.",
   "checking#r213: While a derived requirement has no parse, if the person validates this specification, then the specification service shall fail the check and name the derived requirement.",
   "checking#r214: While a derived requirement gives a reason, when the person validates this specification, the specification service shall complete the request.",
+  "checking#r215: While a use case removes an element and an aggregate holds the element and the element reaches the element, when the person validates this specification, the specification service shall complete the request.",
   "decisions#r1: While a design-decision is not `superseded` or `rejected` and the design-decision has no tier, when the person validates this specification, the specification service shall return `w_untiered`.",
   "decisions#r2: While the tier of a design-decision is `check` and no test enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d6`.",
   "decisions#r3: While the tier of a design-decision is `requirement` and no requirement enforces the design-decision, if the person validates this specification, then the specification service shall fail the check and name `v_d7`.",

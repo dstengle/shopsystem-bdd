@@ -589,6 +589,9 @@ the domain model `spec/modules/specification.md` holds:
 ### [g214] A refusal reason a derived requirement gives needs no requirement of its own
 - [r214] While a derived requirement gives a reason, when the person validates this specification, the specification service shall complete the request.
 
+### [g215] A relation marked derived passes the check
+- [r215] While a use case removes an element and an aggregate holds the element and the element reaches the element, when the person validates this specification, the specification service shall complete the request.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

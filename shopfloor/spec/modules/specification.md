@@ -433,6 +433,7 @@ object element
   relations: has → element form (one, optional)
   relations: requires → element (many)
   relations: links to → element (many)
+  relations: reaches → element (many)
 
 object contract kind of artifact
   relations: holds → operation | property | requirement (many)

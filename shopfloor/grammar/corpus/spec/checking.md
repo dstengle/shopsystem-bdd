@@ -3048,3 +3048,19 @@ shall [x3: agent the person (constant), x4: specification "the specification of 
   response
     complete(e2, subject: x5, object: x6)
 ```
+
+## r215
+From: i1604 r215.
+
+```reading
+While a use case removes an element and an aggregate holds the element and the element reaches the element, when the person validates this specification, the specification service shall complete the request.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: use case, x2: element, x3: aggregate]
+    remove(subject: x1, object: x2)
+    in(x2, x3)
+    reach#4(subject: x2, object: x2)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    complete(e2, subject: x6, object: x7)
+```
