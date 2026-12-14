@@ -405,15 +405,6 @@ Feature: Product
     And the product service keeps the job j1
     And the product service completes this request
 
-  @g45 @r45
-  Scenario: A product actor a bounded context maps is not dropped
-    Given a product actor p1
-    And a bounded context b1
-    And the bounded context b1 holds the product actor p1
-    When the person drops the product actor p1
-    Then the product service refuses this request
-    And the product service names the bounded context b1
-
   @g46 @r46
   Scenario: A subdomain is dropped from the product
     Given a subdomain s1
@@ -455,24 +446,6 @@ Feature: Product
     Then this product does not hold the job j1
     And the product service does not keep the job j1
     And the product service completes this request
-
-  @g54 @r54
-  Scenario: A job a bounded context holds is not dropped
-    Given a job j1
-    And a bounded context b1
-    And the bounded context b1 holds the job j1
-    When the person drops the job j1
-    Then the product service refuses this request
-    And the product service names the bounded context b1
-
-  @g55 @r55
-  Scenario: A job a subdomain serves is not dropped
-    Given a subdomain s1
-    And a job j1
-    And the subdomain s1 serves the job j1
-    When the person drops the job j1
-    Then the product service refuses this request
-    And the product service names the subdomain s1
 
   @g56 @r56
   Scenario: A product actor is dropped from the product
@@ -535,22 +508,6 @@ Feature: Product
     When the person drops the bounded context b1
     Then the product service refuses this request
     And the product service names the id i1
-
-  @g66 @r66
-  Scenario: A subdomain the product does not hold is not dropped
-    Given a subdomain s1
-    And this product does not hold the subdomain s1
-    When the person drops the subdomain s1
-    Then the product service refuses this request
-    And the product service names the subdomain s1
-
-  @g67 @r67
-  Scenario: A bounded context the product does not hold is not dropped
-    Given a bounded context b1
-    And this product does not hold the bounded context b1
-    When the person drops the bounded context b1
-    Then the product service refuses this request
-    And the product service names the bounded context b1
 
   @g68 @r68
   Scenario: A job only an item's groups serve is traced with the item
@@ -874,28 +831,6 @@ Feature: Product
     And the product service names the job j1
     And the product service names `job outside the product`
 
-  @g98 @r98
-  Scenario: While the product has an id, a subdomain of a type outside the subdomain type form is refused
-    Given an id i1
-    And this product has the id i1
-    And a subdomain type s2
-    And the subdomain type s2 does not conform to the subdomain type form
-    And a subdomain s1
-    When the person declares the subdomain s1 with the subdomain type s2
-    Then the product service refuses this request
-    And the product service names the subdomain type s2
-
-  @g99 @r99
-  Scenario: While the product has an id, a subdomain serving a job the product does not hold is refused
-    Given an id i1
-    And this product has the id i1
-    And a job j1
-    And this product does not hold the job j1
-    And a subdomain s1
-    When the person declares the subdomain s1 with the job j1
-    Then the product service refuses this request
-    And the product service names the job j1
-
   @g100 @r100
   Scenario: While the product has an id, a bounded context whose id is out of the context id form is not declared
     Given an id i1
@@ -906,17 +841,6 @@ Feature: Product
     When the person declares the bounded context b1 with the id i2
     Then the product service refuses this request
     And the product service names the id i2
-
-  @g101 @r101
-  Scenario: While the product has an id, a bounded context addressing a subdomain the product does not hold is refused
-    Given an id i1
-    And this product has the id i1
-    And a subdomain s1
-    And this product does not hold the subdomain s1
-    And a bounded context b1
-    When the person declares the bounded context b1 with the subdomain s1
-    Then the product service refuses this request
-    And the product service names the subdomain s1
 
   @g102 @r102
   Scenario: While the product has an id, a bounded context that addresses no subdomain is not declared
@@ -1001,6 +925,15 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the job j1
 
+  @product/dependent/product.drop-actor/bounded-context-holds
+  Scenario: Refused while a bounded context holds a product actor, if the person drops the product actor
+    Given a product actor p1
+    And a bounded context b1
+    And the bounded context b1 holds the product actor p1
+    When the person drops the product actor p1
+    Then the product service refuses this request
+    And the product service names the bounded context b1
+
   @product/presence/product.drop-actor
   Scenario: Refused when the person drops a product actor that is not in the product
     Given a product actor p1
@@ -1018,6 +951,24 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the job j1
 
+  @product/dependent/product.drop-job/subdomain-serves
+  Scenario: Refused while a subdomain serves a job, if the person drops the job
+    Given a subdomain s1
+    And a job j1
+    And the subdomain s1 serves the job j1
+    When the person drops the job j1
+    Then the product service refuses this request
+    And the product service names the subdomain s1
+
+  @product/dependent/product.drop-job/bounded-context-holds
+  Scenario: Refused while a bounded context holds a job, if the person drops the job
+    Given a job j1
+    And a bounded context b1
+    And the bounded context b1 holds the job j1
+    When the person drops the job j1
+    Then the product service refuses this request
+    And the product service names the bounded context b1
+
   @product/presence/product.drop-job
   Scenario: Refused when the person drops a job that is not in the product
     Given a job j1
@@ -1025,3 +976,79 @@ Feature: Product
     When the person drops the job j1
     Then the product service refuses this request
     And the product service names the job j1
+
+  @product/cardinality/product.declare-subdomain/id
+  Scenario: Refused when the person declares a subdomain without an id
+    Given a subdomain s1
+    When the person declares the subdomain s1 without an id
+    Then the product service refuses this request
+
+  @product/cardinality/product.declare-subdomain/subdomain-type
+  Scenario: Refused when the person declares a subdomain without a subdomain type
+    Given a subdomain s1
+    When the person declares the subdomain s1 without a subdomain type
+    Then the product service refuses this request
+
+  @product/form/product.declare-subdomain/subdomain-type
+  Scenario: Refused when the person declares a subdomain with a subdomain type that does not conform to the subdomain type form
+    Given a subdomain type s2
+    And the subdomain type s2 does not conform to the subdomain type form
+    And a subdomain s1
+    When the person declares the subdomain s1 with the subdomain type s2
+    Then the product service refuses this request
+    And the product service names the subdomain type s2
+
+  @product/reference/product.declare-subdomain/job
+  Scenario: Refused when the person declares a subdomain with a job that is not in the product
+    Given a job j1
+    And this product does not hold the job j1
+    And a subdomain s1
+    When the person declares the subdomain s1 with the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
+
+  @product/cardinality/product.declare-context/id
+  Scenario: Refused when the person declares a bounded context without an id
+    Given a bounded context b1
+    When the person declares the bounded context b1 without an id
+    Then the product service refuses this request
+
+  @product/reference/product.declare-context/subdomain
+  Scenario: Refused when the person declares a bounded context with a subdomain that is not in the product
+    Given a subdomain s1
+    And this product does not hold the subdomain s1
+    And a bounded context b1
+    When the person declares the bounded context b1 with the subdomain s1
+    Then the product service refuses this request
+    And the product service names the subdomain s1
+
+  @product/cardinality/product.declare-context/subdomain
+  Scenario: Refused when the person declares a bounded context without a subdomain
+    Given a bounded context b1
+    When the person declares the bounded context b1 without a subdomain
+    Then the product service refuses this request
+
+  @product/dependent/product.drop-subdomain/bounded-context-addresses
+  Scenario: Refused while a bounded context addresses a subdomain, if the person drops the subdomain
+    Given a bounded context b1
+    And a subdomain s1
+    And the bounded context b1 addresses the subdomain s1
+    When the person drops the subdomain s1
+    Then the product service refuses this request
+    And the product service names the bounded context b1
+
+  @product/presence/product.drop-subdomain
+  Scenario: Refused when the person drops a subdomain that is not in the product
+    Given a subdomain s1
+    And this product does not hold the subdomain s1
+    When the person drops the subdomain s1
+    Then the product service refuses this request
+    And the product service names the subdomain s1
+
+  @product/presence/product.drop-context
+  Scenario: Refused when the person drops a bounded context that is not in the product
+    Given a bounded context b1
+    And this product does not hold the bounded context b1
+    When the person drops the bounded context b1
+    Then the product service refuses this request
+    And the product service names the bounded context b1

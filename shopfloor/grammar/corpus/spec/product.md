@@ -566,21 +566,6 @@ shall [x1: agent the person (constant), x5: artifact the job statement form (con
     complete(e3, subject: x6, object: x8)
 ```
 
-## r45
-From: b795 r45.
-
-```reading
-While a bounded context holds a product actor, if the person drops the product actor, then the product service shall refuse the request and name the bounded context.
-shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  while [x1: bounded context, x2: product actor]
-    in(x2, x1)
-  if
-    request(e1, product.drop actor, subject: x3, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
-```
-
 ## r46
 From: b795 r46.
 
@@ -654,36 +639,6 @@ shall [x1: agent the person (constant), x3: service the product service (constan
       in(x2, x4)
       keep(e2, subject: x3, object: x2)
     complete(e3, subject: x3, object: x5)
-```
-
-## r54
-From: b795 r54.
-
-```reading
-While a bounded context holds a job, if the person drops the job, then the product service shall refuse the request and name the bounded context.
-shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  while [x1: bounded context, x2: job]
-    in(x2, x1)
-  if
-    request(e1, product.drop job, subject: x3, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
-```
-
-## r55
-From: b795 r55.
-
-```reading
-While a subdomain serves a job, if the person drops the job, then the product service shall refuse the request and name the subdomain.
-shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  while [x1: subdomain, x2: job]
-    serve#2(subject: x1, object: x2)
-  if
-    request(e1, product.drop job, subject: x3, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
 ```
 
 ## r56
@@ -784,36 +739,6 @@ shall [x1: agent the person (constant), x4: artifact the context id form (consta
   response
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x3)
-```
-
-## r66
-From: b812 r66.
-
-```reading
-If the person drops a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: subdomain]
-    not
-      in(x2, x3)
-    request(e1, product.drop subdomain, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
-## r67
-From: b812 r67.
-
-```reading
-If the person drops a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: bounded context]
-    not
-      in(x2, x3)
-    request(e1, product.drop context, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
 ```
 
 ## r68
@@ -1277,42 +1202,6 @@ shall [x1: agent the person (constant), x3: product "the product this bounded co
     name(e4, subject: x5, object: x7)
 ```
 
-## r98
-Retires: r16. From: b987 r98.
-
-```reading
-While this product has an id, if the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.
-shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: artifact the subdomain type form (constant), x7: service the product service (constant), x8: request "the request the trigger makes" (indexical)]
-  while [x2: id]
-    of(x2, x1)
-  if [x4: subdomain, x5: subdomain type]
-    not
-      conforms(x5, x6)
-    request(e1, product.declare subdomain, subject: x3, object: x4)
-    param(e1, subdomain type, x5)
-  response
-    refuse(e2, subject: x7, object: x8)
-    name(e3, subject: x7, object: x5)
-```
-
-## r99
-Retires: r17. From: b987 r99.
-
-```reading
-While this product has an id, if the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.
-shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x2: id]
-    of(x2, x1)
-  if [x4: subdomain, x5: job]
-    not
-      in(x5, x1)
-    request(e1, product.declare subdomain, subject: x3, object: x4)
-    param(e1, job, x5)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x5)
-```
-
 ## r100
 Retires: r37. From: b987 r100.
 
@@ -1330,24 +1219,6 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
   response
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x5)
-```
-
-## r101
-Retires: r21. From: b987 r101.
-
-```reading
-While this product has an id, if the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
-shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x2: id]
-    of(x2, x1)
-  if [x4: bounded context, x5: subdomain]
-    not
-      in(x5, x1)
-    request(e1, product.declare context, subject: x3, object: x4)
-    param(e1, subdomain, x5)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x5)
 ```
 
 ## r102

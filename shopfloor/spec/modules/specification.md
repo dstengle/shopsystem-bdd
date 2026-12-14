@@ -12,12 +12,13 @@ The bounded context's specification: its domain model, vocabulary, requirements 
 
 ```model
 object bounded context
-  relations: has → job | fact | index file | requirement grammar | channel (many); holds → upstream entry | term (many)
+  relations: has → fact | index file | requirement grammar | channel (many); holds → upstream entry | term (many)
+  relations: has → job (many, derived)
   relations: has → contract (many)
   relations: has → id (one)
   attributes: availability: available | unreachable
   attributes: health: sound | failing
-  relations: addresses → subdomain (many); is hosted by → shop (one)
+  relations: addresses → subdomain (one or more); is hosted by → shop (one, optional)
   relations: holds → job | product actor (many)
 
 object capability kind of file
@@ -165,7 +166,7 @@ object preposition
 object job
   relations: has → id (one); has → job statement (one); has → product actor (one or more); needs → job (many); depends on → job (many, derived)
   attributes: coordination: port request | long-running process | saga
-  relations: reaches → requirement | capability | bounded context (many)
+  relations: reaches → requirement | capability | bounded context (many, derived)
   relations: has → earlier assignment (many)
   relations: has → holder (one, optional)
 
@@ -555,7 +556,7 @@ object product form kind of artifact
 object subdomain
   relations: has → id (one); has → subdomain type (one); serves → job (many)
 
-object subdomain type kind of text
+object subdomain type kind of text in the subdomain type form
 
 object subdomain type form kind of artifact
 
@@ -857,6 +858,7 @@ object root kind of element
 
 aggregate product
   holds: product actor; job
+  holds: product actor; job; subdomain; bounded context
 
 use case product.declare actor: adds product actor
 
@@ -865,4 +867,12 @@ use case product.declare job: adds job
 use case product.drop actor: removes product actor
 
 use case product.drop job: removes job
+
+use case product.declare subdomain: adds subdomain
+
+use case product.declare context: adds bounded context
+
+use case product.drop subdomain: removes subdomain
+
+use case product.drop context: removes bounded context
 ```
