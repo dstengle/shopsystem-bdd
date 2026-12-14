@@ -1954,3 +1954,24 @@ Feature: Checking
     And the element e1 reaches the element e1
     When the person validates this specification
     Then the specification service completes this request
+
+  @g216 @r216
+  Scenario: A scenario of a derived requirement passes the check
+    Given a scenario s1
+    And a feature f1
+    And the feature f1 has the scenario s1
+    And a derived requirement d1
+    And the derived requirement d1 has the scenario s1
+    When the person validates this specification
+    Then the specification service completes this request
+
+  @g217 @r217
+  Scenario: A scenario of neither a requirement group nor a derived requirement fails the check
+    Given a scenario s1
+    And no requirement group has the scenario s1
+    And a feature f1
+    And the feature f1 has the scenario s1
+    And no derived requirement has the scenario s1
+    When the person validates this specification
+    Then the specification service fails this check
+    And the specification service names the scenario s1

@@ -644,10 +644,11 @@ two groups of a capability share features, condition and trigger
 
 ## v_s1
 
-a scenario names no group
+a scenario names no group and no derived requirement
 
-- Purpose: Every scenario is generated from a group, so no test exists that the specification does not ask for.
+- Purpose: Every scenario is generated from a group or from a requirement an aggregate's structure gives, so no test exists that the specification does not ask for.
 - Since: b123
+- Changed: i1607
 - Severity: error
 - Implemented in: `scripts/model.lp`, `scripts/readiness_bar.py`
 - Cited by: no line

@@ -14,7 +14,7 @@ Say you add a scenario to `features/items.feature` by hand, with no `@g<n>` tag,
 
 ```console
 $ shop spec check --limit 1
-v_s1  a scenario names no group  (1)
+v_s1  a scenario names no group and no derived requirement  (1)
     features/items.feature:An empty backlog listed returns nothing
 warning w_example  a requirement holds example data: a code or quoted string that names no declared constant  (41)
     capability/missingmass.io/shopsystem/shopsystem-bdd/analysis-tools#r37, .venv/bin/python
@@ -26,7 +26,7 @@ warning w_uncited_obs  an observation no initiative cites  (16)
 ```
 
 Each block is one rule: its code, its label, how many things break it, then those things by id. `v_s1` says every
-scenario must come from a group of requirement lines. The fix is to write the line (with Claude, as an item) and let
+scenario must come from a group of requirement lines, or from a requirement an aggregate's structure gives. The fix is to write the line (with Claude, as an item) and let
 `shop features generate` write its scenario. A hand-written scenario has no line behind it, so nothing would keep it
 true.
 
@@ -140,7 +140,7 @@ A group is one requirement line and the one scenario generated from it.
 | `v15l` | a group has more than one statement | Join them into one line, `shall A and B`, or split the group. |
 | `v15m` | a given line is not example data | Write it as `the <words> <name> holds` with one code span, or `holds:` with a table or docstring under it. |
 | `v15n` | two groups of a capability share features, condition and trigger | Join the two lines into one: `shall A and B`. |
-| `v_s1` | a scenario names no group | Delete the hand-written scenario; write a line and run `shop features generate`. |
+| `v_s1` | a scenario names no group and no derived requirement | Delete a hand-written scenario, and write a line for it. One tagged with a derived requirement the model no longer gives goes when you run `shop features generate`. |
 | `v_s2` | a scenario is generated from more than one group | Run `shop features generate` to write the feature again. |
 | `v_s3` | a group has no scenario | Run `shop features generate`. If the group still has none, its line holds a construct the step words cannot say yet; reword it. |
 | `v_s4` | a requirement of a codified capability is in no group, or in two | Put each `- [r<n>]` under exactly one `### [g<n>]`. |
