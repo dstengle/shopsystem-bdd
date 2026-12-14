@@ -87,9 +87,50 @@ def test_an_operation_with_no_word_and_an_aggregate_with_no_use_case(tmp_path):
     model = "aggregate note\n  holds: tag\nuse case notes.label: adds tag\naggregate tag\nobject tag board\n"
     root = _context(tmp_path, model)
     assert spec_derive.derive(root, "tag") == []
-    found, = spec_derive.derive(root, "note")     # the fixture's tag is `of` one note, and labels a note with a tag
-    assert (found.name, found.text) == ("note/cardinality/notes.label/note", "If the person labels a note with a tag "
+    found, = spec_derive.derive(root, "note")     # the fixture's tag is `of` one note, the object of "labels"
+    assert (found.name, found.text) == ("note/cardinality/notes.label/note", "If the person labels with a tag "
                                         "and without a note, %s." % REFUSES)
+
+
+TWO_SLOTS = """aggregate note
+  holds: link; tag
+object link form kind of artifact
+object board kind of text in the link form
+object link
+  relations: cites → tag (one); on → board (one)
+use case notes.pin: adds link
+"""
+
+
+def _pins(tmp_path, *frames):
+    """{basis/source: text} of what pinning a link gives, the verb's frames `frames`, and whether each reads."""
+    root = _context(tmp_path, TWO_SLOTS)
+    words = layout.located(root).vocabulary / "notes.md"
+    frame = "Frame: <actor> pins <link>."
+    assert frame in words.read_text()
+    words.write_text(words.read_text().replace(frame, " ".join("Frame: %s." % f for f in frames)))
+    found = {d.name.replace("/notes.pin", "").partition("/")[2]: d.text for d in spec_derive.derive(root, "note")}
+    return found, {name for name, text in found.items() if spec_language.parse(root, text).tree is not None}
+
+
+def test_a_linked_element_the_frame_has_a_place_for_is_said_there(tmp_path):
+    found, read = _pins(tmp_path / "tag", "<actor> pins <link> under <tag>")
+    assert found["reference/tag"] == "If the person pins a link under a tag that no note holds, %s and name the tag." \
+        % REFUSES
+    assert found["cardinality/tag"] == "If the person pins a link without a tag, %s." % REFUSES
+    assert "reference/tag" in read
+    found, read = _pins(tmp_path / "board", "<actor> pins <link> on <board>")
+    assert found["form/board"] == ("If the person pins a link on a board that does not conform to the link form, "
+                                   "%s and name the board." % REFUSES)
+    assert found["cardinality/board"] == "If the person pins a link without a board, %s." % REFUSES
+    assert "form/board" in read
+
+
+def test_a_required_element_is_left_out_by_the_frame_that_has_no_place_for_it(tmp_path):
+    found, read = _pins(tmp_path, "<actor> pins <link> under <tag>", "<actor> pins <link>")
+    assert found["cardinality/tag"] == "If the person pins a link without a tag, %s." % REFUSES
+    assert found["reference/tag"].startswith("If the person pins a link under a tag that no note holds, ")
+    assert {"cardinality/tag", "reference/tag"} <= read
 
 
 def test_by_form_keys_the_derived_requirements_that_read(tmp_path):

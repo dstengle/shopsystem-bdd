@@ -89,27 +89,35 @@ class Words:
             return [default % ident.rpartition(".")[2]]
         return list(found.fields.frames) or [default % spec_frames.s3(found.fields)]
 
-    def asks(self, ident, part, said=None, clause="", extra="", without=""):
-        """`<actor> <verb> <part>` of the operation `ident`: its frame, the part said as `said` (a part by default)
-        with `clause` after it, then the parameter `extra` it is asked with and the one `without` it is asked
-        without. A part the frame has no place for is a parameter itself."""
+    def asks(self, ident, part, said=None, clause="", other=None, misfit="", without=None):
+        """`<actor> <verb> <part>` of the operation `ident`: its frame, the part said as `said` (a part by default) with
+        `clause` after it, the element `other` it is asked with, `misfit` after it, and the one `without` it is asked
+        without. The part and `other` are said in the frame's place for each, else as a parameter ("with a tag").
+        `without` is never said in the frame: the first frame with no place for it, else its place and the preposition
+        before it left out. Without the verb's own object ("labels with a tag and without a note") the grammar reads
+        no such request, and the requirement has no form."""
         service, _, name = ident.rpartition(".")
         found = self.model.services.get(service)
         op = found.operation(name) if found else None
         subject = op.object if op and op.object else part
-        said = (said or _a(self.noun(part))) + clause
         frames = self.frames("operation", ident, "<actor> %%s <%s>" % subject)
-        own = (part, self.noun(part))
-        frame = next((f for f in frames if any(slot in own for slot in SLOT.findall(f))), frames[0])
-        slots = SLOT.findall(frame)
 
-        def word(slot):
-            slot = slot.group(1)
-            return self.actor(op) if slot in ("actor", "agent") else said if slot in own else _a(self.noun(slot))
-        text = SLOT.sub(word, frame).rstrip(".")
-        given = [] if any(slot in own for slot in slots) else [said]
-        given += [extra] if extra else []
-        phrases = (["with " + " and ".join(given)] if given else []) + (["without " + without] if without else [])
+        def place(frame, element):
+            return next((slot for slot in SLOT.findall(frame) if slot in (element, self.noun(element))), None)
+        frame = max(frames, key=lambda f: (bool(place(f, part)), not (without and place(f, without))))
+        if without and place(frame, without):
+            frame = re.sub(r"(?: (?:%s))? <%s>" % ("|".join(spec_frames.PREPOSITIONS), re.escape(place(frame, without))),
+                           "", frame)
+        given, places = [], {"actor": self.actor(op), "agent": self.actor(op)}
+        for element, words in ((part, (said or _a(self.noun(part))) + clause),
+                               (other, _a(self.noun(other)) + misfit if other else "")):
+            if element and place(frame, element):
+                places[place(frame, element)] = words
+            elif element:
+                given.append(words)
+        text = SLOT.sub(lambda slot: places.get(slot[1]) or _a(self.noun(slot[1])), frame).rstrip(".")
+        phrases = (["with " + " and ".join(given)] if given else []) + \
+                  (["without " + _a(self.noun(without))] if without else [])
         return " ".join([text] + [" and ".join(phrases)] * bool(phrases))
 
     def relates(self, obj, rel, target):
@@ -153,15 +161,15 @@ def _added(words, aggregate, held, case):
     """(basis, what it is derived from, text) of what adding the part gives."""
     model, part, op, outside = words.model, case.element, case.operation, words.outside(aggregate)
     for rel, target in _links(model, part):
-        noun = _a(words.noun(target))
         if target in held:
-            yield "reference", _slug(target), "If %s, %s" % (words.asks(op, part, extra=noun + outside),
+            yield "reference", _slug(target), "If %s, %s" % (words.asks(op, part, other=target, misfit=outside),
                                                               words.refuses(op, target))
         if rel.card in REQUIRED and len(rel.targets) == 1:
-            yield "cardinality",_slug(target), "If %s, %s" % (words.asks(op, part, without=noun), words.refuses(op))
+            yield "cardinality", _slug(target), "If %s, %s" % (words.asks(op, part, without=target), words.refuses(op))
         if target not in held and _form(model, target):
-            misfit = "%s that does not conform to %s" % (noun, _the(words.noun(_form(model, target))))
-            yield "form", _slug(target), "If %s, %s" % (words.asks(op, part, extra=misfit), words.refuses(op, target))
+            misfit = " that does not conform to %s" % _the(words.noun(_form(model, target)))
+            yield "form", _slug(target), "If %s, %s" % (words.asks(op, part, other=target, misfit=misfit),
+                                                        words.refuses(op, target))
     if _form(model, part):
         misfit = " that does not conform to %s" % _the(words.noun(_form(model, part)))
         yield "form", _slug(part), "If %s, %s" % (words.asks(op, part, clause=misfit), words.refuses(op, part))
