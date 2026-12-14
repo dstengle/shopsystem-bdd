@@ -8,7 +8,7 @@ module: specification
 specifies: service scenarios
 language: codified-2
 retired: [g14, r14, g26, r26, g27, r27, g33, r33, g34, r34, g35, r35, g2, r2]
-unbuilt: []
+unbuilt: [r56]
 ---
 
 # Scenarios
@@ -329,4 +329,7 @@ the feature file `features/shelf.feature` holds:
     Scenario: Lending
       When the person lends a book
 ```
+
+### [g56] A requirement an aggregate's structure gives has a scenario
+- [r56] While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.
 

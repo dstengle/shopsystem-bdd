@@ -8,7 +8,7 @@ module: specification
 specifies: service language
 language: codified-2
 retired: []
-unbuilt: []
+unbuilt: [r9, r10]
 ---
 
 # Aggregates
@@ -37,4 +37,10 @@ The requirements that the structure of an aggregate gives, read from the domain 
 
 ### [g8] The requirements of an aggregate outside the domain model are refused
 - [r8] If the person derives the requirements of an aggregate that this specification does not hold, then the specification service shall refuse the request and name the aggregate.
+
+### [g9] Adding a part that links to its own kind gives the refusal of one the aggregate does not hold
+- [r9] While a use case adds an element and an aggregate holds the element and the element links to the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `reference`.
+
+### [g10] Removing a part that its own kind links to gives the refusal while one does
+- [r10] While a use case removes an element and an aggregate holds the element and the element links to the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `dependent`.
 

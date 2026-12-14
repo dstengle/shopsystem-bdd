@@ -1009,3 +1009,19 @@ shall [x5: agent the person (constant), x6: service the scenarios service (const
     not [x8: file]
       change(e5, subject: x6, object: x8)
 ```
+
+## r56
+From: i1600 r56.
+
+```reading
+While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.
+shall [x3: agent the person (constant), x5: service the scenarios service (constant)]
+  while [x1: capability, x2: derived requirement]
+    of(x2, x1)
+  when [x4: feature]
+    of(x4, x1)
+    request(e1, scenarios.generate, subject: x3, object: x4)
+  response [x6: scenario]
+    of(x6, x2)
+    keep(e2, subject: x5, object: x6)
+```
