@@ -76,3 +76,13 @@ always [x3: front page "the front page of the shop the request is made in" (inde
     for(x2, x3)
     of(x2, x1)
 ```
+
+## U23
+From: i1545 U23.
+
+```reading
+A job never depends on the job.
+never []
+  holds [x1: job]
+    depend on(subject: x1, object: x1)
+```

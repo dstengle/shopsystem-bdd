@@ -163,11 +163,11 @@ object recipient
 object preposition
 
 object job
-  relations: has → id (one); has → job statement (one); has → product actor (many); needs → job (many); depends on → job (many)
+  relations: has → id (one); has → job statement (one); has → product actor (one or more); needs → job (many); depends on → job (many, derived)
   attributes: coordination: port request | long-running process | saga
   relations: reaches → requirement | capability | bounded context (many)
   relations: has → earlier assignment (many)
-  relations: has → holder (one)
+  relations: has → holder (one, optional)
 
 object index entry kind of text
 
@@ -538,10 +538,10 @@ object product
   relations: holds → product detail (many)
   relations: holds → subdomain | bounded context (many)
 
-object product actor kind of text
+object product actor kind of text in the product actor form
   relations: is called → actor (many)
 
-object job statement kind of text
+object job statement kind of text in the job statement form
 
 object job statement form kind of artifact
 
@@ -853,4 +853,15 @@ object derived requirement kind of text
 object element form kind of artifact
 
 object root kind of element
+
+aggregate product
+  holds: product actor; job
+
+use case product.declare actor: adds product actor
+
+use case product.declare job: adds job
+
+use case product.drop actor: removes product actor
+
+use case product.drop job: removes job
 ```

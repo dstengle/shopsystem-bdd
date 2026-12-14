@@ -46,54 +46,6 @@ shall [x1: agent the person (constant), x6: service the product service (constan
     complete(e3, subject: x6, object: x8)
 ```
 
-## r4
-From: b602 r4.
-
-```reading
-If the person declares a job with a job statement that does not conform to the job statement form, then the product service shall refuse the request and name the job statement.
-shall [x1: agent the person (constant), x4: artifact the job statement form (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: job, x3: job statement]
-    not
-      conforms(x3, x4)
-    request(e1, product.declare job, subject: x1, object: x2)
-    param(e1, job statement, x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
-```
-
-## r5
-From: b602 r5.
-
-```reading
-If the person declares a job with a product actor that is not in the product, then the product service shall refuse the request and name the product actor.
-shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: job, x3: product actor]
-    not
-      in(x3, x4)
-    request(e1, product.declare job, subject: x1, object: x2)
-    param(e1, product actor, x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
-```
-
-## r6
-From: b602 r6.
-
-```reading
-If the person declares a job with a need that is not in the product, then the product service shall refuse the request and name the need.
-shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
-  if [x2: job, x3: need]
-    not
-      in(x3, x4)
-    request(e1, product.declare job, subject: x1, object: x2)
-    param(e1, need, x3)
-  response
-    refuse(e2, subject: x5, object: x6)
-    name(e3, subject: x5, object: x3)
-```
-
 ## r7
 From: b602 r7.
 
@@ -704,20 +656,6 @@ shall [x1: agent the person (constant), x3: service the product service (constan
     complete(e3, subject: x3, object: x5)
 ```
 
-## r53
-From: b795 r53.
-
-```reading
-If the person drops a need that a job needs, then the product service shall refuse the request and name the job.
-shall [x1: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: need, x3: job]
-    need(subject: x3, object: x2)
-    request(e1, product.drop job, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x3)
-```
-
 ## r54
 From: b795 r54.
 
@@ -761,21 +699,6 @@ shall [x1: agent the person (constant), x3: service the product service (constan
       in(x2, x4)
       keep(e2, subject: x3, object: x2)
     complete(e3, subject: x3, object: x5)
-```
-
-## r57
-From: b795 r57.
-
-```reading
-While a job has a product actor, if the person drops the product actor, then the product service shall refuse the request and name the job.
-shall [x3: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  while [x1: job, x2: product actor]
-    of(x2, x1)
-  if
-    request(e1, product.drop actor, subject: x3, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x1)
 ```
 
 ## r58
@@ -847,20 +770,6 @@ shall [x1: agent the person (constant), x3: product "the product this bounded co
     name(e3, subject: x7, object: x5)
 ```
 
-## r62
-Retires: r14. From: b813 r62.
-
-```reading
-If the person declares a job with a job statement and without a product actor, then the product service shall refuse the request.
-shall [x1: agent the person (constant), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: job, x3: job statement]
-    request(e1, product.declare job, subject: x1, object: x2)
-    param(e1, job statement, x3)
-    noparam(e1, product actor)
-  response
-    refuse(e2, subject: x4, object: x5)
-```
-
 ## r63
 From: b812 r63.
 
@@ -875,36 +784,6 @@ shall [x1: agent the person (constant), x4: artifact the context id form (consta
   response
     refuse(e2, subject: x5, object: x6)
     name(e3, subject: x5, object: x3)
-```
-
-## r64
-From: b812 r64.
-
-```reading
-If the person drops a job that is not in the product, then the product service shall refuse the request and name the job.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: job]
-    not
-      in(x2, x3)
-    request(e1, product.drop job, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
-```
-
-## r65
-From: b812 r65.
-
-```reading
-If the person drops a product actor that is not in the product, then the product service shall refuse the request and name the product actor.
-shall [x1: agent the person (constant), x3: product "the product this bounded context belongs to" (indexical), x4: service the product service (constant), x5: request "the request the trigger makes" (indexical)]
-  if [x2: product actor]
-    not
-      in(x2, x3)
-    request(e1, product.drop actor, subject: x1, object: x2)
-  response
-    refuse(e2, subject: x4, object: x5)
-    name(e3, subject: x4, object: x2)
 ```
 
 ## r66
@@ -1484,23 +1363,6 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
     request(e1, product.declare context, subject: x3, object: x4)
     param(e1, id, x5)
     noparam(e1, subdomain)
-  response
-    refuse(e2, subject: x6, object: x7)
-    name(e3, subject: x6, object: x4)
-```
-
-## r103
-Retires: r72. From: b987 r103.
-
-```reading
-While this product has an id, if the person declares a product actor that does not conform to the product actor form, then the product service shall refuse the request and name the product actor.
-shall [x1: product "the product this bounded context belongs to" (indexical), x3: agent the person (constant), x5: artifact the product actor form (constant), x6: service the product service (constant), x7: request "the request the trigger makes" (indexical)]
-  while [x2: id]
-    of(x2, x1)
-  if [x4: product actor]
-    not
-      conforms(x4, x5)
-    request(e1, product.declare actor, subject: x3, object: x4)
   response
     refuse(e2, subject: x6, object: x7)
     name(e3, subject: x6, object: x4)
