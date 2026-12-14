@@ -25,6 +25,7 @@ from dataclasses import dataclass
 import domain_model
 import spec_frames
 import spec_grammar4
+import spec_held
 import spec_language
 import spec_lf
 import spec_vocabulary
@@ -246,14 +247,27 @@ def derive(root, aggregate):
     return list(out.values())
 
 
+def every(root):
+    """The derived requirements of every aggregate the domain model declares, once a held state."""
+    return spec_held.memo(root, ("spec_derive.every",), lambda: [
+        d for name in dict.fromkeys(a.name for a in domain_model.load(root).aggregates) for d in derive(root, name)])
+
+
+def forms(root):
+    """(derived requirement, logical form, refusal) of each of `every`: a form and None, or None and why it has none."""
+    out = []
+    for d in every(root):
+        parsed = spec_language.parse(root, d.text)
+        form = spec_lf.form(spec_grammar4.load(root)[0], parsed.tree) if parsed.tree is not None else None
+        out.append((d, form, None if form is not None else parsed.refusal))
+    return out
+
+
 def by_form(root):
     """{logical form, as `spec parse --form` writes it: [the name of each derived requirement of it]} of every
     aggregate the domain model declares; one whose words the vocabulary does not say yet has no form."""
     out = {}
-    for name in dict.fromkeys(a.name for a in domain_model.load(root).aggregates):
-        for d in derive(root, name):
-            tree = spec_language.parse(root, d.text).tree
-            if tree is not None:
-                form = spec_lf.show(spec_lf.form(spec_grammar4.load(root)[0], tree))
-                out.setdefault(form, []).append(d.name)
+    for d, form, _ in forms(root):
+        if form is not None:
+            out.setdefault(spec_lf.show(form), []).append(d.name)
     return out
