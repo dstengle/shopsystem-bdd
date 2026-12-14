@@ -8,7 +8,7 @@ import html
 import itertools
 
 import spec_page_capability
-from model_product import name_of
+from product_layer import name_of
 
 CITING = ("## Notes", "## Requirements")        # the sections of an item that hold its notes and its lines
 CITED = {"quote": "The person said, in", "design-decision": "It stands on"}

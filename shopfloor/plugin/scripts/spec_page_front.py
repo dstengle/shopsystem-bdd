@@ -11,8 +11,8 @@ from dataclasses import dataclass, field
 
 import product_store
 import spec_batch_merges
-from model_product import name_of
 from plumbing.shop_refused import Refused
+from product_layer import name_of
 from spec_page_html import Noting, Page, Writer, split
 from spec_page_names import order
 from spec_page_shell import HOME, anchor, box_of, shell, titled
