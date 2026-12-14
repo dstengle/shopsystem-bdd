@@ -8,7 +8,7 @@ quoted string naming no declared constant (spec_example, w_example); given_condi
 is not example data (spec_read_given, v15m). `spec/universal.md` in `codified-2` gives the universal conditions (in
 any other language it is v_p0), `spec/restated.json` the 0.29 ids a group may restate, and a typed glossary
 (spec_lexicon) the terms with their categories. A scenario of a codified capability names its group by `@g<n>`:
-generates(G, S)."""
+generates(G, S); one of a derived requirement names it by its tag: derives(D, S) (spec_derive_scenarios, i1607)."""
 
 import re
 from collections import Counter
@@ -242,12 +242,23 @@ class SpecReading:
             self.unmentioned.add(uid)
             self.parsed(uid, u.text, universal=True)
 
+    def derived_names(self, cap):
+        """The names of the derived requirements whose scenarios the capability's feature holds, read once."""
+        entry = self.caps[cap]
+        if "derived" not in entry:
+            import spec_derive_scenarios
+            entry["derived"] = {d.name for d in spec_derive_scenarios.of(self.root, entry["name"])}
+        return entry["derived"]
+
     def codified_scenario(self, cap, key, title, tags, s):
-        """generates(G, S) for each @g<n> tag naming a group of the capability."""
+        """generates(G, S) for each @g<n> tag naming a group of the capability, derives(D, S) for each tag that is the
+        name of a derived requirement D whose scenario the capability's feature holds."""
         self.unmentioned.add(s)
         for tag in tags:
             m = re.fullmatch(r"@(g\d+)", tag)
             if not m:
+                if "/" in tag and tag[1:] in self.derived_names(cap):
+                    self.fact("derives", tag[1:], s)
                 continue
             gid = f"{cap}#{m.group(1)}"
             if self.nodes.get(gid) == "requirement-group":

@@ -65,6 +65,7 @@
 #defined aggregate_root/2.  #defined says_derived/2.
 % derived_for(D, O): the derived requirement D is of the operation O; derived_unparsed(D, Why): D has no parse (i1600)
 #defined derived_for/2.  #defined derived_unparsed/2.
+#defined derives/2.               % derives(D, S): scenario S is that of the derived requirement D, in its capability's feature (i1607)
 #defined port_op/1.  #defined outcome/3.  #defined outcome_reason/2.  #defined port_line/1.  #defined core_line/1.
 #defined on_outcome/3.  #defined denies/3.  #defined supports/2.  #defined on_reply/3.  #defined on_reason/3.
 % the product check (model_product, b643): the product file's jobs, actors, subdomains and contexts, and each job's trace
@@ -285,10 +286,10 @@ v15n(G1, G2) :- group_id(G1, C, _), group_id(G2, C, _), member_of(Q1, G1), membe
                 pre(Q2, K), G1 < G2.
 
 % scenarios: one per group, generated (C4, C6, C28)
-label("v_s1", "a scenario names no group").
+label("v_s1", "a scenario names no group and no derived requirement").
 % fail v_s1: node("s","scenario").
 % pass v_s1: node("s","scenario"). generates("g","s").
-v_s1(S) :- node(S, "scenario"), not generated(S).
+v_s1(S) :- node(S, "scenario"), not generated(S), not derives(_, S).
 label("v_s2", "a scenario is generated from more than one group").
 % fail v_s2: generates("g1","s"). generates("g2","s").
 % pass v_s2: generates("g1","s").
@@ -361,7 +362,7 @@ v18d(X) :- foreign(X), not raised_for_any(X).
 
 % ---------------------------------------------------------------- terms (C8, C27)
 % A requirement is in its capability's context; a scenario in its group's or requirement's. A scenario that names
-% neither (v_s1 reports it) is read in the repository's own, the one bounded-context.
+% neither (one of a derived requirement, or one v_s1 reports) is read in the repository's own, the one bounded-context.
 ctx_of(Q, X) :- has_req(C, Q), in(C, X).
 ctx_of(S, X) :- generates(G, S), in(G, C), in(C, X).
 ctx_of(S, X) :- node(S, "scenario"), not generated(S), node(X, "bounded-context").
