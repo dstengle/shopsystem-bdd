@@ -159,12 +159,15 @@ graph      = "graph" service "." operation ;
   | `presence` | the part is removed | If the person drops a job that is not in the product, then ... refuse the request and name the job. |
 
   A relation of a part to its own kind (`job needs → job`) gives `reference` and `dependent` too. The other one is said by
-  the kind of the part that a use case of it takes as a parameter (`need`, a kind of job): "a job with a need that is not
-  in the product", "a need that a job needs". A relation to several objects (`→ subdomain | bounded context`) requires
+  the kind of the part that the operation, or for `dependent` any use case of the part, takes as a parameter (`need`, a
+  kind of job): "a job with a need that is not in the product", "a need that a job needs". A relation to several objects (`→ subdomain | bounded context`) requires
   none of them alone, and one marked `derived` gives none of the five. The words are the vocabulary's; an
-  aggregate whose noun has no `This:` is said "a tag that no note holds". Each is given for what the model says, whether or not the operation has a parameter for it: where one is not
-  true of the operation (`If the person declares a job without a holder`), the relation's cardinality is wrong, and is
-  `one, optional`.
+  aggregate whose noun has no `This:` is said "a tag that no note holds".
+
+  A `reference`, `cardinality` or `form` requirement about another element than the part is given only where the
+  operation has a parameter of that element, or of a kind of it: declaring a bounded context takes no product actor, so
+  nothing is said of one. Where one that is given is not true of the operation (`If the person declares a job without a
+  holder`), the relation's cardinality is wrong, and is `one, optional`.
 
   `shop features generate` writes a scenario of each into the feature of the capability that specifies the operation's
   service (its `specifies:`, one that names the operation first), after its groups', tagged with the derived
