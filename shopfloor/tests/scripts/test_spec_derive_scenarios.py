@@ -1,5 +1,5 @@
 """spec_derive_scenarios (i1600): the capability whose feature holds a derived requirement's scenario, beyond scenarios'
-r56; and a capability left with no other requirement keeping its feature."""
+r56, never a retired one; and a capability left with no other requirement keeping its feature."""
 import re
 import shutil
 
@@ -20,6 +20,12 @@ def _context(tmp_path, model=MODEL):
     path = next(p for p in spec_modules.files(tmp_path) if p.stem == "notes")
     path.write_text(path.read_text().replace("```model\n", "```model\n" + model, 1))
     return tmp_path, layout.located(tmp_path).capability("notebook")
+
+
+def _emptied(path):
+    """The text of the capability at `path` with each of its requirements retired."""
+    text = re.sub(r"(?s)(## Behaviour\n).*", r"\1", path.read_text())
+    return text.replace("retired: []", "retired: [g1, r1]")
 
 
 @pytest.mark.parametrize("specifies, read", [
@@ -47,9 +53,19 @@ def test_one_that_does_not_parse_is_refused_naming_it(tmp_path):
 
 def test_a_capability_of_derived_requirements_alone_keeps_its_feature(tmp_path):
     root, path = _context(tmp_path)
-    text = path.read_text()
-    path.write_text(re.sub(r"(?s)(## Behaviour\n).*", r"\1", text).replace("retired: []", "retired: [g1, r1]"))
+    path.write_text(_emptied(path))
     done = shop_run.run("features", "generate", "--root", root, "notebook")
     assert done.gave("done"), (done.stdout, done.stderr)
     held = layout.located(root).feature("notebook").read_text()
     assert held.count("Scenario: ") == 1 and "  @%s\n" % NAME in held
+
+
+def test_a_retired_capability_holds_none_and_the_live_one_of_its_service_holds_them(tmp_path):
+    root, path = _context(tmp_path)
+    lay = layout.located(root)
+    lay.capability("alpha").write_text(_emptied(path).replace("domain-model/notebook", "domain-model/alpha").replace(
+        "group: service\n", "group: service\nstatus: retired\nretired_by: design-decision/alpha-retired\n"))
+    done = shop_run.run("features", "generate", "--root", root, "alpha", "notebook")
+    assert done.gave("done"), (done.stdout, done.stderr)
+    assert not lay.feature("alpha").exists()
+    assert "  @%s\n" % NAME in lay.feature("notebook").read_text()
