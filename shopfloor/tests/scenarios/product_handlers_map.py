@@ -11,7 +11,8 @@ subdomain type `core`, `central` when a Given says it does not conform to the su
 id `bounded-context/example.org/<i>`, `bounded-context/other.org/<i>` when a Given says the product's id does not cover
 it, without `bounded-context/` when a Given says it does not conform to the context id form (b793); a subdomain's id `<i>`;
 a shop `example.org/shop-<s>`; a bounded context whose When says nothing of a subdomain is given one, so that only what
-the line says is wrong, and none when it says `without a subdomain` (r102, b681); a subdomain known by its id when the When gives one. The Thens read the subdomain
+the line says is wrong, and none when it says `without a subdomain` (r102, b681), as no id and no subdomain type when it says
+`without an id` or `without a subdomain type` (i1605); a subdomain known by its id when the When gives one. The Thens read the subdomain
 (with its type and jobs) or the bounded context (with its subdomains and its shop, none for a provider) back from
 the kept product file, the product of a Given's shop (its id covering the shop's, b706), and what a
 refusal names: the value, with its option but for an id, which is the declared one (r78)."""
@@ -96,15 +97,18 @@ def runs(step):
     (repo / P.REL).parent.mkdir(parents=True, exist_ok=True)
     (repo / P.REL).write_text(P.scripts("product_store").render(held(w, w["context"])) + P.details(w), encoding="utf-8")
     step.context["head"] = W.init(repo)
+    absent = step.context.get("absent", ())     # what the When says it is declared without (r102, i1605)
     if w["context"]:
         ident = value(w, kinds["id"]) if "id" in kinds else context_id(w, kinds["bounded context"])
-        args = ["context", ident]
-        if "subdomain" not in step.context.get("absent", ()):
+        args = ["context"] + ([] if "id" in absent else [ident])
+        if "subdomain" not in absent:
             args += ["--addresses", value(w, kinds["subdomain"]) if "subdomain" in kinds else SUPPLIED]
         args += ["--shop", value(w, kinds["shop"])] if "shop" in kinds else []
     else:
         ident = value(w, kinds["id"]) if "id" in kinds else kinds["subdomain"]
-        args = ["subdomain", ident, "--type", value(w, kinds["subdomain type"]) if "subdomain type" in kinds else "core"]
+        args = ["subdomain"] + ([] if "id" in absent else [ident])
+        if "subdomain type" not in absent:
+            args += ["--type", value(w, kinds["subdomain type"]) if "subdomain type" in kinds else "core"]
         args += ["--serves", value(w, kinds["job"])] if "job" in kinds else []
     w["key"], w["when"] = ident, kinds
     step.context["result"] = step.run("spec", *args)
