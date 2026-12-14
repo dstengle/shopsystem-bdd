@@ -592,6 +592,12 @@ the domain model `spec/modules/specification.md` holds:
 ### [g215] A relation marked derived passes the check
 - [r215] While a use case removes an element and an aggregate holds the element and the element reaches the element, when the person validates this specification, the specification service shall complete the request.
 
+### [g216] A scenario of a derived requirement passes the check
+- [r216] While a feature has a scenario and a derived requirement has the scenario, when the person validates this specification, the specification service shall complete the request.
+
+### [g217] A scenario of neither a requirement group nor a derived requirement fails the check
+- [r217] While a feature has a scenario that no requirement group has and no derived requirement has the scenario, if the person validates this specification, then the specification service shall fail the check and name the scenario.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

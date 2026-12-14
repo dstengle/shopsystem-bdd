@@ -3064,3 +3064,37 @@ shall [x4: agent the person (constant), x5: specification "the specification of 
   response
     complete(e2, subject: x6, object: x7)
 ```
+
+## r216
+From: i1607 r216.
+
+```reading
+While a feature has a scenario and a derived requirement has the scenario, when the person validates this specification, the specification service shall complete the request.
+shall [x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x7: request "the request the trigger makes" (indexical)]
+  while [x1: feature, x2: scenario, x3: derived requirement]
+    of(x2, x1)
+    of(x2, x3)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    complete(e2, subject: x6, object: x7)
+```
+
+## r217
+From: i1607 r217.
+
+```reading
+While a feature has a scenario that no requirement group has and no derived requirement has the scenario, if the person validates this specification, then the specification service shall fail the check and name the scenario.
+shall [x5: agent the person (constant), x6: specification "the specification of this bounded context" (indexical), x7: service the specification service (constant), x8: check "the check the trigger makes" (indexical)]
+  while [x1: feature, x2: scenario]
+    not [x3: requirement group]
+      of(x2, x3)
+    of(x2, x1)
+    not [x4: derived requirement]
+      of(x2, x4)
+  if
+    request(e1, specification.check, subject: x5, object: x6)
+  response
+    fail(e2, subject: x7, object: x8)
+    name(e3, subject: x7, object: x2)
+```
