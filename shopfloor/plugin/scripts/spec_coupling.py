@@ -51,7 +51,7 @@ def _references(model):
     operation."""
     objects = model.objects
     for obj in objects.values():
-        named = {t for r in obj.relations for t in r.targets} | {obj.kind_of}
+        named = {t for r in obj.relations for t in r.targets} | {obj.kind_of, obj.form}
         named |= {t for a in obj.attributes if a.type == "object" for t in a.targets}
         yield from ((obj.module, ("object", n)) for n in named if n in objects)
     for service in model.services.values():

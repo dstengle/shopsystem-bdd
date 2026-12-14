@@ -577,6 +577,12 @@ the domain model `spec/modules/specification.md` holds:
 ### [g210] A use case that adds a part of an aggregate passes the check
 - [r210] While a use case adds an element and an aggregate holds the element, when the person validates this specification, the specification service shall complete the request.
 
+### [g212] A requirement that restates one an aggregate's structure gives fails the check
+- [r212] While a requirement restates a derived requirement, if the person validates this specification, then the specification service shall fail the check and name the requirement and the derived requirement.
+
+### [g211] An aggregate named after no object of the domain model fails the check
+- [r211] While an aggregate has a root and no domain model holds the root, if the person validates this specification, then the specification service shall fail the check and name the aggregate.
+
 ## Dropped
 - design-model-check#r2@0.29: retired with checking#r4 by b370.
 - design-model-check#r3@0.29: retired with checking#r4 by b370.

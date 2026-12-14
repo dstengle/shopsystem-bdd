@@ -109,6 +109,7 @@ def main(argv=None):
     __import__("product_drop_cli").add_parsers(sub)
     __import__("product_trace_cli").add_parser(sub)
     __import__("spec_coupling").add_parser(sub)
+    __import__("spec_derive_cli").add_parser(sub)
     __import__("spec_graph_render").add_parser(sub)
     __import__("shipped_graph").add_parser(sub)
     q = sub.add_parser("prepare", help="print this bounded context's contract in the contract form, writing nothing")
@@ -139,6 +140,7 @@ def main(argv=None):
                **__import__("product_cli").COMMANDS, **__import__("product_assign_cli").COMMANDS,
                **__import__("product_drop_cli").COMMANDS,
                **__import__("product_trace_cli").COMMANDS, **__import__("spec_coupling").COMMANDS,
+               **__import__("spec_derive_cli").COMMANDS,
                **__import__("spec_graph_render").COMMANDS, **__import__("shipped_graph").COMMANDS}[args.cmd]
     return respond("spec", handler, args, checks=args.cmd in ("check", "logic"))
 

@@ -144,8 +144,9 @@ actor the person kind of agent
 ```
 ````
 
-The model holds the structure and no rules: the objects, their attributes, the lifecycle of a note's status, the
-relation of a note to its tags, and the notes service with its three operations. Its `imports:` names the port's
+The model holds the structure and its structural rules: the objects, their attributes, the lifecycle of a note's status
+(which status may follow which), the relation of a note to its tags (how many it may have), and the notes service with
+its three operations. A domain rule, one that needs a sentence, is a requirement line. Its `imports:` names the port's
 module, whose words its lines use. Each operation names its
 parameters (`add(title, tag)`) and the kinds of outcome it has: done, returned, refused with a reason. The syntax is
 in [The domain model](../../reference/domain-model.md).
