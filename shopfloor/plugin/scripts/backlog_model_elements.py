@@ -17,15 +17,17 @@ def restate(body, at, end, header, members):
 
 
 def lone(line):
-    """Whether a model line declares an event, an actor or a graph (i1256), an element of one line and no members
-    (b647)."""
-    return line.startswith(("event ", "actor ", "graph "))
+    """Whether a model line declares an event, an actor, a graph (i1256) or a use case (i1598), an element of one line
+    and no members (b647)."""
+    return line.startswith(("event ", "actor ", "graph ", "use case "))
 
 
 def key(line):
-    """What names an event's or an actor's line: its kind and phrase (the text before the last `:` and any
-    property after `;`) or its name (the text before ` kind of `)."""
+    """What names an event's, an actor's or a use case's line: its kind and phrase (the text before the last `:` and
+    any property after `;`), its name (the text before ` kind of `) or its operation (the text before `:`)."""
     word, _, rest = line.partition(" ")
+    if word == "use":
+        return word, rest.partition(":")[0].strip()
     if word == "event":
         return word, rest.partition(";")[0].rpartition(":")[0].strip()
     return word, rest.partition(" kind of ")[0].strip()

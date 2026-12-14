@@ -62,6 +62,15 @@ been renamed or retired since.
 
 ## Unreleased
 
+- **The domain model declares aggregates and use cases** (i1598). In a module's model block, `aggregate <object>` with a
+  `holds: <element>; <element>` line declares a thing changed and saved as one with its parts, and
+  `use case <service>.<operation>: adds <element>` (or `removes <element>`) what carries out an operation. `shop spec
+  check` fails an aggregate that holds an element no domain model holds (`v_aggregate_undeclared`), an element two
+  aggregates hold (`v_aggregate_shared`), a use case of an operation no service declares (`v_use_case_no_operation`),
+  two use cases of one operation (`v_use_case_twice`) and a use case that adds or removes an element no aggregate holds
+  (`v_use_case_adds_unheld`, `v_use_case_removes_unheld`). [The domain model](docs/reference/domain-model.md) has the
+  syntax.
+
 ## 0.77.0: the shop's pages are searched, a requirement's page says why it is here and what tests it, and a skill reviews an interface in a browser
 
 - `shop work open` on a requirement shows its scenario with a link for the test module that runs it, the item and the merged batch that brought it, the Python files that item's commits changed, and the requirement it replaced or the one in its place; a retired requirement's name opens that requirement in its last words, from its item or from git, and no longer its capability, unless the words are found nowhere; `--json` gives the scenarios as `scenarios` (i1557).

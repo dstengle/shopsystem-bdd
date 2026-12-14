@@ -132,9 +132,10 @@ Read more on its folders: [the layout file and the shop file](reference/layout.m
 
 ### Domain model
 
-The domain model is the shape of a context, with no rules in it: the objects, their attributes and lifecycles, the
-relations between them, the services with the operations an actor may request, the events and the actors. It is
-cut into **modules**, each a cohesive part of the model with its own file and vocabulary layer; a driven port the
+The domain model is the shape of a context: the objects, their attributes and lifecycles, the relations between them,
+the aggregates with the parts each holds, the services with the operations an actor may request, the use cases that
+carry them out, the events and the actors. It holds the structural rules; a rule that needs a sentence is a
+requirement line. It is cut into **modules**, each a cohesive part of the model with its own file and vocabulary layer; a driven port the
 context calls is a **port**. Core, supporting and generic are the product's subdomain types, never a module's.
 
 - **Lives in:** `spec/modules/<module>.md`, one file per module of the context, in a ` ```model ` block.
@@ -149,7 +150,7 @@ service backlog
   operation show(item)  outcomes: returned → the item
 ```
 
-Every rule about these (what `shape` does, when it refuses) is a requirement line; `shop spec check` holds each line to
+Every domain rule about these (what `shape` does, when it refuses) is a requirement line; `shop spec check` holds each line to
 what the model declares, and the model to its lines (an operation with no line, a refusal reason no line states).
 Read more: [The domain model](reference/domain-model.md).
 

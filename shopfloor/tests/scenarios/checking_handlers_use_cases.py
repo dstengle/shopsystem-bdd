@@ -1,0 +1,114 @@
+"""Handlers of checking's scenarios of the aggregates and the use cases the domain model declares (r204-r210; i1598),
+each a `work_queue_world.local` that takes only a step of a scenario of one of their groups (`group`). The world is the
+domain-model fixture's spec (tests/scripts/fixtures/domain-model/: the notes service, its objects note and tag), the
+notes module holding the group's model lines too (`WORLDS`), written at the When: an aggregate a1 (the note) that holds
+the element e1, a shelf no model declares in g204 and the tag elsewhere; a second one, a2 (a shelf), that holds the tag
+in g205; a use case u1 of an operation o1, `notes.shelve`, which the notes service does not declare, in g206 and
+`notes.label` elsewhere, with a second one of it in g207; and in g208 and g209 no aggregate at all. The file's name
+comes after checking_handlers_annotate's, which takes a Given of an operation and is tried after it.
+
+The Givens say only what the world is; the When runs `spec check`; the Thens read its exit and the rows it printed
+under the group's rule (`RULES`): each thing named, bound by `NAMES`, is in one of its rows."""
+import shutil
+import sys
+from pathlib import Path
+
+from plumbing import layout, plugin_home
+
+W = sys.modules["shop_work_queue_world"]
+FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
+FENCE = "```model\n"
+HOLDS = "aggregate note\n  holds: tag\n"
+WORLDS = {"g204": "aggregate note\n  holds: tag; shelf\n",
+          "g205": HOLDS + "object shelf\naggregate shelf\n  holds: tag\n",
+          "g206": HOLDS + "use case notes.shelve: adds tag\n",
+          "g207": HOLDS + "use case notes.label: adds tag\nuse case notes.label: removes tag\n",
+          "g208": "use case notes.label: adds tag\n",
+          "g209": "use case notes.label: removes tag\n",
+          "g210": HOLDS + "use case notes.label: adds tag\n"}
+RULES = {"g204": "v_aggregate_undeclared", "g205": "v_aggregate_shared", "g206": "v_use_case_no_operation",
+         "g207": "v_use_case_twice", "g208": "v_use_case_adds_unheld", "g209": "v_use_case_removes_unheld"}
+NAMES = {"g204": {"a1": "aggregate note", "e1": "shelf"},
+         "g205": {"e1": "tag"},
+         "g206": {"u1": "use case notes.shelve", "o1": ", notes.shelve"},
+         "g207": {"o1": "notes.label"},
+         "g208": {"u1": "use case notes.label", "e1": "tag"},
+         "g209": {"u1": "use case notes.label", "e1": "tag"}}
+
+
+def group(step):
+    found = sys.modules["vocab"].vocab4.requested.scenario(step.request.node)
+    if found is None or Path(found.feature.filename).stem != "checking":
+        return None
+    return next((t for t in found.tags if t in WORLDS), None)
+
+
+def given(step):
+    """Each Given of the groups: the world the When writes says it."""
+    if group(step) is None:
+        return False
+    step.context["aggregates"] = group(step)
+
+
+def runs(step):
+    """`the person validates this specification`: `spec check` in the fixture's spec and features, the group's lines in
+    its notes module, and no CLI contract (its program is not here), so that the lines alone can fail it."""
+    if group(step) is None or step.term != "`spec check`":
+        return False
+    import spec_modules
+    lay = layout.located(step.repo)
+    shutil.copytree(FIXTURE.spec, lay.spec, dirs_exist_ok=True)
+    shutil.copytree(FIXTURE.features, lay.features, dirs_exist_ok=True)
+    shutil.rmtree(lay.adapter_contracts)
+    model = next(p for p in spec_modules.files(step.repo) if p.stem == "notes")
+    assert FENCE in model.read_text(), model.read_text()
+    model.write_text(model.read_text().replace(FENCE, FENCE + WORLDS[group(step)], 1))
+    step.context["result"] = step.run("spec", "check")
+
+
+def rows(step):
+    """The rows `spec check` printed under the group's rule: the lines indented below its heading."""
+    found, inside = [], False
+    for line in step.context["result"].stdout.splitlines():
+        if not line.startswith(" "):
+            inside = line.removeprefix("warning ").split("  ")[0] == RULES[group(step)]
+        elif inside:
+            found.append(line.strip())
+    return found
+
+
+def ran(step):
+    return group(step) is not None and "result" in step.context
+
+
+def then_fails(step):
+    """`the specification service fails this check`: `spec check` exits with an error, one row under the rule."""
+    if not ran(step):
+        return False
+    done = step.context["result"]
+    assert done.returncode != 0 and len(rows(step)) == 1, (done.stdout, done.stderr)
+
+
+def then_names(step):
+    """`the specification service names the aggregate a1` (and the element e1, the use case u1, the operation o1): the
+    row under the rule holds what the name is bound to."""
+    if not ran(step) or step.term not in ("name", "names"):
+        return False
+    wanted = NAMES[group(step)][step.names[-1]]
+    assert any(wanted in row for row in rows(step)), (wanted, step.context["result"].stdout)
+
+
+def then_completes(step):
+    """`the specification service completes this request`: `spec check` finds nothing."""
+    if not ran(step):
+        return False
+    done = step.context["result"]
+    assert done.returncode == 0, (done.stdout, done.stderr)
+
+
+for _template in ("GivenK", "GivenDoes", "GivenDoesNot", "GivenNo", "GivenK_A"):
+    W.local(_template)(given)
+W.local("WhenRuns")(runs)
+W.local("ThenExitsOk")(then_completes)
+W.local("ThenExitsErr")(then_fails)
+W.local("ThenDoes")(then_names)

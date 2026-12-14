@@ -59,6 +59,8 @@
 % the bound check (model_bound; v_pb1-v_pb4, b549)
 % the graph declarations (model_graphs; v_graph_undeclared, v_graph_twice, v_graph_no_operation, i1260)
 #defined graph_decl/2.  #defined joins/2.  #defined node_binding/2.    % graph_decl(D, O): D declares O's graph; joins(G, O): G's graph: line names O
+% the aggregates and the use cases (domain_model_aggregates; v_aggregate_*, v_use_case_*, i1598): A holds the element E; U carries out O
+#defined aggregate_holds/2.  #defined use_case/2.  #defined use_case_adds/2.  #defined use_case_removes/2.  #defined model_element/1.
 #defined port_op/1.  #defined outcome/3.  #defined outcome_reason/2.  #defined port_line/1.  #defined core_line/1.
 #defined on_outcome/3.  #defined denies/3.  #defined supports/2.  #defined on_reply/3.  #defined on_reason/3.
 % the product check (model_product, b643): the product file's jobs, actors, subdomains and contexts, and each job's trace
@@ -583,6 +585,32 @@ label("v_graph_binding_unrequested", "a node binding of the graph adapter contra
 % fail v_graph_binding_unrequested: node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim").
 % pass v_graph_binding_unrequested: node_binding("spec/adapters/graph.toml:1: node queue.claim","queue.claim"). graph_decl("m.md:3: graph queue.start","queue.start"). joins("c#g1","queue.start"). member_of("c#r1","c#g1"). asks("c#r1","queue.claim","the queue service").
 v_graph_binding_unrequested(B) :- node_binding(B, O), not graph_requests(O).
+% the aggregates and the use cases of the domain model (domain_model_aggregates, i1598; decisions 0207, 0208)
+label("v_aggregate_undeclared", "an aggregate holds an element that no domain model holds").
+% fail v_aggregate_undeclared: aggregate_holds("m.md:3: aggregate queue","entry").
+% pass v_aggregate_undeclared: aggregate_holds("m.md:3: aggregate queue","entry"). model_element("entry").
+v_aggregate_undeclared(A, E) :- aggregate_holds(A, E), not model_element(E).
+label("v_aggregate_shared", "two aggregates hold one element").
+% fail v_aggregate_shared: aggregate_holds("m.md:3: aggregate queue","entry"). aggregate_holds("m.md:5: aggregate shelf","entry"). model_element("entry").
+% pass v_aggregate_shared: aggregate_holds("m.md:3: aggregate queue","entry"). model_element("entry").
+v_aggregate_shared(E) :- aggregate_holds(A, E), aggregate_holds(B, E), A != B.
+label("v_use_case_no_operation", "a use case of an operation no service of the domain model declares").
+% fail v_use_case_no_operation: use_case("m.md:3: use case queue.start","queue.start").
+% pass v_use_case_no_operation: use_case("m.md:3: use case queue.start","queue.start"). operation("queue.start").
+v_use_case_no_operation(U, O) :- use_case(U, O), not operation(O).
+label("v_use_case_twice", "two use cases of one operation").
+% fail v_use_case_twice: use_case("m.md:3: use case queue.start","queue.start"). use_case("m.md:4: use case queue.start","queue.start").
+% pass v_use_case_twice: use_case("m.md:3: use case queue.start","queue.start").
+v_use_case_twice(O) :- use_case(U, O), use_case(V, O), U != V.
+aggregated(E)  :- aggregate_holds(_, E).
+label("v_use_case_adds_unheld", "a use case adds an element that no aggregate holds").
+% fail v_use_case_adds_unheld: use_case_adds("m.md:3: use case queue.start","entry").
+% pass v_use_case_adds_unheld: use_case_adds("m.md:3: use case queue.start","entry"). aggregate_holds("m.md:4: aggregate queue","entry").
+v_use_case_adds_unheld(U, E) :- use_case_adds(U, E), not aggregated(E).
+label("v_use_case_removes_unheld", "a use case removes an element that no aggregate holds").
+% fail v_use_case_removes_unheld: use_case_removes("m.md:3: use case queue.drop","entry").
+% pass v_use_case_removes_unheld: use_case_removes("m.md:3: use case queue.drop","entry"). aggregate_holds("m.md:4: aggregate queue","entry").
+v_use_case_removes_unheld(U, E) :- use_case_removes(U, E), not aggregated(E).
 label("v_pb1", "a driven port holds an operation that no core line requests in its response").
 % fail v_pb1: port_op("stock.reserve").
 % pass v_pb1: port_op("stock.reserve"). asks("c#r1","stock.reserve","the notes service"). core_line("c#r1").
@@ -738,7 +766,7 @@ w_example(Q, L)    :- exemplified(Q, L).
 #show v17/1. #show v18d/1.
 #show v_t1/3. #show v_t2/1. #show v_t3/1. #show v_t4/1. #show v_t5/1. #show v_t6/2. #show v_t11/1. #show v_t12/1. #show v_t13/2. #show v_t14/1. #show v_t15/2.
 #show v_t16/2. #show v_t17/2. #show v_t18/2. #show v_t19/2. #show v_t20/2. #show v_t21/2. #show v_t22/2. #show w_unnamed_relation/2.
-#show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_graph_undeclared/2. #show v_graph_twice/1. #show v_graph_no_operation/2. #show v_graph_unbound/1. #show v_graph_binding_no_operation/2. #show v_graph_binding_unrequested/1. #show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
+#show v_m1/3. #show v_m2/2. #show v_m3/2. #show v_m4/2. #show w_m5/4. #show v_m6/4. #show v_m7/1. #show v_m9/4. #show v_graph_undeclared/2. #show v_graph_twice/1. #show v_graph_no_operation/2. #show v_graph_unbound/1. #show v_graph_binding_no_operation/2. #show v_graph_binding_unrequested/1. #show v_aggregate_undeclared/2. #show v_aggregate_shared/1. #show v_use_case_no_operation/2. #show v_use_case_twice/1. #show v_use_case_adds_unheld/2. #show v_use_case_removes_unheld/2.#show v_pb1/1. #show v_pb2/1. #show v_pb3/2. #show v_pb4/1. #show v_m8/2. #show v_a1/2. #show v_a2/2. #show v_a3/2. #show v_a4/2. #show v_a5/2. #show v_a6/2. #show v_c1/2. #show v_c2/1. #show v_c3/1. #show v_c4/2. #show v_r1/2. #show w_r1/2.
 #show v_p0/1. #show v_p1/2. #show v_p2/1. #show v_p3/2.
 #show v_job_elsewhere/2. #show v_need_cycle/2. #show w_unheld_job/1. #show w_unformed_product/2. #show w_untriggered_actor/2. #show w_unplayed_actor/2.
 #show w_unaddressed_sub/1. #show w_unaddressing_ctx/1. #show w_core_provider/2. #show w_unreached_sub/2.

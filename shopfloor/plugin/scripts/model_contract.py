@@ -15,9 +15,9 @@ contract:
     spec/modules/*.md, the domain model, one file a module or driven port
     (frontmatter id, kind `module` or `port`, imports), whose one fenced
     `model` block declares its objects, with their attributes, lifecycles
-    and relations, its services with their operations, its events and its
-    actors (domain_model; the plugin's docs/reference/domain-model.md has
-    the syntax);
+    and relations, its aggregates, its services with their operations, its
+    use cases, its events and its actors (domain_model; the plugin's
+    docs/reference/domain-model.md has the syntax);
     spec/vocabulary/*.md, the words of one module each (frontmatter
     `module:`, else the file's name), and shared.md, the words every module
     reads. Each bullet names one element of the model:
