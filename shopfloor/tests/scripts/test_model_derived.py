@@ -1,12 +1,15 @@
 """The requirements an aggregate's structure gives, in `spec check` and in the adapter contract (i1600), beyond checking's
-r213 and r214: a reason neither a line nor a derived requirement states still fails, and the contract's generated list
-holds each derived requirement of its operation by its own name, checked both ways (v_a5, v_a6)."""
+r213 and r214: a reason neither a line nor a derived requirement states still fails, the contract's generated list
+holds each derived requirement of its operation by its own name, checked both ways (v_a5, v_a6), and a feature without
+the scenario of one is stale (i1607)."""
 import shutil
 
 import adapter_annotate
 import adapter_cli
+import features_generate
 import model_check
 import model_facts
+import shop_run
 import spec_modules
 from plumbing import layout, plugin_home
 
@@ -34,6 +37,17 @@ def _found(root, *codes):
 def test_a_reason_no_requirement_states_still_fails(tmp_path):
     root = _context(tmp_path, " | refused: note outside the tag, shelf full")
     assert _found(root, "v_m4") == [("v_m4", "notes.archive", "shelf full")]
+
+
+def test_a_feature_without_a_derived_requirement_s_scenario_is_stale(tmp_path):
+    """Told as any stale feature is, by `features generate --check`; none is once it is generated, nor fails v_s1 (i1607)."""
+    root = _context(tmp_path)
+    stale = shop_run.run("features", "generate", "--check", "--root", root, "notebook")
+    assert stale.returncode == 1 and "notebook.feature" in stale.stdout + stale.stderr, (stale.stdout, stale.stderr)
+    feature = layout.located(root).feature("notebook")
+    feature.write_text(features_generate.generate(root, layout.located(root).capability("notebook")))
+    assert "@" + NAME in feature.read_text() and _found(root, "v_s1") == []
+    assert shop_run.run("features", "generate", "--check", "--root", root, "notebook").returncode == 0
 
 
 def test_the_adapter_contract_holds_a_derived_requirement_by_its_name(tmp_path):
