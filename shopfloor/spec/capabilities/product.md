@@ -7,7 +7,7 @@ group: service
 module: specification
 specifies: service product
 language: codified-2
-retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103]
+retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101]
 unbuilt: []
 ---
 
@@ -126,17 +126,8 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 ### [g52] A job is dropped from the product
 - [r52] When the person drops a job, the product service shall not keep the job in the product and complete the request.
 
-### [g54] A job a bounded context holds is not dropped
-- [r54] While a bounded context holds a job, if the person drops the job, then the product service shall refuse the request and name the bounded context.
-
-### [g55] A job a subdomain serves is not dropped
-- [r55] While a subdomain serves a job, if the person drops the job, then the product service shall refuse the request and name the subdomain.
-
 ### [g56] A product actor is dropped from the product
 - [r56] When the person drops a product actor, the product service shall not keep the product actor in the product and complete the request.
-
-### [g45] A product actor a bounded context maps is not dropped
-- [r45] While a bounded context holds a product actor, if the person drops the product actor, then the product service shall refuse the request and name the bounded context.
 
 ### [g46] A subdomain is dropped from the product
 - [r46] When the person drops a subdomain, the product service shall not keep the subdomain in the product and complete the request.
@@ -155,12 +146,6 @@ the job statement `j2` holds "When x, the developer wants y, so they can z."
 
 ### [g61] A product actor of the product is not mapped to an actor the domain model does not hold
 - [r61] If the person maps a product actor that is in the product with this bounded context and an actor that the domain model does not hold, then the product service shall refuse the request and name the actor.
-
-### [g66] A subdomain the product does not hold is not dropped
-- [r66] If the person drops a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
-
-### [g67] A bounded context the product does not hold is not dropped
-- [r67] If the person drops a bounded context that is not in the product, then the product service shall refuse the request and name the bounded context.
 
 ### [g63] A bounded context whose id is out of the context id form is not dropped
 - [r63] If the person drops a bounded context whose id does not conform to the context id form, then the product service shall refuse the request and name the id.
@@ -254,17 +239,8 @@ the product detail `p1` holds "v = '😀'"
 ### [g104] While the product has an id, a subdomain whose id is out of the subdomain id form is refused
 - [r104] While this product has an id, if the person declares a subdomain with another id that does not conform to the subdomain id form, then the product service shall refuse the request and name the id.
 
-### [g98] While the product has an id, a subdomain of a type outside the subdomain type form is refused
-- [r98] While this product has an id, if the person declares a subdomain with a subdomain type that does not conform to the subdomain type form, then the product service shall refuse the request and name the subdomain type.
-
-### [g99] While the product has an id, a subdomain serving a job the product does not hold is refused
-- [r99] While this product has an id, if the person declares a subdomain with a job that is not in the product, then the product service shall refuse the request and name the job.
-
 ### [g100] While the product has an id, a bounded context whose id is out of the context id form is not declared
 - [r100] While this product has an id, if the person declares a bounded context with another id that does not conform to the context id form, then the product service shall refuse the request and name the id.
-
-### [g101] While the product has an id, a bounded context addressing a subdomain the product does not hold is refused
-- [r101] While this product has an id, if the person declares a bounded context with a subdomain that is not in the product, then the product service shall refuse the request and name the subdomain.
 
 ### [g102] While the product has an id, a bounded context that addresses no subdomain is not declared
 - [r102] While this product has an id, if the person declares a bounded context with another id and without a subdomain, then the product service shall refuse the request and name the bounded context.
