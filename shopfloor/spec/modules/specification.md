@@ -389,6 +389,7 @@ object operation
   relations: uses → operation (many)
   relations: has → graph declaration (one, optional)
   relations: takes → referent (many)
+  relations: accepts → element (many)
 
 object reading rule kind of rule
 
