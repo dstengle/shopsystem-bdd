@@ -2795,14 +2795,14 @@ requirements = [
 command = "spec derive"
 requirements = [
   "aggregates#r1: When the person derives the requirements of an aggregate, the specification service shall return every derived requirement of the aggregate.",
-  "aggregates#r2: While a use case adds an element and an aggregate holds the element and the aggregate holds a different element that the element links to, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `reference`.",
   "aggregates#r3: While a use case removes an element and an aggregate holds the element and the aggregate holds a different element that links to the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `dependent`.",
-  "aggregates#r4: While a use case adds an element and an aggregate holds the element and the element requires a different element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `cardinality`.",
   "aggregates#r5: While a use case adds an element and an aggregate holds the element and the element has an element form, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `form`.",
   "aggregates#r6: While a use case removes an element and an aggregate holds the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `presence`.",
   "aggregates#r8: If the person derives the requirements of an aggregate that this specification does not hold, then the specification service shall refuse the request and name the aggregate.",
-  "aggregates#r9: While a use case adds an element and an aggregate holds the element and the element links to the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `reference`.",
   "aggregates#r10: While a use case removes an element and an aggregate holds the element and the element links to the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `dependent`.",
+  "aggregates#r11: While an aggregate holds every element and a use case for an operation adds an element and the element links to a different element that the operation accepts, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `reference`.",
+  "aggregates#r12: While a use case for an operation adds an element and an aggregate holds the element and the element requires a different element that the operation accepts, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `cardinality`.",
+  "aggregates#r13: While a use case for an operation adds an element and an aggregate holds the element and the element links to the element and the operation accepts the element, when the person derives the requirements of the aggregate, the specification service shall return a derived requirement whose basis is `reference`.",
 ]
 [operations."specification.derive".parameters]
 aggregate = { positional = 1, example = "product" }
