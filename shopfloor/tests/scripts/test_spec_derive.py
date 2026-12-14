@@ -18,7 +18,7 @@ FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtu
 MODEL = """aggregate note
   holds: link; tag
 object link kind of text in the link form
-  relations: cites → tag (one or more); for → tag (many); on → board (one, optional); replaces → link (one)
+  relations: cites → tag (one or more); for → tag (many); on → board (one, optional)
   relations: seen by → board | tag (one)
 object link form kind of artifact
 object board kind of text in the link form
@@ -131,6 +131,59 @@ def test_a_required_element_is_left_out_by_the_frame_that_has_no_place_for_it(tm
     assert found["cardinality/tag"] == "If the person pins a link without a tag, %s." % REFUSES
     assert found["reference/tag"].startswith("If the person pins a link under a tag that no note holds, ")
     assert {"cardinality/tag", "reference/tag"} <= read
+
+
+def test_of_several_frames_the_one_with_the_linked_elements_place_is_taken(tmp_path):
+    found, read = _pins(tmp_path, "<actor> pins <link>", "<actor> pins <link> under <tag>")
+    assert found["reference/tag"].startswith("If the person pins a link under a tag that no note holds, ")
+    assert found["cardinality/tag"] == "If the person pins a link without a tag, %s." % REFUSES
+    assert {"cardinality/tag", "reference/tag"} <= read
+
+
+OWN = """aggregate note
+  holds: link
+object citation kind of link
+object link
+  relations: %s → link (%s)
+use case notes.pin: adds link
+use case notes.cut: removes link
+"""
+CITATION = "- **citation** (noun) → object citation. A link that a link cites.\n"
+
+
+def _own(tmp_path, phrase, card="many", kin=True):
+    """{basis: text} of the requirements of a link that is linked to a link, a pin taking a citation or not."""
+    root = _context(tmp_path, OWN % (phrase, card))
+    words = layout.located(root).vocabulary / "notes.md"
+    words.write_text(words.read_text() + CITATION)
+    if kin:
+        path = next(p for p in spec_modules.files(root) if p.stem == "notes")
+        path.write_text(path.read_text().replace("pin(link, tag, board)", "pin(link, tag, board, citation)"))
+    found = spec_derive.derive(root, "note")
+    return {d.basis: d.text for d in found}, {d.basis for d in found
+                                              if spec_language.parse(root, d.text).tree is not None}
+
+
+def test_a_part_linked_to_its_own_kind_is_said_by_the_kind_a_use_case_takes(tmp_path):
+    found, read = _own(tmp_path, "cites", "one")
+    assert found == {
+        "reference": "If the person pins a link with a citation that no note holds, %s and name the citation." % REFUSES,
+        "dependent": "If the person cuts a citation that a link cites, %s and name the link." % REFUSES,
+        "presence": "If the person cuts a link that no note holds, %s and name the link." % REFUSES}
+    assert read == set(found)
+
+
+def test_a_part_linked_to_its_own_kind_no_use_case_has_a_word_for(tmp_path):
+    found, read = _own(tmp_path, "cites", kin=False)
+    assert found["reference"] == "If the person pins a link with a link that no note holds, %s and name the link." % REFUSES
+    assert found["dependent"] == "If the person cuts a link that a link cites, %s." % REFUSES
+    assert read == {"dependent", "presence"}        # a pin takes no second link: the check names the reference
+
+
+def test_a_part_linked_to_its_own_kind_by_a_preposition(tmp_path):
+    found, read = _own(tmp_path, "for")
+    assert found["dependent"] == "While a link for a citation exists, if the person cuts the citation, %s." % REFUSES
+    assert "dependent" in read
 
 
 def test_by_form_keys_the_derived_requirements_that_read(tmp_path):

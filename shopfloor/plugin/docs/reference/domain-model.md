@@ -156,7 +156,9 @@ graph      = "graph" service "." operation ;
   | `dependent` | another part has a relation to the part removed | While a job has a product actor, if the person drops the product actor, then ... refuse the request and name the job. |
   | `presence` | the part is removed | If the person drops a job that is not in the product, then ... refuse the request and name the job. |
 
-  A relation of an element to itself gives none, and one to several objects (`→ subdomain | bounded context`) requires
+  A relation of a part to its own kind (`job needs → job`) gives `reference` and `dependent` too. The other one is said by
+  the kind of the part that a use case of it takes as a parameter (`need`, a kind of job): "a job with a need that is not
+  in the product", "a need that a job needs". A relation to several objects (`→ subdomain | bounded context`) requires
   none of them alone. The words are the vocabulary's; an aggregate whose noun has no `This:` is said "a tag that no note
   holds". Each is given for what the model says, whether or not the operation has a parameter for it: where one is not
   true of the operation (`If the person declares a job without a holder`), the relation's cardinality is wrong, and is

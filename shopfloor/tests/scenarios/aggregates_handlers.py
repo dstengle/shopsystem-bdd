@@ -3,7 +3,7 @@ fixture's spec (tests/scripts/fixtures/domain-model/: the notes service, its obj
 link, operations that pin a link, cut one and peel a tag, and their words; at the When the notes module holds the
 group's lines too (`WORLDS`): an aggregate a1 (the note) that holds the element e1, a use case u1 that adds or removes
 e1, and what e1 and e2 are to each other. In g1 a second aggregate, the shelf, has the derived requirement d3; in g8 no
-aggregate is declared.
+aggregate is declared; in g9 and g10 e1 is linked to a link, which a use case of g9 takes as a citation, a kind of link.
 
 The Givens say only what the world is; the When runs `spec derive note --json`; the Thens read the derived requirements
 it returned: the whole of them are the group's (`GIVEN`), each with its name, its basis and its text."""
@@ -17,11 +17,12 @@ from vocab import handler
 W = sys.modules["shop_work_queue_world"]
 FIXTURE = layout.located(layout.located(plugin_home.PLACE).script_tests / "fixtures" / "domain-model")
 FENCE, LIST = "```model\n", "  operation list()"
-OPERATIONS = "  operation pin(link, tag)  outcomes: done\n  operation cut(link)  outcomes: done\n" \
+OPERATIONS = "  operation pin(link, tag, citation)  outcomes: done\n  operation cut(link)  outcomes: done\n" \
              "  operation peel(tag)  outcomes: done\n"
 WORDS = """- **link** (noun) → object link. What a note points at. Plural: links.
 - **the link form** (proper noun) → object link form. How a link is written.
 - **shelf** (noun) → object shelf. Where notes stand. Plural: shelves.
+- **citation** (noun) → object citation. A link that a link cites. Plural: citations.
 - **cite** (verb, state) → relation link.cites. Forms: cites, cited. Frame: <from> cites <to>.
 - **pin** (verb, action) → operation notes.pin. Forms: pins, pinned. Frame: <actor> pins <link>.
 - **cut** (verb, action) → operation notes.cut. Forms: cuts, cut. Frame: <actor> cuts <link>.
@@ -30,6 +31,7 @@ WORDS = """- **link** (noun) → object link. What a note points at. Plural: lin
 PINS, CUTS, PEELS = "use case notes.pin: adds link\n", "use case notes.cut: removes link\n", \
                     "use case notes.peel: removes tag\n"
 LINK, BOTH = "object link\n", "aggregate note\n  holds: link; tag\n"
+OWN = LINK + "  relations: cites → link (many)\nobject citation kind of link\naggregate note\n  holds: link\n"
 CITES = LINK + "  relations: cites → tag (%s)\n"
 WORLDS = {"g1": CITES % "many" + BOTH + PINS + PEELS + "object shelf\n  relations: holds → note (many)\n"
                 "aggregate shelf\n  holds: note\nuse case notes.archive: removes note\n",
@@ -39,7 +41,9 @@ WORLDS = {"g1": CITES % "many" + BOTH + PINS + PEELS + "object shelf\n  relation
           "g5": "object link kind of text in the link form\nobject link form kind of artifact\n"
                 "aggregate note\n  holds: link\n" + PINS,
           "g6": LINK + "aggregate note\n  holds: link\n" + CUTS,
-          "g8": LINK + PINS}
+          "g8": LINK + PINS,
+          "g9": OWN + PINS,
+          "g10": OWN + CUTS}
 REFUSES = "then the notes service shall refuse the request"
 REFERENCE = ("note/reference/notes.pin/tag", "reference",
              "If the person pins a link with a tag that no note holds, %s and name the tag." % REFUSES)
@@ -47,6 +51,8 @@ DEPENDENT = ("note/dependent/notes.peel/link-cites", "dependent",
              "While a link cites a tag, if the person peels the tag, %s and name the link." % REFUSES)
 PEELED = ("note/presence/notes.peel", "presence",
           "If the person peels a tag that no note holds, %s and name the tag." % REFUSES)
+UNHELD = ("note/presence/notes.cut", "presence",
+          "If the person cuts a link that no note holds, %s and name the link." % REFUSES)
 GIVEN = {"g1": [REFERENCE, DEPENDENT, PEELED],
          "g2": [REFERENCE],
          "g3": [DEPENDENT, PEELED],
@@ -54,8 +60,11 @@ GIVEN = {"g1": [REFERENCE, DEPENDENT, PEELED],
                  "If the person pins a link without a tag, %s." % REFUSES)],
          "g5": [("note/form/notes.pin/link", "form", "If the person pins a link that does not conform to the link form, "
                  "%s and name the link." % REFUSES)],
-         "g6": [("note/presence/notes.cut", "presence",
-                 "If the person cuts a link that no note holds, %s and name the link." % REFUSES)]}
+         "g6": [UNHELD],
+         "g9": [("note/reference/notes.pin/link", "reference",
+                 "If the person pins a link with a citation that no note holds, %s and name the citation." % REFUSES)],
+         "g10": [("note/dependent/notes.cut/link-cites", "dependent",
+                  "If the person cuts a link that a link cites, %s." % REFUSES), UNHELD]}
 NAMED = {"d1": 0, "d2": 1}      # the derived requirement of the group's GIVEN each name is
 ELSEWHERE = "shelf/presence/notes.archive"      # d3
 
