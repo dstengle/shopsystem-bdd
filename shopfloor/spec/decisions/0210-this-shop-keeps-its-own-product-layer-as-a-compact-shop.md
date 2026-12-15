@@ -3,7 +3,7 @@ id: design-decision/missingmass.io/shopsystem/shopsystem-bdd/this-shop-keeps-its
 kind: design-decision
 summary: "The product file, jobs, actors, domain map and features of shopsystem are kept in this shop as a compact shop (b602), shopfloor/.shop/product/product.toml, not in a separate product repository."
 date: 2026-12-15
-status: accepted
+status: superseded
 tier: judgement
 supersedes: [design-decision/missingmass.io/shopsystem/shopsystem-bdd/the-product-shop-shopsystem-holds-configuration-and-the-product-level-spec-only-and-is-where-the-person-works-with-the-product]
 source: [quote-327]
