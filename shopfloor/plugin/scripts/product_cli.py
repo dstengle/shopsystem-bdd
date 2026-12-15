@@ -1,10 +1,12 @@
 """`spec product <id> --purpose <text>`, `spec actor <product actor>` and `spec job <id> [--actor <a> ...] --statement
 <text> [--needs <j> ...]` (b602, product r1-r7), `spec subdomain <id> --type <t> [--serves <j> ...]` and `spec context
-<id> --addresses <s> ... [--shop <shop>]` (b642, product r15, r19, r98-r102): the product service's operations declare,
-declare actor, declare job, declare subdomain and declare context requested on the command line, each product_layer's
-or product_map's, which product_use_case's `change` loads the product for and keeps, and what is kept printed. A
+<id> --addresses <s> ... [--shop <shop>]` (b642, product r15, r19, r98-r102) and `spec feature <id> --job <j> ...
+[--use-case <u> ...] [--query <q> ...]` (i1611, r105-r107): the product service's operations declare, declare actor,
+declare job, declare subdomain, declare context and declare feature requested on the command line, each
+product_layer's, product_map's or product_feature's, which product_use_case's `change` loads the product for and keeps, and what is kept printed. A
 refusal names the parameter, which the CLI adapter spells as its option (`--statement`, `--actor`, `--needs`,
 `--type`, `--serves`, `--addresses`: their dests are the parameters' names)."""
+import product_feature
 import product_layer
 import product_map
 from product_use_case import change
@@ -44,6 +46,13 @@ def cmd_context(args):
     return 0
 
 
+def cmd_feature(args):
+    change(args.root, "spec feature: %s" % args.id, product_feature.declare_feature, args.id, args.job or [],
+           args.use_case_name or [], args.query_name or [])
+    print("declared the product feature %s" % args.id)
+    return 0
+
+
 def add_parsers(sub):
     p = sub.add_parser("product", help="declare the product this bounded context belongs to: its id and purpose")
     p.add_argument("id", help="the product's id, as missingmass.io/shopsystem")
@@ -70,7 +79,15 @@ def add_parsers(sub):
     c.add_argument("--addresses", dest="subdomain", action="append", metavar="<subdomain>",
                    help="a subdomain of the product it addresses, one or more")
     c.add_argument("--shop", metavar="<shop>", help="the shop that keeps it; none for a third-party provider")
+    f = sub.add_parser("feature", help="declare a product feature: the jobs it serves and the use cases and queries it "
+                                       "is made of, or declare it again")
+    f.add_argument("id", nargs="?", help="the product feature's id, lower-case words joined by hyphens, as browse-items")
+    f.add_argument("--job", action="append", metavar="<job>", help="a job of the product the feature serves, one or more")
+    f.add_argument("--use-case", dest="use_case_name", action="append", metavar="<use case>",
+                   help="the name of a use case the feature is made of, as product.declare feature")
+    f.add_argument("--query", dest="query_name", action="append", metavar="<query>",
+                   help="the name of a query the feature is made of, as backlog.list")
 
 
 COMMANDS = {"product": cmd_product, "actor": cmd_actor, "job": cmd_job, "subdomain": cmd_subdomain,
-            "context": cmd_context}
+            "context": cmd_context, "feature": cmd_feature}
