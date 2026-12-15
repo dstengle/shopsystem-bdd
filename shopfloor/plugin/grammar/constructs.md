@@ -189,7 +189,7 @@ two responses or two acts of one doer
 - Since: b240
 - Form: <response>, and <response>; <act> and <act>
 - Functions: `AndResp|k_\w+_AndAct`
-- Cited by: no line
+- Cited by: consistency#r67
 - Example and its reading:
 
 ```construct
@@ -638,7 +638,7 @@ each one
 - Since: b240
 - Form: every <noun>
 - Functions: `DetEvery`
-- Cited by: consistency#r4, consistency#r26, consistency#r52, scenarios#r9, scenarios#r12, scenarios#r24, scenarios#r47, scenarios#r49, scenarios#r51
+- Cited by: consistency#r4, consistency#r26, consistency#r52, consistency#r67, scenarios#r9, scenarios#r12, scenarios#r24, scenarios#r47, scenarios#r49, scenarios#r51
 - Example and its reading:
 
 ```construct
@@ -1414,7 +1414,7 @@ a state: every one that P is held and no one that is not P is, by a relation row
 - Since: b274
 - Form: <np> holds exactly the <nouns> that|whose ...
 - Functions: `r\d+_\w+_Exactly`
-- Cited by: consistency#r18, consistency#r24, consistency#r30, consistency#r33, scenarios#r15, scenarios#r20, scenarios#r30, scenarios#r31, scenarios#r32
+- Cited by: consistency#r18, consistency#r24, consistency#r30, consistency#r33, consistency#r68, scenarios#r15, scenarios#r20, scenarios#r30, scenarios#r31, scenarios#r32
 - Example and its reading:
 
 ```construct

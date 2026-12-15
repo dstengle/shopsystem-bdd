@@ -54,6 +54,7 @@ object requirement kind of text
   relations: has → joint precondition (many)
   attributes: progress: built | unbuilt
   relations: restates → derived requirement (many)
+  relations: repeats → restriction (many)
 
 object requirement group
   relations: has → requirement | scenario (many)
@@ -909,4 +910,6 @@ object work page kind of page
 object no batch being built kind of text
 
 object mention list kind of text
+
+object L2
 ```
