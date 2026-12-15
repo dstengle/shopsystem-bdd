@@ -126,15 +126,22 @@ def _touches(w, item, k):
 def _said(w, k, theirs, items, pol, said, inner=(), hop=0):
     """Append to `said` what `items` say of k under `pol`, each thing of the box's own that k reaches by a row or a
     state and that the items restrict in their turn (by a value, or a row or state to a third thing) said as
-    `such(K2,...)`, one hop and no further (b315); False for what has no such reading, an item left unsaid among them."""
+    `such(K2,...)`, one hop and no further (b315); a not box of several items that say k a group `((...),Pol)` of
+    them said under `pol` (i1636); False for what has no such reading, an item left unsaid among them."""
     flip = "neg" if pol == "pos" else "pos"
     loose = [i for i in items if not isinstance(i, Box) and not _touches(w, i, k)]
     for item in [i for i in items if i not in loose]:
         if isinstance(item, Box):
             body = list(item.body)      # a not box of several items: one says k, the rest the things it reaches
-            if item.op != "not" or len(body) > 1 and sum(_touches(w, i, k) for i in body) != 1:
+            touching = sum(_touches(w, i, k) for i in body)
+            if item.op != "not" or len(body) > 1 and touching == 0:
                 return False
-            if not _said(w, k, theirs | set(item.refs), body, flip, said, tuple(inner) + tuple(item.refs), hop):
+            if touching > 1:        # of several that say k ("that a session keeps whose version is v", i1636)
+                group = []
+                if not _said(w, k, theirs | set(item.refs), body, pol, group, tuple(inner) + tuple(item.refs), hop):
+                    return False
+                said.append("((%s),%s)" % (",".join(group), flip))
+            elif not _said(w, k, theirs | set(item.refs), body, flip, said, tuple(inner) + tuple(item.refs), hop):
                 return False
         elif item.pred == "attr":
             if isinstance(item.args[2], Ref):

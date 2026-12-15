@@ -333,3 +333,6 @@ the feature file `features/shelf.feature` holds:
 ### [g56] A requirement an aggregate's structure gives has a scenario
 - [r56] While a capability has a derived requirement, when the person generates the feature of the capability, the scenarios service shall keep a scenario of the derived requirement.
 
+### [g57] generation writes the thing outside holds-exactly whose things have a relative clause and a whose clause
+- [r57] While a requirement of a capability uses `holds-exactly`, `rc-object` and `rc-whose`, when the person generates the feature of the capability, the scenarios service shall keep a scenario whose step uses `not-condition`.
+
