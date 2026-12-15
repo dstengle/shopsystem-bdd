@@ -239,7 +239,7 @@ See [adapter contracts](adapters.md).
 | `v10b` | a record is about nothing | Add `about:`. `shop work record` writes it (default: the bounded context). |
 | `v10c` | a record is about something that is not standing | Point `about:` at the context, a capability or a decision. |
 | `v3` | a request's resolution names something that is not a requirement of the spec | Name requirement ids (`<capability>#r<n>`) in the resolution, never scenarios. |
-| `v17` | a request that is part of no job-thread, cites no origin and is raised for no request | Give the request the origin it came from. Requests written by `shop work request` have one. |
+| `v17` | a request that is part of no job-thread, cites no origin and is raised for no request | Give the request the origin it came from. Requests written by `shop work request` have one, and a request `shop work sync` takes in from another context cites the issue it was asked on. |
 | `v18d` | an id of a kind kept in .shop/work/ with another context's path, other than the request a request is raised for | Remove the reference to another context's frozen work. |
 | `v_d4` | a delivered request has an accepted line its resolution does not name | Name, in the resolution, the requirement each accepted line became. |
 | `w_many_requests` | more than five open requests to one upstream | A hint to settle some before raising more. |
