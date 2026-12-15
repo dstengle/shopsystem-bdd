@@ -16,7 +16,7 @@ pull_request:
 |---|---|---|---|
 | t1 | i1625 | running | batch-417-i1625 |
 | t2 | i1615 | done | batch-417-i1615 |
-| t3 | i1616 | running | batch-417-i1616 |
+| t3 | i1616 | done | batch-417-i1616 |
 
 ## Plan
 
