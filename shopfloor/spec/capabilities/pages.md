@@ -173,3 +173,21 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g56] The page of a batch whose items wait on nobody says that nothing waits on the person
 - [r56] While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.
 
+### [g58] The work page links the batch being built with its status
+- [r58] While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the work page, the pages service shall change nothing and return a link for the batch and the status of the batch.
+
+### [g59] The work page links each item of the batch being built with its title and its status
+- [r59] While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item, when the person opens the work page, the pages service shall return a link for the item, the title of the item and the status of the item.
+
+### [g60] The work page gives, beside each item of the batch being built, the product feature it moves forward
+- [r60] While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the product feature.
+
+### [g61] The work page links each of the last three merged batches
+- [r61] While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.
+
+### [g62] The work page does not link a batch merged before the last three
+- [r62] While a batch is `merged` and the batch precedes at least three batches, when the person opens the work page, the pages service shall not return a link for the batch.
+
+### [g57] The work page of a shop with no open batch says that no batch is being built
+- [r57] While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.
+

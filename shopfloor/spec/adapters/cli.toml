@@ -2864,3 +2864,16 @@ requirements = [
 ]
 [operations."product.show feature".parameters]
 "product feature" = { positional = 1, example = "f1" }
+
+[operations."pages.open work page"]
+command = "work open"
+requirements = [
+  "pages#r57: While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.",
+  "pages#r58: While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the work page, the pages service shall change nothing and return a link for the batch and the status of the batch.",
+  "pages#r59: While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item, when the person opens the work page, the pages service shall return a link for the item, the title of the item and the status of the item.",
+  "pages#r60: While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the product feature.",
+  "pages#r61: While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.",
+  "pages#r62: While a batch is `merged` and the batch precedes at least three batches, when the person opens the work page, the pages service shall not return a link for the batch.",
+]
+[operations."pages.open work page".parameters]
+"work page" = { option = "--work", flag = true }
