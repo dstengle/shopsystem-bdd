@@ -25,7 +25,7 @@ def said(step):
 def when_opened(step):
     if not mine(step):
         return False
-    T.write(step.repo, open="is not `merged`" in said(step) or " precedes " in said(step))
+    T.write(step.repo, open="is not `merged`" in said(step) or " precedes " in said(step), more=T.nothing_up_next)
     W.init(step.repo)
     step.context["head"] = W.head(step.repo)
     step.context["work"] = step.run("work", "open", "--work", "--json")

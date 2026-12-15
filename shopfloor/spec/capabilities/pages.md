@@ -191,3 +191,12 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g57] The work page of a shop with no open batch says that no batch is being built
 - [r57] While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.
 
+### [g64] The work page gives each item of a started epic still to deliver under its epic and the product feature it moves forward
+- [r64] While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward a product feature, when the person opens the work page, the pages service shall return the item, the epic that holds the item and the product feature that the item moves forward.
+
+### [g65] The work page gives each item of a started epic still to deliver that moves no product feature forward together under its epic alone
+- [r65] While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward no product feature, when the person opens the work page, the pages service shall return the item and the epic that holds the item.
+
+### [g63] The work page links, under each started epic, each product feature an item of the epic moves forward, with how many items it has, how many are delivered and how many are in a batch
+- [r63] While an epic is `started` and the epic holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the epic, a link for the product feature, the number of items that move forward the product feature, the number of items that move forward the product feature whose status is `delivered` and the number of items that move forward the product feature whose status is `in-batch`.
+

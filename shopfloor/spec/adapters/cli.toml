@@ -1122,6 +1122,7 @@ requirements = [
   "batches#r313: While a session works in a project folder and a kept change in a workspace of a batch touches a file and the kept change conflicts with another kept change that touches the file, when the session monitors the batch, the batches service shall return the kept change that conforms to the read object form.",
   "batches#r314: While a session works in a project folder and a task of a batch has a workspace, when the session monitors the batch, the batches service shall return the workspace that holds the project folder.",
   "batches#r317: While a review of a batch confirms a review finding, when the person monitors the batch, the batches service shall return the review finding whose status is `fixed`.",
+  "batches#r462: While a batch is `building` and the batch has a task, when the person monitors the batch, the batches service shall return the task, the agent time of the task and the cost of the batch.",
 ]
 [operations."batches.monitor".parameters]
 batch = { positional = 1 }
@@ -2867,6 +2868,7 @@ requirements = [
 
 [operations."pages.open work page"]
 command = "work open"
+cli-only = { options = ["--feature"] }
 requirements = [
   "pages#r57: While every batch is one of `merged` or `abandoned`, when the person opens the work page, the pages service shall change nothing and return a page that holds `no batch being built`.",
   "pages#r58: While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when the person opens the work page, the pages service shall change nothing and return a link for the batch and the status of the batch.",
@@ -2874,6 +2876,9 @@ requirements = [
   "pages#r60: While the status of a batch is not `merged` and the status of the batch is not `abandoned` and the batch holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the product feature.",
   "pages#r61: While a batch is `merged` and the batch precedes fewer than three batches, when the person opens the work page, the pages service shall return a link for the batch.",
   "pages#r62: While a batch is `merged` and the batch precedes at least three batches, when the person opens the work page, the pages service shall not return a link for the batch.",
+  "pages#r63: While an epic is `started` and the epic holds an item and the item moves forward a product feature, when the person opens the work page, the pages service shall return the epic, a link for the product feature, the number of items that move forward the product feature, the number of items that move forward the product feature whose status is `delivered` and the number of items that move forward the product feature whose status is `in-batch`.",
+  "pages#r64: While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward a product feature, when the person opens the work page, the pages service shall return the item, the epic that holds the item and the product feature that the item moves forward.",
+  "pages#r65: While an epic is `started` and the epic holds an item and the item is not `delivered`, `refused` or `withdrawn` and the item moves forward no product feature, when the person opens the work page, the pages service shall return the item and the epic that holds the item.",
 ]
 [operations."pages.open work page".parameters]
 "work page" = { option = "--work", flag = true }

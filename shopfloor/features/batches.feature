@@ -4270,3 +4270,18 @@ Feature: Batches
     And the workspace w1 has the branch b2
     And the batch b1 has the batch brief b3
     And the driver repairs the task t1 with the scenario s1 and the failure f1 and the branch b2 and the batch brief b3
+
+  @g462 @r462
+  Scenario: A building batch monitored gives each task's agent time so far and the batch's cost so far
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And a task t1
+    And the batch b1 has the task t1
+    And an agent time a1
+    And the task t1 has the agent time a1
+    And a cost c1
+    And the batch b1 has the cost c1
+    When the person monitors the batch b1
+    Then the batches service returns the task t1
+    And the batches service returns the agent time a1
+    And the batches service returns the cost c1

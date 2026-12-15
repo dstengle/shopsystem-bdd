@@ -20,9 +20,19 @@ def items():
     return {name: B.BATCHES[name][1] if name in B.BATCHES else [] for name in OPEN}
 
 
-def write(root, open=True):
-    """The shop written in the context folder `root` and committed, its batches merged by then."""
+def nothing_up_next(root):
+    """pages_testing's started epic closed, so the work page's Up next (i1624) gives no epic and links none of its
+    items: every item it links is then one of a batch being built."""
+    path = layout.default(root).epics / "6.md"
+    path.write_text(path.read_text().replace("status: started", "status: closed"))
+
+
+def write(root, open=True, more=None):
+    """The shop written in the context folder `root` and committed, its batches merged by then; `more(root)`, where
+    given, writes more of it before it is committed."""
     F.write(root)
+    if more:
+        more(root)
     lay = layout.default(root)
     if open:
         for name, (status, feature, questions) in B.ITEMS.items():

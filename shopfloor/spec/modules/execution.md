@@ -61,6 +61,7 @@ object batch kind of file
   relations: has → run log (one, optional)
   relations: has → merge date (one, optional)
   relations: precedes → batch (many)
+  relations: has → cost (one)
 
 object batch plan kind of file
 
@@ -72,6 +73,7 @@ object task
   relations: has → changelog entry (one)
   relations: has → kept change (many)
   relations: follows → task (many)
+  relations: has → agent time (one)
 
 object proposed change
   relations: holds → kept change (many); has → review (many)
