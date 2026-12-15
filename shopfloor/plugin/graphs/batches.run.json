@@ -13,13 +13,6 @@
           "option": null,
           "flag": false,
           "kind": "batch"
-        },
-        {
-          "name": "graph runner",
-          "positional": null,
-          "option": "--graph-runner",
-          "flag": true,
-          "kind": null
         }
       ]
     },

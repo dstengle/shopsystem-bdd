@@ -245,7 +245,7 @@ This one isn't a refusal: the batch opens, and among its lines the session repor
 ```text
 batch-34 building: t1 b251 "work show prints the status"
 batch brief: .../.shop/worktrees/batch-34-driver/brief.md
-driving instruction: graph-runner: run `... work batch run batch-34 --graph-runner` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-34-driver/node-runs.jsonl
+driving instruction: graph-runner: run `... work batch run batch-34` in the background (Bash, run_in_background) and wait for the notice of its end, never polling it; its node runs' log: .../.shop/worktrees/batch-34-driver/node-runs.jsonl
 b251 "work show prints the status": its laid scenarios could not be run, so they neither passed nor failed (`.../python3 -m pytest -q -p work_items` exited 2: E   ModuleNotFoundError: No module named 'notes'): "An item shown gives its status"
 ```
 

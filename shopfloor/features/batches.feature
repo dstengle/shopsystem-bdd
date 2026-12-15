@@ -2659,53 +2659,6 @@ Feature: Batches
     And the batches service keeps the driving run d2
     And the driving run d2 holds the batch b1
 
-  @g420 @r420
-  Scenario: A batch run with the graph runner replies with the outcome its graph run ended with
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the presence of `langgraph` is `installed`
-    And a graph run g1
-    And the batch b1 has the graph run g1
-    And an operation outcome o1
-    And the graph run g1 has the operation outcome o1
-    When the person runs the batch b1 with the graph runner
-    Then the batches service returns the operation outcome o1
-
-  @g421 @r421
-  Scenario: A batch run with the graph runner that has a proposed change names it
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the presence of `langgraph` is `installed`
-    And a graph run g1
-    And the batch b1 has the graph run g1
-    And an operation outcome o1
-    And the graph run g1 has the operation outcome o1
-    And a proposed change p1
-    And the batch b1 has the proposed change p1
-    When the person runs the batch b1 with the graph runner
-    Then the batches service returns the operation outcome o1
-    And the batches service names the proposed change p1
-
-  @g422 @r422
-  Scenario: A batch run with the graph runner where LangGraph is missing is refused, naming the package and the version the plugin pins
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the presence of `langgraph` is `missing`
-    When the person runs the batch b1 with the graph runner
-    Then the batches service refuses this request
-    And the batches service names `langgraph`
-    And the batches service names the version v1
-    And `langgraph` has the version v1
-    And this plugin pins the version v1
-
-  @g423 @r423
-  Scenario: A batch run without the graph runner has no graph run
-    Given a batch b1
-    And a graph run g1
-    And the batch b1 has the graph run g1
-    When the person runs the batch b1 without the graph runner
-    Then the batches service does not keep the graph run g1
-
   @g424 @r424
   Scenario: A batch merged keeps its run log for its measurement
     Given a run log r1
@@ -3219,72 +3172,6 @@ Feature: Batches
     Then the driver reviews the proposed change p1
     And the batch b1 has the proposed change p1
 
-  @g455 @r455
-  Scenario: A batch run with the graph runner where the specification holds no graph declaration of the operation runs the graph the plugin ships (case 1)
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And the presence of `langgraph` is `installed`
-    And a shipped graph s1
-    And an operation o1
-    And the shipped graph s1 is for the operation o1
-    And the shipped graph s1 exists
-    And no graph declaration in this specification is for the operation o1
-    When the person runs the batch b1 with the graph runner
-    Then the batches service keeps the graph run g1
-    And the shipped graph s1 has the graph run g1
-
-  @g455 @r455
-  Scenario: A batch run with the graph runner where the specification holds no graph declaration of the operation runs the graph the plugin ships (case 2)
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And the presence of `langgraph` is `installed`
-    And a shipped graph s1
-    And an operation o1
-    And the shipped graph s1 is for the operation o1
-    And the shipped graph s1 exists
-    And no graph declaration in this specification is for the operation o1
-    When the person runs the batch b1 with the graph runner
-    Then the batches service keeps the graph run g1
-    And the shipped graph s1 has the graph run g1
-
-  @g456 @r456
-  Scenario: A building batch run with the graph runner where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And the presence of `langgraph` is `installed`
-    And a graph declaration g1
-    And an operation o1
-    And the graph declaration g1 is for the operation o1
-    And this specification holds the graph declaration g1
-    And a shipped graph s1
-    And the shipped graph s1 is for the operation o1
-    And the shipped graph s1 exists
-    When the person runs the batch b1 with the graph runner
-    Then the batch b1 has the base revision b2
-    And the batches service keeps the compiled graph c1
-    And the compiled graph c1 is for the base revision b2
-    And the batches service keeps the graph run g2
-    And the compiled graph c1 has the graph run g2
-
-  @g457 @r457
-  Scenario: A batch in review run with the graph runner where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And the presence of `langgraph` is `installed`
-    And a graph declaration g1
-    And an operation o1
-    And the graph declaration g1 is for the operation o1
-    And this specification holds the graph declaration g1
-    And a shipped graph s1
-    And the shipped graph s1 is for the operation o1
-    And the shipped graph s1 exists
-    When the person runs the batch b1 with the graph runner
-    Then the batch b1 has the base revision b2
-    And the batches service keeps the compiled graph c1
-    And the compiled graph c1 is for the base revision b2
-    And the batches service keeps the graph run g2
-    And the compiled graph c1 has the graph run g2
-
   @g460 @r460
   Scenario: A task whose own workspace breaks a scenario of no item in the batch is repaired with the scenario and its failure, when the batch's submit is refused for it the first time in a row
     Given a refused submit r2
@@ -3440,19 +3327,6 @@ Feature: Batches
     And the batch b1 has the batch brief b2
     And the driver repairs the task t1 with the refused finish r4 and the batch brief b2
 
-  @g466 @r466
-  Scenario: A batch whose run of the graph breaks is held by no run, so the graph runner may run it again
-    Given a batch b1
-    And the status of the batch b1 is not `awaiting-merge`
-    And the status of the batch b1 is not `abandoned`
-    And the presence of `langgraph` is `installed`
-    And a graph run g1
-    And the batch b1 has the graph run g1
-    And the ending of the graph run g1 is `broken`
-    When the person runs the batch b1 with the graph runner
-    Then the batches service keeps the driving run d1
-    And the status of the driving run d1 is `ended`
-
   @g467 @r467
   Scenario: A batch started where LangGraph is installed says to run it with the graph runner, and how
     Given the presence of `langgraph` is `installed`
@@ -3475,8 +3349,126 @@ Feature: Batches
     And the batches service names the installation i1
     And this toolchain has the installation i1
 
-  @g469 @r469
-  Scenario: A batch whose run of the graph ends refused is held by no run, so the graph runner may run it again
+  @g470 @r470
+  Scenario: A batch run replies with the outcome its graph run ended with
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And an operation outcome o1
+    And the graph run g1 has the operation outcome o1
+    When the person runs the batch b1
+    Then the batches service returns the operation outcome o1
+
+  @g471 @r471
+  Scenario: A batch run that has a proposed change names it with the outcome of its graph run
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And an operation outcome o1
+    And the graph run g1 has the operation outcome o1
+    And a proposed change p1
+    And the batch b1 has the proposed change p1
+    When the person runs the batch b1
+    Then the batches service returns the operation outcome o1
+    And the batches service names the proposed change p1
+
+  @g472 @r472
+  Scenario: A batch run where LangGraph is missing is refused, naming the package and the version the plugin pins
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the presence of `langgraph` is `missing`
+    When the person runs the batch b1
+    Then the batches service refuses this request
+    And the batches service names `langgraph`
+    And the batches service names the version v1
+    And `langgraph` has the version v1
+    And this plugin pins the version v1
+
+  @g473 @r473
+  Scenario: A batch run where the specification holds no graph declaration of the operation runs the graph the plugin ships (case 1)
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And the presence of `langgraph` is `installed`
+    And a shipped graph s1
+    And an operation o1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 exists
+    And no graph declaration in this specification is for the operation o1
+    When the person runs the batch b1
+    Then the batches service keeps the graph run g1
+    And the shipped graph s1 has the graph run g1
+
+  @g473 @r473
+  Scenario: A batch run where the specification holds no graph declaration of the operation runs the graph the plugin ships (case 2)
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And the presence of `langgraph` is `installed`
+    And a shipped graph s1
+    And an operation o1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 exists
+    And no graph declaration in this specification is for the operation o1
+    When the person runs the batch b1
+    Then the batches service keeps the graph run g1
+    And the shipped graph s1 has the graph run g1
+
+  @g474 @r474
+  Scenario: A building batch run where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
+    Given a batch b1
+    And the status of the batch b1 is `building`
+    And the presence of `langgraph` is `installed`
+    And a graph declaration g1
+    And an operation o1
+    And the graph declaration g1 is for the operation o1
+    And this specification holds the graph declaration g1
+    And a shipped graph s1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 exists
+    When the person runs the batch b1
+    Then the batch b1 has the base revision b2
+    And the batches service keeps the compiled graph c1
+    And the compiled graph c1 is for the base revision b2
+    And the batches service keeps the graph run g2
+    And the compiled graph c1 has the graph run g2
+
+  @g475 @r475
+  Scenario: A batch in review run where the specification holds the graph declaration of the operation has its graph compiled for its base revision and run
+    Given a batch b1
+    And the status of the batch b1 is `in-review`
+    And the presence of `langgraph` is `installed`
+    And a graph declaration g1
+    And an operation o1
+    And the graph declaration g1 is for the operation o1
+    And this specification holds the graph declaration g1
+    And a shipped graph s1
+    And the shipped graph s1 is for the operation o1
+    And the shipped graph s1 exists
+    When the person runs the batch b1
+    Then the batch b1 has the base revision b2
+    And the batches service keeps the compiled graph c1
+    And the compiled graph c1 is for the base revision b2
+    And the batches service keeps the graph run g2
+    And the compiled graph c1 has the graph run g2
+
+  @g476 @r476
+  Scenario: A batch whose graph run breaks is held by no driving run, so it may be run again
+    Given a batch b1
+    And the status of the batch b1 is not `awaiting-merge`
+    And the status of the batch b1 is not `abandoned`
+    And the presence of `langgraph` is `installed`
+    And a graph run g1
+    And the batch b1 has the graph run g1
+    And the ending of the graph run g1 is `broken`
+    When the person runs the batch b1
+    Then the batches service keeps the driving run d1
+    And the status of the driving run d1 is `ended`
+
+  @g477 @r477
+  Scenario: A batch whose graph run ends refused is held by no driving run, so it may be run again
     Given a batch b1
     And the status of the batch b1 is not `awaiting-merge`
     And the status of the batch b1 is not `abandoned`
@@ -3484,6 +3476,6 @@ Feature: Batches
     And a graph run g1
     And the batch b1 has the graph run g1
     And the ending of the graph run g1 is `refused`
-    When the person runs the batch b1 with the graph runner
+    When the person runs the batch b1
     Then the batches service keeps the driving run d1
     And the status of the driving run d1 is `ended`

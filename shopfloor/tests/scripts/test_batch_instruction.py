@@ -57,7 +57,7 @@ def test_the_graph_runner_s_request_is_one_command_a_shell_reads_whole(tmp_path)
     request = batch_instruction.of(root, "batch-7")["request"]
     words = shlex.split(request.split("`")[1])
     assert words[1:] == [str(plugin_home.script("shop")), "--root", str(root.resolve()), "work", "batch", "run",
-                         "batch-7", "--graph-runner"]
+                         "batch-7"]
 
 
 def test_the_graph_runner_s_request_names_the_interpreter_the_graph_library_was_looked_for_in(tmp_path, monkeypatch):

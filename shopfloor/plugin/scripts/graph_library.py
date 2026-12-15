@@ -1,4 +1,4 @@
-"""The graph library a compiled graph needs to run (batches r422, i1470): LangGraph, the package `spec compile --target
+"""The graph library a compiled graph needs to run (batches r472, i1470): LangGraph, the package `spec compile --target
 langgraph`'s graph builds and runs its state graph with, and the version the plugin pins, the one the LangGraph
 adapter's provider contract is kept at.
 
@@ -22,7 +22,7 @@ from plumbing.shop_refused import Refused
 NAME, VERSION = "langgraph", "1.3.0"
 MISSING = "graph library missing"
 NAMES = ("graph library:%s" % NAME, "version:%s" % VERSION)
-WITHOUT = "no batch can be run with the graph runner (`shop work batch run <batch> --graph-runner`)"
+WITHOUT = "no batch can be run (`shop work batch run <batch>`)"
 # runs the graph of the second argument as the program, the folder of the first in place of the current one on its path
 UNDER = ("import sys; sys.path[0] = sys.argv.pop(1); import runpy; del sys.argv[0]; "
          "runpy.run_path(sys.argv[0], run_name='__main__')")

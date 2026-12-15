@@ -1,7 +1,7 @@
-"""batch_graph_run (batches r420-r422, r455-r457, i1470): what an ended graph's run is read as, its errors; the response of a batch
-the graph has nothing to do on, and of one where LangGraph is missing. graph_library: LangGraph looked for by its own
-graph module, and the version the plugin pins, the one the LangGraph adapter's provider contract is kept at. The agent
-models of a graph compiled for a base revision: the current settings' (decision 0200)."""
+"""batch_graph_run (batches r470-r475, r354, r337, i1470, i1639): what an ended graph's run is read as, its errors; the
+response of a batch the graph has nothing to do on, and of one where LangGraph is missing. graph_library: LangGraph
+looked for by its own graph module, and the version the plugin pins, the one the LangGraph adapter's provider contract
+is kept at. The agent models of a graph compiled for a base revision: the current settings' (decision 0200)."""
 import importlib.util
 import json
 import os
@@ -53,22 +53,40 @@ def batch(monkeypatch):
     return held
 
 
-@pytest.mark.parametrize("status", ["awaiting-merge", "merged", "abandoned"])
-def test_a_batch_the_graph_has_nothing_to_do_on_runs_none(batch, monkeypatch, status):
+@pytest.mark.parametrize("status, outcome, errors", [
+    ("awaiting-merge", "done", []), ("merged", "returned", []),
+    ("abandoned", "refused", [{"reason": "batch abandoned", "names": ["batch:batch-1"]}])])
+def test_a_batch_with_nothing_to_run_is_answered_from_its_status(batch, monkeypatch, status, outcome, errors):
+    """i1639: answered from its status, nothing compiled nor run: done awaiting its merge (r354), refused once it is
+    abandoned (r337)."""
     monkeypatch.setattr(graph_library, "installed", lambda: True)
     batch.status = status
-    assert batch_graph_run.driven(".", "batch-1") is None
+    found = batch_graph_run.driven(".", "batch-1")
+    assert (found.outcome, found.errors) == (outcome, errors)
+    assert found.content == {"batch": "batch-1", "status": status, "instruction": "stop"}
+
+
+def test_a_batch_awaiting_its_merge_names_its_proposed_change(batch, monkeypatch):
+    monkeypatch.setattr(graph_library, "installed", lambda: True)
+    batch.status, batch.pull_request = "awaiting-merge", "https://example.com/pull/1"
+    found = batch_graph_run.driven(".", "batch-1")
+    assert found.outcome == "done" and found.content["names"] == ["proposed change:https://example.com/pull/1"]
 
 
 def test_a_missing_library_refuses_every_batch_but_one_awaiting_its_merge(batch, monkeypatch):
     monkeypatch.setattr(graph_library, "installed", lambda: False)
-    for status in ("building", "in-review", "abandoned"):
+    for status in ("building", "in-review"):
         batch.status = status
         with pytest.raises(Refused) as refused:
             batch_graph_run.driven(".", "batch-1")
         assert refused.value.names == list(graph_library.NAMES)
+    batch.status = "abandoned"      # r337 and r472 both: the response carries both refusals
+    response = batch_graph_run.driven(".", "batch-1")
+    assert response.outcome == "refused"
+    assert [(e["reason"], e["names"]) for e in response.errors] == [
+        (batch_graph_run.ABANDONED, ["batch:batch-1"]), (graph_library.MISSING, list(graph_library.NAMES))]
     batch.status = "awaiting-merge"
-    assert batch_graph_run.driven(".", "batch-1") is None
+    assert batch_graph_run.driven(".", "batch-1").outcome == "done"
 
 
 def test_a_package_that_only_shares_langgraph_s_name_is_not_it(tmp_path, monkeypatch):
