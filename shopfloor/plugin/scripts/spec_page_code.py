@@ -30,7 +30,7 @@ def code(writer):
     rows = []
     for first, last, items in passages(writer.shop, name, len(lines)):
         links = ['<span title="%s">%s</span>' % (
-            html.escape(item.title), writer.link(item.name, item, marks={"first": first, "last": last}))
+            html.escape(item.shown), writer.link(item.name, item, marks={"first": first, "last": last}))
             for item in items]
         rows.append('<tr><td class="by">%s</td><td class="at">%s</td><td>%s</td></tr>' % (
             " ".join(links), "\n".join(map(str, range(first, last + 1))), html.escape("\n".join(lines[first - 1:last]))))

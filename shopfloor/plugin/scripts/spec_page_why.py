@@ -27,7 +27,7 @@ def origin(writer, items):
     """The HTML of each item of `items` that brought the requirement, with the batch that delivered it."""
     out = []
     for item in items:
-        brought = "Brought by %s %s" % (writer.link(item.name, item), html.escape(item.title))
+        brought = "Brought by %s %s" % (writer.link(item.name, item), html.escape(item.shown))
         batches = [writer.link(batch.name, batch) for batch in writer.shop.history.delivered(item.name)]
         out.append("<p>%s%s</p>" % (brought, ", in " + ", ".join(batches) if batches else ""))
     return out

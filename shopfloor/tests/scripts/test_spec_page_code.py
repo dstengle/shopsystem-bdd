@@ -3,6 +3,7 @@ words and back to the file, a line of no commit has no link, a name of no tracke
 of files is folded; and what git says of them (spec_code_files): a file by its path from the context folder or from
 the top of the repository, and the files of an item where they are now, also when a branch changed one under the name
 it had before."""
+import html
 import re
 import subprocess
 
@@ -11,6 +12,7 @@ import pytest
 import spec_code_files
 import spec_page_code
 import spec_page_html
+from plumbing import layout
 from plumbing.shop_refused import Refused
 
 
@@ -48,6 +50,15 @@ def test_the_links_lead_from_a_block_of_code_to_the_person_s_words_and_back(shop
     item = opened(shop, page.links[0]["opens"])
     said = [link["opens"] for link in item.links]
     assert "quote-5" in said and "utensils/spoon.py" in said and "<details>" not in item.html
+
+
+def test_an_item_beside_a_passage_is_titled_by_its_plain_title(shop):
+    """An item with a plain title gives it as its link's tooltip, not its long title (i1621)."""
+    path = layout.default(shop).backlog / "i1.md"
+    path.write_text(path.read_text().replace("\nkind: item\n", '\nkind: item\nplain_title: "Short <i1> & co"\n', 1))
+    page = opened(shop, "utensils/spoon.py")
+    assert '<span title="%s">' % html.escape("Short <i1> & co") in page.html
+    assert html.escape("The drawer opens <quietly>") not in page.html
 
 
 def test_a_line_of_no_commit_yet_has_no_link(shop):
