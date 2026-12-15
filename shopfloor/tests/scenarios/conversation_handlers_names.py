@@ -1,5 +1,5 @@
-"""items r79 and r134 (b1121), beside conversation_handlers.py: the item that overflows the names limit, the names
-limit of open items (`Title of i<n>`, shaped and rated above the scenario's own) written before it in the backlog's
+"""items r144 and r145 (i1616), beside conversation_handlers.py: the item that overflows the names limit, the names
+limit of items (`Title of i<n>`, of its status and rated above the scenario's own) written before it in the backlog's
 rank order, and one that does not, the only open item; and the Then that the SessionStart hook named the names
 listing, the plugin's `shop` by its scripts path with `work names`. conversation_handlers' `names_hook` writes the
 overflowing items (`overflowing`)."""
@@ -41,12 +41,14 @@ def overflows(step):
 
 
 def overflowing(step, items):
-    """When an item of `items` overflows the names limit: LIMIT open items rated above the scenario's (D15's
-    medium ratings), so each comes before it in the backlog's rank order."""
-    if not any(talk(step).get("overflows", {}).get(name) for name in items):
+    """When an item of `items` overflows the names limit: LIMIT items of its status (shaped when no Given gives one),
+    rated above the scenario's (D15's medium ratings), so each comes before it in the backlog's rank order."""
+    over = [name for name in items if talk(step).get("overflows", {}).get(name)]
+    if not over:
         return
+    status = step.context.get("item_fields", {}).get(over[0], {}).get("status") or "shaped"
     for n in range(FIRST, FIRST + LIMIT):
-        C.B.write_item(step, "i%d" % n, status="shaped", value="high-value", urgency="high-urgency", size="small")
+        C.B.write_item(step, "i%d" % n, status=status, value="high-value", urgency="high-urgency", size="small")
 
 
 @local("ThenPrints")
