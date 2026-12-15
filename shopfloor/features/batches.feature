@@ -967,243 +967,6 @@ Feature: Batches
     When the session s2 finishes the task t1
     Then the batches service sets the status of the task t1 to `done`
 
-  @g211 @r211
-  Scenario: A batch advanced with pending tasks only prepares them and asks the driver to build them
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `pending`
-    And a task t2
-    And the item i1 has the task t2
-    And the status of the task t2 is `pending`
-    And no task of the batch b1 whose status is `failed` exists
-    And no task of the batch b1 whose status is `running` exists
-    And a batch brief b2
-    And the batch b1 has the batch brief b2
-    And a task t3
-    And the batch b1 has the task t3
-    And the status of the task t3 is `running`
-    And a task t4
-    And the batch b1 has the task t4
-    And the status of the task t4 is `running`
-    And a task t5
-    And the batch b1 has the task t5
-    And the status of the task t5 is `pending`
-    When the driver advances the batch b1
-    Then the batches service resumes the batch b1
-    And the batches service returns the batch step b3
-    And the instruction of the batch step b3 is `build task`
-    And the batches service returns the task t3
-    And the batches service returns the task t4
-    And the batches service does not return the task t5
-    And the batches service returns the batch brief b2
-
-  @g212 @r212
-  Scenario: A batch advanced with its last task built finishes it, submits the batch and asks for its review
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites the item i1
-    And the workspace w1 holds the kept change k1
-    And no scenario of the item i1 breaks in the workspace w1
-    And a task t2
-    And the batch b1 has the task t2
-    And the status of the task t2 is `running`
-    And no task of the batch b1 whose status is `pending` exists
-    And no task of the batch b1 whose status is `failed` exists
-    And no scenario breaks in a workspace of the batch b1
-    When the driver advances the batch b1
-    Then the batches service sets the status of the task t1 to `done`
-    And the batches service submits the batch b1
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `review change`
-
-  @g213 @r213
-  Scenario: A batch advanced whose built task's scenario breaks asks the driver to finish the task, naming the scenario
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `running`
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites the item i1
-    And the workspace w1 holds the kept change k1
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And the scenario s1 breaks in the workspace w1
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `finish task`
-    And the batches service returns the task t1
-    And the batches service returns the scenario s1
-
-  @g214 @r214
-  Scenario: A batch advanced whose every task is done submits it, writes the review brief and asks for the review
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the batch b1 has the task t1
-    And the status of the task t1 is `done`
-    And no scenario breaks in a workspace of the batch b1
-    And a review brief r1
-    And a review folder r2
-    When the driver advances the batch b1
-    Then the batches service submits the batch b1
-    And the batches service keeps the review folder r2
-    And the batch b1 has the review folder r2
-    And the review folder r2 holds the review brief r1
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `review change`
-    And the batches service returns the review folder r2
-    And the batches service returns the findings file f1
-    And the review folder r2 holds the findings file f1
-
-  @g215 @r215
-  Scenario: A batch advanced whose item's scenario breaks in the batch asks the driver to fix the item's task
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `done`
-    And a task t2
-    And the batch b1 has the task t2
-    And the status of the task t2 is `done`
-    And a scenario s1
-    And the item i1 has the scenario s1
-    And a workspace w1
-    And the batch b1 has the workspace w1
-    And the scenario s1 breaks in the workspace w1
-    And no fix exists
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `fix task`
-    And the batches service returns the task t1
-
-  @g218 @r218
-  Scenario: A batch advanced in review with no reply yet writes the review brief and asks for the review
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And no review folder of the batch b1 holds a findings file
-    And a review brief r1
-    And a review folder r2
-    When the driver advances the batch b1
-    Then the batches service keeps the review folder r2
-    And the batch b1 has the review folder r2
-    And the review folder r2 holds the review brief r1
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `review change`
-    And the batches service returns the review folder r2
-    And the batches service returns the findings file f1
-    And the review folder r2 holds the findings file f1
-
-  @g219 @r219
-  Scenario: A batch advanced in review with a reply to the brief for its head that holds a finding to fix now concludes the review and asks to fix the finding
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a proposed change p1
-    And the batch b1 has the proposed change p1
-    And a review finding r1
-    And the review finding r1 is on the proposed change p1
-    And the triage of the review finding r1 is `fix now`
-    And a review folder r2
-    And the batch b1 has the review folder r2
-    And a head h1
-    And the batch b1 has the head h1
-    And a review brief r3
-    And the review brief r3 is for the head h1
-    And the review folder r2 holds the review brief r3
-    And a reply r4
-    And the reply r4 follows the review brief r3
-    And a findings file f1
-    And the findings file f1 holds the reply r4
-    And the review folder r2 holds the findings file f1
-    When the driver advances the batch b1
-    Then the batches service concludes the review r5
-    And the batch b1 has the review r5
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `fix finding`
-    And the batches service returns the review finding r1
-
-  @g220 @r220
-  Scenario: A batch advanced in review with a clean reply to the brief for its head concludes the review and tells the driver to stop
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a proposed change p1
-    And the batch b1 has the proposed change p1
-    And no review finding is on the proposed change p1
-    And a review folder r1
-    And the batch b1 has the review folder r1
-    And a head h1
-    And the batch b1 has the head h1
-    And a review brief r2
-    And the review brief r2 is for the head h1
-    And the review folder r1 holds the review brief r2
-    And a reply r3
-    And the reply r3 follows the review brief r2
-    And a findings file f1
-    And the findings file f1 holds the reply r3
-    And the review folder r1 holds the findings file f1
-    When the driver advances the batch b1
-    Then the batches service concludes the review r4
-    And the batch b1 has the review r4
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `stop`
-
-  @g221 @r221
-  Scenario: A batch advanced in review whose branch moved since its review brief writes a brief for its head and asks for the review
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a head h1
-    And the batch b1 has the head h1
-    And no review brief is for the head h1
-    And a review brief r1
-    And a review folder r2
-    When the driver advances the batch b1
-    Then the review brief r1 is for the head h1
-    And the batches service keeps the review folder r2
-    And the batch b1 has the review folder r2
-    And the review folder r2 holds the review brief r1
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `review change`
-    And the batches service returns the review folder r2
-    And the batches service returns the findings file f1
-    And the review folder r2 holds the findings file f1
-
-  @g222 @r222
-  Scenario: A batch advanced in review whose brief for its head has no reply written after it asks for the review
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a review folder r1
-    And the batch b1 has the review folder r1
-    And a head h1
-    And the batch b1 has the head h1
-    And a review brief r2
-    And the review brief r2 is for the head h1
-    And the review folder r1 holds the review brief r2
-    And no findings file in the review folder r1 holds a reply that follows the review brief r2
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `review change`
-    And the batches service returns the review folder r1
-    And the batches service returns the findings file f1
-    And the review folder r1 holds the findings file f1
-
   @g223 @r223
   Scenario: A layout file's shop directory holds the plan of an opened batch
     Given a shop directory s1
@@ -1236,30 +999,6 @@ Feature: Batches
     And the workspace w1 holds the project folder p1
     And the batches service applies the item i1 to the specification s2
     And the workspace w1 has the specification s2
-
-  @g226 @r226
-  Scenario: A batch in a project folder whose every task is done is submitted and its review brief written
-    Given a session s1
-    And a project folder p1
-    And the session s1 works in the project folder p1
-    And a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the batch b1 has the task t1
-    And the status of the task t1 is `done`
-    And no scenario breaks in a workspace of the batch b1
-    And a review brief r1
-    And a review folder r2
-    When the session s1 advances the batch b1
-    Then the batches service submits the batch b1
-    And the batches service keeps the review folder r2
-    And the batch b1 has the review folder r2
-    And the review folder r2 holds the review brief r1
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `review change`
-    And the batches service returns the review folder r2
-    And the batches service returns the findings file f1
-    And the review folder r2 holds the findings file f1
 
   @g227 @r227
   Scenario: A task in a project folder whose kept change touches a file of its chore finishes
@@ -1600,289 +1339,6 @@ Feature: Batches
     And the batches service returns the item i3
     And the batches service does not return the item i4
 
-  @g248 @r248
-  Scenario: A batch advanced to build its tasks names the agent model the settings give its implementer
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `pending`
-    And a task t2
-    And the item i1 has the task t2
-    And the status of the task t2 is `pending`
-    And no task of the batch b1 whose status is `failed` exists
-    And no task of the batch b1 whose status is `running` exists
-    And an agent model a1
-    And an implementer i2
-    And the implementer i2 has the agent model a1
-    And a settings file s1
-    And the settings file s1 holds the implementer i2
-    And a batch brief b2
-    And the batch b1 has the batch brief b2
-    And an agent model a2
-    And the implementer i2 has the agent model a2
-    And a task t3
-    And the batch b1 has the task t3
-    And the status of the task t3 is `running`
-    And a task t4
-    And the batch b1 has the task t4
-    And the status of the task t4 is `running`
-    And a task t5
-    And the batch b1 has the task t5
-    And the status of the task t5 is `pending`
-    When the driver advances the batch b1
-    Then the batches service resumes the batch b1
-    And the batches service returns the batch step b3
-    And the instruction of the batch step b3 is `build task`
-    And the batches service returns the task t3
-    And the batches service returns the task t4
-    And the batches service does not return the task t5
-    And the batches service returns the batch brief b2
-    And the batches service returns the agent model a2
-
-  @g249 @r249
-  Scenario: A batch advanced to build its tasks with no implementer in the settings names opus
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `pending`
-    And a task t2
-    And the item i1 has the task t2
-    And the status of the task t2 is `pending`
-    And no task of the batch b1 whose status is `failed` exists
-    And no task of the batch b1 whose status is `running` exists
-    And no settings file holds an implementer
-    And a batch brief b2
-    And the batch b1 has the batch brief b2
-    And a task t3
-    And the batch b1 has the task t3
-    And the status of the task t3 is `running`
-    And a task t4
-    And the batch b1 has the task t4
-    And the status of the task t4 is `running`
-    And a task t5
-    And the batch b1 has the task t5
-    And the status of the task t5 is `pending`
-    When the driver advances the batch b1
-    Then the batches service resumes the batch b1
-    And the batches service returns the batch step b3
-    And the instruction of the batch step b3 is `build task`
-    And the batches service returns the task t3
-    And the batches service returns the task t4
-    And the batches service does not return the task t5
-    And the batches service returns the batch brief b2
-    And the batches service returns the agent model a1
-    And the variant of the agent model a1 is `opus`
-
-  @g250 @r250
-  Scenario: A batch advanced to fix a finding names the agent model the settings give its fixer
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a proposed change p1
-    And the batch b1 has the proposed change p1
-    And a review finding r1
-    And the review finding r1 is on the proposed change p1
-    And the triage of the review finding r1 is `fix now`
-    And a review folder r2
-    And the batch b1 has the review folder r2
-    And a head h1
-    And the batch b1 has the head h1
-    And a review brief r3
-    And the review brief r3 is for the head h1
-    And the review folder r2 holds the review brief r3
-    And a reply r4
-    And the reply r4 follows the review brief r3
-    And a findings file f1
-    And the findings file f1 holds the reply r4
-    And the review folder r2 holds the findings file f1
-    And an agent model a1
-    And a fixer f2
-    And the fixer f2 has the agent model a1
-    And a settings file s1
-    And the settings file s1 holds the fixer f2
-    And an agent model a2
-    And the fixer f2 has the agent model a2
-    When the driver advances the batch b1
-    Then the batches service concludes the review r5
-    And the batch b1 has the review r5
-    And the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `fix finding`
-    And the batches service returns the review finding r1
-    And the batches service returns the agent model a2
-
-  @g251 @r251
-  Scenario: A batch advanced in review names the agent model the settings give its reviewer
-    Given a batch b1
-    And the status of the batch b1 is `in-review`
-    And a review folder r1
-    And the batch b1 has the review folder r1
-    And a head h1
-    And the batch b1 has the head h1
-    And a review brief r2
-    And the review brief r2 is for the head h1
-    And the review folder r1 holds the review brief r2
-    And no findings file in the review folder r1 holds a reply that follows the review brief r2
-    And an agent model a1
-    And a reviewer r3
-    And the reviewer r3 has the agent model a1
-    And a settings file s1
-    And the settings file s1 holds the reviewer r3
-    And an agent model a2
-    And the reviewer r3 has the agent model a2
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `review change`
-    And the batches service returns the review folder r1
-    And the batches service returns the findings file f1
-    And the review folder r1 holds the findings file f1
-    And the batches service returns the agent model a2
-
-  @g252 @r252
-  Scenario: A batch advanced to park an item names the agent model the settings give its judge
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `failed`
-    And the status of the item i1 is `in-batch`
-    And an agent model a1
-    And a judge j1
-    And the judge j1 has the agent model a1
-    And a settings file s1
-    And the settings file s1 holds the judge j1
-    And an agent model a2
-    And the judge j1 has the agent model a2
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `park item`
-    And the batches service returns the task t1
-    And the batches service returns the agent model a2
-
-  @g253 @r253
-  Scenario: A batch advanced with conflicting task branches asks the later item's task to merge the earlier branch, on the implementer's model
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the batch b1 has the task t1
-    And the status of the task t1 is `done`
-    And an agent model a1
-    And an implementer i1
-    And the implementer i1 has the agent model a1
-    And a settings file s1
-    And the settings file s1 holds the implementer i1
-    And an item i2
-    And the batch b1 holds the item i2
-    And a kept change k1
-    And the kept change k1 cites the item i2
-    And a file f1
-    And the kept change k1 touches the file f1
-    And a workspace w1
-    And the batch b1 has the workspace w1
-    And a kept change k2
-    And the workspace w1 holds the kept change k2
-    And the kept change k1 conflicts with the kept change k2
-    And a task t2
-    And the item i2 has the task t2
-    And a branch b2
-    And the workspace w1 has the branch b2
-    And an agent model a2
-    And the implementer i1 has the agent model a2
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b3
-    And the instruction of the batch step b3 is `fix task`
-    And the batches service returns the task t2
-    And the batches service returns the file f1
-    And the batches service returns the branch b2
-    And the batches service returns the agent model a2
-
-  @g254 @r254
-  Scenario: A batch advanced with conflicting task branches and no implementer set asks the later item's task to merge, on opus
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the batch b1 has the task t1
-    And the status of the task t1 is `done`
-    And no settings file holds an implementer
-    And an item i1
-    And the batch b1 holds the item i1
-    And a kept change k1
-    And the kept change k1 cites the item i1
-    And a file f1
-    And the kept change k1 touches the file f1
-    And a workspace w1
-    And the batch b1 has the workspace w1
-    And a kept change k2
-    And the workspace w1 holds the kept change k2
-    And the kept change k1 conflicts with the kept change k2
-    And a task t2
-    And the item i1 has the task t2
-    And a branch b2
-    And the workspace w1 has the branch b2
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b3
-    And the instruction of the batch step b3 is `fix task`
-    And the batches service returns the task t2
-    And the batches service returns the file f1
-    And the batches service returns the branch b2
-    And the batches service returns the agent model a1
-    And the variant of the agent model a1 is `opus`
-
-  @g255 @r255
-  Scenario: A batch advanced with a task's commit that cites no item of the batch asks that task to amend it, on the implementer's model, before any submit
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the status of the task t1 is `done`
-    And the batch b1 has the task t1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites no item in the batch b1
-    And the workspace w1 holds the kept change k1
-    And an agent model a1
-    And an implementer i1
-    And the implementer i1 has the agent model a1
-    And a settings file s1
-    And the settings file s1 holds the implementer i1
-    And an agent model a2
-    And the implementer i1 has the agent model a2
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `fix task`
-    And the batches service returns the task t1
-    And the batches service returns the kept change k1
-    And the batches service returns the agent model a2
-    And the batches service does not submit the batch b1
-
-  @g256 @r256
-  Scenario: A batch advanced with a task's commit that cites no item of the batch and no implementer set asks that task to amend it, on opus, before any submit
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And a task t1
-    And the status of the task t1 is `done`
-    And the batch b1 has the task t1
-    And a workspace w1
-    And the task t1 has the workspace w1
-    And a kept change k1
-    And the kept change k1 cites no item in the batch b1
-    And the workspace w1 holds the kept change k1
-    And no settings file holds an implementer
-    When the driver advances the batch b1
-    Then the batches service returns the batch step b2
-    And the instruction of the batch step b2 is `fix task`
-    And the batches service returns the task t1
-    And the batches service returns the kept change k1
-    And the batches service returns the agent model a1
-    And the variant of the agent model a1 is `opus`
-    And the batches service does not submit the batch b1
-
   @g261 @r261
   Scenario: A task repaired is finished again
     Given a task t1
@@ -2005,7 +1461,7 @@ Feature: Batches
   @g284 @r284
   Scenario: A batch submitted has its review brief written
     Given a batch b1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     When the batches service completes the request to submit the batch b1 and returns a proposed change p1
     Then the driver briefs the batch b1
 
@@ -2024,7 +1480,7 @@ Feature: Batches
     And the batch b1 has the proposed change p1
     And no review finding is on the proposed change p1
     And a review r2
-    And the batches service concludes the review r2
+    And the driver concludes the review r2
     And the batch b1 has the review r2
     And the person runs the batch b1
     When the reviews service completes the request to conclude the review r2
@@ -2267,7 +1723,7 @@ Feature: Batches
     And the status of the review finding r1 is `open`
     And the triage of the review finding r1 is `fix now`
     And a review r3
-    And the batches service concludes the review r3
+    And the driver concludes the review r3
     And the batch b1 has the review r3
     And a review finding r4
     And the review finding r4 is on the proposed change p1
@@ -2349,7 +1805,7 @@ Feature: Batches
     And the batch b1 has the review r1
     And a review finding r2
     And the review r1 confirms the review finding r2
-    And the batches service concludes the review r1
+    And the driver concludes the review r1
     When the reviews service completes the request to conclude the review r1
     Then the batches service sets the status of the review finding r2 to `fixed`
 
@@ -2528,7 +1984,7 @@ Feature: Batches
     And a kept change k1
     And the task t1 has the kept change k1
     And the kept change k1 cites no item in the batch b1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the driver parks the item i1
     And the driver names the reason r2
@@ -2536,7 +1992,7 @@ Feature: Batches
   @g340 @r340
   Scenario: A refused submit of a batch is kept by the batches service, so any driver reads the count
     Given a batch b1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     When the batches service refuses the request to submit the batch b1
     Then the batches service keeps the refused submit r2
     And the batch b1 has the refused submit r2
@@ -2560,7 +2016,7 @@ Feature: Batches
     And a kept change k2
     And the workspace w1 holds the kept change k2
     And the kept change k1 conflicts with the kept change k2
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     And a task t1
     And the item i1 has the task t1
     And a task t2
@@ -2583,7 +2039,7 @@ Feature: Batches
     And a kept change k1
     And the task t1 has the kept change k1
     And the kept change k1 cites no item in the batch b1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the task t1 has the workspace w1
     And the workspace w1 has the branch b2
@@ -2609,7 +2065,7 @@ Feature: Batches
     And a kept change k2
     And the workspace w1 holds the kept change k2
     And the kept change k1 conflicts with the kept change k2
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     When the batches service refuses the request to submit the batch b1 with the `conflicting kept change` reason
     Then the driver parks the item i1
     And the driver names the reason r2
@@ -2624,7 +2080,7 @@ Feature: Batches
     And a workspace w1
     And the batch b1 has the workspace w1
     And the scenario s1 breaks in the workspace w1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     And a task t1
     And the item i1 has the task t1
     And a task t2
@@ -2732,7 +2188,7 @@ Feature: Batches
     And the workspace w1 holds the kept change k1
     And no task of the batch b1 has the kept change k1
     And the kept change k1 cites no item in the batch b1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the driver parks the item i1
     And the driver names the reason r2
@@ -2825,7 +2281,7 @@ Feature: Batches
     And the workspace w2 holds the kept change k2
     And no task of the batch b1 has the kept change k2
     And the kept change k2 cites no item in the batch b1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the driver repairs the task t2 with the kept change k2 and the branch b2
 
@@ -2845,7 +2301,7 @@ Feature: Batches
     And no task of the batch b1 has the kept change k1
     And the kept change k1 cites no item in the batch b1
     And no kept change in the workspace w1 merges a branch of a workspace of a task of the batch b1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     When the batches service refuses the request to submit the batch b1 with the `kept change citing no item` reason
     Then the workspace w1 has the branch b2
     And the driver repairs the task t1 with the kept change k1 and the branch b2
@@ -2981,20 +2437,6 @@ Feature: Batches
     And the scenario s1 has the failure f1
     And the batches service names `breaking scenario`
 
-  @g368 @r368
-  Scenario: A batch advanced with a task whose item holds only model lines or terms finishes the task itself, with no build asked
-    Given a batch b1
-    And the status of the batch b1 is `building`
-    And an item i1
-    And the batch b1 holds the item i1
-    And a task t1
-    And the item i1 has the task t1
-    And the status of the task t1 is `pending`
-    And the item i1 holds no requirement
-    And the item i1 holds no chore
-    When the driver advances the batch b1
-    Then the batches service sets the status of the task t1 to `done`
-
   @g370 @r370
   Scenario: A resumed batch has each running task whose item holds only model lines or terms finished, with no build asked
     Given a batch b1
@@ -3006,7 +2448,7 @@ Feature: Batches
     And the status of the task t1 is `running`
     And the item i1 holds no requirement
     And the item i1 holds no chore
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the driver finishes the task t1 with the batch b1
 
@@ -3022,7 +2464,7 @@ Feature: Batches
     And a scenario s1
     And the scenario s1 breaks in the workspace w1
     And no scenario of an item in the batch b1 breaks in the workspace w1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     And the person runs the batch b1
     When the batches service refuses the request to submit the batch b1 with the `breaking scenario` reason
     Then the batches service refuses the request to run the batch b1
@@ -3104,7 +2546,7 @@ Feature: Batches
   @g381 @r381
   Scenario: A refused conclude of a batch's review is kept by the batches service, so any driver reads the count
     Given a review r2
-    And the batches service concludes the review r2
+    And the driver concludes the review r2
     And a batch b1
     And the batch b1 has the review r2
     When the reviews service refuses the request to conclude the review r2
@@ -3118,7 +2560,7 @@ Feature: Batches
     And a batch b1
     And the batch b1 has the refused conclude r1
     And a review r3
-    And the batches service concludes the review r3
+    And the driver concludes the review r3
     And the batch b1 has the review r3
     And a refused conclude r4
     And the batch b1 has the refused conclude r4
@@ -3208,7 +2650,7 @@ Feature: Batches
     And the workspace w1 holds the kept change k1
     And a requirement r2
     And the item i1 holds the requirement r2
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the batch b1 has the batch brief b2
     And the driver builds the task t1 with the batch brief b2
@@ -3232,7 +2674,7 @@ Feature: Batches
     And the workspace w1 holds the kept change k1
     And a chore c1
     And the item i1 holds the chore c1
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the batch b1 has the batch brief b2
     And the driver builds the task t1 with the batch brief b2
@@ -3253,7 +2695,7 @@ Feature: Batches
     And the workspace w1 holds the kept change k1
     And a requirement r2
     And the item i1 holds the requirement r2
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the driver finishes the task t1 with the batch b1
 
@@ -3273,7 +2715,7 @@ Feature: Batches
     And the workspace w1 holds the kept change k1
     And a chore c1
     And the item i1 holds the chore c1
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the driver finishes the task t1 with the batch b1
 
@@ -3291,7 +2733,7 @@ Feature: Batches
     And no kept change in the workspace w1 cites the item i1
     And a requirement r2
     And the item i1 holds the requirement r2
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the batch b1 has the batch brief b2
     And the driver builds the task t1 with the batch brief b2
@@ -3310,7 +2752,7 @@ Feature: Batches
     And no kept change in the workspace w1 cites the item i1
     And a chore c1
     And the item i1 holds the chore c1
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the batch b1 has the batch brief b2
     And the driver builds the task t1 with the batch brief b2
@@ -3427,7 +2869,7 @@ Feature: Batches
     And no task of an item in the batch b1 whose status is `in-batch` whose status is `running` exists
     And no task of an item in the batch b1 whose status is `in-batch` whose status is `failed` exists
     And no review of the batch b1 holds a review finding whose triage is `fix now` whose status is `open` that cites an item whose status is `in-batch`
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the driver submits the batch b1
 
@@ -3448,7 +2890,7 @@ Feature: Batches
     And the batch b1 holds the item i1
     And the review finding r2 cites the item i1
     And the status of the item i1 is not `needs-input`
-    And the batches service resumes the batch b1
+    And the driver resumes the batch b1
     When the batches service completes the request to resume the batch b1
     Then the driver corrects the review finding r2
 
@@ -4020,7 +3462,7 @@ Feature: Batches
     And the findings file f1 holds the reply r2
     And the review folder r1 holds the findings file f1
     And a review r4
-    And the batches service concludes the review r4
+    And the driver concludes the review r4
     And the batch b1 has the review r4
     And a slip s1
     And the reply r2 holds the slip s1
@@ -4041,7 +3483,7 @@ Feature: Batches
     And a refused conclude r4
     And the batch b1 has the refused conclude r4
     And a review r2
-    And the batches service concludes the review r2
+    And the driver concludes the review r2
     And the batch b1 has the review r2
     When the reviews service refuses the request to conclude the review r2 with the `reply outside the findings form` reason
     Then the driver reviews the proposed change p1
@@ -4150,7 +3592,7 @@ Feature: Batches
     And a workspace w2
     And the task t1 has the workspace w2
     And the scenario s1 breaks in the workspace w2
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     And a task t2
     And a workspace w3
     And the scenario s1 does not break in the workspace w3
@@ -4179,7 +3621,7 @@ Feature: Batches
     And the item i1 has the task t1
     And the status of the task t1 is `done`
     And no task of the batch b1 follows no task of the batch b1
-    And the batches service submits the batch b1
+    And the driver submits the batch b1
     And a kept change k1
     And the batch b1 has the kept change k1
     And a kept change k2

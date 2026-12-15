@@ -104,7 +104,6 @@ service batches
     outcomes: done → the settings file | refused: setting outside the delivery settings form, setting value outside the delivery settings form
   operation reopen(batch, review finding)  outcomes: done → the review | refused: batch not awaiting merge
   operation poll(batch)  outcomes: returned → the batch step
-  operation advance(batch)  outcomes: returned → the batch step
   operation run(batch, graph runner (flag)) by the person  outcomes: returned → the batch step | done → the batch | refused
   operation brief(batch)  outcomes: done → the review brief
   operation route(node run, batch)  outcomes: returned → every next request and the exit node | refused: graph node outcome no graph transition takes, graph node refused with no next request
