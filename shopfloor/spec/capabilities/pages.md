@@ -158,3 +158,18 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g51] The page of a requirement links each review of the batch that built it
 - [r51] While an item holds a requirement and a batch holds the item and the batch is `merged` and the batch has a review, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the review.
 
+### [g52] The page of a batch gives the status of the batch
+- [r52] When the person opens an artifact name that identifies a batch, the pages service shall return the status of the batch.
+
+### [g53] The page of a batch links each of its items with its title and its status
+- [r53] While a batch holds an item, when the person opens an artifact name that identifies the batch, the pages service shall return a link for the item, the title of the item and the status of the item.
+
+### [g54] The page of a batch gives, beside each item, the product feature the item moves forward
+- [r54] While a batch holds an item and the item moves forward a product feature, when the person opens an artifact name that identifies the batch, the pages service shall return the item and the product feature.
+
+### [g55] The page of a batch gives each item that waits on the person with its question
+- [r55] While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.
+
+### [g56] The page of a batch whose items wait on nobody says that nothing waits on the person
+- [r56] While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.
+

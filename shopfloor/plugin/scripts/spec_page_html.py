@@ -1,15 +1,16 @@
 """The page of an artifact (capability pages, i1536): `opened(root, name)` gives what it holds, the artifact name asked
 for, its kind, title, status and whole text, a link for each artifact its text names or, an item's, each requirement it
 holds and each Python file its commits changed, and apart from them a link back for each other artifact that names it (i1539), with its HTML; what it shows of
-Python files is spec_page_code's (i1538), the page of a capability spec_page_capability's (i1556), of an epic spec_page_epic's (i1575), and what stands below
-the line of a requirement spec_page_requirement's (i1557); the HTML around it is spec_page_shell's. Any other text is Markdown, rendered as far as the shop's files use it:
-frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written. Every character of
-the text is escaped, so that a file's own HTML is read and never run."""
+Python files is spec_page_code's (i1538), the page of a capability spec_page_capability's (i1556), of an epic spec_page_epic's (i1575), of a batch spec_page_batch's (i1625),
+what stands below the line of a requirement spec_page_requirement's (i1557); the HTML around it is spec_page_shell's. Any other text is Markdown, rendered as far as the shop's
+files use it: frontmatter as a table, headings, paragraphs, lists, tables, quoted lines, fenced and inline code, and bold; whatever else it holds is shown as it is written,
+every character of it escaped, so that a file's own HTML is read and never run."""
 import html
 import re
 from dataclasses import dataclass, field
 from itertools import groupby
 
+import spec_page_batch
 import spec_page_capability
 import spec_page_code
 import spec_page_epic
@@ -285,8 +286,8 @@ def opened(root, name, names=None):
             "Retired from" if artifact.fields.get("progress") == "retired" else "In",
             writer.link(artifact.capability, shop.find(artifact.capability))))
     out.append("</header>")
-    if artifact.kind in ("capability", "epic"):
-        shown = (spec_page_epic if artifact.kind == "epic" else spec_page_capability).main(writer, head, body)
+    if artifact.kind in ("capability", "epic", "batch"):
+        shown = {"epic": spec_page_epic, "batch": spec_page_batch}.get(artifact.kind, spec_page_capability).main(writer, head, body)
     else:
         out += [writer.fields(head)] if head else []
         shown = spec_page_code.code(writer) if python else writer.blocks(body, holds)

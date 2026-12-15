@@ -520,3 +520,4 @@ module: specification
 - **declare** (verb, action) → operation product.declare feature. The person writes a product feature of the product with its id, the jobs that need it and the names of the use cases and queries it is made of. Forms: declares, declared. Frame: <actor> declares <product feature>.
 - **drop** (verb, action) → operation product.drop feature. The person takes a product feature out of the product. Forms: drops, dropped. Frame: <actor> drops <product feature>.
 - **show** (verb, action) → operation product.show feature. The person reads a product feature with the items placed under it, each with its status, and its progress, the delivered items of all of them (decision 0209). Forms: shows, shown. Frame: <actor> shows <product feature>.
+- **`nothing waits on the person`** (proper noun) → object nothing waits on the person. The words on the page of a batch that tell the person that no item of the batch waits on their answer to a question.

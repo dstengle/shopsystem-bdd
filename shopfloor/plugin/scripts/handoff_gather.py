@@ -1,7 +1,7 @@
 """What a handoff gathers by itself when a session hands off (capability handoffs, b1191): the plugin the session runs
 and the one Claude Code has installed (`plugins`), and the body of the handoff (`in_flight`): the session's summary,
 then the number of live directives, the plugins, the batches neither merged nor abandoned, the items waiting on the
-person (`needs-input`) and each started epic with its items not delivered."""
+person (`needs-input`) and each started epic with its numbers of items not delivered and withdrawn."""
 import json
 
 import backlog_items
@@ -54,6 +54,14 @@ def _restart(plugin, installed):
     return "the plugin this session runs: %s; installed: %s, which a restarted session runs" % (plugin, installed)
 
 
+def counts(found, by_name):
+    """A started epic's numbers as a handoff gives them (handoffs#r11): its items whose status is not `delivered` (an
+    item the backlog no longer holds among them) and its items whose status is `withdrawn`."""
+    statuses = [by_name[name].status if name in by_name else None for name in found.items]
+    return "%d not delivered, %d withdrawn" % (sum(1 for s in statuses if s != "delivered"),
+                                               sum(1 for s in statuses if s == "withdrawn"))
+
+
 def in_flight(root, summary, plugin, installed):
     """(the number of live directives, the handoff's body): the summary under `## Summary`, then `## In flight`."""
     items = backlog_items.items(root)
@@ -71,12 +79,6 @@ def in_flight(root, summary, plugin, installed):
     out += ["- none"] if not waiting else []
     started = [e for e in epic.epics(root) if e.status == "started"]
     out += ["", "### Started epics", ""]
-    for e in started:
-        out.append("- %s" % epic.label(e))
-        for name in e.items:
-            item = by_name.get(name)
-            if item is None or item.status != "delivered":
-                out.append("  - %s (%s)" % (backlog_items.label(item), item.status) if item else "  - %s (missing)"
-                           % name)
+    out += ["- %s: %s" % (epic.label(e), counts(e, by_name)) for e in started]
     out += ["- none"] if not started else []
     return live, "\n".join(out) + "\n"

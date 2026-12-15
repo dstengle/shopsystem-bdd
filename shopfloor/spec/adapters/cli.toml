@@ -2511,8 +2511,8 @@ requirements = [
   "handoffs#r1: When a session hands off a handoff with a summary, the conversation service shall keep a handoff that holds the summary, the number of directives whose status is `live`, the plugin that the session runs and the installed plugin.",
   "handoffs#r2: While the status of a batch is not `merged` and the status of the batch is not `abandoned`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the batch.",
   "handoffs#r3: While the status of an item is `needs-input`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the item.",
-  "handoffs#r4: While an epic is `started`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the epic and every item in the epic whose status is not `delivered`.",
   "handoffs#r5: While an earlier handoff is `open`, when a session hands off a handoff, the conversation service shall set the status of the earlier handoff to `superseded` and keep the handoff.",
+  "handoffs#r11: While an epic is `started`, when a session hands off a handoff, the conversation service shall keep a handoff that holds the epic, the number of items in the epic whose status is not `delivered` and the number of items in the epic whose status is `withdrawn`.",
 ]
 [operations."conversation.hand off".parameters]
 summary = { positional = 1 }
@@ -2758,6 +2758,11 @@ requirements = [
   "pages#r49: While an item holds a requirement and the item cites a quote, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the quote and the artifact title of the quote.",
   "pages#r50: While an item holds a requirement and the item cites a design-decision, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the design-decision and the artifact title of the design-decision.",
   "pages#r51: While an item holds a requirement and a batch holds the item and the batch is `merged` and the batch has a review, when the person opens an artifact name that identifies the requirement, the pages service shall return a link for the review.",
+  "pages#r52: When the person opens an artifact name that identifies a batch, the pages service shall return the status of the batch.",
+  "pages#r53: While a batch holds an item, when the person opens an artifact name that identifies the batch, the pages service shall return a link for the item, the title of the item and the status of the item.",
+  "pages#r54: While a batch holds an item and the item moves forward a product feature, when the person opens an artifact name that identifies the batch, the pages service shall return the item and the product feature.",
+  "pages#r55: While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.",
+  "pages#r56: While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.",
 ]
 [operations."pages.open".parameters]
 "artifact name" = { positional = 1, example = "item-1" }

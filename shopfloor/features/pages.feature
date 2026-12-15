@@ -717,3 +717,68 @@ Feature: Pages
     When the person opens the artifact name a1
     Then the pages service returns the link l1
     And the link l1 is for the review r2
+
+  @g52 @r52
+  Scenario: The page of a batch gives the status of the batch
+    Given an artifact name a1
+    And a batch b1
+    And the artifact name a1 identifies the batch b1
+    When the person opens the artifact name a1
+    Then the pages service returns the status of the batch b1
+
+  @g53 @r53
+  Scenario: The page of a batch links each of its items with its title and its status
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And an artifact name a1
+    And the artifact name a1 identifies the batch b1
+    And a title t1
+    And the item i1 has the title t1
+    When the person opens the artifact name a1
+    Then the pages service returns the link l1
+    And the link l1 is for the item i1
+    And the pages service returns the title t1
+    And the pages service returns the status of the item i1
+
+  @g54 @r54
+  Scenario: The page of a batch gives, beside each item, the product feature the item moves forward
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And a product feature p1
+    And the item i1 moves forward the product feature p1
+    And an artifact name a1
+    And the artifact name a1 identifies the batch b1
+    When the person opens the artifact name a1
+    Then the pages service returns the item i1
+    And the pages service returns the product feature p1
+
+  @g55 @r55
+  Scenario: The page of a batch gives each item that waits on the person with its question
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `needs-input`
+    And an artifact name a1
+    And the artifact name a1 identifies the batch b1
+    And a question q1
+    And the question q1 is on the item i1
+    And a question q2
+    And the question q2 is on the item i1
+    And a question q3
+    And the question q3 is not on the item i1
+    When the person opens the artifact name a1
+    Then the pages service returns the item i1
+    And the pages service returns the question q1
+    And the pages service returns the question q2
+    And the pages service does not return the question q3
+
+  @g56 @r56
+  Scenario: The page of a batch whose items wait on nobody says that nothing waits on the person
+    Given a batch b1
+    And no item in the batch b1 whose status is `needs-input` exists
+    And an artifact name a1
+    And the artifact name a1 identifies the batch b1
+    When the person opens the artifact name a1
+    Then the pages service returns `nothing waits on the person`
