@@ -15,6 +15,7 @@ import errno
 import re
 from dataclasses import dataclass, field
 
+import spec_mention_lists
 import spec_read
 import spec_unbuilt
 from plumbing import layout, shop_files
@@ -278,7 +279,7 @@ def candidates(text, alone=False):
     if alone and re.fullmatch(SLUG, said):
         at = text.index(said)
         return [(at, at + len(said), said, False)]
-    spans = [(*m.span(), m.group(), True) for m in IDS.finditer(text)]
+    spans = [(*m.span(), m.group(), True) for m in IDS.finditer(text)] + spec_mention_lists.listed(text)
     for form in MENTIONS:
         for m in form.finditer(text):
             start, end = m.span("said") if "said" in form.groupindex else m.span()
