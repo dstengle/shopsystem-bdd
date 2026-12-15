@@ -101,7 +101,8 @@ for _template, _term in (("ThenDoes", "holds"), ("ThenDoes", "set"),
                          ("GivenK", "relation row"), ("GivenK", "upstream entry"),
                          ("GivenK", "given block"), ("GivenK", "bar check"),
                          ("GivenK", "step"), ("GivenK", "rule"), ("GivenK", "requirement id"),
-                         ("GivenK", "universal condition id")):
+                         ("GivenK", "universal condition id"),
+                         ("ThenK_A", "agent model")):     # graph-runner's local takes it (r30)
     handler(_template, _term)(untaken)
 
 

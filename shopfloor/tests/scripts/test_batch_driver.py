@@ -83,31 +83,25 @@ def test_batch_rules_that_are_not_a_list_of_texts_are_refused(tmp_path):
         raise AssertionError("a text in place of a list was taken")
 
 
-def test_the_driver_runs_the_batch_advance(tmp_path, monkeypatch):
-    """b1004: the brief is the driver's whole prompt; it runs `work batch advance`, which takes every step that needs
-    no subagent and no judgement, acts only on the step it returns and runs it again, never polling step by step."""
-    import batch_next
+def test_the_driver_runs_the_batch_by_the_graph_runner_alone(tmp_path, monkeypatch):
+    """i1630: the brief is the driver's whole prompt; it runs `work batch run --graph-runner` once, in the background,
+    and follows the outcome it ends with: no loop on `work batch advance` nor `work batch next`."""
     _built(tmp_path)
     text = _brief(tmp_path, monkeypatch)
-    assert "`shop work batch advance batch-1 --json`" in text
-    assert "shop work batch next" not in text and "by its poll" not in text
-    for instruction in batch_next.INSTRUCTIONS:
-        assert "`%s`" % instruction in text, instruction
-    assert "every task in its `tasks` list at once" in text and "the findings file it names" in text
-    assert "`steps taken`" in text and "`refused`" in text and "`failed tests`" in text
-    assert "shop work batch reviewed" not in text and "shop work batch resume`, which" not in text
-    assert "check its branch and run `shop work batch advance` again" in text
-    assert "any new gap of `shop work batch advance`" in text
+    assert "`shop work batch run batch-1 --graph-runner --json`" in text and "`run_in_background`" in text
+    assert "work batch advance" not in text and "shop work batch next" not in text
+    assert "- `done`: the batch is `awaiting-merge`" in text
+    assert "- `refused`: the batch is abandoned" in text and "`shop work batch status batch-1`" in text
+    assert "any new gap of `shop work batch run`" in text
 
 
-def test_the_driver_ends_its_turn_until_a_completion_notice(tmp_path, monkeypatch):
-    """b635: the driver ends its turn after dispatching and goes on when a completion notice wakes it, with Monitor
-    armed as the backup; a foreground wait is forbidden."""
+def test_the_driver_ends_its_turn_until_the_run_s_completion_notice(tmp_path, monkeypatch):
+    """b635: the driver ends its turn once the run is started and goes on when its completion notice wakes it; a
+    foreground wait is forbidden."""
     _built(tmp_path)
     text = _brief(tmp_path, monkeypatch)
     assert "end your turn" in text and "completion notice wakes you" in text
-    assert "Monitor tool" in text and "foreground wait" in text and "forbidden" in text
-    assert "Never end your turn while a subagent is still running" not in text
+    assert "foreground wait" in text and "forbidden" in text
 
 
 def test_the_xpass_rule_allows_a_reworded_line_whose_behaviour_exists(tmp_path, monkeypatch):

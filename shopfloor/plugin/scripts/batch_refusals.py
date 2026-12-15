@@ -7,7 +7,7 @@ same failure would read as another reason), with the tests its run failed (batch
 the reason in the git dir, `<git common dir>/shopsystem-bdd/refused/<key>`, never committed: a refusal with the same
 reason as the one kept counts one more, a refusal with another reason starts the count again at one, and a finish
 done forgets it. `work batch done` itself keeps it (`finishing`, batches r291, r292, i1340), so any driver reads the
-count, not only `work batch advance`."""
+count."""
 import json
 import re
 from contextlib import contextmanager

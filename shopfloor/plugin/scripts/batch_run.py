@@ -1,0 +1,69 @@
+"""`work batch run <batch>` without the graph runner (batches.run, r325, r326, r337, r423, i1630): the run's own path,
+with no advance behind it. A building batch is resumed (`work batch resume`, r325) and one in review has the brief of
+its next review written at its branch's head (`work batch brief`, r326); then the batch step polled (batch_next's
+`poll`) is the run's response: done once the batch awaits its merge, naming its proposed change (`proposed
+change:<pull request>`, r354), refused, `batch abandoned`, once it is abandoned (r282, r337), returned otherwise. No
+graph run is kept (r423). The run holds its batch by a driving run (batch_driving, r413-r417), which its content names
+(`driving run`) for the driver to end once it stops."""
+
+import batch_brief
+import batch_driving
+import batch_findings
+import batch_next
+import batch_plan
+from batch_git import git
+from plumbing.domain_envelope import Response, error
+from plumbing.shop_files import Refused
+
+
+def briefed(root, name):
+    """Whether the next review's brief is written at the batch branch's head."""
+    batch = batch_plan.find(root, name)
+    brief = batch_findings.scratch(root, batch.name, len(batch_findings.reviews(root, batch.name)) + 1) / "brief.md"
+    if not brief.is_file():
+        return False
+    try:
+        return batch_brief.head_of(brief) == git(root, "rev-parse", batch.branch).stdout.strip()
+    except Refused:
+        return False
+
+
+def entered(root, name):
+    """The batch resumed while it builds, or its review briefed while it is in review and not yet briefed."""
+    status = batch_plan.find(root, name).status
+    if status == "building":
+        import batch_tasks
+        batch_tasks.resume(root, name)
+    elif status == "in-review" and not briefed(root, name):
+        batch_brief.brief(root, name)
+    return batch_next.poll(root, name)
+
+
+def ended(step, pull_request=None):
+    """The run's response of the step (batches r282, r337): done once it stops awaiting merge, naming its proposed
+    change, `proposed change:<pull request>` (r354), where the batch has one."""
+    if step["instruction"] == "stop" and step["status"] == "awaiting-merge":
+        if pull_request:
+            step["names"] = ["proposed change:%s" % pull_request]
+        return Response("done", step)
+    if step["instruction"] == "stop" and step["status"] == "abandoned":
+        return Response("refused", step, [error("batch abandoned", ["batch:%s" % step["batch"]])])
+    return Response("returned", step)
+
+
+def cmd_run(args):
+    held = batch_driving.take(args.root, batch_plan.find(args.root, args.batch), batch_driving.WORKFLOW)
+    try:
+        found = entered(args.root, args.batch)
+    except BaseException:       # the run is over, with no driver left to end it
+        if held:
+            batch_driving.end(args.root, held)
+        raise
+    if held and batch_driving.holder(args.root, found["batch"]):      # none once the batch was abandoned
+        found["driving run"] = held
+    response = ended(found, batch_plan.find(args.root, found["batch"]).pull_request)
+    if not args.json:
+        print(batch_next.text(found), end="")
+        print("".join("named: %s\n" % n for n in found.get("names", [])), end="")
+        print("driving run: %s\n" % found["driving run"] if "driving run" in found else "", end="")
+    return response

@@ -7,7 +7,7 @@ group: service
 module: execution
 specifies: object batch, object task, service batches
 language: codified-2
-retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392, g384, r384, g388, r388, g383, r383, g109, r109, g232, r232, g233, r233, g234, r234, g193, r193, g380, r380, g418, r418, g419, r419, g426, r426, g376, r376, g371, r371, g372, r372, g458, r458, g459, r459, g428, r428, g429, r429, g430, r430, g431, r431]
+retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392, g384, r384, g388, r388, g383, r383, g109, r109, g232, r232, g233, r233, g234, r234, g193, r193, g380, r380, g418, r418, g419, r419, g426, r426, g376, r376, g371, r371, g372, r372, g458, r458, g459, r459, g428, r428, g429, r429, g430, r430, g431, r431, g211, r211, g212, r212, g213, r213, g214, r214, g215, r215, g218, r218, g219, r219, g220, r220, g221, r221, g222, r222, g226, r226, g248, r248, g249, r249, g250, r250, g251, r251, g252, r252, g253, r253, g254, r254, g255, r255, g256, r256, g368, r368]
 unbuilt: []
 ---
 
@@ -202,44 +202,11 @@ when the change is merged.
 ### [g209] A task finishes with its tests run by the base checkout's `venv` virtual environment
 - [r209] While a task of an item is `running` and a scenario of the item succeeds in the workspace of the task and the workspace of the task holds no virtual environment and the base checkout holds the `venv` virtual environment and the base checkout does not hold the `.venv` virtual environment, when a session finishes the task, the batches service shall set the status of the task to `done`.
 
-### [g211] A batch advanced with pending tasks only prepares them and asks the driver to build them
-- [r211] While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running`, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running` and the batch brief of the batch.
-
-### [g212] A batch advanced with its last task built finishes it, submits the batch and asks for its review
-- [r212] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and no scenario of the item breaks in the workspace of the task and one task of the batch is `running` and no task of the batch is `pending` and no task of the batch is `failed` and no scenario breaks in the workspace of the batch, when the driver advances the batch, the batches service shall set the status of the task to `done`, submit the batch and return a batch step whose instruction is `review change`.
-
-### [g213] A batch advanced whose built task's scenario breaks asks the driver to finish the task, naming the scenario
-- [r213] While a batch is `building` and a task of an item in the batch is `running` and the workspace of the task holds a kept change that cites the item and a scenario of the item breaks in the workspace of the task, when the driver advances the batch, the batches service shall return a batch step whose instruction is `finish task`, the task and the scenario.
-
-### [g214] A batch advanced whose every task is done submits it, writes the review brief and asks for the review
-- [r214] While a batch is `building` and every task of the batch is `done` and no scenario breaks in the workspace of the batch, when the driver advances the batch, the batches service shall submit the batch, keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
-
-### [g215] A batch advanced whose item's scenario breaks in the batch asks the driver to fix the item's task
-- [r215] While a batch is `building` and a task of an item in the batch is `done` and every task of the batch is `done` and a scenario of the item breaks in the workspace of the batch and no fix exists, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task` and the task.
-
-### [g218] A batch advanced in review with no reply yet writes the review brief and asks for the review
-- [r218] While a batch is `in-review` and no review folder of the batch holds a findings file that holds a reply, when the driver advances the batch, the batches service shall keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
-
-### [g219] A batch advanced in review with a reply to the brief for its head that holds a finding to fix now concludes the review and asks to fix the finding
-- [r219] While a batch is `in-review` and the triage of a review finding on the proposed change of the batch is `fix now` and a review folder of the batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply that follows the review brief, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `fix finding` and the review finding.
-
-### [g220] A batch advanced in review with a clean reply to the brief for its head concludes the review and tells the driver to stop
-- [r220] While a batch is `in-review` and the batch has a proposed change and no review finding on the proposed change whose triage is `fix now` exists and a review folder of the batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply that follows the review brief, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `stop`.
-
-### [g221] A batch advanced in review whose branch moved since its review brief writes a brief for its head and asks for the review
-- [r221] While a batch is `in-review` and the batch has a head and no review brief for the head exists, when the driver advances the batch, the batches service shall keep a review folder of the batch that holds a review brief for the head and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
-
-### [g222] A batch advanced in review whose brief for its head has no reply written after it asks for the review
-- [r222] While a batch is `in-review` and a review folder of the batch holds a review brief for the head of the batch and no findings file in the review folder holds a reply that follows the review brief, when the driver advances the batch, the batches service shall return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
-
 ### [g223] A layout file's shop directory holds the plan of an opened batch
 - [r223] While a context folder holds a layout file that has a shop directory, when the person opens a batch, the batches service shall keep a batch plan in the shop directory of the layout file.
 
 ### [g224] A batch opened from a project folder keeps each task's workspace holding the project folder
 - [r224] While a session works in a project folder and an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the session opens a batch, the batches service shall allocate the item, keep a workspace of a task of the item that holds the project folder and apply the item to the specification of the workspace.
-
-### [g226] A batch in a project folder whose every task is done is submitted and its review brief written
-- [r226] While a session works in a project folder and a batch is `building` and every task of the batch is `done` and no scenario breaks in the workspace of the batch, when the session advances the batch, the batches service shall submit the batch, keep a review folder of the batch that holds a review brief and return a batch step whose instruction is `review change`, the review folder and a findings file in the review folder.
 
 ### [g227] A task in a project folder whose kept change touches a file of its chore finishes
 - [r227] While a session works in a project folder and a task of an item is `running` and the item holds a chore and the chore holds a file and a kept change in the workspace of the task touches the file and the chore does not break in the workspace of the task, when the session finishes the task, the batches service shall set the status of the task to `done`.
@@ -288,33 +255,6 @@ when the change is merged.
 
 ### [g246] A merged batch names no started epic it did not move
 - [r246] While a batch exists and an epic whose status is `started` holds no item in the batch, when the person merges the proposed change of the batch, the batches service shall not return the epic.
-
-### [g248] A batch advanced to build its tasks names the agent model the settings give its implementer
-- [r248] While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running` and a settings file holds an implementer that has an agent model, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running`, the batch brief of the batch and the agent model of the implementer.
-
-### [g249] A batch advanced to build its tasks with no implementer in the settings names opus
-- [r249] While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running` and no settings file holds an implementer, when the driver advances the batch, the batches service shall resume the batch and return a batch step whose instruction is `build task`, every task of the batch whose status is `running`, the batch brief of the batch and an agent model whose variant is `opus`.
-
-### [g250] A batch advanced to fix a finding names the agent model the settings give its fixer
-- [r250] While a batch is `in-review` and the triage of a review finding on the proposed change of the batch is `fix now` and a review folder of the batch holds a review brief for the head of the batch and the review folder holds a findings file that holds a reply that follows the review brief and a settings file holds a fixer that has an agent model, when the driver advances the batch, the batches service shall conclude a review of the batch and return a batch step whose instruction is `fix finding`, the review finding and the agent model of the fixer.
-
-### [g251] A batch advanced in review names the agent model the settings give its reviewer
-- [r251] While a batch is `in-review` and a review folder of the batch holds a review brief for the head of the batch and no findings file in the review folder holds a reply that follows the review brief and a settings file holds a reviewer that has an agent model, when the driver advances the batch, the batches service shall return a batch step whose instruction is `review change`, the review folder, a findings file in the review folder and the agent model of the reviewer.
-
-### [g252] A batch advanced to park an item names the agent model the settings give its judge
-- [r252] While a batch is `building` and a task of an item in the batch is `failed` and the item is `in-batch` and a settings file holds a judge that has an agent model, when the driver advances the batch, the batches service shall return a batch step whose instruction is `park item`, the task and the agent model of the judge.
-
-### [g253] A batch advanced with conflicting task branches asks the later item's task to merge the earlier branch, on the implementer's model
-- [r253] While a batch is `building` and every task of the batch is `done` and a settings file holds an implementer that has an agent model and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task`, the task of the item, the file, the branch of the workspace and the agent model of the implementer.
-
-### [g254] A batch advanced with conflicting task branches and no implementer set asks the later item's task to merge, on opus
-- [r254] While a batch is `building` and every task of the batch is `done` and no settings file holds an implementer and a kept change that cites an item in the batch touches a file and the kept change conflicts with a kept change in a workspace of the batch, when the driver advances the batch, the batches service shall return a batch step whose instruction is `fix task`, the task of the item, the file, the branch of the workspace and an agent model whose variant is `opus`.
-
-### [g255] A batch advanced with a task's commit that cites no item of the batch asks that task to amend it, on the implementer's model, before any submit
-- [r255] While a batch is `building` and every task of the batch is `done` and a workspace of a task of the batch holds a kept change that cites no item in the batch and a settings file holds an implementer that has an agent model, if the driver advances the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task, the kept change and the agent model of the implementer, and the batches service shall not submit the batch.
-
-### [g256] A batch advanced with a task's commit that cites no item of the batch and no implementer set asks that task to amend it, on opus, before any submit
-- [r256] While a batch is `building` and every task of the batch is `done` and a workspace of a task of the batch holds a kept change that cites no item in the batch and no settings file holds an implementer, if the driver advances the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task, the kept change and an agent model whose variant is `opus`, and the batches service shall not submit the batch.
 
 ### [g261] A task repaired is finished again
 graph: batches.run
@@ -566,9 +506,6 @@ graph: batches.run
 ### [g361] A task whose finish is refused for a breaking scenario, at most twice in a row, is repaired with the scenario, its failure, the task's refused finishes and the batch brief
 graph: batches.run
 - [r361] While a task of an item in a batch has at most two refused finishes and a scenario of the item breaks in the workspace of the task, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task with the scenario and the failure of the scenario and the refused finishes of the task and the batch brief of the batch.
-
-### [g368] A batch advanced with a task whose item holds only model lines or terms finishes the task itself, with no build asked
-- [r368] While a batch is `building` and a task of an item in the batch is `pending` and the item holds no requirement and the item holds no chore, when the driver advances the batch, the batches service shall set the status of the task to `done`.
 
 ### [g370] A resumed batch has each running task whose item holds only model lines or terms finished, with no build asked
 graph: batches.run

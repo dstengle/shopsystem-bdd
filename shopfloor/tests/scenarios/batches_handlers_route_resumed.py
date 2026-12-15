@@ -1,8 +1,7 @@
 """Handlers of batches.run's resumed building batch (r370, r396-r398, i1420, i1484, decision 0193), first in their
 keys' chains: a running task whose item holds a requirement or a chore finished where its branch holds a kept change
 citing the item (r397), built with the batch brief where it holds none (r398) or an amendment alone (r396), as the poll
-does (r144, r150); one whose item holds only model lines or terms finished with no build asked, as `work batch advance`
-does (r368). The Given keeps the request the reply is on; the When runs `work batch route <batch> --from batches.resume
+does (r144, r150); one whose item holds only model lines or terms finished with no build asked. The Given keeps the request the reply is on; the When runs `work batch route <batch> --from batches.resume
 --outcome done --json` over batches_world's batch as the resume leaves it: its items `in-batch`, its tasks `running`,
 each branch holding the kept changes the Givens say. The Thens read the route's requests: the build of the task holding
 the batch brief, and no finish of it; or the finish of the task, and no build of it."""

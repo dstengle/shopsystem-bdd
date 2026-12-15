@@ -241,16 +241,6 @@ def test_an_observation_naming_an_item_outside_the_batch_is_kept_with_no_item(br
     assert 'f1 Minor "a note" names - item: b1235, not an item of the batch; kept with no item' in done.stdout
 
 
-def test_advance_says_the_finding_kept_with_no_item(monkeypatch):
-    import batch_advance
-    import batch_reviewed
-    note = batch_findings.Finding("f3", "Minor", "observation", "a note", None, None, "")
-    review = batch_findings.Review(1, "batch-1", "r", URL, "h", "a..h", "clean", "v", [note], unnamed=[(note, "b9")])
-    monkeypatch.setattr(batch_reviewed, "reviewed", lambda root, name: review)
-    assert batch_advance._reviewed(None, "batch-1", {}) == (
-        'shop work batch reviewed batch-1; f3 Minor "a note" names - item: b9, not an item of the batch; kept with no item')
-
-
 TITLED = FIX_NOW_B1.replace("- item: b1\n", '- item: b1 "Abandon"\n')
 
 

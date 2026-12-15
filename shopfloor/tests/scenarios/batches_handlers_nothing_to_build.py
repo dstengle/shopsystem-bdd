@@ -1,8 +1,8 @@
-"""A batch advanced with a task whose item holds only model lines or terms finishes the task itself (batches r368,
-i1281), first in its keys' chains: `the item i1 holds no requirement` and `the item i1 holds no chore` make the item
-batches_world gives the batch lineless, with no `## Requirements` and no `## Chore`, and its task's branch holds only
-the commit that applied it, no kept change citing it: its implementer would have nothing to commit. The When and the
-Then are batches' own (`work batch advance --json`, the task's status in the plan)."""
+"""A batch whose task's item holds only model lines or terms (batches r370, i1281), first in its keys' chains: `the
+item i1 holds no requirement` and `the item i1 holds no chore` make the item batches_world gives the batch lineless,
+with no `## Requirements` and no `## Chore`, and its task's branch holds only the commit that applied it, no kept
+change citing it: its implementer would have nothing to commit. The When and the Then are
+batches_handlers_route_resumed's (`work batch route`, the finish it requests)."""
 import sys
 
 T, F = (sys.modules[n] for n in ("shop_batches_world", "shop_world_four"))
