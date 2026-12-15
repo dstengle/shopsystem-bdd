@@ -40,28 +40,6 @@ Feature: Handoffs
     Then the conversation service keeps the handoff h2
     And the handoff h2 holds the item i1
 
-  @g4 @r4
-  Scenario: A handoff holds every started epic and its items not delivered
-    Given an epic e1
-    And the status of the epic e1 is `started`
-    And a session s1
-    And a handoff h1
-    And an item i1
-    And the epic e1 holds the item i1
-    And the status of the item i1 is not `delivered`
-    And an item i2
-    And the epic e1 holds the item i2
-    And the status of the item i2 is not `delivered`
-    And an item i3
-    And the status of the item i3 is not `delivered`
-    And the epic e1 does not hold the item i3
-    When the session s1 hands off the handoff h1
-    Then the conversation service keeps the handoff h2
-    And the handoff h2 holds the epic e1
-    And the conversation service keeps the item i1
-    And the conversation service keeps the item i2
-    And the conversation service does not keep the item i3
-
   @g5 @r5
   Scenario: A newer handoff supersedes the open one
     Given an earlier handoff e1
@@ -106,3 +84,27 @@ Feature: Handoffs
     When the session s1 takes up the handoff h1
     Then the conversation service refuses this request
     And the conversation service names the handoff h1
+
+  @g11 @r11
+  Scenario: A handoff holds every started epic and its numbers of items not delivered and withdrawn
+    Given an epic e1
+    And the status of the epic e1 is `started`
+    And a session s1
+    And a handoff h1
+    And an item i1
+    And the epic e1 holds the item i1
+    And the status of the item i1 is not `delivered`
+    And an item i2
+    And the epic e1 holds the item i2
+    And the status of the item i2 is not `delivered`
+    And an item i3
+    And the epic e1 holds the item i3
+    And the status of the item i3 is `withdrawn`
+    And an item i4
+    And the epic e1 holds the item i4
+    And the status of the item i4 is `withdrawn`
+    When the session s1 hands off the handoff h1
+    Then the conversation service keeps the handoff h2
+    And the handoff h2 holds the epic e1
+    And the conversation service keeps the number of items in the epic e1 whose status is not `delivered`
+    And the conversation service keeps the number of items in the epic e1 whose status is `withdrawn`

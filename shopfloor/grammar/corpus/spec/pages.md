@@ -893,3 +893,91 @@ shall [x5: agent the person (constant), x7: service the pages service (constant)
     for(x8, x4)
     return(e2, subject: x7, object: x8)
 ```
+
+## r52
+From: i1625 r52.
+
+```reading
+When the person opens an artifact name that identifies a batch, the pages service shall return the status of the batch.
+shall [x1: agent the person (constant), x4: service the pages service (constant)]
+  when [x2: artifact name, x3: batch]
+    identify#2(subject: x2, object: x3)
+    request(e1, pages.open, subject: x1, object: x2)
+  response [x5: status]
+    status(x3) = x5
+    return(e2, subject: x4, object: x5)
+```
+
+## r53
+From: i1625 r53.
+
+```reading
+While a batch holds an item, when the person opens an artifact name that identifies the batch, the pages service shall return a link for the item, the title of the item and the status of the item.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: batch, x2: item]
+    in(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response [x6: link, x7: title, x8: status]
+    for(x6, x2)
+    return(e2, subject: x5, object: x6)
+    of(x7, x2)
+    return(e3, subject: x5, object: x7)
+    status(x2) = x8
+    return(e4, subject: x5, object: x8)
+```
+
+## r54
+From: i1625 r54.
+
+```reading
+While a batch holds an item and the item moves forward a product feature, when the person opens an artifact name that identifies the batch, the pages service shall return the item and the product feature.
+shall [x4: agent the person (constant), x6: service the pages service (constant)]
+  while [x1: batch, x2: item, x3: product feature]
+    in(x2, x1)
+    move forward(subject: x2, object: x3)
+  when [x5: artifact name]
+    identify#2(subject: x5, object: x1)
+    request(e1, pages.open, subject: x4, object: x5)
+  response
+    return(e2, subject: x6, object: x2)
+    return(e3, subject: x6, object: x3)
+```
+
+## r55
+From: i1625 r55.
+
+```reading
+While a batch holds an item and the status of the item is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return the item and every question on the item.
+shall [x3: agent the person (constant), x5: service the pages service (constant)]
+  while [x1: batch, x2: item]
+    in(x2, x1)
+    status(x2) = `needs-input`
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x2)
+    every [x6: question]
+      on(x6, x2)
+      scope
+        return(e3, subject: x5, object: x6)
+```
+
+## r56
+From: i1625 r56.
+
+```reading
+While a batch holds no item whose status is `needs-input`, when the person opens an artifact name that identifies the batch, the pages service shall return `nothing waits on the person`.
+shall [x3: agent the person (constant), x5: service the pages service (constant), x6: text `nothing waits on the person` (constant)]
+  while [x1: batch]
+    not [x2: item]
+      status(x2) = `needs-input`
+      in(x2, x1)
+  when [x4: artifact name]
+    identify#2(subject: x4, object: x1)
+    request(e1, pages.open, subject: x3, object: x4)
+  response
+    return(e2, subject: x5, object: x6)
+```
