@@ -1,1 +1,0 @@
-- The front page and the work page give each merged batch the day its branch's merge commit was made, not the day `work batch merged` recorded it, and order the batches by it: `work batch merged` names the merge commit in a `Merge-commit:` line of its commit (i1580).
