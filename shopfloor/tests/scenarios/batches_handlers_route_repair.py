@@ -20,8 +20,8 @@ from plumbing import layout
 W, T, F = (sys.modules[n] for n in ("shop_work_queue_world", "shop_batches_world", "shop_world_four"))
 LINES = {"g362": "batches#r362", "g363": "batches#r363", "g364": "batches#r364", "g365": "batches#r365",
          "g366": "batches#r366", "g361": "batches#r361", "g432": "batches#r432",
-         "g441": "batches#r441", "g445": "batches#r445"}
-BROKEN = "g361"     # the group whose finish `work batch done` itself refuses
+         "g441": "batches#r441", "g445": "batches#r445", "g465": "batches#r465"}
+BROKEN = {"g361", "g465"}     # the groups whose finish `work batch done` itself refuses (g465: batches_handlers_reads' test)
 NAMED = {"g432": "changelog entry:batch-1-t1.md"}     # a refusal's name of the file, else `file:`
 FILE = "file:src/a.py"
 
@@ -107,7 +107,7 @@ def refuses(step):
     batch = T.batch_name(step, next(iter(step.context["given"]["batch"])))
     task = T.task_id(step, step.names[0])
     envelope = T.outside(step) / "finish-refused.json"
-    if _group(step) == BROKEN:      # batches_handlers_parked's `work batch done` makes the batch
+    if _group(step) in BROKEN:      # batches_handlers_parked's `work batch done` makes the batch
         envelope.write_text(_done(step, batch, task))
     else:
         T.prepare(step)
@@ -169,7 +169,7 @@ def repairs(step):
         return False
     found = _repair(step)
     assert found["branch"] and found["refused finish"] and found["batch brief"], (step.text, found)
-    if _group(step) == BROKEN:
+    if _group(step) in BROKEN:
         assert found["file"] == [] and found["scenario"] and found["failure"], (step.text, found)
     else:
         named = NAMED.get(_group(step), FILE).split(":", 1)[1]
