@@ -12,3 +12,8 @@ needs = []
 serves = ["see-where-the-work-stands"]
 use_cases = []
 queries = ["batches.monitor", "backlog.show"]
+
+[features."see-upcoming-work-by-epic-and-feature"]
+serves = ["see-where-the-work-stands"]
+use_cases = []
+queries = ["epics.show roadmap", "epics.show", "backlog.list"]
