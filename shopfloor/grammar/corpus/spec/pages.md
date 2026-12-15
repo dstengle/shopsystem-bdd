@@ -742,26 +742,6 @@ shall [x2: agent the person (constant), x3: front page "the front page of the sh
     return(e5, subject: x4, object: x10)
 ```
 
-## r44
-From: i1573 r44.
-
-```reading
-While a batch is `merged` and the batch precedes fewer than five batches, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the batch.
-shall [x3: agent the person (constant), x4: front page "the front page of the shop the request is made in" (indexical), x5: service the pages service (constant)]
-  while [x1: batch]
-    status(x1) = `merged`
-    count fewer than 5 [x2: batch]
-      scope
-        precede(subject: x1, object: x2)
-  when
-    request(e1, pages.open front page, subject: x3, object: x4)
-  response [x6: link, x7: merge date]
-    for(x6, x1)
-    return(e2, subject: x5, object: x6)
-    of(x7, x1)
-    return(e3, subject: x5, object: x7)
-```
-
 ## r45
 From: i1573 r45.
 
@@ -1336,4 +1316,26 @@ shall [x3: agent the person (constant), x5: service the pages service (constant)
     of(x7, x1)
     in(x7, x6)
     return(e2, subject: x5, object: x6)
+```
+
+## r75
+Retires: r44. From: i1580 r75.
+
+```reading
+While a batch is `merged` and the batch precedes fewer than five batches and a kept change merges the branch of the batch, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the kept change.
+shall [x5: agent the person (constant), x6: front page "the front page of the shop the request is made in" (indexical), x7: service the pages service (constant)]
+  while [x1: batch, x3: kept change, x4: branch]
+    status(x1) = `merged`
+    count fewer than 5 [x2: batch]
+      scope
+        precede(subject: x1, object: x2)
+    of(x4, x1)
+    merge#2(subject: x3, object: x4)
+  when
+    request(e1, pages.open front page, subject: x5, object: x6)
+  response [x8: link, x9: merge date]
+    for(x8, x1)
+    return(e2, subject: x7, object: x8)
+    of(x9, x3)
+    return(e3, subject: x7, object: x9)
 ```

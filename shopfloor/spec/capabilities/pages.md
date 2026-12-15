@@ -7,8 +7,8 @@ group: service
 module: specification
 specifies: service pages
 language: codified-2
-retired: [g6, r6, g24, r24, g35, r35, g40, r40]
-unbuilt: []
+retired: [g6, r6, g24, r24, g35, r35, g40, r40, g44, r44]
+unbuilt: [r75]
 ---
 
 # Pages
@@ -134,9 +134,6 @@ An artifact of the shop opened by its name as a readable page that links every a
 ### [g43] The front page links each capability beside its purpose, with how many requirements it has and how many are not built
 - [r43] While the status of a capability is `live`, when the person opens the front page, the pages service shall return a page that holds the purpose of the capability, a link for the capability that marks the purpose, the number of requirements of the capability and the number of requirements of the capability whose progress is `unbuilt`.
 
-### [g44] The front page links each of the last five merged batches with its merge date
-- [r44] While a batch is `merged` and the batch precedes fewer than five batches, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the batch.
-
 ### [g45] The front page does not link a batch merged before the last five
 - [r45] While a batch is `merged` and the batch precedes at least five batches, when the person opens the front page, the pages service shall not return a link for the batch.
 
@@ -226,4 +223,7 @@ An artifact of the shop opened by its name as a readable page that links every a
 
 ### [g74] The page of an item gives its benefit
 - [r74] While an item has a benefit, when the person opens an artifact name that identifies the item, the pages service shall return a page that holds the benefit of the item.
+
+### [g75] The front page links each of the last five merged batches with the day the merge commit of its branch was made
+- [r75] While a batch is `merged` and the batch precedes fewer than five batches and a kept change merges the branch of the batch, when the person opens the front page, the pages service shall return a link for the batch and the merge date of the kept change.
 
