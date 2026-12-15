@@ -6,7 +6,9 @@ of the capability, or a kept change of the task (a commit on its branch since th
 capability's feature `features/<capability>.feature` or the test itself. A test of `tests/scripts/` is reached when
 the change touches it, or touches a module it names: a file of `scripts/` or a helper of `tests/scripts/` whose stem
 the test's text holds as a word, a module of a package also after its package's dotted name (`plumbing.shop_files`,
-b771) (a helper that names a touched module counting as touched), or whose stem's first part opens the test's name (`batch_tasks.py` reaches `test_batch_*.py`). `tests/scripts/test_bound.py`, the one script test that reads every
+b771) (a helper that names a touched module counting as touched), or whose stem's first part opens the test's name (`batch_tasks.py` reaches `test_batch_*.py`);
+or when the test reads a file the change touches: its text names the file by its name, as a guard that counts the
+lines of a grammar file names that file (`reads`, batches r463, i1516). `tests/scripts/test_bound.py`, the one script test that reads every
 feature's step bindings (`features vocab --check`), is reached by any change under `features/` or `tests/scenarios/`
 (b782). Every other test is run. A change to a `conftest.py` or `pytest.ini` reaches every test.
 
@@ -46,6 +48,12 @@ def _names(text, module):
     return re.search(r"(?:(?<![\w.])%s)%s(?!\w)" % (after, re.escape(stem)), text) is not None
 
 
+def reads(text, path):
+    """Whether a test's text `text` names the file `path` by its name (`bounds.txt`, `Context.gf`), not inside a longer
+    name: the test reads the file (batches r463)."""
+    return re.search(r"(?<![\w.-])%s(?![\w-])" % re.escape(Path(path).name), text) is not None
+
+
 def _module(lay, path):
     """A changed file's (package, stem): its package the dotted folders between a code folder and it ("" when none)."""
     for code in lay.code:
@@ -69,7 +77,8 @@ def _script_tests(tree, changed):
         rel = test.relative_to(tree).as_posix()
         text = test.read_text()
         reached = rel in changed or (bound and rel == lay.relative(here / BOUND)) or any(
-            _names(text, s) or test.stem.startswith("test_%s" % s[1].split("_")[0]) for s in stems)
+            _names(text, s) or test.stem.startswith("test_%s" % s[1].split("_")[0]) for s in stems) or any(
+            reads(text, p) for p in changed)
         if not reached:
             found.append(rel)
     return found

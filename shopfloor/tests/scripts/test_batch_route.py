@@ -122,6 +122,20 @@ def test_a_refused_finish_repaired_then_parked(monkeypatch, tmp_path):
     assert [(r["operation"], r["item"]) for r in decide("batches#r290", run)] == [("batches.park", "b1")]
 
 
+def test_a_breaking_test_is_repaired_by_r465_only_where_it_reads_a_touched_file(monkeypatch, tmp_path):
+    """r361, r465 (i1516): a failed test that reads a file the kept change touches is repaired by r465, any other by
+    r361; a branch git cannot read touches nothing."""
+    b = batch("building", "running")
+    broke = batch_route_build.Run(tmp_path, b, b.tasks[0], reasons=["breaking scenario"],
+                                  names=["scenario:t.py::s", "failure:E  assert 1 == 2"])
+    monkeypatch.setattr(broke, "kept_change", lambda branch=None: "abc1234")
+    monkeypatch.setattr(batch_route_build.batch_refusals, "kept", lambda root, _key: {"reason": "r", "count": 1})
+    assert decide("batches#r465", broke) is None and decide("batches#r361", broke)
+    monkeypatch.setitem(batch_route_build.batch_route_reads.GUARDS, "batches#r465", lambda run: True)
+    monkeypatch.setitem(batch_route_build.batch_route_reads.GUARDS, "batches#r361", lambda run: False)
+    assert decide("batches#r465", broke)[0]["scenario"] == ["t.py::s"] and decide("batches#r361", broke) is None
+
+
 def test_an_abandoned_batch_ends_its_run_refused(tmp_path):
     run = batch_route_build.Run(tmp_path, batch("abandoned", "done"))
     assert decide("batches#r337", run) == {"ends": {"outcome": "refused", "reason": "batch abandoned"}}
