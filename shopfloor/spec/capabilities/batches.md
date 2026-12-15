@@ -7,7 +7,7 @@ group: service
 module: execution
 specifies: object batch, object task, service batches
 language: codified-2
-retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392, g384, r384, g388, r388, g383, r383, g109, r109, g232, r232, g233, r233, g234, r234, g193, r193, g380, r380, g418, r418, g419, r419, g426, r426, g376, r376, g371, r371, g372, r372, g458, r458, g459, r459, g428, r428, g429, r429, g430, r430, g431, r431, g211, r211, g212, r212, g213, r213, g214, r214, g215, r215, g218, r218, g219, r219, g220, r220, g221, r221, g222, r222, g226, r226, g248, r248, g249, r249, g250, r250, g251, r251, g252, r252, g253, r253, g254, r254, g255, r255, g256, r256, g368, r368]
+retired: [g69, r69, g82, r82, g88, r88, g53, r53, g59, r59, g51, r51, g103, r103, g50, r50, g54, r54, g55, r55, g57, r57, g58, r58, g65, r65, g89, r89, g93, r93, g94, r94, g97, r97, g101, r101, g107, r107, g138, r138, g140, r140, g139, r139, g136, r136, g137, r137, g145, r145, g146, r146, g152, r152, g149, r149, g154, r154, g160, r160, g166, r166, g108, r108, g106, r106, g60, r60, g130, r130, g71, r71, g72, r72, g73, r73, g74, r74, g75, r75, g113, r113, g114, r114, g115, r115, g157, r157, g164, r164, g167, r167, g169, r169, g64, r64, g95, r95, g128, r128, g132, r132, g76, r76, g124, r124, g129, r129, g151, r151, g79, r79, g80, r80, g92, r92, g126, r126, g87, r87, g116, r116, g120, r120, g121, r121, g117, r117, g118, r118, g127, r127, g133, r133, g134, r134, g142, r142, g81, r81, g90, r90, g156, r156, g91, r91, g119, r119, g155, r155, g179, r179, g180, r180, g181, r181, g184, r184, g188, r188, g189, r189, g185, r185, g170, r170, g172, r172, g175, r175, g174, r174, g178, r178, g182, r182, g183, r183, g176, r176, g192, r192, g216, r216, g217, r217, g228, r228, g66, r66, g67, r67, g205, r205, g238, r238, g268, r268, g275, r275, g266, r266, g281, r281, g282, r282, g260, r260, g263, r263, g272, r272, g273, r273, g286, r286, g289, r289, g274, r274, g265, r265, g294, r294, g259, r259, g262, r262, g270, r270, g310, r310, g276, r276, g319, r319, g311, r311, g334, r334, g350, r350, g320, r320, g321, r321, g322, r322, g323, r323, g324, r324, g352, r352, g353, r353, g293, r293, g345, r345, g374, r374, g277, r277, g297, r297, g68, r68, g329, r329, g369, r369, g327, r327, g328, r328, g394, r394, g395, r395, g405, r405, g406, r406, g407, r407, g408, r408, g409, r409, g410, r410, g207, r207, g208, r208, g210, r210, g387, r387, g386, r386, g392, r392, g384, r384, g388, r388, g383, r383, g109, r109, g232, r232, g233, r233, g234, r234, g193, r193, g380, r380, g418, r418, g419, r419, g426, r426, g376, r376, g371, r371, g372, r372, g458, r458, g459, r459, g428, r428, g429, r429, g430, r430, g431, r431, g211, r211, g212, r212, g213, r213, g214, r214, g215, r215, g218, r218, g219, r219, g220, r220, g221, r221, g222, r222, g226, r226, g248, r248, g249, r249, g250, r250, g251, r251, g252, r252, g253, r253, g254, r254, g255, r255, g256, r256, g368, r368, g135, r135, g141, r141, g143, r143, g144, r144, g147, r147, g148, r148, g150, r150, g153, r153, g158, r158, g159, r159, g161, r161, g162, r162, g163, r163, g165, r165, g244, r244]
 unbuilt: []
 ---
 
@@ -99,48 +99,6 @@ when the change is merged.
 
 ### [g131] A ready item whose change would take the batch past the review limit is not allocated, whether or not it meets the bar
 - [r131] While an item is `ready` and the item exceeds the review limit, when the person opens a batch, the batches service shall not allocate the item.
-
-### [g141] A batch whose every task is done asks the driver to submit it
-- [r141] While a batch is `building` and every task of the batch is `done`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `submit batch`.
-
-### [g135] A batch awaiting its merge tells the driver to stop
-- [r135] While a batch is `awaiting-merge`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `stop`.
-
-### [g143] A batch with a failed task of an in-batch item asks the driver to park the task's item
-- [r143] While a batch is `building` and a task of an item in the batch is `failed` and the item is `in-batch`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `park item` and the task.
-
-### [g144] A batch with a built running task and no failed task asks the driver to finish the task
-- [r144] While a batch is `building` and a task of an item in the batch is `running` and the item is `in-batch` and the workspace of the task holds a kept change that cites the item and no task of the batch is `failed`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `finish task` and the task.
-
-### [g147] A batch in review asks the driver to review its change with the review folder and its findings file
-- [r147] While a batch is `in-review`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `review change`, a review folder of the batch and a findings file in the review folder.
-
-### [g148] A batch with a finding to fix now that no kept change is for asks the driver to fix the finding
-- [r148] While a batch is `building` and a review of the batch holds a review finding whose triage is `fix now` and no kept change for the review finding exists, when the driver polls the batch, the batches service shall return a batch step whose instruction is `fix finding` and the review finding.
-
-### [g150] A running task whose only kept change citing its item is an amendment asks the driver to build it
-- [r150] While a batch is `building` and a task of an item in the batch is `running` and the item is `in-batch` and the workspace of the task holds an amendment that cites the item and the workspace of the task holds exactly one kept change that cites the item and no task of the batch is `failed`, if the driver polls the batch, then the batches service shall return a batch step whose instruction is `build task`, the task and the batch brief of the batch.
-
-### [g153] A batch with pending tasks and no failed or running task asks the driver to prepare every pending task
-- [r153] While a batch is `building` and two tasks of items in the batch are `pending` and no task of the batch is `failed` and no task of the batch is `running`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `prepare task` and every task of the batch whose status is `pending`.
-
-### [g158] A batch whose task branches conflict is polled for the later item's task and the file
-- [r158] While a batch is `building` and every task of the batch is `done` and a kept change that cites an item in the batch touches a file and the kept change conflicts with another kept change, if the driver polls the batch, then the batches service shall return a batch step whose instruction is `fix task`, the task of the item and the file.
-
-### [g159] A batch with running tasks none of which is built asks the driver to build every running task with its brief
-- [r159] While a batch is `building` and two tasks of items in the batch are `running` and no task of the batch is `failed` and no workspace of a task of the batch holds a kept change that cites an item in the batch, when the driver polls the batch, the batches service shall return a batch step whose instruction is `build task`, every task of the batch whose status is `running` and the batch brief of the batch.
-
-### [g163] A batch whose failure has a fix is polled for its submit
-- [r163] While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and a fix exists, when the driver polls the batch, the batches service shall return a batch step whose instruction is `submit batch`.
-
-### [g161] A batch whose item's scenario breaks with no fix is polled for the item's task
-- [r161] While a batch is `building` and a task of an item in the batch is `done` and every task of the batch is `done` and a scenario of the item breaks in the workspace of the batch and no fix exists, if the driver polls the batch, then the batches service shall return a batch step whose instruction is `fix task` and the task.
-
-### [g162] A batch whose other scenario breaks with no fix is polled to look at the failure
-- [r162] While a batch is `building` and every task of the batch is `done` and a scenario breaks in the workspace of the batch and no scenario of an item in the batch breaks in the workspace of the batch and no fix exists, if the driver polls the batch, then the batches service shall return a batch step whose instruction is `look at failure` and the scenario.
-
-### [g165] A building batch whose every item is parked is polled for its abandonment
-- [r165] While a batch is `building` and the status of every item in the batch is `needs-input`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `abandon batch`.
 
 ### [g168] An item whose port outcomes were unhandled before it is allocated at the opening
 - [r168] While an item is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit and the item holds a port line that governs an operation and another port line that governs the operation is not in the item and the operation has an operation outcome and no core line handles the operation outcome and no port line excludes the operation outcome, when the person opens a batch, the batches service shall allocate the item.
@@ -243,9 +201,6 @@ when the change is merged.
 
 ### [g243] A batch opened takes a ready item of a higher-ranked started epic first
 - [r243] While an epic whose status is `started` holds an item whose status is `ready` and the rank of the epic is after the rank of another epic whose status is `started` and the epic holds another item whose status is `ready` and the item meets the readiness bar and the item has no dependency on an item whose status is not `delivered` and the item does not exceed the review limit, when the person opens a batch, the batches service shall allocate the item that precedes every item in an epic that the epic outranks.
-
-### [g244] A kept change that cites an item of the item id form finishes its task
-- [r244] While a batch is `building` and a task of an item in the batch is `running` and the item is `in-batch` and the item id of the item conforms to the item id form and the workspace of the task holds a kept change that cites the item and no task of the batch is `failed`, when the driver polls the batch, the batches service shall return a batch step whose instruction is `finish task` and the task.
 
 ### [g245] The workspace name of an item's task holds the item id of the item, of either form
 - [r245] While an item is `ready` and the item meets the readiness bar and the item id of the item conforms to the item id form, when the person opens a batch, the batches service shall keep a task of the item whose workspace has a workspace name that holds the item id of the item.

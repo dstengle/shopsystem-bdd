@@ -1,6 +1,6 @@
 """The routing decisions of a resumed building batch's running tasks (decision 0193, batches r370, r396-r398): which of
-them are finished and which are built, read through batch_queries' `built`, `amended` and `nothing_to_build` as the
-poll of `work batch next` reads them, so a resumed batch asks no build a kept change already answers (i1484). Every
+them are finished and which are built, read through batch_queries' `built`, `amended` and `nothing_to_build`, so a
+resumed batch asks no build a kept change already answers (i1484). Every
 running task takes exactly one: one whose item holds no requirement and no chore is finished (r370); of the rest, one
 whose branch holds a kept change citing its item is finished (r397), and one whose branch holds none (r398), or an
 amendment alone (r396), which builds nothing, is built with the batch brief. A batch with no running task takes none of

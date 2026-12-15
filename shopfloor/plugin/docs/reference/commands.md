@@ -718,38 +718,13 @@ reviews: 1, last clean
   t1 b250 "work show prints the status of an item": done, branch batch-34-b250
 ```
 
-#### `shop work batch next`
-
-Prints the next step of a batch for whatever drives it (an agent, a script, a runner): an instruction and what it is
-about. The instruction is one of `prepare task` (every pending task, reported through `shop work batch resume`, which
-makes their worktrees), `build task` (every running task whose branch holds no commit citing its item since the batch's
-lines commit, with the batch brief, so that the tasks are built side by side), `finish task` (a running task whose
-branch holds one), `submit batch`, `review change` (the next review's folder and the findings file `findings.md` in
-it, where the reviewer's reply is saved for `shop work batch reviewed`), `fix finding` (an open `fix now` finding that
-no commit cites yet), `park item` (a failed task), `fix task` (every task done and the last whole-suite run of
-`shop work batch review` failed: the task of the item whose change broke the batch's tests, with the failed tests),
-`look at failure` (the same, but the failed tests are of no task's item: the failed tests, with no task), `abandon
-batch` (a building batch every item of which is parked, `needs-input`, reported through `shop work batch abandon`) or
-`stop`. Only the tasks of items still `in-batch` count. The first one that applies is picked, in this order: stop,
-review change, abandon batch, fix finding, park item, finish task, build task, prepare task, fix task, look at failure, submit batch. Each task the step
-is about has a `task:` line; the last line names the command that reports the step's result, of `build task` one for
-each task. With `--json` the step is the envelope's `content`, its tasks under `tasks` and the first of them `task`.
-Writes nothing.\
-Synopsis: `shop work batch next [--json] batch`
-
-```console
-$ shop work batch next batch-34
-batch-34 building: finish task
-task: t1 b250 (running), branch batch-34-b250
-report: shop work batch done batch-34 t1
-```
-
 #### `shop work batch run`
 
 Runs a batch: the entry of the batch's own graph (`batches.run`). Run as `shop work batch run <batch> --graph-runner`
 it takes the batch to its end, as below; that is how a batch is run. Without `--graph-runner` it takes only the run's
 first request: it resumes a building batch (`shop work batch resume`), or writes the brief of the next review of a
-batch in review (`shop work batch brief`), and prints the batch's next step, as `shop work batch next` prints it.
+batch in review (`shop work batch brief`), and prints where the batch stands: `build task` with its tasks and the
+batch brief while it builds, `review change` with the next review's folder while it is in review, else `stop`.
 It is done once the batch awaits its merge and refused, `batch abandoned`, once it is abandoned.\
 Synopsis: `shop work batch run [--graph-runner] [--json] batch`
 
