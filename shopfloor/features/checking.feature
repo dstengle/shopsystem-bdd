@@ -1975,3 +1975,28 @@ Feature: Checking
     When the person validates this specification
     Then the specification service fails this check
     And the specification service names the scenario s1
+
+  @g218 @r218
+  Scenario: A context request asked of this bounded context on its thread cites its thread as its origin
+    Given the context request `.shop/requests/q1.md` holds:
+      """
+      ---
+      id: request/missingmass.io/shopsystem/shopsystem-bdd/q1
+      kind: request
+      asker: bounded-context/example.org/asker
+      upstream: bounded-context/missingmass.io/shopsystem/shopsystem-bdd
+      issue: https://github.com/example/upstream/issues/1
+      asked_as: request/example.org/asker/q4
+      status: open
+      turn: upstream
+      ---
+      """
+    And a context request c1
+    And the context request c1 addresses this bounded context
+    And the context request c1 does not originate from this bounded context
+    And a thread t1
+    And the context request c1 has the thread t1
+    And a context request c2
+    And the context request c2 violates `v17`
+    When the person validates this specification
+    Then the specification service does not return the context request c2

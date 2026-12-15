@@ -910,7 +910,7 @@ a request that is part of no job-thread, cites no origin and is raised for no re
 - Since: b123
 - Severity: error
 - Implemented in: `scripts/model.lp`
-- Cited by: no line
+- Cited by: checking#r218
 - Fails on:
 
   ```prolog

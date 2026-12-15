@@ -3098,3 +3098,22 @@ shall [x5: agent the person (constant), x6: specification "the specification of 
     fail(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x2)
 ```
+
+## r218
+From: i1633 r218.
+
+```reading
+While a context request addresses this bounded context and the context request does not originate from this bounded context and the context request has a thread, when the person validates this specification, the specification service shall return no context request that violates `v17`.
+shall [x2: bounded context "the bounded context the request is made in" (indexical), x4: agent the person (constant), x5: specification "the specification of this bounded context" (indexical), x6: service the specification service (constant), x8: rule `v17` (parameter)]
+  while [x1: context request, x3: thread]
+    address#2(subject: x1, object: x2)
+    not
+      originate(subject: x1, from: x2)
+    of(x3, x1)
+  when
+    request(e1, specification.check, subject: x4, object: x5)
+  response
+    not [x7: context request]
+      violate(subject: x7, object: x8)
+      return(e2, subject: x6, object: x7)
+```
