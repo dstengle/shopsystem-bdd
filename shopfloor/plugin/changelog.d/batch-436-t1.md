@@ -1,1 +1,0 @@
-- `work context keep <id> --project <folder>` now founds the context scaffold `migrate init` writes (index file with title and imports, universal conditions, modules, vocabulary and capabilities folders, the scenario conftest), takes `--purpose`, and, run again for an id kept already, completes a context founded the short way (i1652).
