@@ -20,7 +20,7 @@ names it (`driving run`).
 
 LangGraph is looked for before anything is compiled or kept (graph_library, r472). A batch with nothing to run the
 graph on is answered from its status (`stopped`): done once it awaits its merge, naming its proposed change (r354),
-refused once it is abandoned (r337)."""
+refused once it is abandoned (r337), before LangGraph is looked for, naming its missing too where it is (r472)."""
 import json
 import os
 import re
@@ -126,14 +126,15 @@ def stopped(batch):
             content["names"] = ["proposed change:%s" % batch.pull_request]
         return Response("done", content)
     if batch.status == "abandoned":
-        return Response("refused", content, [error(ABANDONED, ["batch:%s" % batch.name])])
+        missing = [] if graph_library.installed() else [error(graph_library.MISSING, list(graph_library.NAMES))]
+        return Response("refused", content, [error(ABANDONED, ["batch:%s" % batch.name])] + missing)
     return Response("returned", content)
 
 
 def driven(root, name):
     """The response of the batch `name` run by the graph, or of its status where there is nothing to run it on."""
     batch = batch_plan.find(root, name)
-    if batch.status == "awaiting-merge":
+    if batch.status in ("awaiting-merge", "abandoned"):
         return stopped(batch)
     graph_library.required(COMMAND)
     if batch.status not in DRIVEN:
