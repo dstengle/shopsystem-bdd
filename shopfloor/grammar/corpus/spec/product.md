@@ -1257,3 +1257,70 @@ shall [x1: product "the product this bounded context belongs to" (indexical), x3
     refuse(e2, subject: x7, object: x8)
     name(e3, subject: x7, object: x5)
 ```
+
+## r105
+From: i1611 r105.
+
+```reading
+When the person declares a product feature with an id and a job and a use case name, the product service shall keep the product feature in the product and complete the request.
+shall [x1: agent the person (constant), x6: service the product service (constant), x7: product "the product this bounded context belongs to" (indexical), x8: request "the request the trigger makes" (indexical)]
+  when [x2: product feature, x3: id, x4: job, x5: use case name]
+    request(e1, product.declare feature, subject: x1, object: x2)
+    param(e1, id, x3)
+    param(e1, job, x4)
+    param(e1, use case name, x5)
+  response
+    in(x2, x7)
+    keep(e2, subject: x6, object: x2)
+    complete(e3, subject: x6, object: x8)
+```
+
+## r106
+From: i1611 r106.
+
+```reading
+When the person declares a product feature with an id and a job and a query name, the product service shall keep the product feature in the product and complete the request.
+shall [x1: agent the person (constant), x6: service the product service (constant), x7: product "the product this bounded context belongs to" (indexical), x8: request "the request the trigger makes" (indexical)]
+  when [x2: product feature, x3: id, x4: job, x5: query name]
+    request(e1, product.declare feature, subject: x1, object: x2)
+    param(e1, id, x3)
+    param(e1, job, x4)
+    param(e1, query name, x5)
+  response
+    in(x2, x7)
+    keep(e2, subject: x6, object: x2)
+    complete(e3, subject: x6, object: x8)
+```
+
+## r107
+From: i1611 r107.
+
+```reading
+While a product feature has no use case name and the product feature has no query name, if the person declares the product feature, then the product service shall refuse the request and name the product feature.
+shall [x4: agent the person (constant), x5: service the product service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: product feature]
+    not [x2: use case name]
+      of(x2, x1)
+    not [x3: query name]
+      of(x3, x1)
+  if
+    request(e1, product.declare feature, subject: x4, object: x1)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x1)
+```
+
+## r108
+From: i1611 r108.
+
+```reading
+When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.
+shall [x1: agent the person (constant), x3: service the product service (constant), x4: product "the product this bounded context belongs to" (indexical), x5: request "the request the trigger makes" (indexical)]
+  when [x2: product feature]
+    request(e1, product.drop feature, subject: x1, object: x2)
+  response
+    not
+      in(x2, x4)
+      keep(e2, subject: x3, object: x2)
+    complete(e3, subject: x3, object: x5)
+```

@@ -1896,6 +1896,7 @@ requirements = [
   "product/dependent/product.drop-job/job-needs: If the person drops a need that a job needs, then the product service shall refuse the request and name the job.",
   "product/dependent/product.drop-job/subdomain-serves: While a subdomain serves a job, if the person drops the job, then the product service shall refuse the request and name the subdomain.",
   "product/dependent/product.drop-job/bounded-context-holds: While a bounded context holds a job, if the person drops the job, then the product service shall refuse the request and name the bounded context.",
+  "product/dependent/product.drop-job/product-feature-serves: While a product feature serves a job, if the person drops the job, then the product service shall refuse the request and name the product feature.",
   "product/presence/product.drop-job: If the person drops a job that is not in the product, then the product service shall refuse the request and name the job.",
 ]
 [operations."product.drop job".parameters]
@@ -2811,3 +2812,39 @@ requirements = [
 ]
 [operations."specification.derive".parameters]
 aggregate = { positional = 1, example = "product" }
+
+[operations."product.declare feature"]
+command = "spec feature"
+requirements = [
+  "product#r105: When the person declares a product feature with an id and a job and a use case name, the product service shall keep the product feature in the product and complete the request.",
+  "product#r106: When the person declares a product feature with an id and a job and a query name, the product service shall keep the product feature in the product and complete the request.",
+  "product#r107: While a product feature has no use case name and the product feature has no query name, if the person declares the product feature, then the product service shall refuse the request and name the product feature.",
+  "product/cardinality/product.declare-feature/id: If the person declares a product feature without an id, then the product service shall refuse the request.",
+  "product/reference/product.declare-feature/job: If the person declares a product feature with a job that is not in the product, then the product service shall refuse the request and name the job.",
+  "product/cardinality/product.declare-feature/job: If the person declares a product feature without a job, then the product service shall refuse the request.",
+]
+[operations."product.declare feature".parameters]
+id = { positional = 1, example = "f1" }
+job = { option = "--job", repeat = true, example = "j1" }
+"use case name" = { option = "--use-case", repeat = true, example = "product.declare feature" }
+"query name" = { option = "--query", repeat = true, example = "backlog.list" }
+
+[operations."product.drop feature"]
+command = "spec drop feature"
+requirements = [
+  "product#r108: When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.",
+  "product/presence/product.drop-feature: If the person drops a product feature that is not in the product, then the product service shall refuse the request and name the product feature.",
+]
+[operations."product.drop feature".parameters]
+"product feature" = { positional = 1, example = "f1" }
+
+[operations."backlog.place feature"]
+command = "work feature"
+requirements = [
+  "items#r139: When the person places an item under a product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.",
+  "items#r140: If the person places an item under a product feature that is not in the product, then the backlog service shall refuse the request and name the product feature.",
+  "items#r141: While an item moves forward a product feature, when the person places the item under a different product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.",
+]
+[operations."backlog.place feature".parameters]
+item = { positional = 1, example = "item-1" }
+"product feature" = { option = "--under", example = "f1" }

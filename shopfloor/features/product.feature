@@ -863,6 +863,45 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the id i2
 
+  @g105 @r105
+  Scenario: A product feature declared with an id, a job and a use case name is kept in the product
+    Given a product feature p1
+    And an id i1
+    And a job j1
+    And a use case name u1
+    When the person declares the product feature p1 with the id i1 and the job j1 and the use case name u1
+    Then this product holds the product feature p1
+    And the product service keeps the product feature p1
+    And the product service completes this request
+
+  @g106 @r106
+  Scenario: A product feature declared with an id, a job and a query name is kept in the product
+    Given a product feature p1
+    And an id i1
+    And a job j1
+    And a query name q1
+    When the person declares the product feature p1 with the id i1 and the job j1 and the query name q1
+    Then this product holds the product feature p1
+    And the product service keeps the product feature p1
+    And the product service completes this request
+
+  @g107 @r107
+  Scenario: A product feature declared with neither a use case name nor a query name is refused
+    Given a product feature p1
+    And the product feature p1 has no use case name
+    And the product feature p1 has no query name
+    When the person declares the product feature p1
+    Then the product service refuses this request
+    And the product service names the product feature p1
+
+  @g108 @r108
+  Scenario: A product feature is dropped from the product
+    Given a product feature p1
+    When the person drops the product feature p1
+    Then this product does not hold the product feature p1
+    And the product service does not keep the product feature p1
+    And the product service completes this request
+
   @product/form/product.declare-actor/product-actor
   Scenario: Refused when the person declares a product actor that does not conform to the product actor form
     Given a product actor p1
@@ -969,6 +1008,15 @@ Feature: Product
     Then the product service refuses this request
     And the product service names the bounded context b1
 
+  @product/dependent/product.drop-job/product-feature-serves
+  Scenario: Refused while a product feature serves a job, if the person drops the job
+    Given a product feature p1
+    And a job j1
+    And the product feature p1 serves the job j1
+    When the person drops the job j1
+    Then the product service refuses this request
+    And the product service names the product feature p1
+
   @product/presence/product.drop-job
   Scenario: Refused when the person drops a job that is not in the product
     Given a job j1
@@ -1052,3 +1100,32 @@ Feature: Product
     When the person drops the bounded context b1
     Then the product service refuses this request
     And the product service names the bounded context b1
+
+  @product/cardinality/product.declare-feature/id
+  Scenario: Refused when the person declares a product feature without an id
+    Given a product feature p1
+    When the person declares the product feature p1 without an id
+    Then the product service refuses this request
+
+  @product/reference/product.declare-feature/job
+  Scenario: Refused when the person declares a product feature with a job that is not in the product
+    Given a job j1
+    And this product does not hold the job j1
+    And a product feature p1
+    When the person declares the product feature p1 with the job j1
+    Then the product service refuses this request
+    And the product service names the job j1
+
+  @product/cardinality/product.declare-feature/job
+  Scenario: Refused when the person declares a product feature without a job
+    Given a product feature p1
+    When the person declares the product feature p1 without a job
+    Then the product service refuses this request
+
+  @product/presence/product.drop-feature
+  Scenario: Refused when the person drops a product feature that is not in the product
+    Given a product feature p1
+    And this product does not hold the product feature p1
+    When the person drops the product feature p1
+    Then the product service refuses this request
+    And the product service names the product feature p1

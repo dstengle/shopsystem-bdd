@@ -245,3 +245,15 @@ the product detail `p1` holds "v = '😀'"
 ### [g102] While the product has an id, a bounded context that addresses no subdomain is not declared
 - [r102] While this product has an id, if the person declares a bounded context with another id and without a subdomain, then the product service shall refuse the request and name the bounded context.
 
+### [g105] A product feature declared with an id, a job and a use case name is kept in the product
+- [r105] When the person declares a product feature with an id and a job and a use case name, the product service shall keep the product feature in the product and complete the request.
+
+### [g106] A product feature declared with an id, a job and a query name is kept in the product
+- [r106] When the person declares a product feature with an id and a job and a query name, the product service shall keep the product feature in the product and complete the request.
+
+### [g107] A product feature declared with neither a use case name nor a query name is refused
+- [r107] While a product feature has no use case name and the product feature has no query name, if the person declares the product feature, then the product service shall refuse the request and name the product feature.
+
+### [g108] A product feature is dropped from the product
+- [r108] When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.
+

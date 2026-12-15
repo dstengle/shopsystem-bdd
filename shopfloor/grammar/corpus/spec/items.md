@@ -2400,3 +2400,49 @@ shall [x4: agent the person (constant), x5: service the backlog service (constan
       scope
         name(e4, subject: x5, object: x7)
 ```
+
+## r139
+From: i1611 r139.
+
+```reading
+When the person places an item under a product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
+shall [x1: agent the person (constant), x4: service the backlog service (constant), x5: request "the request the trigger makes" (indexical)]
+  when [x2: item, x3: product feature]
+    request(e1, backlog.place feature, subject: x1, object: x2, under: x3)
+  response
+    move forward(subject: x2, object: x3)
+    keep(e2, subject: x4, object: x2)
+    complete(e3, subject: x4, object: x5)
+```
+
+## r140
+From: i1611 r140.
+
+```reading
+If the person places an item under a product feature that is not in the product, then the backlog service shall refuse the request and name the product feature.
+shall [x1: agent the person (constant), x4: product "the product this bounded context belongs to" (indexical), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
+  if [x2: item, x3: product feature]
+    not
+      in(x3, x4)
+    request(e1, backlog.place feature, subject: x1, object: x2, under: x3)
+  response
+    refuse(e2, subject: x5, object: x6)
+    name(e3, subject: x5, object: x3)
+```
+
+## r141
+From: i1611 r141.
+
+```reading
+While an item moves forward a product feature, when the person places the item under a different product feature, the backlog service shall keep the item that moves forward the product feature and complete the request.
+shall [x3: agent the person (constant), x5: service the backlog service (constant), x6: request "the request the trigger makes" (indexical)]
+  while [x1: item, x2: product feature]
+    move forward(subject: x1, object: x2)
+  when [x4: product feature]
+    distinct(x4, x2)
+    request(e1, backlog.place feature, subject: x3, object: x1, under: x4)
+  response
+    move forward(subject: x1, object: x4)
+    keep(e2, subject: x5, object: x1)
+    complete(e3, subject: x5, object: x6)
+```
