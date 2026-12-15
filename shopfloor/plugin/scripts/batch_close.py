@@ -3,7 +3,8 @@ D14): a batch closed, in one commit on the base branch.
 
 Each item's status is changed by tracking's operations (backlog_lifecycle: deliver, restore; decision 0133,
 b578), the items committed with the plan. The person merges the pull request; `merged` records it once gh says it is `MERGED` and its merge commit is in the
-base's history (else `git pull` first): every `in-batch` item `delivered`, the batch `merged`, its worktrees removed
+base's history (else `git pull` first): every `in-batch` item `delivered`, the batch `merged` in a commit whose
+`Merge-commit:` line names that merge commit, whose day is the batch's merge date (i1580), its worktrees removed
 and the merged item branches deleted. `abandon` closes the pull request when there is one, returns every `in-batch`
 item to `ready` and removes the worktrees; the branches are kept. It refuses while a task worktree has uncommitted
 changes, unless `--discard`; `merged` removes them as they are, their work merged. Both remove the batch brief's
@@ -30,6 +31,7 @@ import batch_plan
 import batch_warm
 import langgraph_log
 import request_moves
+import spec_batch_merges
 from batch_git import locked, remove_tree, trees_path
 from batch_tasks import refuse_loose
 from plumbing import batch_gh, shop_files
@@ -113,8 +115,8 @@ def merged(root, name):
         for item in items:
             backlog_lifecycle.deliver(item)
         batch.status = "merged"
-        batch_plan.commit(root, batch, items, "%s: %s -> merged; %s delivered" % (
-            command, batch.name, ", ".join(map(backlog_items.label, items))))
+        batch_plan.commit(root, batch, items, "%s: %s -> merged; %s delivered\n\n%s: %s" % (
+            command, batch.name, ", ".join(map(backlog_items.label, items)), spec_batch_merges.TRAILER, oid))
         for item in items:      # each report a delivered item refers to told, closed when it waits on no more (b1095)
             backlog_report_news.tell(root, item, "in-batch", command)
         _remove_trees(root, batch)
