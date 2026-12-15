@@ -1,13 +1,16 @@
 """Handlers of the scenarios of features/pages.feature on an item's plain title and benefit (i1621, r72-r74): the shop of
 pages_work_testing with the epics and product features of pages_upcoming_testing, each item given a plain title (r72)
-or none (r73), and every page that links its items opened: the front page, the work page, each batch's, each epic's
-and each product feature's. Each link for an item, and each entry of a page's lists that names an item with a title,
-holds the item's plain title, else its title. With a benefit (r74), one item given one and its own page opened."""
+or none (r73), and every page that links its items opened: the front page, the work page, each batch's, each epic's,
+each product feature's and a requirement's. Each link for an item, and each entry of a page's lists that names an item
+with a title, holds the item's plain title, else its title, and so does the requirement page's HTML. With a benefit
+(r74), one item given one and its own page opened."""
+import html
 import json
 import sys
 
 import pages_upcoming_testing as U
 import pages_work_testing as T
+import spec_page_html
 from plumbing import layout
 
 W = sys.modules["shop_work_queue_world"]
@@ -15,6 +18,7 @@ local = W.local
 NAMED = ("for", "opens", "name", "id")     # the keys by which a page's entry names an artifact
 OPENED = ["batch-14", "batch-15", "epic-20", "epic-21"]
 GIVEN = "i40"       # the item given a benefit (r74)
+HTML = ["kitchen#r2"]      # a requirement page i1 brought, its HTML checked as well as its JSON
 
 
 def said(step):
@@ -56,7 +60,7 @@ def when_opened(step):
         for name in items(step.repo) if " has no plain title" not in said(step) else ():
             given(step.repo, name, "plain_title", plain(name))
         asked = [("open", "--json"), ("open", "--work", "--json"), *(("open", n, "--json") for n in OPENED),
-                 *(("open", "--feature", f, "--json") for f in U.FEATURES)]
+                 *(("open", n, "--json") for n in HTML), *(("open", "--feature", f, "--json") for f in U.FEATURES)]
     for key, value in (("user.name", "someone"), ("user.email", "someone@example.com"), ("commit.gpgsign", "false")):
         W.git(step.repo, "config", key, value)     # the shop's history is written: its files changed since, committed
     W.init(step.repo)
@@ -122,6 +126,14 @@ def then_does(step):
                 checked.add(args)
     linking = [args for args, _ in step.context["plain"] if args[1] != "--json"]     # each page but the front page
     assert set(linking) <= checked, (step.text, sorted(set(linking) - checked))
+    for name in HTML:       # the HTML the person reads gives each item it links as its JSON does, never its long title
+        page = spec_page_html.opened(step.repo, name)
+        linked = {link["opens"] for link in page.links if link["opens"] in shown}
+        assert linked, (step.text, name)
+        for item in linked:
+            assert html.escape(shown[item]) in page.html, (step.text, name, item, shown[item])
+            assert shown[item] == title(step.repo, item) or html.escape(title(step.repo, item)) not in page.html, (
+                step.text, name, item)
     return None
 
 
