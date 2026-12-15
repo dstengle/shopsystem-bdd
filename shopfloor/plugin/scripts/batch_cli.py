@@ -44,11 +44,9 @@ def add_parsers(sub):
                                    "the newest of the session's store whose prompt names the brief)")
     cmds.add_parser("brief", help="write the brief of the next review of a batch's pull request, for pr-reviewer"
                     ).add_argument("batch")
-    cmds.add_parser("next", help="the next step of a batch for its driver: its instruction and the task, brief, "
-                                 "review folder or finding it is about").add_argument("batch")
     s = cmds.add_parser("run", help="run a batch (batches.run): resume it while it builds, or brief its review while it "
-                                   "is in review, then print its next step, as next does; done once the batch awaits its "
-                                   "merge, refused once it is abandoned")
+                                   "is in review, then print where it stands; done once the batch awaits its merge, "
+                                   "refused once it is abandoned")
     s.add_argument("batch", help="the batch to run, as batch-<n>")
     s.add_argument("--graph-runner", action="store_true", help="take the batch to its end with batches.run's own "
                    "graph, compiled for the batch's base revision, and reply with the outcome the graph ends with; "
@@ -196,11 +194,6 @@ def abandon(args):
     return 0
 
 
-def next_step(args):
-    import batch_next
-    return batch_next.cmd_next(args)
-
-
 def run(args):
     """`work batch run <batch>`: the batch run's entry, whose first request resumes a building batch (batches r325) and briefs one in review (r326), done once
     the batch awaits its merge and refused once it is abandoned (r282, r337). With `--graph-runner`, batches.run's
@@ -226,7 +219,7 @@ def route(args):
 
 def cmd_batch(args):
     return {"start": start, "status": status, "resume": resume, "done": done, "park": park, "amend": amend,
-            "review": review, "brief": brief, "reviewed": reviewed, "reopen": reopen, "next": next_step,
+            "review": review, "brief": brief, "reviewed": reviewed, "reopen": reopen,
             "run": run, "route": route, "end": end, "merged": merged, "abandon": abandon}[args.batch_cmd](args)
 
 

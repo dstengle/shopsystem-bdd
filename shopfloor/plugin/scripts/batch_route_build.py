@@ -5,8 +5,7 @@ batch_route_resume's): one function a transition line, registered with its requi
 the refusal reason it holds, if any. Called by `work batch route` (batch_route) with the node run (`Run`): the batch,
 the task or item it names and the node's reply. A function returns every next request its line makes, each
 `request` naming every thing its operation takes, or None where its line's precondition does not hold; an exit line
-returns the run's end (`ends`). A precondition reads the batch through batch_queries, the queries `work batch next`
-shares."""
+returns the run's end (`ends`). A precondition reads the batch through batch_queries."""
 from dataclasses import dataclass, field
 
 import backlog_chore
