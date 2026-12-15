@@ -5,7 +5,7 @@ description: Use when the person brings an idea, a problem or a wish to build or
 
 # Brainstorming
 
-Find out what the person wants, and why, before anything is shaped: the why makes a line worth checking. If superpowers' brainstorming is loaded too, finish here.
+This is refinement (decision 0213): find out what the person wants, and why, until one who never saw the conversation could write its lines from the item and the spec alone. The why makes a line worth checking. If superpowers' brainstorming is loaded too, finish here.
 
 `<scripts>`: `<this skill's base directory>/../../scripts/`; `<spec>`, `<shop>`: the context's folders (`shop work context paths`). A subagent or a batch's driver never uses this skill: its question parks the item.
 
@@ -38,7 +38,7 @@ When they did not ask to brainstorm, its last line is a light offer: "Or if you'
 
 ## The end
 
-When nothing open would change what is built, play back what is about to be shaped, ask nothing, and in the same turn go into shaping-items' Process. Seek no approval; write no design document or plan: the readiness bar is the check, a batch's tasks the plan. With no spec yet: shaping-items' "A repository with no spec yet" first.
+When nothing open would change what is built, play back what is about to be shaped, ask nothing, and in the same turn go into shaping-items' Process. Seek no approval; write no design document or plan. With no spec yet: shaping-items' "A repository with no spec yet" first.
 
 - Their words: a quote (`shop work quote`) for each the item rests on.
 - What they want: requirement lines, never the how.
@@ -47,7 +47,7 @@ When nothing open would change what is built, play back what is about to be shap
 - A choice others must hold to: `shop work decision`.
 - Behaviour wanted of another context: raising-a-request.
 
-A question found while shaping is a call, its reason in the item's note, told afterwards; on their word it is corrected with `shop work reopen`.
+A shaper's question sends the item back here (`shop work send-back`); answered, it is `shop work refine`d again.
 
 When nothing is settled, or they only wanted to think ("do not build"), shape nothing, since a readied item is built. Once the why is known, ask what should be treated differently; when they stop, run `python3 <scripts>/shop work idea "<the open question>" --note "<why, details>"`. With no spec there is no backlog yet: say what stays open.
 

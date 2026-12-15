@@ -39,15 +39,19 @@ with every command the session runs.
 
 **Brainstorming.** You bring an idea, or a problem and no idea yet. Claude reads what the project already says, then
 asks what you want and why, one question a message, and plays back each part as it understands it, your words apart
-from its own proposals. When nothing open would change what gets built, it says what it's about to shape and shapes
-it, with no document for you to approve. Type "just go ahead" at any point and it stops asking, tells you the calls it
+from its own proposals. This is refinement: it ends when someone who never saw your conversation could write the
+item's requirement lines from the item and the spec alone. Then it marks the item refined (`shop work refine`), says
+what it's about to shape and shapes it, with no document for you to approve. Type "just go ahead" at any point and it stops asking, tells you the calls it
 makes and shapes. If you only want to think, tell it so: it keeps the open question as an idea in the backlog and builds
 nothing. If you've already typed everything, there's no conversation at all.
 
-**Shaping items.** You describe behaviour you want. Claude turns it into an item with requirement lines and checks
-them against the readiness bar: every line parses to one meaning, the logic check finds no clash, and the lines
-generate scenarios. Then it readies the item. If you're mid-[brainstorm](../skills/brainstorming/SKILL.md), that
-conversation ends here, in items with lines, not a long design document.
+**Shaping items.** You describe behaviour you want. Once the item is refined, shaping only translates it into
+requirement lines, adding nothing of its own, and checks them against the readiness bar: every line parses to one
+meaning, the logic check finds no clash, and the lines generate scenarios. Then it readies the item. If shaping finds
+something only you can answer, it never guesses: it sends the item back to refinement with the question on it
+(`shop work send-back`), and Claude asks you; with your answer the item is refined and shaped again. If you're
+mid-[brainstorm](../skills/brainstorming/SKILL.md), that conversation ends here, in items with lines, not a long
+design document.
 
 **Building a batch.** A batch builds several ready items together, like a sprint, on one branch. Claude hands the
 batch to one fresh agent, the driver, which builds each item in parallel and opens one pull request. The pull
