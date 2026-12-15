@@ -9,13 +9,11 @@ gives none `product.declare feature` unless a Given says the product feature has
 says is wrong. The Thens read the kept product file: this product holding the product feature (its jobs, use case
 names and query names the When gave), the product service keeping it (one commit of the product file), and what a
 refusal names (an error exit, the value)."""
-import hashlib
 import re
 import sys
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-P = sys.modules["shop_handlers_%s" % hashlib.sha256(str(HERE / "product_handlers.py").encode()).hexdigest()[:12]]
+P = sys.modules[next(n for n, m in list(sys.modules.items())
+                     if n.startswith("shop_handlers_") and getattr(m, "__file__", "").endswith("/product_handlers.py"))]
 W = sys.modules["shop_work_queue_world"]
 WHEN = re.compile(r"When the person declares the product feature ")
 STATEMENT = "When a change is wanted, the developer wants it specified, so they can build it."
@@ -49,7 +47,7 @@ def runs(step):
     kinds = {p["kinds"].get(n): n for n in step.names}
     absent = step.context.get("absent", [])
     feature = kinds["product feature"]
-    w["id"] = kinds["id"] if "id" in kinds else feature
+    w["id"] = kinds.get("id", feature)
     w["jobs"] = [kinds["job"]] if "job" in kinds else [] if "job" in absent else [JOB]
     w["use cases"] = [kinds["use case name"]] if "use case name" in kinds else [] if (
         feature in w["bare"] or "query name" in kinds) else [USE_CASE]
