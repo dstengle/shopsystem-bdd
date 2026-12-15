@@ -525,3 +525,4 @@ module: specification
 - **work page** (noun) → object work page. The page of the work in flight in the shop, of no one artifact: the batch being built with each of its items, and the batches merged last. Plural: work pages. This: the work page of the shop the request is made in.
 - **`no batch being built`** (proper noun) → object no batch being built. The words on the work page that tell the person that no batch of the shop is open.
 - **open** (verb, action) → operation pages.open feature page. The person asks for the page of a product feature: its progress, the jobs it serves, the use cases and queries it is made of and its items. Forms: opens, opened. Frame: <actor> opens <product feature>.
+- **read** (verb, state) → relation test.reads. A test opens a file of the repository when it runs and succeeds or breaks on what the file holds, as a guard that counts the lines of a grammar file. Forms: reads, read. Frame: <test> reads <file>.

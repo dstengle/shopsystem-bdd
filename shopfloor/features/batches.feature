@@ -4285,3 +4285,78 @@ Feature: Batches
     Then the batches service returns the task t1
     And the batches service returns the agent time a1
     And the batches service returns the cost c1
+
+  @g463 @r463
+  Scenario: A task finished runs each test that reads a file its kept change touches
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a test t2
+    And the test t2 reads the file f1
+    And a scenario s1
+    And the item i1 has the scenario s1
+    And the scenario s1 succeeds in the workspace w1
+    And a session s2
+    When the session s2 finishes the task t1 with the batch b1
+    Then the batches service sets the status of the task t1 to `done`
+    And the batches service keeps the test run t3
+    And the task t1 has the test run t3
+    And the test run t3 selects the test t2
+
+  @g464 @r464
+  Scenario: A task whose kept change touches a file that a breaking test reads is not finished, naming the test and the breaking scenario reason
+    Given an item i1
+    And a batch b1
+    And the batch b1 holds the item i1
+    And the status of the item i1 is `in-batch`
+    And a task t1
+    And the item i1 has the task t1
+    And the status of the task t1 is `running`
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a test t2
+    And the test t2 reads the file f1
+    And the test t2 breaks
+    And a session s1
+    When the session s1 finishes the task t1 with the batch b1
+    Then the batches service refuses this request
+    And the batches service names the test t2
+    And the batches service names `breaking scenario`
+
+  @g465 @r465
+  Scenario: A task whose finish is refused for a breaking test that reads a file its kept change touches, at most twice in a row, is repaired with its refused finishes and the batch brief
+    Given a task t1
+    And a batch b1
+    And the batch b1 has the task t1
+    And a refused finish r2
+    And the task t1 has the refused finish r2
+    And a refused finish r3
+    And the task t1 has the refused finish r3
+    And a workspace w1
+    And the task t1 has the workspace w1
+    And a kept change k1
+    And the workspace w1 holds the kept change k1
+    And a file f1
+    And the kept change k1 touches the file f1
+    And a test t2
+    And the test t2 reads the file f1
+    And the test t2 breaks
+    And the driver finishes the task t1
+    When the batches service refuses the request to finish the task t1 with the `breaking scenario` reason
+    Then the task t1 has the refused finish r4
+    And the batch b1 has the batch brief b2
+    And the driver repairs the task t1 with the refused finish r4 and the batch brief b2

@@ -5423,3 +5423,83 @@ shall [x3: agent the person (constant), x4: service the batches service (constan
     of(x6, x1)
     return(e4, subject: x4, object: x6)
 ```
+
+## r463
+From: i1516 r463.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a file and a test reads the file and a scenario of the item succeeds in the workspace of the task, when a session finishes the task with the batch, the batches service shall set the status of the task to `done` and keep a test run of the task that selects the test.
+shall [x10: service the batches service (constant)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: workspace, x6: file, x7: test, x8: scenario]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x5, x3)
+    in(x4, x5)
+    touch(subject: x4, object: x6)
+    read(subject: x7, object: x6)
+    of(x8, x1)
+    succeed(subject: x8, in: x5)
+  when [x9: session]
+    request(e1, batches.finish, subject: x9, object: x3)
+    param(e1, batch, x2)
+  response [x11: test run]
+    initiates(e2, subject: x10, status(x3) = `done`)
+    of(x11, x3)
+    select(subject: x11, object: x7)
+    keep(e3, subject: x10, object: x11)
+```
+
+## r464
+From: i1516 r464.
+
+```reading
+While an item in a batch is `in-batch` and a task of the item is `running` and a kept change in the workspace of the task touches a file and a test reads the file and the test breaks, if a session finishes the task with the batch, then the batches service shall refuse the request and name the test and the `breaking scenario` reason.
+shall [x9: service the batches service (constant), x10: request "the request the trigger makes" (indexical), x11: reason `breaking scenario` (parameter)]
+  while [x1: item, x2: batch, x3: task, x4: kept change, x5: workspace, x6: file, x7: test]
+    in(x1, x2)
+    status(x1) = `in-batch`
+    of(x3, x1)
+    status(x3) = `running`
+    of(x5, x3)
+    in(x4, x5)
+    touch(subject: x4, object: x6)
+    read(subject: x7, object: x6)
+    break(subject: x7)
+  if [x8: session]
+    request(e1, batches.finish, subject: x8, object: x3)
+    param(e1, batch, x2)
+  response
+    refuse(e2, subject: x9, object: x10)
+    name(e3, subject: x9, object: x7)
+    name(e4, subject: x9, object: x11)
+```
+
+## r465
+From: i1516 r465.
+
+```reading
+While a task of a batch has at most two refused finishes and a kept change in the workspace of the task touches a file and a test reads the file and the test breaks, if the batches service refuses the request to finish the task with the `breaking scenario` reason, then the driver shall repair the task with the refused finishes of the task and the batch brief of the batch.
+shall [x8: service the batches service (constant), x10: agent the driver (constant)]
+  while [x1: task, x2: batch, x4: kept change, x5: workspace, x6: file, x7: test]
+    of(x1, x2)
+    count at most 2 [x3: refused finish]
+      scope
+        of(x3, x1)
+    of(x5, x1)
+    in(x4, x5)
+    touch(subject: x4, object: x6)
+    read(subject: x7, object: x6)
+    break(subject: x7)
+  if [x9: request]
+    request(x9, batches.finish, object: x1)
+    refuse(e1, subject: x8, object: x9)
+    reason(x9, "breaking scenario")
+  response [x11: refused finish, x12: batch brief]
+    of(x11, x1)
+    of(x12, x2)
+    request(e2, implementers.repair, subject: x10, object: x1)
+    param(e2, refused finish, x11)
+    param(e2, batch brief, x12)
+```

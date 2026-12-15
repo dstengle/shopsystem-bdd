@@ -107,6 +107,7 @@ object text
 object test
   attributes: verdict: passed | failed
   relations: executes → function (many); enforces → design-decision (many)
+  relations: reads → file (many)
 
 object violation
 
