@@ -534,11 +534,14 @@ service product
   operation drop subdomain(subdomain)  outcomes: done → the subdomain | refused: subdomain a bounded context addresses, subdomain outside the product
   operation drop context(bounded context)  outcomes: done → the bounded context | refused: bounded context that holds a job, bounded context outside the product, id not in the context id form
   operation reassign(job, bounded context)  outcomes: done → the job | refused: job not assigned, job assigned already, id not in the context id form, bounded context outside the product, job outside the product
+  operation declare feature(product feature, id, job, use case name, query name)  outcomes: done → the product feature | refused: job outside the product, product feature with no use case name and no query name
+  operation drop feature(product feature)  outcomes: done → the product feature | refused: product feature outside the product
 
 object product
   relations: has → id (one); has → purpose (one); holds → product actor (many); holds → job (many)
   relations: holds → product detail (many)
   relations: holds → subdomain | bounded context (many)
+  relations: holds → product feature (many)
 
 object product actor kind of text in the product actor form
   relations: is called → actor (many)
@@ -859,6 +862,7 @@ object root kind of element
 aggregate product
   holds: product actor; job
   holds: product actor; job; subdomain; bounded context
+  holds: product actor; job; subdomain; bounded context; product feature
 
 use case product.declare actor: adds product actor
 
@@ -875,4 +879,20 @@ use case product.declare context: adds bounded context
 use case product.drop subdomain: removes subdomain
 
 use case product.drop context: removes bounded context
+
+object product feature
+  relations: has → id (one)
+  relations: serves → job (one or more)
+  relations: has → use case name (many)
+  relations: has → query name (many)
+
+object use case name kind of text
+
+object query name kind of text
+
+object product feature id form kind of artifact
+
+use case product.declare feature: adds product feature
+
+use case product.drop feature: removes product feature
 ```

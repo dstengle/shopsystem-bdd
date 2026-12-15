@@ -512,3 +512,10 @@ module: specification
 - **give** (verb, state) → relation derived requirement.gives. A derived requirement states a refusal reason that its operation declares. Forms: gives, gave, given. Frame: <derived requirement> gives <reason>.
 - **reach** (verb, state) → relation element.reaches. An object of the domain model has a relation to another object that is worked out from other relations and kept nowhere, its model line marked `derived`: such a relation neither links nor requires. Forms: reaches, reached. Frame: <element> reaches <element>.
 - **accept** (verb, state) → relation operation.accepts. An operation has a parameter of the element, or of a kind of it. Forms: accepts, accepted. Frame: <operation> accepts <element>.
+- **product feature** (noun) → object product feature. Something the product can do that a job needs, declared with its id, the jobs that need it and each use case and query it is made of by name (decisions 0206, 0209). Plural: product features.
+- **use case name** (noun) → object use case name. The name of one use case a product feature is made of, of this bounded context or of another. Plural: use case names.
+- **query name** (noun) → object query name. The name of one query a product feature is made of, of this bounded context or of another. Plural: query names.
+- **product feature id form** (noun) → object product feature id form. The form of a product feature's id, lower-case words joined by hyphens as a job's id.
+- **serve** (verb, state) → relation product feature.serves. A product feature is something a job of the product needs done. Forms: serves, served. Frame: <product feature> serves <job>.
+- **declare** (verb, action) → operation product.declare feature. The person writes a product feature of the product with its id, the jobs that need it and the names of the use cases and queries it is made of. Forms: declares, declared. Frame: <actor> declares <product feature>.
+- **drop** (verb, action) → operation product.drop feature. The person takes a product feature out of the product. Forms: drops, dropped. Frame: <actor> drops <product feature>.

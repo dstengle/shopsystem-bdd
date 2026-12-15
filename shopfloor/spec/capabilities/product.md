@@ -8,7 +8,7 @@ module: specification
 specifies: service product
 language: codified-2
 retired: [g18, r18, g14, r14, g43, r43, g40, r40, g20, r20, g47, r47, g49, r49, g90, r90, g72, r72, g73, r73, g16, r16, g17, r17, g37, r37, g21, r21, g77, r77, g53, r53, g57, r57, g4, r4, g5, r5, g6, r6, g62, r62, g64, r64, g65, r65, g103, r103, g45, r45, g54, r54, g55, r55, g66, r66, g67, r67, g98, r98, g99, r99, g101, r101]
-unbuilt: []
+unbuilt: [r105, r106, r107, r108]
 ---
 
 # Product
@@ -244,4 +244,16 @@ the product detail `p1` holds "v = '😀'"
 
 ### [g102] While the product has an id, a bounded context that addresses no subdomain is not declared
 - [r102] While this product has an id, if the person declares a bounded context with another id and without a subdomain, then the product service shall refuse the request and name the bounded context.
+
+### [g105] A product feature declared with an id, a job and a use case name is kept in the product
+- [r105] When the person declares a product feature with an id and a job and a use case name, the product service shall keep the product feature in the product and complete the request.
+
+### [g106] A product feature declared with an id, a job and a query name is kept in the product
+- [r106] When the person declares a product feature with an id and a job and a query name, the product service shall keep the product feature in the product and complete the request.
+
+### [g107] A product feature declared with neither a use case name nor a query name is refused
+- [r107] While a product feature has no use case name and the product feature has no query name, if the person declares the product feature, then the product service shall refuse the request and name the product feature.
+
+### [g108] A product feature is dropped from the product
+- [r108] When the person drops a product feature, the product service shall not keep the product feature in the product and complete the request.
 
