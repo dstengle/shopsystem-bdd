@@ -154,6 +154,9 @@ def show(args):
     print("  depends on: %s" % (", ".join(backlog_items.label(by_name[n]) if n in by_name else "%s (missing)" % n
                                           for n in item.depends_on) or "-"))
     print("  reports: %s" % (", ".join(item.reports) or "-"))     # each report the item refers to (items r86)
+    for key in backlog_items.DESCRIBED:     # its plain title and its benefit, once described (items r149)
+        if getattr(item, key):
+            print("  %s: %s" % (key.replace("_", " "), getattr(item, key)))
     for heading, text in item.sections.items():
         print("\n## %s\n\n%s" % (heading, text))
     return 0
